@@ -20,36 +20,30 @@
     "npm:@jsr/db__sqlite@0.12": "0.12.0",
     "npm:@playwright/test@^1.65.0": "1.65.1",
     "npm:@simplewebauthn/browser@14.0.0": "14.0.0",
-    "npm:@simplewebauthn/server@13.3.2": "13.3.2",
     "npm:@simplewebauthn/server@14.1.0": "14.1.0",
     "npm:@sveltejs/adapter-node@^6.0.6": "6.0.6_@sveltejs+kit@3.4.1_@sveltejs+vite-plugin-svelte@7.3.1_svelte@5.59.1_typescript@6.0.3_vite@8.3.8",
     "npm:@sveltejs/kit@^3.4.1": "3.4.1_@sveltejs+vite-plugin-svelte@7.3.1_svelte@5.59.1_typescript@6.0.3_vite@8.3.8",
     "npm:@sveltejs/vite-plugin-svelte@^7.3.1": "7.3.1_svelte@5.59.1_vite@8.3.8",
-    "npm:@tailwindcss/forms@~0.5.11": "0.5.11_tailwindcss@4.3.5",
     "npm:@tailwindcss/vite@^4.3.5": "4.3.5_vite@8.3.8_@types+node@26.6.6_yaml@2.9.1",
     "npm:@types/better-sqlite3@^9.6.0": "9.6.0",
     "npm:@types/deno@^2.7.0": "2.7.0",
     "npm:@types/node@^26.6.6": "26.6.6",
     "npm:better-sqlite3@^13.1.1": "13.2.0",
     "npm:croner@11": "11.0.1",
-    "npm:croner@^9.1.0": "9.1.0",
     "npm:eslint-config-prettier@^10.1.8": "10.1.8_eslint@10.15.0",
     "npm:eslint-plugin-svelte@^3.24.1": "3.24.1_eslint@10.15.0_svelte@5.59.1",
     "npm:eslint@^10.15.0": "10.15.0",
     "npm:globals@^17.14.0": "17.14.0",
-    "npm:highlight.js@^11.11.1": "11.12.0",
     "npm:highlight.js@^11.12.0": "11.12.0",
     "npm:kysely@0.27.6": "0.27.6",
     "npm:kysely@~0.27.2": "0.27.6",
     "npm:lucide-svelte@^1.0.1": "1.0.1_svelte@5.59.1",
     "npm:markdownlint-cli@~0.50.1": "0.50.1",
-    "npm:marked@^15.0.6": "15.0.12",
     "npm:marked@^18.1.3": "18.2.0",
     "npm:openapi-typescript@^7.13.0": "7.13.0_typescript@5.9.3",
     "npm:prettier-plugin-svelte@^4.1.1": "4.2.0_prettier@3.10.1_svelte@5.59.1",
     "npm:prettier-plugin-tailwindcss@~0.8.1": "0.8.1_prettier@3.10.1_prettier-plugin-svelte@4.2.0_svelte@5.59.1",
     "npm:prettier@^3.9.10": "3.10.1",
-    "npm:simple-icons@^15.17.0": "15.22.0",
     "npm:simple-icons@^16.38.1": "16.38.1",
     "npm:svelte-check@^4.7.8": "4.7.8_svelte@5.59.1_typescript@6.0.3",
     "npm:svelte@^5.59.1": "5.59.1",
@@ -57,9 +51,7 @@
     "npm:typescript-eslint@^8.74.0": "8.74.0_eslint@10.15.0_typescript@6.0.3",
     "npm:typescript@~6.0.3": "6.0.3",
     "npm:vite@^8.3.8": "8.3.8_@types+node@26.6.6_esbuild@0.24.2_yaml@2.9.1",
-    "npm:xss@1.0.15": "1.0.15",
-    "npm:xss@1.0.17": "1.0.17",
-    "npm:yaml@^2.9.1": "2.9.1"
+    "npm:xss@1.0.17": "1.0.17"
   },
   "jsr": {
     "@denosaurs/plug@1.1.0": {
@@ -657,22 +649,6 @@
         "tslib@2.8.1"
       ]
     },
-    "@peculiar/x509@1.14.3": {
-      "integrity": "sha512-C2Xj8FZ0uHWeCXXqX5B4/gVFQmtSkiuOolzAgutjTfseNOHT3pUjljDZsTSxXFGgio54bCzVFqmEOUrIVk8RDA==",
-      "dependencies": [
-        "@peculiar/asn1-cms",
-        "@peculiar/asn1-csr",
-        "@peculiar/asn1-ecc",
-        "@peculiar/asn1-pkcs9",
-        "@peculiar/asn1-rsa",
-        "@peculiar/asn1-schema",
-        "@peculiar/asn1-x509",
-        "pvtsutils",
-        "reflect-metadata",
-        "tslib@2.8.1",
-        "tsyringe"
-      ]
-    },
     "@peculiar/x509@2.2.0": {
       "integrity": "sha512-adpW58ySPQMOUPv8pTKT3RIyCFqfUFt8X05ukPdtkQToXDVr8dMtxuenik1yx8tNFTbpApWsM/Hi5SzlIx48+Q==",
       "dependencies": [
@@ -815,19 +791,6 @@
     "@simplewebauthn/browser@14.0.0": {
       "integrity": "sha512-1odWVqeEBTl7lJ9zMKLEsmTlnyrDO5iRcTvfMKKk1WThUnp/i8JJdffdj2icP+tty159s4PgwE3BiMoEW9NFow=="
     },
-    "@simplewebauthn/server@13.3.2": {
-      "integrity": "sha512-KEDhfcGP1PAKRVSDjA3npTQFqS2b/srm+ipoNBNHdkzrHAlaRQUTE+a5f4ywsx6thxAw1NU2rYcLEY1949RGbQ==",
-      "dependencies": [
-        "@hexagon/base64",
-        "@levischuck/tiny-cbor",
-        "@peculiar/asn1-android",
-        "@peculiar/asn1-ecc",
-        "@peculiar/asn1-rsa",
-        "@peculiar/asn1-schema",
-        "@peculiar/asn1-x509",
-        "@peculiar/x509@1.14.3"
-      ]
-    },
     "@simplewebauthn/server@14.1.0": {
       "integrity": "sha512-HPRRBR4Vzr45+RVvbmf6JuCfGdYYcSs4Pnnnp9YSY2IABa4JKnG+wxybczoB7rmdLCOMS/mbBa2ZL/Bcz58UlA==",
       "dependencies": [
@@ -839,7 +802,7 @@
         "@peculiar/asn1-schema",
         "@peculiar/asn1-x509",
         "@peculiar/asn1-x509-post-quantum",
-        "@peculiar/x509@2.2.0",
+        "@peculiar/x509",
         "reflect-metadata"
       ]
     },
@@ -899,13 +862,6 @@
         "svelte",
         "vite",
         "vitefu"
-      ]
-    },
-    "@tailwindcss/forms@0.5.11_tailwindcss@4.3.5": {
-      "integrity": "sha512-h9wegbZDPurxG22xZSoWtdzc41/OlNEUQERNqI/0fOwa2aVlWGu7C35E/x6LDyD3lgtztFSSjKZyuVM0hxhbgA==",
-      "dependencies": [
-        "mini-svg-data-uri",
-        "tailwindcss"
       ]
     },
     "@tailwindcss/node@4.3.5": {
@@ -1049,7 +1005,7 @@
     "@types/unist@2.0.11": {
       "integrity": "sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA=="
     },
-    "@typescript-eslint/eslint-plugin@8.74.0_@typescript-eslint+parser@8.74.0__eslint@10.15.0__typescript@6.0.3_eslint@10.15.0_typescript@6.0.3": {
+    "@typescript-eslint/eslint-plugin@8.74.0_@typescript-eslint+parser@8.74.0_eslint@10.15.0_typescript@6.0.3": {
       "integrity": "sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==",
       "dependencies": [
         "@eslint-community/regexpp",
@@ -1077,13 +1033,13 @@
         "typescript@6.0.3"
       ]
     },
-    "@typescript-eslint/project-service@8.74.0_typescript@5.9.3": {
+    "@typescript-eslint/project-service@8.74.0_typescript@6.0.3": {
       "integrity": "sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==",
       "dependencies": [
         "@typescript-eslint/tsconfig-utils",
         "@typescript-eslint/types",
         "debug",
-        "typescript@5.9.3"
+        "typescript@6.0.3"
       ]
     },
     "@typescript-eslint/scope-manager@8.74.0": {
@@ -1093,10 +1049,10 @@
         "@typescript-eslint/visitor-keys"
       ]
     },
-    "@typescript-eslint/tsconfig-utils@8.74.0_typescript@5.9.3": {
+    "@typescript-eslint/tsconfig-utils@8.74.0_typescript@6.0.3": {
       "integrity": "sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==",
       "dependencies": [
-        "typescript@5.9.3"
+        "typescript@6.0.3"
       ]
     },
     "@typescript-eslint/type-utils@8.74.0_eslint@10.15.0_typescript@6.0.3": {
@@ -1274,9 +1230,6 @@
     },
     "croner@11.0.1": {
       "integrity": "sha512-/fmHcoczPy5cMcmJ6ex7J7LAwb545V1dNmRrdDGP3hwStg/06IYP56YgBySCSdWGDz2PJYQyDukaR8b8R5o2HA=="
-    },
-    "croner@9.1.0": {
-      "integrity": "sha512-p9nwwR4qyT5W996vBZhdvBCnMhicY5ytZkR4D1Xj0wuTDEiMnjwR57Q3RXYY/s0EpX6Ay3vgIcfaR+ewGHsi+g=="
     },
     "cross-spawn@7.0.6": {
       "integrity": "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==",
@@ -1858,10 +1811,6 @@
         "string-width"
       ]
     },
-    "marked@15.0.12": {
-      "integrity": "sha512-8dD6FusOQSrpv9Z1rdNMdlSgQOIP880DHqnohobOmYLElGEqAL/JvxvuxZO16r4HtjTlfPRDC1hbvxC9dPN2nA==",
-      "bin": true
-    },
     "marked@18.2.0": {
       "integrity": "sha512-KaeL+tAbtvI930q7HE2PN5lYXYdT8EiSmxHlN6F3rsfb57wd5mp5W5TLazpdj4inTQBJdgjYwbs40W/0VUGU+Q==",
       "bin": true
@@ -2092,10 +2041,6 @@
         "micromark-util-symbol",
         "micromark-util-types"
       ]
-    },
-    "mini-svg-data-uri@1.4.4": {
-      "integrity": "sha512-r9deDe9p5FJUPZAk3A59wGH7Ii9YrjjWw0jmw/liSbHl2CHiyXj6FcDXDu2K3TjVAXqiJdaw3xxwlZZr9E6nHg==",
-      "bin": true
     },
     "minimatch@11.0.9": {
       "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==",
@@ -2366,9 +2311,6 @@
     "shebang-regex@3.0.0": {
       "integrity": "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A=="
     },
-    "simple-icons@15.22.0": {
-      "integrity": "sha512-i/w5Ie4tENfGYbdCo2iJ+oies0vOFd8QXWHopKOUzudfLCvnmeheF2PpHp89Z2azpc+c2su3lMiWO/SpP+429A=="
-    },
     "simple-icons@16.38.1": {
       "integrity": "sha512-q4JnGp1cgeASp4jzEsmSh/7BD/e2y7aYO8XST+QBEvOJ5wzZ/9WRmKsI+QUwkfPUSiXC+sfh2+QetD38zl3N0g=="
     },
@@ -2471,10 +2413,10 @@
     "totalist@3.0.1": {
       "integrity": "sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ=="
     },
-    "ts-api-utils@2.5.0_typescript@5.9.3": {
+    "ts-api-utils@2.5.0_typescript@6.0.3": {
       "integrity": "sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==",
       "dependencies": [
-        "typescript@5.9.3"
+        "typescript@6.0.3"
       ]
     },
     "tslib@1.14.1": {
@@ -2576,14 +2518,6 @@
     "word-wrap@1.2.5": {
       "integrity": "sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA=="
     },
-    "xss@1.0.15": {
-      "integrity": "sha512-FVdlVVC67WOIPvfOwhoMETV72f6GbW7aOabBC3WxN/oUdoEMDyLz4OgRv5/gck2ZeNqEQu+Tb0kloovXOfpYVg==",
-      "dependencies": [
-        "commander@2.20.3",
-        "cssfilter"
-      ],
-      "bin": true
-    },
     "xss@1.0.17": {
       "integrity": "sha512-+SEr5IDSgTBnhT6bnnf0mVRHT91+HU517zkahLNhkWLz8retCgeR1YDT4OknLiExA5+chn2Wy7z3KyjvnD8A2w==",
       "dependencies": [
@@ -2617,13 +2551,7 @@
       "jsr:@felix/bcrypt@^1.0.8",
       "jsr:@soapbox/kysely-deno-sqlite@^2.2.0",
       "jsr:@std/assert@1",
-      "jsr:@std/yaml@^1.0.10",
-      "npm:@simplewebauthn/server@13.3.2",
-      "npm:croner@^9.1.0",
-      "npm:highlight.js@^11.11.1",
-      "npm:marked@^15.0.6",
-      "npm:simple-icons@^15.17.0",
-      "npm:xss@1.0.15"
+      "jsr:@std/yaml@^1.0.10"
     ],
     "packageJson": {
       "dependencies": [
@@ -2638,7 +2566,6 @@
         "npm:@sveltejs/adapter-node@^6.0.6",
         "npm:@sveltejs/kit@^3.4.1",
         "npm:@sveltejs/vite-plugin-svelte@^7.3.1",
-        "npm:@tailwindcss/forms@~0.5.11",
         "npm:@tailwindcss/vite@^4.3.5",
         "npm:@types/better-sqlite3@^9.6.0",
         "npm:@types/deno@^2.7.0",
@@ -2665,8 +2592,7 @@
         "npm:typescript-eslint@^8.74.0",
         "npm:typescript@~6.0.3",
         "npm:vite@^8.3.8",
-        "npm:xss@1.0.17",
-        "npm:yaml@^2.9.1"
+        "npm:xss@1.0.17"
       ],
       "overrides": {
         "openapi-typescript": {
