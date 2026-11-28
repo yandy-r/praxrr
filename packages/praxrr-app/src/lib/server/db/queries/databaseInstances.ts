@@ -74,7 +74,7 @@ export interface UpdateDatabaseInstanceInput {
   conflictStrategy?: ConflictStrategy;
 }
 
-const databaseInstanceSelectWithCredentials = `
+const databaseInstanceSelect = `
   SELECT
     di.id,
     di.uuid,
@@ -100,44 +100,8 @@ const databaseInstanceSelectWithCredentials = `
     di.updated_at
   FROM database_instances di`;
 
-const databaseInstanceSelectLegacy = `
-  SELECT
-    di.id,
-    di.uuid,
-    di.name,
-    di.repository_url,
-    di.local_path,
-    di.sync_strategy,
-    di.auto_pull,
-    di.enabled,
-    di.personal_access_token,
-    CASE
-      WHEN di.personal_access_token IS NOT NULL AND TRIM(di.personal_access_token) != '' THEN 1
-      ELSE 0
-    END AS has_personal_access_token,
-    di.is_private,
-    di.local_ops_enabled,
-    di.git_user_name,
-    di.git_user_email,
-    di.conflict_strategy,
-    di.last_synced_at,
-    di.created_at,
-    di.updated_at
-  FROM database_instances di`;
-
-function supportsDatabaseInstanceCredentials(): boolean {
-  const result = db.queryFirst<{ table_present: number }>(
-    "SELECT 1 as table_present FROM sqlite_master WHERE type = 'table' AND name = 'database_instance_credentials' LIMIT 1"
-  );
-  return (result?.table_present ?? 0) === 1;
-}
-
 function toDbBoolean(value: boolean): 0 | 1 {
   return value ? 1 : 0;
-}
-
-function getDatabaseInstanceSelect(): string {
-  return supportsDatabaseInstanceCredentials() ? databaseInstanceSelectWithCredentials : databaseInstanceSelectLegacy;
 }
 
 /**
@@ -157,9 +121,6 @@ export const databaseInstancesQueries = {
     const gitUserName = input.gitUserName || null;
     const gitUserEmail = input.gitUserEmail || null;
     const conflictStrategy = input.conflictStrategy ?? 'override';
-
-    const useCredentialTable = supportsDatabaseInstanceCredentials();
-    const persistedPersonalAccessToken = useCredentialTable ? '' : input.personalAccessToken || null;
 
     db.beginTransaction();
     try {
@@ -186,7 +147,7 @@ export const databaseInstancesQueries = {
         syncStrategy,
         autoPull,
         enabled,
-        persistedPersonalAccessToken,
+        '',
         isPrivate,
         localOpsEnabled,
         gitUserName,
@@ -201,7 +162,7 @@ export const databaseInstancesQueries = {
         throw new Error('Failed to create database instance');
       }
 
-      if (credentialInput !== undefined && useCredentialTable) {
+      if (credentialInput !== undefined) {
         databaseInstanceCredentialsQueries.create({
           instanceId: id,
           ...credentialInput,
@@ -220,7 +181,6 @@ export const databaseInstancesQueries = {
    * Get a database instance by ID
    */
   getById(id: number): DatabaseInstance | undefined {
-    const databaseInstanceSelect = getDatabaseInstanceSelect();
     return db.queryFirst<DatabaseInstance>(`${databaseInstanceSelect} WHERE di.id = ?`, id);
   },
 
@@ -228,7 +188,6 @@ export const databaseInstancesQueries = {
    * Get a database instance by UUID
    */
   getByUuid(uuid: string): DatabaseInstance | undefined {
-    const databaseInstanceSelect = getDatabaseInstanceSelect();
     return db.queryFirst<DatabaseInstance>(`${databaseInstanceSelect} WHERE di.uuid = ?`, uuid);
   },
 
@@ -236,7 +195,6 @@ export const databaseInstancesQueries = {
    * Get all database instances
    */
   getAll(): DatabaseInstance[] {
-    const databaseInstanceSelect = getDatabaseInstanceSelect();
     return db.query<DatabaseInstance>(`${databaseInstanceSelect} ORDER BY di.name`);
   },
 
@@ -244,7 +202,6 @@ export const databaseInstancesQueries = {
    * Get enabled database instances
    */
   getEnabled(): DatabaseInstance[] {
-    const databaseInstanceSelect = getDatabaseInstanceSelect();
     return db.query<DatabaseInstance>(`${databaseInstanceSelect} WHERE di.enabled = 1 ORDER BY di.name`);
   },
 
@@ -253,7 +210,6 @@ export const databaseInstancesQueries = {
    * Note: last_synced_at may be ISO format (with T and Z), normalize for datetime()
    */
   getDueForSync(): DatabaseInstance[] {
-    const databaseInstanceSelect = getDatabaseInstanceSelect();
     return db.query<DatabaseInstance>(
       `${databaseInstanceSelect}
        WHERE di.enabled = 1
@@ -275,7 +231,6 @@ export const databaseInstancesQueries = {
     credentialInput?: DatabaseInstanceCredentialWriteInput
   ): boolean {
     assertSyncStrategy(input.syncStrategy);
-    const useCredentialTable = supportsDatabaseInstanceCredentials();
     const updates: string[] = [];
     const params: (string | number | null)[] = [];
 
@@ -301,7 +256,7 @@ export const databaseInstancesQueries = {
     }
     if (input.personalAccessToken !== undefined) {
       updates.push('personal_access_token = ?');
-      params.push(useCredentialTable ? '' : input.personalAccessToken || null);
+      params.push('');
     }
     if (input.localOpsEnabled !== undefined) {
       updates.push('local_ops_enabled = ?');
@@ -332,7 +287,7 @@ export const databaseInstancesQueries = {
     try {
       let affected = db.execute(`UPDATE database_instances SET ${updates.join(', ')} WHERE id = ?`, ...params) > 0;
 
-      if (credentialInput !== undefined && useCredentialTable) {
+      if (credentialInput !== undefined) {
         databaseInstanceCredentialsQueries.upsert({
           instanceId: id,
           ...credentialInput,
