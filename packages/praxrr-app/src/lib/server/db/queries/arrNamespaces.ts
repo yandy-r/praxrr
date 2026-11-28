@@ -57,16 +57,6 @@ export const arrNamespaceQueries = {
   },
 
   /**
-   * Get all namespace mappings for an Arr instance.
-   */
-  getForInstance(instanceId: number): ArrDatabaseNamespace[] {
-    return db.query<ArrDatabaseNamespace>(
-      'SELECT * FROM arr_database_namespaces WHERE instance_id = ? ORDER BY namespace_index',
-      instanceId
-    );
-  },
-
-  /**
    * Delete the namespace mapping for a (instance, database) pair.
    */
   delete(instanceId: number, databaseId: number): boolean {

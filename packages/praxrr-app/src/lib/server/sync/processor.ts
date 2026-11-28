@@ -80,13 +80,6 @@ async function generateSingleInstancePreview(request: PreviewInstanceRequest): P
 }
 
 /**
- * Generate a preview for one instance.
- */
-export function generateInstancePreview(instanceId: number, sections?: SectionType[]): Promise<GeneratePreviewResult> {
-  return generateSingleInstancePreview({ instanceId, sections });
-}
-
-/**
  * Generate previews for multiple instances with bounded concurrency.
  */
 export async function generateInstancePreviews(requests: PreviewInstanceRequest[]): Promise<GeneratePreviewResult[]> {

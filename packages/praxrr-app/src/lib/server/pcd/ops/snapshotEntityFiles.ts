@@ -9,7 +9,7 @@ import type { PCDCache } from '$pcd/index.ts';
 import { formatDeterministicYaml } from '$pcd/migration/yamlFormatter.ts';
 import { ENTITY_DIRECTORY_BY_TYPE, serializeEntityPortable } from '$pcd/migration/converter.ts';
 import { resolveEntitySlug } from '$pcd/migration/slug.ts';
-import { parseOpMetadata, type EntityRef } from './exportSnapshot.ts';
+import type { EntityRef } from './exportSnapshot.ts';
 
 export type { EntityRef };
 
@@ -25,17 +25,6 @@ export function parseOpLabelLabels(sql: string): EntityRef[] {
     refs.push({ type, name: match[3] });
   }
   return refs;
-}
-
-/** Parse an op-row-metadata set of affected entities (same derive pass as the exporter). */
-export function affectedFromMetadata(labels: Array<ReturnType<typeof parseOpMetadata>>): EntityRef[] {
-  const seen = new Map<string, EntityRef>();
-  for (const metadata of labels) {
-    if (!metadata?.entity || !metadata.name) continue;
-    const key = `${metadata.entity}::${metadata.name}`;
-    if (!seen.has(key)) seen.set(key, { type: metadata.entity as EntityType, name: metadata.name });
-  }
-  return [...seen.values()];
 }
 
 function dirPath(repoDir: string, type: EntityType): string {

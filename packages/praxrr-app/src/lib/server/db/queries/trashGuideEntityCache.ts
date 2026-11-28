@@ -96,15 +96,6 @@ function rowToCacheWithSource(row: TrashGuideEntityCacheWithSourceRow): TrashGui
   };
 }
 
-function rowToHash(row: TrashGuideEntityCacheRow): TrashGuideEntityCacheHash {
-  return {
-    trashId: normalizeTrashId(row.trash_id),
-    entityType: parseTrashGuideEntityType(row.entity_type),
-    contentHash: row.content_hash,
-    filePath: row.file_path,
-  };
-}
-
 export const trashGuideEntityCacheQueries = {
   /**
    * Upsert a single parsed entity.
@@ -178,24 +169,6 @@ export const trashGuideEntityCacheQueries = {
       db.rollback();
       throw error;
     }
-  },
-
-  /**
-   * Delete all cached entities for a source.
-   */
-  deleteSourceCache(sourceId: number): number {
-    return db.execute('DELETE FROM trash_guide_entity_cache WHERE source_id = ?', sourceId);
-  },
-
-  /**
-   * Delete cached entities for a source by type.
-   */
-  deleteSourceCacheByType(sourceId: number, entityType: TrashGuideEntityType): number {
-    return db.execute(
-      'DELETE FROM trash_guide_entity_cache WHERE source_id = ? AND entity_type = ?',
-      sourceId,
-      entityType
-    );
   },
 
   /**
@@ -312,48 +285,6 @@ export const trashGuideEntityCacheQueries = {
     );
 
     return row ? rowToCache(row) : undefined;
-  },
-
-  /**
-   * Search cached entities by name within a source and section.
-   */
-  searchByName(sourceId: number, entityType: TrashGuideEntityType, search: string): TrashGuideEntityCache[] {
-    const term = `%${search}%`;
-    return db
-      .query<TrashGuideEntityCacheRow>(
-        `SELECT *
-         FROM trash_guide_entity_cache
-         WHERE source_id = ?
-           AND entity_type = ?
-           AND name LIKE ?
-         ORDER BY name ASC`,
-        sourceId,
-        entityType,
-        term
-      )
-      .map(rowToCache);
-  },
-
-  /**
-   * Return hashes for change detection.
-   */
-  getHashes(sourceId: number, entityType?: TrashGuideEntityType): TrashGuideEntityCacheHash[] {
-    const rows = entityType
-      ? db.query<TrashGuideEntityCacheRow>(
-          `SELECT *
-           FROM trash_guide_entity_cache
-           WHERE source_id = ? AND entity_type = ?`,
-          sourceId,
-          entityType
-        )
-      : db.query<TrashGuideEntityCacheRow>(
-          `SELECT *
-           FROM trash_guide_entity_cache
-           WHERE source_id = ?`,
-          sourceId
-        );
-
-    return rows.map(rowToHash);
   },
 
   /**

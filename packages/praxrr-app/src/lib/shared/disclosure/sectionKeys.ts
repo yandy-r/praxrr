@@ -88,5 +88,3 @@ export type SectionModeMap = Partial<Record<SectionKey, UiPreferenceMode>>;
 export const CUSTOM_FORMAT_KEYS = [CF_CONDITIONS, CF_SCORING, CF_NEGATION_AND_GROUPS] as const;
 
 export const MEDIA_SETTINGS_KEYS = [MM_NAMING, MM_FOLDER_MANAGEMENT, MM_IMPORTING] as const;
-
-export const SETTINGS_GENERAL_KEYS = [SETTINGS_LOGGING, SETTINGS_AI, SETTINGS_TMDB, SETTINGS_BACKUP] as const;

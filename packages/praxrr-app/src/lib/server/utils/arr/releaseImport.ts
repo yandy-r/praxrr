@@ -10,21 +10,6 @@ import type { SonarrSeries, SonarrSeason, RadarrRelease, SonarrRelease } from '.
 // Season Helpers
 // =============================================================================
 
-/**
- * Get finished seasons from a series (where all episodes have aired)
- * A season is considered finished when episodeCount === totalEpisodeCount
- */
-export function getFinishedSeasons(series: SonarrSeries): SonarrSeason[] {
-  return series.seasons.filter((s) => s.statistics.episodeCount === s.statistics.totalEpisodeCount);
-}
-
-/**
- * Check if a specific season is finished
- */
-export function isSeasonFinished(season: SonarrSeason): boolean {
-  return season.statistics.episodeCount === season.statistics.totalEpisodeCount;
-}
-
 // =============================================================================
 // Flag Normalization
 // =============================================================================

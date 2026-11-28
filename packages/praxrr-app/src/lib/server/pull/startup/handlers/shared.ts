@@ -32,17 +32,6 @@ import { makeStartupMatchNoMatchResult } from '../matching.ts';
  * intent before extracting further to avoid accidental parity bugs.
  */
 
-function isStartupPullSection(section: string): section is StartupPullSection {
-  return (
-    section === 'qualityProfiles' ||
-    section === 'delayProfiles' ||
-    section === 'metadataProfiles' ||
-    section === 'naming' ||
-    section === 'mediaSettings' ||
-    section === 'qualityDefinitions'
-  );
-}
-
 function toSyncArrType(arrType: StartupPullArrType): SyncArrType {
   return arrType;
 }
@@ -123,17 +112,6 @@ export function getStartupSectionSupportReason(
   return null;
 }
 
-export function assertStartupSectionSupported(
-  arrType: StartupPullArrType,
-  section: StartupPullSection,
-  context: string
-): void {
-  const reason = getStartupSectionSupportReason(arrType, section);
-  if (reason !== null) {
-    throw new Error(`${context}: ${reason}`);
-  }
-}
-
 export function isStartupSectionSupported(arrType: StartupPullArrType, section: StartupPullSection): boolean {
   return getStartupSectionSupportReason(arrType, section) === null;
 }
@@ -181,14 +159,6 @@ export function toStartupPullInstanceResult(
     status: envelope.status,
     ...envelope.counters,
   };
-}
-
-export function normalizeStartupSection(section: string): StartupPullSection {
-  if (!isStartupPullSection(section)) {
-    throw new Error(`Unknown startup section '${section}'`);
-  }
-
-  return section;
 }
 
 export interface StartupFetchFailure {

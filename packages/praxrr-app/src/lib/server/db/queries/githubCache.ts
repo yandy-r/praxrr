@@ -84,11 +84,4 @@ export const githubCacheQueries = {
   clear(): number {
     return db.execute('DELETE FROM github_cache');
   },
-
-  /**
-   * Invalidate all entries of a specific type
-   */
-  invalidateByType(cacheType: GitHubCacheType): number {
-    return db.execute('DELETE FROM github_cache WHERE cache_type = ?', cacheType);
-  },
 };

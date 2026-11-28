@@ -123,12 +123,3 @@ export interface UpgradeJobLog {
     errors: string[];
   };
 }
-
-/**
- * Result from processing a single upgrade config
- */
-export interface UpgradeProcessResult {
-  success: boolean;
-  log: UpgradeJobLog;
-  error?: string;
-}

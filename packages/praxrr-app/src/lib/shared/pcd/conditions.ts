@@ -56,8 +56,6 @@ export function sortConditions<T extends { required: boolean; negate: boolean; t
 // Pattern-based types (use regex patterns as values)
 export const PATTERN_TYPES = ['release_title', 'release_group', 'edition'] as const;
 
-export type ConditionType = (typeof CONDITION_TYPES)[number]['value'];
-
 // Source values
 export const SOURCE_VALUES = [
   { value: 'unknown', label: 'Unknown', arrType: 'all' as ArrType },

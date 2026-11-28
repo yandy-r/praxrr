@@ -92,14 +92,6 @@ export const patternMatchCacheQueries = {
   },
 
   /**
-   * Delete all entries for old pattern hashes
-   * Call this periodically to clean up stale cache entries
-   */
-  deleteOldHashes(currentHash: string): number {
-    return db.execute('DELETE FROM pattern_match_cache WHERE patterns_hash != ?', currentHash);
-  },
-
-  /**
    * Clear all cached entries
    */
   clear(): number {

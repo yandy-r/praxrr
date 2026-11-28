@@ -64,12 +64,3 @@ export interface RenameJobLog {
     files: { existingPath: string; newPath: string }[];
   }[];
 }
-
-/**
- * Result from processing a single rename config
- */
-export interface RenameProcessResult {
-  success: boolean;
-  log: RenameJobLog;
-  error?: string;
-}

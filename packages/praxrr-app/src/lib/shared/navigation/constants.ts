@@ -10,9 +10,3 @@ export const NAV_GROUP_ID = {
 } as const;
 
 export const NAV_MOBILE_PRIORITIES = ['always', 'medium', 'low'] as const;
-
-export const NAV_MOBILE_PRIORITY = {
-  always: 'always',
-  medium: 'medium',
-  low: 'low',
-} as const;

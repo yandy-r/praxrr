@@ -285,11 +285,6 @@ export function getArrAppMetadata(type: ArrAppType): ArrAppMetadata {
   return ARR_APPS[type];
 }
 
-/** Return just the capabilities record for an Arr app */
-export function getArrCapabilities(type: ArrAppType): ArrCapabilities {
-  return ARR_APPS[type].capabilities;
-}
-
 // ============================================================================
 // PREDICATES
 // ============================================================================

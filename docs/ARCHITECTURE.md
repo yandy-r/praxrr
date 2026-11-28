@@ -1243,7 +1243,6 @@ Arr integration is an object‑oriented stack:
   encrypted credentials for a persisted instance and decrypts just-in-time.
 - `utils/arr/clients/*` implement media-management-app specific endpoints.
 - `createArrClient()` selects a client by type.
-- `utils/arr/defaults.ts` provides default delay profiles.
 - `utils/arr/releaseImport.ts` normalizes + groups releases for entity testing.
 - `utils/arr/parser/*` wraps the Go parser service and its behavior-versioned caches (see Parser Service).
 

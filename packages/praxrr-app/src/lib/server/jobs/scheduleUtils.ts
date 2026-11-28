@@ -51,8 +51,6 @@ export function calculateCooldownUntil(lastRunAt: string | null, scheduleMinutes
   return addScheduleMinutes(base, scheduleMinutes);
 }
 
-export const BACKUP_SCHEDULE_KEYWORDS = ['hourly', 'daily', 'weekly', 'monthly'] as const;
-
 /**
  * Valid backup schedules: the named keywords plus the two cron expressions the Backup settings
  * select offers (every 6h / every 12h at minute 0). Strict allowlist so nothing else reaches

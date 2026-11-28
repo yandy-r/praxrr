@@ -83,12 +83,6 @@ export interface QualityGroup {
   members: { name: string }[];
 }
 
-/** Quality profile qualities information */
-export interface QualityProfileQualities {
-  singles: QualitySingle[];
-  groups: QualityGroup[];
-}
-
 /** Simple quality member (name only) */
 export interface QualityMember {
   name: string;

@@ -61,25 +61,6 @@ export type GoalCategory =
   | 'repack_proper'
   | 'resolution';
 
-/** Every category, in classifier evaluation order. */
-export const GOAL_CATEGORIES: readonly GoalCategory[] = [
-  'unwanted',
-  'hdr_dv',
-  'hdr_hdr10plus',
-  'hdr_baseline',
-  'release_group_tier_1',
-  'release_group_tier_2',
-  'release_group_tier_3',
-  'remux',
-  'audio_lossless',
-  'audio_advanced',
-  'audio_baseline',
-  'streaming_service',
-  'movie_version',
-  'repack_proper',
-  'resolution',
-] as const;
-
 /** Slider axes. Four are signed weights `[-1, 1]`; `unwantedStrictness` is one-directional `[0, 1]`. */
 export type GoalWeightAxisKey = 'qualityVsSize' | 'compatibility' | 'hdrPreference' | 'unwantedStrictness';
 

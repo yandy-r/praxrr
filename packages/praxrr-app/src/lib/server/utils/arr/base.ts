@@ -135,24 +135,10 @@ export class BaseArrClient extends BaseHttpClient {
   }
 
   /**
-   * Create a new delay profile
-   */
-  createDelayProfile(profile: Omit<ArrDelayProfile, 'id' | 'order'>): Promise<ArrDelayProfile> {
-    return this.post<ArrDelayProfile>(`/api/${this.apiVersion}/delayprofile`, profile);
-  }
-
-  /**
    * Update an existing delay profile
    */
   updateDelayProfile(id: number, profile: ArrDelayProfile): Promise<ArrDelayProfile> {
     return this.put<ArrDelayProfile>(`/api/${this.apiVersion}/delayprofile/${id}`, profile);
-  }
-
-  /**
-   * Delete a delay profile
-   */
-  deleteDelayProfile(id: number): Promise<void> {
-    return this.delete(`/api/${this.apiVersion}/delayprofile/${id}`);
   }
 
   // =========================================================================
@@ -394,16 +380,5 @@ export class BaseArrClient extends BaseHttpClient {
    */
   getLogFiles(): Promise<ArrLogFile[]> {
     return this.get<ArrLogFile[]>(`/api/${this.apiVersion}/log/file`);
-  }
-
-  /**
-   * Get raw content of a specific log file
-   * @param filename - The log filename (e.g., "radarr.txt", "sonarr.debug.0.txt")
-   * @returns Raw log file content as text
-   */
-  getLogFileContent(filename: string): Promise<string> {
-    return this.get<string>(`/api/${this.apiVersion}/log/file/${filename}`, {
-      responseType: 'text',
-    });
   }
 }
