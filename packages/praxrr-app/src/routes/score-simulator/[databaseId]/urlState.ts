@@ -1,28 +1,8 @@
+import { copyUsingExecCommand, createUrl, fromBase64, getNonEmptyParam, toBase64 } from '$lib/client/utils/urlState.ts';
 import { createScoreOverrideEntry, type PresetCategory, type ScoreOverrideMap } from './helpers.ts';
 
 const VALID_MEDIA_TYPES = new Set<PresetCategory>(['movie', 'series', 'anime']);
 const MAX_SHARE_URL_LENGTH = 2000;
-
-/** Encode an arbitrary string to base64 using UTF-8, avoiding btoa's
- *  InvalidCharacterError on non-Latin-1 characters (e.g. anime titles). */
-function toBase64(value: string): string {
-  const bytes = new TextEncoder().encode(value);
-  let binary = '';
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
-  return btoa(binary);
-}
-
-/** Decode a base64 string produced by {@link toBase64} back to UTF-8 text. */
-function fromBase64(value: string): string {
-  const binary = atob(value);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder().decode(bytes);
-}
 
 function warnInvalidUrlStateParam(paramName: 'batch' | 'overrides', reason: string, error?: unknown): void {
   const message = `[score-simulator:urlState] Ignoring invalid "${paramName}" query param: ${reason}`;
@@ -51,15 +31,6 @@ export interface SimulatorUrlState {
   overrides?: ScoreOverrideMap;
 }
 export type ShareLinkMode = 'full' | 'safe';
-
-function getNonEmptyParam(searchParams: URLSearchParams, key: string): string | undefined {
-  const value = searchParams.get(key);
-  if (!value || value.length === 0) {
-    return undefined;
-  }
-
-  return value;
-}
 
 function validateMediaType(value: string | undefined): PresetCategory | undefined {
   if (!value) {
@@ -131,32 +102,6 @@ function parseOverridesParam(value: string | undefined): ScoreOverrideMap | unde
     warnInvalidUrlStateParam('overrides', 'failed to decode or parse value', error);
     return undefined;
   }
-}
-
-function createUrl(baseUrl: string, searchParams: URLSearchParams): string {
-  const query = searchParams.toString();
-  if (!query) {
-    return baseUrl;
-  }
-
-  const separator = baseUrl.includes('?') ? '&' : '?';
-  return `${baseUrl}${separator}${query}`;
-}
-
-function copyUsingExecCommand(text: string): boolean {
-  const textArea = document.createElement('textarea');
-  textArea.value = text;
-  textArea.setAttribute('readonly', '');
-  textArea.style.position = 'fixed';
-  textArea.style.top = '-9999px';
-  textArea.style.left = '-9999px';
-  document.body.appendChild(textArea);
-  textArea.select();
-  textArea.setSelectionRange(0, textArea.value.length);
-
-  const copied = document.execCommand('copy');
-  document.body.removeChild(textArea);
-  return copied;
 }
 
 export function parseUrlState(searchParams: URLSearchParams): SimulatorUrlState {

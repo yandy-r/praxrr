@@ -11,15 +11,15 @@ import {
   getQualityDefinitionsStorage,
 } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
 
-type QualityDefinitionsType = 'radarr' | 'sonarr' | 'lidarr';
+export type QualityDefinitionsType = 'radarr' | 'sonarr' | 'lidarr';
 
-const QUALITY_DEFINITION_UNMAPPED_ERROR_PREFIX = 'Unsupported quality names for quality definitions';
+export const QUALITY_DEFINITION_UNMAPPED_ERROR_PREFIX = 'Unsupported quality names for quality definitions';
 const QUALITY_DEFINITION_DUPLICATE_QUALITIES_ERROR = 'Quality definitions cannot contain duplicate quality names';
 
-type QualityDefinitionsBadRequestCode =
+export type QualityDefinitionsBadRequestCode =
   'quality_definitions_duplicate_qualities' | 'quality_definitions_duplicate_name' | 'quality_definitions_unmapped';
 
-interface QualityDefinitionsBadRequestError extends Error {
+export interface QualityDefinitionsBadRequestError extends Error {
   status: 400;
   code: QualityDefinitionsBadRequestCode;
 }
@@ -48,7 +48,7 @@ export function createLidarrQualityDefinitions(options: CreateQualityDefinitions
   return createQualityDefinitions(options, 'lidarr');
 }
 
-function createBadRequestError(
+export function createBadRequestError(
   message: string,
   code: QualityDefinitionsBadRequestCode
 ): QualityDefinitionsBadRequestError {
@@ -177,7 +177,7 @@ async function createQualityDefinitions(
   });
 }
 
-async function ensureMappedEntries(
+export async function ensureMappedEntries(
   cache: PCDCache,
   qualityDefinitionsType: QualityDefinitionsType,
   entries: QualityDefinitionEntry[]
@@ -208,7 +208,7 @@ async function ensureMappedEntries(
   }
 }
 
-function ensureUniqueEntries(entries: QualityDefinitionEntry[]) {
+export function ensureUniqueEntries(entries: QualityDefinitionEntry[]) {
   const normalized = entries.map((entry) => entry.quality_name.trim().toLowerCase());
   const unique = new Set(normalized);
   if (unique.size !== normalized.length) {

@@ -1,4 +1,5 @@
 import type { components } from '$api/v1.d.ts';
+import { createReleaseId } from '$lib/client/utils/uniqueId.ts';
 import { resolveThresholdState, type ThresholdState } from '$shared/pcd/threshold.ts';
 
 export { resolveThresholdState };
@@ -23,16 +24,6 @@ export type ImpactProfileOption = {
 
 const MAX_BATCH_TITLES = 50;
 const MAX_TITLE_LENGTH = 500;
-let releaseIdCounter = 0;
-
-function createReleaseId(): string {
-  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.randomUUID === 'function') {
-    return globalThis.crypto.randomUUID();
-  }
-
-  releaseIdCounter += 1;
-  return `release-${Date.now()}-${releaseIdCounter}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 /** Map the request `arrType` to the per-release `type` the parser expects. */
 export function resolveReleaseType(arrType: ImpactArrType): ReleaseType {

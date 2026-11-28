@@ -8,6 +8,7 @@ import { isCanaryNotFoundError, isCanaryUnresolvedError } from '$sync/canary/err
 import type { CanaryArrType, CanaryPartialPolicy, CanaryRolloutSummary, CanaryStartInput } from '$sync/canary/types.ts';
 import { isSyncPreviewArrType } from '$sync/preview/types.ts';
 import type { SectionType } from '$sync/types.ts';
+import { parsePositiveInt } from '$http/params.ts';
 
 type ErrorResponse = { error: string };
 
@@ -130,29 +131,6 @@ function parseStartBody(body: unknown): { value: CanaryStartInput } | { error: s
   }
 
   return { value: input };
-}
-
-/** Parse a positive-integer (min 1) query param; `pageSize` caps to `max` instead of erroring. */
-function parsePositiveInt(raw: string | null, fallback: number, name: string, max?: number): number {
-  if (raw === null) {
-    return fallback;
-  }
-
-  const trimmed = raw.trim();
-  if (!/^[0-9]+$/.test(trimmed)) {
-    throw new Error(`Invalid ${name}`);
-  }
-
-  const value = Number(trimmed);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new Error(`Invalid ${name}`);
-  }
-
-  if (max !== undefined && value > max) {
-    return max;
-  }
-
-  return value;
 }
 
 /**

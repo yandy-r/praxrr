@@ -1,4 +1,5 @@
 import type { components } from '$api/v1.d.ts';
+import { createReleaseId } from '$lib/client/utils/uniqueId.ts';
 
 type SimulateScoreResponse = components['schemas']['SimulateScoreResponse'];
 type SimulateScoreContribution = components['schemas']['SimulateScoreContribution'];
@@ -100,16 +101,6 @@ export function sortScoreContributionsByMagnitude(
 
 const MAX_BATCH_TITLES = 50;
 const MAX_TITLE_LENGTH = 500;
-let releaseIdCounter = 0;
-
-function createReleaseId(): string {
-  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.randomUUID === 'function') {
-    return globalThis.crypto.randomUUID();
-  }
-
-  releaseIdCounter += 1;
-  return `release-${Date.now()}-${releaseIdCounter}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 export function parseBatchTitles(rawText: string, mediaType: PresetCategory): SimulateReleaseInput[] {
   if (!rawText.trim()) {

@@ -1,42 +1,17 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { pcdManager, snapshotService } from '$pcd/index.ts';
+import { snapshotService } from '$pcd/index.ts';
 import type { SnapshotType } from '$pcd/index.ts';
 import { logger } from '$logger/logger.ts';
+import { parsePositiveInteger } from '$http/params.ts';
+import { validateDatabaseExists } from '../shared.ts';
 
-const POSITIVE_INTEGER_ID = /^\d+$/;
 const VALID_SNAPSHOT_TYPES: SnapshotType[] = ['auto', 'manual'];
 const DEFAULT_LIMIT = 50;
 const MIN_LIMIT = 1;
 const MAX_LIMIT = 200;
 const DEFAULT_OFFSET = 0;
 const MAX_DESCRIPTION_LENGTH = 1000;
-
-function parseDatabaseId(rawId: string | undefined): { value: number } | { error: string } {
-  if (!rawId) {
-    return { error: 'Missing databaseId' };
-  }
-
-  if (!POSITIVE_INTEGER_ID.test(rawId)) {
-    return { error: 'Invalid databaseId' };
-  }
-
-  const databaseId = Number.parseInt(rawId, 10);
-  if (!Number.isInteger(databaseId) || databaseId <= 0) {
-    return { error: 'Invalid databaseId' };
-  }
-
-  return { value: databaseId };
-}
-
-function validateDatabaseExists(databaseId: number): { exists: true } | { error: string; status: number } {
-  const database = pcdManager.getById(databaseId);
-  if (!database) {
-    return { error: 'Database not found', status: 404 };
-  }
-
-  return { exists: true };
-}
 
 /**
  * GET /api/v1/pcd/{databaseId}/snapshots
@@ -49,7 +24,7 @@ function validateDatabaseExists(databaseId: number): { exists: true } | { error:
  * - offset: optional, integer >= 0 (default 0)
  */
 export const GET: RequestHandler = async ({ params, url }) => {
-  const databaseIdResult = parseDatabaseId(params.databaseId);
+  const databaseIdResult = parsePositiveInteger(params.databaseId, 'databaseId');
   if ('error' in databaseIdResult) {
     return json({ error: databaseIdResult.error }, { status: 400 });
   }
@@ -119,7 +94,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
  * - description: optional string description for the snapshot
  */
 export const POST: RequestHandler = async ({ params, request }) => {
-  const databaseIdResult = parseDatabaseId(params.databaseId);
+  const databaseIdResult = parsePositiveInteger(params.databaseId, 'databaseId');
   if ('error' in databaseIdResult) {
     return json({ error: databaseIdResult.error }, { status: 400 });
   }

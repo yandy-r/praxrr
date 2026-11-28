@@ -9,30 +9,12 @@ import {
   createRadarrQualityDefinitions,
   createSonarrQualityDefinitions,
 } from '$pcd/entities/mediaManagement/quality-definitions/create.ts';
+import { failWithDomainError } from '../domainError.ts';
 
-const QUALITY_DEFINITION_UNSUPPORTED_ERROR_PREFIX = 'Unsupported quality names for quality definitions';
 const SUPPORTED_QUALITY_DEFINITION_ARR_TYPES = ['radarr', 'sonarr', 'lidarr'] as const;
-
-type QualityDefinitionsBadRequestCode =
-  'quality_definitions_duplicate_qualities' | 'quality_definitions_duplicate_name' | 'quality_definitions_unmapped';
-
-interface QualityDefinitionsBadRequestError extends Error {
-  status: 400;
-  code: QualityDefinitionsBadRequestCode;
-}
 
 function isSupportedQualityDefinitionsArrType(value: FormDataEntryValue | null): value is ArrAppType {
   return typeof value === 'string' && SUPPORTED_QUALITY_DEFINITION_ARR_TYPES.some((arrType) => arrType === value);
-}
-
-function isQualityDefinitionsBadRequestError(value: unknown): value is QualityDefinitionsBadRequestError {
-  return (
-    value instanceof Error &&
-    'status' in value &&
-    (value as { status?: unknown }).status === 400 &&
-    'code' in value &&
-    typeof (value as { code?: unknown }).code === 'string'
-  );
 }
 
 export const load: ServerLoad = async ({ params, parent }) => {
@@ -65,51 +47,6 @@ export const load: ServerLoad = async ({ params, parent }) => {
     lidarrQualities,
   };
 };
-
-function isUnmappedQualityError(message: string): boolean {
-  return (
-    message.startsWith(QUALITY_DEFINITION_UNSUPPORTED_ERROR_PREFIX) ||
-    message.toLowerCase().includes('unsupported quality')
-  );
-}
-
-function getQualityDefinitionsBadRequestCode(message: string): QualityDefinitionsBadRequestCode | null {
-  if (isUnmappedQualityError(message)) {
-    return 'quality_definitions_unmapped';
-  }
-
-  if (message.toLowerCase().includes('duplicate quality')) {
-    return 'quality_definitions_duplicate_qualities';
-  }
-
-  if (message.includes('already exists') || message.toLowerCase().includes('duplicate')) {
-    return 'quality_definitions_duplicate_name';
-  }
-
-  return null;
-}
-
-function failWithDomainError(errorValue: unknown, fallbackMessage: string) {
-  const message = errorValue instanceof Error ? errorValue.message : fallbackMessage;
-  const code = isQualityDefinitionsBadRequestError(errorValue)
-    ? errorValue.code
-    : getQualityDefinitionsBadRequestCode(message);
-
-  if (code) {
-    return fail(400, {
-      status: 400,
-      message,
-      error: message,
-      code,
-    });
-  }
-
-  return fail(500, {
-    status: 500,
-    message,
-    error: message,
-  });
-}
 
 export const actions: Actions = {
   default: async ({ request, params }) => {

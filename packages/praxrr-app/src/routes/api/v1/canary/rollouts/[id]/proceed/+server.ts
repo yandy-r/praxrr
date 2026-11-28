@@ -8,26 +8,9 @@ import {
   isCanaryStaleTokenError,
   isCanaryStateError,
 } from '$sync/canary/errors.ts';
+import { parsePositiveInteger } from '$http/params.ts';
 
-const POSITIVE_INTEGER_ID = /^\d+$/;
 const MAX_BODY_BYTES = 8 * 1024;
-
-function parsePositiveInteger(rawId: string | undefined, fieldName: string): { value: number } | { error: string } {
-  if (!rawId) {
-    return { error: `Missing ${fieldName}` };
-  }
-
-  if (!POSITIVE_INTEGER_ID.test(rawId)) {
-    return { error: `Invalid ${fieldName}` };
-  }
-
-  const id = Number.parseInt(rawId, 10);
-  if (!Number.isInteger(id) || id <= 0) {
-    return { error: `Invalid ${fieldName}` };
-  }
-
-  return { value: id };
-}
 
 /**
  * POST /api/v1/canary/rollouts/{id}/proceed

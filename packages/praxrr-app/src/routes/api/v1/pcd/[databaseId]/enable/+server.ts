@@ -3,17 +3,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { pcdManager, ReenableError } from '$pcd/index.ts';
 import { logger } from '$logger/logger.ts';
 import { schedulePcdSyncForDatabase } from '$jobs/schedule.ts';
-
-const POSITIVE_INTEGER_ID = /^\d+$/;
-
-/** Parse a strictly positive safe-integer path segment, or describe why it is invalid. */
-function parsePositiveInteger(rawId: string | undefined, fieldName: string): { value: number } | { error: string } {
-  if (!rawId) return { error: `Missing ${fieldName}` };
-  if (!POSITIVE_INTEGER_ID.test(rawId)) return { error: `Invalid ${fieldName}` };
-  const id = Number.parseInt(rawId, 10);
-  if (!Number.isSafeInteger(id) || id <= 0) return { error: `Invalid ${fieldName}` };
-  return { value: id };
-}
+import { parsePositiveInteger } from '$http/params.ts';
 
 /**
  * POST /api/v1/pcd/{databaseId}/enable
