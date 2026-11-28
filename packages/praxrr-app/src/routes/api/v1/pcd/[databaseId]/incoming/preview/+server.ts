@@ -4,25 +4,7 @@ import { pcdManager } from '$pcd/index.ts';
 import { previewIncoming } from '$pcd/incoming/preview.ts';
 import { IncomingPreviewError, incomingPreviewErrorStatus } from '$pcd/incoming/types.ts';
 import { logger } from '$logger/logger.ts';
-
-const POSITIVE_INTEGER_ID = /^\d+$/;
-
-function parseDatabaseId(rawId: string | undefined): { value: number } | { error: string } {
-  if (!rawId) {
-    return { error: 'Missing databaseId' };
-  }
-
-  if (!POSITIVE_INTEGER_ID.test(rawId)) {
-    return { error: 'Invalid databaseId' };
-  }
-
-  const id = Number.parseInt(rawId, 10);
-  if (!Number.isInteger(id) || id <= 0) {
-    return { error: 'Invalid databaseId' };
-  }
-
-  return { value: id };
-}
+import { parsePositiveInteger } from '$http/params.ts';
 
 const INCOMING_PREVIEW_MESSAGES = {
   sync_in_progress: 'A sync is currently running for this database; try again once it finishes',
@@ -39,7 +21,7 @@ const INCOMING_PREVIEW_MESSAGES = {
  * Never changes pcd_ops, pcd_op_history, the clone's HEAD or its working tree.
  */
 export const GET: RequestHandler = async ({ params }) => {
-  const databaseIdResult = parseDatabaseId(params.databaseId);
+  const databaseIdResult = parsePositiveInteger(params.databaseId, 'databaseId');
   if ('error' in databaseIdResult) {
     return json({ error: databaseIdResult.error }, { status: 400 });
   }

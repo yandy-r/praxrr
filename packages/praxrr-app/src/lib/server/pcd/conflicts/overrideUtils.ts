@@ -180,6 +180,26 @@ export function normalizeTags(value: unknown): string[] {
   return Array.from(set).sort();
 }
 
+export function resolveTags(current: string[], desiredState: StoredDesiredState): string[] {
+  const desiredTags = desiredState.tags;
+  if (Array.isArray(desiredTags)) {
+    return normalizeTags(desiredTags);
+  }
+  if (desiredTags && typeof desiredTags === 'object') {
+    const add = Array.isArray((desiredTags as { add?: unknown }).add)
+      ? ((desiredTags as { add: unknown[] }).add as unknown[]).map((tag) => String(tag))
+      : [];
+    const remove = Array.isArray((desiredTags as { remove?: unknown }).remove)
+      ? ((desiredTags as { remove: unknown[] }).remove as unknown[]).map((tag) => String(tag))
+      : [];
+    const set = new Set(current);
+    for (const tag of remove) set.delete(tag);
+    for (const tag of add) set.add(tag);
+    return Array.from(set);
+  }
+  return current;
+}
+
 export function tagsEqual(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
   const sortedA = [...a].sort();

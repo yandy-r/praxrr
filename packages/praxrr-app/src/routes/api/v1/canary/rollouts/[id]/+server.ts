@@ -2,27 +2,9 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
 import { logger } from '$logger/logger.ts';
+import { parsePositiveInteger } from '$http/params.ts';
 
 type ErrorResponse = { error: string };
-
-const POSITIVE_INTEGER_ID = /^\d+$/;
-
-function parsePositiveInteger(rawId: string | undefined, fieldName: string): { value: number } | { error: string } {
-  if (!rawId) {
-    return { error: `Missing ${fieldName}` };
-  }
-
-  if (!POSITIVE_INTEGER_ID.test(rawId)) {
-    return { error: `Invalid ${fieldName}` };
-  }
-
-  const id = Number.parseInt(rawId, 10);
-  if (!Number.isInteger(id) || id <= 0) {
-    return { error: `Invalid ${fieldName}` };
-  }
-
-  return { value: id };
-}
 
 /**
  * GET /api/v1/canary/rollouts/{id}

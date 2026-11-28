@@ -6,23 +6,13 @@ import type { PCDCache } from '$pcd/index.ts';
 import { type OperationLayer, writeOperation } from '$pcd/index.ts';
 import type { QualityDefinitionEntry, QualityDefinitionsConfig } from '$shared/pcd/display.ts';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
+import { getQualityDefinitionsStorage } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
 import {
-  getQualityApiMappings,
-  getQualityDefinitionsStorage,
-} from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
-
-type QualityDefinitionsType = 'radarr' | 'sonarr' | 'lidarr';
-
-const QUALITY_DEFINITION_UNMAPPED_ERROR_PREFIX = 'Unsupported quality names for quality definitions';
-const QUALITY_DEFINITION_DUPLICATE_QUALITIES_ERROR = 'Quality definitions cannot contain duplicate quality names';
-
-type QualityDefinitionsBadRequestCode =
-  'quality_definitions_duplicate_qualities' | 'quality_definitions_duplicate_name' | 'quality_definitions_unmapped';
-
-interface QualityDefinitionsBadRequestError extends Error {
-  status: 400;
-  code: QualityDefinitionsBadRequestCode;
-}
+  createBadRequestError,
+  ensureMappedEntries,
+  ensureUniqueEntries,
+  type QualityDefinitionsType,
+} from '$pcd/entities/mediaManagement/quality-definitions/create.ts';
 
 export interface UpdateQualityDefinitionsInput {
   name: string;
@@ -47,20 +37,6 @@ export function updateSonarrQualityDefinitions(options: UpdateQualityDefinitions
 
 export function updateLidarrQualityDefinitions(options: UpdateQualityDefinitionsOptions) {
   return updateQualityDefinitions(options, 'lidarr');
-}
-
-function createBadRequestError(
-  message: string,
-  code: QualityDefinitionsBadRequestCode
-): QualityDefinitionsBadRequestError {
-  const err = new Error(message) as QualityDefinitionsBadRequestError;
-  err.status = 400;
-  err.code = code;
-  return err;
-}
-
-function formatUnmappedError(qualityDefinitionsType: QualityDefinitionsType, unmappedEntries: string[]): string {
-  return `${QUALITY_DEFINITION_UNMAPPED_ERROR_PREFIX} for ${qualityDefinitionsType}: ${unmappedEntries.join(', ')}`;
 }
 
 async function updateQualityDefinitions(
@@ -258,46 +234,4 @@ function isSameEntries(current: QualityDefinitionEntry[], next: QualityDefinitio
       .sort((a, b) => a.quality_name.localeCompare(b.quality_name));
 
   return JSON.stringify(normalize(current)) === JSON.stringify(normalize(next));
-}
-
-function ensureUniqueEntries(entries: QualityDefinitionEntry[]) {
-  const normalized = entries.map((entry) => entry.quality_name.trim().toLowerCase());
-  const unique = new Set(normalized);
-  if (unique.size !== normalized.length) {
-    throw createBadRequestError(
-      QUALITY_DEFINITION_DUPLICATE_QUALITIES_ERROR,
-      'quality_definitions_duplicate_qualities'
-    );
-  }
-}
-
-async function ensureMappedEntries(
-  cache: PCDCache,
-  qualityDefinitionsType: QualityDefinitionsType,
-  entries: QualityDefinitionEntry[]
-) {
-  const { qualityToApiName } = await getQualityApiMappings(cache, qualityDefinitionsType);
-  const unmappedEntries: string[] = [];
-  const seenQualityNames = new Set<string>();
-
-  for (const entry of entries) {
-    const qualityName = entry.quality_name.trim();
-    const normalizedQualityName = qualityName.toLowerCase();
-    if (qualityToApiName.has(normalizedQualityName)) {
-      continue;
-    }
-
-    if (!seenQualityNames.has(normalizedQualityName)) {
-      unmappedEntries.push(qualityName);
-      seenQualityNames.add(normalizedQualityName);
-    }
-  }
-
-  if (unmappedEntries.length > 0) {
-    unmappedEntries.sort((a, b) => a.localeCompare(b));
-    throw createBadRequestError(
-      formatUnmappedError(qualityDefinitionsType, unmappedEntries),
-      'quality_definitions_unmapped'
-    );
-  }
 }

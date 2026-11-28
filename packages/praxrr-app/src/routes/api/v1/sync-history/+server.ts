@@ -6,6 +6,7 @@ import { parseDateBound } from '$sync/syncHistory/filters.ts';
 import type { SyncOperationStatus, SyncTrigger } from '$sync/syncHistory/types.ts';
 import { isSyncPreviewArrType, type SyncPreviewArrType, type SyncPreviewSection } from '$sync/preview/types.ts';
 import { logger } from '$logger/logger.ts';
+import { parsePositiveInt } from '$http/params.ts';
 
 type ErrorResponse = { error: string };
 
@@ -30,32 +31,6 @@ interface ListQuery {
   filters: SyncHistoryFilters;
   page: number;
   pageSize: number;
-}
-
-/**
- * Parse a required positive integer (min 1) query param, or throw on a
- * non-numeric / out-of-range value. `pageSize` caps to `max` instead of erroring.
- */
-function parsePositiveInt(raw: string | null, fallback: number, name: string, max?: number): number {
-  if (raw === null) {
-    return fallback;
-  }
-
-  const trimmed = raw.trim();
-  if (!/^[0-9]+$/.test(trimmed)) {
-    throw new Error(`Invalid ${name}`);
-  }
-
-  const value = Number(trimmed);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new Error(`Invalid ${name}`);
-  }
-
-  if (max !== undefined && value > max) {
-    return max;
-  }
-
-  return value;
 }
 
 /**

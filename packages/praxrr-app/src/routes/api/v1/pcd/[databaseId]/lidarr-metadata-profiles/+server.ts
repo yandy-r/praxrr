@@ -1,10 +1,12 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { internalErrorResponse } from '$http/internalError.ts';
-import { canWriteToBase, parseOperationLayer, pcdManager, type OperationLayer, type PCDCache } from '$pcd/index.ts';
+import { canWriteToBase, parseOperationLayer, type OperationLayer, type PCDCache } from '$pcd/index.ts';
 import type { LidarrMetadataProfileListItem } from '$shared/pcd/display.ts';
 import type { PortableMetadataProfileType } from '$shared/pcd/portable.ts';
 import * as metadataProfiles from '$pcd/entities/metadataProfiles/index.ts';
+import { parsePositiveInteger } from '$http/params.ts';
+import { getDatabase } from '../shared.ts';
+import { metadataProfileErrorResponse } from './shared.ts';
 
 interface ProfileTypeInput {
   id: number;
@@ -30,7 +32,6 @@ interface CreateMetadataProfileRequest {
   releaseStatuses: ProfileTypeInput[];
 }
 
-const POSITIVE_INTEGER_ID = /^\d+$/;
 const RESERVED_METADATA_PROFILE_NAME = 'none';
 const MIN_SELECTION_ERROR = 'Each metadata profile section must include at least one allowed entry';
 const LIDARR_METADATA_PROFILE_SCHEMA_ERROR = 'This database does not expose Lidarr metadata profile tables';
@@ -41,37 +42,6 @@ const LIDARR_TABLE_QUERY_ERRORS = [
   'no such table: lidarr_metadata_profile_secondary_types',
   'no such table: lidarr_metadata_profile_release_statuses',
 ];
-
-function parseDatabaseId(rawId: string | undefined): { value: number } | { error: string } {
-  if (!rawId) {
-    return { error: 'Missing databaseId' };
-  }
-
-  if (!POSITIVE_INTEGER_ID.test(rawId)) {
-    return { error: 'Invalid databaseId' };
-  }
-
-  const databaseId = Number.parseInt(rawId, 10);
-  if (!Number.isInteger(databaseId) || databaseId <= 0) {
-    return { error: 'Invalid databaseId' };
-  }
-
-  return { value: databaseId };
-}
-
-function getDatabase(databaseId: number): { value: PCDCache } | { error: string; status: number } {
-  const database = pcdManager.getById(databaseId);
-  if (!database) {
-    return { error: 'Database not found', status: 404 };
-  }
-
-  const cache = pcdManager.getCache(databaseId);
-  if (!cache) {
-    return { error: 'Database cache not available', status: 500 };
-  }
-
-  return { value: cache };
-}
 
 function isLidarrMetadataProfileSchemaError(message: string): boolean {
   return LIDARR_TABLE_QUERY_ERRORS.some((fragment) => message.includes(fragment));
@@ -234,29 +204,6 @@ function toMetadataProfileListItemRows(
   }));
 }
 
-const METADATA_PROFILE_FAILED_MESSAGE = 'Metadata profile request failed. Check the server logs for details.';
-
-/**
- * Build an error response: 4xx keeps its specific (validation/not-found/permission) message;
- * 5xx returns a fixed message plus a stable code and logs the raw detail server-side.
- */
-async function metadataProfileErrorResponse(
-  rawError: unknown,
-  message: string,
-  status: number,
-  operation: string
-): Promise<Response> {
-  if (status < 500) {
-    return json({ error: message }, { status });
-  }
-  return await internalErrorResponse(rawError, {
-    message: METADATA_PROFILE_FAILED_MESSAGE,
-    code: 'metadata_profile_request_failed',
-    source: 'LidarrMetadataProfilesApi',
-    logMessage: `Lidarr metadata profile ${operation} failed`,
-  });
-}
-
 function getWriteErrorStatus(message: string): number {
   if (isLidarrMetadataProfileSchemaError(message)) {
     return 400;
@@ -294,7 +241,7 @@ function getWriteErrorStatus(message: string): number {
  * Returns profile summary rows including counts and updated timestamps.
  */
 export const GET: RequestHandler = async ({ params }) => {
-  const databaseIdResult = parseDatabaseId(params.databaseId);
+  const databaseIdResult = parsePositiveInteger(params.databaseId, 'databaseId');
   if ('error' in databaseIdResult) {
     return json({ error: databaseIdResult.error }, { status: 400 });
   }
@@ -349,7 +296,7 @@ export const GET: RequestHandler = async ({ params }) => {
  * - releaseStatuses: list of allowed release statuses
  */
 export const POST: RequestHandler = async ({ params, request }) => {
-  const databaseIdResult = parseDatabaseId(params.databaseId);
+  const databaseIdResult = parsePositiveInteger(params.databaseId, 'databaseId');
   if ('error' in databaseIdResult) {
     return json({ error: databaseIdResult.error }, { status: 400 });
   }

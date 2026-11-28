@@ -1,45 +1,20 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { pcdManager, snapshotService } from '$pcd/index.ts';
+import { snapshotService } from '$pcd/index.ts';
 import {
   isRollbackPostVerifyError,
   isRollbackStaleError,
   isRollbackUnverifiableError,
 } from '$pcd/snapshots/rollback/types.ts';
 import { internalErrorResponse } from '$http/internalError.ts';
+import { parsePositiveInteger } from '$http/params.ts';
+import { validateDatabaseExists } from '../../../shared.ts';
 
-const POSITIVE_INTEGER_ID = /^\d+$/;
 const MAX_BODY_BYTES = 8 * 1024;
 const LOG_SOURCE = 'SnapshotRollbackApi';
 const ROLLBACK_POST_VERIFY_FAILED_MESSAGE =
   'Rollback could not be verified after it was applied. Check the server logs for details.';
 const ROLLBACK_FAILED_MESSAGE = 'Failed to execute rollback. Check the server logs for details.';
-
-function parsePositiveInteger(rawId: string | undefined, fieldName: string): { value: number } | { error: string } {
-  if (!rawId) {
-    return { error: `Missing ${fieldName}` };
-  }
-
-  if (!POSITIVE_INTEGER_ID.test(rawId)) {
-    return { error: `Invalid ${fieldName}` };
-  }
-
-  const id = Number.parseInt(rawId, 10);
-  if (!Number.isInteger(id) || id <= 0) {
-    return { error: `Invalid ${fieldName}` };
-  }
-
-  return { value: id };
-}
-
-function validateDatabaseExists(databaseId: number): { exists: true } | { error: string; status: number } {
-  const database = pcdManager.getById(databaseId);
-  if (!database) {
-    return { error: 'Database not found', status: 404 };
-  }
-
-  return { exists: true };
-}
 
 /**
  * POST /api/v1/pcd/{databaseId}/snapshots/{snapshotId}/rollback
