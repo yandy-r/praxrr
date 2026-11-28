@@ -17,10 +17,6 @@ import { getCache } from '../database/registry.ts';
 import { withRepoImportWriteContext } from './writer.ts';
 import type { SkippedEntityNames } from '../entities/deserialize.ts';
 
-let compileForTests: typeof compile = compile;
-let getCacheForTests = getCache;
-let getRegisteredCacheForTests = getRegisteredCache;
-
 /**
  * Build the ephemeral import cache: a read-only replay of schema + base + tweaks
  * with the refresh set removed from the published base layer (so refreshed
@@ -46,16 +42,22 @@ async function buildImportCache(
   }
   return cache;
 }
-let buildImportCacheForTests = buildImportCache;
 type RepoImportWriteContext = Parameters<typeof withRepoImportWriteContext>[0];
 type RepoImportWriteContextRunner = (
   context: RepoImportWriteContext,
   callback: () => Promise<unknown>
 ) => Promise<unknown>;
-let withRepoImportWriteContextForTests: RepoImportWriteContextRunner =
-  withRepoImportWriteContext as unknown as RepoImportWriteContextRunner;
-let readMigrationEntitySourcesForTests = readMigrationEntitySources;
-let buildPublishedRepoBaseOpIndexForTests = buildPublishedRepoBaseOpIndex;
+
+/** Dependencies `importBaseOps` resolves at call time; tests patch properties in place. */
+export const __testOnly_importBaseOpsDeps = {
+  readMigrationEntitySources,
+  buildPublishedRepoBaseOpIndex,
+  buildImportCache,
+  getRegisteredCache,
+  getCache,
+  withRepoImportWriteContext: withRepoImportWriteContext as unknown as RepoImportWriteContextRunner,
+  compile,
+};
 
 export const ENTITY_OP_FILENAME_PREFIX = 'entities/';
 const ENTITY_TABLE_BY_STABLE_KEY = {
@@ -386,66 +388,6 @@ export interface ImportBaseOpsResult {
   orphaned: number;
 }
 
-export function __testOnly_setReadMigrationEntitySources(
-  reader: (pcdPath: string) => Promise<{ candidates: MigrationEntityCandidate[]; issues: MigrationReaderIssue[] }>
-): void {
-  readMigrationEntitySourcesForTests = reader;
-}
-
-export function __testOnly_setBuildPublishedRepoBaseOpIndex(builder: (databaseId: number) => RepoOpIndex): void {
-  buildPublishedRepoBaseOpIndexForTests = builder;
-}
-
-export function __testOnly_resetBuildPublishedRepoBaseOpIndex(): void {
-  buildPublishedRepoBaseOpIndexForTests = buildPublishedRepoBaseOpIndex;
-}
-
-export function __testOnly_resetReadMigrationEntitySources(): void {
-  readMigrationEntitySourcesForTests = readMigrationEntitySources;
-}
-
-export function __testOnly_setCompile(compilerFn: typeof compile): void {
-  compileForTests = compilerFn;
-}
-
-export function __testOnly_resetCompile(): void {
-  compileForTests = compile;
-}
-
-export function __testOnly_setWithRepoImportWriteContext(writer: RepoImportWriteContextRunner): void {
-  withRepoImportWriteContextForTests = writer;
-}
-
-export function __testOnly_resetWithRepoImportWriteContext(): void {
-  withRepoImportWriteContextForTests = withRepoImportWriteContext as unknown as RepoImportWriteContextRunner;
-}
-
-export function __testOnly_setGetCache(getCacheImpl: typeof getCache): void {
-  getCacheForTests = getCacheImpl;
-}
-
-export function __testOnly_resetGetCache(): void {
-  getCacheForTests = getCache;
-}
-
-export function __testOnly_setGetRegisteredCache(getRegisteredCacheImpl: typeof getRegisteredCache): void {
-  getRegisteredCacheForTests = getRegisteredCacheImpl;
-}
-
-export function __testOnly_resetGetRegisteredCache(): void {
-  getRegisteredCacheForTests = getRegisteredCache;
-}
-
-export function __testOnly_setBuildImportCache(
-  builder: (pcdPath: string, databaseId: number, excludeOpIds: ReadonlySet<number>) => Promise<PCDCache>
-): void {
-  buildImportCacheForTests = builder;
-}
-
-export function __testOnly_resetBuildImportCache(): void {
-  buildImportCacheForTests = buildImportCache;
-}
-
 /**
  * Roll a failed import back (partial imports must never persist — YAN-466): every
  * pre-import `pcd_ops` row of the database (both layers — the final compile's
@@ -476,7 +418,8 @@ async function rollbackFailedImport(
 }
 
 export async function importBaseOps(databaseId: number, pcdPath: string): Promise<ImportBaseOpsResult> {
-  const migrationReaderResult = await readMigrationEntitySourcesForTests(pcdPath);
+  const deps = __testOnly_importBaseOpsDeps;
+  const migrationReaderResult = await deps.readMigrationEntitySources(pcdPath);
 
   if (migrationReaderResult.issues.length > 0) {
     throw new MigrationReaderError(pcdPath, migrationReaderResult.issues);
@@ -490,7 +433,7 @@ export async function importBaseOps(databaseId: number, pcdPath: string): Promis
   let orphaned = 0;
 
   if (migrationCandidates.length > 0) {
-    const repoOpIndex = buildPublishedRepoBaseOpIndexForTests(databaseId);
+    const repoOpIndex = deps.buildPublishedRepoBaseOpIndex(databaseId);
     const repoOpIdsToRefresh = new Set<number>();
 
     for (const candidate of migrationCandidates) {
@@ -506,8 +449,8 @@ export async function importBaseOps(databaseId: number, pcdPath: string): Promis
     const snapshot = pcdOpsQueries.listByDatabase(databaseId);
     const created: CreatedOpRecord = { opIds: [], historyIds: [], updatedOpIds: [] };
 
-    const importCache = await buildImportCacheForTests(pcdPath, databaseId, repoOpIdsToRefresh);
-    const registeredCache = getRegisteredCacheForTests(databaseId);
+    const importCache = await deps.buildImportCache(pcdPath, databaseId, repoOpIdsToRefresh);
+    const registeredCache = deps.getRegisteredCache(databaseId);
 
     try {
       const sortedCandidates = sortMigrationCandidatesByImportOrder(migrationCandidates);
@@ -519,7 +462,7 @@ export async function importBaseOps(databaseId: number, pcdPath: string): Promis
         await withScopedCache(databaseId, importCache, async () => {
           for (let i = 0; i < sortedCandidates.length; i++) {
             const candidate = sortedCandidates[i];
-            const cache = getCacheForTests(databaseId);
+            const cache = deps.getCache(databaseId);
             if (!cache) {
               throw new Error(`Cache not available while importing migration entity "${candidate.relativePath}"`);
             }
@@ -543,7 +486,7 @@ export async function importBaseOps(databaseId: number, pcdPath: string): Promis
               continue;
             }
 
-            await withRepoImportWriteContextForTests(
+            await deps.withRepoImportWriteContext(
               {
                 filenamePrefix: `${ENTITY_OP_FILENAME_PREFIX}${candidate.relativePath}`,
                 sequenceStart: YAML_SEQUENCE_BASE + i * YAML_SEQUENCE_STRIDE,
@@ -585,7 +528,7 @@ export async function importBaseOps(databaseId: number, pcdPath: string): Promis
 
         // Single full compile after the import completes: user ops are only ever
         // evaluated against the complete refreshed base layer (YAN-461).
-        await compileForTests(pcdPath, databaseId);
+        await deps.compile(pcdPath, databaseId);
       });
     } catch (error) {
       await rollbackFailedImport(databaseId, snapshot, created);

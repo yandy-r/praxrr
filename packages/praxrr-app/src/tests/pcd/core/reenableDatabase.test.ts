@@ -11,12 +11,7 @@ import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
 import { getCache, getCachedDatabaseIds } from '$pcd/database/registry.ts';
 import { compile, invalidate } from '$pcd/database/compiler.ts';
 import { withDatabaseOverrideLock } from '$pcd/conflicts/override.ts';
-import {
-  __testOnly_resetCompile,
-  __testOnly_resetReadMigrationEntitySources,
-  __testOnly_setCompile,
-  __testOnly_setReadMigrationEntitySources,
-} from '$pcd/ops/importBaseOps.ts';
+import { __testOnly_importBaseOpsDeps as importDeps } from '$pcd/ops/importBaseOps.ts';
 import type { MigrationEntityCandidate } from '$pcd/migration/reader.ts';
 import { pcdManager, ReenableError } from '$pcd/index.ts';
 import { bundleTest, createPcd, liveCache, namesIn, regexData, seedEntity } from '../bundles/bundleTestHelpers.ts';
@@ -217,12 +212,12 @@ bundleTest('reenable: a stale registered cache is not served when the rebuild fa
 bundleTest('reenable: a failing repo import rolls back and ends disabled with no cache', async () => {
   const databaseId = await createPcd();
   simulateAutoDisable(databaseId);
-  __testOnly_setReadMigrationEntitySources(() =>
+  const original = { ...importDeps };
+  importDeps.readMigrationEntitySources = () =>
     Promise.resolve({
       candidates: [probeCandidate(() => Promise.resolve({ success: false, error: 'boom: secret detail' }))],
       issues: [],
-    })
-  );
+    });
   try {
     let error: unknown;
     try {
@@ -235,7 +230,7 @@ bundleTest('reenable: a failing repo import rolls back and ends disabled with no
     assertFalse(isEnabled(databaseId));
     assertEquals(getCache(databaseId), undefined);
   } finally {
-    __testOnly_resetReadMigrationEntitySources();
+    Object.assign(importDeps, original);
   }
 });
 
@@ -243,7 +238,8 @@ bundleTest('reenable: the instance stays disabled during import and compile and 
   const databaseId = await createPcd();
   simulateAutoDisable(databaseId);
   const observed: Record<string, boolean> = {};
-  __testOnly_setReadMigrationEntitySources(() =>
+  const original = { ...importDeps };
+  importDeps.readMigrationEntitySources = () =>
     Promise.resolve({
       candidates: [
         probeCandidate(() => {
@@ -252,17 +248,15 @@ bundleTest('reenable: the instance stays disabled during import and compile and 
         }),
       ],
       issues: [],
-    })
-  );
-  __testOnly_setCompile(async (pcdPath, id) => {
+    });
+  importDeps.compile = async (pcdPath, id) => {
     observed.duringCompile = isEnabled(databaseId);
     return await compile(pcdPath, id);
-  });
+  };
   try {
     assertEquals(await pcdManager.reenable(databaseId), { status: 'enabled' });
   } finally {
-    __testOnly_resetCompile();
-    __testOnly_resetReadMigrationEntitySources();
+    Object.assign(importDeps, original);
   }
 
   assertEquals(observed, { duringImport: false, duringCompile: false });

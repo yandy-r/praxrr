@@ -29,20 +29,11 @@ function migrationEntry(identity: TestStableIdentity | null, sourcePath: string)
   };
 }
 
-const { __testOnly_validateStableIdentityConflicts, importBaseOps, MigrationReaderError } = importBaseOpsModule;
 const {
-  __testOnly_setReadMigrationEntitySources,
-  __testOnly_resetReadMigrationEntitySources,
-  __testOnly_setCompile,
-  __testOnly_resetCompile,
-  __testOnly_setWithRepoImportWriteContext,
-  __testOnly_resetWithRepoImportWriteContext,
-  __testOnly_setGetCache,
-  __testOnly_resetGetCache,
-  __testOnly_setGetRegisteredCache,
-  __testOnly_resetGetRegisteredCache,
-  __testOnly_setBuildImportCache,
-  __testOnly_resetBuildImportCache,
+  __testOnly_importBaseOpsDeps: deps,
+  __testOnly_validateStableIdentityConflicts,
+  importBaseOps,
+  MigrationReaderError,
 } = importBaseOpsModule;
 
 function patch<T extends object, K extends keyof T>(target: T, key: K, replacement: T[K], restores: Restore[]): void {
@@ -203,27 +194,31 @@ Deno.test('importBaseOps: throws on duplicate migration stable identities during
   };
 
   try {
-    __testOnly_setReadMigrationEntitySources(() =>
-      Promise.resolve({
-        candidates: [
-          buildCandidate('custom-formats/conflict-1.yaml', 'custom_format', first, () =>
-            Promise.resolve({ success: true })
-          ),
-          buildCandidate('custom-formats/conflict-2.yaml', 'custom_format', second, () =>
-            Promise.resolve({ success: true })
-          ),
-        ],
-        issues: [],
-      })
+    patch(
+      deps,
+      'readMigrationEntitySources',
+      () =>
+        Promise.resolve({
+          candidates: [
+            buildCandidate('custom-formats/conflict-1.yaml', 'custom_format', first, () =>
+              Promise.resolve({ success: true })
+            ),
+            buildCandidate('custom-formats/conflict-2.yaml', 'custom_format', second, () =>
+              Promise.resolve({ success: true })
+            ),
+          ],
+          issues: [],
+        }),
+      restores
     );
-    restores.push(__testOnly_resetReadMigrationEntitySources);
 
-    __testOnly_setGetCache(
-      () => ({ getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'] }) as unknown as PCDCache
+    patch(
+      deps,
+      'getCache',
+      () => ({ getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'] }) as unknown as PCDCache,
+      restores
     );
-    restores.push(__testOnly_resetGetCache);
-    __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-    restores.push(__testOnly_resetCompile);
+    patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
 
     await assertRejects(
       async () => {
@@ -247,53 +242,53 @@ Deno.test('importBaseOps: skips entities already present in the base cache', asy
   const calls: string[] = [];
 
   try {
-    __testOnly_setReadMigrationEntitySources(() =>
-      Promise.resolve({
-        candidates: [
-          buildCandidate(
-            'quality-profiles/default.yaml',
-            'quality_profile',
-            {
-              key: 'quality_profile_name',
-              value: 'Default',
-              kind: 'stable',
-            },
-            () => {
-              calls.push('quality_profile');
-              return Promise.resolve({ success: true });
-            }
-          ),
-          buildCandidate(
-            'custom-formats/legacy.yaml',
-            'custom_format',
-            {
-              key: 'custom_format_name',
-              value: 'Legacy Custom',
-              kind: 'stable',
-            },
-            () => {
-              calls.push('custom_format');
-              return Promise.resolve({ success: true });
-            }
-          ),
-        ],
-        issues: [],
-      })
+    patch(
+      deps,
+      'readMigrationEntitySources',
+      () =>
+        Promise.resolve({
+          candidates: [
+            buildCandidate(
+              'quality-profiles/default.yaml',
+              'quality_profile',
+              {
+                key: 'quality_profile_name',
+                value: 'Default',
+                kind: 'stable',
+              },
+              () => {
+                calls.push('quality_profile');
+                return Promise.resolve({ success: true });
+              }
+            ),
+            buildCandidate(
+              'custom-formats/legacy.yaml',
+              'custom_format',
+              {
+                key: 'custom_format_name',
+                value: 'Legacy Custom',
+                kind: 'stable',
+              },
+              () => {
+                calls.push('custom_format');
+                return Promise.resolve({ success: true });
+              }
+            ),
+          ],
+          issues: [],
+        }),
+      restores
     );
-    restores.push(__testOnly_resetReadMigrationEntitySources);
 
     const importCache = presentCache();
-    __testOnly_setBuildImportCache(() => Promise.resolve(importCache));
-    restores.push(__testOnly_resetBuildImportCache);
-    __testOnly_setGetCache(() => importCache);
-    restores.push(__testOnly_resetGetCache);
+    patch(deps, 'buildImportCache', () => Promise.resolve(importCache), restores);
+    patch(deps, 'getCache', () => importCache, restores);
 
     patchOpsTable(() => [], restores);
 
     patch(pcdOpsQueries, 'markBaseOrphaned', () => 0, restores);
 
-    __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-    restores.push(__testOnly_resetCompile);
+    patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
 
     const result = await importBaseOps(databaseId, tempDir);
 
@@ -315,30 +310,31 @@ Deno.test('importBaseOps: reimports entities already present in published repo b
   const updates: Array<{ id: number; state?: string; lastSeenInRepoAt?: string | null }> = [];
 
   try {
-    __testOnly_setReadMigrationEntitySources(() =>
-      Promise.resolve({
-        candidates: [
-          buildCandidate(
-            'quality-profiles/default.yaml',
-            'quality_profile',
-            {
-              key: 'quality_profile_name',
-              value: 'Default',
-              kind: 'stable',
-            },
-            () => Promise.resolve({ success: true })
-          ),
-        ],
-        issues: [],
-      })
+    patch(
+      deps,
+      'readMigrationEntitySources',
+      () =>
+        Promise.resolve({
+          candidates: [
+            buildCandidate(
+              'quality-profiles/default.yaml',
+              'quality_profile',
+              {
+                key: 'quality_profile_name',
+                value: 'Default',
+                kind: 'stable',
+              },
+              () => Promise.resolve({ success: true })
+            ),
+          ],
+          issues: [],
+        }),
+      restores
     );
-    restores.push(__testOnly_resetReadMigrationEntitySources);
 
     const importCache = absentCache();
-    __testOnly_setBuildImportCache(() => Promise.resolve(importCache));
-    restores.push(__testOnly_resetBuildImportCache);
-    __testOnly_setGetCache(() => importCache);
-    restores.push(__testOnly_resetGetCache);
+    patch(deps, 'buildImportCache', () => Promise.resolve(importCache), restores);
+    patch(deps, 'getCache', () => importCache, restores);
 
     patchOpsTable(
       (_databaseId: number, _origin: 'base' | 'user', _options?: ListPcdOpsOptions) => [
@@ -386,8 +382,7 @@ Deno.test('importBaseOps: reimports entities already present in published repo b
 
     patch(pcdOpsQueries, 'markBaseOrphaned', () => 0, restores);
 
-    __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-    restores.push(__testOnly_resetCompile);
+    patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
 
     const result = await importBaseOps(databaseId, tempDir);
 
@@ -412,33 +407,34 @@ Deno.test('importBaseOps: matches legacy published base ops by entity filename p
   const deserialized: string[] = [];
 
   try {
-    __testOnly_setReadMigrationEntitySources(() =>
-      Promise.resolve({
-        candidates: [
-          buildCandidate(
-            'custom-formats/not-original-or-english.yaml',
-            'custom_format',
-            {
-              key: 'custom_format_name',
-              value: 'Not Original or English',
-              kind: 'stable',
-            },
-            () => {
-              deserialized.push('custom-formats/not-original-or-english.yaml');
-              return Promise.resolve({ success: true });
-            }
-          ),
-        ],
-        issues: [],
-      })
+    patch(
+      deps,
+      'readMigrationEntitySources',
+      () =>
+        Promise.resolve({
+          candidates: [
+            buildCandidate(
+              'custom-formats/not-original-or-english.yaml',
+              'custom_format',
+              {
+                key: 'custom_format_name',
+                value: 'Not Original or English',
+                kind: 'stable',
+              },
+              () => {
+                deserialized.push('custom-formats/not-original-or-english.yaml');
+                return Promise.resolve({ success: true });
+              }
+            ),
+          ],
+          issues: [],
+        }),
+      restores
     );
-    restores.push(__testOnly_resetReadMigrationEntitySources);
 
     const importCache = absentCache();
-    __testOnly_setBuildImportCache(() => Promise.resolve(importCache));
-    restores.push(__testOnly_resetBuildImportCache);
-    __testOnly_setGetCache(() => importCache);
-    restores.push(__testOnly_resetGetCache);
+    patch(deps, 'buildImportCache', () => Promise.resolve(importCache), restores);
+    patch(deps, 'getCache', () => importCache, restores);
 
     patchOpsTable(
       (_databaseId: number, _origin: 'base' | 'user', _options?: ListPcdOpsOptions) => [
@@ -478,8 +474,7 @@ Deno.test('importBaseOps: matches legacy published base ops by entity filename p
 
     patch(pcdOpsQueries, 'markBaseOrphaned', () => 0, restores);
 
-    __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-    restores.push(__testOnly_resetCompile);
+    patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
 
     const result = await importBaseOps(databaseId, tempDir);
 
@@ -505,38 +500,38 @@ Deno.test(
     const deserialized: string[] = [];
 
     try {
-      __testOnly_setReadMigrationEntitySources(() =>
-        Promise.resolve({
-          candidates: [
-            buildCandidate(
-              'quality-profiles/default.yaml',
-              'quality_profile',
-              {
-                key: 'quality_profile_name',
-                value: 'Default',
-                kind: 'stable',
-              },
-              () => {
-                deserialized.push('quality-profiles/default.yaml');
-                return Promise.resolve({ success: true });
-              }
-            ),
-          ],
-          issues: [],
-        })
+      patch(
+        deps,
+        'readMigrationEntitySources',
+        () =>
+          Promise.resolve({
+            candidates: [
+              buildCandidate(
+                'quality-profiles/default.yaml',
+                'quality_profile',
+                {
+                  key: 'quality_profile_name',
+                  value: 'Default',
+                  kind: 'stable',
+                },
+                () => {
+                  deserialized.push('quality-profiles/default.yaml');
+                  return Promise.resolve({ success: true });
+                }
+              ),
+            ],
+            issues: [],
+          }),
+        restores
       );
-      restores.push(__testOnly_resetReadMigrationEntitySources);
 
       const importCache = absentCache();
-      __testOnly_setBuildImportCache(() => Promise.resolve(importCache));
-      restores.push(__testOnly_resetBuildImportCache);
-      __testOnly_setGetCache(() => importCache);
-      restores.push(__testOnly_resetGetCache);
+      patch(deps, 'buildImportCache', () => Promise.resolve(importCache), restores);
+      patch(deps, 'getCache', () => importCache, restores);
 
       // Stale registered cache: the entity still resolves here, which must NOT skip a
       // refresh candidate (it is rewritten in place, not re-created).
-      __testOnly_setGetRegisteredCache(() => presentCache());
-      restores.push(__testOnly_resetGetRegisteredCache);
+      patch(deps, 'getRegisteredCache', () => presentCache(), restores);
 
       patchOpsTable(
         (_databaseId: number, _origin: 'base' | 'user', _options?: ListPcdOpsOptions) => [
@@ -584,8 +579,7 @@ Deno.test(
 
       patch(pcdOpsQueries, 'markBaseOrphaned', () => 0, restores);
 
-      __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-      restores.push(__testOnly_resetCompile);
+      patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
 
       const result = await importBaseOps(databaseId, tempDir);
 
@@ -609,44 +603,43 @@ Deno.test('importBaseOps: skips non-refresh entity present in the registered cac
   const deserialized: string[] = [];
 
   try {
-    __testOnly_setReadMigrationEntitySources(() =>
-      Promise.resolve({
-        candidates: [
-          buildCandidate(
-            'quality-profiles/default.yaml',
-            'quality_profile',
-            {
-              key: 'quality_profile_name',
-              value: 'Default',
-              kind: 'stable',
-            },
-            () => {
-              deserialized.push('quality-profiles/default.yaml');
-              return Promise.resolve({ success: true });
-            }
-          ),
-        ],
-        issues: [],
-      })
+    patch(
+      deps,
+      'readMigrationEntitySources',
+      () =>
+        Promise.resolve({
+          candidates: [
+            buildCandidate(
+              'quality-profiles/default.yaml',
+              'quality_profile',
+              {
+                key: 'quality_profile_name',
+                value: 'Default',
+                kind: 'stable',
+              },
+              () => {
+                deserialized.push('quality-profiles/default.yaml');
+                return Promise.resolve({ success: true });
+              }
+            ),
+          ],
+          issues: [],
+        }),
+      restores
     );
-    restores.push(__testOnly_resetReadMigrationEntitySources);
 
     const importCache = absentCache();
-    __testOnly_setBuildImportCache(() => Promise.resolve(importCache));
-    restores.push(__testOnly_resetBuildImportCache);
-    __testOnly_setGetCache(() => importCache);
-    restores.push(__testOnly_resetGetCache);
+    patch(deps, 'buildImportCache', () => Promise.resolve(importCache), restores);
+    patch(deps, 'getCache', () => importCache, restores);
 
     // No matching published repo op -> not a refresh. The entity exists in the
     // registered cache (e.g. user-created or base draft), so it must skip.
-    __testOnly_setGetRegisteredCache(() => presentCache());
-    restores.push(__testOnly_resetGetRegisteredCache);
+    patch(deps, 'getRegisteredCache', () => presentCache(), restores);
 
     patchOpsTable(() => [], restores);
     patch(pcdOpsQueries, 'markBaseOrphaned', () => 0, restores);
 
-    __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-    restores.push(__testOnly_resetCompile);
+    patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
 
     const result = await importBaseOps(databaseId, tempDir);
 
@@ -667,19 +660,22 @@ Deno.test('importBaseOps: throws MigrationReaderError when migration reader retu
   const tempDir = await Deno.makeTempDir({ prefix: 'importBaseOps-reader-issues-' });
 
   try {
-    __testOnly_setReadMigrationEntitySources(() =>
-      Promise.resolve({
-        candidates: [],
-        issues: [
-          {
-            relativePath: 'media-management/radarr-naming/bad.yaml',
-            kind: 'parse-error',
-            message: 'invalid YAML payload',
-          } as MigrationReaderIssue,
-        ],
-      })
+    patch(
+      deps,
+      'readMigrationEntitySources',
+      () =>
+        Promise.resolve({
+          candidates: [],
+          issues: [
+            {
+              relativePath: 'media-management/radarr-naming/bad.yaml',
+              kind: 'parse-error',
+              message: 'invalid YAML payload',
+            } as MigrationReaderIssue,
+          ],
+        }),
+      restores
     );
-    restores.push(__testOnly_resetReadMigrationEntitySources);
 
     await assertRejects(
       async () => {
@@ -702,32 +698,32 @@ Deno.test('importBaseOps: throws when base cache is unavailable', async () => {
   const tempDir = await Deno.makeTempDir({ prefix: 'importBaseOps-cache-missing-' });
 
   try {
-    __testOnly_setReadMigrationEntitySources(() =>
-      Promise.resolve({
-        candidates: [
-          buildCandidate(
-            'quality-profiles/default.yaml',
-            'quality_profile',
-            {
-              key: 'quality_profile_name',
-              value: 'Default',
-              kind: 'stable',
-            },
-            () => Promise.resolve({ success: true })
-          ),
-        ],
-        issues: [],
-      })
+    patch(
+      deps,
+      'readMigrationEntitySources',
+      () =>
+        Promise.resolve({
+          candidates: [
+            buildCandidate(
+              'quality-profiles/default.yaml',
+              'quality_profile',
+              {
+                key: 'quality_profile_name',
+                value: 'Default',
+                kind: 'stable',
+              },
+              () => Promise.resolve({ success: true })
+            ),
+          ],
+          issues: [],
+        }),
+      restores
     );
-    restores.push(__testOnly_resetReadMigrationEntitySources);
 
-    __testOnly_setGetCache(() => undefined as unknown as PCDCache);
-    restores.push(__testOnly_resetGetCache);
-    __testOnly_setBuildImportCache(() => Promise.resolve(absentCache()));
-    restores.push(__testOnly_resetBuildImportCache);
+    patch(deps, 'getCache', () => undefined as unknown as PCDCache, restores);
+    patch(deps, 'buildImportCache', () => Promise.resolve(absentCache()), restores);
     patchOpsTable(() => [], restores);
-    __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-    restores.push(__testOnly_resetCompile);
+    patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
 
     await assertRejects(
       async () => {
@@ -751,24 +747,25 @@ Deno.test('importBaseOps: failed rollback disables the database and rethrows the
   const tempDir = await Deno.makeTempDir({ prefix: 'importBaseOps-rollback-fail-' });
 
   try {
-    __testOnly_setReadMigrationEntitySources(() =>
-      Promise.resolve({
-        candidates: [
-          buildCandidate(
-            'quality-profiles/default.yaml',
-            'quality_profile',
-            { key: 'quality_profile_name', value: 'Default', kind: 'stable' },
-            () => Promise.resolve({ success: true })
-          ),
-        ],
-        issues: [],
-      })
+    patch(
+      deps,
+      'readMigrationEntitySources',
+      () =>
+        Promise.resolve({
+          candidates: [
+            buildCandidate(
+              'quality-profiles/default.yaml',
+              'quality_profile',
+              { key: 'quality_profile_name', value: 'Default', kind: 'stable' },
+              () => Promise.resolve({ success: true })
+            ),
+          ],
+          issues: [],
+        }),
+      restores
     );
-    restores.push(__testOnly_resetReadMigrationEntitySources);
-    __testOnly_setGetCache(() => undefined as unknown as PCDCache);
-    restores.push(__testOnly_resetGetCache);
-    __testOnly_setBuildImportCache(() => Promise.resolve(absentCache()));
-    restores.push(__testOnly_resetBuildImportCache);
+    patch(deps, 'getCache', () => undefined as unknown as PCDCache, restores);
+    patch(deps, 'buildImportCache', () => Promise.resolve(absentCache()), restores);
     patchOpsTable(() => [], restores);
     patch(
       pcdOpsQueries,
@@ -863,36 +860,43 @@ Deno.test(
     ];
 
     try {
-      __testOnly_setReadMigrationEntitySources(() => Promise.resolve({ candidates, issues: [] }));
-      restores.push(__testOnly_resetReadMigrationEntitySources);
+      patch(deps, 'readMigrationEntitySources', () => Promise.resolve({ candidates, issues: [] }), restores);
 
-      __testOnly_setGetCache(
-        () => ({ getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'] }) as unknown as PCDCache
+      patch(
+        deps,
+        'getCache',
+        () => ({ getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'] }) as unknown as PCDCache,
+        restores
       );
-      restores.push(__testOnly_resetGetCache);
 
-      __testOnly_setBuildImportCache(() =>
-        Promise.resolve({
-          getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'],
-          close: () => {},
-        } as unknown as PCDCache)
+      patch(
+        deps,
+        'buildImportCache',
+        () =>
+          Promise.resolve({
+            getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'],
+            close: () => {},
+          } as unknown as PCDCache),
+        restores
       );
-      restores.push(__testOnly_resetBuildImportCache);
 
       patchOpsTable(() => [], restores);
       patch(pcdOpsQueries, 'markBaseOrphaned', () => 1, restores);
 
-      __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-      restores.push(__testOnly_resetCompile);
+      patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
 
-      __testOnly_setWithRepoImportWriteContext((context, callback: () => Promise<unknown>): Promise<unknown> => {
-        seenContexts.push({
-          filenamePrefix: context.filenamePrefix,
-          sequenceStart: context.sequenceStart,
-        });
-        return callback();
-      });
-      restores.push(__testOnly_resetWithRepoImportWriteContext);
+      patch(
+        deps,
+        'withRepoImportWriteContext',
+        (context, callback: () => Promise<unknown>): Promise<unknown> => {
+          seenContexts.push({
+            filenamePrefix: context.filenamePrefix,
+            sequenceStart: context.sequenceStart,
+          });
+          return callback();
+        },
+        restores
+      );
 
       const result = await importBaseOps(databaseId, tempDir);
 
@@ -1252,32 +1256,32 @@ Deno.test(
       const baseRow = repoBaseOp(7001, 'entities/custom-formats/legacy.yaml#00000.sql', 'Legacy Custom', 'INSERT 1');
       const userRow = userOp(9001, 'Legacy Custom');
 
-      __testOnly_setReadMigrationEntitySources(() =>
-        Promise.resolve({
-          candidates: [
-            buildCandidate(
-              'custom-formats/legacy.yaml',
-              'custom_format',
-              {
-                key: 'custom_format_name',
-                value: 'Legacy Custom',
-                kind: 'stable',
-              },
-              () => Promise.resolve({ success: true })
-            ),
-          ],
-          issues: [],
-        })
+      patch(
+        deps,
+        'readMigrationEntitySources',
+        () =>
+          Promise.resolve({
+            candidates: [
+              buildCandidate(
+                'custom-formats/legacy.yaml',
+                'custom_format',
+                {
+                  key: 'custom_format_name',
+                  value: 'Legacy Custom',
+                  kind: 'stable',
+                },
+                () => Promise.resolve({ success: true })
+              ),
+            ],
+            issues: [],
+          }),
+        restores
       );
-      restores.push(__testOnly_resetReadMigrationEntitySources);
 
       const importCache = absentCache();
-      __testOnly_setBuildImportCache(() => Promise.resolve(importCache));
-      restores.push(__testOnly_resetBuildImportCache);
-      __testOnly_setGetCache(() => importCache);
-      restores.push(__testOnly_resetGetCache);
-      __testOnly_setGetRegisteredCache(() => presentCache());
-      restores.push(__testOnly_resetGetRegisteredCache);
+      patch(deps, 'buildImportCache', () => Promise.resolve(importCache), restores);
+      patch(deps, 'getCache', () => importCache, restores);
+      patch(deps, 'getRegisteredCache', () => presentCache(), restores);
 
       patchOpsTable(
         (_databaseId: number, origin: 'base' | 'user', _options?: ListPcdOpsOptions) =>
@@ -1317,11 +1321,15 @@ Deno.test(
         restores
       );
 
-      __testOnly_setCompile(() => {
-        events.push('compile');
-        return Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 });
-      });
-      restores.push(__testOnly_resetCompile);
+      patch(
+        deps,
+        'compile',
+        () => {
+          events.push('compile');
+          return Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 });
+        },
+        restores
+      );
 
       const result = await importBaseOps(databaseId, tempDir);
 
@@ -1368,25 +1376,26 @@ Deno.test('importBaseOps: routes deep getCache calls to the scoped import cache 
       return Promise.resolve({ success: true });
     };
 
-    __testOnly_setReadMigrationEntitySources(() => Promise.resolve({ candidates: [candidate], issues: [] }));
-    restores.push(__testOnly_resetReadMigrationEntitySources);
+    patch(deps, 'readMigrationEntitySources', () => Promise.resolve({ candidates: [candidate], issues: [] }), restores);
 
     const importCache = absentCache();
-    __testOnly_setBuildImportCache(() => Promise.resolve(importCache));
-    restores.push(__testOnly_resetBuildImportCache);
+    patch(deps, 'buildImportCache', () => Promise.resolve(importCache), restores);
 
-    __testOnly_setWithRepoImportWriteContext((_context, callback: () => Promise<unknown>) => {
-      // Deep writer-path getCache() lookup inside the scope must resolve to the
-      // scoped import cache, not the registered one.
-      cacheSeenByWriterContext = getCache(databaseId);
-      return callback();
-    });
-    restores.push(__testOnly_resetWithRepoImportWriteContext);
+    patch(
+      deps,
+      'withRepoImportWriteContext',
+      (_context, callback: () => Promise<unknown>) => {
+        // Deep writer-path getCache() lookup inside the scope must resolve to the
+        // scoped import cache, not the registered one.
+        cacheSeenByWriterContext = getCache(databaseId);
+        return callback();
+      },
+      restores
+    );
 
     patchOpsTable(() => [], restores);
     patch(pcdOpsQueries, 'markBaseOrphaned', () => 0, restores);
-    __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-    restores.push(__testOnly_resetCompile);
+    patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
 
     const result = await importBaseOps(databaseId, tempDir);
 
@@ -1425,58 +1434,59 @@ Deno.test(
       // must be visible to the snapshot restore.
       const baseRows = new Map<number, PcdOp>([[baseRow.id, { ...baseRow }]]);
 
-      __testOnly_setReadMigrationEntitySources(() =>
-        Promise.resolve({
-          candidates: [
-            buildCandidate(
-              'custom-formats/alpha.yaml',
-              'custom_format',
-              {
-                key: 'custom_format_name',
-                value: 'Alpha',
-                kind: 'stable',
-              },
-              () => {
-                // Simulate the writer: rewrite the matched repo op in place.
-                baseRows.set(7001, {
-                  ...baseRow,
-                  sql: 'REWRITTEN SQL',
-                  last_seen_in_repo_at: new Date().toISOString(),
-                });
-                return Promise.resolve({ success: true });
-              }
-            ),
-            buildCandidate(
-              'custom-formats/beta.yaml',
-              'custom_format',
-              {
-                key: 'custom_format_name',
-                value: 'Beta',
-                kind: 'stable',
-              },
-              () => {
-                // Simulate the writer creating a new op row (reported to the recorder exactly
-                // as pcdOpsQueries.create does), then the import failing.
-                nextCreatedId += 1;
-                baseRows.set(
-                  nextCreatedId,
-                  repoBaseOp(nextCreatedId, `entities/custom-formats/beta.yaml#00000.sql`, 'Beta', 'INSERT BETA')
-                );
-                recordCreatedOpId(nextCreatedId);
-                return Promise.reject(new Error('beta deserialize failure'));
-              }
-            ),
-          ],
-          issues: [],
-        })
+      patch(
+        deps,
+        'readMigrationEntitySources',
+        () =>
+          Promise.resolve({
+            candidates: [
+              buildCandidate(
+                'custom-formats/alpha.yaml',
+                'custom_format',
+                {
+                  key: 'custom_format_name',
+                  value: 'Alpha',
+                  kind: 'stable',
+                },
+                () => {
+                  // Simulate the writer: rewrite the matched repo op in place.
+                  baseRows.set(7001, {
+                    ...baseRow,
+                    sql: 'REWRITTEN SQL',
+                    last_seen_in_repo_at: new Date().toISOString(),
+                  });
+                  return Promise.resolve({ success: true });
+                }
+              ),
+              buildCandidate(
+                'custom-formats/beta.yaml',
+                'custom_format',
+                {
+                  key: 'custom_format_name',
+                  value: 'Beta',
+                  kind: 'stable',
+                },
+                () => {
+                  // Simulate the writer creating a new op row (reported to the recorder exactly
+                  // as pcdOpsQueries.create does), then the import failing.
+                  nextCreatedId += 1;
+                  baseRows.set(
+                    nextCreatedId,
+                    repoBaseOp(nextCreatedId, `entities/custom-formats/beta.yaml#00000.sql`, 'Beta', 'INSERT BETA')
+                  );
+                  recordCreatedOpId(nextCreatedId);
+                  return Promise.reject(new Error('beta deserialize failure'));
+                }
+              ),
+            ],
+            issues: [],
+          }),
+        restores
       );
-      restores.push(__testOnly_resetReadMigrationEntitySources);
 
       const importCache = absentCache();
-      __testOnly_setBuildImportCache(() => Promise.resolve(importCache));
-      restores.push(__testOnly_resetBuildImportCache);
-      __testOnly_setGetCache(() => importCache);
-      restores.push(__testOnly_resetGetCache);
+      patch(deps, 'buildImportCache', () => Promise.resolve(importCache), restores);
+      patch(deps, 'getCache', () => importCache, restores);
 
       patchOpsTable((_databaseId: number, origin: 'base' | 'user', options?: ListPcdOpsOptions) => {
         if (origin !== 'base') return [];
@@ -1498,11 +1508,15 @@ Deno.test(
 
       patch(pcdOpsQueries, 'markBaseOrphaned', () => 0, restores);
 
-      __testOnly_setCompile(() => {
-        compileCalls += 1;
-        return Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 });
-      });
-      restores.push(__testOnly_resetCompile);
+      patch(
+        deps,
+        'compile',
+        () => {
+          compileCalls += 1;
+          return Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 });
+        },
+        restores
+      );
 
       await assertRejects(
         async () => {

@@ -347,19 +347,6 @@ function runValueGuardGate(
   }
 }
 
-export function __testOnly_runValueGuardGate(
-  databaseId: number,
-  layer: OperationLayer,
-  operations: MigrationSqlOperation[]
-): ValueGuardGateResult {
-  return runValueGuardGate(databaseId, layer, operations);
-}
-
-export const __testOnly_supersedePriorUserOps = (...args: Parameters<typeof supersedePriorUserOps>) =>
-  supersedePriorUserOps(...args);
-
-export const __testOnly_buildMetadataJson = buildMetadataJson;
-
 async function cancelOutCreate(
   databaseId: number,
   origin: PcdOpOrigin,
@@ -1006,4 +993,6 @@ export function canWriteToBase(databaseId: number): boolean {
 }
 
 // Re-export types for convenience
+export const __testOnly = { runValueGuardGate, supersedePriorUserOps, buildMetadataJson };
+
 export type { OperationMetadata, OperationType, WriteOptions, WriteResult };

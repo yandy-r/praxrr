@@ -2,7 +2,7 @@ import { Database } from '@jsr/db__sqlite';
 import { assertEquals, assertMatch } from '@std/assert';
 import { deleteCache, setCache } from '$pcd/database/registry.ts';
 import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { __testOnly_runValueGuardGate, __testOnly_supersedePriorUserOps } from '$pcd/ops/writer.ts';
+import { __testOnly } from '$pcd/ops/writer.ts';
 import type { OperationMetadata } from '$pcd/core/types.ts';
 import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
 import type { PCDCache } from '$pcd/database/cache.ts';
@@ -59,7 +59,7 @@ Deno.test('writer: runValueGuardGate rolls back all statements when a multi-op s
       restores
     );
 
-    const result = __testOnly_runValueGuardGate(databaseId, 'user', [
+    const result = __testOnly.runValueGuardGate(databaseId, 'user', [
       {
         sql: `INSERT INTO ${tableName} (name) VALUES ('dup')`,
       },
@@ -90,7 +90,7 @@ Deno.test('writer: runValueGuardGate rolls back all statements when a multi-op s
 });
 
 Deno.test('writer: runValueGuardGate bypasses savepoint checks without cache for non-user layers', () => {
-  const result = __testOnly_runValueGuardGate(9102, 'base', [
+  const result = __testOnly.runValueGuardGate(9102, 'base', [
     {
       sql: 'CREATE TABLE should_not_exist (id INTEGER)',
     },
@@ -136,7 +136,7 @@ Deno.test('writer: runValueGuardGate skips empty SQL statements', () => {
       restores
     );
 
-    const result = __testOnly_runValueGuardGate(databaseId, 'user', [{ sql: '   ' }]);
+    const result = __testOnly.runValueGuardGate(databaseId, 'user', [{ sql: '   ' }]);
 
     assertEquals(result, { ok: true });
     const count = cacheDb.prepare('SELECT COUNT(*) as total FROM pcd_writer_gate_empty').get() as { total: number };
@@ -286,7 +286,7 @@ for (const { label, entity, changed, priors, next, expected } of supersedeCases)
   Deno.test(`writer: supersedePriorUserOps ${label}`, async () => {
     const { restores, superseded } = supersedeHarness(entity, priors);
     try {
-      await __testOnly_supersedePriorUserOps(
+      await __testOnly.supersedePriorUserOps(
         9200,
         priors.length + 1,
         {
