@@ -28,10 +28,6 @@ import {
   MEDIA_MANAGEMENT_SECTIONS,
 } from './pullOnStartupFixtures.ts';
 
-// =============================================================================
-// isDefaultFilterableSection
-// =============================================================================
-
 Deno.test('isDefaultFilterableSection: filterable sections are recognized', () => {
   for (const section of FILTERABLE_SECTIONS) {
     assertEquals(isDefaultFilterableSection(section), true, `Expected ${section} to be filterable`);
@@ -49,10 +45,6 @@ Deno.test('isDefaultFilterableSection: aligns with DEFAULT_FILTERABLE_STARTUP_SE
     assertEquals(isDefaultFilterableSection(section), DEFAULT_FILTERABLE_STARTUP_SECTIONS.includes(section));
   }
 });
-
-// =============================================================================
-// getStartupDefaultCatalog
-// =============================================================================
 
 Deno.test('getStartupDefaultCatalog: radarr delay profiles has id-based rules', () => {
   const rules = getStartupDefaultCatalog('radarr', 'delayProfiles');
@@ -89,10 +81,6 @@ Deno.test('getStartupDefaultCatalog: metadata profiles have no default rules for
   }
 });
 
-// =============================================================================
-// Known Radarr/Sonarr ID-1 delay profile defaults are correctly excluded
-// =============================================================================
-
 Deno.test('shouldSkipStartupDefault: radarr delay profile id=1 is skipped (certain)', () => {
   const entity = buildRadarrDefaultDelayProfile();
   const decision = shouldSkipStartupDefault('radarr', 'delayProfiles', entity);
@@ -111,10 +99,6 @@ Deno.test('shouldSkipStartupDefault: sonarr delay profile id=1 is skipped (certa
   assertEquals(decision.confidence, 'certain');
   assertEquals(typeof decision.reason, 'string');
 });
-
-// =============================================================================
-// Uncertain defaults classified as skip rather than import
-// =============================================================================
 
 Deno.test('shouldSkipStartupDefault: lidarr uncertain default delay profile is skipped', () => {
   const entity = buildLidarrUncertainDefaultDelayProfile();
@@ -138,10 +122,6 @@ Deno.test('shouldSkipStartupDefault: entity with unknown field types triggers un
   assertEquals(decision.skip, false);
   assertEquals(decision.confidence, null);
 });
-
-// =============================================================================
-// Non-default entities pass through the filter
-// =============================================================================
 
 for (const arrType of ALL_ARR_TYPES) {
   Deno.test(`shouldSkipStartupDefault: ${arrType} non-default delay profile passes through`, () => {
@@ -168,10 +148,6 @@ Deno.test('shouldSkipStartupDefault: sonarr delay profile id=99 is not skipped',
   assertEquals(decision.skip, false);
 });
 
-// =============================================================================
-// Non-filterable sections always pass through
-// =============================================================================
-
 for (const section of MEDIA_MANAGEMENT_SECTIONS) {
   Deno.test(`shouldSkipStartupDefault: ${section} always passes through regardless of entity`, () => {
     const entity = { id: 1, name: 'Anything' };
@@ -184,10 +160,6 @@ for (const section of MEDIA_MANAGEMENT_SECTIONS) {
   });
 }
 
-// =============================================================================
-// Quality profiles have no default rules so all entities pass through
-// =============================================================================
-
 Deno.test('shouldSkipStartupDefault: quality profiles always pass through for all arr_types', () => {
   for (const arrType of ALL_ARR_TYPES) {
     const entity = { id: 1, name: 'Default-Looking Profile' };
@@ -196,10 +168,6 @@ Deno.test('shouldSkipStartupDefault: quality profiles always pass through for al
     assertEquals(decision.skip, false, `Expected quality profile to pass for ${arrType}`);
   }
 });
-
-// =============================================================================
-// Lidarr-specific default behavior
-// =============================================================================
 
 Deno.test('shouldSkipStartupDefault: lidarr delay profile with tags is not skipped', () => {
   const entity = { id: 5, order: 1, tags: [42] };
@@ -243,10 +211,6 @@ Deno.test('shouldSkipStartupDefault: lidarr metadata profiles have no default ru
   assertEquals(decision.skip, false);
 });
 
-// =============================================================================
-// Edge cases: non-object entities
-// =============================================================================
-
 Deno.test('shouldSkipStartupDefault: non-object entity on filterable section is skipped as uncertain', () => {
   const decision = shouldSkipStartupDefault('radarr', 'delayProfiles', 'not-an-object');
 
@@ -276,10 +240,6 @@ Deno.test('shouldSkipStartupDefault: non-object entity on non-filterable section
   assertEquals(decision.confidence, null);
 });
 
-// =============================================================================
-// Catalog structure validation
-// =============================================================================
-
 Deno.test('STARTUP_DEFAULT_CATALOG: all arr_types have entries for all sections', () => {
   for (const arrType of ALL_ARR_TYPES) {
     for (const section of ALL_SECTIONS) {
@@ -300,10 +260,6 @@ Deno.test('STARTUP_DEFAULT_CATALOG: all rules have consistent arrType and sectio
     }
   }
 });
-
-// =============================================================================
-// Table-driven: per-arr_type default delay profile detection
-// =============================================================================
 
 const delayProfileDefaultCases: Array<{
   label: string;

@@ -1,5 +1,5 @@
 /**
- * Incoming-upstream preview DTOs (YAN-570). Wire shapes mirror the `IncomingPreview`,
+ * Incoming-upstream preview DTOs. Wire shapes mirror the `IncomingPreview`,
  * `PredictedConflict`, `PredictedError` and `IncomingCommit` OpenAPI schemas;
  * sections/summary reuse the rollback preview types so `SnapshotDiff` props stay identical.
  */

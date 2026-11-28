@@ -122,13 +122,11 @@ export const actions: Actions = {
       return fail(401, { passwordError: 'User not found' });
     }
 
-    // Verify current password
     const valid = await verifyPassword(currentPassword, user.password_hash);
     if (!valid) {
       return fail(400, { passwordError: 'Current password is incorrect' });
     }
 
-    // Update password
     const newHash = await hashPassword(newPassword);
     usersQueries.updatePassword(user.id, newHash);
 

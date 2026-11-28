@@ -208,7 +208,7 @@ export interface TrashNamespacePlan {
 }
 
 /**
- * Plan stable TRaSH namespace indexes for one pass over an instance's sources (YAN-443).
+ * Plan stable TRaSH namespace indexes for one pass over an instance's sources.
  *
  * `resolutions` must cover every hydrated source with selections, in hydration order. Only
  * sources with at least one resolved profile get a namespace. Indexes are persisted per

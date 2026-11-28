@@ -109,7 +109,7 @@ function instance(id: number, url: string, dns?: DnsTransportEvidence): Instance
 
 Deno.test('computeShieldReport: stamps the engine version and generatedAt from nowIso', () => {
   const report = computeShieldReport(makeInputs());
-  // '3' proxy trust (#228) → '4' DNS transport evidence (#229) → '5' API tokens (YAN-534) → '6' OIDC allowlist (YAN-436) → '7' OIDC endpoint transport (YAN-1601).
+  // '3' proxy trust (#228) → '4' DNS transport evidence (#229) → '5' API tokens → '6' OIDC allowlist → '7' OIDC endpoint transport.
   assertEquals(SECURITY_POSTURE_ENGINE_VERSION, '7');
   assertEquals(report.engineVersion, SECURITY_POSTURE_ENGINE_VERSION);
   assertEquals(report.engineVersion, '7');

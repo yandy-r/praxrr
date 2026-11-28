@@ -61,10 +61,6 @@ function createAllSectionsSyncJob(instanceId: number, source: JobSource): JobQue
   return job;
 }
 
-// =============================================================================
-// Sync mapping unit tests (pure functions, no handler mocking needed)
-// =============================================================================
-
 Deno.test('isSyncSectionSupported: lidarr supports delayProfiles', () => {
   assertEquals(isSyncSectionSupported('lidarr', 'delayProfiles'), true);
 });
@@ -142,10 +138,6 @@ Deno.test('getUnsupportedSyncSectionReason: lidarr qualityProfiles has no unsupp
 Deno.test('SYNC_SECTION_ORDER: includes metadataProfiles as fourth section', () => {
   assertEquals(SYNC_SECTION_ORDER, ['qualityProfiles', 'delayProfiles', 'mediaManagement', 'metadataProfiles']);
 });
-
-// =============================================================================
-// Handler integration tests (mock DB queries, exercise handler logic)
-// =============================================================================
 
 Deno.test({
   name: 'arr.sync qualityProfiles: lidarr has parity behavior with radarr/sonarr skip semantics',

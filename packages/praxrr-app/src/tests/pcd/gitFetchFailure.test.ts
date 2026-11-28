@@ -1,5 +1,5 @@
 /**
- * YAN-1996: a failed remote fetch must surface instead of being reported as "no updates", and the
+ * A failed remote fetch must surface instead of being reported as "no updates", and the
  * surfaced error must never carry the personal access token or its `http.extraHeader` value.
  */
 import { assert, assertEquals, assertFalse, assertInstanceOf, assertRejects, assertStringIncludes } from '@std/assert';

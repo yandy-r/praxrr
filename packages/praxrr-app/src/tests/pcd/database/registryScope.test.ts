@@ -1,5 +1,5 @@
 /**
- * Scoped cache registry semantics (YAN-461).
+ * Scoped cache registry semantics.
  *
  * `withScopedCache` makes an ephemeral import cache visible to `getCache` for the
  * duration of a callback while the registered cache stays untouched for every other

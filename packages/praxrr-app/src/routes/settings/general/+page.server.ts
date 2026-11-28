@@ -74,14 +74,12 @@ export const actions: Actions = {
   updateLogs: async ({ request }: RequestEvent) => {
     const formData = await request.formData();
 
-    // Parse form data
     const retentionDays = parseInt(formData.get('retention_days') as string);
     const minLevel = formData.get('min_level') as 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
     const enabled = formData.get('enabled') === 'on';
     const fileLogging = formData.get('file_logging') === 'on';
     const consoleLogging = formData.get('console_logging') === 'on';
 
-    // Validate
     if (isNaN(retentionDays) || retentionDays < 1 || retentionDays > 365) {
       return fail(400, { error: 'Retention days must be between 1 and 365' });
     }
@@ -90,7 +88,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid minimum log level' });
     }
 
-    // Update settings
     const updated = logSettingsQueries.update({
       retentionDays,
       minLevel,
@@ -106,7 +103,6 @@ export const actions: Actions = {
       return fail(500, { error: 'Failed to update settings' });
     }
 
-    // Reload settings into cache
     logSettings.reload();
     scheduleLogCleanup();
 
@@ -134,7 +130,6 @@ export const actions: Actions = {
       return fail(500, { error: 'Failed to reset settings' });
     }
 
-    // Reload settings into cache
     logSettings.reload();
     scheduleLogCleanup();
 
@@ -148,13 +143,11 @@ export const actions: Actions = {
   updateBackups: async ({ request }: RequestEvent) => {
     const formData = await request.formData();
 
-    // Parse form data
     const schedule = formData.get('schedule') as string;
     const retentionDays = parseInt(formData.get('retention_days') as string);
     const enabled = formData.get('enabled') === 'on';
     const compressionEnabled = formData.get('compression_enabled') === 'on';
 
-    // Validate
     if (!schedule) {
       return fail(400, { error: 'Schedule is required' });
     }
@@ -169,7 +162,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Retention days must be between 1 and 365' });
     }
 
-    // Update settings
     const updated = backupSettingsQueries.update({
       schedule,
       retentionDays,
@@ -223,7 +215,6 @@ export const actions: Actions = {
       }
     }
 
-    // Update settings
     const updated = aiSettingsQueries.update({ enabled, apiUrl, apiKey, model });
 
     if (!updated) {
@@ -306,7 +297,6 @@ export const actions: Actions = {
       return { success: true };
     }
 
-    // Update settings
     const updated = tmdbSettingsQueries.update({
       apiKey,
     });
@@ -343,10 +333,8 @@ export const actions: Actions = {
   updateArrDefaults: async ({ request }: RequestEvent) => {
     const formData = await request.formData();
 
-    // Parse form data
     const applyDefaultDelayProfiles = formData.get('apply_default_delay_profiles') === 'on';
 
-    // Update settings
     const updated = generalSettingsQueries.update({
       applyDefaultDelayProfiles,
     });

@@ -8,9 +8,6 @@
  * Radarr stores strings directly.
  */
 
-// ============================================================================
-// SONARR COLON REPLACEMENT FORMAT
-// ============================================================================
 // DB stores: 0, 1, 2, 3, 4, 5
 // API expects: 'delete', 'dash', 'spaceDash', 'spaceDashSpace', 'smart', 'custom'
 
@@ -83,9 +80,6 @@ export function getColonReplacementLabel(value: SonarrColonReplacementFormat): s
   return option?.label ?? value;
 }
 
-// ============================================================================
-// SONARR MULTI-EPISODE STYLE
-// ============================================================================
 // DB stores: 0, 1, 2, 3, 4, 5
 // API expects: 'extend', 'duplicate', 'repeat', 'scene', 'range', 'prefixedRange'
 
@@ -158,9 +152,6 @@ export function getMultiEpisodeStyleLabel(value: MultiEpisodeStyle): string {
   return option?.label ?? value;
 }
 
-// ============================================================================
-// RADARR COLON REPLACEMENT FORMAT
-// ============================================================================
 // Radarr stores as strings directly in the DB, but we still need UI options
 
 export type RadarrColonReplacementFormat = 'delete' | 'dash' | 'spaceDash' | 'spaceDashSpace' | 'smart';
@@ -176,9 +167,6 @@ export const RADARR_COLON_REPLACEMENT_OPTIONS: {
   { value: 'smart', label: 'Smart Replace' },
 ];
 
-// ============================================================================
-// PROPERS AND REPACKS
-// ============================================================================
 // Both Radarr and Sonarr store as strings - no conversion needed, just UI options
 
 export type PropersRepacks = 'doNotPrefer' | 'preferAndUpgrade' | 'doNotUpgradeAutomatically';

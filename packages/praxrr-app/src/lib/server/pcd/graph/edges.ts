@@ -31,10 +31,6 @@ const QUALITY_DEFINITION_TABLES = [
   { table: 'lidarr_quality_definitions', arrType: 'lidarr' },
 ] as const;
 
-// ============================================================================
-// E1: quality_profile -> custom_format
-// ============================================================================
-
 async function e1Reverse(cache: PCDCache, customFormatName: string): Promise<GraphEdge[]> {
   const rows = await getCustomFormatDependentScores(cache, customFormatName);
   return rows.map((row) => ({
@@ -74,10 +70,6 @@ async function e1All(cache: PCDCache): Promise<GraphEdge[]> {
     score: row.score,
   }));
 }
-
-// ============================================================================
-// E2: custom_format -> regular_expression
-// ============================================================================
 
 async function e2Reverse(cache: PCDCache, regularExpressionName: string): Promise<GraphEdge[]> {
   const rows = await getRegularExpressionDependentConditions(cache, regularExpressionName);
@@ -122,10 +114,6 @@ async function e2All(cache: PCDCache): Promise<GraphEdge[]> {
     arrType: (row.arr_type ?? 'all') as GraphArrType,
   }));
 }
-
-// ============================================================================
-// E3: quality_profile -> quality (direct + grouped; not edge-arr-scoped -> 'all')
-// ============================================================================
 
 function e3DirectQuery(cache: PCDCache) {
   return cache.kb
@@ -187,10 +175,6 @@ async function e3All(cache: PCDCache): Promise<GraphEdge[]> {
   return [...direct.map(e3DirectEdge), ...grouped.map(e3GroupedEdge)];
 }
 
-// ============================================================================
-// E4: quality_definition -> quality (arr-scoped by table)
-// ============================================================================
-
 async function e4Forward(cache: PCDCache, qualityDefinitionName: string): Promise<GraphEdge[]> {
   const edges: GraphEdge[] = [];
   for (const { table, arrType } of QUALITY_DEFINITION_TABLES) {
@@ -234,10 +218,6 @@ function e4Edge(definitionName: string, qualityName: string, arrType: GraphArrTy
     arrType,
   };
 }
-
-// ============================================================================
-// PUBLIC: incident-edge dispatch (used by the resolver's traversal)
-// ============================================================================
 
 /** Every edge in the graph (one row per relationship), unfiltered. */
 export async function getAllEdges(cache: PCDCache): Promise<GraphEdge[]> {

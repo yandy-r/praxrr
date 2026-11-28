@@ -131,10 +131,6 @@ function buildDelayProfile(overrides: Partial<PortableDelayProfile> = {}): Porta
   };
 }
 
-// ============================================================================
-// PORTABLE_ARRAY_KEY_STRATEGIES SHAPE
-// ============================================================================
-
 Deno.test('PORTABLE_ARRAY_KEY_STRATEGIES covers the Portable-shaped nested object arrays', () => {
   const paths = PORTABLE_ARRAY_KEY_STRATEGIES.map((strategy) => strategy.path).sort();
 
@@ -149,10 +145,6 @@ Deno.test('PORTABLE_ARRAY_KEY_STRATEGIES covers the Portable-shaped nested objec
     'tests',
   ]);
 });
-
-// ============================================================================
-// ARRAY REORDER -> NO CHANGES
-// ============================================================================
 
 Deno.test('computeUserOverrides: reordering orderedItems produces no changes', () => {
   const base = buildQualityProfile();
@@ -196,10 +188,6 @@ Deno.test('computeUserOverrides: reordering metadata profile type arrays produce
   assertEquals(computeUserOverrides(base, resolved), []);
 });
 
-// ============================================================================
-// VALUE CHANGE -> 'changed' FIELDCHANGE
-// ============================================================================
-
 Deno.test("computeUserOverrides: a scalar value change produces a 'changed' FieldChange", () => {
   const base = buildQualityProfile({ minimumScore: 0 });
   const resolved = buildQualityProfile({ minimumScore: 5 });
@@ -219,10 +207,6 @@ Deno.test("computeUserOverrides: a keyed array item's field change still reports
     { field: 'customFormatScores["x264:radarr"].score', type: 'changed', current: 10, desired: 99 },
   ]);
 });
-
-// ============================================================================
-// BASE-ABSENT (undefined/null) -> 'added' CHANGES
-// ============================================================================
 
 Deno.test(
   "computeUserOverrides: a null base produces 'added' changes for every resolved field (user-created entity)",
@@ -266,10 +250,6 @@ Deno.test('computeUserOverrides: identical base and resolved entities produce no
 
   assertEquals(computeUserOverrides(base, resolved), []);
 });
-
-// ============================================================================
-// readEntityOrNull -- typed not-found error handling (CONFIRMED masking-bug fix)
-// ============================================================================
 
 interface CacheFixture {
   cache: PCDCache;
@@ -371,10 +351,6 @@ Deno.test(
     }
   }
 );
-
-// ============================================================================
-// buildPendingConflictIndex / computeHasPendingConflict parity (perf fix, CONFIRMED)
-// ============================================================================
 
 type Restore = () => void;
 

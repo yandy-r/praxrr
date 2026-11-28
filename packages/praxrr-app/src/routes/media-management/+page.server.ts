@@ -2,7 +2,6 @@ import type { ServerLoad } from '@sveltejs/kit';
 import { pcdManager } from '$pcd/index.ts';
 
 export const load: ServerLoad = ({ url }) => {
-  // Get all databases
   const databases = pcdManager.getAll();
 
   // Check for section query param (naming, media-settings, quality-definitions)

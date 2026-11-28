@@ -16,10 +16,6 @@
  *   deno task publish:all 0.3.0                  # all three (per-package overrides available)
  */
 
-// ============================================================================
-// CONFIGURATION
-// ============================================================================
-
 const VERSION_FILES = {
   packageJson: 'package.json',
   appDenoJson: 'packages/praxrr-app/deno.json',
@@ -29,10 +25,6 @@ const VERSION_FILES = {
 } as const;
 
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
-
-// ============================================================================
-// CLI ARGUMENT PARSING
-// ============================================================================
 
 type Target = 'app' | 'db' | 'schema' | 'all';
 
@@ -146,10 +138,6 @@ EXAMPLES:
 `);
 }
 
-// ============================================================================
-// HELPERS
-// ============================================================================
-
 function stripVPrefix(version: string): string {
   return version.startsWith('v') ? version.slice(1) : version;
 }
@@ -179,10 +167,6 @@ interface VersionChange {
   oldVersion: string;
   newVersion: string;
 }
-
-// ============================================================================
-// VERSION UPDATE LOGIC
-// ============================================================================
 
 async function collectChanges(
   appVersion?: string,
@@ -310,10 +294,6 @@ async function applyChanges(
   }
 }
 
-// ============================================================================
-// GIT TAG LOGIC
-// ============================================================================
-
 async function tagExists(tag: string): Promise<boolean> {
   const cmd = new Deno.Command('git', { args: ['tag', '-l', tag], stdout: 'piped' });
   const { stdout } = await cmd.output();
@@ -375,10 +355,6 @@ function buildReleaseMessage(appVersion?: string, dbVersion?: string, schemaVers
   return `chore(release): ${parts.join(', ')}`;
 }
 
-// ============================================================================
-// DISPLAY
-// ============================================================================
-
 function printChangeSummary(changes: VersionChange[], dryRun: boolean): void {
   const prefix = dryRun ? '[DRY-RUN] ' : '';
 
@@ -399,10 +375,6 @@ function printChangeSummary(changes: VersionChange[], dryRun: boolean): void {
 
   console.log('─'.repeat(72));
 }
-
-// ============================================================================
-// MAIN
-// ============================================================================
 
 async function main(): Promise<void> {
   const args = parseArgs();

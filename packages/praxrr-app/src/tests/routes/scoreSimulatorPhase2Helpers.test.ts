@@ -13,10 +13,6 @@ type SimulateReleaseInput = components['schemas']['SimulateReleaseInput'];
 type SimulateProfileScore = components['schemas']['SimulateProfileScore'];
 type MediaType = components['schemas']['MediaType'];
 
-// ---------------------------------------------------------------------------
-// Helper factory for SimulateReleaseResult
-// ---------------------------------------------------------------------------
-
 function makeResult(id: string, title: string, profileScores: SimulateProfileScore[]): SimulateReleaseResult {
   return {
     id,
@@ -42,10 +38,6 @@ function makeProfileScore(
     contributions,
   };
 }
-
-// ===========================================================================
-// parseBatchTitles
-// ===========================================================================
 
 Deno.test('parseBatchTitles returns empty array for empty input', () => {
   assertEquals(parseBatchTitles('', 'movie'), []);
@@ -137,10 +129,6 @@ Deno.test('parseBatchTitles maps anime context to series release type', () => {
   const animeResults = parseBatchTitles('[SubsPlease] Title - 01 [1080p]', 'anime');
   assertEquals(animeResults[0].type, 'series');
 });
-
-// ===========================================================================
-// buildRankingFromResults
-// ===========================================================================
 
 Deno.test('buildRankingFromResults returns empty array for empty results', () => {
   assertEquals(buildRankingFromResults([], 'pcd:alpha'), []);
@@ -260,10 +248,6 @@ Deno.test('buildRankingFromResults computes matchedCfCount from non-zero contrib
   assertEquals(ranked[0].matchedCfCount, 2);
   assertEquals(ranked[0].totalCfCount, 3);
 });
-
-// ===========================================================================
-// buildComparisonResult
-// ===========================================================================
 
 Deno.test('buildComparisonResult returns null when profileA is missing', () => {
   const result = makeResult('1', 'Release', [makeProfileScore('pcd:beta', 10)]);

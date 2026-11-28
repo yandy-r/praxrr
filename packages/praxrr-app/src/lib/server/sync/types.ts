@@ -7,10 +7,6 @@ import type { BaseArrClient } from '$arr/base.ts';
 import type { ArrInstance } from '$db/queries/arrInstances.ts';
 import type { SyncPreviewArrType, SyncPreviewSectionResult } from './preview/types.ts';
 
-// =============================================================================
-// CONFIRMED ENTITY OUTCOMES (issue #232)
-// =============================================================================
-
 /**
  * The write that was attempted for an entity. Distinct from {@link SyncEntityOutcomeStatus}:
  * `action` is intent (what we tried to do), `status` is the terminal result of the Arr write.
@@ -60,10 +56,6 @@ export interface SyncEntityOutcome {
   reason: string | null;
 }
 
-// =============================================================================
-// SYNC RESULT TYPES
-// =============================================================================
-
 /**
  * Result of a single sync operation
  */
@@ -99,10 +91,6 @@ export interface InstanceSyncResult {
   mediaManagement?: SyncResult;
   metadataProfiles?: SyncResult;
 }
-
-// =============================================================================
-// SECTION REGISTRY TYPES
-// =============================================================================
 
 /**
  * Supported sync section types
@@ -146,10 +134,6 @@ export interface SectionHandler {
   hasConfig(instanceId: number): boolean;
 }
 
-// =============================================================================
-// EVENT TRIGGER TYPES
-// =============================================================================
-
 /**
  * Events that can trigger a sync
  */
@@ -162,10 +146,6 @@ export interface TriggerContext {
   event: SyncTriggerEvent;
   databaseId?: number;
 }
-
-// =============================================================================
-// BASE SYNCER (forward declaration for type reference)
-// =============================================================================
 
 /**
  * Abstract base syncer interface

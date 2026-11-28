@@ -12,36 +12,30 @@ import { parseOperationLayer } from '$pcd/index.ts';
 export const load: ServerLoad = async ({ params, locals }) => {
   const { databaseId, id } = params;
 
-  // Validate params exist
   if (!databaseId || !id) {
     throw error(400, 'Missing required parameters');
   }
 
-  // Parse and validate the database ID
   const currentDatabaseId = parseInt(databaseId, 10);
   if (isNaN(currentDatabaseId)) {
     throw error(400, 'Invalid database ID');
   }
 
-  // Parse and validate the format ID
   const formatId = parseInt(id, 10);
   if (isNaN(formatId)) {
     throw error(400, 'Invalid format ID');
   }
 
-  // Get current database
   const currentDatabase = pcdManager.getById(currentDatabaseId);
   if (!currentDatabase) {
     throw error(404, 'Database not found');
   }
 
-  // Get the cache for the database
   const cache = pcdManager.getCache(currentDatabaseId);
   if (!cache) {
     throw error(500, 'Database cache not available');
   }
 
-  // Load general information for the custom format
   const format = await customFormatQueries.general(cache, formatId);
   if (!format) {
     throw error(404, 'Custom format not found');
@@ -99,7 +93,6 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    // Get current format for value guards
     const current = await customFormatQueries.general(cache, formatId);
     if (!current) {
       return fail(404, { error: 'Custom format not found' });
@@ -107,7 +100,6 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse form data
     const name = formData.get('name') as string;
     const description = (formData.get('description') as string) || '';
     const tagsJson = formData.get('tags') as string;
@@ -118,7 +110,6 @@ export const actions: Actions = {
     }
     const layer = layerResult.value;
 
-    // Validate
     if (!name?.trim()) {
       return fail(400, { error: 'Name is required' });
     }
@@ -132,12 +123,10 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid tags format' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Update the custom format
     let result;
     try {
       result = await customFormatQueries.updateGeneral({
@@ -186,7 +175,6 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    // Get current format for value guards
     const current = await customFormatQueries.general(cache, formatId);
     if (!current) {
       return fail(404, { error: 'Custom format not found' });
@@ -199,12 +187,10 @@ export const actions: Actions = {
     }
     const layer = layerResult.value;
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Delete the custom format
     const result = await customFormatQueries.remove({
       databaseId: currentDatabaseId,
       cache,

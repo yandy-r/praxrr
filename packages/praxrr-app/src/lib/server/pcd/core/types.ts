@@ -6,10 +6,6 @@
 import type { CompiledQuery } from 'kysely';
 import type { GitFetchFailureKind } from '$utils/git/errors.ts';
 
-// ============================================================================
-// OPERATION TYPES
-// ============================================================================
-
 /**
  * Which layer an operation belongs to
  */
@@ -66,10 +62,6 @@ export interface OperationMetadata {
   title?: string;
 }
 
-// ============================================================================
-// CACHE TYPES
-// ============================================================================
-
 /**
  * Stats returned from cache build
  */
@@ -89,10 +81,6 @@ export interface ValidationResult {
   valid: boolean;
   error?: string;
 }
-
-// ============================================================================
-// WRITER TYPES
-// ============================================================================
 
 /**
  * Options for writing an operation
@@ -120,10 +108,6 @@ export interface WriteResult {
   filepath?: string;
   error?: string;
 }
-
-// ============================================================================
-// MANAGER TYPES
-// ============================================================================
 
 /**
  * Options for linking a new PCD repository

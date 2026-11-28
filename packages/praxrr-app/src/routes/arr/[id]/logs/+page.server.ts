@@ -17,7 +17,6 @@ export const load: ServerLoad = async ({ params, url }) => {
     error(404, `Instance not found: ${id}`);
   }
 
-  // Parse query params for pagination/filtering
   const page = parseInt(url.searchParams.get('page') || '1', 10);
   const pageSize = parseInt(url.searchParams.get('pageSize') || '50', 10);
   const level = url.searchParams.get('level') || undefined;

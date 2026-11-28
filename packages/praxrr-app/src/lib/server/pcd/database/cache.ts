@@ -336,7 +336,7 @@ export class PCDCache {
       /**
        * Fail closed on ANY operation failure instead of warn-skipping non-schema ops. Used by
        * the incoming-pull preview, where every op of the replayed base set is upstream-owned:
-       * a skipped op there would silently misreport the post-pull state (YAN-570).
+       * a skipped op there would silently misreport the post-pull state.
        */
       failOnError?: boolean;
     },
@@ -510,10 +510,6 @@ export class PCDCache {
     }
     return this.kysely;
   }
-
-  // ============================================================================
-  // QUERY API
-  // ============================================================================
 
   /**
    * Execute a raw SQL query and return all rows

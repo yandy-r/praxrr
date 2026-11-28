@@ -51,7 +51,6 @@ export const actions = {
     const gitUserEmail = getFirstNonEmptyFormValue(formData, 'git_user_email');
     const conflictStrategy = formData.get('conflict_strategy')?.toString().trim() || 'override';
 
-    // Validation
     if (!name || !repositoryUrl) {
       await logger.warn('Attempted to link database with missing required fields', {
         source: 'databases/new/custom',
@@ -104,7 +103,6 @@ export const actions = {
       redirect(303, `/databases/bruh?url=${encodeURIComponent(repositoryUrl)}&type=reddit&${bruhParams.toString()}`);
     }
 
-    // Check if name already exists
     if (databaseInstancesQueries.nameExists(name)) {
       await logger.warn('Attempted to link database with duplicate name', {
         source: 'databases/new/custom',
@@ -128,7 +126,6 @@ export const actions = {
         },
       });
 
-      // Link the database
       const instance = await pcdManager.link({
         name,
         repositoryUrl,
@@ -149,7 +146,6 @@ export const actions = {
 
       schedulePcdSyncForDatabase(instance.id);
 
-      // Redirect to databases list
       redirect(303, '/databases');
     } catch (error) {
       // Re-throw redirect errors (they're not actual errors)

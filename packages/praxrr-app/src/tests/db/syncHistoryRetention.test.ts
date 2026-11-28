@@ -86,10 +86,6 @@ function totalRows(): number {
   return syncHistoryQueries.count({});
 }
 
-// ---------------------------------------------------------------------------
-// pruneOlderThan — age-based retention
-// ---------------------------------------------------------------------------
-
 migratedTest('pruneOlderThan deletes only rows older than the cutoff and returns the deleted count', () => {
   // Old rows (radarr) sit well before the cutoff; recent rows (sonarr/lidarr) are
   // near "now". Pruning is per-arr agnostic — assert survivors by arr_type too.
@@ -130,10 +126,6 @@ migratedTest('pruneOlderThan is a no-op when every row is newer than the cutoff'
   assertEquals(syncHistoryQueries.pruneOlderThan(30), 0);
   assertEquals(totalRows(), 2);
 });
-
-// ---------------------------------------------------------------------------
-// pruneBeyondMaxEntries — count-based retention
-// ---------------------------------------------------------------------------
 
 migratedTest('pruneBeyondMaxEntries keeps exactly the newest max rows and deletes the rest', () => {
   const radarr = seedInstance('radarr');
@@ -185,10 +177,6 @@ migratedTest('pruneBeyondMaxEntries is a no-op when row count is at or under the
   assertEquals(syncHistoryQueries.pruneBeyondMaxEntries(10), 0);
   assertEquals(totalRows(), 2);
 });
-
-// ---------------------------------------------------------------------------
-// Combined shrink invariant
-// ---------------------------------------------------------------------------
 
 migratedTest('age + count retention together shrink the overall row count', () => {
   const radarr = seedInstance('radarr');

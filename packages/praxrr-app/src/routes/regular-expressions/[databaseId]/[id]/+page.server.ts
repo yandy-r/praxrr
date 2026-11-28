@@ -84,7 +84,6 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    // Get current regular expression for value guards
     const current = await regularExpressionQueries.get(cache, regexId);
     if (!current) {
       return fail(404, { error: 'Regular expression not found' });
@@ -92,7 +91,6 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse form data
     const name = formData.get('name') as string;
     const tagsJson = formData.get('tags') as string;
     const pattern = formData.get('pattern') as string;
@@ -104,7 +102,6 @@ export const actions: Actions = {
     }
     const layer = layerResult.value;
 
-    // Validate
     if (!name?.trim()) {
       return fail(400, { error: 'Name is required' });
     }
@@ -122,12 +119,10 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid tags format' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Update the regular expression
     let result;
     try {
       result = await regularExpressionQueries.update({
@@ -177,7 +172,6 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    // Get current regular expression for value guards
     const current = await regularExpressionQueries.get(cache, regexId);
     if (!current) {
       return fail(404, { error: 'Regular expression not found' });
@@ -201,7 +195,6 @@ export const actions: Actions = {
       },
     });
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }

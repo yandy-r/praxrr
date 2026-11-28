@@ -66,7 +66,6 @@ export const GET: RequestHandler = async ({ url }) => {
         page: result.page,
       });
     } else {
-      // Search both and combine
       const [movies, tvShows] = await Promise.all([
         client.searchMovies(query, page),
         client.searchTVShows(query, page),

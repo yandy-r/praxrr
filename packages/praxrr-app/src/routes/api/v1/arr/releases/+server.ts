@@ -98,7 +98,6 @@ export const GET: RequestHandler = async ({ url }) => {
     return json({ error: 'Invalid itemId' }, { status: 400 });
   }
 
-  // Get the Arr instance
   const instance = arrInstancesQueries.getById(instanceIdNum);
   if (!instance) {
     return json({ error: 'Instance not found' }, { status: 404 });

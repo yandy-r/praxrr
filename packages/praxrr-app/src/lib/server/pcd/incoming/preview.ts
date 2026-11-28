@@ -1,5 +1,5 @@
 /**
- * Incoming-upstream preview (YAN-570).
+ * Incoming-upstream preview.
  *
  * Computes, without changing anything, what pulling `origin/<branch>` would do to a linked PCD:
  * the per-entity base-state diff and the predicted fate of local user ops.

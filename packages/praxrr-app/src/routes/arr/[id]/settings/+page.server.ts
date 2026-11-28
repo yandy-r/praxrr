@@ -127,12 +127,10 @@ export const actions: Actions = {
   update: async ({ params, request }) => {
     const id = parseInt(params.id || '', 10);
 
-    // Validate ID
     if (isNaN(id)) {
       return fail(400, { error: 'Invalid instance ID' });
     }
 
-    // Fetch the instance to verify it exists
     const instance = arrInstancesQueries.getById(id);
 
     if (!instance) {
@@ -152,7 +150,6 @@ export const actions: Actions = {
     const pruneRemovedManaged = formData.get('prune_removed_managed')?.toString() === '1';
     let encryptedApiKey: Awaited<ReturnType<typeof encryptArrInstanceApiKey>> | undefined;
 
-    // Validate required fields
     if (!name) {
       return fail(400, { error: 'Name is required' });
     }
@@ -169,7 +166,6 @@ export const actions: Actions = {
       return fail(400, { error: 'External URL must be a valid absolute http(s) URL' });
     }
 
-    // Check for duplicate name
     if (arrInstancesQueries.nameExists(name, id)) {
       return fail(400, { error: 'An instance with this name already exists' });
     }
@@ -203,7 +199,6 @@ export const actions: Actions = {
       }
     }
 
-    // Parse tags
     let tags: string[] = [];
     if (tagsJson) {
       try {
@@ -258,7 +253,6 @@ export const actions: Actions = {
   delete: async ({ params }) => {
     const id = parseInt(params.id || '', 10);
 
-    // Validate ID
     if (isNaN(id)) {
       await logger.warn('Delete failed: Invalid instance ID', {
         source: 'arr/[id]/settings',
@@ -294,7 +288,6 @@ export const actions: Actions = {
       meta: { id, name: instance.name, type: instance.type, url: instance.url },
     });
 
-    // Redirect to the arr landing page
     redirect(303, '/arr');
   },
 };

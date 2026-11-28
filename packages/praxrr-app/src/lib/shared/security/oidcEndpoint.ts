@@ -1,5 +1,5 @@
 /**
- * OIDC endpoint transport policy (YAN-1601). PURE: shared by the OIDC client (which refuses
+ * OIDC endpoint transport policy. PURE: shared by the OIDC client (which refuses
  * insecure endpoints) and Shield Check (which reports them), so both apply the same rule.
  *
  * An endpoint is acceptable when it is an absolute `https:` URL, or an `http:` URL whose host is

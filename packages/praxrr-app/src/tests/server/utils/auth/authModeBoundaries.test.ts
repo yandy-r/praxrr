@@ -1,5 +1,5 @@
 /**
- * Auth-mode boundaries (YAN-435): OIDC-only and password-only identities never cross modes.
+ * Auth-mode boundaries: OIDC-only and password-only identities never cross modes.
  * OIDC users are `oidc:`-prefixed rows with the passwordless placeholder hash; local users
  * must not collide with that prefix, and each mode only honors its own kind of session.
  */
@@ -118,10 +118,6 @@ function sessionEventWithId(
   return { event, storedId: hashSessionToken(sessionToken) };
 }
 
-// ---------------------------------------------------------------------------
-// OIDC callback under password modes
-// ---------------------------------------------------------------------------
-
 for (const mode of ['on', 'local'] as const) {
   migratedTest(`oidc callback 404s under AUTH=${mode} before touching OIDC`, async () => {
     await withAuthMode(mode, async () => {
@@ -144,10 +140,6 @@ for (const mode of ['on', 'local'] as const) {
     });
   });
 }
-
-// ---------------------------------------------------------------------------
-// getAuthState mode/kind agreement
-// ---------------------------------------------------------------------------
 
 for (const mode of ['on', 'local'] as const) {
   migratedTest(`getAuthState drops an OIDC session under AUTH=${mode} (remote client)`, async () => {
@@ -241,10 +233,6 @@ migratedTest("an 'oidc:admin' row with a real password hash counts as local", as
   });
 });
 
-// ---------------------------------------------------------------------------
-// Login action
-// ---------------------------------------------------------------------------
-
 migratedTest('login action fails 403 under AUTH=oidc and creates no session', async () => {
   usersQueries.create('admin', await hashPassword('admin-pass-123'));
   const before = sessionCount();
@@ -279,10 +267,6 @@ migratedTest('login with an OIDC username under AUTH=on fails like an unknown us
   assertEquals(result.status, 400);
   assertEquals(sessionCount(), before, 'no session row created');
 });
-
-// ---------------------------------------------------------------------------
-// Setup action
-// ---------------------------------------------------------------------------
 
 migratedTest('setup action rejects oidc: prefixed usernames, then creates a valid account', async () => {
   await withAuthMode('on', async () => {
@@ -337,10 +321,6 @@ migratedTest('setup action redirects to home under AUTH=oidc without creating a 
   assertEquals(userCount(), 0);
 });
 
-// ---------------------------------------------------------------------------
-// OIDC identity integrity
-// ---------------------------------------------------------------------------
-
 migratedTest('getOrCreateOidcUser refuses a username owned by a local account', async () => {
   db.execute(
     'INSERT INTO users (username, password_hash) VALUES (?, ?)',
@@ -359,10 +339,6 @@ migratedTest('usersQueries.create/updateUsername reject the reserved oidc: prefi
     assertThrows(() => usersQueries.updateUsername(adminId, username), Error, 'oidc:', username);
   }
 });
-
-// ---------------------------------------------------------------------------
-// Startup cleanup of mode-mismatched sessions
-// ---------------------------------------------------------------------------
 
 migratedTest('cleanupModeMismatchedSessions deletes only mismatched rows per mode', async () => {
   const localId = usersQueries.create('admin', await hashPassword('admin-pass-123'));
@@ -392,10 +368,6 @@ migratedTest('cleanupModeMismatchedSessions deletes only mismatched rows per mod
     });
   }
 });
-
-// ---------------------------------------------------------------------------
-// Stale session-cookie clearing
-// ---------------------------------------------------------------------------
 
 migratedTest('shouldClearSessionCookie: only unauthenticated non-bypass requests with a cookie', () => {
   const base = {

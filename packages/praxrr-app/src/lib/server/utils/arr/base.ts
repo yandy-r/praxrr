@@ -116,10 +116,6 @@ export class BaseArrClient extends BaseHttpClient {
     return (await this.getSystemStatus()).ok;
   }
 
-  // =========================================================================
-  // Delay Profiles
-  // =========================================================================
-
   /**
    * Get all delay profiles
    */
@@ -141,10 +137,6 @@ export class BaseArrClient extends BaseHttpClient {
     return this.put<ArrDelayProfile>(`/api/${this.apiVersion}/delayprofile/${id}`, profile);
   }
 
-  // =========================================================================
-  // Tags
-  // =========================================================================
-
   /**
    * Get all tags
    */
@@ -158,10 +150,6 @@ export class BaseArrClient extends BaseHttpClient {
   createTag(label: string): Promise<ArrTag> {
     return this.post<ArrTag>(`/api/${this.apiVersion}/tag`, { label });
   }
-
-  // =========================================================================
-  // Media Management Config
-  // =========================================================================
 
   /**
    * Get media management config
@@ -178,10 +166,6 @@ export class BaseArrClient extends BaseHttpClient {
     return this.put<ArrMediaManagementConfig>(`/api/${this.apiVersion}/config/mediamanagement/${config.id}`, config);
   }
 
-  // =========================================================================
-  // Naming Config
-  // =========================================================================
-
   /**
    * Get naming config
    */
@@ -197,10 +181,6 @@ export class BaseArrClient extends BaseHttpClient {
     return this.put<ArrNamingConfig>(`/api/${this.apiVersion}/config/naming/${config.id}`, config);
   }
 
-  // =========================================================================
-  // Quality Definitions
-  // =========================================================================
-
   /**
    * Get all quality definitions
    */
@@ -215,10 +195,6 @@ export class BaseArrClient extends BaseHttpClient {
   updateQualityDefinitions(definitions: ArrQualityDefinition[]): Promise<ArrQualityDefinition[]> {
     return this.put<ArrQualityDefinition[]>(`/api/${this.apiVersion}/qualitydefinition/update`, definitions);
   }
-
-  // =========================================================================
-  // Custom Formats
-  // =========================================================================
 
   /**
    * Get all custom formats
@@ -255,10 +231,6 @@ export class BaseArrClient extends BaseHttpClient {
     return this.delete(`/api/${this.apiVersion}/customformat/${id}`);
   }
 
-  // =========================================================================
-  // Quality Profiles
-  // =========================================================================
-
   /**
    * Get all quality profiles
    */
@@ -293,10 +265,6 @@ export class BaseArrClient extends BaseHttpClient {
   deleteQualityProfile(id: number): Promise<void> {
     return this.delete(`/api/${this.apiVersion}/qualityprofile/${id}`);
   }
-
-  // =========================================================================
-  // Command Methods
-  // =========================================================================
 
   /**
    * Get command status by ID
@@ -351,10 +319,6 @@ export class BaseArrClient extends BaseHttpClient {
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
-
-  // =========================================================================
-  // Log Methods
-  // =========================================================================
 
   /**
    * Get paginated logs from the arr instance

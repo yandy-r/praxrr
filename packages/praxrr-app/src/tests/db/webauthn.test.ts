@@ -61,10 +61,6 @@ function makeCredentialInput(userId: number, overrides: Record<string, unknown> 
   };
 }
 
-// ---------------------------------------------------------------------------
-// Schema / DDL
-// ---------------------------------------------------------------------------
-
 migratedTest('migration 20260717 creates the webauthn tables and indexes', () => {
   const tables = db
     .query<{ name: string }>(
@@ -84,10 +80,6 @@ migratedTest('migration 20260717 creates the webauthn tables and indexes', () =>
     'idx_webauthn_credentials_user',
   ]);
 });
-
-// ---------------------------------------------------------------------------
-// Credential CRUD
-// ---------------------------------------------------------------------------
 
 migratedTest('create + getById round-trips all fields with correct encodings', () => {
   const userId = seedUser('admin');
@@ -190,10 +182,6 @@ migratedTest('deleteById is scoped to the owner', () => {
   assertEquals(webauthnCredentialsQueries.getById('credA'), undefined);
 });
 
-// ---------------------------------------------------------------------------
-// Challenges
-// ---------------------------------------------------------------------------
-
 migratedTest('challenge consume is single-use', () => {
   const userId = seedUser('admin');
   const handle = webauthnChallengesQueries.create('chal123', 'register', userId, 300);
@@ -225,10 +213,6 @@ migratedTest('deleteExpired removes only expired challenges', () => {
   assertEquals(webauthnChallengesQueries.consume(expired, 'authenticate'), undefined);
   assertEquals(webauthnChallengesQueries.consume(live, 'authenticate')?.challenge, 'new');
 });
-
-// ---------------------------------------------------------------------------
-// Pure helpers (no DB)
-// ---------------------------------------------------------------------------
 
 Deno.test('isCounterRegression: platform passkeys stuck at 0 are allowed', () => {
   assertEquals(isCounterRegression(0, 0), false); // Touch ID / iCloud — never increments

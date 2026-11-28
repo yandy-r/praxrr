@@ -1,7 +1,7 @@
 /**
  * Default quality ladder seeded into a newly created quality profile.
  *
- * Seeding is scoped per target Arr app (YAN-1811): only qualities supported by the target app(s),
+ * Seeding is scoped per target Arr app: only qualities supported by the target app(s),
  * per `getSupportedQualityNames`, are written. A video ladder is used for Radarr/Sonarr and an
  * audio ladder for Lidarr; there is no cross-app fallback.
  */
@@ -16,7 +16,7 @@ export type SeedEntry =
   | { type: 'quality'; name: string; enabled?: boolean; upgradeUntil?: boolean }
   | { type: 'group'; name: string; members: readonly string[]; enabled?: boolean; upgradeUntil?: boolean };
 
-/** Radarr/Sonarr default ladder (pre-YAN-1811 behavior, minus app-unsupported qualities). */
+/** Radarr/Sonarr default ladder (pre-scoping behavior, minus app-unsupported qualities). */
 export const VIDEO_SEED_LADDER: readonly SeedEntry[] = [
   { type: 'quality', name: 'Remux-2160p' },
   { type: 'quality', name: 'Bluray-2160p' },

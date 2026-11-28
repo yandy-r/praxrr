@@ -1,5 +1,5 @@
 /**
- * Regression tests for YAN-481: restores must be validated and staged, then applied
+ * Regression tests: restores must be validated and staged, then applied
  * at startup before the database is opened, instead of extracting over live data.
  */
 

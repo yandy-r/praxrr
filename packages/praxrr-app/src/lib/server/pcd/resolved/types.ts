@@ -23,10 +23,6 @@ import type {
   PortableSonarrNaming,
 } from '$shared/pcd/portable.ts';
 
-// ============================================================================
-// ENTITY TYPES
-// ============================================================================
-
 /** Entity types with a single shared shape regardless of arr_type. */
 export type ArrAgnosticEntityType = 'delayProfile' | 'regularExpression' | 'customFormat' | 'qualityProfile';
 
@@ -36,16 +32,8 @@ export type PerArrEntityType = 'naming' | 'mediaSettings' | 'qualityDefinitions'
 /** All resolved-config entity types the readers dispatch table understands. */
 export type ResolvedEntityType = ArrAgnosticEntityType | PerArrEntityType;
 
-// ============================================================================
-// LAYERS
-// ============================================================================
-
 /** Which PCD op layer(s) a resolved read is scoped to. */
 export type ResolvedLayer = 'base' | 'user' | 'resolved';
-
-// ============================================================================
-// READER FUNCTIONS
-// ============================================================================
 
 /** Union of every Portable* payload shape a resolved-config reader can return. */
 export type ResolvedEntityPayload =

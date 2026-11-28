@@ -161,7 +161,7 @@ Deno.test('drift: drifted but stale (no fresh content check) is null, not real d
   };
   assertEquals(score('drift', makeInputs({ drift }), INSTANCE_SCOPE).score, null);
 });
-// --- drift suppression (YAN-514): ack/snooze mute the penalty until signature change / expiry ---
+// --- drift suppression: ack/snooze mute the penalty until signature change / expiry ---
 
 const NOW_MS = Date.parse('2026-11-03T12:00:00.000Z');
 

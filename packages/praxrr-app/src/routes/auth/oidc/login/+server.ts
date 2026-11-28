@@ -23,7 +23,6 @@ export const GET: RequestHandler = async (event) => {
   const { cookies } = event;
   const ip = getClientIp(event);
 
-  // Validate OIDC configuration
   if (config.authMode !== 'oidc') {
     throw error(404, 'Not found');
   }
@@ -71,7 +70,6 @@ export const GET: RequestHandler = async (event) => {
   cookies.set('oidc_nonce', nonce, cookieOptions);
   cookies.set('oidc_code_verifier', codeVerifier, cookieOptions);
 
-  // Build authorization URL and redirect
   const authUrl = buildAuthorizationUrl(discovery.authorization_endpoint, {
     clientId: config.oidc.clientId,
     redirectUri: `${config.serverUrl}/auth/oidc/callback`,

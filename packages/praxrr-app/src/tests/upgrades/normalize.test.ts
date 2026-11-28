@@ -117,10 +117,6 @@ class NormalizeTest extends BaseTest {
   }
 
   runTests(): void {
-    // =====================
-    // Basic Field Mapping
-    // =====================
-
     this.test('normalizes basic movie fields correctly', () => {
       const movie = this.createMockMovie();
       const movieFile = this.createMockMovieFile();
@@ -212,10 +208,6 @@ class NormalizeTest extends BaseTest {
       assertAlmostEquals(result.popularity, 6.5513, 0.0001);
     });
 
-    // =====================
-    // Size Conversion
-    // =====================
-
     this.test('converts size to GB correctly', () => {
       const movie = this.createMockMovie({ sizeOnDisk: 13880140407 }); // ~12.93 GB
       const movieFile = this.createMockMovieFile();
@@ -236,10 +228,6 @@ class NormalizeTest extends BaseTest {
 
       assertEquals(result.size_on_disk, 0);
     });
-
-    // =====================
-    // Ratings
-    // =====================
 
     this.test('normalizes all ratings correctly', () => {
       const movie = this.createMockMovie({
@@ -292,10 +280,6 @@ class NormalizeTest extends BaseTest {
       assertEquals(result.trakt_rating, 0);
     });
 
-    // =====================
-    // Cutoff Calculation
-    // =====================
-
     this.test('calculates cutoff_met correctly when score meets threshold', () => {
       const movie = this.createMockMovie();
       const movieFile = this.createMockMovieFile({ customFormatScore: 320000 });
@@ -341,10 +325,6 @@ class NormalizeTest extends BaseTest {
       assertEquals(result.cutoff_met, true);
     });
 
-    // =====================
-    // Date Handling
-    // =====================
-
     this.test('normalizes date_added from movie', () => {
       const movie = this.createMockMovie({ added: '2024-12-28T00:48:06Z' });
       const movieFile = this.createMockMovieFile();
@@ -369,10 +349,6 @@ class NormalizeTest extends BaseTest {
       assertEquals(result.date_added >= before, true);
       assertEquals(result.date_added <= after, true);
     });
-
-    // =====================
-    // Tags and Raw Data
-    // =====================
 
     this.test('preserves tags from movie', () => {
       const movie = this.createMockMovie({ tags: [1, 2, 3] });
@@ -415,10 +391,6 @@ class NormalizeTest extends BaseTest {
       assertEquals(result._raw.id, 1);
       assertEquals(result._raw.title, 'Beetlejuice Beetlejuice');
     });
-
-    // =====================
-    // Missing Data Handling
-    // =====================
 
     this.test('handles undefined movie file', () => {
       const movie = this.createMockMovie();
@@ -473,10 +445,6 @@ class NormalizeTest extends BaseTest {
       assertEquals(result._tags, []);
     });
 
-    // =====================
-    // Batch Normalization
-    // =====================
-
     this.test('normalizes batch of movies correctly', () => {
       const movies = [
         this.createMockMovie({ id: 1, title: 'Movie 1', qualityProfileId: 7 }),
@@ -522,10 +490,6 @@ class NormalizeTest extends BaseTest {
 
       assertEquals(results.length, 0);
     });
-
-    // =====================
-    // Real-world Scenarios
-    // =====================
 
     this.test('scenario: movie with file meeting cutoff', () => {
       const movie = this.createMockMovie({

@@ -60,7 +60,6 @@ export const GET: RequestHandler = async ({ params, fetch }) => {
     throw error(400, 'Missing regex101 ID');
   }
 
-  // Check cache first
   const cached = regex101CacheQueries.get(id);
   if (cached) {
     return json(JSON.parse(cached.response));
@@ -99,14 +98,12 @@ export const GET: RequestHandler = async ({ params, fetch }) => {
       meta: data,
     });
 
-    // Extract unit tests
     const unitTests: Regex101UnitTest[] = (data.unitTests || []).map((test: Record<string, unknown>) => ({
       description: test.description || '',
       testString: test.testString || '',
       criteria: (test.criteria as string) || 'DOES_MATCH',
     }));
 
-    // Run tests through parser service to get pass/fail results
     const testedUnitTests = await runRegexTests(data.regex, unitTests);
 
     const result: Regex101Response = {
@@ -118,7 +115,6 @@ export const GET: RequestHandler = async ({ params, fetch }) => {
       unitTests: testedUnitTests,
     };
 
-    // Cache the result
     regex101CacheQueries.set(id, JSON.stringify(result));
 
     return json(result);

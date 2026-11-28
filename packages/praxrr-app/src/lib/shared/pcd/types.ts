@@ -10,9 +10,6 @@
 
 import type { Generated } from 'kysely';
 
-// ============================================================================
-// KYSELY TABLE INTERFACES
-// ============================================================================
 // Use these with Kysely for type-safe queries with Generated<T> support
 
 // QUALITY PROFILES
@@ -379,10 +376,6 @@ export interface LidarrQualityDefinitionsTable {
   updated_at: Generated<string>;
 }
 
-// ============================================================================
-// DATABASE INTERFACE
-// ============================================================================
-
 export interface PCDDatabase {
   condition_indexer_flags: ConditionIndexerFlagsTable;
   condition_languages: ConditionLanguagesTable;
@@ -428,9 +421,6 @@ export interface PCDDatabase {
   test_releases: TestReleasesTable;
 }
 
-// ============================================================================
-// ROW TYPES (Query Results)
-// ============================================================================
 // Use these for query result types (no Generated<T> wrapper)
 
 // QUALITY PROFILES
@@ -797,10 +787,6 @@ export interface LidarrQualityDefinitionsRow {
   updated_at: string;
 }
 
-// ============================================================================
-// COMMON TYPES
-// ============================================================================
-
 /** Concrete Arr application types (no meta type) */
 export const ARR_APP_TYPES = ['radarr', 'sonarr', 'lidarr'] as const;
 export type ArrAppType = (typeof ARR_APP_TYPES)[number];
@@ -825,10 +811,6 @@ void ARR_TYPE_NON_REGRESSION_CHECK;
 export function isArrType(value: string): value is ArrType {
   return (ARR_TYPES as readonly string[]).includes(value);
 }
-
-// ============================================================================
-// HELPER TYPES
-// ============================================================================
 
 /** Extract insertable type from a table (Generated fields become optional) */
 export type Insertable<T> = {

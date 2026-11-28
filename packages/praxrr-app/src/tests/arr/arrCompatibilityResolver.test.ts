@@ -11,10 +11,6 @@ import {
 } from '$shared/arr/compatibility.ts';
 import { ARR_TIER_CASES } from './arrVersionFixtures.ts';
 
-// ============================================================================
-// (a) classifyArrVersion — every branch, with synthetic ranges
-// ============================================================================
-
 Deno.test('classifyArrVersion: breakingAtOrAbove yields unsupported/untested_major', () => {
   const range: ArrSupportRange = {
     minimumSupported: '3.0.0.0',
@@ -93,10 +89,6 @@ Deno.test('classifyArrVersion: undetected vs unparseable both resolve to the unk
   assertEquals(garbage.warnings[0]?.code, 'unparseable');
 });
 
-// ============================================================================
-// (b) resolveArrCapability — base capability is a HARD FLOOR
-// ============================================================================
-
 Deno.test('resolveArrCapability: base-false feature is always unavailable regardless of version', () => {
   // radarr does not support metadata_profiles; lidarr does not support rename.
   const baseFalse: Array<{ arrType: string; feature: string }> = [
@@ -136,10 +128,6 @@ Deno.test('resolveArrCapability: an untracked arr_type passes through as availab
   assertEquals(resolved.reason, 'unknown_arr_type');
 });
 
-// ============================================================================
-// (c) resolveArrCompatibility over the REAL ranges — golden non-regression table
-// ============================================================================
-
 Deno.test('resolveArrCompatibility matches the pinned ARR_SUPPORT_NON_REGRESSION_CHECK table', () => {
   for (const [key, expectedTier] of Object.entries(ARR_SUPPORT_NON_REGRESSION_CHECK)) {
     const [arrType, version] = key.split('@');
@@ -156,10 +144,6 @@ Deno.test('resolveArrCompatibility matches the shared fixtures tier table', () =
   }
 });
 
-// ============================================================================
-// (d) non-ArrAppType resolves to unknown and never throws
-// ============================================================================
-
 Deno.test('resolveArrCompatibility: untracked arr_type resolves to unknown without throwing', () => {
   const result = resolveArrCompatibility('chaptarr', '5.0.0.0');
   assertEquals(result.arrType, 'chaptarr');
@@ -172,10 +156,6 @@ Deno.test('resolveArrCompatibility: untracked arr_type resolves to unknown witho
     'expected an unknown_arr_type warning'
   );
 });
-
-// ============================================================================
-// (e) buildVersionCompatibilityMatrix — shape
-// ============================================================================
 
 Deno.test('buildVersionCompatibilityMatrix: 3 apps, each with a range and per-tier feature statuses', () => {
   const matrix = buildVersionCompatibilityMatrix();

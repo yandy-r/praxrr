@@ -134,7 +134,7 @@ export async function resolveExpectedArrConfig(
 
     if (resolution.status !== 'resolved') continue;
 
-    // Read-only: cleanup never assigns indexes (YAN-443).
+    // Read-only: cleanup never assigns indexes.
     const trashIndex = arrTrashNamespaceQueries.get(instanceId, resolution.source.id);
     if (trashIndex === null) {
       // Nothing to sync and never synced: this source owns no Arr items.

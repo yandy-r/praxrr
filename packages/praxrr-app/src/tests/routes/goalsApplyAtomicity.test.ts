@@ -238,10 +238,6 @@ function atomicityTest(name: string, fn: () => Promise<void>): void {
   Deno.test({ name, sanitizeResources: false, sanitizeOps: false, fn });
 }
 
-// ============================================================================
-// AC1 — the headline regression guard: binding fails AFTER scoring persisted.
-// ============================================================================
-
 atomicityTest(
   'goal apply: a binding write failure leaves scoring durably persisted, reports failureStage=binding, and reconcile heals the binding (#236 AC1)',
   async () => {
@@ -315,10 +311,6 @@ atomicityTest(
     });
   }
 );
-
-// ============================================================================
-// AC2 — a scoring-op write failure at the first / middle / final op, each healed by reconcile.
-// ============================================================================
 
 atomicityTest(
   'goal apply: a scoring-op write failure at the first, middle, or final op is reported and fully healed by reconcile (#236 AC2)',
@@ -408,10 +400,6 @@ atomicityTest(
   }
 );
 
-// ============================================================================
-// Idempotent clean apply + retry.
-// ============================================================================
-
 atomicityTest(
   'goal apply: a clean apply persists exactly one binding + one decision log and re-applying is idempotent (#236)',
   async () => {
@@ -448,10 +436,6 @@ atomicityTest(
     });
   }
 );
-
-// ============================================================================
-// Crash-window pending heal.
-// ============================================================================
 
 atomicityTest(
   'goal apply: a crash-window pending journal row is healed by reconcile without duplicating scoring (#236)',

@@ -68,9 +68,6 @@ function buildImpactGetEvent(
   return event as ImpactGetEvent;
 }
 
-// ============================================================================
-// IN-MEMORY PCDCACHE FIXTURE
-// ============================================================================
 //
 // Mirrors tests/pcd/graph/references.test.ts's recipe: an in-memory PCDCache carrying
 // only the tables the graph resolver + node/compat readers touch. `isBuilt: () => true`
@@ -210,10 +207,6 @@ async function withGraphFixture(fn: (databaseId: number) => Promise<void>): Prom
   }
 }
 
-// ============================================================================
-// GRAPH ENDPOINT
-// ============================================================================
-
 Deno.test('graph: unauthenticated request returns 401', async () => {
   const response = await GET_GRAPH(buildGraphGetEvent('808080', '', false));
   assertEquals(response.status, 401);
@@ -305,10 +298,6 @@ Deno.test('graph: bigint cache values (int64 score) serialize via sanitizeBigInt
     assertEquals(scoredEdge.score, 100);
   });
 });
-
-// ============================================================================
-// IMPACT ENDPOINT
-// ============================================================================
 
 Deno.test('impact: unauthenticated request returns 401', async () => {
   const response = await GET_IMPACT(buildImpactGetEvent('808080', 'custom_format', 'CF1', '', false));

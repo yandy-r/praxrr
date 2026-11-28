@@ -3,10 +3,6 @@
  * Type definitions for the PCD state snapshot system
  */
 
-// ============================================================================
-// ENUM TYPES
-// ============================================================================
-
 /**
  * Whether a snapshot was created automatically or by the user
  */
@@ -21,10 +17,6 @@ export type SnapshotType = 'auto' | 'manual';
  *   rewinds the op log, so the restore is itself reversible (issue #16)
  */
 export type SnapshotTrigger = 'pull' | 'sync' | 'manual' | 'rollback';
-
-// ============================================================================
-// INPUT TYPES
-// ============================================================================
 
 /**
  * Input for creating an automatic (pre-risk) snapshot
@@ -48,10 +40,6 @@ export interface CreateManualSnapshotInput {
   description?: string;
 }
 
-// ============================================================================
-// DB ROW TYPE (snake_case)
-// ============================================================================
-
 /**
  * Raw database row shape for the pcd_snapshots table
  */
@@ -74,10 +62,6 @@ export interface PcdSnapshotRow {
   target_instance_ids: string | null;
   created_at: string;
 }
-
-// ============================================================================
-// API RESPONSE TYPES (camelCase)
-// ============================================================================
 
 /**
  * CamelCase API response shape for a single snapshot
@@ -118,10 +102,6 @@ export interface PcdSnapshotListResponse {
   snapshots: PcdSnapshotDetail[];
   total: number;
 }
-
-// ============================================================================
-// QUERY OPTION TYPES
-// ============================================================================
 
 /**
  * Options for filtering and paginating snapshot list queries

@@ -12,48 +12,40 @@ import { isArrType } from '$shared/pcd/types.ts';
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId, id } = params;
 
-  // Validate params exist
   if (!databaseId || !id) {
     throw error(400, 'Missing required parameters');
   }
 
-  // Parse and validate the database ID
   const currentDatabaseId = parseInt(databaseId, 10);
   if (isNaN(currentDatabaseId)) {
     throw error(400, 'Invalid database ID');
   }
 
-  // Parse and validate the format ID
   const formatId = parseInt(id, 10);
   if (isNaN(formatId)) {
     throw error(400, 'Invalid format ID');
   }
 
-  // Get current database
   const currentDatabase = pcdManager.getById(currentDatabaseId);
   if (!currentDatabase) {
     throw error(404, 'Database not found');
   }
 
-  // Get the cache for the database
   const cache = pcdManager.getCache(currentDatabaseId);
   if (!cache) {
     throw error(500, 'Database cache not available');
   }
 
-  // Get custom format basic info first
   const format = await customFormatQueries.getById(cache, formatId);
   if (!format) {
     throw error(404, 'Custom format not found');
   }
 
-  // Get conditions and available options
   const [conditions, patterns] = await Promise.all([
     customFormatQueries.getConditionsForEvaluation(cache, format.name),
     regularExpressionQueries.list(cache),
   ]);
 
-  // Get languages with arr type support from static mappings
   const availableLanguages = getLanguagesWithSupport();
 
   return {
@@ -86,7 +78,6 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    // Get current format and conditions
     const format = await customFormatQueries.getById(cache, formatId);
     if (!format) {
       return fail(404, { error: 'Custom format not found' });
@@ -96,7 +87,6 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse form data
     const conditionsJson = formData.get('conditions') as string;
     const layerResult = parseOperationLayer(formData.get('layer'));
     if ('error' in layerResult) {
@@ -111,25 +101,21 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid conditions format' });
     }
 
-    // Validate unique condition names
     const names = conditions.map((c) => c.name.trim().toLowerCase());
     const uniqueNames = new Set(names);
     if (uniqueNames.size !== names.length) {
       return fail(400, { error: 'Condition names must be unique' });
     }
 
-    // Validate arr type selection
     const hasMissingArrType = conditions.some((c) => !isArrType(c.arrType));
     if (hasMissingArrType) {
       return fail(400, { error: 'Each condition must have at least one Arr type selected' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Update conditions
     let result;
     try {
       result = await customFormatQueries.updateConditions({

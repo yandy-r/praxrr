@@ -104,17 +104,9 @@ function insertSnapshot(instanceId: number, arrType: HealthArrType, generatedAt:
   configHealthSnapshotsQueries.insert(report);
 }
 
-// ============================================================================
-// Registration
-// ============================================================================
-
 Deno.test('config-health.cleanup handler is registered in the queue registry', () => {
   assertExists(jobQueueRegistry.get('config-health.cleanup'), 'config-health.cleanup handler should be registered');
 });
-
-// ============================================================================
-// Disabled settings -> cancelled (short-circuit before any prune)
-// ============================================================================
 
 migratedTest('config-health.cleanup returns cancelled when scoring is disabled', async () => {
   const handler = getHandler();
@@ -129,10 +121,6 @@ migratedTest('config-health.cleanup returns cancelled when scoring is disabled',
   // The aged snapshot survives — disabled short-circuits before pruning.
   assertEquals(configHealthSnapshotsQueries.getTrend(radarr).length, 1);
 });
-
-// ============================================================================
-// Prunable snapshots -> success; rescheduleAt only on scheduled runs
-// ============================================================================
 
 migratedTest('config-health.cleanup prunes aged snapshots and reschedules when scheduled', async () => {
   const handler = getHandler();
@@ -163,10 +151,6 @@ migratedTest('config-health.cleanup prunes on a manual run but does NOT reschedu
   assertEquals(result.rescheduleAt, undefined, 'manual runs must not self-perpetuate');
   assertEquals(configHealthSnapshotsQueries.getTrend(radarr).length, 0);
 });
-
-// ============================================================================
-// Nothing to prune -> skipped (still reschedules on a scheduled run)
-// ============================================================================
 
 migratedTest('config-health.cleanup returns skipped when there is nothing to prune', async () => {
   const handler = getHandler();

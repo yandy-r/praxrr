@@ -1,5 +1,5 @@
 /**
- * Dry replay of published user ops over an incoming-state cache (YAN-570).
+ * Dry replay of published user ops over an incoming-state cache.
  *
  * Mirrors the user-op branch of `PCDCache.build()` + the `compile()` rebuild -- same ordering,
  * same value-guard gate functions, same inputs -- but never writes: no `pcd_op_history` rows, no

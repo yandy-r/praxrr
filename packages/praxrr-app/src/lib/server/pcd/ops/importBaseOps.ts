@@ -21,7 +21,7 @@ import type { SkippedEntityNames } from '../entities/deserialize.ts';
  * Build the ephemeral import cache: a read-only replay of schema + base + tweaks
  * with the refresh set removed from the published base layer (so refreshed
  * entities look absent and get re-imported; all other base ops keep normal ordering), and NO user
- * layer and NO value-guard/history side effects (YAN-461: a full compile() here
+ * layer and NO value-guard/history side effects (a full compile() here
  * replays user ops against the partially refreshed base and permanently drops
  * them). In-scope only via `withScopedCache`; never registered; closed by the caller.
  */
@@ -389,7 +389,7 @@ export interface ImportBaseOpsResult {
 }
 
 /**
- * Roll a failed import back (partial imports must never persist — YAN-466): every
+ * Roll a failed import back (partial imports must never persist): every
  * pre-import `pcd_ops` row of the database (both layers — the final compile's
  * auto-override can mutate user ops) is restored column-for-column, and only the
  * ops/history rows created inside the import's async context are deleted. If the
@@ -527,7 +527,7 @@ export async function importBaseOps(databaseId: number, pcdPath: string): Promis
         orphaned = pcdOpsQueries.markBaseOrphaned(databaseId, seenAt);
 
         // Single full compile after the import completes: user ops are only ever
-        // evaluated against the complete refreshed base layer (YAN-461).
+        // evaluated against the complete refreshed base layer.
         await deps.compile(pcdPath, databaseId);
       });
     } catch (error) {

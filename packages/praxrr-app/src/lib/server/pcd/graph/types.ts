@@ -13,10 +13,6 @@
 import type { ArrType } from '$shared/pcd/types.ts';
 import type { ArrAppType } from '$shared/arr/capabilities.ts';
 
-// ============================================================================
-// CORE UNIONS
-// ============================================================================
-
 /** Entity families a graph node can represent. `quality`/`quality_definition` are leaves (no editor route). */
 export type NodeKind = 'custom_format' | 'regular_expression' | 'quality_profile' | 'quality' | 'quality_definition';
 
@@ -32,10 +28,6 @@ export type GraphArrType = ArrType;
 
 /** Impact traversal direction: reverse (who references me) or forward (who I reference). */
 export type ImpactDirection = 'dependents' | 'dependencies';
-
-// ============================================================================
-// NODE / EDGE SHAPES
-// ============================================================================
 
 export interface NodeRef {
   kind: NodeKind;
@@ -84,10 +76,6 @@ export interface GraphImpact {
   truncated: boolean;
 }
 
-// ============================================================================
-// CAPS (bounded traversal / payload)
-// ============================================================================
-
 /** Default impact traversal depth when the caller does not specify one. */
 export const IMPACT_DEFAULT_DEPTH = 2;
 /** Hard upper bound on impact traversal depth (clamp target). */
@@ -96,10 +84,6 @@ export const IMPACT_MAX_DEPTH = 3;
 export const IMPACT_VISITED_CAP = 500;
 /** Edge cap for the full-graph endpoint; exceeding it truncates and sets `truncated`. */
 export const GRAPH_EDGE_CAP = 5000;
-
-// ============================================================================
-// NODE KIND GUARD
-// ============================================================================
 
 export const NODE_KINDS: readonly NodeKind[] = [
   'custom_format',
@@ -114,10 +98,6 @@ const NODE_KIND_SET: ReadonlySet<string> = new Set<NodeKind>(NODE_KINDS);
 export function isNodeKind(value: string): value is NodeKind {
   return NODE_KIND_SET.has(value);
 }
-
-// ============================================================================
-// ERRORS
-// ============================================================================
 
 /**
  * Caller-input problem: unknown `nodeKind`, invalid `arrType`/`direction`, or an

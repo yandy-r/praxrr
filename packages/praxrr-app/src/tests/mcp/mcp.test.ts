@@ -168,10 +168,6 @@ function withPrivatePluginFields(
   } as unknown as PluginRegistryRecord;
 }
 
-// ============================================================================
-// Handshake + negotiation
-// ============================================================================
-
 migratedTest('initialize: echoes a supported protocol version', async () => {
   const body = await rpcBody('initialize', { protocolVersion: '2025-03-26' });
   assertEquals(body.result.protocolVersion, '2025-03-26');
@@ -204,10 +200,6 @@ migratedTest('ping returns an empty result object', async () => {
   const body = await rpcBody('ping');
   assertEquals(body.result, {});
 });
-
-// ============================================================================
-// Listings
-// ============================================================================
 
 migratedTest('tools/list returns 10 read-only tools including closed-input list_plugins', async () => {
   const body = await rpcBody('tools/list');
@@ -264,10 +256,6 @@ migratedTest('prompts/get builds a user message; missing required arg → -32602
   const bad = await rpcBody('prompts/get', { name: 'plan_sync', arguments: {} });
   assertEquals(bad.error.code, -32602);
 });
-
-// ============================================================================
-// tools/call — result vs error semantics
-// ============================================================================
 
 migratedTest('tools/call list_instances: happy path returns text content, isError false', async () => {
   seedInstance('radarr');
@@ -553,10 +541,6 @@ migratedTest('list_resolved_entities: unknown db → isError; invalid entityType
   assertEquals(invalid.error.code, -32602);
 });
 
-// ============================================================================
-// resources/read
-// ============================================================================
-
 migratedTest('resources/read: unknown URI → -32002 (resource not found)', async () => {
   const body = await rpcBody('resources/read', { uri: 'praxrr://nope' });
   assertEquals(body.error.code, -32002);
@@ -594,10 +578,6 @@ migratedTest('resources/read: malformed percent-encoding in a name → -32602 (n
   });
   assertEquals(body.error.code, -32602);
 });
-
-// ============================================================================
-// Secret redaction
-// ============================================================================
 
 migratedTest('redaction: list_instances exposes the fingerprint, never the raw api_key', async () => {
   seedInstance('radarr', 'raw-secret-value');
@@ -652,10 +632,6 @@ migratedTest('redaction: resources/read databases drops the PAT, keeps the boole
   assert(keys.has('has_personal_access_token'));
 });
 
-// ============================================================================
-// JSON-RPC + HTTP error semantics
-// ============================================================================
-
 migratedTest('invalid JSON → -32700 with null id, HTTP 200', async () => {
   const response = await POST(buildEvent('this is not json'));
   assertEquals(response.status, 200);
@@ -680,10 +656,6 @@ migratedTest('unknown method → -32601', async () => {
   const body = await rpcBody('resources/subscribe');
   assertEquals(body.error.code, -32601);
 });
-
-// ============================================================================
-// HTTP method + header + guard behavior
-// ============================================================================
 
 migratedTest('GET and DELETE → 405 with Allow: POST', async () => {
   const get = await GET({} as Parameters<typeof GET>[0]);
@@ -740,10 +712,6 @@ migratedTest('oversized Content-Length header → 413 (fast path, small body)', 
   assertEquals(response.status, 413);
 });
 
-// ============================================================================
-// Result shape + argument validation
-// ============================================================================
-
 migratedTest('tools/call structuredContent is a JSON object even when the payload is an array', async () => {
   seedInstance('radarr');
   const body = await rpcBody('tools/call', { name: 'list_instances', arguments: {} });
@@ -756,10 +724,6 @@ migratedTest('tools/call rejects unexpected arguments (additionalProperties:fals
   const body = await rpcBody('tools/call', { name: 'list_instances', arguments: { bogusArg: true } });
   assertEquals(body.error.code, -32602);
 });
-
-// ============================================================================
-// redactSecrets unit coverage
-// ============================================================================
 
 Deno.test('redactSecrets scrubs string secrets (incl. password_hash) but keeps fingerprints and boolean flags', () => {
   const scrubbed = redactSecrets({
@@ -784,10 +748,6 @@ Deno.test('redactSecrets scrubs string secrets (incl. password_hash) but keeps f
   assertEquals(scrubbed.nested[0].label, 'keep-me');
   assertEquals(scrubbed.count, 5);
 });
-
-// ============================================================================
-// Mapper-level redaction (feeds a REAL raw secret through the whitelist + serializer)
-// ============================================================================
 
 Deno.test('toMcpInstance + toToolResult drop a raw api_key and keep the fingerprint', () => {
   const instance = {

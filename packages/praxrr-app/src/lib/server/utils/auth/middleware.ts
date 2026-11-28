@@ -140,7 +140,7 @@ export function getAuthState(event: RequestEvent): AuthState {
     }
   }
 
-  // API token (header or query param) - every authenticating mode, including oidc (YAN-441)
+  // API token (header or query param) - every authenticating mode, including oidc
   const tokenState = authenticateApiToken(event);
   if (tokenState) return tokenState;
 

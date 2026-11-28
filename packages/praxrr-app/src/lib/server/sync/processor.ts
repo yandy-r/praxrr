@@ -378,10 +378,6 @@ export async function syncInstance(instanceId: number): Promise<InstanceSyncResu
   return result;
 }
 
-// =============================================================================
-// Event triggers
-// =============================================================================
-
 /**
  * Trigger syncs for configs matching the event type
  * Called directly from pcd.ts (on_pull) and cache.ts (on_change)

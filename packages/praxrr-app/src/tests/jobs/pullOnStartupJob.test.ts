@@ -18,10 +18,6 @@ import {
 // Side-effect import to register the handler
 import '$jobs/handlers/arrPullStartup.ts';
 
-// =============================================================================
-// Patch/Restore helpers (following lidarrSync.test.ts pattern)
-// =============================================================================
-
 type Restore = () => void;
 type StartupHandler = NonNullable<ReturnType<typeof jobQueueRegistry.get>>;
 
@@ -75,10 +71,6 @@ function patchConfig(overrides: Partial<MutableConfig>, restores: Restore[]): vo
   });
 }
 
-// =============================================================================
-// Helper: create a stub job record for the handler
-// =============================================================================
-
 function createStartupJobRecord(): JobQueueRecord {
   const now = new Date().toISOString();
   return {
@@ -104,18 +96,10 @@ function getStartupHandler(): StartupHandler {
   return handler;
 }
 
-// =============================================================================
-// Handler registration test
-// =============================================================================
-
 Deno.test('arr.pull.startup handler is registered in the handler registry', () => {
   const handler = jobQueueRegistry.get('arr.pull.startup');
   assertExists(handler, 'arr.pull.startup handler should be registered');
 });
-
-// =============================================================================
-// Config gate tests
-// =============================================================================
 
 Deno.test({
   name: 'arr.pull.startup handler returns skipped when feature is disabled',
@@ -135,10 +119,6 @@ Deno.test({
     }
   },
 });
-
-// =============================================================================
-// Orchestrator integration tests via query-layer patching
-// =============================================================================
 
 Deno.test({
   name: 'arr.pull.startup handler returns skipped when no instances are enabled',
@@ -275,10 +255,6 @@ Deno.test({
     }
   },
 });
-
-// =============================================================================
-// Result mapping tests (pure functions, no mocking needed)
-// =============================================================================
 
 Deno.test('toJobRunStatus maps success to success', () => {
   assertEquals(toJobRunStatus('success'), 'success');

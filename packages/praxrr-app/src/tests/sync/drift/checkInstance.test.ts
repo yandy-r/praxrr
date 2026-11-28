@@ -4,10 +4,8 @@ import type { ArrInstance } from '$db/queries/arrInstances.ts';
 import type { GeneratePreviewInput, GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
 import type { EntityChange, SyncPreviewSection } from '$sync/preview/types.ts';
 
-// ============================================================================
 // Fixtures — everything with I/O is injected; no network, no DB, no real timers
 // (except the budget branch, which deliberately exercises real setTimeout).
-// ============================================================================
 
 const FIXED_MS = Date.parse('2026-07-08T12:00:00.000Z');
 const FIXED_ISO = new Date(FIXED_MS).toISOString();
@@ -73,10 +71,6 @@ function baseDeps(over: Partial<DriftCheckDeps> = {}): Partial<DriftCheckDeps> {
     ...over,
   };
 }
-
-// ============================================================================
-// Heartbeat branches
-// ============================================================================
 
 Deno.test('heartbeat {ok:false,status:401} → unauthorized, no preview, no throw', async () => {
   let previewCalled = false;
@@ -145,10 +139,6 @@ Deno.test('heartbeat throws → error / error, never rejects', async () => {
   assertEquals(result.reason, 'error');
 });
 
-// ============================================================================
-// Gate branches (heartbeat OK)
-// ============================================================================
-
 Deno.test('registerPreviewAttempt=false → error / rate_limited (version carried)', async () => {
   let previewCalled = false;
   const result = await checkInstanceDrift(
@@ -205,10 +195,6 @@ Deno.test('resolveAvailableSections=∅ → in-sync / not_configured', async () 
   assertEquals(previewCalled, false); // empty universe short-circuits before preview
   assertEquals(result.contentCheckedAt, FIXED_ISO);
 });
-
-// ============================================================================
-// Preview / aggregation branches
-// ============================================================================
 
 Deno.test('generatePreview drift fixtures → drifted (update+create counted, signature set)', async () => {
   const preview = makePreview({
@@ -406,11 +392,9 @@ Deno.test(
   }
 );
 
-// ============================================================================
 // DC-7 — a 'degraded' (not 'unavailable') section stays in the compared universe.
 // resolveAvailableSections returns it; assert it reaches generatePreview and its
 // drift is aggregated (never silently dropped).
-// ============================================================================
 
 Deno.test('DC-7: degraded section is still compared (forwarded to preview + aggregated)', async () => {
   let capturedSections: readonly string[] = [];
@@ -454,10 +438,6 @@ Deno.test('DC-7: degraded section is still compared (forwarded to preview + aggr
   assertEquals(result.changes[0].section, 'delayProfiles');
 });
 
-// ============================================================================
-// Ineligible arr type is short-circuited, not trusted.
-// ============================================================================
-
 Deno.test('non-sync-preview arr type → error / error', async () => {
   let heartbeatCalled = false;
   const result = await checkInstanceDrift(
@@ -474,10 +454,8 @@ Deno.test('non-sync-preview arr type → error / error', async () => {
   assertEquals(heartbeatCalled, false); // gated before any I/O
 });
 
-// ============================================================================
 // Budget branch — REAL timers: a slow preview loses the race to a tiny budget.
 // sanitizeOps/Resources disabled because the slow work timer outlives the check.
-// ============================================================================
 
 Deno.test(
   {

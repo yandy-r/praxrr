@@ -81,10 +81,6 @@ class MockRadarrClient {
 
 class CooldownTest extends BaseTest {
   runTests(): void {
-    // =====================
-    // getFilterTagLabel (slugify)
-    // =====================
-
     this.test('getFilterTagLabel: simple name', () => {
       const label = getFilterTagLabel('My Filter');
       assertEquals(label, 'praxrr-my-filter');
@@ -124,10 +120,6 @@ class CooldownTest extends BaseTest {
       assertEquals(label, 'praxrr-this-is-a-very-long-filter-name-that-should-be-tru');
     });
 
-    // =====================
-    // isFilterTag
-    // =====================
-
     this.test('isFilterTag: matches praxrr tag', () => {
       assertEquals(isFilterTag('praxrr-my-filter'), true);
     });
@@ -139,10 +131,6 @@ class CooldownTest extends BaseTest {
     this.test('isFilterTag: rejects empty string', () => {
       assertEquals(isFilterTag(''), false);
     });
-
-    // =====================
-    // hasFilterTag
-    // =====================
 
     this.test('hasFilterTag: finds matching tag', () => {
       const allTags: RadarrTag[] = [
@@ -174,10 +162,6 @@ class CooldownTest extends BaseTest {
       // getFilterTagLabel lowercases, so "MY FILTER" -> "praxrr-my-filter"
       assertEquals(hasFilterTag(itemTagIds, allTags, 'MY FILTER'), true);
     });
-
-    // =====================
-    // filterByFilterTag
-    // =====================
 
     this.test('filterByFilterTag: filters out tagged items', () => {
       const allTags: RadarrTag[] = [{ id: 1, label: 'praxrr-my-filter' }];
@@ -214,10 +198,6 @@ class CooldownTest extends BaseTest {
       const result = filterByFilterTag(items, allTags, 'My Filter');
       assertEquals(result.length, 0);
     });
-
-    // =====================
-    // isFilterExhausted
-    // =====================
 
     this.test('isFilterExhausted: true when all items tagged', () => {
       const allTags: RadarrTag[] = [{ id: 1, label: 'praxrr-my-filter' }];
@@ -259,10 +239,6 @@ class CooldownTest extends BaseTest {
       assertEquals(exhausted, true);
       // When exhausted, processor should call resetFilterCooldown()
     });
-
-    // =====================
-    // Full Cycle Scenarios
-    // =====================
 
     this.test('scenario: complete tag-exhaust-reset cycle', () => {
       const filterName = 'My Upgrade Filter';
@@ -372,10 +348,6 @@ class CooldownTest extends BaseTest {
       assertEquals(available.length, 1);
       assertEquals(available[0].title, 'New Movie');
     });
-
-    // =====================
-    // API-Dependent Functions (with Mock)
-    // =====================
 
     this.test('applyFilterTagToMovies: tags multiple movies', async () => {
       const client = new MockRadarrClient([

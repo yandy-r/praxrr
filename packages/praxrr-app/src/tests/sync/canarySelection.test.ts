@@ -96,10 +96,6 @@ function undo(restores: Restore[]): void {
   }
 }
 
-// ---------------------------------------------------------------------------
-// resolveSyncArrType — thin wrapper over isSyncPreviewArrType (pure, no DB)
-// ---------------------------------------------------------------------------
-
 Deno.test('resolveSyncArrType narrows radarr/sonarr/lidarr and rejects all/chaptarr/unknown', () => {
   assertEquals(resolveSyncArrType('radarr'), 'radarr');
   assertEquals(resolveSyncArrType('sonarr'), 'sonarr');
@@ -111,10 +107,6 @@ Deno.test('resolveSyncArrType narrows radarr/sonarr/lidarr and rejects all/chapt
   assertEquals(resolveSyncArrType('whisparr'), null);
   assertEquals(resolveSyncArrType(''), null);
 });
-
-// ---------------------------------------------------------------------------
-// Precedence chain: explicit > default > auto-select > fail-closed
-// ---------------------------------------------------------------------------
 
 migratedTest('resolveCanary honors the explicit > default > auto-select > fail-closed precedence', () => {
   // Two radarr instances; `a` is created first (lowest id).
@@ -153,10 +145,6 @@ migratedTest('resolveCanary fails closed when the arr_type cohort is empty', () 
   assert(isCanaryResolutionError(result));
 });
 
-// ---------------------------------------------------------------------------
-// Per-arr_type cohort isolation (no sibling fallback)
-// ---------------------------------------------------------------------------
-
 migratedTest(
   'resolveCanary scopes remaining to the canary arr_type — a radarr canary never pulls sonarr/lidarr',
   () => {
@@ -189,10 +177,6 @@ migratedTest('resolveCanary rejects an explicit canary of the wrong arr_type (no
   const result = resolveCanary({ arrType: 'radarr', canaryInstanceId: sonarr }, settings());
   assert(isCanaryResolutionError(result));
 });
-
-// ---------------------------------------------------------------------------
-// Least-critical heuristic: fewest configured sections, tie-break lowest id
-// ---------------------------------------------------------------------------
 
 migratedTest('auto-select picks the least-critical instance by fewest CONFIGURED sections', () => {
   const restores: Restore[] = [];

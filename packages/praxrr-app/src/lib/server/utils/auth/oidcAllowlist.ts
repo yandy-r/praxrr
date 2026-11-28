@@ -1,5 +1,5 @@
 /**
- * OIDC sign-in allowlist (YAN-436): restrict which OIDC identities may sign in.
+ * OIDC sign-in allowlist: restrict which OIDC identities may sign in.
  *
  * PURE: no `Deno.env`, no I/O, no server-only imports — parsed once at Config construction.
  * Mirrors the trusted-proxy parsing idiom: `parseOidcAllowlist` NEVER throws; a malformed

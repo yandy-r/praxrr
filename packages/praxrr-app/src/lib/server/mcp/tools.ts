@@ -42,19 +42,11 @@ import { JsonRpcError, McpDomainError } from './errors.ts';
 import type { McpContext } from './context.ts';
 import type { JsonSchema, Tool, ToolAnnotations, ToolCallResult } from './types.ts';
 
-// ---------------------------------------------------------------------------
-// Shared enums / guards
-// ---------------------------------------------------------------------------
-
 const ARR_TYPE_VALUES = ['radarr', 'sonarr', 'lidarr'] as const;
 type ArrTypeLiteral = (typeof ARR_TYPE_VALUES)[number];
 
 const SECTION_VALUES = ['qualityProfiles', 'delayProfiles', 'mediaManagement', 'metadataProfiles'] as const;
 type SectionLiteral = (typeof SECTION_VALUES)[number];
-
-// ---------------------------------------------------------------------------
-// Argument coercion helpers (schema validation runs first; these narrow types)
-// ---------------------------------------------------------------------------
 
 function optNumber(args: Record<string, unknown>, key: string): number | undefined {
   const value = args[key];
@@ -117,10 +109,6 @@ function sectionsArg(args: Record<string, unknown>): SectionLiteral[] | undefine
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
-
-// ---------------------------------------------------------------------------
-// Tool definitions
-// ---------------------------------------------------------------------------
 
 export interface McpTool {
   name: string;
@@ -416,10 +404,6 @@ function requireCache(databaseId: number) {
   return lookup.cache;
 }
 
-// ---------------------------------------------------------------------------
-// Public registry API
-// ---------------------------------------------------------------------------
-
 export function listTools(): Tool[] {
   return TOOLS.map((tool) => ({
     name: tool.name,
@@ -456,10 +440,6 @@ export async function callTool(name: string, args: unknown, ctx: McpContext): Pr
     throw error;
   }
 }
-
-// ---------------------------------------------------------------------------
-// Minimal boundary validation (required keys, primitive types, enum membership)
-// ---------------------------------------------------------------------------
 
 function validateArgs(schema: JsonSchema, args: unknown): Record<string, unknown> {
   const record = asRecord(args);

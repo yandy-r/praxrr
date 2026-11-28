@@ -1,5 +1,5 @@
 /**
- * Pure tests for the OIDC endpoint transport policy (YAN-1601): `https:` is always acceptable,
+ * Pure tests for the OIDC endpoint transport policy: `https:` is always acceptable,
  * plain `http:` only for loopback hosts, everything else is rejected.
  */
 

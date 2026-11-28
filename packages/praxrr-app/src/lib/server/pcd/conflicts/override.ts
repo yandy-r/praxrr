@@ -176,7 +176,7 @@ async function overrideConflictLocked(input: { databaseId: number; opId: number 
 
   // Snapshot every op before the first write: the drop, the replacement op(s) the entity handler
   // writes (they can supersede other user ops) and the recompiles are one attempt that must be
-  // all-or-nothing (YAN-465).
+  // all-or-nothing.
   const snapshot = pcdOpsQueries.listByDatabase(databaseId);
   const created: CreatedOpRecord = { opIds: [], historyIds: [], updatedOpIds: [] };
 

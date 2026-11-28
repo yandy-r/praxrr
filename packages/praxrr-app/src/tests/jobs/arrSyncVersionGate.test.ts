@@ -192,10 +192,6 @@ function driveHandlerHarness(version: string): {
   };
 }
 
-// =============================================================================
-// (A) LIVE arrSyncHandler: run-start detection + version gate
-// =============================================================================
-
 migratedTest(
   'arrSyncHandler: run-start detection persists a healthy version and a compatible section syncs',
   async () => {
@@ -284,10 +280,6 @@ migratedTest('arrSyncHandler: a held claim records a skipped section and keeps t
     restore();
   }
 });
-
-// =============================================================================
-// Focused unit coverage of the section -> capability version gate.
-// =============================================================================
 
 Deno.test('resolveSyncSectionAvailability: gates sections across versions x tiers', () => {
   // Healthy / newer / null(unknown) -> available for a base-supported section.

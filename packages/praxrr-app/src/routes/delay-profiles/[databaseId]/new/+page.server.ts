@@ -55,7 +55,6 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse form data
     const name = formData.get('name') as string;
     const preferredProtocol = formData.get('preferredProtocol') as PreferredProtocol;
     const usenetDelay = parseInt(formData.get('usenetDelay') as string, 10) || 0;
@@ -79,17 +78,14 @@ export const actions: Actions = {
       },
     });
 
-    // Validate
     if (!name?.trim()) {
       return fail(400, { error: 'Name is required' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Create the delay profile
     let result;
     try {
       result = await delayProfileQueries.create({

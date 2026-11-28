@@ -33,10 +33,6 @@ import { logger } from '$logger/logger.ts';
 type ResolvedEntityState = components['schemas']['ResolvedEntityState'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
 
-// ============================================================================
-// ENTITY TYPE GUARD
-// ============================================================================
-
 // readers.ts is the single source of truth for which entity types exist -- derive the
 // known-entityType set from its dispatch tables instead of re-declaring the union here.
 export const RESOLVED_ENTITY_TYPES: ReadonlySet<string> = new Set<string>([
@@ -47,10 +43,6 @@ export const RESOLVED_ENTITY_TYPES: ReadonlySet<string> = new Set<string>([
 export function isKnownResolvedEntityType(value: string): value is ResolvedEntityType {
   return RESOLVED_ENTITY_TYPES.has(value);
 }
-
-// ============================================================================
-// WIRE-BOUNDARY NARROWING
-// ============================================================================
 
 /**
  * `PortableCustomFormat.conditions` is an intentionally loosely-typed "shape varies by
@@ -85,19 +77,11 @@ export function toWireLineage(lineage: readonly FieldLineage[]): ResolvedEntityS
   return lineage as unknown as ResolvedEntityState['lineage'];
 }
 
-// ============================================================================
-// BIGINT SANITIZATION
-// ============================================================================
-
 // Re-exported from the shared `$http` boundary util so the four resolved route handlers
 // keep their existing `import { sanitizeBigInts } from '../shared.ts'` path while the
 // implementation lives in exactly one place (also consumed by the dependency-graph
 // routes). See `$http/sanitizeBigInts.ts`.
 export { sanitizeBigInts } from '$http/sanitizeBigInts.ts';
-
-// ============================================================================
-// ERROR -> RESPONSE MAPPING
-// ============================================================================
 
 export interface ResolvedErrorLogContext {
   /** `logger.error`'s `source` tag, e.g. `'pcd/resolved/[entityType]'`. */

@@ -45,14 +45,12 @@ interface SummaryResponse {
   instances: DriftInstanceSummary[];
 }
 
-// ============================================================================
 // DB BOOTSTRAP -- mirrors tests/db/arrInstanceVersion.test.ts: point the db
 // singleton at a scratch SQLite file under a fresh temp base path, run the full
 // migration chain (so 20260709 drift tables exist in their real context), invoke
 // the body, then tear the connection down. The module-global drift + preview rate
 // windows are reset up front so IDs reused across fresh DBs never inherit a prior
 // test's exhausted window.
-// ============================================================================
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({
@@ -132,10 +130,6 @@ function settingsPutEvent(payload: unknown): SettingsPutEvent {
   return { request } as unknown as SettingsPutEvent;
 }
 
-// ============================================================================
-// SUMMARY ENDPOINT (design §10)
-// ============================================================================
-
 migratedTest(
   'GET /drift/summary: 200 with totals covering a never-checked and a degraded (unreachable) instance',
   async () => {
@@ -181,10 +175,6 @@ migratedTest(
     assertEquals(unreachable.reason, 'timeout');
   }
 );
-
-// ============================================================================
-// DETAIL ENDPOINT — GET (design §10)
-// ============================================================================
 
 migratedTest('GET /drift/{instanceId}: unknown instance returns 404', async () => {
   const response = await GET_DETAIL(detailGetEvent('999999'));
@@ -261,10 +251,6 @@ migratedTest('GET /drift/{instanceId}: groups drift, missing, unmanaged and pend
   assertEquals(body.prune.length, 1);
   assertEquals(body.prune[0].name, 'Removed CF');
 });
-
-// ============================================================================
-// DETAIL ENDPOINT — POST refresh (design §10)
-// ============================================================================
 
 migratedTest('POST /drift/{instanceId}: unknown instance returns 404', async () => {
   const response = await POST_DETAIL(detailPostEvent('999999'));
@@ -366,10 +352,6 @@ migratedTest('POST /drift/{instanceId}: 409 when a check for that instance is al
   }
 });
 
-// ============================================================================
-// SETTINGS ENDPOINT — PUT (design §10)
-// ============================================================================
-
 migratedTest('PUT /drift/settings: intervalMinutes below the minimum returns 400', async () => {
   const response = await PUT_SETTINGS(settingsPutEvent({ intervalMinutes: 3 }));
   assertEquals(response.status, 400);
@@ -434,10 +416,6 @@ migratedTest('PUT /drift/settings: 200 valid update returns the updated settings
     jobDispatcher.notifyJobEnqueued = originalNotify;
   }
 });
-
-// ============================================================================
-// SUPPRESSION ENDPOINT (YAN-514) — PUT /drift/{instanceId}/suppression
-// ============================================================================
 
 type SuppressionPutEvent = Parameters<typeof PUT_SUPPRESSION>[0];
 

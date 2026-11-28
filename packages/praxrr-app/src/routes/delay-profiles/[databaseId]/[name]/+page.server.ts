@@ -66,7 +66,6 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    // Get current profile for value guards
     const decodedName = decodeURIComponent(paramName);
     const current = await delayProfileQueries.getByName(cache, decodedName);
     if (!current) {
@@ -75,7 +74,6 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse form data
     const name = formData.get('name') as string;
     const preferredProtocol = formData.get('preferredProtocol') as PreferredProtocol;
     const usenetDelay = parseInt(formData.get('usenetDelay') as string, 10) || 0;
@@ -89,17 +87,14 @@ export const actions: Actions = {
     }
     const layer = layerResult.value;
 
-    // Validate
     if (!name?.trim()) {
       return fail(400, { error: 'Name is required' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Update the delay profile
     let result;
     try {
       result = await delayProfileQueries.update({
@@ -162,7 +157,6 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    // Get current profile for value guards
     const decodedName = decodeURIComponent(paramName);
     const current = await delayProfileQueries.getByName(cache, decodedName);
     if (!current) {
@@ -186,7 +180,6 @@ export const actions: Actions = {
       },
     });
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }

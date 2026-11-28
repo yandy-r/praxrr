@@ -8,10 +8,6 @@
 
 import { assertEquals } from '@std/assert';
 
-// ---------------------------------------------------------------------------
-// Env var save/restore helpers
-// ---------------------------------------------------------------------------
-
 type EnvRestore = Record<string, string | undefined>;
 
 const PULL_ENV_KEYS = ['PULL_ON_START', 'PULL_ON_START_MAX_CONCURRENCY', 'PULL_ON_START_TIMEOUT_MS'] as const;
@@ -103,10 +99,6 @@ async function withPullEnvThrows(vars: Record<string, string>, expectedMessageSu
   }
 }
 
-// =============================================================================
-// PULL_ON_START boolean parsing
-// =============================================================================
-
 Deno.test('PULL_ON_START: defaults to false when env var is missing', async () => {
   await withPullEnv({}, (cfg) => {
     assertEquals(cfg.pullOnStart, false);
@@ -173,10 +165,6 @@ Deno.test('PULL_ON_START: whitespace-padded " true " parses as true', async () =
   });
 });
 
-// =============================================================================
-// PULL_ON_START_MAX_CONCURRENCY parsing
-// =============================================================================
-
 Deno.test('PULL_ON_START_MAX_CONCURRENCY: defaults to null when missing', async () => {
   await withPullEnv({}, (cfg) => {
     assertEquals(cfg.pullOnStartMaxConcurrency, null);
@@ -223,10 +211,6 @@ Deno.test('PULL_ON_START_MAX_CONCURRENCY: throws on decimal value', async () => 
   await withPullEnvThrows({ PULL_ON_START_MAX_CONCURRENCY: '3.5' }, 'Invalid value for PULL_ON_START_MAX_CONCURRENCY');
 });
 
-// =============================================================================
-// PULL_ON_START_TIMEOUT_MS parsing
-// =============================================================================
-
 Deno.test('PULL_ON_START_TIMEOUT_MS: defaults to null when missing', async () => {
   await withPullEnv({}, (cfg) => {
     assertEquals(cfg.pullOnStartTimeoutMs, null);
@@ -253,10 +237,6 @@ Deno.test('PULL_ON_START_TIMEOUT_MS: throws on zero', async () => {
   await withPullEnvThrows({ PULL_ON_START_TIMEOUT_MS: '0' }, 'Invalid value for PULL_ON_START_TIMEOUT_MS');
 });
 
-// =============================================================================
-// Disabled-mode behavior (pullOnStart=false has no side effects)
-// =============================================================================
-
 Deno.test('PULL_ON_START=false: config fields reflect disabled state with no tuning values', async () => {
   await withPullEnv(
     {
@@ -272,10 +252,6 @@ Deno.test('PULL_ON_START=false: config fields reflect disabled state with no tun
     }
   );
 });
-
-// =============================================================================
-// Combined parsing (all three vars together)
-// =============================================================================
 
 Deno.test('All PULL_ON_START vars parse correctly together', async () => {
   await withPullEnv(

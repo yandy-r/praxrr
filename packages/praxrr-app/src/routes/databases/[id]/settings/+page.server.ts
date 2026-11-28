@@ -116,7 +116,6 @@ export const actions: Actions = {
   update: async ({ params, request }) => {
     const id = parseInt(params.id || '', 10);
 
-    // Validate ID
     if (isNaN(id)) {
       await logger.warn('Update failed: Invalid database ID', {
         source: 'databases/[id]/settings',
@@ -125,7 +124,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid database ID' });
     }
 
-    // Fetch the instance to verify it exists
     const instance = databaseInstancesQueries.getById(id);
 
     if (!instance) {
@@ -163,7 +161,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid conflict strategy' });
     }
 
-    // Validation
     if (!name) {
       await logger.warn('Attempted to update database with missing required fields', {
         source: 'databases/[id]/settings',
@@ -206,7 +203,6 @@ export const actions: Actions = {
         encryptedPersonalAccessToken = await encryptDatabasePersonalAccessToken(personalAccessToken);
       }
 
-      // Update the database
       const updated = databaseInstancesQueries.update(
         id,
         {
@@ -259,7 +255,6 @@ export const actions: Actions = {
   delete: async ({ params }) => {
     const id = parseInt(params.id || '', 10);
 
-    // Validate ID
     if (isNaN(id)) {
       await logger.warn('Delete failed: Invalid database ID', {
         source: 'databases/[id]/settings',
@@ -268,7 +263,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid database ID' });
     }
 
-    // Fetch the instance to verify it exists
     const instance = databaseInstancesQueries.getById(id);
 
     if (!instance) {
@@ -280,7 +274,6 @@ export const actions: Actions = {
     }
 
     try {
-      // Unlink the database
       await pcdManager.unlink(id);
 
       await logger.info(`Unlinked database: ${instance.name}`, {
@@ -288,7 +281,6 @@ export const actions: Actions = {
         meta: { id, name: instance.name, repositoryUrl: instance.repository_url },
       });
 
-      // Redirect to databases list
       redirect(303, '/databases');
     } catch (err) {
       // Re-throw redirect errors (they're not actual errors)

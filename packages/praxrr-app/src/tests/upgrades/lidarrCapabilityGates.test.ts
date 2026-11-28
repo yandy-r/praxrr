@@ -90,10 +90,6 @@ function createJob(jobType: JobType, instanceId: number, source: JobSource): Job
   };
 }
 
-// =============================================================================
-// Capability predicate unit tests (pure functions, no handler mocking needed)
-// =============================================================================
-
 Deno.test('supportsArrWorkflow: lidarr rename is false', () => {
   assertEquals(supportsArrWorkflow('lidarr', 'rename'), false);
 });
@@ -183,10 +179,6 @@ Deno.test('ARR_APPS: lidarr metadata has correct label and capability flags', ()
   assertEquals(radarr.capabilities.sync.metadata_profiles, false);
   assertEquals(sonarr.capabilities.sync.metadata_profiles, false);
 });
-
-// =============================================================================
-// Handler integration tests (mock DB queries, exercise handler logic)
-// =============================================================================
 
 Deno.test(
   'rename/upgrade handlers: lidarr capability gates stay explicit and mixed-arr behavior remains stable',

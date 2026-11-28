@@ -14,10 +14,8 @@ import { logger } from '$logger/logger.ts';
 import '$jobs/handlers/arrRename.ts';
 import '$jobs/handlers/arrUpgrade.ts';
 
-// ============================================================================
 // Evidence branches and recurring failure recovery for arr.rename / arr.upgrade.
 // Query/logger methods are restored after each test; no database or network is used.
-// ============================================================================
 
 function getHandler(jobType: 'arr.rename' | 'arr.upgrade'): JobHandler {
   const handler = jobQueueRegistry.get(jobType);
@@ -108,10 +106,6 @@ function createJob(jobType: JobType, instanceId: number, source: JobSource): Job
   };
 }
 
-// ============================================================================
-// arr.rename — evidence branches
-// ============================================================================
-
 Deno.test('arr.rename: non-finite instanceId returns failure with invalidPayload evidence', async () => {
   const handler = getHandler('arr.rename');
 
@@ -144,10 +138,6 @@ Deno.test('arr.rename: disabled rename settings on a radarr instance returns can
     arrRenameSettingsQueries.getByInstanceId = originalGetRenameSettings;
   }
 });
-
-// ============================================================================
-// arr.upgrade — evidence branches
-// ============================================================================
 
 Deno.test('arr.upgrade: non-finite instanceId returns failure with invalidPayload evidence', async () => {
   const handler = getHandler('arr.upgrade');

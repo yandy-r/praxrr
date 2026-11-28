@@ -3,7 +3,7 @@ import { db } from '../db.ts';
 import { logger } from '$logger/logger.ts';
 
 /**
- * Migration 20261026: Stop storing session bearers in `sessions.id` (YAN-1264).
+ * Migration 20261026: Stop storing session bearers in `sessions.id`.
  *
  * Historically `sessions.id` was the raw `session` cookie value, so a leaked DB file was a leaked
  * bearer credential. From now on `sessions.id` stores the SHA-256 hex of the cookie value (see

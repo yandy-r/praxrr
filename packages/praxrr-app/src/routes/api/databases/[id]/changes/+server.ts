@@ -51,7 +51,6 @@ export const GET: RequestHandler = async ({ params }) => {
     error(404, 'Database not found');
   }
 
-  // Fetch data for everyone
   let personalAccessToken: string | undefined;
   try {
     personalAccessToken = await getDecryptedDatabasePersonalAccessToken(id);

@@ -23,10 +23,6 @@ import type {
   SyncSectionResult,
 } from '$sync/syncHistory/types.ts';
 
-// =============================================================================
-// sanitizeArrWriteError — user-facing reason is NEVER the raw Arr body (D9)
-// =============================================================================
-
 Deno.test('sanitizeArrWriteError classifies HTTP status without leaking the raw message', () => {
   const rawBody = 'SECRET: apiKey=abcd1234 rejected value "movieFormat"';
 
@@ -48,10 +44,6 @@ Deno.test('sanitizeArrWriteError classifies HTTP status without leaking the raw 
   assertEquals(sanitizeArrWriteError(new Error('mock create failed')).reason, 'Sync write failed.');
   assertEquals(sanitizeArrWriteError('boom').reason, 'Sync write failed.');
 });
-
-// =============================================================================
-// deriveSyncHistoryStatus — outcome-aware, never collapses to success (Gap 1)
-// =============================================================================
 
 const sectionSuccess: SyncSectionResult = {
   section: 'qualityProfiles',
@@ -92,10 +84,8 @@ Deno.test('deriveSyncHistoryStatus reports failed only when nothing succeeded, s
   assertEquals(deriveSyncHistoryStatus(2, 1, [sectionSuccess, sectionFailed], []), 'partial');
 });
 
-// =============================================================================
 // Quality Profile syncer — confirmed outcomes come from the WRITE, not intent
 // (mandated partial-QP-failure + "EntityChange never used as confirmation")
-// =============================================================================
 
 function createProfile(name: string): PcdQualityProfile {
   return {
@@ -205,10 +195,8 @@ Deno.test('syncCustomFormats treats a missing create response id as a failed out
   assertEquals(pcdFormatIdMap.has('cf-missing-id'), false);
 });
 
-// =============================================================================
 // Custom formats — the previously-swallowed failure is now a surfaced outcome, and
 // a Lidarr no-supported-conditions format is a skip (not silently dropped)
-// =============================================================================
 
 function pcdFormat(name: string, conditions: PcdCustomFormat['conditions'] = []): PcdCustomFormat {
   return { id: 1, name, includeInRename: false, conditions };
@@ -275,10 +263,6 @@ Deno.test('syncCustomFormats emits a skipped outcome for a Lidarr format with no
   assertEquals(outcomes[0].arrType, 'lidarr');
   assert((outcomes[0].reason ?? '').length > 0, 'a skipped outcome must carry a reason');
 });
-
-// =============================================================================
-// Reviewed-plan rejection — evidence is authorization, never a confirmed outcome
-// =============================================================================
 
 Deno.test('review evidence invalidation creates no confirmed outcome or Sync History row', async () => {
   const nowMs = Date.parse('2026-07-10T12:00:00.000Z');
@@ -387,10 +371,6 @@ Deno.test('review evidence invalidation creates no confirmed outcome or Sync His
   });
   assertEquals(calls, { snapshots: 0, history: 0, handlers: 0, releasedClaim: 1, failedClaim: 0 });
 });
-
-// =============================================================================
-// Persistence + parity — outcomes round-trip per arr_type and correlate to a preview
-// =============================================================================
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({

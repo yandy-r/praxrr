@@ -1,5 +1,5 @@
 /**
- * Tests for the runtime CSRF origin gate (YAN-433 / #276). `isCrossOriginMutation` is the
+ * Tests for the runtime CSRF origin gate. `isCrossOriginMutation` is the
  * accept/reject classifier; `resolveExpectedOrigins` builds the trusted-origin set from the
  * listener origin, trusted-proxy forwarded headers, and the explicit allowlist;
  * `parseTrustedOrigins`/`normalizeOrigin` are the shared env parsers. No DB, no env, no network.
@@ -121,12 +121,10 @@ Deno.test('parseTrustedOrigins: comma list is trimmed, normalized, deduped, fail
   assertEquals(parseTrustedOrigins('not-a-url'), []);
 });
 
-// ---------------------------------------------------------------------------
 // Hook-level wiring: the csrfGuard Handle itself (response shape + passthrough).
 // These use the live config singleton (TRUSTED_PROXY/PRAXRR_TRUSTED_ORIGINS unset in tests), so
 // forwarded headers are untrusted noise and only the listener origin is expected — exactly the
 // default deployment posture.
-// ---------------------------------------------------------------------------
 
 interface GuardEvent {
   url: URL;

@@ -1,5 +1,5 @@
 /**
- * Remove git credentials that older versions embedded in clone remote URLs (YAN-460).
+ * Remove git credentials that older versions embedded in clone remote URLs.
  *
  * Before per-command credentials, private PCD repositories and their dependencies were cloned
  * with `https://<token>@github.com/...`, which git persisted as `remote.origin.url`. Scrubbing

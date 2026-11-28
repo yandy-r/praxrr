@@ -8,10 +8,6 @@
  * See docs/plans/mcp-server/design.md (issue #23) for the authoritative protocol spec.
  */
 
-// ---------------------------------------------------------------------------
-// JSON-RPC 2.0
-// ---------------------------------------------------------------------------
-
 export type JsonRpcId = string | number;
 
 export interface JsonRpcRequest {
@@ -46,10 +42,6 @@ export interface JsonRpcErrorResponse {
 }
 
 export type JsonRpcResponse = JsonRpcSuccess | JsonRpcErrorResponse;
-
-// ---------------------------------------------------------------------------
-// MCP content + entity shapes
-// ---------------------------------------------------------------------------
 
 export interface TextContent {
   type: 'text';
@@ -148,10 +140,6 @@ export interface InitializeResult {
   instructions: string;
 }
 
-// ---------------------------------------------------------------------------
-// Protocol constants
-// ---------------------------------------------------------------------------
-
 /** Protocol versions this server can speak, newest first. */
 export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
 
@@ -160,7 +148,3 @@ export const LATEST_PROTOCOL_VERSION = '2025-06-18';
 
 /** The server's advertised identity. */
 export const SERVER_NAME = 'praxrr';
-
-// ---------------------------------------------------------------------------
-// Domain enums shared across the tool/resource surface
-// ---------------------------------------------------------------------------

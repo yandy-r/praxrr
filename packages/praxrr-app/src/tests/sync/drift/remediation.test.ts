@@ -135,10 +135,6 @@ const NO_CANARY: AutoRemediationCanaryContext = {
   activeRolloutForType: false,
 };
 
-// ---------------------------------------------------------------------------
-// Auto off by default
-// ---------------------------------------------------------------------------
-
 migratedTest('auto off by default: no policy row → skip mode_off and nothing enqueued', () => {
   const instance = createInstance('Radarr A');
   seedDrifted(instance);
@@ -227,10 +223,6 @@ migratedTest('auto mode, drifted, no canary → enqueues exactly one deduped dri
   assertEquals(row.source, 'system');
   assertEquals(row.dedupe_key, `drift.remediate:${instance.id}`);
 });
-
-// ---------------------------------------------------------------------------
-// Canary path
-// ---------------------------------------------------------------------------
 
 migratedTest('canary: enabled + cohort > 1 + not default canary → held_canary, no job', () => {
   const canary = createInstance('Radarr Canary');
@@ -384,10 +376,6 @@ Deno.test('decideAutoRemediation: pure canary branches', () => {
     reason: 'no_sections',
   });
 });
-
-// ---------------------------------------------------------------------------
-// Re-arm on recovery
-// ---------------------------------------------------------------------------
 
 function qpPreview(instance: ArrInstance, qualityProfiles: EntityChange[]): GeneratePreviewResult {
   return {

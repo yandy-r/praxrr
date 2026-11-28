@@ -135,8 +135,6 @@ function seedRollback(opts: { databaseId: number; status?: 'success' | 'failed';
 
 const ALL = (filters: TimelineFilters = {}) => timelineFeedQueries.search(filters, { limit: 100, offset: 0 });
 
-// ---------------------------------------------------------------------------
-
 migratedTest('timeline_annotations schema: columns, CHECKs, and index exist', () => {
   const cols = db.query<{ name: string; notnull: number }>('PRAGMA table_info(timeline_annotations)');
   const names = cols.map((c) => c.name).sort();

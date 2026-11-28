@@ -8,10 +8,6 @@ import { logger } from '$logger/logger.ts';
 import { ARR_APP_TYPES } from '$shared/arr/capabilities.ts';
 import type { CompiledQuery } from 'kysely';
 
-// ============================================================================
-// Input types
-// ============================================================================
-
 export interface CustomFormatScore {
   customFormatName: string;
   arrType: string;
@@ -42,10 +38,6 @@ export interface ScoringOp {
   title: string;
   dependsOn?: Array<{ entity: string; key: string; value: string }>;
 }
-
-// ============================================================================
-// Mutations
-// ============================================================================
 
 /**
  * Build the ordered scoring write-ops for a quality profile without persisting

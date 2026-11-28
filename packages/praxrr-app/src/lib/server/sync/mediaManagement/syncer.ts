@@ -1454,10 +1454,6 @@ export class MediaManagementSyncer extends BaseSyncer {
     return subOk(null);
   }
 
-  // =========================================================================
-  // Media Settings
-  // =========================================================================
-
   private async syncMediaSettings(databaseId: number, configName: string): Promise<MediaSubsectionResult> {
     const cache = getCache(databaseId);
     if (!cache) {
@@ -1578,10 +1574,6 @@ export class MediaManagementSyncer extends BaseSyncer {
     };
     return mapping[pcdValue] ?? 'doNotPrefer';
   }
-
-  // =========================================================================
-  // Naming
-  // =========================================================================
 
   private async syncNaming(databaseId: number, configName: string): Promise<MediaSubsectionResult> {
     const cache = getCache(databaseId);
@@ -1780,10 +1772,6 @@ export class MediaManagementSyncer extends BaseSyncer {
     await this.client.updateNamingConfig(updatedConfig);
     return subOk(readConfigId(existingConfig));
   }
-
-  // =========================================================================
-  // Quality Definitions
-  // =========================================================================
 
   private async syncQualityDefinitions(databaseId: number, configName: string): Promise<MediaSubsectionResult> {
     const cache = getCache(databaseId);
@@ -2049,10 +2037,6 @@ export class MediaManagementSyncer extends BaseSyncer {
       .sort();
   }
 
-  // =========================================================================
-  // TRaSH Guide Naming
-  // =========================================================================
-
   private getTrashNamingSelection(): { sourceId: number; itemName: string } | null {
     const selections = trashGuideSyncQueries.getSelectionsByInstance(this.instanceId);
     const namingSel = selections.find((s) => s.sectionType === 'naming');
@@ -2155,10 +2139,6 @@ export class MediaManagementSyncer extends BaseSyncer {
     return subSkip('TRaSH naming is not supported for this arr instance type.');
   }
 
-  // =========================================================================
-  // TRaSH Guide Quality Definitions
-  // =========================================================================
-
   private async syncTrashQualityDefinitions(
     selection: { sourceId: number; itemName: string } | null
   ): Promise<MediaSubsectionResult> {
@@ -2252,10 +2232,6 @@ export class MediaManagementSyncer extends BaseSyncer {
     await this.client.updateQualityDefinitions(arrDefinitions);
     return subOk(null);
   }
-
-  // =========================================================================
-  // Base class abstract methods (not used since we override sync())
-  // =========================================================================
 
   protected async fetchFromPcd(): Promise<unknown[]> {
     return [];

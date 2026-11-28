@@ -145,10 +145,6 @@ function withFixture(fn: (cache: PCDCache) => Promise<void>): Promise<void> {
   return fn(fixture.cache).finally(fixture.destroy);
 }
 
-// ============================================================================
-// TEST HELPERS
-// ============================================================================
-
 type Restore = () => void;
 
 function patchTarget<T extends object, K extends keyof T>(
@@ -210,10 +206,6 @@ function neverCalledDeps(): CompareDeps {
     },
   };
 }
-
-// ============================================================================
-// ARR_TYPE / ENTITY-TYPE COMPATIBILITY GATING
-// ============================================================================
 
 Deno.test(
   'compareAcrossInstances: mixed radarr/sonarr/lidarr instances comparing lidarrMetadataProfile -- only lidarr is compatible',
@@ -353,10 +345,6 @@ Deno.test('compareAcrossInstances: a compatible instance with a missing entity r
     assertEquals(result.diffs, []);
   });
 });
-
-// ============================================================================
-// includeLive BEHAVIOR
-// ============================================================================
 
 Deno.test('compareAcrossInstances: desired-only mode (includeLive=false) performs zero live calls', async () => {
   await withFixture(async (cache) => {
@@ -506,10 +494,6 @@ Deno.test(
     }
   }
 );
-
-// ============================================================================
-// PAIRWISE DIFF CORRECTNESS
-// ============================================================================
 
 Deno.test(
   'compareAcrossInstances: two same-arr instances produce an empty (unchanged) diff for identical desired state',

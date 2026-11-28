@@ -1,5 +1,5 @@
 /**
- * Shared OIDC test IdP (YAN-1601): generates signing keys, signs JWTs, and stubs the global fetch
+ * Shared OIDC test IdP: generates signing keys, signs JWTs, and stubs the global fetch
  * to serve a discovery document, a JWKS, and a token endpoint. Used by the OIDC unit and route tests.
  */
 

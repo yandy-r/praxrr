@@ -70,10 +70,6 @@ function makeUpsertInput(instanceId: number, overrides: Partial<UpsertDriftStatu
   };
 }
 
-// ---------------------------------------------------------------------------
-// drift_check_settings
-// ---------------------------------------------------------------------------
-
 migratedTest('driftSettings.get returns the migration-seeded singleton with schema defaults', () => {
   const settings = driftSettingsQueries.get();
 
@@ -141,10 +137,6 @@ migratedTest('driftSettings.markFailure records error_count + backoff and resets
   assertEquals(settings.sweep_cursor, 0);
   assertEquals(settings.sweep_started_at, null);
 });
-
-// ---------------------------------------------------------------------------
-// drift_instance_status
-// ---------------------------------------------------------------------------
 
 migratedTest('driftStatus.upsert then getById round-trips the changes JSON blob and columns', async () => {
   const instanceId = seedInstance();
@@ -270,10 +262,6 @@ migratedTest('driftStatus.getById returns undefined for an instance with no drif
   // And markNotified reports no rows affected when there is nothing to stamp.
   assertEquals(driftStatusQueries.markNotified(999_999, 'sig'), false);
 });
-
-// ---------------------------------------------------------------------------
-// 20261103_add_drift_remediation (migration + suppression/remediation queries)
-// ---------------------------------------------------------------------------
 
 interface ColumnInfo {
   name: string;

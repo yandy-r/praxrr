@@ -152,7 +152,7 @@ Deno.test('pcd export: single name keeps the legacy shape and an unknown name is
   });
 });
 
-// YAN-2473: unexpected export failures are 500 with a fixed message and stable code; only known
+// Unexpected export failures are 500 with a fixed message and stable code; only known
 // client errors (validation, limits, by-name misses) keep their 4xx status and specific message.
 
 const SECRET = 'apikey=sk_live_SECRET123';

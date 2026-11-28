@@ -26,7 +26,6 @@ export const POST: RequestHandler = async ({ request }) => {
     const url = body?.url;
     const apiKey = body?.apiKey;
 
-    // Validation
     if (typeof type !== 'string' || typeof url !== 'string' || typeof apiKey !== 'string') {
       return json({ success: false, error: 'Missing or invalid required fields' }, { status: 400 });
     }

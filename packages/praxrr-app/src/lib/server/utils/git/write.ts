@@ -483,7 +483,7 @@ export async function resetToRemoteBranch(
   const remoteBranchRef = `origin/${branch}`;
 
   // --no-prune: a user/system `fetch.prune=true` would otherwise prune the very ref this refspec
-  // writes and fail the fetch (YAN-1697).
+  // writes and fail the fetch.
   await execGit(
     ['fetch', '--quiet', '--no-prune', 'origin', `${branch}:refs/remotes/origin/${branch}`],
     repoPath,

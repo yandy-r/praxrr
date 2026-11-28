@@ -11,10 +11,6 @@
  * satisfy them without a server -> shared dependency cycle.
  */
 
-// ============================================================================
-// WIRE TYPES
-// ============================================================================
-
 /** The four distinct source layers (AC2). File layers (schema, tweaks) have no opId. */
 export type LineageSourceLayer = 'schema' | 'base' | 'tweaks' | 'user';
 
@@ -59,10 +55,6 @@ export interface FieldLineage {
   valueEqualsDefault?: boolean;
 }
 
-// ============================================================================
-// STRUCTURAL CLASSIFIER INPUTS (satisfied by server capture types)
-// ============================================================================
-
 /**
  * The surviving explicit writer for a `(table, rowKey, column)` cell after value-guard
  * status folding (skipped/error writers already removed by the caller). `ambiguous` is
@@ -94,10 +86,6 @@ export interface ExplainFieldLineageInput {
    */
   readonly valueMatchesDefault: boolean | undefined;
 }
-
-// ============================================================================
-// PURE CLASSIFICATION
-// ============================================================================
 
 function sourceKindForLayer(layer: LineageSourceLayer): LineageSourceKind {
   switch (layer) {

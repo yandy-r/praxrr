@@ -177,7 +177,7 @@ function latestConflictedOpIds(databaseId: number): Set<number> {
 
 /**
  * Drops `dropIds`, reactivates `reactivateIds`, recompiles and verifies. On any failure the
- * op table is restored to its pre-attempt state (YAN-465 pattern from `conflicts/override.ts`).
+ * op table is restored to its pre-attempt state (same pattern as `conflicts/override.ts`).
  *
  * @throws OverrideRevertError 409 `collateral_ops` | `conflict_after_revert` after a restore.
  */

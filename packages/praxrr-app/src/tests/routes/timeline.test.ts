@@ -108,7 +108,6 @@ function noteDeleteEvent(id: string, userId: number | null, authBypass = false):
   return { params: { id }, locals: locals(userId, authBypass) } as unknown as NoteDeleteEvent;
 }
 
-// ---- seed helpers (raw db.execute) ----
 type Bind = string | number | null;
 function insertReturningId(sql: string, ...params: Bind[]): number {
   db.execute(sql, ...params);
@@ -180,8 +179,6 @@ async function listBody(query: string): Promise<TimelineListResponse> {
   assertEquals(res.status, 200);
   return (await res.json()) as TimelineListResponse;
 }
-
-// ---------------------------------------------------------------------------
 
 migratedTest('GET /timeline: 200 merged envelope with scope/metrics/detailHref', async () => {
   const inst = seedInstance();

@@ -16,10 +16,6 @@ import type {
  * Extends BaseArrClient with Sonarr-specific API methods
  */
 export class SonarrClient extends BaseArrClient {
-  // =========================================================================
-  // Series Methods
-  // =========================================================================
-
   /**
    * Get all series
    */
@@ -35,10 +31,6 @@ export class SonarrClient extends BaseArrClient {
     return this.get<SonarrSeries>(`/api/${this.apiVersion}/series/${seriesId}`);
   }
 
-  // =========================================================================
-  // Episode Methods
-  // =========================================================================
-
   /**
    * Get all episodes for a series
    */
@@ -52,10 +44,6 @@ export class SonarrClient extends BaseArrClient {
   getEpisodeFiles(seriesId: number): Promise<SonarrEpisodeFile[]> {
     return this.get<SonarrEpisodeFile[]>(`/api/${this.apiVersion}/episodefile?seriesId=${seriesId}`);
   }
-
-  // =========================================================================
-  // Library Methods
-  // =========================================================================
 
   /**
    * Get quality profiles (override for proper typing)
@@ -150,10 +138,6 @@ export class SonarrClient extends BaseArrClient {
     });
   }
 
-  // =========================================================================
-  // Search Methods
-  // =========================================================================
-
   /**
    * Get releases for a series/season (interactive search)
    * Queries all configured indexers and returns available releases
@@ -177,10 +161,6 @@ export class SonarrClient extends BaseArrClient {
     const releases = await this.getReleases(seriesId, seasonNumber);
     return releases.filter((r) => r.fullSeason);
   }
-
-  // =========================================================================
-  // Rename Methods
-  // =========================================================================
 
   /**
    * Get rename preview for a series

@@ -8,10 +8,6 @@ import { logger } from '$logger/logger.ts';
 import type { ArrAppType } from '$shared/arr/capabilities.ts';
 import { buildSeedItems, resolveSeedTarget } from './createSeed.ts';
 
-// ============================================================================
-// Input types
-// ============================================================================
-
 interface CreateQualityProfileInput {
   name: string;
   description: string | null;
@@ -30,10 +26,6 @@ interface CreateQualityProfileOptions {
   layer: OperationLayer;
   input: CreateQualityProfileInput;
 }
-
-// ============================================================================
-// Mutations
-// ============================================================================
 
 /**
  * Escape a string for SQL

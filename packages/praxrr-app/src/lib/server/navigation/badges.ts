@@ -1,5 +1,5 @@
 /**
- * Cheap nav attention badges (YAN-589), attached to the resolved shell by `resolveRootLayoutData`.
+ * Cheap nav attention badges, attached to the resolved shell by `resolveRootLayoutData`.
  *
  * Counts come from stored data only (no Arr calls) and are cached in-process for a few seconds so
  * every layout load stays cheap. Any failure yields no badges: badges must never break the layout.

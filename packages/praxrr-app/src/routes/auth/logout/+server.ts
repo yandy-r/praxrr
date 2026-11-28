@@ -16,7 +16,6 @@ export const GET: RequestHandler = async (event) => {
   const sessionToken = cookies.get('session');
 
   if (sessionToken) {
-    // Get session info before deleting for logging
     const session = sessionsQueries.getByToken(sessionToken);
     if (session) {
       const user = usersQueries.getById(session.user_id);

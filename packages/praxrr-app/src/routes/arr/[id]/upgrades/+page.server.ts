@@ -62,7 +62,6 @@ export const load: ServerLoad = ({ params, locals }) => {
 
   const config = upgradeConfigsQueries.getByArrInstanceId(id);
 
-  // Load upgrade runs from database
   const upgradeRuns = upgradeRunsQueries.getByInstanceId(id);
 
   const arrUpgradesSectionModes = loadSectionModes(locals.user?.id, [ARR_UPGRADES_FILTER]);

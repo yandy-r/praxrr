@@ -71,10 +71,6 @@ function makeReport(instanceId: number, arrType: HealthArrType, score: number, b
   };
 }
 
-// ============================================================================
-// recomputeAndPersistInstance -- the shared score+persist path
-// ============================================================================
-
 migratedTest('recomputeAndPersistInstance: ok persists exactly one snapshot and returns the report', async () => {
   const id = seedInstance('radarr');
   const instance = arrInstancesQueries.getById(id)!;
@@ -152,10 +148,6 @@ migratedTest(
     assertEquals(configHealthSnapshotsQueries.getTrend(id).length, 1);
   }
 );
-
-// ============================================================================
-// registerConfigHealthRecomputeAttempt -- per-instance sliding-window limiter
-// ============================================================================
 
 Deno.test('registerConfigHealthRecomputeAttempt: allows up to the max, then throttles within the window', () => {
   resetConfigHealthRecomputeRateLimitForTests();

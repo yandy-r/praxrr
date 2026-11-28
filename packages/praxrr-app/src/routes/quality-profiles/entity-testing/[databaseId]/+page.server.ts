@@ -13,28 +13,23 @@ export const load: ServerLoad = async ({ params }) => {
   const loadStart = performance.now();
   const { databaseId } = params;
 
-  // Validate params exist
   if (!databaseId) {
     throw error(400, 'Missing database ID');
   }
 
-  // Get all databases for tabs
   const databases = pcdManager.getAll();
 
-  // Parse and validate the database ID
   const currentDatabaseId = parseInt(databaseId, 10);
   if (isNaN(currentDatabaseId)) {
     throw error(400, 'Invalid database ID');
   }
 
-  // Get the current database instance
   const currentDatabase = databases.find((db) => db.id === currentDatabaseId);
 
   if (!currentDatabase) {
     throw error(404, 'Database not found');
   }
 
-  // Get the cache for the database
   const cache = pcdManager.getCache(currentDatabaseId);
   if (!cache) {
     throw error(500, 'Database cache not available');
@@ -58,18 +53,15 @@ export const load: ServerLoad = async ({ params }) => {
     source: 'EntityTesting',
   });
 
-  // Check if TMDB API key is configured
   const tmdbSettings = tmdbSettingsQueries.get();
   const tmdbConfigured = !!tmdbSettings?.api_key;
 
-  // Check parser availability
   t = performance.now();
   const parserAvailable = await isParserHealthy();
   await logger.debug(`isParserHealthy: ${(performance.now() - t).toFixed(0)}ms`, {
     source: 'EntityTesting',
   });
 
-  // Get enabled Arr instances for release import
   const arrInstances = arrInstancesQueries.getEnabled().map((instance) => ({
     id: instance.id,
     name: instance.name,

@@ -57,10 +57,6 @@ class SelectorsTest extends BaseTest {
   }
 
   runTests(): void {
-    // =====================
-    // Helper Function Tests
-    // =====================
-
     this.test('getSelector returns correct selector', () => {
       const selector = getSelector('random');
       assertEquals(selector?.id, 'random');
@@ -97,10 +93,6 @@ class SelectorsTest extends BaseTest {
       assert(ids.includes('least_popular'));
     });
 
-    // =====================
-    // Random Selector
-    // =====================
-
     this.test('random: selects correct count', () => {
       const items = this.createMockItems();
       const selector = getSelector('random')!;
@@ -129,10 +121,6 @@ class SelectorsTest extends BaseTest {
       assertEquals(items[0], originalFirst);
       assertEquals(items.length, 5);
     });
-
-    // =====================
-    // Oldest Selector
-    // =====================
 
     this.test('oldest: selects oldest items first', () => {
       const items = this.createMockItems();
@@ -175,10 +163,6 @@ class SelectorsTest extends BaseTest {
       assertEquals(selected[0].id, 1);
     });
 
-    // =====================
-    // Newest Selector
-    // =====================
-
     this.test('newest: selects newest items first', () => {
       const items = this.createMockItems();
       const selector = getSelector('newest')!;
@@ -202,10 +186,6 @@ class SelectorsTest extends BaseTest {
       assertEquals(selected.length, 1);
       assertEquals(selected[0].id, 4); // Movie D is newest
     });
-
-    // =====================
-    // Lowest Score Selector
-    // =====================
 
     this.test('lowest_score: selects items with lowest score first', () => {
       const items = this.createMockItems();
@@ -251,10 +231,6 @@ class SelectorsTest extends BaseTest {
       assertEquals(selected[0].id, 1);
     });
 
-    // =====================
-    // Most Popular Selector
-    // =====================
-
     this.test('most_popular: selects most popular items first', () => {
       const items = this.createMockItems();
       const selector = getSelector('most_popular')!;
@@ -284,10 +260,6 @@ class SelectorsTest extends BaseTest {
       assertEquals(selected.length, 2);
       assertEquals(selected[0].id, 3); // Most popular first
     });
-
-    // =====================
-    // Least Popular Selector
-    // =====================
 
     this.test('least_popular: selects least popular items first', () => {
       const items = this.createMockItems();
@@ -319,10 +291,6 @@ class SelectorsTest extends BaseTest {
       assertEquals(selected[0].id, 1);
     });
 
-    // =====================
-    // Edge Cases
-    // =====================
-
     this.test('edge case: count of 0 returns empty array', () => {
       const items = this.createMockItems();
       for (const selector of selectors) {
@@ -350,10 +318,6 @@ class SelectorsTest extends BaseTest {
         assertEquals(selected[0].id, 1, `${selector.id} should return the only item`);
       }
     });
-
-    // =====================
-    // Integration Scenarios
-    // =====================
 
     this.test('scenario: upgrade workflow with lowest score selector', () => {
       // Simulate items that passed filter evaluation

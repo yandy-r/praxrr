@@ -1,5 +1,5 @@
 /**
- * YAN-1811: new quality profiles seed only the qualities supported by their target Arr app.
+ * New quality profiles seed only the qualities supported by their target Arr app.
  *
  * Runs `qualityProfiles.create` end-to-end against the real schema + qualities ops
  * (`packages/praxrr-schema/ops`), then reads the stored ladder back from the compiled cache.

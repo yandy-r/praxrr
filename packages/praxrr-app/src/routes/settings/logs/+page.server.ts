@@ -6,7 +6,6 @@ import { buildJobDisplayName } from '$lib/server/jobs/display.ts';
 import { logger } from '$logger/logger.ts';
 
 export const load = async ({ url }: { url: URL }) => {
-  // Get all log files
   const logFiles = await getLogFilesList();
 
   // Get selected file from query param, default to newest (first in list)

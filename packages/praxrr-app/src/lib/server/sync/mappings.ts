@@ -107,10 +107,6 @@ function requireMappedSyncArrType(arrType: SyncArrType): MappedSyncArrType {
   return arrType;
 }
 
-// =============================================================================
-// Indexer Flags
-// =============================================================================
-
 export const INDEXER_FLAGS = {
   radarr: {
     freeleech: 1,
@@ -145,10 +141,6 @@ export const INDEXER_FLAGS = {
   },
 } as const;
 
-// =============================================================================
-// Sources
-// =============================================================================
-
 export const SOURCES = {
   radarr: {
     cam: 1,
@@ -181,10 +173,6 @@ export const SOURCES = {
   },
 } as const;
 
-// =============================================================================
-// Quality Modifiers (Radarr only)
-// =============================================================================
-
 export const QUALITY_MODIFIERS = {
   none: 0,
   regional: 1,
@@ -194,20 +182,12 @@ export const QUALITY_MODIFIERS = {
   remux: 5,
 } as const;
 
-// =============================================================================
-// Release Types (Sonarr only)
-// =============================================================================
-
 export const RELEASE_TYPES = {
   none: 0,
   single_episode: 1,
   multi_episode: 2,
   season_pack: 3,
 } as const;
-
-// =============================================================================
-// Resolutions
-// =============================================================================
 
 export const RESOLUTIONS: Record<string, number> = {
   '360p': 360,
@@ -218,10 +198,6 @@ export const RESOLUTIONS: Record<string, number> = {
   '1080p': 1080,
   '2160p': 2160,
 };
-
-// =============================================================================
-// Quality Definitions
-// =============================================================================
 
 export interface QualityDefinition {
   id: number;
@@ -338,10 +314,6 @@ export const QUALITIES: Record<MappedSyncArrType, Record<string, QualityDefiniti
     'ALAC 24bit': { id: 37, name: 'ALAC 24bit', source: 'audio', resolution: 0 },
   },
 };
-
-// =============================================================================
-// Languages
-// =============================================================================
 
 export interface LanguageDefinition {
   id: number;
@@ -499,10 +471,6 @@ export const LANGUAGES: Record<MappedSyncArrType, Record<string, LanguageDefinit
   },
 };
 
-// =============================================================================
-// Name Mapping Utilities
-// =============================================================================
-
 /**
  * Maps quality names between PCD and arr API formats
  * Handles Remux naming differences and alternate spellings
@@ -563,10 +531,6 @@ export function normalizeLanguageName(name: string): string {
   return name.toLowerCase().replace(/-/g, ' ').replace(/_/g, ' ');
 }
 
-// =============================================================================
-// Source Name Aliases (normalize YAML source names to API keys)
-// =============================================================================
-
 const SOURCE_ALIASES: Record<MappedSyncArrType, Record<string, string>> = {
   radarr: {
     // YAML uses "television", Radarr API uses "tv"
@@ -599,10 +563,6 @@ const SOURCE_ALIASES: Record<MappedSyncArrType, Record<string, string>> = {
     'web-rip': 'webrip',
   },
 };
-
-// =============================================================================
-// Value Resolvers
-// =============================================================================
 
 /**
  * Get indexer flag value

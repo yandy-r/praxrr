@@ -120,7 +120,7 @@ migratedTest('restoreImportSnapshot restores pre-import rows exactly and deletes
   pcdOpsQueries.restoreImportSnapshot(databaseId, snapshot, created);
 
   for (const row of snapshot.filter((r) => r.id !== bystanderId)) assertEquals(pcdOpsQueries.getById(row.id), row);
-  // Concurrent update to an untouched row survives the rollback (YAN-747 scope narrowed).
+  // Concurrent update to an untouched row survives the rollback (scope narrowed).
   assertEquals(pcdOpsQueries.getById(bystanderId)?.state, 'dropped');
   assertEquals(pcdOpsQueries.getById(createdId), undefined);
   assertEquals(pcdOpHistoryQueries.listByOp(createdId), []);

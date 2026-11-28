@@ -10,10 +10,6 @@ import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
 import type { SyncPreviewArrType, SyncPreviewFailureReason } from '$sync/preview/types.ts';
 import type { SectionType } from '$sync/types.ts';
 
-// =============================================================================
-// STATUS UNIONS
-// =============================================================================
-
 /** Arr types a canary rollout can target — mirrors sync-preview eligibility. */
 export type CanaryArrType = SyncPreviewArrType; // 'radarr' | 'sonarr' | 'lidarr'
 
@@ -29,10 +25,6 @@ export type CanaryPartialPolicy = 'gate' | 'abort';
 
 /** What initiated the rollout. */
 export type CanaryTrigger = 'manual' | 'system' | 'schedule';
-
-// =============================================================================
-// TARGET + RESULT SHAPES
-// =============================================================================
 
 /** A single instance participating in a rollout (canary or remaining). */
 export interface CanaryTarget {
@@ -76,10 +68,6 @@ export type CanaryRemainingPreviewEvidence =
       partialPreviews: GeneratePreviewResult[];
     };
 
-// =============================================================================
-// ROW SHAPES (byte-aligned to the migration columns)
-// =============================================================================
-
 /** Row shape for `canary_rollouts`. */
 export interface CanaryRolloutRow {
   id: number;
@@ -117,10 +105,6 @@ export interface CanarySettingsRow {
   created_at: string;
   updated_at: string;
 }
-
-// =============================================================================
-// DTOs (parsed, camelCase)
-// =============================================================================
 
 /**
  * Parsed, camelCased list-row summary. Heavy blobs and the `state_token` are NOT
@@ -179,10 +163,6 @@ export interface CanarySettings {
   defaultPartialPolicy: CanaryPartialPolicy;
   updatedAt: string;
 }
-
-// =============================================================================
-// COORDINATOR + SELECTION SURFACE
-// =============================================================================
 
 /**
  * Input to `startRollout`. `arrType` is the resolved rollout scope; the canary and

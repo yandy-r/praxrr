@@ -25,10 +25,6 @@ import {
 } from './capabilities.ts';
 import { compareArrVersionToBoundary, parseArrVersion } from './version.ts';
 
-// ============================================================================
-// TIERS & RESULT TYPES
-// ============================================================================
-
 /** Coarse support tier for a detected `(arr_type, version)` pair. */
 export type ArrSupportTier = 'supported' | 'degraded' | 'unsupported' | 'unknown';
 
@@ -97,10 +93,6 @@ export interface ArrCompatibilityResult {
   range?: ArrSupportRange;
 }
 
-// ============================================================================
-// AUTHORED DATA (the only hand-maintained policy layer)
-// ============================================================================
-
 /**
  * Conservative seed ranges. Boundary values are maintainer policy (flagged in
  * the design's open questions) — tune without code changes; the resolver is
@@ -149,10 +141,6 @@ export const ARR_SUPPORT_NON_REGRESSION_CHECK = {
   'lidarr@1.9.9.9': 'unsupported',
 } as const satisfies Record<string, ArrSupportTier>;
 
-// ============================================================================
-// WARNINGS
-// ============================================================================
-
 const WARNING_MESSAGES: Record<ArrCompatibilityWarningCode, string> = {
   not_detected: 'Application version has not been detected yet.',
   unparseable: 'Reported application version could not be understood.',
@@ -169,10 +157,6 @@ function buildWarning(code: ArrCompatibilityWarningCode, range?: ArrSupportRange
   const message = code === 'eol' && range?.eolNote ? `${base} ${range.eolNote}` : base;
   return range?.docsHref ? { code, message, docsHref: range.docsHref } : { code, message };
 }
-
-// ============================================================================
-// CLASSIFICATION
-// ============================================================================
 
 interface Classification {
   tier: ArrSupportTier;
@@ -222,10 +206,6 @@ export function classifyArrVersion(range: ArrSupportRange, rawVersion: string | 
 
   return { tier: 'supported', warnings: [] };
 }
-
-// ============================================================================
-// FEATURE RESOLUTION (base capability is a hard floor)
-// ============================================================================
 
 function resolveFeatureAtTier(
   arrType: ArrAppType,
@@ -304,10 +284,6 @@ export function resolveArrCompatibility(
 
   return { arrType, detectedVersion, tier, features, disabledFeatures, warnings, range };
 }
-
-// ============================================================================
-// STATIC MATRIX (published feature × version compatibility, requirement #4)
-// ============================================================================
 
 const ALL_TIERS: readonly ArrSupportTier[] = ['supported', 'degraded', 'unsupported', 'unknown'];
 

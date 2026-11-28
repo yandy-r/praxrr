@@ -32,7 +32,6 @@ export interface ArrTierCase {
  * tier plus the malformed / undetected / untracked fail-soft cases.
  */
 export const ARR_TIER_CASES: readonly ArrTierCase[] = [
-  // ---- radarr: min 4.0.0.0 / rec 5.0.0.0 / tested 5.14.0.9383 ----
   { arrType: 'radarr', version: '5.14.0.9383', expectedTier: 'supported', note: 'latest tested' },
   { arrType: 'radarr', version: '5.0.0.0', expectedTier: 'supported', note: 'at recommended' },
   { arrType: 'radarr', version: '5.99.0.0', expectedTier: 'supported', note: 'newer than tested is still supported' },
@@ -41,17 +40,14 @@ export const ARR_TIER_CASES: readonly ArrTierCase[] = [
   { arrType: 'radarr', version: null, expectedTier: 'unknown', note: 'never detected' },
   { arrType: 'radarr', version: 'not-a-version', expectedTier: 'unknown', note: 'unparseable' },
 
-  // ---- sonarr: min 3.0.0.0 / rec 4.0.0.0 / tested 4.0.15.2941 ----
   { arrType: 'sonarr', version: '4.0.15.2941', expectedTier: 'supported', note: 'latest tested' },
   { arrType: 'sonarr', version: '3.0.10.0', expectedTier: 'degraded', note: 'below recommended, above minimum' },
   { arrType: 'sonarr', version: '2.0.0.0', expectedTier: 'unsupported', note: 'below minimum' },
 
-  // ---- lidarr: min 2.0.0.0 / no recommended / tested 2.9.6.4552 ----
   { arrType: 'lidarr', version: '2.9.6.4552', expectedTier: 'supported', note: 'latest tested' },
   { arrType: 'lidarr', version: '2.0.0.0', expectedTier: 'supported', note: 'at minimum, no recommended floor' },
   { arrType: 'lidarr', version: '1.9.9.9', expectedTier: 'unsupported', note: 'below minimum' },
 
-  // ---- untracked arr_type ----
   { arrType: 'chaptarr', version: '5.0.0.0', expectedTier: 'unknown', note: 'not a tracked ArrAppType' },
 ];
 

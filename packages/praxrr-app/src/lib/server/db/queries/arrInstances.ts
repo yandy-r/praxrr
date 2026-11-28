@@ -255,7 +255,7 @@ export const arrInstancesQueries = {
     return db.queryFirst<ArrInstance>(`${arrInstanceSelect} WHERE id = ?`, id);
   },
 
-  /** Whether the opt-in "prune removed managed entities" policy is on (YAN-516). Missing → off. */
+  /** Whether the opt-in "prune removed managed entities" policy is on. Missing → off. */
   isPruneRemovedManagedEnabled(id: number): boolean {
     const row = db.queryFirst<{ prune_removed_managed: number }>(
       'SELECT prune_removed_managed FROM arr_instances WHERE id = ?',

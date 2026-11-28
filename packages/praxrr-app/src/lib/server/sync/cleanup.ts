@@ -151,7 +151,7 @@ const REJECTED_LOG_SAMPLE_SIZE = 20;
  * Requested items that are not currently stale are reported (CFs in
  * `failedCustomFormats`, QPs in `skippedQualityProfiles`) and never deleted.
  *
- * The re-scan uses the same `includeUnmanaged` scope as the request (YAN-471),
+ * The re-scan uses the same `includeUnmanaged` scope as the request,
  * so a managed-only execute can never delete ids outside the ledger.
  */
 export async function executeCleanup(

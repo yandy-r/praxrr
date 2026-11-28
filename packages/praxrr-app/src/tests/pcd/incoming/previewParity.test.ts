@@ -1,4 +1,4 @@
-// YAN-570 acceptance proofs against real git + the real pull:
+// Acceptance proofs against real git + the real pull:
 //   AC1 preview sections == post-pull base-only diff
 //   AC2 predicted conflicts == the pull's build-batch conflict history rows (per strategy)
 //   AC3 the preview never changes pcd_ops / pcd_op_history / clone HEAD / worktree

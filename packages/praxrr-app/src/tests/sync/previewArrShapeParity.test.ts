@@ -1,5 +1,5 @@
 /**
- * YAN-446 regression: the quality-profile section preview (and therefore drift) must compare
+ * Regression: the quality-profile section preview (and therefore drift) must compare
  * desired PCD payloads against Arr GET responses semantically, not structurally.
  *
  * Arr GET decorates custom formats with `implementationName`, `infoLink`, per-field UI metadata
@@ -57,10 +57,6 @@ function dbTest(name: string, fn: () => Promise<void> | void): void {
     },
   });
 }
-
-// =============================================================================
-// PCD fixtures
-// =============================================================================
 
 function condition(over: Partial<PcdCondition> & Pick<PcdCondition, 'name' | 'type'>): PcdCondition {
   return { arrType: 'all', negate: false, required: false, ...over };
@@ -152,10 +148,6 @@ function pcdProfile(arrType: ParityArrType): PcdQualityProfile {
     ],
   };
 }
-
-// =============================================================================
-// Arr GET-shape decorators (what Radarr/Sonarr return for an identical entity)
-// =============================================================================
 
 /** Radarr quality modifiers keyed by quality name; Sonarr qualities have no modifier. */
 const RADARR_MODIFIERS: Readonly<Record<string, string>> = {
@@ -255,10 +247,6 @@ function arrGetQualityProfile(
   const { minUpgradeFormatScore: _minUpgradeFormatScore, language: _language, ...lidarrProfile } = profile;
   return lidarrProfile as ArrQualityProfilePayload;
 }
-
-// =============================================================================
-// Harness
-// =============================================================================
 
 interface ArrState {
   customFormats: ArrCustomFormat[];
@@ -380,10 +368,6 @@ async function driftStatus(arrType: ParityArrType, preview: QualityProfilesPrevi
     budgetMs: 20_000,
   });
 }
-
-// =============================================================================
-// Tests
-// =============================================================================
 
 for (const arrType of ['radarr', 'sonarr'] as const) {
   dbTest(`${arrType}: Arr GET state identical to PCD previews unchanged and drifts in-sync`, async () => {

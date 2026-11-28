@@ -3,7 +3,7 @@ import type { Migration } from '../migrations.ts';
 import { db } from '../db.ts';
 
 /**
- * Migration 20261021: Named, hashed, scoped API tokens (YAN-534).
+ * Migration 20261021: Named, hashed, scoped API tokens.
  *
  * Replaces the single plaintext `auth_settings.api_key` with `api_tokens`. Only the SHA-256 hex
  * of a secret is stored (`token_hash`); `prefix` is a short non-secret display handle. `scopes`

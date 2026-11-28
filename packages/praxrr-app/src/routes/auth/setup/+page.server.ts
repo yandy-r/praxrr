@@ -43,7 +43,6 @@ export const actions: Actions = {
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirmPassword') as string;
 
-    // Validation
     if (!username) {
       return fail(400, { error: 'Username is required', username });
     }
@@ -82,7 +81,6 @@ export const actions: Actions = {
       const userAgent = request.headers.get('user-agent') ?? '';
       const parsed = parseUserAgent(userAgent);
 
-      // Create session with metadata
       const durationHours = authSettingsQueries.getSessionDurationHours();
       const sessionToken = sessionsQueries.create(userId, durationHours, {
         ipAddress,
@@ -97,11 +95,9 @@ export const actions: Actions = {
         meta: { username, ip: ipAddress },
       });
 
-      // Set session cookie
       const expires = new Date(Date.now() + durationHours * 60 * 60 * 1000);
       cookies.set('session', sessionToken, sessionCookieOptions(event, expires));
 
-      // Redirect to home
       throw redirect(303, '/');
     } catch (err) {
       // Re-throw redirects

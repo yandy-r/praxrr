@@ -39,10 +39,6 @@ function badRequest(message: string): { response: Response } {
   return { response: json({ error: message } satisfies ErrorResponse, { status: 400 }) };
 }
 
-// ============================================================================
-// PARAMETER PARSING
-// ============================================================================
-
 /** Strict digits-only id: rejects "1e5", "1abc", " 1" and non-positive ids outright. */
 export function parseDatabaseId(raw: string | undefined): ParseResult<number> {
   if (!raw || !/^\d+$/.test(raw)) return badRequest('Invalid databaseId');
@@ -106,10 +102,6 @@ export function resolveEntityTarget(
 
   return { value: { entityType: entityTypeParam, arrType: arrType.value, name } };
 }
-
-// ============================================================================
-// BODY READING
-// ============================================================================
 
 /**
  * Reads an optional JSON object body capped at 8 KB. An empty body is `{}`. Anything that is
@@ -175,10 +167,6 @@ export function parseUndoBody(body: Record<string, unknown>): ParseResult<{ expe
   return { value: { expectedActionId: raw } };
 }
 
-// ============================================================================
-// WIRE-BOUNDARY NARROWING
-// ============================================================================
-
 /**
  * `OverrideEntity.overrides` carries internal `FieldChange` values typed `unknown`; the generated
  * schema types them as a closed JSON-value union. Identical once serialized to JSON, so narrow
@@ -206,10 +194,6 @@ export function toWireOverridesResponse(databaseId: number, snapshot: OverridesS
     unmappedOpCount: snapshot.unmappedOpCount,
   } satisfies PcdOverridesResponse;
 }
-
-// ============================================================================
-// ERROR -> RESPONSE MAPPING
-// ============================================================================
 
 export interface OverridesErrorLogContext {
   /** `logger.error`'s `source` tag, e.g. `'pcd/overrides/revert'`. */

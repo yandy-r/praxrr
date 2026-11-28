@@ -113,10 +113,6 @@ function makeInput(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Append semantics — the table GROWS (opposite of drift's latest-state upsert).
-// ---------------------------------------------------------------------------
-
 migratedTest('recordSyncHistory appends exactly one row and the count grows across N calls', () => {
   const instanceId = seedInstance('radarr');
   assertEquals(syncHistoryQueries.count({}), 0);
@@ -130,10 +126,6 @@ migratedTest('recordSyncHistory appends exactly one row and the count grows acro
 
   assertEquals(syncHistoryQueries.count({}), N);
 });
-
-// ---------------------------------------------------------------------------
-// Each terminal status persists with the right snapshot, per arr_type.
-// ---------------------------------------------------------------------------
 
 migratedTest('recordSyncHistory persists status/trigger/snapshot/error/sectionResults per arr_type', () => {
   const radarrId = seedInstance('radarr');
@@ -239,10 +231,6 @@ migratedTest('recordSyncHistory persists status/trigger/snapshot/error/sectionRe
   }
 });
 
-// ---------------------------------------------------------------------------
-// Never throws — even when the row would violate a DB constraint.
-// ---------------------------------------------------------------------------
-
 migratedTest('recordSyncHistory never throws even when the insert would fail', () => {
   const instanceId = seedInstance('radarr');
 
@@ -265,10 +253,6 @@ migratedTest('recordSyncHistory never throws even when the insert would fail', (
   recordSyncHistory(makeInput(instanceId, 'radarr'));
   assertEquals(syncHistoryQueries.count({}), 1);
 });
-
-// ---------------------------------------------------------------------------
-// Gated on the settings enable flag.
-// ---------------------------------------------------------------------------
 
 migratedTest('recordSyncHistory records nothing when disabled and isSyncHistoryEnabled reflects the setting', () => {
   const instanceId = seedInstance('radarr');
@@ -396,10 +380,6 @@ Deno.test('flattenSyncPreviewChanges keeps delete changes and the managed flag',
   assertEquals(changes[0].section, 'qualityProfiles');
   assertEquals(changes[0].category, 'customFormats');
 });
-
-// ---------------------------------------------------------------------------
-// Drift remediation link pass-through (docs/plans/drift-remediation §3.3)
-// ---------------------------------------------------------------------------
 
 migratedTest('recordSyncHistory persists the drift link columns and surfaces them on summary + detail', () => {
   const instanceId = seedInstance('sonarr');

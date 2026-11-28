@@ -45,7 +45,6 @@ interface CanaryRolloutListResponse {
   hasNext: boolean;
 }
 
-// ============================================================================
 // DB BOOTSTRAP -- mirrors tests/routes/syncHistory.test.ts: point the db singleton
 // at a scratch SQLite file under a fresh temp base path, run the full migration
 // chain (so migration 20260714 creates the canary tables + settings singleton in
@@ -53,7 +52,6 @@ interface CanaryRolloutListResponse {
 // classification read touches), invoke the body, then tear the connection down.
 // The dispatcher is stopped in finally so the proceed path (which enqueues the
 // rollout job and pokes the dispatcher) never leaks a timer across tests.
-// ============================================================================
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({
@@ -247,10 +245,6 @@ function settingsPatchEvent(rawBody: string): SettingsPatchEvent {
   return { request } as unknown as SettingsPatchEvent;
 }
 
-// ============================================================================
-// START ENDPOINT -- POST /canary/rollouts (both CanaryStartResult union arms)
-// ============================================================================
-
 migratedTest('POST /canary/rollouts: single eligible target auto-skips (skipped:true arm)', async () => {
   // Exactly one enabled radarr instance => remaining cohort is empty => the coordinator
   // skips the staged flow and returns the plain sync result. The inline canary sync runs
@@ -328,10 +322,6 @@ migratedTest('POST /canary/rollouts: explicit canaryInstanceId that does not exi
   assert(typeof body.error === 'string' && body.error.length > 0);
 });
 
-// ============================================================================
-// LIST ENDPOINT -- GET /canary/rollouts
-// ============================================================================
-
 migratedTest('GET /canary/rollouts: paginates recent rollouts newest-first', async () => {
   seedAwaitingRollout(newStateToken());
   seedRunningRollout();
@@ -353,10 +343,6 @@ migratedTest('GET /canary/rollouts: non-numeric page returns 400 with { error }'
   const body = (await response.json()) as ErrorResponse;
   assert(typeof body.error === 'string' && body.error.length > 0);
 });
-
-// ============================================================================
-// DETAIL ENDPOINT -- GET /canary/rollouts/{id}
-// ============================================================================
 
 migratedTest('GET /canary/rollouts/{id}: 200 returns detail including the live stateToken', async () => {
   const token = newStateToken();
@@ -393,10 +379,6 @@ migratedTest('GET /canary/rollouts/{id}: non-numeric id returns 400 with { error
   const body = (await response.json()) as ErrorResponse;
   assert(typeof body.error === 'string' && body.error.length > 0);
 });
-
-// ============================================================================
-// PROCEED ENDPOINT -- POST /canary/rollouts/{id}/proceed
-// ============================================================================
 
 migratedTest('POST /canary/rollouts/{id}/proceed: zero-change evidence enqueues the rollout job', async () => {
   // proceedRollout enqueues the resumable rollout job and pokes the dispatcher; stub the
@@ -520,10 +502,6 @@ migratedTest('POST /canary/rollouts/{id}/proceed: missing stateToken returns 400
   assert(typeof body.error === 'string' && body.error.length > 0);
 });
 
-// ============================================================================
-// ABORT ENDPOINT -- POST /canary/rollouts/{id}/abort
-// ============================================================================
-
 migratedTest('POST /canary/rollouts/{id}/abort: correct token aborts the gate', async () => {
   const token = newStateToken();
   const id = seedAwaitingRollout(token, (arrType) => unavailableEvidence(arrType));
@@ -559,10 +537,6 @@ migratedTest('POST /canary/rollouts/{id}/abort: wrong-state rollout returns 409'
   const body = (await response.json()) as ErrorResponse;
   assert(typeof body.error === 'string' && body.error.length > 0);
 });
-
-// ============================================================================
-// SETTINGS ENDPOINT -- GET + PATCH /canary/settings
-// ============================================================================
 
 migratedTest('GET /canary/settings: 200 returns the seeded singleton shape', async () => {
   const response = await GET_SETTINGS(settingsGetEvent());

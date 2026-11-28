@@ -15,10 +15,6 @@ import { fillMarkdownInput } from './markdown';
 import { isIconCheckboxCheckedByLabel, setIconCheckboxByLabel } from './checkbox';
 import { selectSearchDropdownOption } from './dropdown';
 
-// ---------------------------------------------------------------------------
-// Custom Formats
-// ---------------------------------------------------------------------------
-
 /**
  * Navigate to a custom format's general page by searching for it.
  */
@@ -581,10 +577,6 @@ export async function removeCfTag(page: Page, tag: string): Promise<void> {
   await tagRow.getByRole('button', { name: 'Remove tag' }).click();
 }
 
-// ---------------------------------------------------------------------------
-// Regular Expressions
-// ---------------------------------------------------------------------------
-
 export async function goToRegex(page: Page, databaseId: number, name: string): Promise<void> {
   await page.goto(`/regular-expressions/${databaseId}`);
   await page.waitForLoadState('networkidle');
@@ -616,10 +608,6 @@ export async function updateRegexDescription(page: Page, description: string): P
   await page.waitForLoadState('networkidle');
 }
 
-// ---------------------------------------------------------------------------
-// Delay Profiles
-// ---------------------------------------------------------------------------
-
 export async function goToDelayProfile(page: Page, databaseId: number, name: string): Promise<void> {
   await page.goto(`/delay-profiles/${databaseId}`);
   await page.waitForLoadState('networkidle');
@@ -630,10 +618,6 @@ export async function goToDelayProfile(page: Page, databaseId: number, name: str
   await page.locator('table tbody tr', { hasText: name }).first().click();
   await page.waitForLoadState('networkidle');
 }
-
-// ---------------------------------------------------------------------------
-// Quality Profiles
-// ---------------------------------------------------------------------------
 
 /**
  * Navigate to a quality profile's general page by searching for it.

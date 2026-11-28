@@ -39,10 +39,6 @@ import type { components } from '$api/v1.d.ts';
 
 type ResolvedEntityState = components['schemas']['ResolvedEntityState'];
 
-// ============================================================================
-// FIXTURE HELPERS -- minimal versions of resolvedConfigApi.test.ts's recipe.
-// ============================================================================
-
 type Restore = () => void;
 
 function patchTarget<T extends object, K extends keyof T>(
@@ -164,10 +160,6 @@ async function withFixture(databaseId: number, fn: (cache: PCDCache) => Promise<
   }
 }
 
-// ============================================================================
-// (a) CORS ABSENCE (A2)
-// ============================================================================
-
 Deno.test('resolved config list endpoint never sets Access-Control-Allow-Origin', async () => {
   const databaseId = 950101;
   await withFixture(databaseId, async () => {
@@ -228,10 +220,6 @@ Deno.test('resolved config diff endpoint never sets Access-Control-Allow-Origin'
     }
   });
 });
-
-// ============================================================================
-// (b) RESOLVED-ENDPOINT / SERIALIZER EQUIVALENCE (Success Criterion 1)
-// ============================================================================
 
 Deno.test('resolved config named endpoint entity payload equals serializeRegularExpression output', async () => {
   const databaseId = 950103;

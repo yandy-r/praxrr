@@ -31,10 +31,6 @@ const nodeKey = (ref: NodeRef): string => `${ref.kind}:${ref.name}`;
 const edgeKey = (edge: GraphEdge): string =>
   `${edge.edgeKind}|${nodeKey(edge.from)}|${nodeKey(edge.to)}|${edge.arrType}|${edge.groupName ?? ''}`;
 
-// ============================================================================
-// NODE RESOLUTION (existence + editor routeId)
-// ============================================================================
-
 /** Base table + editor-id column for each linkable node kind; leaf kinds resolve to null routeId. */
 async function resolveNode(
   cache: PCDCache,
@@ -74,10 +70,6 @@ async function resolveByIdTable(
   const row = await cache.kb.selectFrom(table).select('id').where('name', '=', name).executeTakeFirst();
   return { exists: !!row, routeId: row ? Number(row.id) : null };
 }
-
-// ============================================================================
-// IMPACT (bounded traversal)
-// ============================================================================
 
 /**
  * Entities that reference (`dependents`) or are referenced by (`dependencies`) a single
@@ -203,10 +195,6 @@ function countRelated(edges: GraphEdge[], direction: ImpactDirection): Record<st
   byKind.total = seen.size;
   return byKind;
 }
-
-// ============================================================================
-// FULL GRAPH
-// ============================================================================
 
 /**
  * The whole dependency graph for a database. `arrType` keeps edges scoped to that arr

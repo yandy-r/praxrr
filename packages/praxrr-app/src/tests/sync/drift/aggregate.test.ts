@@ -24,10 +24,6 @@ import type {
 import type { DriftEntityChange, InstanceDriftResult } from '$sync/drift/types.ts';
 import type { DriftInstanceStatusDetail } from '$db/queries/driftStatus.ts';
 
-// ============================================================================
-// Fixture builders
-// ============================================================================
-
 function entity(action: SyncPreviewAction, overrides: Partial<EntityChange> = {}): EntityChange {
   return {
     entityType: 'customFormat',
@@ -132,10 +128,6 @@ function makePrior(overrides: Partial<DriftInstanceStatusDetail> = {}): DriftIns
 
 const QP_ONLY = new Set<SyncPreviewSection>(['qualityProfiles']);
 
-// ============================================================================
-// aggregateDrift — action → category → count mapping
-// ============================================================================
-
 Deno.test('aggregateDrift maps update→drift, create→missing, delete→unmanaged with matching counts', () => {
   const preview = makePreview({
     qualityProfiles: {
@@ -190,10 +182,6 @@ Deno.test("aggregateDrift never emits 'unchanged' entities into changes or count
   assert(!result.changes.some((c) => c.action === ('unchanged' as string)));
   assertEquals(result.counts, { drifted: 1, missing: 0, unmanaged: 0, prune: 0 });
 });
-
-// ============================================================================
-// aggregateDrift — nested section reads (DC-2)
-// ============================================================================
 
 Deno.test('aggregateDrift detects CF drift nested under preview.qualityProfiles.customFormats (DC-2)', () => {
   const preview = makePreview({
@@ -251,10 +239,6 @@ Deno.test('aggregateDrift reads every nested section payload (QP, delay, media, 
   assertEquals(result.counts, { drifted: 7, missing: 0, unmanaged: 0, prune: 0 });
   assertEquals(result.changes.length, 7);
 });
-
-// ============================================================================
-// aggregateDrift — allSectionsErrored derives from sectionOutcomes, NOT null fields (DC-3)
-// ============================================================================
 
 Deno.test('aggregateDrift: null section field + errored outcome → allSectionsErrored (DC-3)', () => {
   const preview = makePreview({
@@ -318,10 +302,6 @@ Deno.test('aggregateDrift: only a skipped outcome → neither errored nor compar
   assertEquals(result.comparedAny, false);
 });
 
-// ============================================================================
-// aggregateDrift — sections outside availableSections are excluded
-// ============================================================================
-
 Deno.test('aggregateDrift excludes sections and outcomes outside availableSections', () => {
   const preview = makePreview({
     qualityProfiles: {
@@ -349,10 +329,6 @@ Deno.test('aggregateDrift excludes sections and outcomes outside availableSectio
   assertEquals(result.allSectionsErrored, false);
   assertEquals(result.comparedAny, true);
 });
-
-// ============================================================================
-// driftSignature
-// ============================================================================
 
 Deno.test('driftSignature is stable under reordering of the same change set', () => {
   const a = [
@@ -418,10 +394,6 @@ Deno.test('driftSignature returns null when there is no alerting drift', () => {
   assertEquals(driftSignature([]), null);
   assertEquals(driftSignature([driftChange('delete', { name: 'Only Unmanaged', remoteId: 5 })]), null);
 });
-
-// ============================================================================
-// shouldNotify — full transition matrix
-// ============================================================================
 
 /** `shouldNotify` with no acknowledgement/snooze: the effective signature is the raw signature. */
 function notifiesUnsuppressed(prior: DriftInstanceStatusDetail | undefined, next: InstanceDriftResult): boolean {

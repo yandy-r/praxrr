@@ -80,10 +80,6 @@ function makeInput(instanceId: number, overrides: Partial<SyncHistoryInput> = {}
   };
 }
 
-// ---------------------------------------------------------------------------
-// Schema: columns + CHECK constraints (proves the migration ran + is registered)
-// ---------------------------------------------------------------------------
-
 migratedTest('sync_history migration registers all columns via PRAGMA table_info', () => {
   const columns = db.query<{ name: string; type: string; notnull: number; dflt_value: string | null }>(
     'PRAGMA table_info(sync_history)'
@@ -172,10 +168,6 @@ migratedTest('sync_history CHECK constraints reject out-of-domain values at the 
   }
   assert(threw, 'expected status CHECK violation to throw');
 });
-
-// ---------------------------------------------------------------------------
-// insert + getById round-trip
-// ---------------------------------------------------------------------------
 
 migratedTest('insert then getById round-trips changes, sectionResults, and sectionsAttempted JSON exactly', () => {
   const instanceId = seedInstance('radarr');
@@ -268,10 +260,6 @@ migratedTest('getById returns undefined for an unknown id', () => {
   assert(syncHistoryQueries.getById(999_999) === undefined);
 });
 
-// ---------------------------------------------------------------------------
-// Filters (each independent, then combined) + empty result set
-// ---------------------------------------------------------------------------
-
 migratedTest('search filters each dimension independently and combined; per-arr_type isolation holds', () => {
   const radarrId = seedInstance('radarr');
   const sonarrId = seedInstance('sonarr');
@@ -348,10 +336,6 @@ migratedTest('empty table returns no rows and a zero count', () => {
   assertEquals(syncHistoryQueries.search({}, { limit: 50, offset: 0 }), []);
   assertEquals(syncHistoryQueries.count({}), 0);
 });
-
-// ---------------------------------------------------------------------------
-// Pagination + ordering, and search/count agreement
-// ---------------------------------------------------------------------------
 
 migratedTest('search paginates with stable newest-first (started_at DESC, id DESC) ordering', () => {
   const instanceId = seedInstance('radarr');

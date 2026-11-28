@@ -1,5 +1,5 @@
 /**
- * Regression tests for YAN-482: backups must capture a consistent SQLite snapshot
+ * Regression tests: backups must capture a consistent SQLite snapshot
  * instead of tarring the live WAL database files.
  */
 

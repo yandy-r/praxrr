@@ -1,5 +1,5 @@
 /**
- * YAN-1264 / YAN-440 regression tests: hashed session ids + sliding-expiry cookie refresh.
+ * Regression tests: hashed session ids + sliding-expiry cookie refresh.
  *
  * Bug A: `sessions.id` used to store the raw `session` cookie value, so a leaked DB file was a
  * leaked bearer credential. Now only sha256(cookie) is stored; the raw token authenticates via
@@ -57,10 +57,6 @@ function insertUser(username: string): number {
   return db.queryFirst<{ id: number }>('SELECT id FROM users WHERE username = ?', username)!.id;
 }
 
-// ---------------------------------------------------------------------------
-// Bug A: sessions table never contains the cookie value
-// ---------------------------------------------------------------------------
-
 dbTest('create: row id is sha256(token), token authenticates, stored hash does not', () => {
   const userId = insertUser('hash-user');
   const token = sessionsQueries.create(userId, 1);
@@ -73,10 +69,6 @@ dbTest('create: row id is sha256(token), token authenticates, stored hash does n
   // The raw token resolves to the row that stores its hash.
   assertEquals(sessionsQueries.getValidByToken(token)?.id, row.id);
 });
-
-// ---------------------------------------------------------------------------
-// Bug A migration: legacy plaintext ids are invalidated, not rehashed
-// ---------------------------------------------------------------------------
 
 function insertSessionRow(userId: number, id: string): void {
   db.execute(
@@ -134,10 +126,6 @@ dbTest(
   },
   { legacy: true }
 );
-
-// ---------------------------------------------------------------------------
-// Bug B: maybeExtendSession refreshes the cookie when it extends
-// ---------------------------------------------------------------------------
 
 interface CookieCapture {
   jar: Map<string, { value: string; opts: Record<string, unknown> }>;
@@ -215,10 +203,6 @@ dbTest('maybeExtendSession: fresh session does not touch the cookie', () => {
   );
 });
 
-// ---------------------------------------------------------------------------
-// Logout deletes by token
-// ---------------------------------------------------------------------------
-
 dbTest('logout path: getByToken + deleteByToken remove the row, other sessions survive', () => {
   const userId = insertUser('logout-user');
   const mine = sessionsQueries.create(userId, 1);
@@ -232,10 +216,6 @@ dbTest('logout path: getByToken + deleteByToken remove the row, other sessions s
   assertEquals(sessionsQueries.deleteByToken(hashSessionToken(other)), false);
   assertEquals(sessionsQueries.getValidByToken(other)?.id, hashSessionToken(other));
 });
-
-// ---------------------------------------------------------------------------
-// extendExpiration return contract
-// ---------------------------------------------------------------------------
 
 dbTest('extendExpiration returns the new expiry, null for unknown rows', () => {
   const userId = insertUser('expiry-user');
@@ -269,10 +249,6 @@ dbTest('maybeExtendSession: missing cookie extends nothing visible and writes no
 
   assertFalse(jar.has('session'), 'no cookie to refresh => no cookie write');
 });
-
-// ---------------------------------------------------------------------------
-// Live-stream revalidator uses the stored hash id
-// ---------------------------------------------------------------------------
 
 dbTest('buildRevalidator: true for a live stored-hash id, false once the row is deleted', () => {
   const userId = insertUser('stream-user');

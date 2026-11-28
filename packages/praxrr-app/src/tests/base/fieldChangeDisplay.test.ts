@@ -6,7 +6,7 @@ import {
   MISSING_FIELD_VALUE,
 } from '$ui/resolved/fieldChangeDisplay.ts';
 
-// YAN-1576: keyed-array added/removed rows carry an explicit `null` on the missing side (per
+// Keyed-array added/removed rows carry an explicit `null` on the missing side (per
 // the OpenAPI contract), while older stored sync-history/canary rows omit the key entirely.
 // Both must render the shared placeholder; a real `null` on a `changed` row must stay `null`.
 

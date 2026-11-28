@@ -39,10 +39,6 @@ import {
   ALL_ARR_TYPES,
 } from '../base/pullOnStartupFixtures.ts';
 
-// =============================================================================
-// Patch/Restore helpers (following lidarrSync.test.ts and pullOnStartupJob.test.ts pattern)
-// =============================================================================
-
 type Restore = () => void;
 
 function patchTarget<T extends object, K extends keyof T>(
@@ -57,10 +53,6 @@ function patchTarget<T extends object, K extends keyof T>(
     target[key] = original;
   });
 }
-
-// =============================================================================
-// Stub data for arrSyncQueries mocking
-// =============================================================================
 
 function createEmptyQualityProfilesSync() {
   return {
@@ -144,10 +136,6 @@ function createMetadataProfilesSync(databaseId: number, profileName: string) {
     cron: null as string | null,
   };
 }
-
-// =============================================================================
-// 1. Idempotency: Repeated identical runs
-// =============================================================================
 
 Deno.test({
   name: 'idempotency: second run with identical matched inputs produces zero writes (all unchanged)',
@@ -257,10 +245,6 @@ Deno.test({
     }
   },
 });
-
-// =============================================================================
-// 2. Idempotency: Apply bridge compare-before-save per section type
-// =============================================================================
 
 Deno.test({
   name: 'idempotency: quality profiles compare-before-save skips write when selections match',
@@ -558,10 +542,6 @@ Deno.test({
   },
 });
 
-// =============================================================================
-// 3. Counter accuracy: per-instance counters
-// =============================================================================
-
 Deno.test('counter accuracy: matched events increment imported counter', () => {
   const instance = buildSuccessInstanceResult('radarr', { imported: 5 });
   assertEquals(instance.imported, 5);
@@ -614,10 +594,6 @@ Deno.test('counter accuracy: each classification event increments the correct co
   assertEquals(counters.conflicted, 1, 'one conflicted -> conflicted = 1');
   assertEquals(counters.failed, 0, 'no failures -> failed = 0');
 });
-
-// =============================================================================
-// 4. Counter accuracy: run-level aggregation
-// =============================================================================
 
 Deno.test('counter accuracy: run-level counters equal sum of all instance counters', () => {
   const radarr = buildSuccessInstanceResult('radarr', {
@@ -698,10 +674,6 @@ Deno.test('counter accuracy: buildRunSummary aggregates counters from instances 
   assertEquals(summary.instances.length, 2);
 });
 
-// =============================================================================
-// 5. Counter accuracy: skippedDefault counting
-// =============================================================================
-
 Deno.test('counter accuracy: skippedDefault increments correctly when defaults are excluded', () => {
   const radarrDefaults = buildSuccessInstanceResult('radarr', {
     skippedDefault: 3,
@@ -734,10 +706,6 @@ Deno.test('counter accuracy: different defaults per arr_type counted independent
     assertEquals(instance.skippedDefault, expected, `${arrType} should have ${expected} skipped defaults`);
   }
 });
-
-// =============================================================================
-// 6. Counter accuracy: conflicted counting
-// =============================================================================
 
 Deno.test('counter accuracy: conflicted increments correctly for ambiguous matches', () => {
   const instance = buildSuccessInstanceResult('radarr', {
@@ -790,10 +758,6 @@ Deno.test('counter accuracy: multiple conflicted entries aggregate at run level'
   assertEquals(aggregated.conflicted, 3);
 });
 
-// =============================================================================
-// 7. Counter accuracy: failed counting
-// =============================================================================
-
 Deno.test('counter accuracy: failed instance has failed=1 and zero for all other categories', () => {
   const failed = buildFailedInstanceResult('radarr');
 
@@ -837,10 +801,6 @@ Deno.test('counter accuracy: classifyRunStatus returns success when all succeed'
   const status = classifyRunStatus([success1, success2]);
   assertEquals(status, 'success');
 });
-
-// =============================================================================
-// 8. Edge cases
-// =============================================================================
 
 Deno.test('edge case: empty instance list produces all-zero counters', () => {
   const instances: readonly StartupPullInstanceResult[] = [];
@@ -960,10 +920,6 @@ Deno.test('edge case: single instance across all arr_types produces correct per-
     assertEquals(aggregated.failed, 0, `${arrType} failed`);
   }
 });
-
-// =============================================================================
-// Idempotency: verify writes happen only when data differs
-// =============================================================================
 
 Deno.test({
   name: 'idempotency: quality profiles apply writes when selections differ',

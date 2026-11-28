@@ -37,10 +37,6 @@ export interface LeafRef {
   readonly column: string | null;
 }
 
-// ============================================================================
-// PATH HELPERS (mirror sync/preview/diff.ts)
-// ============================================================================
-
 function keyedPath(arrayPath: string, key: string): string {
   return `${arrayPath}[${JSON.stringify(key)}]`;
 }
@@ -53,10 +49,6 @@ function dot(base: string, field: string): string {
   return `${base}.${field}`;
 }
 
-// ============================================================================
-// LEAF COLLECTOR
-// ============================================================================
-
 class LeafCollector {
   readonly leaves: LeafRef[] = [];
 
@@ -68,10 +60,6 @@ class LeafCollector {
     this.leaves.push({ fieldPath, table: '', rowValues: {}, column: null });
   }
 }
-
-// ============================================================================
-// PER-ENTITY WALKERS
-// ============================================================================
 
 function collectDelayProfile(c: LeafCollector, p: PortableDelayProfile): void {
   const t = 'delay_profiles';
@@ -356,10 +344,6 @@ function collectMetadataTypes(
     c.scalar(dot(base, 'allowed'), table, row, 'allowed');
   }
 }
-
-// ============================================================================
-// DISPATCH
-// ============================================================================
 
 /**
  * Collect the flat leaf list for a resolved entity. `arrType` selects the backing table for

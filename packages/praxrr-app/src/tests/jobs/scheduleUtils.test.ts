@@ -49,10 +49,8 @@ Deno.test('schedule helpers treat an unparseable lastRunAt like a missing one in
   assertEquals(calculateCooldownUntil('not-a-timestamp', 60), null);
 });
 
-// ============================================================================
-// Backup schedules (YAN-453/454): strict allowlist (M1) matching the Backup
+// Backup schedules: strict allowlist (M1) matching the Backup
 // settings select, plus TZ-independent next-run assertions (M2).
-// ============================================================================
 
 Deno.test('isValidBackupSchedule accepts only the strict allowlist', () => {
   for (const valid of ['hourly', 'daily', 'weekly', 'monthly', '0 */6 * * *', '0 */12 * * *']) {

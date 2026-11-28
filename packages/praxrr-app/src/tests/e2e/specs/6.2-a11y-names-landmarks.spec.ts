@@ -4,7 +4,7 @@ import { expect, type Page, test } from '@playwright/test';
 const E2E_USERNAME = process.env.E2E_USERNAME;
 const E2E_PASSWORD = process.env.E2E_PASSWORD;
 
-// Rules from the YAN-592 acceptance criteria: every control has an accessible name and every page
+// Rules from the acceptance criteria: every control has an accessible name and every page
 // offers a way to bypass the repeated navigation.
 const NAME_AND_BYPASS_RULES = ['button-name', 'link-name', 'bypass'];
 

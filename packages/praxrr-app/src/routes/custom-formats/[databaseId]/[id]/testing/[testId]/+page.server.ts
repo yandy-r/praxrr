@@ -85,7 +85,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Format name, current title and type are required' });
     }
 
-    // Get current test for value guards
     const current = await customFormatQueries.getTest(cache, formatName, currentTitle, currentType);
     if (!current) {
       return fail(404, { error: 'Test not found' });
@@ -104,7 +103,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid type' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
@@ -173,13 +171,11 @@ export const actions: Actions = {
       return fail(400, { error: 'Format name, test title and type are required' });
     }
 
-    // Get current test for value guards
     const current = await customFormatQueries.getTest(cache, formatName, testTitle, testType);
     if (!current) {
       return fail(404, { error: 'Test not found' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }

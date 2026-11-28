@@ -1,5 +1,5 @@
 /**
- * Home dashboard (`/`) contract shared by the server loader and the client page (YAN-589).
+ * Home dashboard (`/`) contract shared by the server loader and the client page.
  *
  * Every section is independently optional: a failing or unavailable source degrades to `null`
  * (or an empty list) so the page always renders.

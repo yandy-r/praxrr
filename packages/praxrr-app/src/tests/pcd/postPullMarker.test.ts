@@ -1,5 +1,5 @@
 /**
- * YAN-1996: a sync that pulled but failed afterwards (e.g. a dependency fetch with a revoked
+ * A sync that pulled but failed afterwards (e.g. a dependency fetch with a revoked
  * token) leaves a marker so the next sync finishes the work instead of reporting "up to date".
  */
 import { assert, assertFalse } from '@std/assert';

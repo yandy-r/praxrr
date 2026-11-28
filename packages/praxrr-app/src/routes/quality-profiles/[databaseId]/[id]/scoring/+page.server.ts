@@ -8,36 +8,30 @@ import { parseOperationLayer } from '$pcd/index.ts';
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId, id } = params;
 
-  // Validate params exist
   if (!databaseId || !id) {
     throw error(400, 'Missing required parameters');
   }
 
-  // Parse and validate the database ID
   const currentDatabaseId = parseInt(databaseId, 10);
   if (isNaN(currentDatabaseId)) {
     throw error(400, 'Invalid database ID');
   }
 
-  // Parse and validate the profile ID
   const profileId = parseInt(id, 10);
   if (isNaN(profileId)) {
     throw error(400, 'Invalid profile ID');
   }
 
-  // Get current database
   const currentDatabase = pcdManager.getById(currentDatabaseId);
   if (!currentDatabase) {
     throw error(404, 'Database not found');
   }
 
-  // Get the cache for the database
   const cache = pcdManager.getCache(currentDatabaseId);
   if (!cache) {
     throw error(500, 'Database cache not available');
   }
 
-  // Get profile name from ID
   const profile = await cache.kb
     .selectFrom('quality_profiles')
     .select('name')
@@ -83,7 +77,6 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse form data
     const minimumScore = parseInt(formData.get('minimumScore') as string, 10) || 0;
     const upgradeUntilScore = parseInt(formData.get('upgradeUntilScore') as string, 10) || 0;
     const upgradeScoreIncrement = parseInt(formData.get('upgradeScoreIncrement') as string, 10) || 1;
@@ -94,17 +87,14 @@ export const actions: Actions = {
     const layer = layerResult.value;
     const customFormatScoresJson = formData.get('customFormatScores') as string;
 
-    // Validate upgrade score increment
     if (upgradeScoreIncrement < 1) {
       return fail(400, { error: 'Upgrade score increment must be at least 1' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Parse custom format scores
     let customFormatScores: Array<{
       customFormatName: string;
       arrType: string;
@@ -116,7 +106,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid custom format scores format' });
     }
 
-    // Get profile name for metadata
     const profile = await cache.kb
       .selectFrom('quality_profiles')
       .select('name')
@@ -127,7 +116,6 @@ export const actions: Actions = {
       return fail(404, { error: 'Quality profile not found' });
     }
 
-    // Update the scoring
     let result;
     try {
       result = await qualityProfileQueries.updateScoring({

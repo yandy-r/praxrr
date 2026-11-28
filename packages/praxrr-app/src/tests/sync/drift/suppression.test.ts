@@ -18,10 +18,6 @@ import {
 } from '$sync/drift/suppression.ts';
 import type { DriftEntityChange } from '$sync/drift/types.ts';
 
-// ============================================================================
-// Fixtures
-// ============================================================================
-
 const NOW_MS = Date.parse('2026-11-03T12:00:00.000Z');
 
 function change(overrides: Partial<DriftEntityChange> = {}): DriftEntityChange {
@@ -70,10 +66,6 @@ function row(overrides: Partial<DriftSuppressionRow> = {}): DriftSuppressionRow 
   };
 }
 
-// ============================================================================
-// driftEntityKey / signatureOfKeys / driftSignature
-// ============================================================================
-
 /** The pre-refactor driftSignature algorithm, inlined verbatim as a byte-identity oracle. */
 function legacyDriftSignature(changes: readonly DriftEntityChange[]): string | null {
   const tokens = changes
@@ -118,10 +110,6 @@ Deno.test('signatureOfKeys is order-insensitive, null when empty, and equals dri
 Deno.test('alertingKeys keeps drift+missing only, in change order', () => {
   assertEquals(alertingKeys(CHANGES), [driftEntityKey(DRIFT_CF), driftEntityKey(MISSING_QP), driftEntityKey(DRIFT_MM)]);
 });
-
-// ============================================================================
-// resolveDriftSuppression
-// ============================================================================
 
 Deno.test('resolveDriftSuppression: absent row and unsuppressed drift', () => {
   assertEquals(resolveDriftSuppression(undefined, NOW_MS), {
@@ -238,10 +226,6 @@ Deno.test('DRIFT_SNOOZE_MAX_MS is 90 days', () => {
   assertEquals(DRIFT_SNOOZE_MAX_MS, 90 * 24 * 60 * 60 * 1000);
 });
 
-// ============================================================================
-// remediableSections
-// ============================================================================
-
 Deno.test('remediableSections: alerting sections minus sections containing an acked entity', () => {
   assertEquals(remediableSections(CHANGES, []), ['qualityProfiles', 'mediaManagement']);
   assertEquals(remediableSections(CHANGES, [ack(DRIFT_CF)]), ['mediaManagement']);
@@ -250,10 +234,6 @@ Deno.test('remediableSections: alerting sections minus sections containing an ac
   assertEquals(remediableSections([UNMANAGED, PRUNE], []), []);
   assertEquals(remediableSections([], []), []);
 });
-
-// ============================================================================
-// Content-aware acknowledgement (an ack covers the reviewed field diff, not just the entity)
-// ============================================================================
 
 const EDITED_CF = change({ fields: [{ field: 'score', type: 'changed', current: 10, desired: 50 }] });
 const EDITED_CHANGES: DriftEntityChange[] = [EDITED_CF, MISSING_QP, DRIFT_MM, UNMANAGED, PRUNE];

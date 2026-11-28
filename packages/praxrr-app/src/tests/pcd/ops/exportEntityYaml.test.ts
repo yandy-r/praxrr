@@ -1,4 +1,4 @@
-// YAN-744 regression: exportDraftOps must regenerate canonical entities/*.yaml in the
+// Regression: exportDraftOps must regenerate canonical entities/*.yaml in the
 // export clone, so a fresh import of the repo reproduces the exported change. Exercises
 // the REAL exporter end-to-end (preflight, real git remote, clone, push, pull, compile)
 // plus a real importBaseOps round-trip into a fresh database.

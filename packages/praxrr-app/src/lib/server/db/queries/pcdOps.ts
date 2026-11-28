@@ -76,7 +76,7 @@ export interface ListPcdOpsOptions {
 
 /**
  * Metadata key marking an export batch op (written by the exporter). The YAML import never
- * re-sees these ops, so `markBaseOrphaned` must skip them (YAN-463).
+ * re-sees these ops, so `markBaseOrphaned` must skip them.
  */
 export const EXPORT_BATCH_METADATA_KEY = 'export_batch';
 
@@ -231,7 +231,7 @@ export const pcdOpsQueries = {
 
   /**
    * Orphan repo base ops the import did not re-see. Export batch ops (JSON `true` under
-   * `EXPORT_BATCH_METADATA_KEY`) are exempt (YAN-463); NULL/malformed metadata stays
+   * `EXPORT_BATCH_METADATA_KEY`) are exempt; NULL/malformed metadata stays
    * sweepable and the `json_valid` guard keeps it from throwing.
    */
   markBaseOrphaned(databaseId: number, seenAt: string): number {
@@ -253,13 +253,13 @@ export const pcdOpsQueries = {
   },
 
   /**
-   * Roll back a failed import (YAN-463/YAN-466). Fully synchronous, one SAVEPOINT.
+   * Roll back a failed import. Fully synchronous, one SAVEPOINT.
    *
    * Guarantee: every pre-import row the import's async context updated (`created.updatedOpIds`)
    * is restored column-for-column from `snapshot` (including `updated_at`; `created_at` is never
    * touched), and only the ops/history rows it created are deleted. Writes from other async
    * contexts survive, except an update to a row the import also updated, which is reverted
-   * (per-PCD mutex follow-up: YAN-747). Throws (after rolling the savepoint back) if a row to
+   * (per-PCD mutex follow-up). Throws (after rolling the savepoint back) if a row to
    * restore no longer exists. The caller must invalidate the PCD cache.
    */
   restoreImportSnapshot(databaseId: number, snapshot: ReadonlyArray<PcdOp>, created: CreatedOpRecord): void {

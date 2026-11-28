@@ -129,10 +129,6 @@ export class RadarrClient extends BaseArrClient {
     return libraryItems;
   }
 
-  // =========================================================================
-  // Search Methods
-  // =========================================================================
-
   /**
    * Trigger a search for specific movies
    * Uses the MoviesSearch command endpoint
@@ -172,10 +168,6 @@ export class RadarrClient extends BaseArrClient {
     return records;
   }
 
-  // =========================================================================
-  // Tag Methods
-  // =========================================================================
-
   /**
    * Get all tags
    */
@@ -204,20 +196,12 @@ export class RadarrClient extends BaseArrClient {
     return this.createTag(label);
   }
 
-  // =========================================================================
-  // Movie Update Methods
-  // =========================================================================
-
   /**
    * Update a movie (used for adding/removing tags)
    */
   updateMovie(movie: RadarrMovie): Promise<RadarrMovie> {
     return this.put<RadarrMovie>(`/api/${this.apiVersion}/movie/${movie.id}`, movie);
   }
-
-  // =========================================================================
-  // Rename Methods
-  // =========================================================================
 
   /**
    * Get rename preview for a movie

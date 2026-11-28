@@ -15,10 +15,6 @@ import {
 } from '../mappings.ts';
 import { sortConditions } from '$shared/pcd/conditions.ts';
 
-// =============================================================================
-// Arr API Types
-// =============================================================================
-
 export interface ArrCustomFormatSpecification {
   name: string;
   implementation: string;
@@ -45,10 +41,6 @@ export interface CustomFormatTransformResult {
   skippedConditions: SkippedCustomFormatCondition[];
 }
 
-// =============================================================================
-// PCD Data Types
-// =============================================================================
-
 export interface PcdCustomFormat {
   id: number;
   name: string;
@@ -74,10 +66,6 @@ export interface PcdCondition {
   years?: { minYear: number | null; maxYear: number | null };
 }
 
-// =============================================================================
-// Condition Type to Implementation Mapping
-// =============================================================================
-
 const CONDITION_IMPLEMENTATIONS: Record<string, string> = {
   release_title: 'ReleaseTitleSpecification',
   release_group: 'ReleaseGroupSpecification',
@@ -98,10 +86,6 @@ interface ConditionTransformResult {
   specification: ArrCustomFormatSpecification | null;
   skipReason: string | null;
 }
-
-// =============================================================================
-// Transformer Functions
-// =============================================================================
 
 /**
  * Transform a single condition to arr API specification format
@@ -384,10 +368,6 @@ export function normalizeCustomFormatForPreview(format: {
     }),
   };
 }
-
-// =============================================================================
-// PCD Query Functions
-// =============================================================================
 
 /**
  * Fetch a custom format from PCD cache with all conditions

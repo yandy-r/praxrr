@@ -252,10 +252,6 @@ Deno.test('planPrunes: every surviving live profile protects its nonzero-scored 
   }
 });
 
-// =============================================================================
-// executePrunes (fake client; deleteConfirmed is stubbed on the imported object)
-// =============================================================================
-
 interface FakePruneClient {
   deleteCalls: { method: 'cf' | 'qp'; id: number }[];
 }
@@ -535,10 +531,6 @@ Deno.test('executePrunes: a fresh GET 404 drops ownership without issuing DELETE
     stub.restore();
   }
 });
-
-// =============================================================================
-// loadInUseQualityProfileIds (real client classes with stubbed media fetchers)
-// =============================================================================
 
 Deno.test('loadInUseQualityProfileIds: radarr collects movie profile ids', async () => {
   const client = new RadarrClient('http://localhost:7878', 'key');

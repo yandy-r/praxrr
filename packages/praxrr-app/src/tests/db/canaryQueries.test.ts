@@ -162,10 +162,6 @@ function moveToGate(
   assert(advanced, 'expected recordCanaryOutcome to advance the canary_running rollout');
 }
 
-// ---------------------------------------------------------------------------
-// canaryRolloutQueries: insert + getById round-trip
-// ---------------------------------------------------------------------------
-
 migratedTest('insert then getById round-trips every field incl. decoded JSON blobs', () => {
   const targets: CanaryTarget[] = [
     { instanceId: 21, instanceName: 'Radarr B' },
@@ -548,10 +544,6 @@ migratedTest('malformed and duplicate remaining target data cannot authorize sto
   }
 });
 
-// ---------------------------------------------------------------------------
-// listRecent: newest-first, summary projection omits the heavy/secret fields
-// ---------------------------------------------------------------------------
-
 migratedTest('listRecent returns summaries newest-first and derives remaining/completed counts', () => {
   const idOld = insertRollout({
     startedAt: '2026-07-01T10:00:00.000Z',
@@ -594,10 +586,8 @@ migratedTest('listRecent returns summaries newest-first and derives remaining/co
   );
 });
 
-// ---------------------------------------------------------------------------
 // Guarded mutators: recordCanaryOutcome / markRollingOut / abort /
 // recordBatchProgress / finishRollout — status + token value guards
-// ---------------------------------------------------------------------------
 
 migratedTest('recordCanaryOutcome is guarded to canary_running and re-issues the state token', () => {
   const id = insertRollout();
@@ -707,10 +697,6 @@ migratedTest('recordBatchProgress + finishRollout are guarded to rolling_out', (
   assertEquals(canaryRolloutQueries.finishRollout(id, 'failed', '2026-07-08T13:00:00.000Z'), false);
   assertEquals(canaryRolloutQueries.recordBatchProgress(id, 2, results), false);
 });
-
-// ---------------------------------------------------------------------------
-// canarySettingsQueries: seeded singleton + patch round-trip
-// ---------------------------------------------------------------------------
 
 migratedTest('get returns the seeded singleton with fail-closed defaults', () => {
   const settings = canarySettingsQueries.get();

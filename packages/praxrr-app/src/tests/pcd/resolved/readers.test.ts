@@ -154,10 +154,8 @@ Deno.test(
   }
 );
 
-// ============================================================================
 // isReaderNotFoundMessage -- exact-shape gate distinguishing a by-name miss from a
 // genuine cache/data-integrity failure (CONFIRMED string-sniffing hazard fix).
-// ============================================================================
 
 Deno.test('isReaderNotFoundMessage matches the exact serialize.ts by-name-miss shape', () => {
   assertEquals(isReaderNotFoundMessage('Regular expression "Sample RE" not found', 'Sample RE'), true);

@@ -23,10 +23,6 @@ import type {
 } from '$sync/preview/types.ts';
 import { getNamespaceIndex, getNamespaceSuffix, hasNamespaceSuffix, stripNamespaceSuffix } from '$sync/namespace.ts';
 
-// ---------------------------------------------------------------------------
-// Builders — minimal, typed GeneratePreviewResult fixtures.
-// ---------------------------------------------------------------------------
-
 const QP_SECTIONS = new Set<SyncPreviewSection>(['qualityProfiles']);
 
 /** A `qualityProfiles` section outcome that RAN and succeeded (so `comparedAny` is true). */
@@ -88,7 +84,6 @@ function makeDriftChange(fields: { name: string; remoteId: number | null; entity
   };
 }
 
-// ===========================================================================
 // (1) Namespace correlation.
 //
 // generatePreview already correlates a live namespace-suffixed entity against its
@@ -97,7 +92,6 @@ function makeDriftChange(fields: { name: string; remoteId: number | null; entity
 // — it does no namespace matching of its own and, critically, never re-suffixes the
 // name. These two tests pin: 'unchanged' → no drift, and a genuine field change →
 // drift with the name passed through untouched (exactly one suffix).
-// ===========================================================================
 
 Deno.test('drift: namespace-suffixed entity correlated as unchanged does NOT surface as drift', () => {
   const suffix = getNamespaceSuffix(1);
@@ -154,7 +148,6 @@ Deno.test('drift: genuine field change on a suffixed entity IS drift, name passe
   assertNotEquals(driftSignature(result.changes), null);
 });
 
-// ===========================================================================
 // (2) Cross-DB same display name.
 //
 // The signature token is remoteId-qualified: `section|entityType|name|remoteId|action`.
@@ -164,7 +157,6 @@ Deno.test('drift: genuine field change on a suffixed entity IS drift, name passe
 // driftSignature only exposes a hash, so distinctness is proven by contrast: identical
 // name with DIFFERING remoteIds hashes differently than the same name with EQUAL
 // remoteIds — which is only possible if remoteId is part of each token.
-// ===========================================================================
 
 Deno.test('drift signature: same display name + different remoteId yields distinct, non-collapsing tokens', () => {
   const name = 'HDR10+'; // identical display name for both entities
@@ -187,7 +179,6 @@ Deno.test('drift signature: same display name + different remoteId yields distin
   assertNotEquals(driftSignature([a, bDistinct]), driftSignature([bDistinct]));
 });
 
-// ===========================================================================
 // (3) Keyed-array reorder is not a false positive.
 //
 // Whether a reordered-but-equal keyed array (formatItems, qualities, specifications…)
@@ -196,7 +187,6 @@ Deno.test('drift signature: same display name + different remoteId yields distin
 // own guarantee, pinned here, is narrower: an 'unchanged' entity NEVER becomes an
 // 'update' drift, so drift can never manufacture a false positive out of a verdict the
 // engine already resolved as equal.
-// ===========================================================================
 
 Deno.test('drift: an entity the diff engine resolved as unchanged (reordered-but-equal array) yields no drift', () => {
   // Stand-in for a quality profile whose keyed array was reordered on the Arr but is

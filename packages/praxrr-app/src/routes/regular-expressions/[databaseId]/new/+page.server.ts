@@ -23,10 +23,8 @@ export const load: ServerLoad = ({ params, url }) => {
     throw error(404, 'Database not found');
   }
 
-  // Get preset from query params
   const preset = url.searchParams.get('preset');
 
-  // Define preset data
   let presetData = {
     name: '',
     tags: [] as string[],
@@ -72,7 +70,6 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse form data
     const name = formData.get('name') as string;
     const tagsJson = formData.get('tags') as string;
     const pattern = formData.get('pattern') as string;
@@ -94,7 +91,6 @@ export const actions: Actions = {
       },
     });
 
-    // Validate
     if (!name?.trim()) {
       return fail(400, { error: 'Name is required' });
     }
@@ -112,12 +108,10 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid tags format' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Create the regular expression
     let result;
     try {
       result = await regularExpressionQueries.create({

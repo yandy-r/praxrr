@@ -17,7 +17,7 @@ interface RecorderScope {
 const storage = new AsyncLocalStorage<RecorderScope>();
 
 /**
- * Record every op/history row inserted or updated by `fn`'s async context (YAN-466), so a
+ * Record every op/history row inserted or updated by `fn`'s async context, so a
  * failed import or override can undo exactly its own writes. Writes from unrelated async
  * contexts are never recorded.
  *

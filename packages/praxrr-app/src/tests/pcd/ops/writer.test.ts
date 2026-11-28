@@ -167,7 +167,7 @@ Deno.test('pcdOps: buildContentHash is deterministic for SQL payloads', async ()
   );
 });
 
-// YAN-462: a prior user op may be superseded only when it is redundant, never when it
+// A prior user op may be superseded only when it is redundant, never when it
 // produces the pre-image the new op's guard was built on.
 type PriorSpec = { changed: string[]; desired: unknown };
 

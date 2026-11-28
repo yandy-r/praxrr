@@ -1,5 +1,5 @@
 /**
- * YAN-460: a GitHub personal access token must never be persisted in a clone's .git/config
+ * A GitHub personal access token must never be persisted in a clone's .git/config
  * (and therefore never in backup archives). The token is supplied per git command only.
  */
 import { assert, assertEquals, assertFalse, assertStringIncludes, assertThrows } from '@std/assert';

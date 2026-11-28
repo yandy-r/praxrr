@@ -12,12 +12,10 @@ import { logger } from '$logger/logger.ts';
 // Side-effect import registers the 'drift.check' handler.
 import '$jobs/handlers/driftCheck.ts';
 
-// ============================================================================
 // DB bootstrap: point the db singleton at a scratch SQLite file under a fresh
 // temp base path and run the full migration chain (so drift_check_settings /
 // drift_instance_status / arr_instances all exist), then tear down. Mirrors the
 // arrSyncVersionGate suite's migratedTest helper.
-// ============================================================================
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({
@@ -133,18 +131,10 @@ function persistedStatusIds(): number[] {
  * it can never regress.
  */
 
-// ============================================================================
-// Registration
-// ============================================================================
-
 Deno.test('drift.check handler is registered in the queue registry', () => {
   const handler = jobQueueRegistry.get('drift.check');
   assertExists(handler, 'drift.check handler should be registered');
 });
-
-// ============================================================================
-// Chunking + terminal transition (SWEEP_CHUNK_SIZE = 5)
-// ============================================================================
 
 migratedTest('drift.check chunks a >5 instance sweep and completes on a later invocation', async () => {
   const handler = getHandler();
@@ -155,7 +145,6 @@ migratedTest('drift.check chunks a >5 instance sweep and completes on a later in
   const lastThree = ids.slice(5);
   assertEquals(lastThree.length, 3, 'expected 8 instances so the sweep must chunk');
 
-  // ---- Invocation 1: leading chunk, continuation reschedule ----
   const beforeRun1 = Date.now();
   const result1 = await handler(createDriftJob());
   const afterRun1 = Date.now();
@@ -189,7 +178,6 @@ migratedTest('drift.check chunks a >5 instance sweep and completes on a later in
   const sweepStartedAt = midSettings.sweep_started_at!;
   const interval = midSettings.interval_minutes;
 
-  // ---- Invocation 2: terminal chunk, markRun ----
   const result2 = await handler(createDriftJob());
 
   assertEquals(result2.status, 'success');
@@ -213,10 +201,6 @@ migratedTest('drift.check chunks a >5 instance sweep and completes on a later in
   assertExists(result2.rescheduleAt);
   assertEquals(result2.rescheduleAt, calculateNextRunFromMinutes(sweepStartedAt, interval));
 });
-
-// ============================================================================
-// Cursor-resume: a later invocation with the cursor already set processes only the remainder
-// ============================================================================
 
 migratedTest('drift.check resumes from a persisted cursor and processes only the remainder', async () => {
   const handler = getHandler();
@@ -248,10 +232,6 @@ migratedTest('drift.check resumes from a persisted cursor and processes only the
   assertEquals(settings.sweep_started_at, null);
 });
 
-// ============================================================================
-// Disabled settings -> cancelled
-// ============================================================================
-
 migratedTest('drift.check returns cancelled when drift detection is disabled', async () => {
   const handler = getHandler();
   seedEnabledInstances(6);
@@ -265,10 +245,6 @@ migratedTest('drift.check returns cancelled when drift detection is disabled', a
   // Disabled short-circuits before any instance work.
   assertEquals(persistedStatusIds(), []);
 });
-
-// ============================================================================
-// Backoff: a handler-body fault increments error_count and grows backoff exponentially
-// ============================================================================
 
 migratedTest('drift.check backs off exponentially when the sweep body throws', async () => {
   const handler = getHandler();
@@ -298,7 +274,6 @@ migratedTest('drift.check backs off exponentially when the sweep body throws', a
   const BASE_MS = 5 * 60 * 1000; // must mirror BACKOFF_BASE_MS in the handler
 
   try {
-    // ---- Failure 1: error_count 0 -> 1, backoff ~= BASE ----
     const before1 = Date.now();
     const result1 = await handler(createDriftJob());
 
@@ -319,7 +294,6 @@ migratedTest('drift.check backs off exponentially when the sweep body throws', a
     const delay1 = Date.parse(settings1.backoff_until!) - before1;
     assert(delay1 >= BASE_MS && delay1 <= BASE_MS + 5000, `first backoff delay ${delay1}ms should be ~${BASE_MS}ms`);
 
-    // ---- Failure 2: error_count 1 -> 2, backoff ~= 2 * BASE ----
     const before2 = Date.now();
     const result2 = await handler(createDriftJob());
 

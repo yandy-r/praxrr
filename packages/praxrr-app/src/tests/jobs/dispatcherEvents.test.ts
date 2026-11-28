@@ -20,10 +20,8 @@ import { currentUserOpActionId, withUserOpAction } from '$pcd/ops/actionContext.
 // Register production handlers (side-effect only) so the override/restore below is meaningful.
 import '$jobs/handlers/index.ts';
 
-// ============================================================================
 // DB BOOTSTRAP -- mirrors tests/routes/syncHistory.test.ts. The dispatcher is stopped in finally so
 // no wake timer (e.g. the +1h scheduled job in T-D5) leaks across tests.
-// ============================================================================
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({

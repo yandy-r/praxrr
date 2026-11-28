@@ -7,10 +7,6 @@ import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import type { QualityProfileGeneral } from '$shared/pcd/display.ts';
 import { logger } from '$logger/logger.ts';
 
-// ============================================================================
-// Input types
-// ============================================================================
-
 interface UpdateGeneralInput {
   name: string;
   description: string;
@@ -38,10 +34,6 @@ interface UpdateLanguagesOptions {
   profileName: string;
   input: UpdateLanguagesInput;
 }
-
-// ============================================================================
-// Mutations
-// ============================================================================
 
 /**
  * Escape a string for SQL

@@ -147,17 +147,9 @@ function deferred(): { promise: Promise<void>; resolve: () => void } {
   return { promise, resolve };
 }
 
-// ============================================================================
-// Registration
-// ============================================================================
-
 Deno.test('config-health.snapshot handler is registered in the queue registry', () => {
   assertExists(jobQueueRegistry.get('config-health.snapshot'), 'config-health.snapshot handler should be registered');
 });
-
-// ============================================================================
-// No sync-capable instances -> skipped
-// ============================================================================
 
 migratedTest('config-health.snapshot returns skipped and reschedules when scheduled with no instances', async () => {
   const handler = getHandler();
@@ -185,10 +177,6 @@ migratedTest(
   }
 );
 
-// ============================================================================
-// Disabled settings -> cancelled
-// ============================================================================
-
 migratedTest('config-health.snapshot returns cancelled when scoring is disabled', async () => {
   const handler = getHandler();
   configHealthSettingsQueries.update({ enabled: false });
@@ -198,10 +186,6 @@ migratedTest('config-health.snapshot returns cancelled when scoring is disabled'
   assertExists(result.decision);
   assertStringIncludes(result.decision, 'disabled');
 });
-
-// ============================================================================
-// Persisted degradation notification convergence
-// ============================================================================
 
 migratedTest('snapshotInstance establishes a quiet baseline and persists before worse-band dispatch', async () => {
   const instanceId = seedInstance('radarr');

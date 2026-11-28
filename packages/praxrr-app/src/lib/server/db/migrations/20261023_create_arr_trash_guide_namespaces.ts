@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20261023: Create arr_trash_guide_namespaces table (YAN-443 / #332).
+ * Migration 20261023: Create arr_trash_guide_namespaces table.
  *
  * Persists a stable per-(Arr instance, TRaSH source) namespace index used to build the TRaSH
  * zero-width name suffix. Previously the index was positional over the resolvable sources, so

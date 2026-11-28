@@ -4,10 +4,6 @@
 
 export type ArrType = 'radarr' | 'sonarr' | 'lidarr' | 'chaptarr';
 
-// =============================================================================
-// Radarr Types
-// =============================================================================
-
 /**
  * Movie from /api/v3/movie
  */
@@ -200,10 +196,6 @@ export interface RenamePreviewItem {
   newPath: string;
 }
 
-// =============================================================================
-// Release Types (Interactive Search)
-// =============================================================================
-
 /**
  * Release from /api/v3/release (Radarr)
  * Returned by interactive search endpoint
@@ -249,10 +241,6 @@ export interface RadarrRelease {
   magnetUrl: string | null;
   infoHash: string | null;
 }
-
-// =============================================================================
-// Sonarr Types
-// =============================================================================
 
 /**
  * Season statistics from /api/v3/series
@@ -361,10 +349,6 @@ export interface SonarrRelease {
   infoHash: string | null;
 }
 
-// =============================================================================
-// Sonarr Episode/File Types
-// =============================================================================
-
 /**
  * Episode from /api/v3/episode
  */
@@ -398,10 +382,6 @@ export interface SonarrEpisodeFile {
   customFormatScore: number;
   qualityCutoffNotMet: boolean;
 }
-
-// =============================================================================
-// Lidarr Types
-// =============================================================================
 
 /**
  * Artist statistics from /api/v1/artist
@@ -515,10 +495,6 @@ export interface LidarrRelease {
   albumId?: number | null;
 }
 
-// =============================================================================
-// Lidarr Metadata Profile Types
-// =============================================================================
-
 export interface LidarrProfilePrimaryAlbumTypeValue {
   id: number;
   name: string;
@@ -577,10 +553,6 @@ export type LidarrMetadataProfileSchemaResponse = Omit<LidarrMetadataProfile, 'i
 export interface LidarrMetadataProfileSchema extends LidarrMetadataProfileSchemaResponse {
   id?: number;
 }
-
-// =============================================================================
-// Library View Types (computed/joined data)
-// =============================================================================
 
 /**
  * Score breakdown showing how each custom format contributes to the total score
@@ -721,10 +693,6 @@ export interface LidarrLibraryItem extends LidarrProfileJoinResult {
   dateAdded?: string;
 }
 
-// =============================================================================
-// Delay Profile Types (shared across arr apps)
-// =============================================================================
-
 /**
  * Delay profile from /api/v3/delayprofile
  * Schema is identical for Radarr and Sonarr
@@ -751,10 +719,6 @@ export interface ArrTag {
   label: string;
 }
 
-// =============================================================================
-// Media Management Config Types
-// =============================================================================
-
 /**
  * Propers and repacks download preference
  * Shared between Radarr and Sonarr
@@ -774,10 +738,6 @@ export interface ArrMediaManagementConfig {
   // The API returns many more fields - we preserve them when updating
   [key: string]: unknown;
 }
-
-// =============================================================================
-// Naming Config Types
-// =============================================================================
 
 /**
  * Radarr colon replacement format (string enum)
@@ -838,10 +798,6 @@ export interface LidarrNamingConfig {
  */
 export type ArrNamingConfig = RadarrNamingConfig | SonarrNamingConfig | LidarrNamingConfig;
 
-// =============================================================================
-// Quality Definition Types
-// =============================================================================
-
 /**
  * Quality info within a quality definition
  */
@@ -864,10 +820,6 @@ export interface ArrQualityDefinition {
   maxSize: number | null;
   preferredSize: number | null;
 }
-
-// =============================================================================
-// Custom Format Types
-// =============================================================================
 
 /**
  * Custom format specification field
@@ -897,10 +849,6 @@ export interface ArrCustomFormat {
   includeCustomFormatWhenRenaming?: boolean;
   specifications: ArrCustomFormatSpecification[];
 }
-
-// =============================================================================
-// Quality Profile Types (for create/update)
-// =============================================================================
 
 /**
  * Quality item within a quality profile
@@ -942,10 +890,6 @@ export interface ArrQualityProfilePayload {
   formatItems: QualityProfileFormatItem[];
 }
 
-// =============================================================================
-// System Types
-// =============================================================================
-
 /**
  * System status response from /api/v3/system/status
  * Based on actual Radarr API response
@@ -983,10 +927,6 @@ export interface ArrSystemStatus {
   packageUpdateMechanism: 'builtIn' | string;
   packageUpdateMechanismMessage: string;
 }
-
-// =============================================================================
-// Log Types
-// =============================================================================
 
 /**
  * Log level for filtering
