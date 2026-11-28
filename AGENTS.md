@@ -167,14 +167,14 @@ SQLite file (`praxrr.db`) managed by `DatabaseManager` in `$db/db.ts`. Schema ch
 
 ## Conventions
 
-- **Svelte 5, no runes.** Use `onclick` handlers, not `$state`/`$derived`.
+- **Svelte 5 without runes.** Components use the legacy API: props via `export let`, reactive statements via `$:`, event handlers via `on:click` directives. Do not add `$state`/`$derived`/`$props`.
 - **Alerts for user feedback.** Use `alertStore.add(type, message)`.
 - **Dirty tracking.** Use the dirty store to block saves + warn on navigation.
 - **Routes over modals.** Only use modals for confirmations or rare one-off forms.
 - **API namespace.** All new API work under `/api/v1/*`; legacy routes are migration targets.
 - **Contract-first API.** Define OpenAPI spec first, generate types, then implement.
-- **Conventional commits.** `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`.
-- **Formatting.** Tabs, single quotes, no trailing commas, 100 char print width (Prettier + prettier-plugin-svelte + prettier-plugin-tailwindcss).
+- **Conventional commits.** `feat|fix|docs|refactor|perf|test|build|ci|chore|style(scope): …`. Use `docs(internal): …` for files under `docs/plans` or `docs/internal`.
+- **Formatting.** Prettier (`.prettierrc`): 2-space indent, single quotes, semicolons, `trailingComma: es5`, 120-char print width (Markdown: 80). Plugins: prettier-plugin-svelte, prettier-plugin-tailwindcss. `deno task format` writes; `deno task lint` checks.
 - **Entity names.** Case-insensitive uniqueness enforced on create/rename for all PCD entities.
 - **Parser contract fidelity.** Preserve the four parser routes and their exact JSON/status behavior. User-supplied patterns continue to use .NET-compatible regex syntax through `regexp2`; do not replace them with Go `regexp` or silently narrow accepted syntax.
 - **Parser cache safety.** Treat the `/health` version as a behavior version. Parsed-release and pattern-match caches must stay namespaced by it so upgrades and rollbacks cannot reuse incompatible results.
@@ -183,6 +183,12 @@ SQLite file (`praxrr.db`) managed by `DatabaseManager` in `$db/db.ts`. Schema ch
 - **Template-required issue/PR creation.** Every `gh issue create` must use a template from `.github/ISSUE_TEMPLATE/`, and every `gh pr create` must use the repository PR template once it exists (or a `--body-file` derived from it). Do not create freeform issues or PR bodies.
 - **Missing template handling.** If a matching issue or PR template is missing or unclear, stop and ask for direction before creating it.
 - **PR body updates.** Use `gh pr create/edit --body-file <file>` rather than inline `--body`; if `gh pr edit` fails with GraphQL `projectCards` deprecation errors, patch the PR via `gh api -X PATCH repos/<owner>/<repo>/pulls/<number> -f body=...`.
+- **PR linking.** Follow `.github/PULL_REQUEST_TEMPLATE.md` and link `Closes #…` in every PR.
+- **Secrets.** Never commit `.env`, `.env.encrypted`, `.env.keys`, secrets, or tokens.
+- **TypeScript.** Strict typing; prefer `unknown` over `any`; validate inputs at boundaries and fail fast with typed errors.
+- **Modularity.** Small cohesive units, DRY, composition over inheritance, single responsibility. Keep files around 500 lines (soft cap); split meaningful overruns into smaller modules.
+- **Worktrees.** Prefer a git worktree for non-trivial changes; the main checkout is fine for one-liners.
+- **Tooling.** Run tooling through `deno task …`, not npm.
 
 ### Cross-Arr Semantic Validation Policy
 
@@ -222,6 +228,10 @@ Checklist (required for Arr-touching changes):
 - Any Git-dependent API surface (for example `/api/databases/{id}/changes` and `/api/databases/{id}/commits`) must degrade gracefully for non-Git local-path sources and must not return 500 for this case.
 - In `importBaseOps`, refresh `last_seen_in_repo_at` on matching published repo base ops before cache/entity-existence short-circuits; never allow ordering that can orphan all repo base ops on a no-op import pass.
 
+## Verification
+
+Run `deno task test`, `deno task lint`, and `deno task check` before marking work complete.
+
 ## Environment Variables
 
 Key variables for development: `APP_BASE_PATH` (default `./dist/dev` in dev), `PORT` (default 6969 in dev, 6868 in prod), `AUTH` (`on`|`local`|`off`|`oidc`), `PARSER_HOST`/`PARSER_PORT` (parser service location), `PRAXRR_COOKIE_SECURE` (`auto`|`on`|`off`, default `auto`).
@@ -251,38 +261,38 @@ Praxrr now runs as a monorepo workspace with app runtime in `packages/praxrr-app
 Runtime Arr sync and PCD compilation stay in the root app; `praxrr-db`/`praxrr-schema` provide local package artifacts
 and mirrored external distribution.
 
-### Environment Variables
+### Default PCD Repository Variables
 
-- [ ] `PRAXRR_DEFAULT_DB_URL` configures the default PCD repository used for first-run auto-link.
-- [ ] `PRAXRR_DEFAULT_DB_URL` also accepts local filesystem paths (or `file://` paths) for development.
-- [ ] Unset default resolves to `https://github.com/yandy-r/praxrr-db`.
-- [ ] Explicitly set to empty string to disable default auto-linking.
-- [ ] `PRAXRR_DEFAULT_DB_BRANCH` defaults to `main`.
-- [ ] `PRAXRR_DEFAULT_DB_NAME` defaults to `Praxrr-DB`.
-- [ ] `PRAXRR_SCHEMA_REF` optionally overrides schema dependency ref resolution using either a tag or branch name.
-- [ ] `PRAXRR_SCHEMA_LOCAL_PATH` optionally overrides schema dependency resolution to use a local folder containing `ops/` + `pcd.json` for development.
-- [ ] `PRAXRR_DEFAULT_DB_TOKEN`, `PRAXRR_DEFAULT_DB_GIT_USERNAME`, and `PRAXRR_DEFAULT_DB_GIT_EMAIL` remain supported.
+- `PRAXRR_DEFAULT_DB_URL` configures the default PCD repository used for first-run auto-link.
+- `PRAXRR_DEFAULT_DB_URL` also accepts local filesystem paths (or `file://` paths) for development.
+- Unset default resolves to `https://github.com/yandy-r/praxrr-db`.
+- Explicitly set to empty string to disable default auto-linking.
+- `PRAXRR_DEFAULT_DB_BRANCH` defaults to `main`.
+- `PRAXRR_DEFAULT_DB_NAME` defaults to `Praxrr-DB`.
+- `PRAXRR_SCHEMA_REF` optionally overrides schema dependency ref resolution using either a tag or branch name.
+- `PRAXRR_SCHEMA_LOCAL_PATH` optionally overrides schema dependency resolution to use a local folder containing `ops/` + `pcd.json` for development.
+- `PRAXRR_DEFAULT_DB_TOKEN`, `PRAXRR_DEFAULT_DB_GIT_USERNAME`, and `PRAXRR_DEFAULT_DB_GIT_EMAIL` remain supported.
 
 ### Empty URL Behavior
 
-- [ ] `PRAXRR_DEFAULT_DB_URL=""` disables startup auto-link by design.
-- [ ] Empty value is treated as an intentional opt-out; do not replace with fallback URLs in runtime logic.
-- [ ] Startup flow should continue to mark setup state without auto-retry as part of existing behavior.
+- `PRAXRR_DEFAULT_DB_URL=""` disables startup auto-link by design.
+- Empty value is treated as an intentional opt-out; do not replace with fallback URLs in runtime logic.
+- Startup flow should continue to mark setup state without auto-retry as part of existing behavior.
 
 ### Schema Source Precedence
 
-- [ ] `generate:pcd-types` resolves schema via `scripts/generate-pcd-types.ts` with strict local-first precedence:
-- [ ] Explicit `--local=<path>` path first.
-- [ ] Default local path `packages/praxrr-schema/ops/0.schema.sql` second.
-- [ ] Remote fetch only when `--remote` mode is explicitly requested.
-- [ ] Missing local schema should fail hard and block generation.
+- `generate:pcd-types` resolves schema via `scripts/generate-pcd-types.ts` with strict local-first precedence:
+  - Explicit `--local=<path>` path first.
+  - Default local path `packages/praxrr-schema/ops/0.schema.sql` second.
+  - Remote fetch only when `--remote` mode is explicitly requested.
+  - Missing local schema should fail hard and block generation.
 
 ### Mirror Governance
 
-- [ ] `packages/praxrr-db` and `packages/praxrr-schema` are mirrored to their respective repos via subtree publish workflows.
-- [ ] Cross-repo pushes target `yandy-r/praxrr-db` and `yandy-r/praxrr-schema` only; contributors should treat these as mirrors of monorepo source.
-- [ ] For package/API/PCD contract changes, update all affected workspace members in the same change set and document schema/operator compatibility implications.
-- [ ] Run contract compatibility checks and type generation before publish-related follow-ups.
+- `packages/praxrr-db` and `packages/praxrr-schema` are mirrored to their respective repos via subtree publish workflows.
+- Cross-repo pushes target `yandy-r/praxrr-db` and `yandy-r/praxrr-schema` only; contributors should treat these as mirrors of monorepo source.
+- For package/API/PCD contract changes, update all affected workspace members in the same change set and document schema/operator compatibility implications.
+- Run contract compatibility checks and type generation before publish-related follow-ups.
 
 ## graphify
 
