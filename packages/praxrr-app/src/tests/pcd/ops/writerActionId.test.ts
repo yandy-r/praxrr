@@ -6,7 +6,7 @@ import {
   withNewUserOpAction,
   withUserOpAction,
 } from '$pcd/ops/actionContext.ts';
-import { __testOnly_buildMetadataJson } from '$pcd/ops/writer.ts';
+import { __testOnly } from '$pcd/ops/writer.ts';
 
 Deno.test('writer action id: serialization preserves existing metadata keys', () => {
   const metadata: OperationMetadata = {
@@ -24,7 +24,7 @@ Deno.test('writer action id: serialization preserves existing metadata keys', ()
     dependsOn: [{ entity: 'custom_format', key: 'name', value: 'Format' }],
   };
 
-  assertEquals(JSON.parse(__testOnly_buildMetadataJson(metadata)!), {
+  assertEquals(JSON.parse(__testOnly.buildMetadataJson(metadata)!), {
     operation: 'update',
     entity: 'regular_expression',
     name: 'New name',
@@ -43,7 +43,7 @@ Deno.test('writer action id: serialization preserves existing metadata keys', ()
 Deno.test('writer action id: serialization omits action_id when unset', () => {
   assertEquals(
     JSON.parse(
-      __testOnly_buildMetadataJson({
+      __testOnly.buildMetadataJson({
         operation: 'create',
         entity: 'regular_expression',
         name: 'Regex',
@@ -51,7 +51,7 @@ Deno.test('writer action id: serialization omits action_id when unset', () => {
     ),
     { operation: 'create', entity: 'regular_expression', name: 'Regex' }
   );
-  assertEquals(__testOnly_buildMetadataJson(), null);
+  assertEquals(__testOnly.buildMetadataJson(), null);
 });
 
 Deno.test('writer action id: scope survives awaits and nested scopes preserve the outer id', async () => {

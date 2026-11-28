@@ -20,7 +20,7 @@ import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 
 import { deleteCache, setCache } from '$pcd/database/registry.ts';
 import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { __testOnly_runValueGuardGate } from '$pcd/ops/writer.ts';
+import { __testOnly } from '$pcd/ops/writer.ts';
 import { compiledQueryToSql } from '$pcd/utils/sql.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
@@ -191,7 +191,7 @@ Deno.test('goal apply: the value-guard gate passes on a clean cache and is a dry
     });
     assert(!('error' in built));
 
-    const gate = __testOnly_runValueGuardGate(DATABASE_ID, 'user', built.operations);
+    const gate = __testOnly.runValueGuardGate(DATABASE_ID, 'user', built.operations);
     assertEquals(gate.ok, true, 'guards pass when the cache matches the plan');
 
     // The gate is a dry run (SAVEPOINT/ROLLBACK) — the live ladder is unchanged.
@@ -232,7 +232,7 @@ Deno.test(
         `UPDATE quality_profile_qualities SET enabled = 1 WHERE quality_profile_name = 'Movies' AND quality_name = 'Bluray-720p'`
       );
 
-      const gate = __testOnly_runValueGuardGate(DATABASE_ID, 'user', built.operations);
+      const gate = __testOnly.runValueGuardGate(DATABASE_ID, 'user', built.operations);
       assertEquals(gate.ok, false, 'the guarded ladder op no longer matches → conflict (apply returns 409)');
 
       // Nothing was persisted by the gate beyond the deliberate tamper (only Bluray-720p enabled).

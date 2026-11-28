@@ -1,22 +1,6 @@
 import { assertEquals, assertRejects } from '@std/assert';
 import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import {
-  __testOnly_resetCompile,
-  __testOnly_resetBuildPublishedRepoBaseOpIndex,
-  __testOnly_resetGetCache,
-  __testOnly_resetGetRegisteredCache,
-  __testOnly_resetBuildImportCache,
-  __testOnly_resetReadMigrationEntitySources,
-  __testOnly_setBuildPublishedRepoBaseOpIndex,
-  __testOnly_resetWithRepoImportWriteContext,
-  importBaseOps,
-  __testOnly_setCompile,
-  __testOnly_setGetCache,
-  __testOnly_setGetRegisteredCache,
-  __testOnly_setBuildImportCache,
-  __testOnly_setReadMigrationEntitySources,
-  __testOnly_setWithRepoImportWriteContext,
-} from '$pcd/ops/importBaseOps.ts';
+import { __testOnly_importBaseOpsDeps as deps, importBaseOps } from '$pcd/ops/importBaseOps.ts';
 import type { MigrationEntityCandidate, MigrationEntityStableIdentity } from '$pcd/migration/reader.ts';
 import type { PCDCache } from '$pcd/database/cache.ts';
 
@@ -99,33 +83,41 @@ Deno.test('pcdManager: import orchestration surfaces import failures directly', 
       },
       restores
     );
-    __testOnly_setBuildPublishedRepoBaseOpIndex(() => ({
-      stableIdentityToOpIds: new Map(),
-      legacyIdentityToOpIds: new Map(),
-      filenamePrefixToOpIds: new Map(),
-    }));
-    restores.push(__testOnly_resetBuildPublishedRepoBaseOpIndex);
-    __testOnly_setReadMigrationEntitySources(() => Promise.resolve({ candidates: [candidate], issues: [] }));
-    restores.push(__testOnly_resetReadMigrationEntitySources);
-    __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-    restores.push(__testOnly_resetCompile);
-    __testOnly_setGetCache(
-      () => ({ getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'] }) as unknown as PCDCache
+    patch(
+      deps,
+      'buildPublishedRepoBaseOpIndex',
+      () => ({
+        stableIdentityToOpIds: new Map(),
+        legacyIdentityToOpIds: new Map(),
+        filenamePrefixToOpIds: new Map(),
+      }),
+      restores
     );
-    restores.push(__testOnly_resetGetCache);
-    __testOnly_setGetRegisteredCache(() => undefined);
-    restores.push(__testOnly_resetGetRegisteredCache);
-    __testOnly_setBuildImportCache(() =>
-      Promise.resolve({
-        getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'],
-        close: () => {},
-      } as unknown as PCDCache)
+    patch(deps, 'readMigrationEntitySources', () => Promise.resolve({ candidates: [candidate], issues: [] }), restores);
+    patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
+    patch(
+      deps,
+      'getCache',
+      () => ({ getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'] }) as unknown as PCDCache,
+      restores
     );
-    restores.push(__testOnly_resetBuildImportCache);
+    patch(deps, 'getRegisteredCache', () => undefined, restores);
+    patch(
+      deps,
+      'buildImportCache',
+      () =>
+        Promise.resolve({
+          getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'],
+          close: () => {},
+        } as unknown as PCDCache),
+      restores
+    );
     patch(pcdOpsQueries, 'listByDatabaseAndOrigin', () => [], restores);
     patch(pcdOpsQueries, 'listByDatabase', () => [], restores);
     patch(pcdOpsQueries, 'restoreImportSnapshot', () => {}, restores);
-    __testOnly_setWithRepoImportWriteContext(
+    patch(
+      deps,
+      'withRepoImportWriteContext',
       async (
         _context: {
           filenamePrefix: string;
@@ -136,9 +128,9 @@ Deno.test('pcdManager: import orchestration surfaces import failures directly', 
         callback: () => Promise<unknown>
       ) => {
         return await callback();
-      }
+      },
+      restores
     );
-    restores.push(__testOnly_resetWithRepoImportWriteContext);
 
     await assertRejects(
       () => importBaseOps(databaseId, '/tmp/unused'),
@@ -173,33 +165,41 @@ Deno.test('pcdManager: successful migration import still continues orchestration
       },
       restores
     );
-    __testOnly_setBuildPublishedRepoBaseOpIndex(() => ({
-      stableIdentityToOpIds: new Map(),
-      legacyIdentityToOpIds: new Map(),
-      filenamePrefixToOpIds: new Map(),
-    }));
-    restores.push(__testOnly_resetBuildPublishedRepoBaseOpIndex);
-    __testOnly_setReadMigrationEntitySources(() => Promise.resolve({ candidates: [candidate], issues: [] }));
-    restores.push(__testOnly_resetReadMigrationEntitySources);
-    __testOnly_setCompile(() => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }));
-    restores.push(__testOnly_resetCompile);
-    __testOnly_setGetCache(
-      () => ({ getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'] }) as unknown as PCDCache
+    patch(
+      deps,
+      'buildPublishedRepoBaseOpIndex',
+      () => ({
+        stableIdentityToOpIds: new Map(),
+        legacyIdentityToOpIds: new Map(),
+        filenamePrefixToOpIds: new Map(),
+      }),
+      restores
     );
-    restores.push(__testOnly_resetGetCache);
-    __testOnly_setGetRegisteredCache(() => undefined);
-    restores.push(__testOnly_resetGetRegisteredCache);
-    __testOnly_setBuildImportCache(() =>
-      Promise.resolve({
-        getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'],
-        close: () => {},
-      } as unknown as PCDCache)
+    patch(deps, 'readMigrationEntitySources', () => Promise.resolve({ candidates: [candidate], issues: [] }), restores);
+    patch(deps, 'compile', () => Promise.resolve({ schema: 0, base: 0, tweaks: 0, user: 0, timing: 0 }), restores);
+    patch(
+      deps,
+      'getCache',
+      () => ({ getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'] }) as unknown as PCDCache,
+      restores
     );
-    restores.push(__testOnly_resetBuildImportCache);
+    patch(deps, 'getRegisteredCache', () => undefined, restores);
+    patch(
+      deps,
+      'buildImportCache',
+      () =>
+        Promise.resolve({
+          getRawDb: (() => ({})) as unknown as PCDCache['getRawDb'],
+          close: () => {},
+        } as unknown as PCDCache),
+      restores
+    );
     patch(pcdOpsQueries, 'listByDatabaseAndOrigin', () => [], restores);
     patch(pcdOpsQueries, 'listByDatabase', () => [], restores);
     patch(pcdOpsQueries, 'restoreImportSnapshot', () => {}, restores);
-    __testOnly_setWithRepoImportWriteContext(
+    patch(
+      deps,
+      'withRepoImportWriteContext',
       async (
         _context: {
           filenamePrefix: string;
@@ -210,9 +210,9 @@ Deno.test('pcdManager: successful migration import still continues orchestration
         callback: () => Promise<unknown>
       ) => {
         return await callback();
-      }
+      },
+      restores
     );
-    restores.push(__testOnly_resetWithRepoImportWriteContext);
 
     const imported = await importBaseOps(databaseId, '/tmp/unused');
 
