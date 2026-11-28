@@ -185,12 +185,6 @@ export const databaseInstancesQueries = {
   },
 
   /**
-   * Get a database instance by UUID
-   */
-  getByUuid(uuid: string): DatabaseInstance | undefined {
-    return db.queryFirst<DatabaseInstance>(`${databaseInstanceSelect} WHERE di.uuid = ?`, uuid);
-  },
-
   /**
    * Get all database instances
    */

@@ -251,31 +251,3 @@ export async function getCachedReleases(
     return [];
   }
 }
-
-/**
- * Invalidate all cache entries for a repository
- */
-export function invalidateRepo(repositoryUrl: string): void {
-  const parsed = parseGitHubUrl(repositoryUrl);
-  if (!parsed) {
-    return;
-  }
-
-  const { owner, repo } = parsed;
-
-  // Delete repo info cache
-  githubCacheQueries.delete(`repo:${owner}/${repo}`);
-
-  // Delete avatar cache
-  githubCacheQueries.delete(`avatar:${owner}`);
-
-  // Delete releases cache
-  githubCacheQueries.delete(`releases:${owner}/${repo}`);
-}
-
-/**
- * Clean up expired cache entries
- */
-export function cleanupExpiredCache(): number {
-  return githubCacheQueries.deleteExpired();
-}

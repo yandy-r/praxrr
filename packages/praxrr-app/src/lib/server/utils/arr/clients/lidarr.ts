@@ -140,13 +140,6 @@ export class LidarrClient extends BaseArrClient {
   }
 
   /**
-   * Get a metadata profile by ID
-   */
-  getMetadataProfile(id: number): Promise<LidarrMetadataProfileGetResponse> {
-    return this.get<LidarrMetadataProfileGetResponse>(`/api/${this.apiVersion}/metadataprofile/${id}`);
-  }
-
-  /**
    * Get metadata profile schema defaults
    */
   getMetadataProfileSchema(): Promise<LidarrMetadataProfileSchema> {

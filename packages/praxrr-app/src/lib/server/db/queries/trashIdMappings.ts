@@ -345,14 +345,4 @@ export const trashIdMappingsQueries = {
       throw error;
     }
   },
-
-  /**
-   * Delete all mappings for a source, optionally scoped by arr_type.
-   */
-  deleteBySource(sourceId: number, arrType?: TrashGuideSourceArrType): number {
-    if (arrType) {
-      return db.execute('DELETE FROM trash_id_mappings WHERE source_id = ? AND arr_type = ?', sourceId, arrType);
-    }
-    return db.execute('DELETE FROM trash_id_mappings WHERE source_id = ?', sourceId);
-  },
 };

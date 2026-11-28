@@ -81,11 +81,3 @@ export async function detectArrVersionBestEffort(instanceId: number, arrType: st
 export function resolveInstanceCompatibility(instance: ArrInstance): ArrCompatibilityResult {
   return resolveArrCompatibility(instance.type, instance.detected_version);
 }
-
-/**
- * Resolve compatibility for an instance by id, or `null` when it does not exist.
- */
-export function resolveInstanceCompatibilityById(instanceId: number): ArrCompatibilityResult | null {
-  const instance = arrInstancesQueries.getById(instanceId);
-  return instance ? resolveInstanceCompatibility(instance) : null;
-}

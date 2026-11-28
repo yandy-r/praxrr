@@ -63,13 +63,6 @@ export function getRegisteredCache(databaseInstanceId: number): PCDCache | undef
 }
 
 /**
- * Check if a cache exists for a database instance
- */
-export function hasCache(databaseInstanceId: number): boolean {
-  return caches.has(databaseInstanceId);
-}
-
-/**
  * Delete a cache from the registry
  */
 export function deleteCache(databaseInstanceId: number): boolean {

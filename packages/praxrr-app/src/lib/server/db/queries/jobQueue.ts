@@ -139,14 +139,6 @@ export const jobQueueQueries = {
     return rows.map(rowToRecord);
   },
 
-  listQueued(limit: number = 50): JobQueueRecord[] {
-    const rows = db.query<JobQueueRow>(
-      `SELECT * FROM job_queue WHERE status = 'queued' ORDER BY run_at ASC LIMIT ?`,
-      limit
-    );
-    return rows.map(rowToRecord);
-  },
-
   /** Running jobs plus queued jobs that are due now (any source); future-dated rows are excluded. */
   listActive(limit: number = 50): JobQueueRecord[] {
     const rows = db.query<JobQueueRow>(
@@ -272,16 +264,6 @@ export const jobQueueQueries = {
 			 SET status = ?, finished_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
 			 WHERE id = ?`,
       status,
-      id
-    );
-  },
-
-  setRunNow(id: number): void {
-    db.execute(
-      `UPDATE job_queue
-			 SET run_at = ?, status = 'queued', updated_at = CURRENT_TIMESTAMP
-			 WHERE id = ?`,
-      new Date().toISOString(),
       id
     );
   },

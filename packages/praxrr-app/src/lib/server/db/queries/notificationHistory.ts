@@ -69,40 +69,6 @@ export const notificationHistoryQueries = {
   },
 
   /**
-   * Get notification history with optional filters
-   */
-  getHistory(filters?: NotificationHistoryFilters): NotificationHistoryRecord[] {
-    const conditions: string[] = [];
-    const params: (string | number)[] = [];
-
-    if (filters?.serviceId) {
-      conditions.push('service_id = ?');
-      params.push(filters.serviceId);
-    }
-
-    if (filters?.notificationType) {
-      conditions.push('notification_type = ?');
-      params.push(filters.notificationType);
-    }
-
-    if (filters?.status) {
-      conditions.push('status = ?');
-      params.push(filters.status);
-    }
-
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    const limit = filters?.limit ?? 100;
-    const offset = filters?.offset ?? 0;
-
-    return db.query<NotificationHistoryRecord>(
-      `SELECT * FROM notification_history ${whereClause} ORDER BY sent_at DESC LIMIT ? OFFSET ?`,
-      ...params,
-      limit,
-      offset
-    );
-  },
-
-  /**
    * Get recent notification history (last 50 by default)
    */
   getRecent(limit: number = 50): NotificationHistoryRecord[] {
@@ -130,16 +96,6 @@ export const notificationHistoryQueries = {
     return db.query<NotificationHistoryRecord>(
       'SELECT * FROM notification_history WHERE notification_type = ? ORDER BY sent_at DESC LIMIT ?',
       notificationType,
-      limit
-    );
-  },
-
-  /**
-   * Get failed notifications
-   */
-  getFailed(limit: number = 50): NotificationHistoryRecord[] {
-    return db.query<NotificationHistoryRecord>(
-      "SELECT * FROM notification_history WHERE status = 'failed' ORDER BY sent_at DESC LIMIT ?",
       limit
     );
   },
@@ -190,15 +146,6 @@ export const notificationHistoryQueries = {
 			WHERE sent_at < datetime('now', '-' || ? || ' days')`,
       days
     );
-
-    return affected;
-  },
-
-  /**
-   * Delete all history for a specific service (used when service is deleted)
-   */
-  deleteByServiceId(serviceId: string): number {
-    const affected = db.execute('DELETE FROM notification_history WHERE service_id = ?', serviceId);
 
     return affected;
   },

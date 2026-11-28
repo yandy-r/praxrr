@@ -176,17 +176,6 @@ export const RADARR_COLON_REPLACEMENT_OPTIONS: {
   { value: 'smart', label: 'Smart Replace' },
 ];
 
-/**
- * Resolve a UI label for a Radarr colon replacement format.
- *
- * @param value - Radarr colon replacement format.
- * @returns Display label text.
- */
-export function getRadarrColonReplacementLabel(value: RadarrColonReplacementFormat): string {
-  const option = RADARR_COLON_REPLACEMENT_OPTIONS.find((o) => o.value === value);
-  return option?.label ?? value;
-}
-
 // ============================================================================
 // PROPERS AND REPACKS
 // ============================================================================
@@ -215,14 +204,3 @@ export const PROPERS_REPACKS_OPTIONS: {
     description: 'Prefer propers/repacks but do not automatically upgrade',
   },
 ];
-
-/**
- * Resolve a UI label for propers/repacks policy.
- *
- * @param value - Propers/repacks enum value.
- * @returns Display label text.
- */
-export function getPropersRepacksLabel(value: PropersRepacks): string {
-  const option = PROPERS_REPACKS_OPTIONS.find((o) => o.value === value);
-  return option?.label ?? value;
-}

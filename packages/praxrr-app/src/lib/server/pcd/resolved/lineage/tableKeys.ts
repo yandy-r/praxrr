@@ -89,8 +89,3 @@ export function buildRowKey(table: string, row: Record<string, unknown>): RowKey
   if (!keyColumns) return null;
   return keyColumns.map((col) => keyPart(row[col])).join(KEY_DELIMITER);
 }
-
-/** True when the table participates in lineage capture/projection. */
-export function isLineageTable(table: string): boolean {
-  return table in LINEAGE_TABLE_KEYS;
-}

@@ -43,9 +43,3 @@ type TrashSourcedDisplayRow = SourceDisplayRowBase & {
  * Source metadata required by display rows while preserving existing row contracts.
  */
 export type SourcedDisplayRow = PcdSourcedDisplayRow | TrashSourcedDisplayRow;
-
-/** Generic wrapper for attaching source metadata to any entity payload. */
-export interface SourcedEntity<TEntity, TSource extends SourceRef = SourceRef> {
-  source: TSource;
-  entity: TEntity;
-}

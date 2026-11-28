@@ -319,24 +319,6 @@ export const trashGuideSourcesQueries = {
   },
 
   /**
-   * Touch last_synced_at to current timestamp
-   */
-  markSynced(id: number): boolean {
-    db.beginTransaction();
-    try {
-      const affected = db.execute(
-        'UPDATE trash_guide_sources SET last_synced_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-        id
-      );
-      db.commit();
-      return affected > 0;
-    } catch (error) {
-      db.rollback();
-      throw error;
-    }
-  },
-
-  /**
    * Delete a TRaSH source
    */
   delete(id: number): boolean {

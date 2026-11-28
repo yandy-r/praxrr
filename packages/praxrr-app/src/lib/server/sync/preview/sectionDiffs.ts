@@ -58,22 +58,6 @@ export const QUALITY_PROFILE_ARRAY_KEY_STRATEGIES: readonly PreviewArrayKeyStrat
   },
 ];
 
-/**
- * Invariant: metadata and quality definition collections are matched by quality-type key.
- */
-export const QUALITY_DEFINITION_ARRAY_KEY_STRATEGIES: readonly PreviewArrayKeyStrategy[] = [
-  {
-    path: 'qualityDefinitions',
-    selectKey: (item) => {
-      const typed = item as {
-        quality?: { name?: string };
-        name?: string;
-      };
-      return typed.quality?.name ?? typed.name ?? '';
-    },
-  },
-];
-
 export const METADATA_PROFILE_ARRAY_KEY_STRATEGIES: readonly PreviewArrayKeyStrategy[] = [
   {
     path: 'primaryAlbumTypes',
@@ -295,36 +279,6 @@ export function diffSingletonEntity<TDesired extends Record<string, unknown>, TC
     remoteId: params.currentRemoteId
       ? params.currentRemoteId(params.currentEntity)
       : getEntityId(params.currentEntity as Record<string, unknown>),
-    fields,
-  };
-}
-
-/**
- * Minimal helper when a section requires only field updates and has no entity identity.
- */
-export function diffUnidentifiedPayload(
-  name: string,
-  entityType: string,
-  desiredPayload: unknown,
-  currentPayload: unknown | null,
-  comparatorOptions: DiffOptions = {}
-): EntityChange {
-  if (!currentPayload) {
-    return {
-      entityType,
-      name: normalizeNamespaceDisplayName(name),
-      action: 'create',
-      remoteId: null,
-      fields: diffToFieldChanges(null, desiredPayload, comparatorOptions),
-    };
-  }
-
-  const { action, fields } = compareForAction(currentPayload, desiredPayload, comparatorOptions);
-  return {
-    entityType,
-    name: normalizeNamespaceDisplayName(name),
-    action,
-    remoteId: null,
     fields,
   };
 }

@@ -468,13 +468,6 @@ export class SyncPreviewStore {
   }
 
   /**
-   * Backward-compatible alias retained for task-local callers.
-   */
-  update(id: string, patch: SyncPreviewUpdatePatch, nowMs: number = Date.now()): SyncPreviewResult | null {
-    return this.updateResult(id, patch, nowMs);
-  }
-
-  /**
    * Transition a preview snapshot through the lifecycle matrix.
    */
   transition(id: string, status: SyncPreviewStatus, nowMs: number = Date.now()): SyncPreviewResult | null {

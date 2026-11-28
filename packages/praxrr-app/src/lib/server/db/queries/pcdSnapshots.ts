@@ -184,39 +184,6 @@ export const pcdSnapshotQueries = {
   },
 
   /**
-   * Count snapshots for a database with optional type filter
-   */
-  countByDatabase(databaseId: number, options?: { type?: SnapshotType }): number {
-    const conditions: string[] = ['database_id = ?'];
-    const params: (string | number)[] = [databaseId];
-
-    if (options?.type) {
-      conditions.push('type = ?');
-      params.push(options.type);
-    }
-
-    const whereClause = `WHERE ${conditions.join(' AND ')}`;
-
-    const result = db.queryFirst<{ count: number }>(
-      `SELECT COUNT(*) as count FROM pcd_snapshots ${whereClause}`,
-      ...params
-    );
-
-    return result?.count ?? 0;
-  },
-
-  /**
-   * Get the most recent snapshot for a database
-   */
-  getLatestByDatabase(databaseId: number): PcdSnapshotDetail | undefined {
-    const row = db.queryFirst<PcdSnapshotRow>(
-      `SELECT * FROM pcd_snapshots WHERE database_id = ? ORDER BY created_at DESC, id DESC LIMIT 1`,
-      databaseId
-    );
-    return row ? toDetail(row) : undefined;
-  },
-
-  /**
    * Delete a snapshot by ID
    */
   deleteById(id: number): boolean {

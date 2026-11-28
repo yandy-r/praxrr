@@ -304,13 +304,6 @@ export const arrInstancesQueries = {
   },
 
   /**
-   * Get an arr instance by API key fingerprint (explicit alias)
-   */
-  getByApiKeyFingerprint(apiKeyFingerprint: string): ArrInstance | undefined {
-    return getArrInstanceByApiKeyFingerprint(apiKeyFingerprint);
-  },
-
-  /**
    * Update an env-sourced arr instance by API key fingerprint
    */
   updateEnvInstanceByApiKey(

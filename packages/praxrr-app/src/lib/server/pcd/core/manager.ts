@@ -352,18 +352,6 @@ class PCDManager {
   }
 
   /**
-   * Get parsed manifest for a PCD
-   */
-  async getManifest(id: number): Promise<Manifest> {
-    const instance = databaseInstancesQueries.getById(id);
-    if (!instance) {
-      throw new Error(`Database instance ${id} not found`);
-    }
-
-    return await loadManifest(instance.local_path);
-  }
-
-  /**
    * Switch branch for a PCD
    */
   async switchBranch(id: number, branch: string): Promise<boolean> {

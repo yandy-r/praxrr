@@ -97,5 +97,3 @@ export interface StartupPullRunSummary extends StartupPullCounters {
   finishedAt: string | null;
   instances: readonly StartupPullInstanceResult[];
 }
-
-export type StartupPullPayload = StartupPullRunSummary;

@@ -298,19 +298,6 @@ class MigrationRunner {
   }
 
   /**
-   * Get list of pending migrations
-   */
-  getPendingMigrations(migrations: Migration[]): Migration[] {
-    const pending: Migration[] = [];
-    for (const migration of migrations) {
-      if (!this.isApplied(migration.version)) {
-        pending.push(migration);
-      }
-    }
-    return pending.sort((a, b) => a.version - b.version);
-  }
-
-  /**
    * Reset the database (rollback all migrations)
    */
   async reset(migrations: Migration[]): Promise<void> {

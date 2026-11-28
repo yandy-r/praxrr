@@ -332,20 +332,6 @@ export function getFilterField(id: string): FilterField | undefined {
 }
 
 /**
- * Get all filter field IDs
- */
-export function getAllFilterFieldIds(): string[] {
-  return filterFields.map((f) => f.id);
-}
-
-/**
- * Validate if a filter field ID exists
- */
-export function isValidFilterField(id: string): boolean {
-  return filterFields.some((f) => f.id === id);
-}
-
-/**
  * Create an empty filter group
  */
 export function createEmptyGroup(): FilterGroup {
@@ -394,21 +380,6 @@ export function createEmptyFilterConfig(name: string = 'New Filter'): FilterConf
     selector: 'random',
     count: 2,
     cutoff: 100,
-  };
-}
-
-/**
- * Create an empty upgrade config for an arr instance
- */
-export function createEmptyUpgradeConfig(arrInstanceId: number): UpgradeConfig {
-  return {
-    arrInstanceId,
-    enabled: false,
-    dryRun: false,
-    schedule: 360, // 6 hours
-    filterMode: 'round_robin',
-    filters: [],
-    currentFilterIndex: 0,
   };
 }
 

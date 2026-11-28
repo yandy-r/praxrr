@@ -16,9 +16,3 @@ export const PORTABLE_ENTITY_STABLE_KEY_BY_TYPE: Readonly<Record<EntityType, str
   lidarr_quality_definitions: 'lidarr_quality_definitions_name',
   lidarr_metadata_profile: 'metadata_profile_name',
 };
-
-export const SQL_ENTITY_STABLE_KEY_BY_ENTITY: Readonly<Record<string, string>> = {
-  ...PORTABLE_ENTITY_STABLE_KEY_BY_TYPE,
-  batch: 'batch_name',
-  metadata_profile: 'metadata_profile_name',
-};

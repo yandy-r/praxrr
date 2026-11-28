@@ -131,10 +131,6 @@ const ENTITY_STABLE_KEY_BY_TYPE: Readonly<Record<EntityType, string>> = {
   lidarr_metadata_profile: 'metadata_profile_name',
 };
 
-export function listMigrationEntityFamilies(): readonly MigrationEntityFamilyDescriptor[] {
-  return MIGRATION_ENTITY_FAMILY_SEQUENCE;
-}
-
 export function enumerateMigrationEntityFamily(
   cache: PCDCache,
   entityType: EntityType

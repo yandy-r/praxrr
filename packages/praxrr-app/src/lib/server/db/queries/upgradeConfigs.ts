@@ -195,16 +195,6 @@ export const upgradeConfigsQueries = {
   },
 
   /**
-   * Reset the filter index to 0
-   */
-  resetFilterIndex(arrInstanceId: number): void {
-    db.execute(
-      'UPDATE upgrade_configs SET current_filter_index = 0, updated_at = CURRENT_TIMESTAMP WHERE arr_instance_id = ?',
-      arrInstanceId
-    );
-  },
-
-  /**
    * Update last_run_at to current timestamp
    */
   updateLastRun(arrInstanceId: number): void {

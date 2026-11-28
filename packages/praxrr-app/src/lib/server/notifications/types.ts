@@ -131,8 +131,3 @@ export type NotificationServiceConfig =
   | TelegramConfig
   | SlackConfig
   | AppriseConfig;
-
-/**
- * Service types supported
- */
-export type NotificationServiceType = NotificationProviderType;

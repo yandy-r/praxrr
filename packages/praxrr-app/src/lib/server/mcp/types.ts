@@ -164,5 +164,3 @@ export const SERVER_NAME = 'praxrr';
 // ---------------------------------------------------------------------------
 // Domain enums shared across the tool/resource surface
 // ---------------------------------------------------------------------------
-
-export type McpArrType = 'radarr' | 'sonarr' | 'lidarr';

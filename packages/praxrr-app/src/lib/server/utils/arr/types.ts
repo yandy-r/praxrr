@@ -162,9 +162,6 @@ export interface ArrCommand {
   };
 }
 
-/** @deprecated Use ArrCommand instead */
-export type RadarrCommand = ArrCommand;
-
 /**
  * Queue item from /api/v3/queue
  * Represents a download in progress or completed

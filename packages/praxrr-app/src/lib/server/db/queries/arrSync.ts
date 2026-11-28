@@ -1067,16 +1067,6 @@ export const arrSyncQueries = {
     }
   },
 
-  removeMetadataProfileReference(profileName: string): number {
-    return db.execute(
-      `UPDATE arr_sync_metadata_profiles_config
-			 SET database_id = NULL, profile_name = NULL
-			 WHERE profile_name = ?
-			 AND instance_id IN (SELECT id FROM arr_instances WHERE type = 'lidarr')`,
-      profileName
-    );
-  },
-
   // ========== Should Sync Flags ==========
 
   /**
@@ -1535,28 +1525,6 @@ export const arrSyncQueries = {
 			 AND instance_id IN (SELECT id FROM arr_instances WHERE type = 'lidarr')`
     );
     return count;
-  },
-
-  /**
-   * Check if any sync configs have a scheduled (cron) trigger
-   * Used to determine if any arr.sync scheduled jobs should be enabled
-   */
-  hasAnyScheduledConfigs(): boolean {
-    const result = db.queryFirst<{ count: number }>(`
-			SELECT COUNT(*) as count FROM (
-			SELECT 1 FROM arr_sync_quality_profiles_config WHERE trigger = 'schedule'
-			UNION ALL
-			SELECT 1 FROM arr_sync_delay_profiles_config WHERE trigger = 'schedule'
-			UNION ALL
-			SELECT 1 FROM arr_sync_media_management WHERE trigger = 'schedule'
-			UNION ALL
-			SELECT 1
-			FROM arr_sync_metadata_profiles_config mp
-			JOIN arr_instances ai ON ai.id = mp.instance_id
-			WHERE mp.trigger = 'schedule' AND ai.type = 'lidarr'
-		)
-	`);
-    return (result?.count ?? 0) > 0;
   },
 
   getSyncConfigStatus(instanceId: number): {
