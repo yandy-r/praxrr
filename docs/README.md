@@ -36,7 +36,6 @@ Welcome to the praxrr documentation for Arr-family workflows and implementation 
   - [Feature Guides](features/README.md)
 - **ideas/**
   - [Adaptive Backoff](ideas/adaptive-backoff.md)
-- **pcdReference/**
 - **plans/**
   - **api-key-masking/**
     - [Analysis Code: API Key Masking](plans/api-key-masking/analysis-code.md)

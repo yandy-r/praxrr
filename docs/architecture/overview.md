@@ -57,8 +57,8 @@ Key references:
 | `packages/praxrr-app`    | Main web/API runtime, DB access, PCD lifecycle, sync/jobs orchestration | `packages/praxrr-app/src/hooks.server.ts`, `packages/praxrr-app/src/lib/server/pcd/core/manager.ts` |
 | `packages/praxrr-api`    | Published OpenAPI spec + generated TypeScript types for clients         | `packages/praxrr-api/mod.ts`, `packages/praxrr-api/openapi.json`                                    |
 | `packages/praxrr-schema` | Base schema ops consumed by PCD compile layer                           | `packages/praxrr-schema/ops/0.schema.sql`, `packages/praxrr-schema/pcd.json`                        |
-| `packages/praxrr-db`     | Default PCD content ops repository used for linked database content     | `packages/praxrr-db/ops/0.rosettarr.sql`, `packages/praxrr-db/pcd.json`                             |
-| `packages/praxrr-parser` | Optional parser microservice used by entity testing/evaluation          | `packages/praxrr-parser/Program.cs`, `packages/praxrr-parser/Endpoints/ParseEndpoints.cs`           |
+| `packages/praxrr-db`     | Default PCD content ops repository used for linked database content     | `packages/praxrr-db/entities/`, `packages/praxrr-db/pcd.json`                                       |
+| `packages/praxrr-parser` | Optional parser microservice used by entity testing/evaluation          | `packages/praxrr-parser/cmd/praxrr-parser/main.go`, `packages/praxrr-parser/internal/httpserver/`   |
 
 ## Implementation Notes
 

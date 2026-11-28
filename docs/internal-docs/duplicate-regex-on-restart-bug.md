@@ -65,4 +65,3 @@ Option 3 is the most surgical and aligns with the existing writer deduplication 
 ## Other Docs
 
 - `/docs/ARCHITECTURE.md` -- Overall architecture documentation
-- `/docs/pcdReference/` -- PCD reference documentation

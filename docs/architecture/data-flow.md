@@ -154,4 +154,4 @@ Key references:
 - `packages/praxrr-api/mod.ts`
 - `packages/praxrr-api/openapi.json`
 - `packages/praxrr-schema/ops/0.schema.sql`
-- `packages/praxrr-db/ops/0.rosettarr.sql`
+- `packages/praxrr-db/entities/`

@@ -6,7 +6,7 @@ Full agent rules live in [`CLAUDE.md`](../../CLAUDE.md). Key points surfaced for
 
 ## Rules
 
-- Follow Conventional Commits for every commit: `feat|fix|docs|refactor|perf|test|build|ci|chore(scope): …`. Use `docs(internal): …` for files under `docs/plans`, `docs/research`, or `docs/internal`.
+- Follow Conventional Commits for every commit: `feat|fix|docs|refactor|perf|test|build|ci|chore(scope): …`. Use `docs(internal): …` for files under `docs/plans` or `docs/internal`.
 - Never commit `.env`, `.env.encrypted`, `.env.keys`, secrets, or tokens.
 - Use `.github/ISSUE_TEMPLATE/*.yml` when present; follow `.github/PULL_REQUEST_TEMPLATE.md`; link `Closes #…` in every PR.
 - Keep files around ~500 lines (soft cap). Refactor meaningful overruns into smaller modules.

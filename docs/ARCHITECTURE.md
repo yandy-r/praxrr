@@ -297,7 +297,7 @@ materializes YAML entity files, pushes to Git, and marks exported ops in the DB.
 ### 6.8 Schema + Manifest (PCD Spec)
 
 The PCD schema is defined by the **schema PCD** (DDL only). Locally we keep a
-reference snapshot at `docs/0.schema.sql`, and the canonical schema repo lives
+reference copy at `packages/praxrr-schema/ops/0.schema.sql`, and the canonical schema repo lives
 at:
 
 ```
