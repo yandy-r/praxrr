@@ -6,7 +6,7 @@ import { loadMigrations, migrationRunner } from '$db/migrations.ts';
 const TRASH_GUIDE_VERSION = 20260226;
 
 /**
- * Regression test for YAN-480: migration 20260226 recreates pcd_ops (DROP TABLE + RENAME). The
+ * Regression test: migration 20260226 recreates pcd_ops (DROP TABLE + RENAME). The
  * runner executes up()/down() inside a transaction, where `PRAGMA foreign_keys = OFF` is a no-op,
  * so the DROP cascaded through pcd_op_history(op_id) ON DELETE CASCADE and wiped all history.
  *

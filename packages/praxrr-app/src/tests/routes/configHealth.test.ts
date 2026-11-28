@@ -221,10 +221,6 @@ function settingsPutEvent(body: unknown): SettingsPutEvent {
   return { request } as unknown as SettingsPutEvent;
 }
 
-// ============================================================================
-// SUMMARY -- GET /config-health/summary
-// ============================================================================
-
 migratedTest('GET /config-health/summary: 200 with engine version, empty instances, and zeroed totals', async () => {
   const response = await GET_SUMMARY(summaryEvent());
   assertEquals(response.status, 200);
@@ -238,10 +234,6 @@ migratedTest('GET /config-health/summary: 200 with engine version, empty instanc
   assertEquals(typeof body.settings.enabled, 'boolean');
   assert(typeof body.generatedAt === 'string' && body.generatedAt.length > 0);
 });
-
-// ============================================================================
-// DETAIL -- GET /config-health/{instanceId}
-// ============================================================================
 
 migratedTest('GET /config-health/{instanceId}: non-numeric id returns 400', async () => {
   const response = await GET_DETAIL(detailEvent('abc'));
@@ -284,10 +276,6 @@ migratedTest('GET /config-health/{instanceId}: unknown numeric id returns 404', 
   const body = (await response.json()) as ErrorResponse;
   assert(typeof body.error === 'string' && body.error.length > 0);
 });
-
-// ============================================================================
-// RECOMPUTE -- POST /config-health/{instanceId}/recompute
-// ============================================================================
 
 migratedTest(
   'POST /config-health/{instanceId}/recompute: enabled sync-capable instance recomputes, persists, and returns 200 with the engine version',
@@ -347,10 +335,6 @@ migratedTest(
   }
 );
 
-// ============================================================================
-// SETTINGS -- GET + PUT /config-health/settings
-// ============================================================================
-
 migratedTest('GET /config-health/settings: 200 with criteria, catalog, and engine version', async () => {
   const response = await GET_SETTINGS(settingsGetEvent());
   assertEquals(response.status, 200);
@@ -389,10 +373,6 @@ migratedTest('PUT /config-health/settings: valid version + intervalMinutes updat
     jobDispatcher.notifyJobEnqueued = originalNotify;
   }
 });
-
-// ============================================================================
-// TRENDS + EXPORT -- GET /config-health/{instanceId}/trends[/export]
-// ============================================================================
 
 migratedTest('GET trends and JSON/CSV export share the exact canonical selection and order', async () => {
   const instanceId = seedInstance('sonarr');

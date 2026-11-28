@@ -12,12 +12,10 @@ import type { SyncPreviewArrType } from '$sync/syncHistory/types.ts';
 // Side-effect import registers the 'sync.history.cleanup' handler.
 import '$jobs/handlers/syncHistoryCleanup.ts';
 
-// ============================================================================
 // DB bootstrap: point the db singleton at a scratch SQLite file under a fresh
 // temp base path and run the full migration chain (so sync_history /
 // sync_history_settings / arr_instances all exist), then tear down. Mirrors the
 // driftCheck suite's migratedTest helper.
-// ============================================================================
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({
@@ -114,18 +112,10 @@ function insertRow(arrInstanceId: number, arrType: SyncPreviewArrType, startedAt
 
 const ANCIENT = '2000-01-01T00:00:00.000Z';
 
-// ============================================================================
-// Registration
-// ============================================================================
-
 Deno.test('sync.history.cleanup handler is registered in the queue registry', () => {
   const handler = jobQueueRegistry.get('sync.history.cleanup');
   assertExists(handler, 'sync.history.cleanup handler should be registered');
 });
-
-// ============================================================================
-// Disabled settings -> cancelled (short-circuit before any prune)
-// ============================================================================
 
 migratedTest('sync.history.cleanup returns cancelled when history recording is disabled', async () => {
   const handler = getHandler();
@@ -146,10 +136,6 @@ migratedTest('sync.history.cleanup returns cancelled when history recording is d
   assertEquals(syncHistoryQueries.count({ arrType: 'sonarr' }), 1);
   assertEquals(syncHistoryQueries.count({ arrType: 'lidarr' }), 1);
 });
-
-// ============================================================================
-// Prunable rows -> success; rescheduleAt only on scheduled runs
-// ============================================================================
 
 migratedTest('sync.history.cleanup prunes aged rows across Arr types and reschedules when scheduled', async () => {
   const handler = getHandler();
@@ -190,10 +176,6 @@ migratedTest('sync.history.cleanup prunes on a manual run but does NOT reschedul
   assertEquals(syncHistoryQueries.count({ arrType: 'radarr' }), 0);
   assertEquals(syncHistoryQueries.count({ arrType: 'sonarr' }), 0);
 });
-
-// ============================================================================
-// Nothing to prune -> skipped
-// ============================================================================
 
 migratedTest('sync.history.cleanup returns skipped when there is nothing to prune', async () => {
   const handler = getHandler();

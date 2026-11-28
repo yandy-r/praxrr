@@ -37,10 +37,6 @@ function migratedTest(name: string, fn: () => Promise<void> | void): void {
 
 const defaults: CriterionConfig[] = DEFAULT_CRITERIA.map((c) => ({ id: c.id, enabled: c.enabled, weight: c.weight }));
 
-// ---------------------------------------------------------------------------
-// normalizeCriteria — pure, no DB needed
-// ---------------------------------------------------------------------------
-
 Deno.test('normalizeCriteria fills every missing criterion from the defaults', () => {
   const result = normalizeCriteria(JSON.stringify([]));
   assertEquals(
@@ -82,10 +78,6 @@ Deno.test('normalizeCriteria coerces a negative weight to 0 and a non-boolean en
   assertEquals(drift, { id: 'drift', enabled: false, weight: 0 });
 });
 
-// ---------------------------------------------------------------------------
-// get() — self-heal + normalized defaults
-// ---------------------------------------------------------------------------
-
 migratedTest('get returns the seeded singleton with normalized default criteria', () => {
   const settings = configHealthSettingsQueries.get();
   assertEquals(settings.id, 1);
@@ -106,10 +98,6 @@ migratedTest('get self-heals when the singleton row is missing', () => {
   // The row was re-inserted, so a second read still succeeds.
   assertEquals(configHealthSettingsQueries.get().id, 1);
 });
-
-// ---------------------------------------------------------------------------
-// update() — persistence
-// ---------------------------------------------------------------------------
 
 migratedTest('update persists cadence, retention, and normalized criteria', () => {
   const criteria: CriterionConfig[] = [

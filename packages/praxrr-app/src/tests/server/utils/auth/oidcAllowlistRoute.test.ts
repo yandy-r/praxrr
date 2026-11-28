@@ -1,8 +1,8 @@
 /**
- * OIDC sign-in allowlist route tests (YAN-436): the callback only provisions users for
+ * OIDC sign-in allowlist route tests: the callback only provisions users for
  * identities the operator allowlisted. Drives `oidcCallbackGet` under AUTH=oidc with a
  * stubbed IdP (discovery, JWKS, and token endpoints) and an id_token signed by a generated key.
- * Also covers the callback's PKCE / nonce / signature hardening (YAN-1601).
+ * Also covers the callback's PKCE / nonce / signature hardening.
  */
 
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- SvelteKit app ambient types for route tests
@@ -176,10 +176,6 @@ async function runCallbackDenied(): Promise<void> {
   assertEquals(event.cookies.get('session'), undefined);
 }
 
-// ---------------------------------------------------------------------------
-// Route-level gate
-// ---------------------------------------------------------------------------
-
 migratedTest('oidc callback refuses an identity outside the allowlist (403, no user, no session)', async () => {
   await withAuthMode('oidc', async () => {
     await withStubbedIdp(
@@ -321,10 +317,6 @@ migratedTest('oidc callback denial revokes existing sessions of the pre-existing
     );
   });
 });
-
-// ---------------------------------------------------------------------------
-// Token verification hardening (YAN-1601)
-// ---------------------------------------------------------------------------
 
 /** Run the callback with `event` and return the thrown HttpError/Redirect (or undefined). */
 async function runCallbackWith(event: RequestEvent): Promise<unknown> {

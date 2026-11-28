@@ -1083,7 +1083,7 @@ const arrSyncHandler = async (job: JobQueueRecord): Promise<SyncJobResult> => {
     const handler = getSection(section);
     const config = configStatus[section];
     // Every exit path must advance a scheduled section's next run; a stale next_run_at
-    // makes the aggregate scheduled job refire immediately (YAN-450).
+    // makes the aggregate scheduled job refire immediately.
     const scheduleNextSectionRun = () => {
       if (config.trigger !== 'schedule') return;
       const nextRun = calculateNextRun(config.cron);

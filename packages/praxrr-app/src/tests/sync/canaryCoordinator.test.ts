@@ -315,10 +315,6 @@ function queuedCanaryJobs(): number {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Auto-skip: a single eligible target runs a normal sync, no rollout row
-// ---------------------------------------------------------------------------
-
 migratedTest('startRollout auto-skips a single-eligible cohort: one executeSyncJob call, no rollout row', async () => {
   const restores: Restore[] = [];
   const canaryId = seedInstance('radarr');
@@ -342,10 +338,6 @@ migratedTest('startRollout auto-skips a single-eligible cohort: one executeSyncJ
     undo(restores);
   }
 });
-
-// ---------------------------------------------------------------------------
-// Gate matrix
-// ---------------------------------------------------------------------------
 
 migratedTest('gate matrix: a failed canary aborts and never dispatches the remaining instances', async () => {
   const restores: Restore[] = [];
@@ -471,10 +463,6 @@ migratedTest('gate matrix: a skipped canary aborts fail-closed', async () => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// Classification edge cases
-// ---------------------------------------------------------------------------
-
 migratedTest('classification no-row fallback maps the JobRunStatus and never upgrades to success', async () => {
   const restores: Restore[] = [];
   const canaryId = seedInstance('radarr');
@@ -530,10 +518,6 @@ migratedTest('classification rejects a foreign-instance row (asserts row.arrInst
   }
 });
 
-// ---------------------------------------------------------------------------
-// Preview resilience: target drift becomes explicit unavailable evidence
-// ---------------------------------------------------------------------------
-
 migratedTest(
   'a remaining instance disabled between selection and preview becomes unavailable without throwing',
   async () => {
@@ -580,10 +564,6 @@ migratedTest(
     }
   }
 );
-
-// ---------------------------------------------------------------------------
-// Remaining-preview evidence and promotion authorization
-// ---------------------------------------------------------------------------
 
 migratedTest('evidence builder distinguishes complete zero-change from partial section failure', async () => {
   const remainingId = seedInstance('radarr');

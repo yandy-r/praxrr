@@ -13,14 +13,12 @@ import '$jobs/handlers/backupCreate.ts';
 import '$jobs/handlers/backupCleanup.ts';
 import '$jobs/handlers/logsCleanup.ts';
 
-// ============================================================================
 // DB bootstrap: point the db singleton at a scratch SQLite file under a fresh
 // temp base path and run the full migration chain (so backup_settings /
 // log_settings exist with their seeded id=1 defaults), then tear down. Mirrors
 // syncHistoryCleanup.test.ts. Each case gets an isolated DB + base path so the
 // filesystem-driven branches (empty vs. absent backups/logs dir) never collide
 // with a sibling run.
-// ============================================================================
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({
@@ -75,19 +73,11 @@ function createJob(jobType: JobType, overrides: Partial<JobQueueRecord> = {}): J
   };
 }
 
-// ============================================================================
-// Registration
-// ============================================================================
-
 Deno.test('backup/logs cleanup handlers are registered in the queue registry', () => {
   assertExists(jobQueueRegistry.get('backup.create'), 'backup.create handler should be registered');
   assertExists(jobQueueRegistry.get('backup.cleanup'), 'backup.cleanup handler should be registered');
   assertExists(jobQueueRegistry.get('logs.cleanup'), 'logs.cleanup handler should be registered');
 });
-
-// ============================================================================
-// backup.create — disabled settings and failed creation.
-// ============================================================================
 
 migratedTest('backup.create returns cancelled when backups are disabled', async () => {
   const handler = getHandler('backup.create');
@@ -99,10 +89,6 @@ migratedTest('backup.create returns cancelled when backups are disabled', async 
   assertEquals(result.status, 'cancelled');
   assertStringIncludes(result.decision!, 'Backups disabled');
 });
-
-// ============================================================================
-// backup.cleanup — cancel (disabled), skip (empty dir), failure (absent dir).
-// ============================================================================
 
 migratedTest('backup.cleanup returns cancelled when backups are disabled', async () => {
   const handler = getHandler('backup.cleanup');
@@ -143,10 +129,6 @@ migratedTest('backup.cleanup fails with failureCode filesystem when the backups 
   assert(result.status === 'failure');
   assertEquals(result.failureCode, 'filesystem');
 });
-
-// ============================================================================
-// logs.cleanup — cancel (file logging disabled), skip (empty dir), failure (absent dir).
-// ============================================================================
 
 migratedTest('logs.cleanup returns cancelled when file logging is disabled', async () => {
   const handler = getHandler('logs.cleanup');

@@ -261,10 +261,6 @@ export async function writeManifest(pcdPath: string, manifest: Manifest): Promis
   });
 }
 
-// ============================================================================
-// README HELPERS (merged from readme.ts)
-// ============================================================================
-
 /**
  * Read README from a PCD repository
  */

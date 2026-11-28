@@ -11,10 +11,6 @@ import { config } from '$config';
 import type { JobQueueRecord } from '$jobs/queueTypes.ts';
 import type { CreateJobQueueInput } from '$db/queries/jobQueue.ts';
 
-// =============================================================================
-// Patch/Restore helpers (following envInstances.test.ts pattern)
-// =============================================================================
-
 type Restore = () => void;
 
 type MutableConfig = {
@@ -35,10 +31,6 @@ function patchConfigValue(
     (mutable as Record<string, unknown>)[key] = original;
   });
 }
-
-// =============================================================================
-// Mock queue service module
-// =============================================================================
 
 import * as queueServiceModule from '$jobs/queueService.ts';
 
@@ -67,12 +59,10 @@ function createMockJobRecord(input: StartupJobInput): JobQueueRecord {
   };
 }
 
-// =============================================================================
 // Simulate the startup enqueue logic (extracted from hooks.server.ts)
 //
 // We cannot import hooks.server.ts directly in tests because it runs the full
 // startup lifecycle. Instead, we replicate the enqueue gate logic and test it.
-// =============================================================================
 
 interface StartupEnqueueResult {
   enqueued: boolean;
@@ -110,10 +100,6 @@ function runStartupEnqueueGate(upsertFn: (input: StartupJobInput) => JobQueueRec
     };
   }
 }
-
-// =============================================================================
-// Tests
-// =============================================================================
 
 Deno.test('startup enqueue: PULL_ON_START=false does NOT enqueue any job', () => {
   const restores: Restore[] = [];

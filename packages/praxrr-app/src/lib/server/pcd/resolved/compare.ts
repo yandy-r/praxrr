@@ -64,10 +64,6 @@ import type { PerArrEntityType, ResolvedEntityPayload, ResolvedEntityType } from
 
 const SOURCE = 'ResolvedConfigCompare';
 
-// ============================================================================
-// RESULT SHAPE
-// ============================================================================
-
 /**
  * Closed, sanitized failure/incompatibility reason union -- see module doc point 2 for
  * why this duplicates rather than imports `liveDiff.ts`'s `LiveDiffReason`.
@@ -143,10 +139,6 @@ export interface CompareAcrossInstancesInput {
   readonly deps?: CompareDeps;
 }
 
-// ============================================================================
-// ENTITY TYPE -> SYNC SECTION MAPPING (duplicated from liveDiff.ts -- module-private there)
-// ============================================================================
-
 /**
  * `regularExpression` intentionally has no entry -- see module doc point 1: its desired
  * payload is comparable without any sync-section counterpart.
@@ -184,10 +176,6 @@ function isEntityCompatibleWithArrType(
   return readerSupported && isSectionSupportedForEntityType(entityType, arrType);
 }
 
-// ============================================================================
-// REASON MAPPING
-// ============================================================================
-
 function mapLiveDiffReasonToCompareReason(reason: LiveDiffReason): CompareReason {
   switch (reason) {
     case 'unreachable':
@@ -213,10 +201,6 @@ function mapLiveDiffReasonToCompareReason(reason: LiveDiffReason): CompareReason
   }
 }
 
-// ============================================================================
-// RESULT BUILDERS
-// ============================================================================
-
 /**
  * Shared `compatible: false, error: 'unsupported'` result shape -- both the
  * reader/sync-section compatibility gate and the `'validation-error'` desired-read
@@ -235,10 +219,6 @@ function buildUnsupportedInstanceResult(instance: ArrInstance, arrType: ArrAppTy
     error: 'unsupported',
   };
 }
-
-// ============================================================================
-// PUBLIC API
-// ============================================================================
 
 /**
  * Compares one resolved-config entity's desired (and optionally live) state across

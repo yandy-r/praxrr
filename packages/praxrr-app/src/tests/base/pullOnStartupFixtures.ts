@@ -38,18 +38,10 @@ import type {
   ApplySelectionsResult,
 } from '$lib/server/pull/startup/applySelections.ts';
 
-// =============================================================================
-// Constants
-// =============================================================================
-
 const NOW_ISO = '2026-02-21T00:00:00.000Z';
 const LATER_ISO = '2026-02-21T00:00:01.000Z';
 
 const STABLE_RUN_ID = 'test-run-00000000-0000-0000-0000-000000000000';
-
-// =============================================================================
-// Arr Instance Fixtures
-// =============================================================================
 
 export interface ArrInstanceFixtureOptions {
   id?: number;
@@ -117,10 +109,6 @@ function getDefaultPort(arrType: StartupPullArrType): number {
   }
 }
 
-// =============================================================================
-// Instance Input Fixtures
-// =============================================================================
-
 export interface InstanceInputFixtureOptions {
   instanceId?: number;
   instanceName?: string;
@@ -154,10 +142,6 @@ export function buildSonarrInput(overrides: InstanceInputFixtureOptions = {}): S
 export function buildLidarrInput(overrides: InstanceInputFixtureOptions = {}): StartupPullInstanceInput {
   return buildInstanceInput('lidarr', overrides);
 }
-
-// =============================================================================
-// Entity Descriptor Fixtures
-// =============================================================================
 
 export interface EntityDescriptorFixtureOptions {
   id?: number | string;
@@ -245,10 +229,6 @@ export function buildMetadataProfileDescriptor(
   });
 }
 
-// =============================================================================
-// Remote Descriptor Fixtures (without databaseId, as fetched from Arr API)
-// =============================================================================
-
 export interface RemoteDescriptorFixtureOptions {
   id?: number | string;
   name?: string;
@@ -270,10 +250,6 @@ export function buildRemoteDescriptor(
     fingerprint: overrides.fingerprint ?? null,
   };
 }
-
-// =============================================================================
-// Match Request Fixtures
-// =============================================================================
 
 export interface MatchRequestFixtureOptions {
   instanceId?: number;
@@ -300,10 +276,6 @@ export function buildMatchRequest(
     candidates: overrides.candidates ?? [],
   };
 }
-
-// =============================================================================
-// Match Result Fixtures
-// =============================================================================
 
 export interface MatchResultFixtureOptions {
   instanceId?: number;
@@ -466,10 +438,6 @@ export function buildUnsupportedSectionResult(
   });
 }
 
-// =============================================================================
-// Counters Fixtures
-// =============================================================================
-
 export function buildEmptyCounters(): StartupPullCounters {
   return {
     imported: 0,
@@ -497,10 +465,6 @@ export function buildCounters(overrides: CountersFixtureOptions = {}): StartupPu
     failed: overrides.failed ?? 0,
   };
 }
-
-// =============================================================================
-// Instance Result Fixtures
-// =============================================================================
 
 export interface InstanceResultFixtureOptions extends CountersFixtureOptions {
   instanceId?: number;
@@ -552,10 +516,6 @@ export function buildSkippedInstanceResult(
   return buildInstanceResult(arrType, 'skipped', overrides);
 }
 
-// =============================================================================
-// Adapter Result Envelope Fixtures
-// =============================================================================
-
 export function buildAdapterEnvelope(
   status: JobRunStatus = 'skipped',
   overrides: CountersFixtureOptions = {}
@@ -579,10 +539,6 @@ export function buildFailureAdapterEnvelope(
     error,
   };
 }
-
-// =============================================================================
-// Run Summary Fixtures
-// =============================================================================
 
 export interface RunSummaryFixtureOptions extends CountersFixtureOptions {
   runId?: string;
@@ -633,10 +589,6 @@ export function buildPartialRunSummary(
   });
 }
 
-// =============================================================================
-// ArrPullStartupRunResult Fixtures (job queue output contract)
-// =============================================================================
-
 export function buildArrPullStartupRunResult(
   overrides: Partial<ArrPullStartupRunResult> = {}
 ): ArrPullStartupRunResult {
@@ -653,10 +605,6 @@ export function buildArrPullStartupRunResult(
     failed: overrides.failed ?? 0,
   };
 }
-
-// =============================================================================
-// Default Filter Decision Fixtures
-// =============================================================================
 
 export function buildNotDefaultDecision(): StartupDefaultFilterDecision {
   return {
@@ -682,10 +630,6 @@ export function buildUncertainDefaultDecision(reason: string): StartupDefaultFil
   };
 }
 
-// =============================================================================
-// Apply Selections Outcome Fixtures
-// =============================================================================
-
 export function buildAppliedOutcome(count: number): ApplySectionOutcome {
   return { written: true, reason: 'applied', count };
 }
@@ -706,10 +650,6 @@ export function buildApplySelectionsResult(overrides: Partial<ApplySelectionsRes
     metadataProfiles: overrides.metadataProfiles ?? buildNoMatchesOutcome(),
   };
 }
-
-// =============================================================================
-// Batch Result Fixtures
-// =============================================================================
 
 export function buildBatchResult(
   section: StartupPullSection,
@@ -750,10 +690,6 @@ export function buildBatchResult(
     results,
   };
 }
-
-// =============================================================================
-// Default Arr Payload Fixtures (simulate Arr API responses)
-// =============================================================================
 
 /**
  * Radarr default delay profile: id=1, the stable default in Radarr.
@@ -865,10 +801,6 @@ export function buildLidarrMetadataProfile(id: number, name: string): Record<str
   };
 }
 
-// =============================================================================
-// Counter Expectation Fixtures
-// =============================================================================
-
 /**
  * Expected counters for a run where all entities matched by exact name.
  */
@@ -910,10 +842,6 @@ export function buildAllFailedCounters(count: number): StartupPullCounters {
 export function buildMixedCounters(options: CountersFixtureOptions): StartupPullCounters {
   return buildCounters(options);
 }
-
-// =============================================================================
-// Scenario Builders (compose multiple fixtures for common test scenarios)
-// =============================================================================
 
 /**
  * Exact name match scenario: one remote entity matches one local candidate.
@@ -1071,10 +999,6 @@ export function buildFingerprintMatchScenario(
 
   return { remote, candidate, request };
 }
-
-// =============================================================================
-// Helpers
-// =============================================================================
 
 function aggregateFixtureCounters(instances: readonly StartupPullInstanceResult[]): StartupPullCounters {
   const counters = buildEmptyCounters();

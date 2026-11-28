@@ -29,10 +29,6 @@ import type { ResolvedEntityType } from './types.ts';
 
 const SOURCE = 'LiveDiff';
 
-// ============================================================================
-// RESULT SHAPE
-// ============================================================================
-
 /**
  * Closed, sanitized failure-reason union. Follows `testConnectionReason.ts`'s shape:
  * network/HTTP-derived reasons from a pure mapping helper, plus three live-diff-specific
@@ -78,10 +74,6 @@ export interface ComputeLiveDiffInput {
   readonly deps?: LiveDiffDeps;
 }
 
-// ============================================================================
-// ENTITY TYPE -> SYNC SECTION MAPPING
-// ============================================================================
-
 /**
  * `regularExpression` has no sync-preview section counterpart -- there is nothing to
  * check it against live, so it maps to `null` and callers must short-circuit to the
@@ -123,10 +115,6 @@ function narrowSyncArrType(type: string): SyncArrType | null {
   return null;
 }
 
-// ============================================================================
-// REASON MAPPING
-// ============================================================================
-
 /** Pure error -> sanitized reason mapping, mirroring `testConnectionReason.ts::toFailureReason`. */
 function mapErrorToLiveDiffReason(error: unknown): LiveDiffReason {
   const message = error instanceof Error ? error.message : '';
@@ -161,10 +149,6 @@ function reasonForFailedSection(code: SyncPreviewFailureCode): LiveDiffReason {
       return 'error';
   }
 }
-
-// ============================================================================
-// SECTION PAYLOAD ACCESS
-// ============================================================================
 
 function getSectionResult(preview: GeneratePreviewResult, section: SectionType): SyncPreviewSectionResult | null {
   switch (section) {
@@ -242,10 +226,6 @@ function locateEntityChange(
       return matchesSingleton(sectionResult.profile, name);
   }
 }
-
-// ============================================================================
-// PUBLIC API
-// ============================================================================
 
 /**
  * Computes the live diff for a single resolved-config entity against one Arr instance.

@@ -64,10 +64,6 @@ const { patternMatchCacheQueries } = await import('$db/queries/patternMatchCache
 // Value import needed to patch the prototype (mirrors resolvedConfigApi.test.ts).
 const { PCDCache: PCDCacheClass } = await import('$pcd/index.ts');
 
-// ============================================================================
-// PARSER STUB (copied from simulateScoreRoute.test.ts)
-// ============================================================================
-
 interface ParseStubResponse {
   title: string;
   type: 'movie' | 'series';
@@ -351,10 +347,6 @@ function installParserCacheStubs(): RestoreFunction {
   };
 }
 
-// ============================================================================
-// FIXTURE (registered current cache + sandbox via prototype patch)
-// ============================================================================
-
 const DATABASE_ID = 731001;
 
 // Primary/Boost has an explicit radarr score of 0 (the Q2 matched-but-zero case);
@@ -541,10 +533,6 @@ function seedMovie(title: string, matches: Record<string, boolean>): void {
   parserState.setMatchResponse(title, matches);
 }
 
-// ============================================================================
-// HAPPY PATH + Q2 (matched-but-zero CF getting a score)
-// ============================================================================
-
 Deno.test('impact: happy 0->50 moves the proposed total and reports the changed CF', async () => {
   await withImpactFixture(async (databaseId) => {
     seedMovie('Movie.BOOST', { BOOST: true, SHARED: false });
@@ -599,10 +587,6 @@ Deno.test('impact: happy 0->50 moves the proposed total and reports the changed 
   });
 });
 
-// ============================================================================
-// STATE TRANSITION (raise minimum above the release total -> 'below')
-// ============================================================================
-
 Deno.test('impact: raising minimum_custom_format_score above the total flips proposedState to below', async () => {
   await withImpactFixture(async (databaseId) => {
     seedMovie('Movie.BOOST', { BOOST: true, SHARED: false });
@@ -635,10 +619,6 @@ Deno.test('impact: raising minimum_custom_format_score above the total flips pro
     assertEquals(body.appliedChanges, [change]);
   });
 });
-
-// ============================================================================
-// CONFIG DIFF (exactly the edited score; no false array-reorder) + CASCADE
-// ============================================================================
 
 Deno.test('impact: configDiff reports only the edited score and cascade counts every referencing profile', async () => {
   await withImpactFixture(async (databaseId) => {
@@ -689,10 +669,6 @@ Deno.test('impact: configDiff reports only the edited score and cascade counts e
   });
 });
 
-// ============================================================================
-// PARSER DOWN (release impacts empty, but configDiff + cascade still populated)
-// ============================================================================
-
 Deno.test('impact: parser down yields empty releaseImpacts but still computes configDiff and cascade', async () => {
   await withImpactFixture(async (databaseId) => {
     parserState.setHealthAvailable(false);
@@ -725,10 +701,6 @@ Deno.test('impact: parser down yields empty releaseImpacts but still computes co
     assertEquals(body.cascade[0].name, 'Boost');
   });
 });
-
-// ============================================================================
-// FAIL-SOFT PARTITIONING (trash target + unknown profile -> skippedChanges)
-// ============================================================================
 
 Deno.test('impact: trash-target and unknown-profile changes are skipped, not fatal', async () => {
   await withImpactFixture(async (databaseId) => {
@@ -769,10 +741,6 @@ Deno.test('impact: trash-target and unknown-profile changes are skipped, not fat
   });
 });
 
-// ============================================================================
-// EMPTY proposedChanges -> all deltas 0
-// ============================================================================
-
 Deno.test('impact: empty proposedChanges yields zero deltas and empty config/cascade', async () => {
   await withImpactFixture(async (databaseId) => {
     seedMovie('Movie.BOOST', { BOOST: true, SHARED: false });
@@ -800,10 +768,6 @@ Deno.test('impact: empty proposedChanges yields zero deltas and empty config/cas
     assertEquals(profile.changedCfs, []);
   });
 });
-
-// ============================================================================
-// VALIDATION + NOT-FOUND (all throw; assert on the thrown status)
-// ============================================================================
 
 Deno.test('impact: request validation and missing-cache errors', async (t) => {
   const validRelease = { id: 'r1', title: 'Movie.BOOST', type: 'movie' };

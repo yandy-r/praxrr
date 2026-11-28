@@ -45,7 +45,7 @@ function loadDbOps(databaseId: number, origin: 'base' | 'user', states: PcdOpSta
 
 /**
  * Published user-layer ops of a database in exact replay order (the order `loadAllOperations`
- * returns them). Used by the incoming-pull preview's dry replay (YAN-570).
+ * returns them). Used by the incoming-pull preview's dry replay.
  */
 export function loadPublishedUserOperations(databaseId: number): Operation[] {
   return loadDbOps(databaseId, 'user', ['published']);
@@ -102,7 +102,7 @@ export interface LoadOperationsOptions {
   /**
    * Published base op ids to leave out of the normal (non-snapshot) base layer load.
    * Used by the base-op import cache so refreshed entities look absent while every other
-   * published/draft base op keeps its normal ordering (YAN-461). Ignored with `snapshotOpIds`.
+   * published/draft base op keeps its normal ordering. Ignored with `snapshotOpIds`.
    */
   excludeBaseOpIds?: ReadonlySet<number>;
   /**
@@ -116,7 +116,7 @@ export interface LoadOperationsOptions {
    * In-memory base operations merged into the published base group (sorted with it, before
    * drafts) as if they were published `pcd_ops` rows. Used by the incoming-pull preview to
    * place captured repo-import ops exactly where the real pull's compile would run them
-   * (YAN-570). Ignored with `snapshotOpIds`.
+   *. Ignored with `snapshotOpIds`.
    */
   extraPublishedBaseOps?: ReadonlyArray<Operation>;
 }

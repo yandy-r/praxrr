@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20261029: Normalize backup schedules (YAN-453).
+ * Migration 20261029: Normalize backup schedules.
  *
  * The backup UI used to offer pseudo-schedule strings (an "every 6 hours" / "every 12 hours"
  * spelling) that croner cannot parse, so `calculateNextRunFromSchedule` silently fell back to

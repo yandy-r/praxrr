@@ -1,5 +1,5 @@
 /**
- * Git plumbing for the incoming-upstream preview (YAN-570).
+ * Git plumbing for the incoming-upstream preview.
  *
  * Everything here is read-only with respect to the user's clone: the strict fetch updates a
  * single remote-tracking ref (never HEAD, the index, the working tree or tags), and the tree is

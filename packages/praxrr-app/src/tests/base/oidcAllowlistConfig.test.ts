@@ -1,5 +1,5 @@
 /**
- * Config tests for the OIDC sign-in allowlist env vars (YAN-436).
+ * Config tests for the OIDC sign-in allowlist env vars.
  *
  * Mirrors trustedProxyConfig.test.ts: save/clear/restore the env vars around a cache-busting
  * dynamic import so the Config constructor re-reads Deno.env and re-runs `parseOidcAllowlist`.

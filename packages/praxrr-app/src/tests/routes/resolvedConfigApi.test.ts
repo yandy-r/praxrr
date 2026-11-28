@@ -141,10 +141,6 @@ function buildCompareGetEvent(
   return event as CompareGetEvent;
 }
 
-// ============================================================================
-// LIVE DIFF FIXTURE (Task 3.2)
-// ============================================================================
-
 function buildArrInstanceFixture(overrides: Partial<ArrInstance> = {}): ArrInstance {
   return {
     id: 590001,
@@ -251,10 +247,8 @@ INSERT INTO radarr_naming (name, movie_format, movie_folder_format) VALUES
   ('Default', '{Movie Title} ({Release Year})', '{Movie Title} ({Release Year})');
 `;
 
-// ============================================================================
 // PATCH-AND-RESTORE (Task 3.1) -- established codebase idiom, see
 // tests/pcd/resolved/layers.test.ts and tests/pcd/resolved/cacheBuildReadOnly.test.ts.
-// ============================================================================
 
 type Restore = () => void;
 
@@ -308,10 +302,6 @@ async function withFixture(
     await fixture.destroy();
   }
 }
-
-// ============================================================================
-// LAYER=BASE / LAYER=USER DIVERGENCE FIXTURE (Task 3.1)
-// ============================================================================
 
 // "Resolved" side: a registered fixture cache exactly like `withFixture`'s, but with
 // three regularExpression rows exercising the three layer=base/user cases:
@@ -448,10 +438,6 @@ async function withLayerDivergenceFixture(
     await resolvedFixture.destroy();
   }
 }
-
-// ============================================================================
-// LIST ENDPOINT
-// ============================================================================
 
 Deno.test('list resolved entities: unauthenticated request returns 401', async () => {
   const response = await GET_LIST(buildListGetEvent('909090', 'regularExpression', '', false));
@@ -648,10 +634,6 @@ Deno.test(
   }
 );
 
-// ============================================================================
-// NAMED ENDPOINT
-// ============================================================================
-
 Deno.test('get resolved entity: unauthenticated request returns 401', async () => {
   const response = await GET_NAMED(buildNamedGetEvent('909090', 'regularExpression', 'Sample RE', '', false));
   assertEquals(response.status, 401);
@@ -738,10 +720,6 @@ Deno.test('get resolved entity: named miss in the resolved layer returns 404', a
     assert(typeof body.error === 'string' && body.error.length > 0);
   });
 });
-
-// ============================================================================
-// LAYER=BASE / LAYER=USER (Task 3.1)
-// ============================================================================
 
 Deno.test('get resolved entity: layer=base returns the base-layer entity when it differs from resolved', async () => {
   await withLayerDivergenceFixture(async (databaseId) => {
@@ -938,10 +916,6 @@ Deno.test(
     );
   }
 );
-
-// ============================================================================
-// DIFF ENDPOINT (Task 3.2)
-// ============================================================================
 
 Deno.test('get resolved entity live diff: unauthenticated request returns 401', async () => {
   const response = await GET_DIFF(
@@ -1298,10 +1272,6 @@ Deno.test(
     });
   }
 );
-
-// ============================================================================
-// COMPARE ENDPOINT (Task 3.3)
-// ============================================================================
 
 Deno.test('compare resolved entity: unauthenticated request returns 401', async () => {
   const response = await GET_COMPARE(

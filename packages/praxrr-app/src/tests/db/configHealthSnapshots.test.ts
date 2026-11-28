@@ -81,10 +81,6 @@ function makeReport(
   };
 }
 
-// ---------------------------------------------------------------------------
-// getPrevious — append-order predecessor
-// ---------------------------------------------------------------------------
-
 migratedTest('getPrevious returns no baseline for empty or first-snapshot state', () => {
   const radarr = seedInstance('radarr');
 
@@ -202,10 +198,6 @@ migratedTest('getPrevious uses the instance/id predecessor index without a tempo
   assertEquals(detail.includes('USE TEMP B-TREE'), false, detail);
 });
 
-// ---------------------------------------------------------------------------
-// getTrend — ordering + days bound
-// ---------------------------------------------------------------------------
-
 migratedTest('getTrend returns snapshots oldest -> newest regardless of insert order', () => {
   const radarr = seedInstance('radarr');
   const tOld = isoDaysAgo(10);
@@ -259,10 +251,6 @@ migratedTest('getTrend is scoped to one instance', () => {
   assertEquals(radarrTrend[0].arrType, 'radarr');
   assertEquals(radarrTrend[0].arrInstanceId, radarr);
 });
-
-// ---------------------------------------------------------------------------
-// searchTrend — canonical bounds, ordering, cap, isolation, and evidence
-// ---------------------------------------------------------------------------
 
 migratedTest('searchTrend applies optional inclusive canonical from and to bounds', () => {
   const radarr = seedInstance('radarr');
@@ -557,10 +545,6 @@ migratedTest('searchTrend bounded predicates use the instance timestamp index le
   assertEquals(detail.includes('datetime'), false, detail);
 });
 
-// ---------------------------------------------------------------------------
-// pruneOlderThan — age retention
-// ---------------------------------------------------------------------------
-
 migratedTest('pruneOlderThan deletes only snapshots older than the cutoff', () => {
   const radarr = seedInstance('radarr');
   configHealthSnapshotsQueries.insert(makeReport(radarr, 'radarr', isoDaysAgo(400), 40, 'needs-review'));
@@ -573,10 +557,6 @@ migratedTest('pruneOlderThan deletes only snapshots older than the cutoff', () =
   assertEquals(remaining.length, 1);
   assertEquals(remaining[0].overallScore, 90);
 });
-
-// ---------------------------------------------------------------------------
-// pruneBeyondMaxEntries — count retention
-// ---------------------------------------------------------------------------
 
 migratedTest('pruneBeyondMaxEntries keeps exactly the newest max snapshots', () => {
   const radarr = seedInstance('radarr');

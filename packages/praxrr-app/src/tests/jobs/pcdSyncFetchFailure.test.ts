@@ -1,5 +1,5 @@
 /**
- * YAN-1996: a pcd.sync run whose remote fetch fails must fail visibly (never "No updates
+ * A pcd.sync run whose remote fetch fails must fail visibly (never "No updates
  * available"). A credential rejection maps to the `credential` code with a token hint, and the
  * durable evidence never contains the token or the git output.
  */

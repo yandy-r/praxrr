@@ -4,11 +4,9 @@ import { db } from '$db/db.ts';
 import { runMigrations } from '$db/migrations.ts';
 import { jobQueueQueries } from '$db/queries/jobQueue.ts';
 
-// ============================================================================
-// jobQueueQueries.reschedule — the recurring-slot handoff (YAN-452). A manual run that finishes
+// jobQueueQueries.reschedule — the recurring-slot handoff. A manual run that finishes
 // re-queues its row as the scheduled slot: source and payload are replaced ONLY when provided;
 // otherwise (e.g. canary rollout continuations) the row keeps its existing source and payload.
-// ============================================================================
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({

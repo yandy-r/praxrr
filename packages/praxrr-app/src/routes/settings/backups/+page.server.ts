@@ -120,7 +120,6 @@ export const actions: Actions = {
       return fail(400, { error: 'No file provided' });
     }
 
-    // Validate filename
     if (!file.name.endsWith('.tar.gz')) {
       return fail(400, { error: 'Invalid file type. Only .tar.gz files are allowed.' });
     }
@@ -136,7 +135,6 @@ export const actions: Actions = {
       const filename = isValidBackupFilename(file.name) ? file.name : `backup-uploaded-${Date.now()}.tar.gz`;
       const backupPath = `${backupsDir}/${filename}`;
 
-      // Check if file already exists
       try {
         await Deno.stat(backupPath);
         return fail(400, { error: 'A backup with this name already exists' });
@@ -144,7 +142,6 @@ export const actions: Actions = {
         // File doesn't exist, which is what we want
       }
 
-      // Write the file
       const arrayBuffer = await file.arrayBuffer();
       const uint8Array = new Uint8Array(arrayBuffer);
       await Deno.writeFile(backupPath, uint8Array);
@@ -203,7 +200,6 @@ export const actions: Actions = {
     const backupPath = `${config.paths.backups}/${filename}`;
 
     try {
-      // Verify backup exists
       await Deno.stat(backupPath);
     } catch {
       return fail(404, { error: 'Backup not found' });

@@ -40,7 +40,7 @@ class Config {
     discoveryUrl: string | null;
     clientId: string | null;
     clientSecret: string | null;
-    /** Sign-in allowlist restricting which OIDC identities may sign in (YAN-436). */
+    /** Sign-in allowlist restricting which OIDC identities may sign in. */
     readonly allowlist: OidcAllowlistPolicy;
   };
   public readonly arrCredentialMasterKey: string | null;
@@ -108,7 +108,7 @@ class Config {
       clientId: Deno.env.get('OIDC_CLIENT_ID') || null,
       clientSecret: Deno.env.get('OIDC_CLIENT_SECRET') || null,
       // Parsed once; fail-closed but NON-throwing so a malformed entry cannot brick boot
-      // and Shield Check can surface it (YAN-436).
+      // and Shield Check can surface it.
       allowlist: parseOidcAllowlist({
         subjects: Deno.env.get('OIDC_ALLOWED_SUBJECTS') ?? null,
         emails: Deno.env.get('OIDC_ALLOWED_EMAILS') ?? null,

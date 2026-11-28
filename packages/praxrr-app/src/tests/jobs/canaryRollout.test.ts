@@ -242,17 +242,9 @@ function resultsById(rolloutId: number): Map<number, CanaryInstanceResult> {
   return new Map(detail.rolloutResults.map((result) => [result.instanceId, result]));
 }
 
-// ---------------------------------------------------------------------------
-// Registration
-// ---------------------------------------------------------------------------
-
 Deno.test('sync.canary.rollout handler is registered in the queue registry', () => {
   assertExists(jobQueueRegistry.get('sync.canary.rollout'));
 });
-
-// ---------------------------------------------------------------------------
-// Non-throwing per-instance processor: a throw in executeSyncJob must not lose siblings
-// ---------------------------------------------------------------------------
 
 migratedTest('a target that throws inside executeSyncJob is recorded as failure; siblings still sync', async () => {
   const handler = getHandler();
@@ -299,10 +291,6 @@ migratedTest('a target that throws inside executeSyncJob is recorded as failure;
   }
 });
 
-// ---------------------------------------------------------------------------
-// Deleted / disabled targets -> skipped at the exact instance id (no sibling fallback)
-// ---------------------------------------------------------------------------
-
 migratedTest('a deleted or disabled remaining target is skipped at its exact instance id', async () => {
   const handler = getHandler();
   const a = seedRadarr('Radarr A');
@@ -338,10 +326,6 @@ migratedTest('a deleted or disabled remaining target is skipped at its exact ins
     restore();
   }
 });
-
-// ---------------------------------------------------------------------------
-// max_batch_size N=1: one target per pass, unconditional reschedule while cursor < length
-// ---------------------------------------------------------------------------
 
 migratedTest(
   'max_batch_size=1 syncs one target per pass and reschedules unconditionally for source manual',
@@ -405,10 +389,6 @@ migratedTest(
   }
 );
 
-// ---------------------------------------------------------------------------
-// max_batch_size N=3: whole cohort in one Promise.all batch, then completes
-// ---------------------------------------------------------------------------
-
 migratedTest('max_batch_size=3 syncs the whole remaining cohort in one pass and completes', async () => {
   const handler = getHandler();
   const a = seedRadarr('Radarr A');
@@ -443,10 +423,6 @@ migratedTest('max_batch_size=3 syncs the whole remaining cohort in one pass and 
     restore();
   }
 });
-
-// ---------------------------------------------------------------------------
-// Resume from a persisted cursor (the recovery re-run path)
-// ---------------------------------------------------------------------------
 
 migratedTest('resumes from a persisted batch_cursor and re-runs only the remainder (recovery path)', async () => {
   const handler = getHandler();
@@ -492,10 +468,6 @@ migratedTest('resumes from a persisted batch_cursor and re-runs only the remaind
     restore();
   }
 });
-
-// ---------------------------------------------------------------------------
-// jobQueueQueries.recoverRunning re-queues an interrupted rollout job -> handler resumes
-// ---------------------------------------------------------------------------
 
 migratedTest('recoverRunning re-queues an interrupted rollout job and the handler resumes from cursor', async () => {
   const handler = getHandler();

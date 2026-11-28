@@ -61,10 +61,6 @@ function migratedTest(name: string, fn: () => Promise<void> | void): void {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 function createInstance(name: string): ArrInstance {
   const id = arrInstancesQueries.create({
     name,
@@ -224,10 +220,6 @@ async function awaitNotified(instanceId: number, expected: string | null, tries 
   return driftStatusQueries.getById(instanceId)?.notifiedSignature ?? null;
 }
 
-// ---------------------------------------------------------------------------
-// Pure predicate: shouldNotify (dedups PURELY on notified_signature)
-// ---------------------------------------------------------------------------
-
 function driftResult(overrides: Partial<InstanceDriftResult> = {}): InstanceDriftResult {
   return {
     instanceId: 1,
@@ -350,10 +342,6 @@ Deno.test('shouldNotify never fires on a non-drifted status', () => {
     false
   );
 });
-
-// ---------------------------------------------------------------------------
-// Integration: persist + notify shell (real DB)
-// ---------------------------------------------------------------------------
 
 migratedTest('a successful drift check upserts exactly one row with the fresh diff', async () => {
   const instance = createInstance('Radarr Upsert');
@@ -690,10 +678,6 @@ migratedTest('an already-in-flight instance returns { kind: in_flight } without 
   assertEquals(first.status, 'drifted');
   assertEquals(driftRowCount(), 1);
 });
-
-// ---------------------------------------------------------------------------
-// Suppression (YAN-514): ack/snooze mute notifications until signature change / expiry
-// ---------------------------------------------------------------------------
 
 migratedTest('Signature change clears ack; a stale ack never revives after recovery', async () => {
   const instance = createInstance('Radarr Ack Lifecycle');

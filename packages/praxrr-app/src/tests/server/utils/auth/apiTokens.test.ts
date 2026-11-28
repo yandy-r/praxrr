@@ -1,5 +1,5 @@
 /**
- * Scoped API tokens (YAN-534, YAN-439, YAN-441, YAN-765): legacy key migration, token-first
+ * Scoped API tokens: legacy key migration, token-first
  * authentication in every authenticating mode, revocation/expiry, and the route scope policy.
  */
 
@@ -65,10 +65,6 @@ function fakeEvent(path: string, headers: Record<string, string> = {}): RequestE
   } as unknown as RequestEvent;
 }
 
-// ---------------------------------------------------------------------------
-// Legacy key migration
-// ---------------------------------------------------------------------------
-
 migratedTest('migrateLegacyApiKey converts an existing key into a hashed legacy admin token', async () => {
   const legacyKey = 'abcd0123456789abcdef0123456789ef';
   usersQueries.create('admin', 'hash');
@@ -127,10 +123,6 @@ migratedTest('migrateLegacyApiKey with an oidc:-prefixed local account (real has
   assertEquals(db.queryFirst<{ api_key: string | null }>('SELECT api_key FROM auth_settings')!.api_key, null);
 });
 
-// ---------------------------------------------------------------------------
-// Token creation
-// ---------------------------------------------------------------------------
-
 migratedTest('createApiToken stores only the hash and a display prefix', () => {
   const { token, secret } = createApiToken({ name: '  Grafana  ', scopes: ['read', 'read'], expiresInDays: '30' });
   assertMatch(secret, /^prx_[a-f0-9]{64}$/);
@@ -164,10 +156,6 @@ migratedTest('createApiToken rejects invalid name, scopes, and expiry', () => {
   }
   assertEquals(createApiToken({ name: 'n', scopes: ['mcp'], expiresInDays: 'never' }).token.expiresAt, null);
 });
-
-// ---------------------------------------------------------------------------
-// getAuthState
-// ---------------------------------------------------------------------------
 
 for (const mode of ['on', 'oidc'] as const) {
   migratedTest(`getAuthState authenticates a valid token on /api/v1 paths under AUTH=${mode}`, async () => {
@@ -241,10 +229,6 @@ migratedTest('touchLastUsed throttles writes to once per 60 seconds', () => {
   assertNotEquals(apiTokensQueries.list()[0].lastUsedAt, stale);
 });
 
-// ---------------------------------------------------------------------------
-// Scope policy
-// ---------------------------------------------------------------------------
-
 Deno.test('requiredScopeFor maps routes to scopes and fails closed', () => {
   const cases: [string, string, string][] = [
     ['GET', '/api/v1/metrics', 'read'],
@@ -277,7 +261,7 @@ Deno.test('requiredScopeFor maps routes to scopes and fails closed', () => {
     ['GET', '/api/v1/search', 'read'],
     ['GET', '/api/v1/ui-preferences/command-palette-recents', 'read'],
     ['PUT', '/api/v1/ui-preferences/command-palette-recents', 'admin'],
-    // Drift remediation (YAN-514): reconcile is a dry-run preview; suppression/policy writes are admin.
+    // Drift remediation: reconcile is a dry-run preview; suppression/policy writes are admin.
     ['POST', '/api/v1/drift/7/reconcile', 'read'],
     ['GET', '/api/v1/drift/7/remediation-policy', 'read'],
     ['PUT', '/api/v1/drift/7/remediation-policy', 'admin'],

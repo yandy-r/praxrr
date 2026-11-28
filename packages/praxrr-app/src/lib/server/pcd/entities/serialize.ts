@@ -27,10 +27,6 @@ import * as namingQueries from './mediaManagement/naming/index.ts';
 import * as mediaSettingsQueries from './mediaManagement/media-settings/index.ts';
 import * as qualityDefsQueries from './mediaManagement/quality-definitions/index.ts';
 
-// ============================================================================
-// DELAY PROFILES
-// ============================================================================
-
 export async function serializeDelayProfile(cache: PCDCache, name: string): Promise<PortableDelayProfile> {
   const row = await delayProfileQueries.getByName(cache, name);
   if (!row) throw new Error(`Delay profile "${name}" not found`);
@@ -45,10 +41,6 @@ export async function serializeDelayProfile(cache: PCDCache, name: string): Prom
     minimumCfScore: row.minimum_custom_format_score ?? 0,
   };
 }
-
-// ============================================================================
-// REGULAR EXPRESSIONS
-// ============================================================================
 
 export async function serializeRegularExpression(cache: PCDCache, name: string): Promise<PortableRegularExpression> {
   const db = cache.kb;
@@ -77,10 +69,6 @@ export async function serializeRegularExpression(cache: PCDCache, name: string):
     regex101Id: regex.regex101_id || null,
   };
 }
-
-// ============================================================================
-// CUSTOM FORMATS
-// ============================================================================
 
 export async function serializeCustomFormat(cache: PCDCache, name: string): Promise<PortableCustomFormat> {
   const db = cache.kb;
@@ -118,10 +106,6 @@ export async function serializeCustomFormat(cache: PCDCache, name: string): Prom
     })),
   };
 }
-
-// ============================================================================
-// QUALITY PROFILES
-// ============================================================================
 
 export async function serializeQualityProfile(cache: PCDCache, name: string): Promise<PortableQualityProfile> {
   const db = cache.kb;
@@ -173,10 +157,6 @@ export async function serializeQualityProfile(cache: PCDCache, name: string): Pr
     })),
   };
 }
-
-// ============================================================================
-// NAMING
-// ============================================================================
 
 export async function serializeRadarrNaming(cache: PCDCache, name: string): Promise<PortableRadarrNaming> {
   const row = await namingQueries.getRadarrByName(cache, name);
@@ -241,10 +221,6 @@ function requireLidarrNamingField(name: string, field: string, value: string | n
   return value;
 }
 
-// ============================================================================
-// MEDIA SETTINGS
-// ============================================================================
-
 export async function serializeRadarrMediaSettings(cache: PCDCache, name: string): Promise<PortableMediaSettings> {
   const row = await mediaSettingsQueries.getRadarrByName(cache, name);
   if (!row) throw new Error(`Radarr media settings "${name}" not found`);
@@ -280,10 +256,6 @@ export async function serializeLidarrMediaSettings(
     enableMediaInfo: row.enable_media_info,
   };
 }
-
-// ============================================================================
-// QUALITY DEFINITIONS
-// ============================================================================
 
 export async function serializeRadarrQualityDefinitions(
   cache: PCDCache,
@@ -323,10 +295,6 @@ export async function serializeLidarrQualityDefinitions(
     entries: config.entries,
   };
 }
-
-// ============================================================================
-// LIDARR METADATA PROFILES
-// ============================================================================
 
 export async function serializeLidarrMetadataProfile(
   cache: PCDCache,

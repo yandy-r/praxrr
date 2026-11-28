@@ -58,10 +58,6 @@ function stubCurrent(current: readonly TrashIdMapping[], restores: Restore[]): v
   );
 }
 
-// ---------------------------------------------------------------------------
-// normalizeMappings dedup + validation (via diffSourceMappings)
-// ---------------------------------------------------------------------------
-
 Deno.test('diffSourceMappings dedups duplicate identity with identical name (first-write-wins, trim/lowercase)', () => {
   const restores: Restore[] = [];
   stubCurrent([], restores);
@@ -159,10 +155,6 @@ Deno.test('diffSourceMappings sorts normalized output by entityType, entityName,
     for (const restore of restores.reverse()) restore();
   }
 });
-
-// ---------------------------------------------------------------------------
-// computeDiff classification: created / renamed / unchanged / removed
-// ---------------------------------------------------------------------------
 
 Deno.test('diffSourceMappings classifies created, renamed, unchanged, and removed rows', () => {
   const restores: Restore[] = [];

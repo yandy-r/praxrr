@@ -1,5 +1,5 @@
 /**
- * Repair legacy export batch ops (YAN-746): rows written before the export_batch
+ * Repair legacy export batch ops: rows written before the export_batch
  * metadata flag existed. Marking them `export_batch: true` protects them from the next
  * base-sync orphan sweep; orphaned rows are additionally republished when the upstream
  * entity already reflects the exported change, so their SQL is replayed again and the

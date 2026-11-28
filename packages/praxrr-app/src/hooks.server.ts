@@ -368,7 +368,7 @@ const userActionHandle: Handle = ({ event, resolve }) =>
     : withUserOpAction(async () => resolve(event));
 
 /**
- * Request pipeline: CSRF origin gate runs first (YAN-433 / #276) so cross-origin mutations are
+ * Request pipeline: CSRF origin gate runs first so cross-origin mutations are
  * rejected before auth or routing can apply them; auth handling is unchanged.
  */
 export const handle = sequence(csrfGuard, authHandle, userActionHandle);

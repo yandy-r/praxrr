@@ -91,10 +91,6 @@ export type HeartbeatResult =
   | { readonly ok: true; readonly version: string; readonly appName?: string }
   | { readonly ok: false; readonly status?: number };
 
-// ============================================================================
-// DRIFT REMEDIATION (reconcile / acknowledge+snooze / auto) — docs/plans/drift-remediation
-// ============================================================================
-
 /** Per-instance remediation policy. No stored row == `off` (default off, no backfill). */
 export type DriftRemediationMode = 'off' | 'notify' | 'auto';
 

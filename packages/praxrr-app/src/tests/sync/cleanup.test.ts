@@ -400,7 +400,7 @@ Deno.test(
   }
 );
 
-// --- YAN-471 / YAN-444 regressions: cleanup must never delete live configs ---
+// --- Regressions: cleanup must never delete live configs ---
 
 const ZWSP = '\u200B';
 
@@ -796,7 +796,7 @@ Deno.test('executeCleanup: does not delete items whose id and name do not both m
   }
 });
 
-// --- YAN-516: cleanup scoped to the ownership ledger by default ---
+// --- Cleanup scoped to the ownership ledger by default ---
 
 /**
  * Live instance state: 'Live CF'/'Live Profile' are expected (current selection),

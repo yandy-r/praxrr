@@ -12,10 +12,6 @@
 
 import { Database } from '@jsr/db__sqlite';
 
-// ============================================================================
-// CONFIGURATION
-// ============================================================================
-
 const SCHEMA_REPO = 'yandy-r/praxrr-schema';
 const DEFAULT_LOCAL_SCHEMA_PATH = 'packages/praxrr-schema/ops/0.schema.sql';
 const SCHEMA_TOKEN_ENV_VARS = ['PRAXRR_SCHEMA_TOKEN', 'GITHUB_TOKEN', 'GH_TOKEN'] as const;
@@ -40,10 +36,6 @@ const DEFAULT_VERSION = Deno.env.get('PRAXRR_SCHEMA_REF')?.trim() || 'main';
 const SCHEMA_PATH = 'ops/0.schema.sql';
 const OUTPUT_DIR = './packages/praxrr-app/src/lib/shared/pcd';
 const OUTPUT_PATH = `${OUTPUT_DIR}/types.ts`;
-
-// ============================================================================
-// CLI ARGUMENT PARSING
-// ============================================================================
 
 interface CliArgs {
   version: string;
@@ -111,10 +103,6 @@ AUTHENTICATION:
 `);
 }
 
-// ============================================================================
-// SCHEMA FETCHING
-// ============================================================================
-
 function getGitHubHeaders(): HeadersInit {
   for (const envName of SCHEMA_TOKEN_ENV_VARS) {
     const token = Deno.env.get(envName)?.trim();
@@ -163,10 +151,6 @@ async function loadSchemaFromFile(path: string): Promise<string> {
   console.log(`Loading schema from: ${path}`);
   return await Deno.readTextFile(path);
 }
-
-// ============================================================================
-// SQLITE INTROSPECTION
-// ============================================================================
 
 interface ColumnInfo {
   cid: number;
@@ -291,10 +275,6 @@ function introspectDatabase(db: Database): TableInfo[] {
 
   return tableInfos;
 }
-
-// ============================================================================
-// TYPE GENERATION
-// ============================================================================
 
 /**
  * Map SQLite types to TypeScript types
@@ -698,10 +678,6 @@ import type { Generated } from 'kysely';
 
   return lines.join('\n');
 }
-
-// ============================================================================
-// MAIN
-// ============================================================================
 
 async function main(): Promise<void> {
   const args = parseArgs();

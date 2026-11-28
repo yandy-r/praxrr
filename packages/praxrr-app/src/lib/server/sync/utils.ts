@@ -7,10 +7,6 @@ import { Cron } from 'croner';
 import { arrSyncQueries } from '$db/queries/arrSync.ts';
 import { logger } from '$logger/logger.ts';
 
-// =============================================================================
-// Cron utilities
-// =============================================================================
-
 /**
  * Calculate the next run time from a cron expression
  */
@@ -24,10 +20,6 @@ export function calculateNextRun(cronExpr: string | null): string | null {
     return null;
   }
 }
-
-// =============================================================================
-// Startup recovery
-// =============================================================================
 
 /**
  * Recover from interrupted syncs on startup

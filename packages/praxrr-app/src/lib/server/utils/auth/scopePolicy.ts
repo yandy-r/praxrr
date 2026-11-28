@@ -1,5 +1,5 @@
 /**
- * Central route → scope policy for API token principals (YAN-534).
+ * Central route → scope policy for API token principals.
  *
  * Fail-closed: a mutating request that matches no rule needs `admin`. Rules are anchored regexes
  * over whole path segments so a prefix can never over-match a sibling route. Session and bypass
@@ -19,7 +19,7 @@ const SEGMENT = '[^/]+';
 
 const MCP_ROUTE = /^\/api\/v1\/mcp\/?$/;
 
-/** Long-lived SSE stream (YAN-593): read-only hints; any token holding `read` may subscribe. */
+/** Long-lived SSE stream: read-only hints; any token holding `read` may subscribe. */
 const EVENTS_ROUTE = /^\/api\/v1\/events\/?$/;
 
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];

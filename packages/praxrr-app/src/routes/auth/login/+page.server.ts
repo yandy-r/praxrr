@@ -40,7 +40,6 @@ export const actions: Actions = {
     const username = (formData.get('username') as string)?.trim();
     const password = formData.get('password') as string;
 
-    // Validation
     if (!username || !password) {
       return fail(400, { error: 'Username and password are required', username });
     }
@@ -59,7 +58,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid username or password', username });
     }
 
-    // Verify password
     const valid = await verifyPassword(password, user.password_hash);
     if (!valid) {
       const ip = getClientIp(event);
@@ -77,7 +75,6 @@ export const actions: Actions = {
     const userAgent = request.headers.get('user-agent') ?? '';
     const parsed = parseUserAgent(userAgent);
 
-    // Create session with metadata
     const durationHours = authSettingsQueries.getSessionDurationHours();
     const sessionToken = sessionsQueries.create(user.id, durationHours, {
       ipAddress,
@@ -92,11 +89,9 @@ export const actions: Actions = {
       meta: { username, ip: ipAddress, browser: parsed.browser, device: parsed.deviceType },
     });
 
-    // Set session cookie
     const expires = new Date(Date.now() + durationHours * 60 * 60 * 1000);
     cookies.set('session', sessionToken, sessionCookieOptions(event, expires));
 
-    // Redirect to home
     throw redirect(303, '/');
   },
 };

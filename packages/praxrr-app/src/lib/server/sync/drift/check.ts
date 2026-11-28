@@ -36,10 +36,6 @@ const SOURCE = 'DriftCheck';
 /** Default wall-clock budget for the full section fetch+diff of a single instance. */
 export const DEFAULT_DRIFT_BUDGET_MS = 20_000;
 
-// ============================================================================
-// DEPS (injectable so the module stays unit-testable)
-// ============================================================================
-
 export interface DriftCheckDeps {
   /** Runs the live-vs-desired section diff for an instance. */
   readonly generatePreview: (input: GeneratePreviewInput) => Promise<GeneratePreviewResult>;
@@ -138,10 +134,6 @@ export const defaultDriftCheckDeps: DriftCheckDeps = {
   now: () => Date.now(),
   budgetMs: DEFAULT_DRIFT_BUDGET_MS,
 };
-
-// ============================================================================
-// PURE CORE
-// ============================================================================
 
 const ACTION_CATEGORY: Record<'create' | 'update' | 'delete', DriftCategory> = {
   update: 'drift',
@@ -333,10 +325,6 @@ export function driftSignature(changes: readonly DriftEntityChange[]): string | 
       .map(driftEntityKey)
   );
 }
-
-// ============================================================================
-// IO SHELL — never throws; always returns a status
-// ============================================================================
 
 const BUDGET_EXCEEDED = Symbol('drift-budget-exceeded');
 

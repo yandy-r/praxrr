@@ -1,16 +1,8 @@
 import { type ParityEntity } from './parity.ts';
 import { type ArrWorkflowSurface, type ArrAppType } from './capabilities.ts';
 
-// ============================================================================
-// CATALOG SCOPE
-// ============================================================================
-
 /** A semantic difference belongs to either a parity entity or a workflow surface. */
 export type ParityScope = ParityEntity | ArrWorkflowSurface;
-
-// ============================================================================
-// CATALOG ENTRY
-// ============================================================================
 
 /**
  * One curated, per-`arr_type` fact about same-API-shape/different-domain-semantics
@@ -26,10 +18,6 @@ export interface ArrSemanticDifference {
   suggestion?: string;
   sourceRefs: string[];
 }
-
-// ============================================================================
-// CATALOG
-// ============================================================================
 
 /**
  * Curated semantic-divergence catalog. Each entry's `detail` explains why the

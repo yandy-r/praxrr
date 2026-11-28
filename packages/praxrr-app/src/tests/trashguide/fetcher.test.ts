@@ -156,10 +156,6 @@ async function expectDiscoveryFetcherError(
   }
 }
 
-// ---------------------------------------------------------------------------
-// classifyGitError — exercised indirectly through fetchTrashGuideSource's git flow
-// ---------------------------------------------------------------------------
-
 Deno.test({
   name: 'fetchTrashGuideSource classifies branch/ref git stderr as git_ref_error',
   sanitizeResources: false,
@@ -338,10 +334,8 @@ Deno.test({
   },
 });
 
-// ---------------------------------------------------------------------------
 // normalizeMetadataPath — security boundary exercised through discoverTrashGuideFiles
 // (custom_formats is the first ALL_METADATA_KEYS entry, so it is normalized first)
-// ---------------------------------------------------------------------------
 
 Deno.test({
   name: 'discoverTrashGuideFiles rejects metadata paths that escape the repository root',
@@ -428,10 +422,6 @@ Deno.test({
     assertStringIncludes(error.message, nulPath);
   },
 });
-
-// ---------------------------------------------------------------------------
-// readMetadata — error paths exercised through discoverTrashGuideFiles
-// ---------------------------------------------------------------------------
 
 Deno.test({
   name: 'discoverTrashGuideFiles surfaces metadata_missing when metadata.json is absent',
@@ -547,10 +537,6 @@ Deno.test({
     });
   },
 });
-
-// ---------------------------------------------------------------------------
-// fetchTrashGuideSource — clone / pull orchestration
-// ---------------------------------------------------------------------------
 
 Deno.test({
   name: 'fetchTrashGuideSource clones from a local-path source and discovers files',
@@ -764,10 +750,6 @@ Deno.test({
   },
 });
 
-// ---------------------------------------------------------------------------
-// walkDirectoryForJson — recursion, sorting, mid-walk failure context
-// ---------------------------------------------------------------------------
-
 Deno.test({
   name: 'discoverTrashGuideFiles wraps a mid-walk nested directory read error with child path context',
   sanitizeResources: false,
@@ -833,10 +815,6 @@ Deno.test({
     });
   },
 });
-
-// ---------------------------------------------------------------------------
-// Preserved original coverage: top-level configured directory read failure
-// ---------------------------------------------------------------------------
 
 Deno.test({
   name: 'discoverTrashGuideFiles wraps directory read errors with contextual fetcher error',

@@ -8,7 +8,7 @@ import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
 import { overrideConflict } from '$pcd/conflicts/override.ts';
 
 /**
- * YAN-465: a failed conflict override used to leave the user op `dropped` (and the conflict
+ * A failed conflict override used to leave the user op `dropped` (and the conflict
  * gone). These tests drive the real override path against a migrated scratch DB and assert the op
  * is restored to `published` and still listed as a conflict.
  */
@@ -120,10 +120,8 @@ overrideTest('overrideConflict restores the op when the entity override throws',
   assertEquals(conflictedHistoryRows(opId).length, conflictedBefore + 1);
 });
 
-// ---------------------------------------------------------------------------
 // Partial writes: a custom_format create override writes a published user op (and recompiles)
 // in its first step; a later step throws. The whole attempt must be undone.
-// ---------------------------------------------------------------------------
 
 const SCHEMA_OPS_DIR = new URL('../../../../../praxrr-schema/ops/', import.meta.url).pathname;
 

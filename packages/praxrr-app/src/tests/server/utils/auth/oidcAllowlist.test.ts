@@ -1,5 +1,5 @@
 /**
- * Pure unit tests for the OIDC sign-in allowlist (YAN-436): parsing (trimming, empties,
+ * Pure unit tests for the OIDC sign-in allowlist: parsing (trimming, empties,
  * @domain entries, invalid domains, allowAll truthy values) and evaluation (subject match,
  * verified-email match, unverified-email denial, exact domain matching, groups as string or
  * array, fail-closed not-configured, allow-all only without lists, lists authoritative).
@@ -289,7 +289,7 @@ Deno.test('OIDC token verification requires a non-empty subject and numeric expi
   verifyIdToken(claims, options);
 });
 
-// --- ASCII-only case folding and punycode domains (YAN-1601) ------------------------------------
+// --- ASCII-only case folding and punycode domains ------------------------------------
 
 function verifiedClaims(email: string): { sub: string; email: string; email_verified: true } {
   return { sub: 'x', email, email_verified: true };

@@ -754,7 +754,6 @@ export const POST: RequestHandler = async ({ request }) => {
     const customFormatsByName = trashCustomFormatsByNameBySource.get(profile.sourceId) ?? new Map();
     const mappedNamesByTrashId = trashMappingNamesBySource.get(profile.sourceId) ?? new Map();
 
-    // Lazily create the per-source CF definitions map.
     if (!trashCustomFormatsByKeyBySource.has(profile.sourceId)) {
       trashCustomFormatsByKeyBySource.set(profile.sourceId, new Map());
     }
@@ -823,7 +822,6 @@ export const POST: RequestHandler = async ({ request }) => {
       }
     }
 
-    // Resolve CF groups that include this profile.
     const cfGroups = trashCfGroupsBySource.get(profile.sourceId) ?? [];
     for (const group of cfGroups) {
       const profileIncluded = groupIncludesProfile(group, profile);

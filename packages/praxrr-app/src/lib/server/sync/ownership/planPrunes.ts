@@ -1,5 +1,5 @@
 /**
- * Pure prune planner for ledger-owned Arr entities (YAN-516).
+ * Pure prune planner for ledger-owned Arr entities.
  *
  * A ledger row becomes a prune candidate only when a live entity with the same
  * remote id carries the exact recorded name, the name is neither desired nor

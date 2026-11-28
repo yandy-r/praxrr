@@ -85,8 +85,6 @@ class SetupProgressTest extends BaseTest {
   }
 
   runTests(): void {
-    // ---- assertSafeArrUrl (pure function, no DB) ----
-
     this.test('assertSafeArrUrl rejects cloud metadata and link-local addresses', () => {
       assertThrows(() => assertSafeArrUrl('http://169.254.169.254'));
       assertThrows(() => assertSafeArrUrl('http://0.0.0.0'));
@@ -109,8 +107,6 @@ class SetupProgressTest extends BaseTest {
       assertSafeArrUrl('http://[::1]');
       assertSafeArrUrl('http://[2606:4700:4700::1111]');
     });
-
-    // ---- setupStateQueries wizard methods (real DB) ----
 
     this.test('setWizardStep advances the current step and rejects an invalid step', async (context) => {
       await this.withSetupStateDatabase(context, () => {
@@ -176,8 +172,6 @@ class SetupProgressTest extends BaseTest {
       });
     });
 
-    // ---- resolveResumeStep ----
-
     this.test('resolveResumeStep returns the first incomplete step', () => {
       assertEquals(
         resolveResumeStep({ hasArrInstance: false, hasDatabase: true, hasProfileSelections: true }),
@@ -196,8 +190,6 @@ class SetupProgressTest extends BaseTest {
         'preview-sync'
       );
     });
-
-    // ---- resolveSetupChecklist ----
 
     this.test('resolveSetupChecklist shows k/3 progress only after a skip, outside wizard/auth', async (context) => {
       await this.withSetupStateDatabase(context, () => {
@@ -261,8 +253,6 @@ class SetupProgressTest extends BaseTest {
       });
     });
 
-    // ---- getSetupProgress ----
-
     this.test('getSetupProgress reports nothing configured for a fresh install', () => {
       this.patch(arrInstancesQueries, 'getAll', () => []);
       this.patch(databaseInstancesQueries, 'getAll', () => []);
@@ -273,8 +263,6 @@ class SetupProgressTest extends BaseTest {
         hasProfileSelections: false,
       });
     });
-
-    // ---- resolveWizardRedirect ----
 
     this.test('resolveWizardRedirect sends bare navigations to /setup while the wizard is running', () => {
       this.patch(setupStateQueries, 'wizardShouldRun', () => true);
@@ -300,8 +288,6 @@ class SetupProgressTest extends BaseTest {
       this.patch(setupStateQueries, 'wizardShouldRun', () => false);
       assertEquals(resolveWizardRedirect(buildNavigationEvent('/', 'GET')), null);
     });
-
-    // ---- assertSetupInProgress ----
 
     this.test('assertSetupInProgress throws 403 once the wizard is no longer running', () => {
       this.patch(setupStateQueries, 'wizardShouldRun', () => false);

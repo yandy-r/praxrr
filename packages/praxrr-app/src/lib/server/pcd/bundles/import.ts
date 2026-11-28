@@ -76,10 +76,6 @@ export interface ImportedBundleEntity {
 }
 const ALL_LAYERS = new Set<'schema' | 'base' | 'tweaks' | 'user'>(['schema', 'base', 'tweaks', 'user']);
 
-// ============================================================================
-// PUBLIC TYPES
-// ============================================================================
-
 export type BundleOutcomeAction = 'create' | 'skip' | 'rename' | 'overwrite' | 'error';
 
 export interface BundleEntityOutcome {
@@ -151,10 +147,6 @@ export class BundleImportFailedError extends Error {
   }
 }
 
-// ============================================================================
-// VALIDATION
-// ============================================================================
-
 /**
  * Validate every entry's portable payload (the per-type shape checks the legacy import route
  * applies). Returns an error message or null.
@@ -196,10 +188,6 @@ export function validateBundleEntries(bundle: PcdBundle): string | null {
   }
   return null;
 }
-
-// ============================================================================
-// PLANNING
-// ============================================================================
 
 const ENTITY_TABLES: Record<EntityType, string> = {
   delay_profile: 'delay_profiles',
@@ -438,10 +426,6 @@ function assertCacheReflected(databaseId: number, plan: BundlePlan, justApplied:
     );
   }
 }
-
-// ============================================================================
-// ENTITY EXECUTION (shared by sandbox and live)
-// ============================================================================
 
 function assertWriteOk(result: unknown, context: string): void {
   if (isFailedWriteResult(result)) {
@@ -772,10 +756,6 @@ async function overwriteEntity(databaseId: number, layer: OperationLayer, planne
   }
 }
 
-// ============================================================================
-// SANDBOX (dry run / preflight)
-// ============================================================================
-
 /**
  * Execute the plan against an ephemeral writable cache. Each entity runs in its own SAVEPOINT so a
  * failing entity leaves no partial writes behind. Entities with unresolved references or `skip`
@@ -840,10 +820,6 @@ function withErrors(outcomes: BundleEntityOutcome[], errors: readonly BundleImpo
     return error ? { ...outcome, action: 'error' as const, error: error.error } : outcome;
   });
 }
-
-// ============================================================================
-// ENTRY POINT
-// ============================================================================
 
 /**
  * Test seam (mirrors `_serializeDependencies` / `_deserializeDependencies` in the pcd routes):

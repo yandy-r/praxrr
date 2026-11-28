@@ -39,10 +39,6 @@ import type {
   ResolvedReaderFn,
 } from './types.ts';
 
-// ============================================================================
-// ERRORS
-// ============================================================================
-
 /**
  * Thrown for caller-input problems: missing/unmapped arrType for a per-arr entity
  * type, an arrType supplied for an arr-agnostic entity type, or an unknown
@@ -126,10 +122,6 @@ async function invokeReader(
   }
 }
 
-// ============================================================================
-// DISPATCH TABLES
-// ============================================================================
-
 export const ARR_AGNOSTIC_READERS: Readonly<Record<ArrAgnosticEntityType, ResolvedReaderFn>> = {
   delayProfile: serializeDelayProfile,
   regularExpression: serializeRegularExpression,
@@ -183,10 +175,6 @@ function isPerArrEntityType(entityType: string): entityType is PerArrEntityType 
   return PER_ARR_ENTITY_TYPES.has(entityType);
 }
 
-// ============================================================================
-// READ DISPATCH
-// ============================================================================
-
 /**
  * Reads a single resolved entity by dispatching to the matching `serialize*` reader.
  *
@@ -229,10 +217,6 @@ export async function readResolvedEntity(
 
   throw new ResolvedConfigValidationError(`Unknown resolved entity type "${entityType}"`);
 }
-
-// ============================================================================
-// NAME LISTING
-// ============================================================================
 
 function assertNoArrType(entityType: ArrAgnosticEntityType, arrType: ArrAppType | undefined): void {
   if (arrType !== undefined) {

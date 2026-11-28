@@ -1,4 +1,4 @@
-// YAN-746 regression: legacy export batch ops (written before the export_batch metadata
+// Regression: legacy export batch ops (written before the export_batch metadata
 // flag existed) must be repairable explicitly: published rows get flagged, orphaned rows
 // are republished only when the upstream entity is unchanged, stale ones are skipped.
 

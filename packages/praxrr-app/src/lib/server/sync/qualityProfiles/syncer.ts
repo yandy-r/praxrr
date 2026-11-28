@@ -1321,7 +1321,7 @@ export class QualityProfileSyncer extends BaseSyncer {
       });
     }
 
-    // Persisted per-(instance, source) namespace (YAN-443): `allocate` for real syncs, read-only
+    // Persisted per-(instance, source) namespace: `allocate` for real syncs, read-only
     // `predict` for previews. Cleanup reads the same rows.
     const { plan, blockedSourceIds } = await planTrashNamespaces(this.instanceId, resolutions, trashNamespaceMode, () =>
       this.hasPriorTrashSync()
@@ -1360,7 +1360,7 @@ export class QualityProfileSyncer extends BaseSyncer {
 
   /**
    * Whether this Arr already holds TRaSH-suffixed items, i.e. TRaSH profiles were synced here
-   * under the pre-YAN-443 positional scheme. The live Arr is the ground truth: the app DB has no
+   * under the pre-namespace positional scheme. The live Arr is the ground truth: the app DB has no
    * reliable record (TRaSH per-source `last_synced_at` is never written by the sync path, the QP
    * section `last_synced_at` is reset whenever selections are saved, and sync history is pruned by
    * retention and does not record TRaSH sources). Only consulted when the instance has no

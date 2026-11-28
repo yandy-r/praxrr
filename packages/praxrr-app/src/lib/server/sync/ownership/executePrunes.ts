@@ -1,5 +1,5 @@
 /**
- * Execute reviewed prune deletes for ledger-owned Arr entities (YAN-516).
+ * Execute reviewed prune deletes for ledger-owned Arr entities.
  *
  * Validate reviewed snapshots before the batch, then re-read each entity immediately
  * before DELETE. Surviving profiles protect their scored formats. HTTP 404 counts

@@ -386,10 +386,6 @@ function migratedTest(name: string, fn: () => Promise<void> | void): void {
   });
 }
 
-// ============================================================================
-// presets
-// ============================================================================
-
 Deno.test('goals presets: returns the catalog, axes, and engine version', async () => {
   const response: Response = await presetsRoute.GET({} as Parameters<typeof presetsRoute.GET>[0]);
   assertEquals(response.status, 200);
@@ -420,10 +416,6 @@ Deno.test('goals presets: arrType=lidarr returns the audio presets and hides vid
   assert(!body.axes.some((axis) => axis.key === 'hdrPreference' || axis.key === 'resolutionCeiling'));
   assertEquals(body.engineVersion, '2');
 });
-
-// ============================================================================
-// preview (non-persisting)
-// ============================================================================
 
 Deno.test('goals preview: returns the plan + config diff without persisting', async () => {
   await withGoalsFixture(async (databaseId, current) => {
@@ -634,10 +626,6 @@ Deno.test('goals preview: validation and missing-cache errors', async () => {
   );
   assertEquals(getErrorStatus(notFound), 404);
 });
-
-// ============================================================================
-// apply validation
-// ============================================================================
 
 Deno.test('goals apply: logs one server-derived decision event after persistence succeeds', async () => {
   const logs: ApplyLogCall[] = [];
@@ -872,10 +860,6 @@ Deno.test('goals apply: a value-guard gate rejection maps to 409 (not 500) and d
   assertEquals(logs, []);
 });
 
-// ============================================================================
-// binding (real migrated app DB)
-// ============================================================================
-
 migratedTest('goals binding: null when unbound, then reflects an upserted binding', async () => {
   const databaseId = databaseInstancesQueries.create({
     uuid: crypto.randomUUID(),
@@ -995,10 +979,6 @@ Deno.test('goals binding: empty or missing databaseId query param -> 400 (not a 
   assertEquals(getErrorStatus(missing), 400);
 });
 
-// ============================================================================
-// reconcile (unit — stubbed deps)
-// ============================================================================
-
 Deno.test('goals reconcile: re-drives the recorded intent and logs once when residual ops persist (#236)', async () => {
   const logs: ApplyLogCall[] = [];
   const response = await reconcileRoute._handleGoalReconcileRequest(
@@ -1065,10 +1045,6 @@ Deno.test('goals reconcile: an engine-version mismatch is a 409 before any write
   assertEquals(getErrorStatus(rejected), 409);
   assertEquals(persistCalls, 0);
 });
-
-// ============================================================================
-// apply status (real migrated app DB)
-// ============================================================================
 
 migratedTest('goals apply status: null when no attempt, then reflects the latest journal row (#236)', async () => {
   const databaseId = databaseInstancesQueries.create({

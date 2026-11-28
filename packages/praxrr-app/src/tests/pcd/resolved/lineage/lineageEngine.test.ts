@@ -180,10 +180,6 @@ function byPath(lineage: FieldLineage[], path: string): FieldLineage {
   return found;
 }
 
-// ============================================================================
-// AC1 + AC2 + AC3 + AC7 — custom format scalar lineage across four sources
-// ============================================================================
-
 Deno.test(
   'lineage: explicit base-op value equal to default is distinct from implicit schema-default (AC3/AC7)',
   async () => {
@@ -249,10 +245,6 @@ Deno.test(
   }
 );
 
-// ============================================================================
-// AC2 — four distinct sources (schema-default, base-op, tweaks-op, user-op)
-// ============================================================================
-
 Deno.test('lineage: distinguishes schema-default / base-op / tweaks-op / user-op (AC2, last-writer-wins)', async () => {
   const fixture = await setUp({
     baseOps: [makeOp({ id: 1, sql: "INSERT INTO custom_formats (name, description) VALUES ('CF', 'base desc')" })],
@@ -278,10 +270,6 @@ Deno.test('lineage: distinguishes schema-default / base-op / tweaks-op / user-op
     await fixture.cleanup();
   }
 });
-
-// ============================================================================
-// AC4 — dropped / skipped / conflicted / pending never get false lineage
-// ============================================================================
 
 Deno.test('lineage: a skipped establishing op is excluded and re-resolves to the prior writer (AC4)', async () => {
   const fixture = await setUp({
@@ -341,10 +329,6 @@ Deno.test('lineage: a pending value-guard conflict forces every field ambiguous 
     await fixture.cleanup();
   }
 });
-
-// ============================================================================
-// Nested lists + user-created entity
-// ============================================================================
 
 Deno.test('lineage: nested custom-format condition fields are attributed (AC1 nested lists)', async () => {
   const fixture = await setUp({
@@ -425,10 +409,8 @@ Deno.test('lineage: a key-column rename keeps prior-writer attribution on the re
   }
 });
 
-// ============================================================================
 // AC6 — end-to-end resolution for a per-Arr family (naming) and the metadata profile
 // (whose child tables use divergent type_id / status_id business keys).
-// ============================================================================
 
 Deno.test('lineage: per-Arr radarr naming resolves scalar leaves end-to-end (AC6 arr mapping)', async () => {
   const fixture = await setUp({

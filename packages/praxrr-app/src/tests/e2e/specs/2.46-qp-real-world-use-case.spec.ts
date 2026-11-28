@@ -46,10 +46,6 @@ const MOBILE_VIEWPORT = { width: 600, height: 800 };
 const DESKTOP_VIEWPORT = { width: 1280, height: 720 };
 const PRERELEASE_MEMBERS = ['CAM', 'DVDSCR', 'REGIONAL', 'TELECINE', 'TELESYNC', 'WORKPRINT'];
 
-// ---------------------------------------------------------------------------
-// Local helpers
-// ---------------------------------------------------------------------------
-
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -203,10 +199,8 @@ async function moveQualityToIndex(page: Page, itemName: string, targetIdx: numbe
   }
 }
 
-// ---------------------------------------------------------------------------
 // Shared setup: make all changes on both databases, push dev, pull local.
 // Returns AMZN scores needed for verification.
-// ---------------------------------------------------------------------------
 
 interface SetupResult {
   localId: number;
@@ -386,10 +380,6 @@ async function setupDatabasesAndSync(page: Page, devId: number, conflictStrategy
 
   return { localId, amznScore1, amznScore2 };
 }
-
-// ---------------------------------------------------------------------------
-// Test suite
-// ---------------------------------------------------------------------------
 
 test.describe('2.46 QP real world use case — multi-surface conflict', () => {
   test.describe.configure({ timeout: 240_000 });

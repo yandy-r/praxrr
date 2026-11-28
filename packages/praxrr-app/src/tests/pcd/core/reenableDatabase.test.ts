@@ -17,7 +17,7 @@ import { pcdManager, ReenableError } from '$pcd/index.ts';
 import { bundleTest, createPcd, liveCache, namesIn, regexData, seedEntity } from '../bundles/bundleTestHelpers.ts';
 
 /**
- * YAN-748: `database_instances.enabled` was cleared on a failed cache build but nothing ever set
+ * `database_instances.enabled` was cleared on a failed cache build but nothing ever set
  * it back. Re-enable must recompile first and only then flip the flag; a still-broken database
  * stays disabled and is never served.
  */

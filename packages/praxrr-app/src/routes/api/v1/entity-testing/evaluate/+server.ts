@@ -39,7 +39,6 @@ export const POST: RequestHandler = async ({ request }) => {
     throw error(400, 'Missing or empty releases array');
   }
 
-  // Check parser health
   const parserAvailable = await isParserHealthy();
   if (!parserAvailable) {
     return json({
@@ -76,13 +75,11 @@ export const POST: RequestHandler = async ({ request }) => {
     } satisfies EvaluateResponse);
   }
 
-  // Get the PCD cache for CF evaluation
   const cache = pcdManager.getCache(databaseId);
   if (!cache) {
     throw error(404, 'Database not found or cache not available');
   }
 
-  // Get all custom formats with conditions
   const customFormats = await getAllConditionsForEvaluation(cache);
 
   // Extract all unique patterns and match them against all release titles (with caching)
@@ -90,15 +87,12 @@ export const POST: RequestHandler = async ({ request }) => {
   const releaseTitles = releases.map((r) => r.title);
   const patternMatchResults = await matchPatternsBatch(releaseTitles, allPatterns);
 
-  // Evaluate each release against all custom formats
   const evaluations: ReleaseEvaluation[] = releases.map((release) => {
     const cacheKey = `${release.title}:${release.type}`;
     const parsed = parseResults.get(cacheKey) ?? null;
 
-    // Get pattern matches for this release title
     const patternMatches = patternMatchResults?.get(release.title);
 
-    // Evaluate against all custom formats
     const cfMatches: Record<string, boolean> = {};
     for (const cf of customFormats) {
       if (cf.conditions.length === 0) {

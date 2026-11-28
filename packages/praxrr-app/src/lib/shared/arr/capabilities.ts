@@ -6,10 +6,6 @@ import {
 
 export type ArrAppType = SharedArrAppType;
 
-// ============================================================================
-// TYPE ALIASES
-// ============================================================================
-
 /** Concrete Arr application type (excludes the 'all' meta-type) */
 /** Icon key used to resolve app-specific icon assets */
 export type ArrIconKey = ArrAppType;
@@ -19,10 +15,6 @@ export type ArrConditionTargetType = ArrType;
 
 /** CSS color value for condition-target checkboxes */
 export type ArrConditionTargetCheckboxColor = 'accent' | `var(--arr-${ArrAppType}-color)`;
-
-// ============================================================================
-// CAPABILITY SURFACES
-// ============================================================================
 
 /** Feature surfaces driven by page/route access */
 export type ArrWorkflowSurface = 'instances' | 'library' | 'releases' | 'rename' | 'upgrades';
@@ -61,10 +53,6 @@ void ARR_CAPABILITY_KEY_NON_REGRESSION_CHECK;
 
 /** Union of all feature surfaces for generic lookups */
 export type ArrFeature = ArrWorkflowSurface | ArrSyncSurface;
-
-// ============================================================================
-// CAPABILITY INTERFACES
-// ============================================================================
 
 export interface ArrCapabilities {
   workflows: Record<ArrWorkflowSurface, boolean>;
@@ -135,10 +123,6 @@ const LIDARR_CAPABILITIES = {
     metadata_profiles: true,
   },
 } as const satisfies ArrCapabilities;
-
-// ============================================================================
-// APP REGISTRY
-// ============================================================================
 
 export const ARR_APPS = {
   radarr: {
@@ -236,10 +220,6 @@ void ARR_APP_KEY_NON_REGRESSION_CHECK;
 void ARR_MEDIA_MANAGEMENT_SYNC_CAPABILITY_NON_REGRESSION_CHECK;
 void ARR_METADATA_PROFILES_SYNC_CAPABILITY_NON_REGRESSION_CHECK;
 
-// ============================================================================
-// DERIVED CONSTANTS
-// ============================================================================
-
 export const ARR_APP_TYPES = SHARED_ARR_APP_TYPES;
 
 /** Order for displaying arr target badges (all, then radarr, sonarr, lidarr) */
@@ -262,10 +242,6 @@ export const ARR_CONDITION_TARGET_OPTIONS: ArrConditionTargetOption[] = [
   }),
 ];
 
-// ============================================================================
-// TYPE GUARDS
-// ============================================================================
-
 /**
  * Check whether a value matches a supported Arr app type.
  *
@@ -276,18 +252,10 @@ export function isArrAppType(value: string): value is ArrAppType {
   return Object.hasOwn(ARR_APPS, value);
 }
 
-// ============================================================================
-// ACCESSORS
-// ============================================================================
-
 /** Return the full metadata record for an Arr app */
 export function getArrAppMetadata(type: ArrAppType): ArrAppMetadata {
   return ARR_APPS[type];
 }
-
-// ============================================================================
-// PREDICATES
-// ============================================================================
 
 /** Check whether an Arr app supports a given workflow surface */
 export function supportsArrWorkflow(type: ArrAppType, workflow: ArrWorkflowSurface): boolean {

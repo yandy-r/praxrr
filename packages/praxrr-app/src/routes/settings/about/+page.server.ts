@@ -29,7 +29,6 @@ function getVersionStatus(currentVersion: string, latestVersion: string | undefi
     return 'dev-build';
   }
 
-  // Remove 'v' prefix if present
   const current = currentVersion.replace(/^v/, '');
   const latest = latestVersion.replace(/^v/, '');
 
@@ -38,17 +37,14 @@ function getVersionStatus(currentVersion: string, latestVersion: string | undefi
     return 'dev-build';
   }
 
-  // Compare versions semantically
   const comparison = compareVersions(current, latest);
 
   if (comparison > 0) {
     // Current version is greater than latest release - must be a dev build
     return 'dev-build';
   } else if (comparison === 0) {
-    // Versions are equal
     return 'up-to-date';
   } else {
-    // Current version is less than latest release
     return 'out-of-date';
   }
 }
@@ -88,7 +84,6 @@ export const load = ({ fetch }) => {
       current: currentMigrationVersion,
       applied: migrationsWithLatest,
     },
-    // Stream the releases data
     streamed: {
       releasesData: releasesPromise,
     },

@@ -151,7 +151,7 @@ function installQueryShims(databaseId: number): QueryStateResult {
     return operations.find((op) => op.id === id);
   }) as never);
 
-  // importBaseOps snapshots every op before importing so a failed import can roll back (YAN-466).
+  // importBaseOps snapshots every op before importing so a failed import can roll back.
   patch(pcdOpsQueries as Record<string, unknown>, 'listByDatabase', ((
     searchDatabaseId: number,
     origin?: 'base' | 'user'

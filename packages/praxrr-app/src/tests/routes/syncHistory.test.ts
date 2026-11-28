@@ -27,14 +27,12 @@ type ErrorResponse = { error: string };
 
 const FORMULA_PREFIXES = ['=', '+', '-', '@', '\t', '\r', '\n', '＝', '＋', '－', '＠'] as const;
 
-// ============================================================================
 // DB BOOTSTRAP -- mirrors tests/routes/drift.test.ts: point the db singleton at a
 // scratch SQLite file under a fresh temp base path, run the full migration chain
 // (so migration 20260710 creates the sync_history tables + settings singleton in
 // their real context), invoke the body, then tear the connection down. The job
 // dispatcher is stopped in finally so the settings PATCH path (which pokes the
 // dispatcher when scheduling cleanup) never leaks a timer across tests.
-// ============================================================================
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({
@@ -149,10 +147,6 @@ function settingsPatchEvent(rawBody: string): SettingsPatchEvent {
   return { request } as unknown as SettingsPatchEvent;
 }
 
-// ============================================================================
-// LIST ENDPOINT -- GET /sync-history
-// ============================================================================
-
 migratedTest('GET /sync-history: filters by instanceId + arrType with per-Arr correctness', async () => {
   const radarrId = createInstance('radarr');
   const sonarrId = createInstance('sonarr');
@@ -220,10 +214,6 @@ migratedTest('GET /sync-history: 400 on a non-numeric instanceId filter', async 
   assert(body.error.includes('instanceId'));
 });
 
-// ============================================================================
-// DETAIL ENDPOINT -- GET /sync-history/{id}
-// ============================================================================
-
 migratedTest('GET /sync-history/{id}: unknown id returns 404', async () => {
   const response = await GET_DETAIL(detailEvent('999999'));
   assertEquals(response.status, 404);
@@ -276,10 +266,6 @@ migratedTest('GET /sync-history/{id}: 200 returns the full diff for a seeded run
   assertEquals(body.sectionResults[1].errorCode, 'internal');
 });
 
-// ============================================================================
-// EXPORT ENDPOINT -- GET /sync-history/export
-// ============================================================================
-
 migratedTest('GET /sync-history/export?format=json: JSON attachment whose body is an array', async () => {
   const radarrId = createInstance('radarr');
   seedRow({ arrInstanceId: radarrId });
@@ -321,10 +307,6 @@ migratedTest('GET /sync-history/export?format=csv: CSV attachment with RFC-4180 
   assert(csv.includes('"Radarr, ""Main"""'));
   assert(csv.includes(GENERIC_SYNC_ERROR_TEXT));
 });
-
-// ============================================================================
-// SETTINGS ENDPOINT -- GET + PATCH /sync-history/settings
-// ============================================================================
 
 migratedTest('GET /sync-history/settings: 200 returns the settings shape', async () => {
   const response = await GET_SETTINGS(settingsGetEvent());
@@ -371,10 +353,6 @@ migratedTest('PATCH /sync-history/settings: retentionDays=0 returns 400', async 
   assert(body.error.includes('retentionDays'));
 });
 
-// ============================================================================
-// REVIEW FIXES -- CSV formula injection + strict/inclusive date bounds
-// ============================================================================
-
 migratedTest('GET /sync-history/export?format=csv: neutralizes every spreadsheet formula prefix', async () => {
   const radarrId = createInstance('radarr');
   const payloads = FORMULA_PREFIXES.map((prefix) => `${prefix}formula, "quoted"\r\nnext`);
@@ -411,10 +389,6 @@ migratedTest('GET /sync-history: 400 on a loose date bound SQLite cannot parse',
   const response = await GET_LIST(listEvent('from=2026-07'));
   assertEquals(response.status, 400);
 });
-
-// ============================================================================
-// SANITIZATION -- stored + legacy raw rows never expose raw bodies
-// ============================================================================
 
 migratedTest(
   'sync-history routes: raw upstream error text is scrubbed at write AND legacy rows are sanitized at read',

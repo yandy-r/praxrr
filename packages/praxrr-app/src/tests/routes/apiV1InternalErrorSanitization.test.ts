@@ -2,7 +2,7 @@
 /// <reference path="../../app.d.ts" />
 
 /**
- * YAN-1685: non-Arr `/api/v1/**` routes must return a fixed message plus a stable `code` on 5xx and
+ * Non-Arr `/api/v1/**` routes must return a fixed message plus a stable `code` on 5xx and
  * log the raw error through the sanitizing logger, while 4xx validation messages stay unchanged.
  */
 
@@ -102,10 +102,6 @@ function sessionLocals(userId: number): App.Locals {
   } as App.Locals;
 }
 
-// ---------------------------------------------------------------------------
-// Shared helper
-// ---------------------------------------------------------------------------
-
 Deno.test('internalErrorResponse returns a fixed message + code and logs the raw error', async () => {
   const restores: Restore[] = [];
   const logged = captureErrorLogs(restores);
@@ -122,10 +118,6 @@ Deno.test('internalErrorResponse returns a fixed message + code and logs the raw
     restoreAll(restores);
   }
 });
-
-// ---------------------------------------------------------------------------
-// ui-preferences
-// ---------------------------------------------------------------------------
 
 Deno.test('ui-preferences GET 5xx hides the raw read error', async () => {
   const restores: Restore[] = [];
@@ -183,10 +175,6 @@ Deno.test('ui-preferences PATCH 5xx hides the raw save error; 4xx validation tex
     restoreAll(restores);
   }
 });
-
-// ---------------------------------------------------------------------------
-// Snapshot rollback
-// ---------------------------------------------------------------------------
 
 function rollbackDatabase(): DatabaseInstance {
   return { id: 5, name: 'rollback-db', enabled: 1 } as unknown as DatabaseInstance;
@@ -258,10 +246,6 @@ Deno.test('snapshot rollback 4xx stale error keeps its specific message', async 
   }
 });
 
-// ---------------------------------------------------------------------------
-// Sync preview
-// ---------------------------------------------------------------------------
-
 Deno.test('sync preview GET/DELETE 5xx hide the raw store error', async () => {
   const restores: Restore[] = [];
   const logged = captureErrorLogs(restores);
@@ -286,10 +270,6 @@ Deno.test('sync preview GET/DELETE 5xx hide the raw store error', async () => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// TRaSH Guide sources
-// ---------------------------------------------------------------------------
-
 Deno.test('TRaSH source error body hides raw text on 5xx and keeps 4xx messages', () => {
   const raw = new Error(`fetch https://user:${SECRET}@example.invalid/repo failed`);
   const internal = toErrorBody(raw, 500);
@@ -304,10 +284,6 @@ Deno.test('TRaSH source error body hides raw text on 5xx and keeps 4xx messages'
   assertEquals(notFound.code, undefined);
   assertEquals(notFound.error, new TrashGuideSourceNotFoundError(7).message);
 });
-
-// ---------------------------------------------------------------------------
-// Health (unauthenticated)
-// ---------------------------------------------------------------------------
 
 Deno.test('health check failures report a fixed message instead of the raw error', async () => {
   const restores: Restore[] = [];

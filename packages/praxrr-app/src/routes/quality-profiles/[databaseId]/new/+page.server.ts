@@ -54,7 +54,6 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse form data
     const name = formData.get('name') as string;
     const description = (formData.get('description') as string) || null;
     const tagsJson = formData.get('tags') as string;
@@ -74,7 +73,6 @@ export const actions: Actions = {
     }
     const arrType = arrTypeRaw ? (arrTypeRaw as ArrAppType) : undefined;
 
-    // Validate
     if (!name?.trim()) {
       return fail(400, { error: 'Name is required' });
     }
@@ -88,12 +86,10 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid tags format' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Create the quality profile
     let result;
     try {
       result = await qualityProfileQueries.create({
@@ -123,7 +119,6 @@ export const actions: Actions = {
     // Get fresh cache after create (compile creates a new cache instance)
     const freshCache = pcdManager.getCache(currentDatabaseId);
     if (!freshCache) {
-      // Fallback to list page if cache isn't ready
       throw redirect(303, `/quality-profiles/${databaseId}`);
     }
 

@@ -129,10 +129,6 @@ function withFixture(fn: (cache: PCDCache) => Promise<void>): Promise<void> {
   return fn(fixture.cache).finally(fixture.destroy);
 }
 
-// ============================================================================
-// E1: quality_profile -> custom_format (quality_profile_custom_formats)
-// ============================================================================
-
 Deno.test('E1 getIncomingEdges(custom_format) returns scoring profiles; the all edge stays all', async () => {
   await withFixture(async (cache) => {
     const edges = await getIncomingEdges(cache, { kind: 'custom_format', name: 'CF1' });
@@ -165,10 +161,6 @@ Deno.test('E1 getOutgoingEdges(quality_profile) returns scored custom formats', 
     assertEquals(scored, ['CF1/all/25', 'CF1/radarr/10', 'CF2/radarr/5']);
   });
 });
-
-// ============================================================================
-// E2: custom_format -> regular_expression (condition_patterns join conditions)
-// ============================================================================
 
 Deno.test('E2 getIncomingEdges(regular_expression) takes arrType from the parent condition', async () => {
   await withFixture(async (cache) => {
@@ -205,10 +197,6 @@ Deno.test('E2 getOutgoingEdges(custom_format) returns referenced regular express
     }
   });
 });
-
-// ============================================================================
-// E3: quality_profile -> quality (direct + grouped; arrType always 'all')
-// ============================================================================
 
 Deno.test('E3 getOutgoingEdges(quality_profile) emits distinct direct and grouped quality edges', async () => {
   await withFixture(async (cache) => {
@@ -256,10 +244,6 @@ Deno.test('E3 getIncomingEdges(quality) returns the profile via both direct and 
   });
 });
 
-// ============================================================================
-// E4: quality_definition -> quality (arr-scoped by table)
-// ============================================================================
-
 Deno.test(
   'E4 getOutgoingEdges(quality_definition) yields distinct radarr + sonarr edges for a shared quality',
   async () => {
@@ -292,10 +276,6 @@ Deno.test('E4 getIncomingEdges(quality) returns two distinct arr-scoped definiti
     assertEquals(edges.map((edge) => edge.arrType).sort(), ['radarr', 'sonarr']);
   });
 });
-
-// ============================================================================
-// Union
-// ============================================================================
 
 Deno.test('getAllEdges returns the union across E1-E4', async () => {
   await withFixture(async (cache) => {

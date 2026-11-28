@@ -10,7 +10,6 @@ import type { UpdateInfo } from '$utils/git/index.ts';
 // Side-effect import registers the 'pcd.sync' handler in the queue registry.
 import '$jobs/handlers/pcdSync.ts';
 
-// ============================================================================
 // Safe durable evidence for pcd.sync (issue #237, AC #5).
 //
 // The handler is mock-only: its collaborators (databaseInstancesQueries and the
@@ -18,7 +17,6 @@ import '$jobs/handlers/pcdSync.ts';
 // touched. Each branch asserts the discriminated JobHandlerResult — a `failure`
 // carries a typed `failureCode` and NEVER a raw error string, so git-token /
 // api-key text can never leak into the durable run record.
-// ============================================================================
 
 type Restore = () => void;
 
@@ -118,17 +116,9 @@ function stubLogger(restores: Restore[]): void {
   patchTarget(logger, 'error', (() => Promise.resolve()) as typeof logger.error, restores);
 }
 
-// ============================================================================
-// Registration
-// ============================================================================
-
 Deno.test('pcd.sync handler is registered in the queue registry', () => {
   assertExists(jobQueueRegistry.get('pcd.sync'), 'pcd.sync handler should be registered');
 });
-
-// ============================================================================
-// invalidPayload — a non-finite databaseId fails before any collaborator runs
-// ============================================================================
 
 Deno.test('pcd.sync fails with invalidPayload when databaseId is missing', async () => {
   const restores: Restore[] = [];
@@ -142,10 +132,6 @@ Deno.test('pcd.sync fails with invalidPayload when databaseId is missing', async
     for (const restore of restores.reverse()) restore();
   }
 });
-
-// ============================================================================
-// cancelled — disabled instance / auto-sync off (decision, not output)
-// ============================================================================
 
 Deno.test('pcd.sync cancels with a "disabled" decision when the instance is disabled', async () => {
   const restores: Restore[] = [];
@@ -176,10 +162,6 @@ Deno.test('pcd.sync cancels with an "Auto-sync disabled" decision on the schedul
   }
 });
 
-// ============================================================================
-// skipped — scheduled run, no updates available (decision)
-// ============================================================================
-
 Deno.test('pcd.sync skips with "No updates available" when checkForUpdates reports none', async () => {
   const restores: Restore[] = [];
   // last_synced_at null so the due gate is bypassed and checkForUpdates is reached.
@@ -207,10 +189,6 @@ Deno.test('pcd.sync skips with "No updates available" when checkForUpdates repor
   }
 });
 
-// ============================================================================
-// success — manual pull reports the count on `output`
-// ============================================================================
-
 Deno.test('pcd.sync succeeds and summarizes "Pulled N update(s)" on a manual pull', async () => {
   const restores: Restore[] = [];
   stubGetById(createInstance({ enabled: 1 }), restores);
@@ -230,10 +208,6 @@ Deno.test('pcd.sync succeeds and summarizes "Pulled N update(s)" on a manual pul
     for (const restore of restores.reverse()) restore();
   }
 });
-
-// ============================================================================
-// failure — gitNetwork; the git-token URL must NOT leak into the result
-// ============================================================================
 
 Deno.test('pcd.sync fails with gitNetwork and never leaks the git-token URL from a failed sync', async () => {
   const restores: Restore[] = [];
@@ -278,10 +252,6 @@ Deno.test('pcd.sync fails with gitNetwork and never leaks a thrown secret token'
     for (const restore of restores.reverse()) restore();
   }
 });
-
-// ============================================================================
-// manual runs hand the per-database slot back to the schedule (YAN-452)
-// ============================================================================
 
 function assertReschedulesAboutOneHourOut(rescheduleAt: string | null | undefined, before: number): void {
   assertExists(rescheduleAt);

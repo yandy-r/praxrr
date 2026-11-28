@@ -9,10 +9,6 @@ import { evaluateRule, evaluateGroup, type FilterRule, type FilterGroup } from '
 
 class FilterEvaluationTest extends BaseTest {
   runTests(): void {
-    // =====================
-    // Boolean Operators
-    // =====================
-
     this.test('boolean: is operator matches true', () => {
       const item = { monitored: true };
       const rule: FilterRule = { type: 'rule', field: 'monitored', operator: 'is', value: true };
@@ -46,10 +42,6 @@ class FilterEvaluationTest extends BaseTest {
       };
       assertEquals(evaluateRule(item, rule), false);
     });
-
-    // =====================
-    // Number Operators
-    // =====================
 
     this.test('number: eq operator matches', () => {
       const item = { year: 2023 };
@@ -122,10 +114,6 @@ class FilterEvaluationTest extends BaseTest {
       const rule: FilterRule = { type: 'rule', field: 'year', operator: 'lte', value: 2023 };
       assertEquals(evaluateRule(item, rule), true);
     });
-
-    // =====================
-    // Text Operators
-    // =====================
 
     this.test('text: contains operator matches (case insensitive)', () => {
       const item = { title: 'The Dark Knight' };
@@ -237,10 +225,6 @@ class FilterEvaluationTest extends BaseTest {
       assertEquals(evaluateRule(item, rule), true);
     });
 
-    // =====================
-    // Date Operators
-    // =====================
-
     this.test('date: before operator matches', () => {
       const item = { date_added: '2023-01-15T00:00:00Z' };
       const rule: FilterRule = {
@@ -337,9 +321,6 @@ class FilterEvaluationTest extends BaseTest {
       assertEquals(evaluateRule(item, rule), false);
     });
 
-    // =====================
-    // Ordinal Operators (minimum_availability)
-    // =====================
     // Hierarchy: tba(0) → announced(1) → inCinemas(2) → released(3)
 
     this.test('ordinal: eq operator matches exact value', () => {
@@ -582,10 +563,6 @@ class FilterEvaluationTest extends BaseTest {
       );
     });
 
-    // =====================
-    // Null/Undefined Handling
-    // =====================
-
     this.test('null field: is operator returns false', () => {
       const item = { title: null };
       const rule: FilterRule = {
@@ -630,10 +607,6 @@ class FilterEvaluationTest extends BaseTest {
       assertEquals(evaluateRule(item, rule), true);
     });
 
-    // =====================
-    // Group Evaluation - AND Logic
-    // =====================
-
     this.test('group: empty group matches all items', () => {
       const item = { title: 'Test', year: 2023 };
       const group: FilterGroup = { type: 'group', match: 'all', children: [] };
@@ -666,10 +639,6 @@ class FilterEvaluationTest extends BaseTest {
       assertEquals(evaluateGroup(item, group), false);
     });
 
-    // =====================
-    // Group Evaluation - OR Logic
-    // =====================
-
     this.test('group: any match - one rule passes', () => {
       const item = { monitored: false, year: 2023 };
       const group: FilterGroup = {
@@ -695,10 +664,6 @@ class FilterEvaluationTest extends BaseTest {
       };
       assertEquals(evaluateGroup(item, group), false);
     });
-
-    // =====================
-    // Nested Groups
-    // =====================
 
     this.test('nested groups: AND containing OR', () => {
       // Match: monitored AND (year >= 2020 OR quality_profile = 'HD')
@@ -774,10 +739,6 @@ class FilterEvaluationTest extends BaseTest {
       };
       assertEquals(evaluateGroup(item, group), true);
     });
-
-    // =====================
-    // Real-world Scenarios
-    // =====================
 
     this.test('scenario: find unmonitored movies from 2020+', () => {
       const movies = [

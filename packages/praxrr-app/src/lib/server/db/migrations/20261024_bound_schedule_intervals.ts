@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20261024: Bound persisted schedule intervals (YAN-470 / #336).
+ * Migration 20261024: Bound persisted schedule intervals.
  *
  * Unbounded drift `interval_minutes` and TRaSH/PCD `sync_strategy` values could be persisted large
  * enough to overflow Date arithmetic in the scheduler, which threw during startup job init. The cap
@@ -12,7 +12,7 @@ import type { Migration } from '../migrations.ts';
  *   singleton, so the create/copy/drop/rename rebuild is safe inside the migration transaction.
  * - `trash_guide_sources.sync_strategy` and `database_instances.sync_strategy`: clamp into
  *   [0, 525600] only. Both are FK targets, so they are NOT rebuilt to add a CHECK (rebuilding an
- *   FK-referenced table inside a transaction is unsafe; see YAN-480). Route validators and the
+ *   FK-referenced table inside a transaction is unsafe). Route validators and the
  *   scheduler's clamp enforce the bound going forward.
  *
  * `down` restores the original `>= 5` CHECK; clamped values stay clamped.

@@ -272,10 +272,6 @@ export async function exchangeCode(
   return data as TokenResponse;
 }
 
-// ---------------------------------------------------------------------------
-// ID token signature verification (JWKS)
-// ---------------------------------------------------------------------------
-
 /** How long a fetched JWKS is reused. */
 const JWKS_TTL_MS = 60 * 60 * 1000;
 /** Minimum spacing between forced JWKS refreshes (unknown `kid`) per `jwks_uri`. */

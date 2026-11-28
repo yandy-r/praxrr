@@ -567,7 +567,7 @@ function parseDesired(raw: string | null): Record<string, unknown> | null {
 }
 
 /**
- * Decide which covered prior update ops are redundant (YAN-462).
+ * Decide which covered prior update ops are redundant.
  *
  * Each op's SQL guard was built from cache state that included every earlier published op.
  * Walking newest-first, `expected` tracks the value each field must have before the next

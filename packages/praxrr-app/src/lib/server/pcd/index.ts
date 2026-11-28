@@ -3,24 +3,12 @@
  * Re-exports for external consumers
  */
 
-// ============================================================================
-// MANAGER
-// ============================================================================
-
 export { pcdManager } from './core/manager.ts';
 export { ReenableError, type ReenableResult, type ReenableStatus } from './core/reenable.ts';
-
-// ============================================================================
-// CACHE
-// ============================================================================
 
 export { PCDCache } from './database/cache.ts';
 export { getCache, getCachedDatabaseIds } from './database/registry.ts';
 export { compile, invalidate, invalidateAll } from './database/compiler.ts';
-
-// ============================================================================
-// WRITER
-// ============================================================================
 
 import { writeOperation as persistOperation, canWriteToBase, withDeferredCompile } from './ops/writer.ts';
 import { currentWriterApply } from './bundles/writerRedirect.ts';
@@ -38,10 +26,6 @@ export async function writeOperation(options: WriteOptions): Promise<WriteResult
   return apply ? apply(options) : persistOperation(options);
 }
 
-// ============================================================================
-// MANIFEST
-// ============================================================================
-
 export {
   loadManifest,
   readManifest,
@@ -52,15 +36,7 @@ export {
 } from './manifest/manifest.ts';
 export type { Manifest } from './manifest/manifest.ts';
 
-// ============================================================================
-// DEPENDENCIES
-// ============================================================================
-
 export { processDependencies, syncDependencies, validateDependencies } from './git/dependencies.ts';
-
-// ============================================================================
-// OPERATIONS
-// ============================================================================
 
 export { loadAllOperations } from './ops/loadOps.ts';
 export {
@@ -71,10 +47,6 @@ export {
   getBaseOpsPath,
 } from './utils/operations.ts';
 export { compiledQueryToSql, formatValue } from './utils/sql.ts';
-
-// ============================================================================
-// TYPES
-// ============================================================================
 
 export type {
   CacheBuildStats,
@@ -90,10 +62,6 @@ export type {
   SyncResult,
 } from './core/types.ts';
 
-// ============================================================================
-// SNAPSHOTS
-// ============================================================================
-
 export { snapshotService } from './snapshots/service.ts';
 export type {
   SnapshotType,
@@ -106,10 +74,6 @@ export type {
   PcdSnapshotListOptions,
 } from './snapshots/types.ts';
 
-// ============================================================================
-// ERRORS
-// ============================================================================
-
 export {
   PCDError,
   CacheBuildError,
@@ -118,10 +82,6 @@ export {
   DependencyError,
   ManifestValidationError,
 } from './core/errors.ts';
-
-// ============================================================================
-// RESOLVED CONFIG
-// ============================================================================
 
 export {
   ARR_AGNOSTIC_READERS,
@@ -158,10 +118,6 @@ export type {
   CompareReason,
 } from './resolved/compare.ts';
 
-// ============================================================================
-// OVERRIDES
-// ============================================================================
-
 export {
   actionKeyOf,
   buildLocallyModifiedLookup,
@@ -191,10 +147,6 @@ export type {
   OverrideOp,
   OverridesSnapshot,
 } from './overrides/index.ts';
-
-// ============================================================================
-// DEPENDENCY GRAPH
-// ============================================================================
 
 export { buildDependencyGraph, getImpact } from './graph/resolver.ts';
 export { getCustomFormatDependentScores, getRegularExpressionDependentConditions } from './graph/references.ts';
@@ -227,10 +179,6 @@ export type {
   NodeKind,
   NodeRef,
 } from './graph/types.ts';
-
-// ============================================================================
-// ENTITY BUNDLES
-// ============================================================================
 
 export { withDatabaseOverrideLock } from './conflicts/override.ts';
 export {

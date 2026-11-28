@@ -266,7 +266,7 @@ Deno.test('control_plane_auth: scores every mode and never returns null', () => 
   assertEquals(runCheck('control_plane_auth', makeInputs({ authMode: 'on' })).score, 100);
   assertEquals(runCheck('control_plane_auth', makeInputs({ authMode: 'oidc', oidcConfigured: false })).score, 50);
 
-  // OIDC allowlist branches (YAN-436).
+  // OIDC allowlist branches.
 
   const oidcAllowlistedInvalid = runCheck(
     'control_plane_auth',

@@ -283,10 +283,6 @@ Deno.test('PCDCache.buildReadOnly result supports close(), resetting isBuilt() t
   }
 });
 
-// ============================================================================
-// SCHEMA-LAYER FAILURE -- FAIL-FAST, NO CASCADE (CONFIRMED fix)
-// ============================================================================
-
 Deno.test(
   'PCDCache.buildReadOnly throws when a schema-layer op fails to apply, instead of warn-skipping and cascading',
   async () => {

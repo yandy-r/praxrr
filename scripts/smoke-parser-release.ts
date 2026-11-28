@@ -566,7 +566,7 @@ async function verifyAppHealth(baseURL: string, timeoutMs: number): Promise<void
 }
 
 async function verifyLocalBypassUsesSocketPeer(baseURL: string, timeoutMs: number): Promise<void> {
-  // ITC-1952: under AUTH=local the client address must come from the socket, not from headers.
+  // Under AUTH=local the client address must come from the socket, not from headers.
   const plain = await appRequest(`${baseURL}${PROTECTED_API_PATH}`, {}, timeoutMs);
   await expectStatus(plain, 200, `${PROTECTED_API_PATH} from loopback`);
   const spoofed = await appRequest(

@@ -25,7 +25,6 @@ interface NotificationServiceSummary {
 export const load = () => {
   const services = notificationServicesQueries.getAll();
 
-  // Get stats for each service
   const servicesWithStats: NotificationServiceSummary[] = services.map((service) => {
     const stats = notificationHistoryQueries.getStats(service.id);
     return {

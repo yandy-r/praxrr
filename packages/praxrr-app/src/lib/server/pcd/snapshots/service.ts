@@ -20,19 +20,11 @@ import type {
   SnapshotTrigger,
 } from './types.ts';
 
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
 const MAX_AUTO_SNAPSHOTS = 50;
 const MAX_AUTO_AGE_DAYS = 30;
 
 /** Deduplication window in seconds */
 const DEDUP_WINDOW_SECONDS = 60;
-
-// ============================================================================
-// DEDUPLICATION
-// ============================================================================
 
 /**
  * Parse a SQLite datetime string (no timezone) as UTC and return epoch ms.
@@ -109,10 +101,6 @@ function isDuplicate(
 
   return elapsedSeconds <= DEDUP_WINDOW_SECONDS;
 }
-
-// ============================================================================
-// AUTO SNAPSHOT
-// ============================================================================
 
 /**
  * Create an automatic (pre-risk) snapshot.
@@ -192,10 +180,6 @@ async function createAutoSnapshot(input: CreateAutoSnapshotInput): Promise<PcdSn
   }
 }
 
-// ============================================================================
-// MANUAL SNAPSHOT
-// ============================================================================
-
 /**
  * Create a manual (user-initiated) snapshot.
  *
@@ -230,10 +214,6 @@ async function createManualSnapshot(input: CreateManualSnapshotInput): Promise<P
 
   return snapshot;
 }
-
-// ============================================================================
-// PASS-THROUGH METHODS
-// ============================================================================
 
 /**
  * List snapshots for a database with optional filtering and pagination
@@ -278,10 +258,6 @@ async function getFullDetail(snapshotId: number): Promise<PcdSnapshotFullDetail 
 function deleteSnapshot(snapshotId: number): boolean {
   return pcdSnapshotQueries.deleteById(snapshotId);
 }
-
-// ============================================================================
-// EXPORT
-// ============================================================================
 
 export const snapshotService = {
   createAutoSnapshot,

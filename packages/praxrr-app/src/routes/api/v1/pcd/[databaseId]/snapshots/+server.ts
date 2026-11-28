@@ -34,7 +34,6 @@ export const GET: RequestHandler = async ({ params, url }) => {
     return json({ error: databaseCheck.error }, { status: databaseCheck.status });
   }
 
-  // Parse type filter
   const rawType = url.searchParams.get('type');
   let type: SnapshotType | undefined;
   if (rawType !== null) {
@@ -44,7 +43,6 @@ export const GET: RequestHandler = async ({ params, url }) => {
     type = rawType as SnapshotType;
   }
 
-  // Parse limit
   const rawLimit = url.searchParams.get('limit');
   let limit = DEFAULT_LIMIT;
   if (rawLimit !== null) {
@@ -55,7 +53,6 @@ export const GET: RequestHandler = async ({ params, url }) => {
     limit = Math.max(MIN_LIMIT, Math.min(MAX_LIMIT, parsed));
   }
 
-  // Parse offset
   const rawOffset = url.searchParams.get('offset');
   let offset = DEFAULT_OFFSET;
   if (rawOffset !== null) {
@@ -104,7 +101,6 @@ export const POST: RequestHandler = async ({ params, request }) => {
     return json({ error: databaseCheck.error }, { status: databaseCheck.status });
   }
 
-  // Parse optional body
   let description: string | undefined;
 
   const contentType = request.headers.get('content-type');

@@ -18,7 +18,7 @@ const backupCreateHandler: JobHandler = async (job) => {
   const backupsDir = config.paths.backups;
 
   try {
-    // Never archive a PAT that an older version embedded in a clone's remote URL (YAN-460).
+    // Never archive a PAT that an older version embedded in a clone's remote URL.
     const scrub = await scrubStoredGitCredentials();
     if (scrub.failed.length > 0) {
       await logger.error('Backup skipped: could not remove credentials from git remote URLs', {

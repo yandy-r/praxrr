@@ -143,10 +143,6 @@ export function suggestedReconcileSections(
   return sections.filter((section) => allowed.has(section));
 }
 
-// ============================================================================
-// CONTEXT GATHERING (reads only)
-// ============================================================================
-
 /** Sections the instance's Arr app supports at its last detected version. */
 function resolveVersionAvailableSections(
   arrType: SyncPreviewArrType,
@@ -224,10 +220,6 @@ export function evaluateAutoRemediation(
   });
   return { decision, policy, row };
 }
-
-// ============================================================================
-// NOTIFICATIONS
-// ============================================================================
 
 /**
  * `partial` is delivered as `drift.remediation.failed` (some sections did not apply) with copy
@@ -325,10 +317,6 @@ export function notifyDriftRemediation(input: DriftRemediationNotificationInput)
     /* notification construction is best-effort */
   }
 }
-
-// ============================================================================
-// ENQUEUE SHELL
-// ============================================================================
 
 export const DRIFT_REMEDIATE_DEDUPE_PREFIX = 'drift.remediate:';
 

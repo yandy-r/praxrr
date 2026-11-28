@@ -1,5 +1,5 @@
 /**
- * Preview-time prune planning glue for the quality profile syncer (YAN-516).
+ * Preview-time prune planning glue for the quality profile syncer.
  *
  * Read-only: resolves the expected config, runs the in-use check only when a quality
  * profile could actually be pruned, plans prunes, and marks the matching preview delete

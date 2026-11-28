@@ -9,36 +9,30 @@ import type { QualitiesEditorData } from '$shared/pcd/display.ts';
 export const load: PageServerLoad = async ({ params }) => {
   const { databaseId, id } = params;
 
-  // Validate params exist
   if (!databaseId || !id) {
     throw error(400, 'Missing required parameters');
   }
 
-  // Parse and validate the database ID
   const currentDatabaseId = parseInt(databaseId, 10);
   if (isNaN(currentDatabaseId)) {
     throw error(400, 'Invalid database ID');
   }
 
-  // Parse and validate the profile ID
   const profileId = parseInt(id, 10);
   if (isNaN(profileId)) {
     throw error(400, 'Invalid profile ID');
   }
 
-  // Get current database
   const currentDatabase = pcdManager.getById(currentDatabaseId);
   if (!currentDatabase) {
     throw error(404, 'Database not found');
   }
 
-  // Get the cache for the database
   const cache = pcdManager.getCache(currentDatabaseId);
   if (!cache) {
     throw error(500, 'Database cache not available');
   }
 
-  // Get profile name from ID
   const profile = await cache.kb
     .selectFrom('quality_profiles')
     .select('name')
@@ -95,7 +89,6 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse form data
     const layerResult = parseOperationLayer(formData.get('layer'));
     if ('error' in layerResult) {
       return fail(400, { error: layerResult.error });
@@ -103,12 +96,10 @@ export const actions: Actions = {
     const layer = layerResult.value;
     const orderedItemsJson = formData.get('orderedItems') as string;
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }
 
-    // Parse ordered items
     let orderedItems: Array<{
       type: 'quality' | 'group';
       name: string;
@@ -129,7 +120,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Only one quality can be marked as "upgrade until"' });
     }
 
-    // Get profile name for metadata
     const profile = await cache.kb
       .selectFrom('quality_profiles')
       .select('name')
@@ -140,7 +130,6 @@ export const actions: Actions = {
       return fail(404, { error: 'Quality profile not found' });
     }
 
-    // Update the qualities
     let result;
     try {
       result = await qualityProfileQueries.updateQualities({

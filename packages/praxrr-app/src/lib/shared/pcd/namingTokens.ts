@@ -5,10 +5,6 @@
  * No Svelte/DOM dependencies — pure TypeScript.
  */
 
-// ============================================================================
-// TYPES
-// ============================================================================
-
 export interface NamingToken {
   token: string;
   description: string;
@@ -24,10 +20,6 @@ export interface NamingValidationResult {
   valid: boolean;
   errors: string[];
 }
-
-// ============================================================================
-// RADARR TOKEN DEFINITIONS
-// ============================================================================
 
 const RADARR_MOVIE_TOKENS: NamingToken[] = [
   {
@@ -212,10 +204,6 @@ const RADARR_ORIGINAL_TOKENS: NamingToken[] = [
     example: 'The.Movie.Title.2010.1080p.BluRay.DTS.x264-EVOLVE',
   },
 ];
-
-// ============================================================================
-// SONARR TOKEN DEFINITIONS
-// ============================================================================
 
 const SONARR_SERIES_TOKENS: NamingToken[] = [
   {
@@ -455,10 +443,6 @@ const SONARR_ORIGINAL_TOKENS: NamingToken[] = [
   },
 ];
 
-// ============================================================================
-// CATEGORIZED TOKEN LISTS
-// ============================================================================
-
 /**
  * Build token categories for Radarr naming formats.
  *
@@ -497,10 +481,6 @@ export function getSonarrTokenCategories(): TokenCategory[] {
     { name: 'Original', tokens: SONARR_ORIGINAL_TOKENS },
   ];
 }
-
-// ============================================================================
-// SAMPLE DATA
-// ============================================================================
 
 const RADARR_SAMPLE_VALUES: Record<string, string> = {
   'Movie Title': 'The Movie Title',
@@ -585,10 +565,6 @@ const SONARR_SAMPLE_VALUES: Record<string, string> = {
   'Original Filename': 'The.Series.Title.S01E01.Pilot.Episode.1080p.WEBDL.AAC2.0.x265-NTb',
 };
 
-// ============================================================================
-// RESOLVER
-// ============================================================================
-
 /**
  * Resolve a naming format string by substituting tokens with sample values.
  *
@@ -643,10 +619,6 @@ export function resolveRadarrFormat(format: string): string {
 export function resolveSonarrFormat(format: string): string {
   return resolveFormat(format, SONARR_SAMPLE_VALUES);
 }
-
-// ============================================================================
-// VALIDATION
-// ============================================================================
 
 /** Build a Set of valid token names (without braces) for an arr type. */
 function getValidTokenNames(arrType: 'radarr' | 'sonarr'): Set<string> {

@@ -69,7 +69,6 @@ export const actions: Actions = {
     const config = parsed.config;
     const enabledTypes = getAllNotificationTypeIds().filter((typeId) => formData.get(typeId) === 'on');
 
-    // Update the service
     const success = notificationServicesQueries.update(id, {
       name,
       config,

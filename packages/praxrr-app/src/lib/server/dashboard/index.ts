@@ -1,5 +1,5 @@
 /**
- * Home dashboard (`/`) data builder (YAN-589).
+ * Home dashboard (`/`) data builder.
  *
  * Every source is isolated: a failure degrades that section (null / empty / zeros) and is logged
  * at warn level; `buildHomeDashboard` never throws. Only cheap, stored data is read — config

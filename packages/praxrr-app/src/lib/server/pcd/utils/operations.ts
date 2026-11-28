@@ -139,10 +139,6 @@ export function validateOperations(operations: Operation[]): void {
   }
 }
 
-// ============================================================================
-// PATH HELPERS
-// ============================================================================
-
 /**
  * Get the filesystem path for a PCD repository
  */

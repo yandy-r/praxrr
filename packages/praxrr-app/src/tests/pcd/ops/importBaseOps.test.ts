@@ -1183,10 +1183,6 @@ Deno.test('PCDCache: legacy SQL helper functions are preserved', async () => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// YAN-461 regression coverage
-// ---------------------------------------------------------------------------
-
 function repoBaseOp(id: number, filename: string, name: string, sql: string): PcdOp {
   return {
     id,
@@ -1334,7 +1330,7 @@ Deno.test(
       const result = await importBaseOps(databaseId, tempDir);
 
       assertEquals(result.imported, 1);
-      // The regression (YAN-461): user ops are never dropped and repo base ops are never
+      // The regression: user ops are never dropped and repo base ops are never
       // orphaned during the import — the value-guard gate only runs inside compile(),
       // which must fire exactly once, after markBaseOrphaned, with the complete base.
       assertEquals(droppedUpdates, []);

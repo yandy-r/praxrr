@@ -16,7 +16,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Service type and name are required' });
     }
 
-    // Validate name uniqueness
     if (notificationServicesQueries.existsByName(name)) {
       return fail(400, { error: 'A service with this name already exists' });
     }
@@ -32,10 +31,8 @@ export const actions: Actions = {
     const config = parsed.config;
     const enabledTypes = getAllNotificationTypeIds().filter((typeId) => formData.get(typeId) === 'on');
 
-    // Generate UUID for the service
     const id = crypto.randomUUID();
 
-    // Create the service
     const success = notificationServicesQueries.create({
       id,
       name,

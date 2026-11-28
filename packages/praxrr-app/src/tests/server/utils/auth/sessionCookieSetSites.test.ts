@@ -16,7 +16,7 @@ const SET_SITES = [
   '../../../../routes/auth/setup/+page.server.ts',
   '../../../../routes/auth/oidc/callback/+server.ts',
   '../../../../routes/api/v1/auth/webauthn/authentication/verify/+server.ts',
-  // Sliding expiry re-sets the cookie (YAN-440)
+  // Sliding expiry re-sets the cookie
   '../../../../lib/server/utils/auth/middleware.ts',
 ] as const;
 

@@ -1,8 +1,8 @@
 /**
- * API token secrets: generation, hashing, creation, and resolution (YAN-534).
+ * API token secrets: generation, hashing, creation, and resolution.
  *
  * Secrets carry 256 bits of entropy, so a fast SHA-256 is an appropriate at-rest hash. Lookup is
- * by hash only — the plaintext secret is never compared (YAN-439) and never persisted.
+ * by hash only — the plaintext secret is never compared and never persisted.
  */
 
 import { createHash } from 'node:crypto';

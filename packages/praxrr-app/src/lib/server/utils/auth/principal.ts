@@ -1,5 +1,5 @@
 /**
- * The authenticated caller of a request, with the scopes it holds (YAN-534).
+ * The authenticated caller of a request, with the scopes it holds.
  *
  * Session and bypass principals hold every scope; only API token principals are constrained by
  * the route policy in `scopePolicy.ts` and by MCP tool declarations.

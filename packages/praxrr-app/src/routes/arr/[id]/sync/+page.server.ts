@@ -377,7 +377,6 @@ export const load: ServerLoad = async ({ params, url, depends }) => {
     error(404, `Instance not found: ${id}`);
   }
 
-  // Get all databases
   const databases = pcdManager.getAll();
   const arrType = instance.type;
   const typedArrType = isArrAppType(arrType) ? arrType : null;
@@ -385,7 +384,6 @@ export const load: ServerLoad = async ({ params, url, depends }) => {
   const previewId = url.searchParams.get('previewId');
   const syncPreview = getSyncPreviewRouteState(id, previewId);
 
-  // Fetch profiles and configs from each database
   const databasesWithProfiles = await Promise.all(
     databases.map(async (db) => {
       const cache = pcdManager.getCache(db.id);
@@ -435,7 +433,6 @@ export const load: ServerLoad = async ({ params, url, depends }) => {
     })
   );
 
-  // Load existing sync data
   const syncData = arrSyncQueries.getFullSyncData(id);
   const trashGuideQualityProfilesBySource = trashGuideSyncQueries
     .getQualityProfileSourceHydrationByInstance(id)

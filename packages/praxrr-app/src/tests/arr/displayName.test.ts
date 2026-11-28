@@ -5,10 +5,6 @@ import {
   getTrashSourceDisplayName,
 } from '$shared/arr/displayName.ts';
 
-// ---------------------------------------------------------------------------
-// getTrashSourceDisplayName
-// ---------------------------------------------------------------------------
-
 Deno.test('getTrashSourceDisplayName: returns friendly label for known arr types', () => {
   assertEquals(getTrashSourceDisplayName('radarr'), 'Radarr (TRaSH)');
   assertEquals(getTrashSourceDisplayName('sonarr'), 'Sonarr (TRaSH)');
@@ -18,10 +14,6 @@ Deno.test('getTrashSourceDisplayName: returns friendly label for known arr types
 Deno.test('getTrashSourceDisplayName: capitalizes unknown arr types', () => {
   assertEquals(getTrashSourceDisplayName('readarr'), 'Readarr (TRaSH)');
 });
-
-// ---------------------------------------------------------------------------
-// getMediaManagementDisplayName — PCD (no sourceType or sourceType='pcd')
-// ---------------------------------------------------------------------------
 
 Deno.test('getMediaManagementDisplayName: returns name unchanged for PCD rows', () => {
   assertEquals(getMediaManagementDisplayName('movie', 'radarr'), 'movie');
@@ -42,10 +34,6 @@ Deno.test('getMediaManagementDisplayName: does not rewrite non-Lidarr PCD rows',
   assertEquals(getMediaManagementDisplayName('Sonarr', 'radarr'), 'Sonarr');
 });
 
-// ---------------------------------------------------------------------------
-// getMediaManagementDisplayName — TRaSH (sourceType='trash')
-// ---------------------------------------------------------------------------
-
 Deno.test('getMediaManagementDisplayName: capitalizes and appends (TRaSH) for quality definition trash rows', () => {
   assertEquals(getMediaManagementDisplayName('movie', 'radarr', 'trash'), 'Movie (TRaSH)');
   assertEquals(getMediaManagementDisplayName('series', 'sonarr', 'trash'), 'Series (TRaSH)');
@@ -60,10 +48,6 @@ Deno.test('getMediaManagementDisplayName: strips -naming suffix and resolves arr
 Deno.test('getMediaManagementDisplayName: handles empty name for trash rows', () => {
   assertEquals(getMediaManagementDisplayName('', 'radarr', 'trash'), ' (TRaSH)');
 });
-
-// ---------------------------------------------------------------------------
-// getMediaManagementRouteName — always raw
-// ---------------------------------------------------------------------------
 
 Deno.test('getMediaManagementRouteName: always returns raw name regardless of source', () => {
   assertEquals(getMediaManagementRouteName('movie', 'radarr'), 'movie');

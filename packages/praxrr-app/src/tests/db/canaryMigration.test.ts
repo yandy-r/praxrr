@@ -46,10 +46,6 @@ function indexNames(): Set<string> {
   return new Set(rows.map((row) => row.name));
 }
 
-// ---------------------------------------------------------------------------
-// up: table shape
-// ---------------------------------------------------------------------------
-
 migratedTest('up registers every canary_rollouts column via PRAGMA table_info', () => {
   const columns = db.query<{
     name: string;
@@ -136,10 +132,6 @@ migratedTest('up registers every canary_settings column via PRAGMA table_info', 
   assertEquals(byName.get('auto_select')?.dflt_value, '1');
   assertEquals(byName.get('default_partial_policy')?.dflt_value, "'gate'");
 });
-
-// ---------------------------------------------------------------------------
-// up: CHECK constraints + indexes + seeded singleton
-// ---------------------------------------------------------------------------
 
 migratedTest('up encodes the canary CHECK constraints in the table DDL', () => {
   const rollout = db.queryFirst<{ sql: string }>(
@@ -259,10 +251,6 @@ migratedTest('migration 20260723 down/up preserves legacy rows with null evidenc
   assertExists(current);
   assertEquals(current.remaining_preview_evidence, null);
 });
-
-// ---------------------------------------------------------------------------
-// down: reverse-drops indexes then tables (and up remains re-runnable)
-// ---------------------------------------------------------------------------
 
 migratedTest('down reverse-drops both tables and their indexes', () => {
   const down = createCanaryTablesMigration.down;

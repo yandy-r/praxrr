@@ -46,10 +46,6 @@ function migratedTest(name: string, fn: () => Promise<void> | void): void {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
 const QP_ENTITY: EntityChange = {
   entityType: 'qualityProfile',
   name: 'HD-1080p',
@@ -227,17 +223,9 @@ function assertNoWrites(h: Harness): void {
   assertEquals(h.applyCalls.length, 0);
 }
 
-// ---------------------------------------------------------------------------
-// Registration
-// ---------------------------------------------------------------------------
-
 Deno.test('drift.remediate handler is registered in the queue registry', () => {
   assertExists(jobQueueRegistry.get('drift.remediate'));
 });
-
-// ---------------------------------------------------------------------------
-// Never writes unless drifted
-// ---------------------------------------------------------------------------
 
 for (const status of ['in-sync', 'error', 'unreachable'] as const) {
   migratedTest(`never writes unless drifted: status ${status} → cancelled, no preview/apply`, async () => {
@@ -307,10 +295,6 @@ migratedTest(
     assertEquals(driftStatusQueries.getById(instance.id)?.lastRemediation.status, 'skipped');
   }
 );
-
-// ---------------------------------------------------------------------------
-// Idempotency / concurrency
-// ---------------------------------------------------------------------------
 
 migratedTest('idempotency: a second run for the same signature is already_attempted; apply once', async () => {
   const instance = createInstance('Radarr A');
@@ -412,10 +396,6 @@ migratedTest('exclusion: a section whose preview contains managed deletes is nev
   assertEquals(h.applyCalls.length, 1);
   assertEquals(h.applyCalls[0].input.sections, ['delayProfiles']);
 });
-
-// ---------------------------------------------------------------------------
-// Retriable preconditions release the claim; write-started failures keep it
-// ---------------------------------------------------------------------------
 
 migratedTest('precondition: preview rejected 429 → claim released, nothing recorded, next run eligible', async () => {
   const instance = createInstance('Radarr A');

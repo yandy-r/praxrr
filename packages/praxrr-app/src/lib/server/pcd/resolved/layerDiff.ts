@@ -28,10 +28,6 @@ import { isResolvedEntityNotFoundError, ResolvedEntityNotFoundError, readResolve
 import type { PCDCache } from '../database/cache.ts';
 import type { ResolvedEntityPayload, ResolvedEntityType, ResolvedLayer } from './types.ts';
 
-// ============================================================================
-// PORTABLE-FIELD ARRAY KEY STRATEGIES
-// ============================================================================
-
 /**
  * Array-key strategies for diffing `Portable*` payloads (as opposed to live-Arr-API
  * payloads -- see module doc above). Each entry documents which `Portable*` type(s) it
@@ -122,10 +118,6 @@ export const PORTABLE_ARRAY_KEY_STRATEGIES: readonly PreviewArrayKeyStrategy[] =
   },
 ];
 
-// ============================================================================
-// USER OVERRIDES DIFF
-// ============================================================================
-
 /**
  * Pure diff of a resolved entity against its base-layer counterpart. `baseEntity` is
  * `null` when the entity does not exist in the base layer at all -- an entity that
@@ -141,10 +133,6 @@ export function computeUserOverrides(
 ): FieldChange[] {
   return diffToFieldChanges(baseEntity, resolvedEntity, { arrayKeyStrategies: PORTABLE_ARRAY_KEY_STRATEGIES });
 }
-
-// ============================================================================
-// PENDING CONFLICT CORRELATION
-// ============================================================================
 
 /**
  * `pcd_ops.metadata` values written by the entity CRUD modules under `pcd/entities/**`
@@ -308,10 +296,6 @@ export function computeHasPendingConflict(
 ): boolean {
   return buildPendingConflictIndex(databaseId)(entityType, arrType, name);
 }
-
-// ============================================================================
-// LAYER STATE RESOLUTION
-// ============================================================================
 
 export interface ResolveLayerStateInput {
   readonly databaseId: number;

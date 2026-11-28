@@ -187,7 +187,7 @@ Deno.test('valueGuard: evaluateValueGuardApply uses ask conflict strategy for ze
   assertEquals(result.status, 'conflicted_pending');
 });
 
-// YAN-464: aggregate rowcount > 0 (side statements) must not mask a missed scalar guard.
+// Aggregate rowcount > 0 (side statements) must not mask a missed scalar guard.
 for (const [label, currentPattern, desired, expected] of [
   ['flags missed scalar guard', 'a', { pattern: { from: 'b', to: 'c' } }, 'full_list_conflict'],
   ['applies when scalar guard hit', 'c', { pattern: { from: 'b', to: 'c' } }, 'applied'],

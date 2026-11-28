@@ -202,7 +202,7 @@ bundleTest('importBaseOps: a name differing only in non-ASCII case is never sile
   // Link ships "éa"; a later sync adds "Éa". SQLite lower() folds ASCII only, so the conflict check
   // and the skip rule both treat them as distinct: the sync must not silently skip "Éa" as already
   // present. Entity create still rejects it as a duplicate (it compares lower(name) with JS
-  // toLowerCase(), tracked as YAN-467), so the sync fails loudly and persists nothing.
+  // toLowerCase(), tracked separately), so the sync fails loudly and persists nothing.
   await writeRepoEntity(localPath, 'regular_expression', regexData('éa'), 'e-acute-lower');
   await importBaseOps(databaseId, localPath);
   await writeRepoEntity(localPath, 'regular_expression', regexData('Éa'), 'e-acute-upper');

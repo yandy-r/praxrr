@@ -81,7 +81,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Format name is required' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }

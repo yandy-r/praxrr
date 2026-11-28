@@ -22,20 +22,12 @@ import type {
 export class LidarrClient extends BaseArrClient {
   protected override apiVersion: string = 'v1'; // Lidarr uses v1 API
 
-  // =========================================================================
-  // Artist Methods
-  // =========================================================================
-
   /**
    * Get all artists
    */
   getArtists(): Promise<LidarrArtist[]> {
     return this.get<LidarrArtist[]>(`/api/${this.apiVersion}/artist`);
   }
-
-  // =========================================================================
-  // Album Methods
-  // =========================================================================
 
   /**
    * Get albums, optionally filtered by artist IDs
@@ -58,10 +50,6 @@ export class LidarrClient extends BaseArrClient {
     const artistIdSet = new Set(uniqueArtistIds);
     return albums.filter((album) => artistIdSet.has(album.artistId));
   }
-
-  // =========================================================================
-  // Library Methods
-  // =========================================================================
 
   /**
    * Fetch and compute Lidarr library data (album-level)
@@ -115,10 +103,6 @@ export class LidarrClient extends BaseArrClient {
     });
   }
 
-  // =========================================================================
-  // Search Methods
-  // =========================================================================
-
   /**
    * Get releases for an album (interactive search)
    * Queries all configured indexers and returns available releases
@@ -127,10 +111,6 @@ export class LidarrClient extends BaseArrClient {
   getReleases(albumId: number): Promise<LidarrRelease[]> {
     return this.get<LidarrRelease[]>(`/api/${this.apiVersion}/release?albumId=${albumId}`);
   }
-
-  // =========================================================================
-  // Metadata Profile Methods
-  // =========================================================================
 
   /**
    * Get all metadata profiles
@@ -183,10 +163,6 @@ export class LidarrClient extends BaseArrClient {
   deleteMetadataProfile(id: number): Promise<void> {
     return this.delete(`/api/${this.apiVersion}/metadataprofile/${id}`);
   }
-
-  // =========================================================================
-  // Private Helpers
-  // =========================================================================
 
   /**
    * Resolve the quality profile ID for an album.

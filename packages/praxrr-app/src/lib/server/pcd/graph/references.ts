@@ -17,10 +17,6 @@
 
 import type { PCDCache } from '$pcd/database/cache.ts';
 
-// ============================================================================
-// E1: custom format <- quality profile scores
-// ============================================================================
-
 /** Orderable columns for the custom-format dependent-scores enumeration. */
 export type CustomFormatDependentScoreOrderColumn = 'quality_profile_name' | 'custom_format_name' | 'arr_type';
 
@@ -57,10 +53,6 @@ export function getCustomFormatDependentScores(
 }
 
 export type CustomFormatDependentScoreRow = Awaited<ReturnType<typeof getCustomFormatDependentScores>>[number];
-
-// ============================================================================
-// E2: regular expression <- custom format conditions
-// ============================================================================
 
 /**
  * Every custom-format condition that references `regularExpressionName` via

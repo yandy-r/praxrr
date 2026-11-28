@@ -17,10 +17,6 @@ import {
 import { isMediaManagementSubsectionSupported } from '$sync/mappings.ts';
 import { buildParityRows } from '$shared/arr/parityRows.ts';
 
-// ============================================================================
-// TRI-STATE TRUTH TABLE
-// ============================================================================
-
 // Golden-master verdicts, mirroring parity.ts's own PARITY_NON_REGRESSION_CHECK.
 const EXPECTED_PARITY_STATUS: Record<ParityEntity, Record<ArrAppType, ParityStatus>> = {
   custom_formats: { radarr: 'shared', sonarr: 'shared', lidarr: 'shared' },
@@ -39,10 +35,6 @@ Deno.test('getEntitySupportStatus: matches the tri-state truth table for every (
   }
 });
 
-// ============================================================================
-// BRIDGE TOTALITY
-// ============================================================================
-
 Deno.test('PARITY_ENTITY_TO_SYNC_SURFACE: every PARITY_ENTITIES entry has a sync-surface mapping', () => {
   for (const entity of PARITY_ENTITIES) {
     const surface = PARITY_ENTITY_TO_SYNC_SURFACE[entity];
@@ -53,10 +45,6 @@ Deno.test('PARITY_ENTITY_TO_SYNC_SURFACE: every PARITY_ENTITIES entry has a sync
     );
   }
 });
-
-// ============================================================================
-// AXIS <-> CAPABILITIES CONSISTENCY
-// ============================================================================
 
 Deno.test('getEntitySupportStatus: unsupported iff the mapped sync surface is off', () => {
   for (const app of ARR_APP_TYPES) {
@@ -73,10 +61,6 @@ Deno.test('getEntitySupportStatus: unsupported iff the mapped sync surface is of
   }
 });
 
-// ============================================================================
-// QUALITY_DEFINITIONS <-> MEDIA-MANAGEMENT SUBSECTION PIN
-// ============================================================================
-
 Deno.test('quality_definitions: support status matches the qualityDefinitions subsection pin', () => {
   for (const app of ARR_APP_TYPES) {
     const supported = getEntitySupportStatus(app, 'quality_definitions') !== 'unsupported';
@@ -88,10 +72,6 @@ Deno.test('quality_definitions: support status matches the qualityDefinitions su
     );
   }
 });
-
-// ============================================================================
-// CATALOG INVARIANTS
-// ============================================================================
 
 const VALID_SCOPES: readonly ParityScope[] = [...PARITY_ENTITIES, ...ARR_WORKFLOW_SURFACES];
 
@@ -114,10 +94,6 @@ Deno.test('ARR_SEMANTIC_DIFFERENCES: every entry has non-empty prose, valid apps
     );
   }
 });
-
-// ============================================================================
-// PARITY ROWS
-// ============================================================================
 
 Deno.test('buildParityRows: returns one row per PARITY_ENTITIES entry matching getEntitySupportStatus', () => {
   const rows = buildParityRows();

@@ -6,7 +6,7 @@
  * preservation), runs `checkInstanceDrift`, upserts the merged latest-state row, then fires
  * a deduped `drift.detected` notification fire-and-forget.
  *
- * Suppression (YAN-514): on a content refresh, acknowledgements that no longer match the new
+ * Suppression: on a content refresh, acknowledgements that no longer match the new
  * signature are cleared (snoozes persist until expiry), and notification dedup keys on the
  * EFFECTIVE signature (un-acknowledged alerting keys) so acknowledged/snoozed drift never alerts.
  * A successful content refresh then offers the instance to opt-in auto-remediation.

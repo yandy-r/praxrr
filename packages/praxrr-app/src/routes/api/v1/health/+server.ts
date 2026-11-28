@@ -21,10 +21,8 @@ function logHealthCheckFailure(component: string, error: unknown): void {
   logger.error('Health check failed', { source: 'Health', meta: { component, error } }).catch(() => {});
 }
 
-// Track startup time for uptime calculation
 const startupTime = Date.now();
 
-// Thresholds
 const LOG_SIZE_WARN_BYTES = 100 * 1024 * 1024; // 100MB
 const LOG_SIZE_CRITICAL_BYTES = 500 * 1024 * 1024; // 500MB
 
@@ -88,12 +86,10 @@ function determineOverallStatus(components: Components): ComponentStatus {
     components.logs.status,
   ];
 
-  // If sqlite is unhealthy, everything is unhealthy
   if (components.sqlite.status === 'unhealthy') {
     return 'unhealthy';
   }
 
-  // If all PCD repos are unhealthy, system is unhealthy
   if (components.repos.status === 'unhealthy') {
     return 'unhealthy';
   }
@@ -136,7 +132,6 @@ function checkRepos(verbose: boolean) {
     const enabledDatabases = allDatabases.filter((d) => d.enabled === 1);
     const disabledDatabases = allDatabases.filter((d) => d.enabled === 0);
 
-    // Check how many have compiled caches
     let cachedCount = 0;
     for (const dbInstance of enabledDatabases) {
       const cache = getCache(dbInstance.id);
@@ -166,11 +161,9 @@ function checkRepos(verbose: boolean) {
       message = `${enabled - cachedCount} repo(s) not cached`;
     }
 
-    // Minimal response
     const result: Record<string, unknown> = { status };
     if (message) result.message = message;
 
-    // Verbose adds counts
     if (verbose) {
       result.total = total;
       result.enabled = enabled;
@@ -204,11 +197,9 @@ function checkJobs(verbose: boolean) {
       }
     }
 
-    // Minimal response
     const result: Record<string, unknown> = { status };
     if (message) result.message = message;
 
-    // Verbose adds oldest queued run time
     if (verbose) {
       result.oldestQueued = oldestQueued;
     }
@@ -237,7 +228,6 @@ async function checkBackups(verbose: boolean) {
       };
     }
 
-    // Check backup directory
     const backupPath = config.paths.backups;
     let count = 0;
     let totalSizeBytes = 0;
@@ -276,11 +266,9 @@ async function checkBackups(verbose: boolean) {
       }
     }
 
-    // Minimal response
     const result: Record<string, unknown> = { status, enabled };
     if (message) result.message = message;
 
-    // Verbose adds details
     if (verbose) {
       result.lastBackup = lastBackup;
       result.count = count;
@@ -343,11 +331,9 @@ async function checkLogs(verbose: boolean) {
       message = `Log directory is getting large (${formatBytes(totalSizeBytes)})`;
     }
 
-    // Minimal response
     const result: Record<string, unknown> = { status };
     if (message) result.message = message;
 
-    // Verbose adds details
     if (verbose) {
       result.totalSize = formatBytes(totalSizeBytes);
       result.fileCount = fileCount;

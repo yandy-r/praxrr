@@ -57,7 +57,6 @@ function buildSourceContext(databases: ReturnType<typeof pcdManager.getAll>) {
 }
 
 export const load: ServerLoad = () => {
-  // Get all databases
   const databases = pcdManager.getAll();
   const sourceContext = buildSourceContext(databases);
 

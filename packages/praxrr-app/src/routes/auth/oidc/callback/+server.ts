@@ -38,7 +38,6 @@ export const GET: RequestHandler = async (event) => {
   const savedNonce = cookies.get('oidc_nonce');
   const codeVerifier = cookies.get('oidc_code_verifier');
 
-  // Get code and state from query params
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   const errorParam = url.searchParams.get('error');
@@ -79,12 +78,10 @@ export const GET: RequestHandler = async (event) => {
     throw error(400, 'Login session expired. Please try again');
   }
 
-  // Verify we have a code
   if (!code) {
     throw error(400, 'No authorization code provided');
   }
 
-  // Validate OIDC configuration
   if (!config.oidc.discoveryUrl || !config.oidc.clientId || !config.oidc.clientSecret) {
     throw error(500, 'OIDC is not configured');
   }
@@ -175,7 +172,6 @@ export const GET: RequestHandler = async (event) => {
   const userAgent = request.headers.get('user-agent') ?? '';
   const parsed = parseUserAgent(userAgent);
 
-  // Create session
   const durationHours = authSettingsQueries.getSessionDurationHours();
   const sessionToken = sessionsQueries.create(userId, durationHours, {
     ipAddress,
@@ -196,10 +192,8 @@ export const GET: RequestHandler = async (event) => {
     },
   });
 
-  // Set session cookie
   const expires = new Date(Date.now() + durationHours * 60 * 60 * 1000);
   cookies.set('session', sessionToken, sessionCookieOptions(event, expires));
 
-  // Redirect to home
   throw redirect(303, '/');
 };

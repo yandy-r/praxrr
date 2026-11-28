@@ -87,10 +87,6 @@ async function removeQuietly(path: string | null): Promise<void> {
   await Deno.remove(path, { recursive: true }).catch(() => undefined);
 }
 
-// -------------------------------------------------------------------------
-// createSource rollback: clone succeeds, DB insert fails -> clone dir cleaned
-// -------------------------------------------------------------------------
-
 Deno.test({
   name: 'createSource removes cloned dir when DB insert fails',
   fn: async () => {
@@ -198,10 +194,6 @@ Deno.test({
     }
   },
 });
-
-// -------------------------------------------------------------------------
-// createSource conflict + validation gates (hermetic; no clone reached)
-// -------------------------------------------------------------------------
 
 Deno.test('createSource duplicate name throws Conflict(name)', async () => {
   const restores: Restore[] = [];
@@ -423,10 +415,6 @@ Deno.test(
   }
 );
 
-// -------------------------------------------------------------------------
-// updateSource conflict + validation gates (hermetic; no clone reached)
-// -------------------------------------------------------------------------
-
 Deno.test('updateSource duplicate name throws Conflict(name)', async () => {
   const restores: Restore[] = [];
   patchTarget(
@@ -570,10 +558,6 @@ Deno.test('updateSource self-exclusion guard permits a no-op update on its own r
     }
   }
 });
-
-// -------------------------------------------------------------------------
-// updateSource URL change: new clone provisioned, old clone dir removed
-// -------------------------------------------------------------------------
 
 Deno.test({
   name: 'updateSource with changed repositoryUrl removes old clone dir',
@@ -747,10 +731,6 @@ Deno.test({
   },
 });
 
-// -------------------------------------------------------------------------
-// sync() error logging: the three previously-silent catch blocks now log
-// -------------------------------------------------------------------------
-
 Deno.test({
   name: 'sync logs pre-sync warn and main error for a non-git local_path',
   sanitizeResources: false,
@@ -897,10 +877,6 @@ Deno.test({
     }
   },
 });
-
-// -------------------------------------------------------------------------
-// YAN-447: partial/failed parse must not wipe cached entities
-// -------------------------------------------------------------------------
 
 interface PartialFixture {
   fixturePath: string;
@@ -1297,10 +1273,6 @@ Deno.test({
     }
   },
 });
-
-// -------------------------------------------------------------------------
-// YAN-447 review follow-ups
-// -------------------------------------------------------------------------
 
 const AAAA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const BBBB = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
@@ -1720,7 +1692,7 @@ async function buildGitSyncFixture(options: { validSecondCommit: boolean }): Pro
 
 /**
  * Hermetic git: ignore the developer's system config and run against a temp global config that
- * sets `fetch.prune=true`, so the fetch/reset flow is proven to work under it (YAN-1697).
+ * sets `fetch.prune=true`, so the fetch/reset flow is proven to work under it.
  */
 async function withHermeticGit<T>(fn: () => Promise<T>): Promise<T> {
   const previous = {

@@ -1,10 +1,6 @@
 import { type ArrAppType, type ArrSyncSurface, supportsArrSyncSurface } from '$shared/arr/capabilities.ts';
 import { ARR_APP_TYPES } from '$shared/pcd/types.ts';
 
-// ============================================================================
-// ENTITY AXIS
-// ============================================================================
-
 /**
  * The five PCD config entities the Cross-Arr Parity Map tracks. `quality_definitions`
  * is listed explicitly because it is a media-management SUBSECTION, not its own
@@ -35,10 +31,6 @@ export const PARITY_ENTITY_LABELS = {
   metadata_profiles: 'Metadata Profiles',
 } as const satisfies Record<ParityEntity, string>;
 
-// ============================================================================
-// SYNC-SURFACE BRIDGE (derived, not duplicated)
-// ============================================================================
-
 /**
  * Total map from parity entity to the ArrSyncSurface that gates it. A total
  * Record (not a partial map) forces a compile-time error if a new ParityEntity
@@ -51,10 +43,6 @@ export const PARITY_ENTITY_TO_SYNC_SURFACE = {
   delay_profiles: 'delay_profiles',
   metadata_profiles: 'metadata_profiles',
 } as const satisfies Record<ParityEntity, ArrSyncSurface>;
-
-// ============================================================================
-// NATIVE REFINEMENT (the only authored native-vs-shared data)
-// ============================================================================
 
 /** Per-app support status for a parity entity. */
 export type ParityStatus = 'native' | 'shared' | 'unsupported';
@@ -72,10 +60,6 @@ export const NATIVE_ENTITY_APPS: Record<ParityEntity, readonly ArrAppType[]> = {
   delay_profiles: [], // shared table (no arr_type column at all)
   metadata_profiles: ['lidarr'], // Lidarr-only lidarr_metadata_profiles
 };
-
-// ============================================================================
-// PREDICATES
-// ============================================================================
 
 /**
  * Resolve an app's support status for a parity entity. Returns 'unsupported'

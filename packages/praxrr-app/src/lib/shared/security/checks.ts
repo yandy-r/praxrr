@@ -461,7 +461,7 @@ const controlPlaneAuth: SecurityCheck = {
           );
         }
 
-        // Grade the sign-in allowlist (YAN-436).
+        // Grade the sign-in allowlist.
         if (inputs.oidcAllowlistConfigured) {
           if (inputs.oidcAllowlistUsableEntryCount === 0) {
             return result(

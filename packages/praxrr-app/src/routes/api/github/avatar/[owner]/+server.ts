@@ -43,7 +43,6 @@ export const GET: RequestHandler = async ({ params, request, fetch }) => {
 
   const [, contentType, base64Data] = match;
 
-  // Convert base64 to binary
   const binaryString = atob(base64Data);
   const bytes = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {

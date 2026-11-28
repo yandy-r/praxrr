@@ -215,10 +215,6 @@ export function validatePortableMigrationMetadata(migration: unknown): string | 
   return null;
 }
 
-// ============================================================================
-// ENTITY TYPE ENUM
-// ============================================================================
-
 export const ENTITY_TYPES = [
   'delay_profile',
   'regular_expression',
@@ -236,10 +232,6 @@ export const ENTITY_TYPES = [
 
 export type EntityType = (typeof ENTITY_TYPES)[number];
 
-// ============================================================================
-// SIMPLE ENTITIES
-// ============================================================================
-
 export interface PortableDelayProfile {
   name: string;
   preferredProtocol: PreferredProtocol;
@@ -250,10 +242,6 @@ export interface PortableDelayProfile {
   minimumCfScore: number;
 }
 
-// ============================================================================
-// TAGGED ENTITIES
-// ============================================================================
-
 export interface PortableRegularExpression {
   name: string;
   pattern: string;
@@ -261,10 +249,6 @@ export interface PortableRegularExpression {
   description: string | null;
   regex101Id: string | null;
 }
-
-// ============================================================================
-// COMPOUND ENTITIES
-// ============================================================================
 
 export interface PortableCustomFormatTest {
   title: string;
@@ -313,10 +297,6 @@ export interface PortableLidarrMetadataProfile {
   secondaryTypes: PortableMetadataProfileType[];
   releaseStatuses: PortableMetadataProfileType[];
 }
-
-// ============================================================================
-// MEDIA MANAGEMENT
-// ============================================================================
 
 // Naming
 

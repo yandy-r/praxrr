@@ -10,7 +10,6 @@ import { config } from '$config';
 export const GET: RequestHandler = async ({ params }) => {
   const { filename } = params;
 
-  // Validate filename
   if (!filename || !filename.startsWith('backup-') || !filename.endsWith('.tar.gz')) {
     throw error(400, 'Invalid filename');
   }
@@ -18,13 +17,10 @@ export const GET: RequestHandler = async ({ params }) => {
   const backupPath = `${config.paths.backups}/${filename}`;
 
   try {
-    // Check if file exists
     await Deno.stat(backupPath);
 
-    // Read the file
     const file = await Deno.readFile(backupPath);
 
-    // Return file as download
     return new Response(file, {
       headers: {
         'Content-Type': 'application/gzip',

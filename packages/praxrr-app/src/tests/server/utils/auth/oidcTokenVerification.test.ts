@@ -1,5 +1,5 @@
 /**
- * OIDC client hardening (YAN-1601): endpoint transport policy, PKCE, ID-token signature
+ * OIDC client hardening: endpoint transport policy, PKCE, ID-token signature
  * verification against the JWKS (algorithm allowlist, cache, rate-limited refresh), UTF-8 claim
  * decoding, and nonce binding.
  */
@@ -43,10 +43,6 @@ import {
   withOidcConfig,
 } from './oidcTestIdp.ts';
 
-// ---------------------------------------------------------------------------
-// PKCE / nonce helpers
-// ---------------------------------------------------------------------------
-
 Deno.test('PKCE S256 challenge matches the RFC 7636 Appendix B vector', async () => {
   assertEquals(
     await codeChallengeS256('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'),
@@ -79,10 +75,6 @@ Deno.test('authorization URL carries nonce, code_challenge, and the S256 method'
   assertEquals(url.searchParams.get('state'), 's');
 });
 
-// ---------------------------------------------------------------------------
-// Claim decoding
-// ---------------------------------------------------------------------------
-
 Deno.test('decodeIdToken decodes the payload as UTF-8 (non-ASCII email round-trips)', async () => {
   const key = await generateTestKey('RS256');
   const token = await signJwt(key, validClaims({ email: 'jürgen@exämple.com', name: '山田 太郎' }));
@@ -107,10 +99,6 @@ Deno.test('decodeIdToken rejects malformed UTF-8 and non-object payloads', () =>
   assertThrows(() => decodeIdToken('only.two'), Error, 'Invalid JWT format');
 });
 
-// ---------------------------------------------------------------------------
-// Nonce binding
-// ---------------------------------------------------------------------------
-
 Deno.test('verifyIdTokenNonce requires a matching string nonce claim', () => {
   const base = validClaims() as never;
   verifyIdTokenNonce({ ...(base as object), nonce: 'abc' } as never, 'abc');
@@ -118,10 +106,6 @@ Deno.test('verifyIdTokenNonce requires a matching string nonce claim', () => {
   assertThrows(() => verifyIdTokenNonce({ ...(base as object), nonce: 'abd' } as never, 'abc'), Error, 'match');
   assertThrows(() => verifyIdTokenNonce({ ...(base as object), nonce: 5 } as never, '5'), Error, 'missing');
 });
-
-// ---------------------------------------------------------------------------
-// Signature verification
-// ---------------------------------------------------------------------------
 
 Deno.test('signature: valid RS256 and ES256 tokens verify', async () => {
   const rsa = await generateTestKey('RS256');
@@ -300,10 +284,6 @@ Deno.test('JWKS: a failing forced refresh is still rate limited', async () => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// Discovery transport policy
-// ---------------------------------------------------------------------------
-
 Deno.test('discovery: an insecure discovery URL is rejected without fetching', async () => {
   const idp = installTestIdp();
   try {
@@ -400,10 +380,6 @@ Deno.test('discovery: loopback http endpoints are allowed and the cache exposes 
   }
 });
 
-// ---------------------------------------------------------------------------
-// Redirect handling
-// ---------------------------------------------------------------------------
-
 Deno.test('discovery: a redirect response is treated as a failure', async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
@@ -475,10 +451,6 @@ Deno.test('JWKS: a redirect response is treated as a failure', async () => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// Outbound request timeouts
-// ---------------------------------------------------------------------------
-
 Deno.test('discovery, token exchange, and JWKS fetches carry a finite abort timeout', async () => {
   const key = await generateTestKey('RS256');
   const originalFetch = globalThis.fetch;
@@ -523,10 +495,6 @@ Deno.test('discovery, token exchange, and JWKS fetches carry a finite abort time
   }
 });
 
-// ---------------------------------------------------------------------------
-// Claim checks (OIDC Core 3.1.3.7)
-// ---------------------------------------------------------------------------
-
 Deno.test('verifyIdToken: azp and issued-at checks follow OIDC Core 3.1.3.7', () => {
   const opts = { clientId: TEST_CLIENT_ID, issuer: TEST_ISSUER };
   const asClaims = (overrides: Record<string, unknown>) => validClaims(overrides) as unknown as IdTokenClaims;
@@ -549,10 +517,6 @@ Deno.test('verifyIdToken: azp and issued-at checks follow OIDC Core 3.1.3.7', ()
     assertThrows(() => verifyIdToken(asClaims({ iat }), opts), Error, 'iat', String(iat));
   }
 });
-
-// ---------------------------------------------------------------------------
-// Login route
-// ---------------------------------------------------------------------------
 
 interface CookieRecord {
   value: string;

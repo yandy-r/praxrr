@@ -20,10 +20,6 @@ export { sanitizeBigInts } from '$http/sanitizeBigInts.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 
-// ============================================================================
-// GRAPH ARR TYPE GUARD (4-value: includes `all`)
-// ============================================================================
-
 /**
  * The dependency-graph `arrType` filter is the 4-value `ArrType` (`all` is a first-class
  * edge scope), NOT the 3-value `ArrAppType` used elsewhere -- keep a dedicated guard so a
@@ -35,10 +31,6 @@ const GRAPH_ARR_TYPE_SET: ReadonlySet<string> = new Set<string>(GRAPH_ARR_TYPES)
 export function isGraphArrType(value: string): value is GraphArrType {
   return GRAPH_ARR_TYPE_SET.has(value);
 }
-
-// ============================================================================
-// ERROR -> RESPONSE MAPPING
-// ============================================================================
 
 export interface GraphErrorLogContext {
   /** `logger.error`'s `source` tag, e.g. `'pcd/graph'`. */

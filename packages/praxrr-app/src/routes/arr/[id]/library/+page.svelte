@@ -231,10 +231,6 @@
   let lastLibraryRequestKey = '';
   let lastFilterSignature: string | null = null;
 
-  // ==========================================================================
-  // Library Data State
-  // ==========================================================================
-
   let library: RadarrLibraryItem[] | SonarrLibraryItem[] | LidarrLibraryItem[] = [];
   let libraryError: string | null = null;
   let libraryCapabilityError: string | null = null;
@@ -471,10 +467,6 @@
     episodeLoadingSet = new Set();
   }
 
-  // ==========================================================================
-  // Column Visibility (Radarr)
-  // ==========================================================================
-
   const RADARR_STORAGE_KEY = 'praxrr-library-columns';
   const RADARR_TOGGLEABLE_COLUMNS = [
     'qualityName',
@@ -525,10 +517,6 @@
     dateAdded: 'Added',
   };
 
-  // ==========================================================================
-  // Column Visibility (Sonarr)
-  // ==========================================================================
-
   const SONARR_STORAGE_KEY = 'praxrr-library-sonarr-columns';
   const SONARR_TOGGLEABLE_COLUMNS = ['episodes', 'sizeOnDisk', 'dateAdded'] as const;
   type SonarrToggleableColumn = (typeof SONARR_TOGGLEABLE_COLUMNS)[number];
@@ -570,10 +558,6 @@
     sizeOnDisk: 'Size',
     dateAdded: 'Added',
   };
-
-  // ==========================================================================
-  // Column Visibility (Lidarr)
-  // ==========================================================================
 
   const LIDARR_STORAGE_KEY = 'praxrr-library-lidarr-columns';
   const LIDARR_TOGGLEABLE_COLUMNS = ['tracks', 'progress', 'sizeOnDisk', 'dateAdded'] as const;
@@ -618,10 +602,6 @@
     dateAdded: 'Added',
   };
 
-  // ==========================================================================
-  // Unified column toggle (delegates based on type)
-  // ==========================================================================
-
   $: activeToggleableColumns = isRadarr
     ? RADARR_TOGGLEABLE_COLUMNS
     : isSonarr
@@ -643,10 +623,6 @@
       toggleLidarrColumn(key);
     }
   }
-
-  // ==========================================================================
-  // Filter System
-  // ==========================================================================
 
   type FilterOperator = 'eq' | 'neq';
   type FilterField = 'qualityName' | 'qualityProfileName';
@@ -699,10 +675,6 @@
       });
     });
   }
-
-  // ==========================================================================
-  // Radarr Data & Columns
-  // ==========================================================================
 
   $: baseUrl = instanceUrl;
   $: hasSearchQuery = Boolean(activeSearchQuery);
@@ -784,10 +756,6 @@
     scoreBreakdown: [],
   })) as unknown as RadarrLibraryItem[];
 
-  // ==========================================================================
-  // Sonarr Data & Columns
-  // ==========================================================================
-
   $: sonarrLibrary = library as SonarrLibraryItem[];
 
   $: filteredSeries = (() => {
@@ -853,10 +821,6 @@
     seasons: [],
     isPraxrrProfile: false,
   })) as unknown as SonarrLibraryItem[];
-
-  // ==========================================================================
-  // Lidarr Data & Columns
-  // ==========================================================================
 
   $: lidarrLibrary = library as LidarrLibraryItem[];
 
@@ -951,10 +915,6 @@
     }
     return row.percentOfTracks;
   }
-
-  // ==========================================================================
-  // Sonarr Episode Lazy Loading
-  // ==========================================================================
 
   let episodeCache: Map<number, SonarrEpisodeItem[]> = new Map();
   let episodeLoadingSet: Set<number> = new Set();

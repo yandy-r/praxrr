@@ -5,10 +5,6 @@
 import type { PCDCache } from '$pcd/index.ts';
 import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 
-// ============================================================================
-// Input types
-// ============================================================================
-
 interface RemoveQualityProfileOptions {
   databaseId: number;
   cache: PCDCache;
@@ -16,10 +12,6 @@ interface RemoveQualityProfileOptions {
   profileId: number;
   profileName: string;
 }
-
-// ============================================================================
-// Mutations
-// ============================================================================
 
 /**
  * Delete a quality profile by writing an operation to the specified layer

@@ -725,8 +725,6 @@ function updateMediaManagementSectionConfigName(
 }
 
 export const arrSyncQueries = {
-  // ========== Quality Profiles ==========
-
   getQualityProfilesSync(instanceId: number): QualityProfilesSyncData {
     const selectionRows = db.query<ProfileSelectionRow>(
       'SELECT * FROM arr_sync_quality_profiles WHERE instance_id = ?',
@@ -798,8 +796,6 @@ export const arrSyncQueries = {
     }
   },
 
-  // ========== Delay Profiles ==========
-
   getDelayProfilesSync(instanceId: number): DelayProfilesSyncData {
     const row = db.queryFirst<DelayProfileConfigRow>(
       'SELECT * FROM arr_sync_delay_profiles_config WHERE instance_id = ?',
@@ -840,8 +836,6 @@ export const arrSyncQueries = {
       data.nextRunAt ?? null
     );
   },
-
-  // ========== Metadata Profiles ==========
 
   getMetadataProfilesSync(instanceId: number): MetadataProfilesSyncData {
     const row = db.queryFirst<MetadataProfileConfigRow>(
@@ -889,8 +883,6 @@ export const arrSyncQueries = {
       data.nextRunAt ?? null
     );
   },
-
-  // ========== Media Management ==========
 
   getMediaManagementSync(instanceId: number): MediaManagementSyncData {
     const row = db.queryFirst<MediaManagementRow>(
@@ -951,8 +943,6 @@ export const arrSyncQueries = {
     );
   },
 
-  // ========== Full Sync Data ==========
-
   getFullSyncData(instanceId: number) {
     return {
       qualityProfiles: this.getQualityProfilesSync(instanceId),
@@ -961,8 +951,6 @@ export const arrSyncQueries = {
       metadataProfiles: this.getMetadataProfilesSync(instanceId),
     };
   },
-
-  // ========== Cleanup ==========
 
   /**
    * Propagate a quality profile rename to sync selections of the owning database only.
@@ -1066,8 +1054,6 @@ export const arrSyncQueries = {
       }
     }
   },
-
-  // ========== Should Sync Flags ==========
 
   /**
    * Set should_sync flag for quality profiles
@@ -1274,8 +1260,6 @@ export const arrSyncQueries = {
       instanceId
     );
   },
-
-  // ========== Sync Status Methods (Migration 034) ==========
 
   /**
    * Atomically claim a sync for processing

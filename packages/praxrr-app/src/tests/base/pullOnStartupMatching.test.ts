@@ -26,19 +26,11 @@ import {
   ALL_ARR_TYPES,
 } from './pullOnStartupFixtures.ts';
 
-// =============================================================================
-// normalizeStartupName
-// =============================================================================
-
 Deno.test('normalizeStartupName: compares names using case-insensitive normalization', () => {
   assertEquals(normalizeStartupName('HD Bluray + WEB'), 'hd bluray + web');
   assertEquals(normalizeStartupName(''), '');
   assertEquals(normalizeStartupName('  padded  '), '  padded  ');
 });
-
-// =============================================================================
-// Exact name match takes priority over fingerprint match
-// =============================================================================
 
 Deno.test('matchStartupEntity: exact name match takes priority over fingerprint', () => {
   const { request } = buildExactNameMatchScenario('radarr', 'qualityProfiles', 'HD Bluray + WEB');
@@ -81,10 +73,6 @@ Deno.test('matchStartupEntity: exact name match returns correct entity id and na
   assertEquals(result.matchedEntityName, candidate.name);
   assertEquals(result.candidatesChecked, 1);
 });
-
-// =============================================================================
-// Fingerprint match as fallback when no exact name match
-// =============================================================================
 
 Deno.test('matchStartupEntity: fingerprint match when names differ', () => {
   const fingerprint = '{"type":"naming","config":{"renameMovies":true}}';
@@ -148,10 +136,6 @@ Deno.test('matchStartupEntity: fingerprint not attempted when remote fingerprint
   assertEquals(result.matchMethod, undefined);
 });
 
-// =============================================================================
-// No-match classification when neither name nor fingerprint matches
-// =============================================================================
-
 Deno.test('matchStartupEntity: no match with unrelated candidates', () => {
   const { request } = buildNoMatchScenario('radarr', 'qualityProfiles');
 
@@ -201,10 +185,6 @@ Deno.test('matchStartupEntity: no match when fingerprints differ', () => {
   assertEquals(result.reason, 'no_match');
   assertEquals(result.matchMethod, 'metadata_fingerprint');
 });
-
-// =============================================================================
-// Conflicted/ambiguous classification
-// =============================================================================
 
 Deno.test('matchStartupEntity: conflicted when multiple candidates share exact name', () => {
   const { request } = buildAmbiguousMatchScenario('radarr', 'qualityProfiles', 'HD Bluray + WEB');
@@ -259,10 +239,6 @@ Deno.test('matchStartupEntity: three-way ambiguity still classified as conflicte
   assertEquals(result.matchedCount, 3);
 });
 
-// =============================================================================
-// Case sensitivity behavior in name matching
-// =============================================================================
-
 Deno.test('matchStartupEntity: names are case-insensitive by default', () => {
   const remote = buildEntityDescriptor('radarr', 'qualityProfiles', {
     id: 50,
@@ -303,10 +279,6 @@ Deno.test('matchStartupEntity: custom case-sensitive normalizer can enforce stri
   assertEquals(result.status, 'no_match');
 });
 
-// =============================================================================
-// Per-arr_type isolation (radarr match does not cross to sonarr)
-// =============================================================================
-
 for (const arrType of ALL_ARR_TYPES) {
   Deno.test(`matchStartupEntity: ${arrType} match result carries correct arrType`, () => {
     const { request } = buildExactNameMatchScenario(arrType, 'qualityProfiles', 'Test Profile');
@@ -346,10 +318,6 @@ Deno.test('matchStartupEntity: radarr remote does not match sonarr candidate wit
   // This verifies that arr_type isolation is a caller responsibility,
   // and the matcher correctly stamps the request's arrType on the result.
 });
-
-// =============================================================================
-// matchStartupEntityBatch
-// =============================================================================
 
 Deno.test('matchStartupEntityBatch: aggregates mixed outcomes correctly', () => {
   const exactMatch = buildExactNameMatchScenario('radarr', 'qualityProfiles', 'Profile A');
@@ -409,10 +377,6 @@ Deno.test('matchStartupEntityBatch: totalCandidates sums across all requests', (
 
   assertEquals(batchResult.totalCandidates, 3);
 });
-
-// =============================================================================
-// makeStartupMatchNoMatchResult
-// =============================================================================
 
 Deno.test('makeStartupMatchNoMatchResult: creates proper no_match result', () => {
   const request = buildMatchRequest('lidarr', 'metadataProfiles', {

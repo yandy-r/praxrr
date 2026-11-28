@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20261030: Create user command palette recents (YAN-588).
+ * Migration 20261030: Create user command palette recents.
  *
  * Additive table holding one JSON-encoded, server-validated recents list per user for the global
  * command palette. Kept separate from `user_interface_preferences`, whose `mode` CHECK constraint

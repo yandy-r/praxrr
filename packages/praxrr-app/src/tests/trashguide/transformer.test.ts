@@ -569,10 +569,8 @@ Deno.test(
   }
 );
 
-// ---------------------------------------------------------------------------
 // Priority 5: quality profile ordered-item cutoff + group formation
 // (toOrderedItems, reached via transformTrashGuideEntities)
-// ---------------------------------------------------------------------------
 
 Deno.test('transformTrashGuideEntities selects a cutoff group by member quality (unique winner, upgradeUntil)', () => {
   const result = transformTrashGuideEntities({
@@ -862,10 +860,8 @@ Deno.test('transformTrashGuideEntities normalizes group member names per arr_typ
   });
 });
 
-// ---------------------------------------------------------------------------
 // Priority 6: media-management naming template resolution
 // (toPortableNaming direct + transformTrashGuideEntities integration)
-// ---------------------------------------------------------------------------
 
 Deno.test('toPortableNaming maps radarr top-level string templates', () => {
   const result = toPortableNaming(

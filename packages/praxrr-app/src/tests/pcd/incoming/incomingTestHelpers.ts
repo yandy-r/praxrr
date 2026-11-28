@@ -1,5 +1,5 @@
 /**
- * Shared real-git fixture for the incoming-preview tests (YAN-570).
+ * Shared real-git fixture for the incoming-preview tests.
  *
  * Builds a bare remote, a seeded clone (the linked database's `local_path`) and a second
  * "upstream" clone used to push new commits. The database row points at a non-local

@@ -46,10 +46,6 @@ async function withPluginsEnabled(enabled: boolean, fn: () => Promise<void>): Pr
   await withPluginsFeature(enabled, fn);
 }
 
-// ---------------------------------------------------------------------------
-// PCD fixtures + sync-batch seams (mirrors tests/sync/qualityProfilesSyncer.test.ts).
-// ---------------------------------------------------------------------------
-
 /** A minimal, secret-free PCD quality profile: id=1, empty qualities/customFormats. */
 function createProfile(name: string): PcdQualityProfile {
   return {
@@ -126,10 +122,6 @@ async function runSyncerForArr(
   return { result, writes };
 }
 
-// ---------------------------------------------------------------------------
-// Executor + registry seams (mirrors tests/plugins/host.test.ts).
-// ---------------------------------------------------------------------------
-
 /** A fake executor that records every projected input reaching the seam. */
 function createCapturingExecutor(): { executor: PluginExecutor; inputs: PluginJsonValue[] } {
   const inputs: PluginJsonValue[] = [];
@@ -195,10 +187,6 @@ function asRecord(value: PluginJsonValue): { readonly [key: string]: PluginJsonV
   return value as { readonly [key: string]: PluginJsonValue };
 }
 
-// ---------------------------------------------------------------------------
-// (i) FIRES + cross-Arr matrix.
-// ---------------------------------------------------------------------------
-
 Deno.test({
   name: 'config.profileCompiled.observe FIRES the finalized minimal snapshot with an Arr-explicit arrType (radarr/sonarr/lidarr)',
   sanitizeOps: false,
@@ -239,10 +227,6 @@ Deno.test({
   },
 });
 
-// ---------------------------------------------------------------------------
-// (ii) DISABLED INVARIANCE.
-// ---------------------------------------------------------------------------
-
 Deno.test(
   'config.profileCompiled.observe DISABLED: flag off + plugin registered never calls the executor and output is byte-identical',
   async () => {
@@ -259,10 +243,6 @@ Deno.test(
     );
   }
 );
-
-// ---------------------------------------------------------------------------
-// (iii) THROWING-PLUGIN INVARIANCE.
-// ---------------------------------------------------------------------------
 
 Deno.test({
   name: 'config.profileCompiled.observe THROWING PLUGIN: a rejecting executor never breaks the sync and the producer still writes',
@@ -282,10 +262,6 @@ Deno.test({
     );
   },
 });
-
-// ---------------------------------------------------------------------------
-// (iv) NO-PLUGIN.
-// ---------------------------------------------------------------------------
 
 Deno.test(
   'config.profileCompiled.observe NO PLUGIN: an empty registry lets the producer return normally without the executor',
@@ -308,10 +284,6 @@ Deno.test(
     });
   }
 );
-
-// ---------------------------------------------------------------------------
-// (v) CALL-SITE THROW ISOLATION.
-// ---------------------------------------------------------------------------
 
 Deno.test(
   'config.profileCompiled.observe CALL-SITE THROW: a notifyObservers rejection is caught at the call-site so the syncer still writes and returns normally',

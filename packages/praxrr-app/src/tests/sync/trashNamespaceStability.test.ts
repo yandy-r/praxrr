@@ -1,5 +1,5 @@
 /**
- * Regression tests for YAN-443 / #332: a TRaSH source's namespace suffix must be stable per
+ * Regression tests: a TRaSH source's namespace suffix must be stable per
  * (Arr instance, source) across syncs, regardless of which other sources resolve.
  */
 import { assertEquals, assertThrows } from '@std/assert';

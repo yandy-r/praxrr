@@ -28,45 +28,37 @@ export interface TestWithResult {
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId, id } = params;
 
-  // Validate params exist
   if (!databaseId || !id) {
     throw error(400, 'Missing required parameters');
   }
 
-  // Parse and validate the database ID
   const currentDatabaseId = parseInt(databaseId, 10);
   if (isNaN(currentDatabaseId)) {
     throw error(400, 'Invalid database ID');
   }
 
-  // Parse and validate the format ID
   const formatId = parseInt(id, 10);
   if (isNaN(formatId)) {
     throw error(400, 'Invalid format ID');
   }
 
-  // Get current database
   const currentDatabase = pcdManager.getById(currentDatabaseId);
   if (!currentDatabase) {
     throw error(404, 'Database not found');
   }
 
-  // Get the cache for the database
   const cache = pcdManager.getCache(currentDatabaseId);
   if (!cache) {
     throw error(500, 'Database cache not available');
   }
 
-  // Get custom format basic info
   const format = await customFormatQueries.getById(cache, formatId);
   if (!format) {
     throw error(404, 'Custom format not found');
   }
 
-  // Get tests for this custom format
   const tests = await customFormatQueries.listTests(cache, format.name);
 
-  // Check if parser is available
   const parserAvailable = await isParserHealthy();
 
   // If no parser or no tests, return early
@@ -88,20 +80,15 @@ export const load: ServerLoad = async ({ params }) => {
     };
   }
 
-  // Get conditions for evaluation
   const conditions = await customFormatQueries.getConditionsForEvaluation(cache, format.name);
 
-  // Evaluate each test
   const testsWithResults: TestWithResult[] = await Promise.all(
     tests.map(async (test) => {
       try {
-        // Parse the release title
         const parsedResult = await parse(test.title, test.type as MediaType);
 
-        // Get serializable parsed info
         const parsed = customFormatQueries.getParsedInfo(parsedResult);
 
-        // Evaluate the custom format conditions
         const evaluation = customFormatQueries.evaluateCustomFormat(conditions, parsedResult, test.title);
 
         // Determine if test passes (actual matches expected)
@@ -176,13 +163,11 @@ export const actions: Actions = {
       return fail(400, { error: 'Test title and type are required' });
     }
 
-    // Get current test for value guards
     const current = await customFormatQueries.getTest(cache, formatName, testTitle, testType);
     if (!current) {
       return fail(404, { error: 'Test not found' });
     }
 
-    // Check layer permission
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
     }

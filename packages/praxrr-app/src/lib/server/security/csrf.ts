@@ -1,8 +1,8 @@
 /**
- * Runtime, proxy-aware CSRF origin gate (YAN-433 / #276).
+ * Runtime, proxy-aware CSRF origin gate.
  *
  * SvelteKit's built-in `csrf.trustedOrigins` is a build-time constant baked into the generated
- * server bundle, so it cannot read runtime env vars. Before YAN-433, `trustedOrigins: ['*']`
+ * server bundle, so it cannot read runtime env vars. Before the runtime gate, `trustedOrigins: ['*']`
  * disabled SvelteKit's check with nothing in its place, letting cross-site form/`text/plain`
  * requests (including `text/plain` bodies containing JSON) reach every form action and
  * `+server.ts` handler.

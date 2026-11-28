@@ -6,14 +6,6 @@
 import { INDEXER_FLAGS } from '$lib/server/sync/mappings.ts';
 import type { SonarrSeries, SonarrSeason, RadarrRelease, SonarrRelease } from './types.ts';
 
-// =============================================================================
-// Season Helpers
-// =============================================================================
-
-// =============================================================================
-// Flag Normalization
-// =============================================================================
-
 /**
  * Normalize Radarr indexer flags (string array with G_ prefix)
  * Example: ["G_Freeleech", "G_Internal"] -> ["freeleech", "internal"]
@@ -40,10 +32,6 @@ export function decodeSonarrFlags(bitmask: number): string[] {
   return flags;
 }
 
-// =============================================================================
-// Indexer Name Sanitization
-// =============================================================================
-
 /**
  * Sanitize indexer name by removing common suffixes
  * Example: "PassThePopcorn (Prowlarr)" -> "PassThePopcorn"
@@ -54,10 +42,6 @@ export function sanitizeIndexerName(name: string): string {
     .replace(/\s*\(Jackett\)$/i, '')
     .trim();
 }
-
-// =============================================================================
-// Title Normalization & Similarity
-// =============================================================================
 
 /**
  * Normalize a release title for comparison
@@ -101,10 +85,6 @@ function getBigrams(str: string): Set<string> {
   }
   return bigrams;
 }
-
-// =============================================================================
-// Release Grouping/Deduplication
-// =============================================================================
 
 /**
  * Grouped release after deduplication

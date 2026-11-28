@@ -38,10 +38,6 @@ import {
   normalizeLidarrMetadataProfileTypeRows,
 } from './metadataProfiles/normalize.ts';
 
-// ============================================================================
-// COMMON OPTIONS
-// ============================================================================
-
 interface DeserializeOptions<T> {
   databaseId: number;
   cache: PCDCache;
@@ -232,10 +228,6 @@ export async function deserializeByEntityType({
   });
 }
 
-// ============================================================================
-// DELAY PROFILES
-// ============================================================================
-
 export async function deserializeDelayProfile(options: DeserializeOptions<PortableDelayProfile>) {
   const { databaseId, cache, layer, portable } = options;
 
@@ -247,10 +239,6 @@ export async function deserializeDelayProfile(options: DeserializeOptions<Portab
   });
 }
 
-// ============================================================================
-// REGULAR EXPRESSIONS
-// ============================================================================
-
 export async function deserializeRegularExpression(options: DeserializeOptions<PortableRegularExpression>) {
   const { databaseId, cache, layer, portable } = options;
 
@@ -261,10 +249,6 @@ export async function deserializeRegularExpression(options: DeserializeOptions<P
     input: portable,
   });
 }
-
-// ============================================================================
-// CUSTOM FORMATS
-// ============================================================================
 
 export async function deserializeCustomFormat(options: DeserializeOptions<PortableCustomFormat>): Promise<WriteResult> {
   const { databaseId, cache, layer } = options;
@@ -346,10 +330,6 @@ export async function deserializeCustomFormat(options: DeserializeOptions<Portab
 
   return createResult;
 }
-
-// ============================================================================
-// QUALITY PROFILES
-// ============================================================================
 
 export async function deserializeQualityProfile(
   options: DeserializeOptions<PortableQualityProfile>
@@ -444,10 +424,6 @@ export async function deserializeQualityProfile(
   return createResult;
 }
 
-// ============================================================================
-// REFERENCE CHECKS
-// ============================================================================
-
 interface ReferenceSet {
   /** Human label used in the error message, e.g. "custom format". */
   label: string;
@@ -515,10 +491,6 @@ async function assertReferencesExist(
   }
 }
 
-// ============================================================================
-// NAMING
-// ============================================================================
-
 export async function deserializeRadarrNaming(options: DeserializeOptions<PortableRadarrNaming>) {
   const { databaseId, cache, layer, portable } = options;
 
@@ -552,10 +524,6 @@ export async function deserializeLidarrNaming(options: DeserializeOptions<Portab
   });
 }
 
-// ============================================================================
-// MEDIA SETTINGS
-// ============================================================================
-
 export async function deserializeRadarrMediaSettings(options: DeserializeOptions<PortableMediaSettings>) {
   const { databaseId, cache, layer, portable } = options;
 
@@ -588,10 +556,6 @@ export async function deserializeLidarrMediaSettings(options: DeserializeOptions
     input: portable,
   });
 }
-
-// ============================================================================
-// QUALITY DEFINITIONS
-// ============================================================================
 
 export async function deserializeRadarrQualityDefinitions(options: DeserializeOptions<PortableQualityDefinitions>) {
   const { databaseId, cache, layer, portable } = options;
@@ -627,10 +591,6 @@ export async function deserializeLidarrQualityDefinitions(
     input: portable,
   });
 }
-
-// ============================================================================
-// LIDARR METADATA PROFILES
-// ============================================================================
 
 export async function deserializeLidarrMetadataProfile(options: DeserializeOptions<PortableLidarrMetadataProfile>) {
   const { databaseId, cache, layer, portable } = options;

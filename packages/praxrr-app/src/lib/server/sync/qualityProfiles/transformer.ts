@@ -18,10 +18,6 @@ import {
   type SyncArrType,
 } from '../mappings.ts';
 
-// =============================================================================
-// PCD Data Types
-// =============================================================================
-
 export interface PcdQualityProfile {
   id: number;
   name: string;
@@ -81,10 +77,6 @@ export interface QualityProfileComparablePayload {
   /** Keyed by `format` id; `name` is excluded (see `normalizeQualityProfileForPreview`). */
   formatItems: { format: number; score: number }[];
 }
-
-// =============================================================================
-// Transformer Functions
-// =============================================================================
 
 /**
  * Convert PCD group ID to arr group ID
@@ -347,10 +339,6 @@ export function normalizeQualityProfileForPreview(
     formatItems: formatItems.map((item) => ({ format: item.format, score: item.score })),
   };
 }
-
-// =============================================================================
-// PCD Query Functions
-// =============================================================================
 
 /**
  * Fetch a quality profile from PCD cache with all related data

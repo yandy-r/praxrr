@@ -1,6 +1,6 @@
 /**
  * Pure origin parsing shared by the config singleton (`PRAXRR_TRUSTED_ORIGINS`) and the runtime
- * CSRF gate (YAN-433 / #276). No `Deno.env` access and no imports — keeps the module a leaf so
+ * CSRF gate. No `Deno.env` access and no imports — keeps the module a leaf so
  * config and the CSRF guard can both depend on it without cycles.
  */
 

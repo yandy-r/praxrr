@@ -165,9 +165,9 @@ function buildMetadataJson(message: string, opIds: number[], exportedAt: string)
     exported_at: exportedAt,
     op_ids: opIds,
     // Import matches only entities/-derived ops, so nothing refreshes this op's
-    // last_seen_in_repo_at; the flag exempts it from markBaseOrphaned (YAN-463).
-    // Entity YAML is regenerated on export now (YAN-744).
-    // ponytail: per-entity export rows would retire this flag (YAN-772).
+    // last_seen_in_repo_at; the flag exempts it from markBaseOrphaned.
+    // Entity YAML is regenerated on export now.
+    // ponytail: per-entity export rows would retire this flag.
     [EXPORT_BATCH_METADATA_KEY]: true,
   });
 }
@@ -441,7 +441,7 @@ async function buildExportPlan(
   const maxOpNumber = await getMaxOpNumber(repoPath);
   // Repos whose ops/ history was emptied (entities-only) can still hold DB rows with legacy
   // low sequences; the batch row must stay above both bands or the cache recompile throws
-  // "Duplicate order number" (YAN-746 regression guard). Only published ops carry repo op-file
+  // "Duplicate order number" (regression guard). Only published ops carry repo op-file
   // numbering — drafts live in their own high band and must not drag opNumber up.
   const maxDbSequence = pcdOpsQueries
     .listByDatabase(databaseId, 'base')
@@ -673,7 +673,7 @@ export async function exportDraftOps(
         }
       }
 
-      // Regenerate canonical entity YAML (YAN-744): import reads only entities/ YAML, so
+      // Regenerate canonical entity YAML: import reads only entities/ YAML, so
       // the clone's tree must mirror the post-export state for every affected entity.
       // The snapshot replays published base ops plus exactly the selected drafts
       // (tweaks and user layers stay excluded: canonical upstream state only).
