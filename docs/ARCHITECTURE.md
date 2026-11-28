@@ -1291,12 +1291,7 @@ Project scripts live under `scripts/` and are run via `deno task` or directly.
 - `scripts/generate-pcd-types.ts` pulls the schema SQL (GitHub or local) and
   generates `packages/praxrr-app/src/lib/shared/pcd/types.ts` via SQLite introspection.
 
-### 22.3 Validation Utilities
-
-- `scripts/validate-condition-values.ts` validates condition values in SQL
-  against the enum sets in `shared/pcd`.
-
-### 22.4 Tests
+### 22.3 Tests
 
 - `scripts/test.ts` is a test runner wrapper with alias support (filters,
   upgrades, jobs, logger).
