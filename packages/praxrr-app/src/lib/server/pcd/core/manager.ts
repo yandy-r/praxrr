@@ -27,6 +27,7 @@ import { getCache } from '../database/registry.ts';
 import { logger } from '$logger/logger.ts';
 import { triggerSyncs } from '$sync/processor.ts';
 import type { CacheBuildStats, LinkOptions, SyncResult } from './types.ts';
+import { isPcdValidationError } from './errors.ts';
 import { importBaseOps } from '../ops/importBaseOps.ts';
 import { seedBuiltInBaseOps } from '../ops/seedBuiltInBaseOps.ts';
 import { reenableDatabase, type ReenableResult } from './reenable.ts';
@@ -312,6 +313,7 @@ class PCDManager {
         commitsBehind: 0,
         error: error instanceof Error ? error.message : 'Unknown error',
         ...(isGitFetchError(error) ? { fetchFailureKind: error.kind } : {}),
+        ...(isPcdValidationError(error) ? { validationFailure: true } : {}),
       };
     }
   }

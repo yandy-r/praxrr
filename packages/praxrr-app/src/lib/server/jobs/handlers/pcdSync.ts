@@ -5,6 +5,7 @@ import { pcdManager } from '$pcd/index.ts';
 import { calculateNextRunFromMinutes } from '../scheduleUtils.ts';
 import { logger } from '$logger/logger.ts';
 import { isGitFetchError, type GitFetchFailureKind } from '$utils/git/errors.ts';
+import { isPcdValidationError } from '$pcd/core/errors.ts';
 
 /** Pre-authored recovery for a fetch rejected by the remote (revoked/expired token). */
 export const PCD_TOKEN_RECOVERY =
@@ -12,20 +13,27 @@ export const PCD_TOKEN_RECOVERY =
 
 /**
  * Map a failed sync to its job failure code. A remote fetch rejected for credentials is a
- * `credential` failure with a token hint; everything else stays `gitNetwork`.
+ * `credential` failure with a token hint; a permanent manifest/dependency validation error is
+ * `validation`; everything else stays `gitNetwork`.
  */
-export function pcdSyncFailure(fetchFailureKind: GitFetchFailureKind | undefined): {
-  failureCode: 'credential' | 'gitNetwork';
+export function pcdSyncFailure(
+  fetchFailureKind: GitFetchFailureKind | undefined,
+  validationFailure = false
+): {
+  failureCode: 'credential' | 'validation' | 'gitNetwork';
   recovery?: string;
 } {
   if (fetchFailureKind === 'auth') {
     return { failureCode: 'credential', recovery: PCD_TOKEN_RECOVERY };
   }
+  if (validationFailure) {
+    return { failureCode: 'validation' };
+  }
   return { failureCode: 'gitNetwork' };
 }
 
-function fetchFailureKindOf(error: unknown): GitFetchFailureKind | undefined {
-  return isGitFetchError(error) ? error.kind : undefined;
+function pcdSyncFailureOf(error: unknown): ReturnType<typeof pcdSyncFailure> {
+  return pcdSyncFailure(isGitFetchError(error) ? error.kind : undefined, isPcdValidationError(error));
 }
 
 const dbSyncHandler: JobHandler = async (job) => {
@@ -63,7 +71,7 @@ const dbSyncHandler: JobHandler = async (job) => {
         });
         return {
           status: 'failure',
-          ...pcdSyncFailure(syncResult.fetchFailureKind),
+          ...pcdSyncFailure(syncResult.fetchFailureKind, syncResult.validationFailure),
           rescheduleAt: autoRescheduleAt,
           rescheduleSource: autoRescheduleSource,
         };
@@ -82,7 +90,7 @@ const dbSyncHandler: JobHandler = async (job) => {
       });
       return {
         status: 'failure',
-        ...pcdSyncFailure(fetchFailureKindOf(error)),
+        ...pcdSyncFailureOf(error),
         rescheduleAt: autoRescheduleAt,
         rescheduleSource: autoRescheduleSource,
       };
@@ -129,7 +137,11 @@ const dbSyncHandler: JobHandler = async (job) => {
           source: 'DbSyncJob',
           meta: { jobId: job.id, databaseId, databaseName: instance.name, error: syncResult.error ?? 'Sync failed' },
         });
-        return { status: 'failure', ...pcdSyncFailure(syncResult.fetchFailureKind), rescheduleAt };
+        return {
+          status: 'failure',
+          ...pcdSyncFailure(syncResult.fetchFailureKind, syncResult.validationFailure),
+          rescheduleAt,
+        };
       }
 
       return {
@@ -151,7 +163,7 @@ const dbSyncHandler: JobHandler = async (job) => {
       source: 'DbSyncJob',
       meta: { jobId: job.id, databaseId, databaseName: instance.name, error },
     });
-    return { status: 'failure', ...pcdSyncFailure(fetchFailureKindOf(error)), rescheduleAt };
+    return { status: 'failure', ...pcdSyncFailureOf(error), rescheduleAt };
   }
 };
 
