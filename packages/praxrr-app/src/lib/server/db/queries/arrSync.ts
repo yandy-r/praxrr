@@ -1100,39 +1100,6 @@ export const arrSyncQueries = {
   },
 
   /**
-   * Get all configs that need syncing (should_sync = true)
-   */
-  getPendingSyncs(): {
-    qualityProfiles: number[];
-    delayProfiles: number[];
-    mediaManagement: number[];
-    metadataProfiles: number[];
-  } {
-    const qp = db.query<{ instance_id: number }>(
-      'SELECT instance_id FROM arr_sync_quality_profiles_config WHERE should_sync = 1'
-    );
-    const dp = db.query<{ instance_id: number }>(
-      'SELECT instance_id FROM arr_sync_delay_profiles_config WHERE should_sync = 1'
-    );
-    const mm = db.query<{ instance_id: number }>(
-      'SELECT instance_id FROM arr_sync_media_management WHERE should_sync = 1'
-    );
-    const mp = db.query<{ instance_id: number }>(
-      `SELECT mp.instance_id
-			 FROM arr_sync_metadata_profiles_config mp
-			 JOIN arr_instances ai ON ai.id = mp.instance_id
-			 WHERE mp.should_sync = 1 AND ai.type = 'lidarr'`
-    );
-
-    return {
-      qualityProfiles: qp.map((r) => r.instance_id),
-      delayProfiles: dp.map((r) => r.instance_id),
-      mediaManagement: mm.map((r) => r.instance_id),
-      metadataProfiles: mp.map((r) => r.instance_id),
-    };
-  },
-
-  /**
    * Update next_run_at for a quality profiles config
    */
   setQualityProfilesNextRunAt(instanceId: number, nextRunAt: string | null): void {
