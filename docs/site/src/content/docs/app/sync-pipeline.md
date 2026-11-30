@@ -96,12 +96,12 @@ Execution runs through job handlers and direct processor calls:
 | ----------- | ----------------------------------------------------------------- |
 | `on_pull`   | `triggerSyncs()` after PCD git pull                               |
 | `on_change` | `triggerSyncs()` after PCD file/ops change                        |
-| `schedule`  | Cron evaluation in `evaluateScheduledSyncs()` → `arr.sync.*` jobs |
+| `schedule`  | Scheduled `arr.sync.*` jobs; each run sets the section's next run |
 | Manual      | UI or API enqueue of sync jobs                                    |
 
 `arr.sync.*` job handlers invoke section syncers with live Arr clients from
-`arrInstanceClients.ts`. Concurrency for multi-instance preview is bounded; execution
-uses similar batching in `processor.ts`.
+`arrInstanceClients.ts`. Concurrency for multi-instance preview is bounded by `processBatches` in
+`processor.ts`.
 
 Startup pull marks instances active to prevent redundant `on_pull` fanout while
 reconstructing selections from live Arr state.

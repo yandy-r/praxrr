@@ -10,7 +10,7 @@ import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
 import { arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
 import { QualityProfileSyncer } from './syncer.ts';
 import type { SyncArrType } from '../mappings.ts';
-import { registerSection, type SectionHandler, type ScheduledConfig } from '../registry.ts';
+import { registerSection, type SectionHandler } from '../registry.ts';
 
 export const qualityProfilesHandler: SectionHandler = {
   type: 'qualityProfiles',
@@ -37,14 +37,6 @@ export const qualityProfilesHandler: SectionHandler = {
 
   setStatusPending(instanceId: number): void {
     arrSyncQueries.setQualityProfilesStatusPending(instanceId);
-  },
-
-  getPendingInstanceIds(): number[] {
-    return arrSyncQueries.getPendingSyncs().qualityProfiles;
-  },
-
-  getScheduledConfigs(): ScheduledConfig[] {
-    return arrSyncQueries.getScheduledConfigs().qualityProfiles;
   },
 
   createSyncer(client: BaseArrClient, instance: ArrInstance) {

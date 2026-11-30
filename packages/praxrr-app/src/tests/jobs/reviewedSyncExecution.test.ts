@@ -149,8 +149,6 @@ function harness(options: HarnessOptions) {
     completeSync: () => undefined,
     failSync: () => undefined,
     setStatusPending: () => undefined,
-    getPendingInstanceIds: () => [],
-    getScheduledConfigs: () => [],
     hasConfig: () => true,
     createSyncer: (syncClient) => {
       assertEquals(syncClient, client);

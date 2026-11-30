@@ -729,7 +729,6 @@ Deno.test({
       row = getMetadataProfileRow(401);
       assertEquals(row.sync_status, 'pending');
       assertEquals(row.should_sync, 1);
-      assertEquals(arrSyncQueries.getPendingSyncsByStatus().metadataProfiles, [401]);
 
       assertEquals(arrSyncQueries.claimMetadataProfilesSync(401), true);
       assertEquals(arrSyncQueries.claimMetadataProfilesSync(401), false);

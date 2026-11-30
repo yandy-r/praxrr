@@ -6,7 +6,7 @@ import { arrSyncQueries } from '$db/queries/arrSync.ts';
 import type { BaseArrClient } from '$arr/base.ts';
 import type { ArrInstance } from '$db/queries/arrInstances.ts';
 import { MetadataProfileSyncer } from './syncer.ts';
-import { registerSection, type SectionHandler, type ScheduledConfig } from '../registry.ts';
+import { registerSection, type SectionHandler } from '../registry.ts';
 
 export const metadataProfilesHandler: SectionHandler = {
   type: 'metadataProfiles',
@@ -33,14 +33,6 @@ export const metadataProfilesHandler: SectionHandler = {
 
   setStatusPending(instanceId: number): void {
     arrSyncQueries.setMetadataProfilesStatusPending(instanceId);
-  },
-
-  getPendingInstanceIds(): number[] {
-    return arrSyncQueries.getPendingSyncs().metadataProfiles;
-  },
-
-  getScheduledConfigs(): ScheduledConfig[] {
-    return arrSyncQueries.getScheduledConfigs().metadataProfiles;
   },
 
   createSyncer(client: BaseArrClient, instance: ArrInstance) {
