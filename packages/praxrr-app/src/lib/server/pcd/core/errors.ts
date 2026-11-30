@@ -75,3 +75,11 @@ export class ManifestValidationError extends PCDError {
     this.name = 'ManifestValidationError';
   }
 }
+
+/**
+ * Whether an error is a permanent manifest/dependency validation failure (an invalid
+ * upstream `pcd.json`), as opposed to a transient fetch failure. Matches on type only.
+ */
+export function isPcdValidationError(error: unknown): error is ManifestValidationError | DependencyError {
+  return error instanceof ManifestValidationError || error instanceof DependencyError;
+}

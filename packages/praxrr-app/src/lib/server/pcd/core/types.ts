@@ -134,4 +134,6 @@ export interface SyncResult {
   error?: string;
   /** Set when the sync failed because the remote fetch failed (see GitFetchError). */
   fetchFailureKind?: GitFetchFailureKind;
+  /** Set when the sync failed on a manifest/dependency validation error (see isPcdValidationError). */
+  validationFailure?: boolean;
 }

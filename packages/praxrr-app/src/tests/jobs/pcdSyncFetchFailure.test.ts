@@ -12,7 +12,9 @@ import { logger } from '$logger/logger.ts';
 import { pcdManager } from '$pcd/index.ts';
 import { GitFetchError } from '$utils/git/errors.ts';
 
-import { PCD_TOKEN_RECOVERY } from '$jobs/handlers/pcdSync.ts';
+import { DependencyError, ManifestValidationError } from '$pcd/core/errors.ts';
+
+import { PCD_TOKEN_RECOVERY, pcdSyncFailure } from '$jobs/handlers/pcdSync.ts';
 
 const TOKEN = 'ghp_PcdSyncFetchFailureToken0987654321';
 
@@ -239,6 +241,89 @@ Deno.test('scheduled pcd.sync finishes interrupted post-pull work even with no n
     assertEquals(result.status, 'success');
     assertEquals(syncCalls, 1);
     assertEquals(syncedAtUpdates, []);
+  } finally {
+    for (const restore of restores.reverse()) restore();
+  }
+});
+
+Deno.test('pcdSyncFailure maps validation failures to validation and keeps network failures as gitNetwork', () => {
+  assertEquals(pcdSyncFailure(undefined, true), { failureCode: 'validation' });
+  assertEquals(pcdSyncFailure('network'), { failureCode: 'gitNetwork' });
+  assertEquals(pcdSyncFailure('unknown'), { failureCode: 'gitNetwork' });
+  assertEquals(pcdSyncFailure(undefined), { failureCode: 'gitNetwork' });
+  assertEquals(pcdSyncFailure('auth'), { failureCode: 'credential', recovery: PCD_TOKEN_RECOVERY });
+});
+
+for (const [label, makeError] of [
+  ['ManifestValidationError', () => new ManifestValidationError('pcd.json contains invalid JSON')],
+  ['DependencyError', () => new DependencyError('Dependency directory deps/ must be a real directory')],
+] as const) {
+  Deno.test(`scheduled pcd.sync maps a thrown ${label} to the validation code`, async () => {
+    const restores: Restore[] = [];
+    stubCollaborators(restores);
+    patchTarget(
+      pcdManager,
+      'checkForUpdates',
+      (() => Promise.reject(makeError())) as typeof pcdManager.checkForUpdates,
+      restores
+    );
+    try {
+      const result = await getHandler()(createSyncJob('schedule'));
+
+      assert(result.status === 'failure');
+      assertEquals(result.failureCode, 'validation');
+      assertEquals(result.recovery, undefined);
+    } finally {
+      for (const restore of restores.reverse()) restore();
+    }
+  });
+}
+
+Deno.test('manual pcd.sync maps a validation failure reported by sync() to the validation code', async () => {
+  const restores: Restore[] = [];
+  stubCollaborators(restores);
+  patchTarget(
+    pcdManager,
+    'sync',
+    (() =>
+      Promise.resolve({
+        success: false,
+        commitsBehind: 0,
+        error: 'Manifest missing required field: name',
+        validationFailure: true,
+      })) as typeof pcdManager.sync,
+    restores
+  );
+  try {
+    const result = await getHandler()(createSyncJob('manual'));
+
+    assert(result.status === 'failure');
+    assertEquals(result.failureCode, 'validation');
+  } finally {
+    for (const restore of restores.reverse()) restore();
+  }
+});
+
+Deno.test('manual pcd.sync keeps gitNetwork for a network failure reported by sync()', async () => {
+  const restores: Restore[] = [];
+  stubCollaborators(restores);
+  patchTarget(
+    pcdManager,
+    'sync',
+    (() =>
+      Promise.resolve({
+        success: false,
+        commitsBehind: 0,
+        error: 'network',
+        fetchFailureKind: 'network' as const,
+      })) as typeof pcdManager.sync,
+    restores
+  );
+  try {
+    const result = await getHandler()(createSyncJob('manual'));
+
+    assert(result.status === 'failure');
+    assertEquals(result.failureCode, 'gitNetwork');
   } finally {
     for (const restore of restores.reverse()) restore();
   }
