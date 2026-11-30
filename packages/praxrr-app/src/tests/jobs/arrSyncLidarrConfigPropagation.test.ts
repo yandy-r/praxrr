@@ -577,13 +577,11 @@ Deno.test({
         assertEquals(getMetadataProfilesStatusRow(9).should_sync, 1);
         assertEquals(getMetadataProfilesStatusRow(10).should_sync, 1);
 
-        const pendingBefore = [...arrSyncQueries.getPendingSyncs().metadataProfiles].sort((a, b) => a - b);
-        assertEquals(pendingBefore.includes(9), true);
-        assertEquals(pendingBefore.includes(10), false);
-
         db.execute(
           "UPDATE arr_sync_metadata_profiles_config SET sync_status = 'pending', should_sync = 1 WHERE instance_id IN (9, 10)"
         );
+        assertEquals(arrSyncQueries.claimMetadataProfilesSync(10), false);
+        assertEquals(getMetadataProfilesStatusRow(10).sync_status, 'pending');
 
         db.execute(
           "UPDATE arr_sync_metadata_profiles_config SET trigger = 'schedule', should_sync = 0, sync_status = 'idle', next_run_at = '2026-02-18T00:00:00.000Z' WHERE instance_id IN (9, 10)"
