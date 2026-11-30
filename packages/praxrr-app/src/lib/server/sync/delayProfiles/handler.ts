@@ -6,7 +6,7 @@ import { arrSyncQueries } from '$db/queries/arrSync.ts';
 import type { BaseArrClient } from '$arr/base.ts';
 import type { ArrInstance } from '$db/queries/arrInstances.ts';
 import { DelayProfileSyncer } from './syncer.ts';
-import { registerSection, type SectionHandler, type ScheduledConfig } from '../registry.ts';
+import { registerSection, type SectionHandler } from '../registry.ts';
 
 export const delayProfilesHandler: SectionHandler = {
   type: 'delayProfiles',
@@ -33,14 +33,6 @@ export const delayProfilesHandler: SectionHandler = {
 
   setStatusPending(instanceId: number): void {
     arrSyncQueries.setDelayProfilesStatusPending(instanceId);
-  },
-
-  getPendingInstanceIds(): number[] {
-    return arrSyncQueries.getPendingSyncs().delayProfiles;
-  },
-
-  getScheduledConfigs(): ScheduledConfig[] {
-    return arrSyncQueries.getScheduledConfigs().delayProfiles;
   },
 
   createSyncer(client: BaseArrClient, instance: ArrInstance) {

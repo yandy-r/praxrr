@@ -7,7 +7,7 @@ import type { BaseArrClient } from '$arr/base.ts';
 import type { ArrInstance } from '$db/queries/arrInstances.ts';
 import { MediaManagementSyncer } from './syncer.ts';
 import type { ArrType } from '$arr/types.ts';
-import { registerSection, type SectionHandler, type ScheduledConfig } from '../registry.ts';
+import { registerSection, type SectionHandler } from '../registry.ts';
 
 export const mediaManagementHandler: SectionHandler = {
   type: 'mediaManagement',
@@ -34,14 +34,6 @@ export const mediaManagementHandler: SectionHandler = {
 
   setStatusPending(instanceId: number): void {
     arrSyncQueries.setMediaManagementStatusPending(instanceId);
-  },
-
-  getPendingInstanceIds(): number[] {
-    return arrSyncQueries.getPendingSyncs().mediaManagement;
-  },
-
-  getScheduledConfigs(): ScheduledConfig[] {
-    return arrSyncQueries.getScheduledConfigs().mediaManagement;
   },
 
   createSyncer(client: BaseArrClient, instance: ArrInstance) {

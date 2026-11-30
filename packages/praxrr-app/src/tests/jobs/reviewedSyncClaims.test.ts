@@ -329,16 +329,12 @@ Deno.test({
         assertEquals(getStatus(1, 'mediaManagement').sync_status, 'idle');
       });
 
-      await t.step('bulk ordinary triggers preserve reviewed in-progress ownership', () => {
+      await t.step('ordinary pending triggers preserve reviewed in-progress ownership', () => {
         for (const section of SECTIONS) setStatus(1, section, 'idle');
-        db.execute("UPDATE arr_sync_quality_profiles_config SET trigger = 'on_change' WHERE instance_id = 1");
-        db.execute("UPDATE arr_sync_delay_profiles_config SET trigger = 'on_change' WHERE instance_id = 1");
-        db.execute("UPDATE arr_sync_media_management SET trigger = 'on_change' WHERE instance_id = 1");
-        db.execute("UPDATE arr_sync_metadata_profiles_config SET trigger = 'on_change' WHERE instance_id = 1");
 
         const claim = arrSyncQueries.claimReviewedSyncSections(1, SECTIONS);
         assertExists(claim);
-        arrSyncQueries.markForSync('on_change');
+        for (const section of SECTIONS) setOrdinaryPending(1, section);
         for (const section of SECTIONS) {
           assertEquals(getStatus(1, section).sync_status, 'in_progress', section);
         }
@@ -348,15 +344,12 @@ Deno.test({
         }
       });
 
-      await t.step('reviewed failure preserves bulk mark signals raised after claim', () => {
-        for (const section of SECTIONS) {
-          setStatus(1, section, 'idle');
-          db.execute(`UPDATE ${TABLES[section]} SET trigger = 'on_change' WHERE instance_id = 1`);
-        }
+      await t.step('reviewed failure preserves pending signals raised after claim', () => {
+        for (const section of SECTIONS) setStatus(1, section, 'idle');
         const claim = arrSyncQueries.claimReviewedSyncSections(1, SECTIONS);
         assertExists(claim);
 
-        arrSyncQueries.markForSync('on_change');
+        for (const section of SECTIONS) setOrdinaryPending(1, section);
         assertEquals(arrSyncQueries.failReviewedSyncSections(claim, 'Reviewed sync failed'), true);
         for (const section of SECTIONS) {
           const status = getStatus(1, section);

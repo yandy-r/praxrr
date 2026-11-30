@@ -73,38 +73,9 @@ export interface SyncResult {
 }
 
 /**
- * Result of processing all pending syncs
- */
-export interface ProcessSyncsResult {
-  totalSynced: number;
-  results: InstanceSyncResult[];
-}
-
-/**
- * Sync results for a single arr instance
- */
-export interface InstanceSyncResult {
-  instanceId: number;
-  instanceName: string;
-  qualityProfiles?: SyncResult;
-  delayProfiles?: SyncResult;
-  mediaManagement?: SyncResult;
-  metadataProfiles?: SyncResult;
-}
-
-/**
  * Supported sync section types
  */
 export type SectionType = 'qualityProfiles' | 'delayProfiles' | 'mediaManagement' | 'metadataProfiles';
-
-/**
- * Scheduled sync configuration
- */
-export interface ScheduledConfig {
-  instanceId: number;
-  cron: string | null;
-  nextRunAt: string | null;
-}
 
 /**
  * Section handler interface
@@ -122,10 +93,6 @@ export interface SectionHandler {
   completeSync(instanceId: number): void;
   failSync(instanceId: number, error: string): void;
   setStatusPending(instanceId: number): void;
-
-  // Query operations
-  getPendingInstanceIds(): number[];
-  getScheduledConfigs(): ScheduledConfig[];
 
   // Syncer factory
   createSyncer(client: BaseArrClient, instance: ArrInstance): BaseSyncer;

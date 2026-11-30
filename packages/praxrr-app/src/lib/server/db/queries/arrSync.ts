@@ -1100,46 +1100,6 @@ export const arrSyncQueries = {
   },
 
   /**
-   * Mark all configs with a specific trigger as should_sync
-   * Used when events occur (pull, change)
-   * Also sets sync_status to 'pending' for the new status-based flow
-   */
-  markForSync(trigger: 'on_pull' | 'on_change'): void {
-    const triggers = trigger === 'on_change' ? ['on_pull', 'on_change'] : ['on_pull'];
-    const placeholders = triggers.map(() => '?').join(', ');
-
-    db.execute(
-      `UPDATE arr_sync_quality_profiles_config
-			 SET should_sync = 1,
-			     sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END
-			 WHERE trigger IN (${placeholders})`,
-      ...triggers
-    );
-    db.execute(
-      `UPDATE arr_sync_delay_profiles_config
-			 SET should_sync = 1,
-			     sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END
-			 WHERE trigger IN (${placeholders})`,
-      ...triggers
-    );
-    db.execute(
-      `UPDATE arr_sync_media_management
-			 SET should_sync = 1,
-			     sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END
-			 WHERE trigger IN (${placeholders})`,
-      ...triggers
-    );
-    db.execute(
-      `UPDATE arr_sync_metadata_profiles_config
-			 SET should_sync = 1,
-			     sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END
-			 WHERE trigger IN (${placeholders})
-			 AND instance_id IN (SELECT id FROM arr_instances WHERE type = 'lidarr')`,
-      ...triggers
-    );
-  },
-
-  /**
    * Get all configs that need syncing (should_sync = true)
    */
   getPendingSyncs(): {
@@ -1169,55 +1129,6 @@ export const arrSyncQueries = {
       delayProfiles: dp.map((r) => r.instance_id),
       mediaManagement: mm.map((r) => r.instance_id),
       metadataProfiles: mp.map((r) => r.instance_id),
-    };
-  },
-
-  /**
-   * Get all scheduled configs that haven't been marked for sync yet
-   */
-  getScheduledConfigs(): {
-    qualityProfiles: { instanceId: number; cron: string | null; nextRunAt: string | null }[];
-    delayProfiles: { instanceId: number; cron: string | null; nextRunAt: string | null }[];
-    mediaManagement: { instanceId: number; cron: string | null; nextRunAt: string | null }[];
-    metadataProfiles: { instanceId: number; cron: string | null; nextRunAt: string | null }[];
-  } {
-    const qp = db.query<{ instance_id: number; cron: string | null; next_run_at: string | null }>(
-      "SELECT instance_id, cron, next_run_at FROM arr_sync_quality_profiles_config WHERE trigger = 'schedule' AND should_sync = 0"
-    );
-    const dp = db.query<{ instance_id: number; cron: string | null; next_run_at: string | null }>(
-      "SELECT instance_id, cron, next_run_at FROM arr_sync_delay_profiles_config WHERE trigger = 'schedule' AND should_sync = 0"
-    );
-    const mm = db.query<{ instance_id: number; cron: string | null; next_run_at: string | null }>(
-      "SELECT instance_id, cron, next_run_at FROM arr_sync_media_management WHERE trigger = 'schedule' AND should_sync = 0"
-    );
-    const mp = db.query<{ instance_id: number; cron: string | null; next_run_at: string | null }>(
-      `SELECT mp.instance_id, mp.cron, mp.next_run_at
-			 FROM arr_sync_metadata_profiles_config mp
-			 JOIN arr_instances ai ON ai.id = mp.instance_id
-			 WHERE mp.trigger = 'schedule' AND mp.should_sync = 0 AND ai.type = 'lidarr'`
-    );
-
-    return {
-      qualityProfiles: qp.map((r) => ({
-        instanceId: r.instance_id,
-        cron: r.cron,
-        nextRunAt: r.next_run_at,
-      })),
-      delayProfiles: dp.map((r) => ({
-        instanceId: r.instance_id,
-        cron: r.cron,
-        nextRunAt: r.next_run_at,
-      })),
-      mediaManagement: mm.map((r) => ({
-        instanceId: r.instance_id,
-        cron: r.cron,
-        nextRunAt: r.next_run_at,
-      })),
-      metadataProfiles: mp.map((r) => ({
-        instanceId: r.instance_id,
-        cron: r.cron,
-        nextRunAt: r.next_run_at,
-      })),
     };
   },
 
@@ -1411,7 +1322,7 @@ export const arrSyncQueries = {
   },
 
   /**
-   * Set sync status to pending (used by markForSync and triggers)
+   * Set sync status to pending (used by sync triggers)
    */
   setQualityProfilesStatusPending(instanceId: number): void {
     db.execute(
@@ -1452,39 +1363,6 @@ export const arrSyncQueries = {
 			 AND instance_id IN (SELECT id FROM arr_instances WHERE type = 'lidarr')`,
       instanceId
     );
-  },
-
-  /**
-   * Get pending syncs by status (uses new sync_status column)
-   */
-  getPendingSyncsByStatus(): {
-    qualityProfiles: number[];
-    delayProfiles: number[];
-    mediaManagement: number[];
-    metadataProfiles: number[];
-  } {
-    const qp = db.query<{ instance_id: number }>(
-      "SELECT instance_id FROM arr_sync_quality_profiles_config WHERE sync_status = 'pending'"
-    );
-    const dp = db.query<{ instance_id: number }>(
-      "SELECT instance_id FROM arr_sync_delay_profiles_config WHERE sync_status = 'pending'"
-    );
-    const mm = db.query<{ instance_id: number }>(
-      "SELECT instance_id FROM arr_sync_media_management WHERE sync_status = 'pending'"
-    );
-    const mp = db.query<{ instance_id: number }>(
-      `SELECT mp.instance_id
-			 FROM arr_sync_metadata_profiles_config mp
-			 JOIN arr_instances ai ON ai.id = mp.instance_id
-			 WHERE mp.sync_status = 'pending' AND ai.type = 'lidarr'`
-    );
-
-    return {
-      qualityProfiles: qp.map((r) => r.instance_id),
-      delayProfiles: dp.map((r) => r.instance_id),
-      mediaManagement: mm.map((r) => r.instance_id),
-      metadataProfiles: mp.map((r) => r.instance_id),
-    };
   },
 
   /**

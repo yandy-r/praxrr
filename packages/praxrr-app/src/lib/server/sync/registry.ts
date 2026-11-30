@@ -3,9 +3,9 @@
  * Reduces code duplication by providing a generic interface for all sync section types
  */
 
-import type { SectionType, SectionHandler, ScheduledConfig } from './types.ts';
+import type { SectionType, SectionHandler } from './types.ts';
 
-export type { SectionType, SectionHandler, ScheduledConfig };
+export type { SectionType, SectionHandler };
 
 // Type-safe registry
 const sectionRegistry = new Map<SectionType, SectionHandler>();
