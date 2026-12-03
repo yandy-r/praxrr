@@ -5,6 +5,7 @@ import { deleteJobsForArrInstance } from '$lib/server/jobs/cleanup.ts';
 import { publishJobsCancelled } from '$lib/server/events/publish.ts';
 import type { JobQueueRecord } from '$lib/server/jobs/queueTypes.ts';
 import { isEnvInstanceDeclared } from '$arr/envInstances.ts';
+import { forgetInstanceContacts } from '$arr/instanceContacts.ts';
 
 export const ENV_MANAGED_DELETE_ERROR =
   'This instance is managed by environment variables. Remove its variables and restart, then delete it.';
@@ -60,5 +61,6 @@ export async function deleteArrInstance(id: number): Promise<DeleteArrInstanceRe
   publishJobsCancelled(cancelledJobs, { id, name: instance.name, type: instance.type });
 
   cache.deleteByPrefix(getArrLibraryCachePrefix(id));
+  forgetInstanceContacts(id);
   return { ok: true, instance };
 }

@@ -28,6 +28,52 @@ Key environment variables in the sample file:
 Pass secrets through a `.env` file or your orchestrator. Do not commit real API
 keys or master keys.
 
+## Health checks
+
+| Endpoint               | Use                                                                                                                                         | HTTP status                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `/api/v1/health/live`  | Check that the process can query SQLite.                                                                                                    | 200 when live, 503 when SQLite is unavailable.                                        |
+| `/api/v1/health/ready` | Check that startup migrations finished and every enabled PCD has a built local cache. A fresh install with no enabled PCDs can serve setup. | 200 when ready, 503 when a required local cache or the database is unavailable.       |
+| `/api/v1/health`       | Diagnose SQLite, PCD repos, jobs, backups, logs, the parser, Arr contact history, and plugin discovery.                                     | 200 when healthy or degraded, 503 when SQLite or the PCD repo component is unhealthy. |
+
+The live and ready probes work without a session, including during first-run
+setup. They read local state, so an unavailable Git remote leaves liveness
+passing and readiness passing as long as the required local caches are built.
+Parser and plugin host issues can degrade the full report. Arr contact times
+reflect successful requests to each configured target since the app process
+started. A null time means the process has yet to record a success, and an
+existing timestamp is historical.
+
+Docker uses the image's liveness healthcheck against the configured container
+`PORT` (default 6868). Compose inherits that check. Keep liveness in any
+`healthcheck` override used by autoheal, and check `/api/v1/health/ready`
+separately when another service needs the PCD caches to be available. The sample
+production Compose file waits for its parser service at startup. For a
+parser-free stack, use the minimal example in [Parser opt-in](#parser-opt-in).
+
+For Kubernetes, add these fields to the Praxrr container spec. Adjust the port
+to match `PORT` and give cold starts time to finish initial setup and cache
+compilation. See the [Kubernetes probe documentation](https://kubernetes.io/docs/concepts/workloads/pods/probes/).
+
+```yaml
+startupProbe:
+  httpGet:
+    path: /api/v1/health/live
+    port: 6868
+  periodSeconds: 5
+  failureThreshold: 60
+livenessProbe:
+  httpGet:
+    path: /api/v1/health/live
+    port: 6868
+  periodSeconds: 10
+readinessProbe:
+  httpGet:
+    path: /api/v1/health/ready
+    port: 6868
+  periodSeconds: 5
+```
+
 ## Development compose
 
 Build from source with live rebuild watches:

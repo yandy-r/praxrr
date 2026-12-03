@@ -138,7 +138,7 @@
       "get": {
         "operationId": "getHealth",
         "summary": "Health check",
-        "description": "Returns the health status of the application and its components.\n\nStatus values:\n- `healthy`: All components functioning normally\n- `degraded`: Core functionality works but some components have issues\n- `unhealthy`: Core functionality is broken\n\nUse `?verbose=true` for detailed component information.\n",
+        "description": "Returns the health status of the application and its components.\n\nStatus values:\n- `healthy`: All components functioning normally\n- `degraded`: Core functionality works but some components have issues\n- `unhealthy`: Core functionality is broken\n\nUse `?verbose=true` for detailed component information. Parser, Arr contact history, and\nplugin host issues contribute at most a degraded status. Use the dedicated live and ready\nendpoints for orchestration probes.\n",
         "tags": ["System"],
         "parameters": [
           {
@@ -153,11 +153,81 @@
         ],
         "responses": {
           "200": {
-            "description": "Health check response",
+            "description": "Healthy or degraded",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unhealthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "getLiveness",
+        "summary": "Liveness probe",
+        "description": "Public probe that checks whether the running process can query its SQLite handle.",
+        "tags": ["System"],
+        "responses": {
+          "200": {
+            "description": "Process and SQLite handle are responsive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SQLite handle could not be queried",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "summary": "Readiness probe",
+        "description": "Public probe that reports readiness once startup migrations have completed and all enabled\nPCDs have a built local cache. Zero enabled PCDs is valid. The probe uses local state and\nworks during first-run setup.\n",
+        "tags": ["System"],
+        "responses": {
+          "200": {
+            "description": "Ready to serve traffic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database or one or more required local caches are unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
                 }
               }
             }
@@ -8971,6 +9041,90 @@
           }
         }
       },
+      "ParserHealth": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["healthy", "degraded"]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ArrInstancesHealth": {
+        "type": "object",
+        "required": ["status", "instances"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["healthy", "degraded"],
+            "description": "Degraded when an enabled instance has no recorded successful contact or the check fails"
+          },
+          "message": {
+            "type": "string"
+          },
+          "instances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["instanceId", "enabled", "lastSuccessfulContactAt"],
+              "properties": {
+                "instanceId": {
+                  "type": "integer"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "lastSuccessfulContactAt": {
+                  "type": ["string", "null"],
+                  "format": "date-time",
+                  "description": "Latest successful API contact recorded by this process for the configured instance, or null"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PluginsHealth": {
+        "type": "object",
+        "required": ["status", "enabled"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["healthy", "degraded"]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the plugin host is enabled"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "LivenessResponse": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["live", "unavailable"]
+          }
+        }
+      },
+      "ReadinessResponse": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ready", "not_ready"]
+          }
+        }
+      },
       "HealthResponse": {
         "type": "object",
         "required": ["status", "timestamp", "version", "uptime", "components"],
@@ -8993,7 +9147,7 @@
           },
           "components": {
             "type": "object",
-            "required": ["sqlite", "repos", "jobs", "backups", "logs"],
+            "required": ["sqlite", "repos", "jobs", "backups", "logs", "parser", "arrInstances", "plugins"],
             "properties": {
               "sqlite": {
                 "$ref": "#/components/schemas/SqliteHealth"
@@ -9009,6 +9163,15 @@
               },
               "logs": {
                 "$ref": "#/components/schemas/LogsHealth"
+              },
+              "parser": {
+                "$ref": "#/components/schemas/ParserHealth"
+              },
+              "arrInstances": {
+                "$ref": "#/components/schemas/ArrInstancesHealth"
+              },
+              "plugins": {
+                "$ref": "#/components/schemas/PluginsHealth"
               }
             }
           }

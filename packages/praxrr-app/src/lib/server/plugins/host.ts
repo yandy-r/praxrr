@@ -123,6 +123,7 @@ export class PluginHost {
   private readonly persistPluginEnabled: NonNullable<PluginHostDependencies['setEnabled']>;
   private operationTail: Promise<void> = Promise.resolve();
   private reloadInFlight: Promise<PluginReloadSummary> | undefined;
+  private reloadIssue: string | undefined = 'Plugin host has not initialized';
 
   constructor(executor: PluginExecutor = new UnavailablePluginExecutor(), dependencies: PluginHostDependencies = {}) {
     this.executor = executor;
@@ -143,6 +144,11 @@ export class PluginHost {
     return this.reload();
   }
 
+  /** Fixed diagnostic text suitable for the public health report. */
+  getReloadIssue(): string | undefined {
+    return this.reloadIssue;
+  }
+
   /**
    * Return the current reload promise, or synchronously install a new owning promise before any
    * caller can start a second scan. The owning promise alone clears the single-flight slot.
@@ -152,7 +158,14 @@ export class PluginHost {
       return this.reloadInFlight;
     }
 
-    const work = this.enqueueOperation(() => this.performReload());
+    const work = this.enqueueOperation(async () => {
+      try {
+        return await this.performReload();
+      } catch (error) {
+        this.reloadIssue = 'Plugin host reload failed';
+        throw error;
+      }
+    });
     const owned = work.finally(() => {
       if (this.reloadInFlight === owned) {
         this.reloadInFlight = undefined;
@@ -205,7 +218,8 @@ export class PluginHost {
     }
 
     const dir = config.paths.plugins;
-    const entries = (await this.pluginDirExists(dir)) ? await this.scanPlugins(dir) : [];
+    const dirExists = await this.pluginDirExists(dir);
+    const entries = dirExists ? await this.scanPlugins(dir) : [];
     const candidates = await this.buildCandidate(entries);
     const rows = await this.reconcilePlugins(candidates.map(({ manifest }) => ({ manifest })));
     const snapshot = this.toRegisteredPlugins(rows, candidates);
@@ -224,6 +238,12 @@ export class PluginHost {
       source: LOG_SOURCE,
       meta: summary,
     });
+    this.reloadIssue = undefined;
+    if (!dirExists) {
+      this.reloadIssue = 'Plugin directory unavailable';
+    } else if (summary.rejected > 0 || rows.some((row) => row.enabled && !row.discovered)) {
+      this.reloadIssue = 'One or more plugins failed discovery';
+    }
     return summary;
   }
 
@@ -253,6 +273,7 @@ export class PluginHost {
   /** Clear every registered plugin (re-scan / shutdown). */
   reset(): void {
     pluginRegistry.clear();
+    this.reloadIssue = 'Plugin host has not initialized';
   }
 
   /**

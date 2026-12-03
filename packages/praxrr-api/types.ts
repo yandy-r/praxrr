@@ -21,9 +21,53 @@ export interface paths {
      *     - `degraded`: Core functionality works but some components have issues
      *     - `unhealthy`: Core functionality is broken
      *
-     *     Use `?verbose=true` for detailed component information.
+     *     Use `?verbose=true` for detailed component information. Parser, Arr contact history, and
+     *     plugin host issues contribute at most a degraded status. Use the dedicated live and ready
+     *     endpoints for orchestration probes.
      */
     get: operations['getHealth'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/health/live': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Liveness probe
+     * @description Public probe that checks whether the running process can query its SQLite handle.
+     */
+    get: operations['getLiveness'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/health/ready': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Readiness probe
+     * @description Public probe that reports readiness once startup migrations have completed and all enabled
+     *     PCDs have a built local cache. Zero enabled PCDs is valid. The probe uses local state and
+     *     works during first-run setup.
+     */
+    get: operations['getReadiness'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2599,7 +2643,18 @@ export interface components {
         jobs: components['schemas']['JobsHealth'];
         backups: components['schemas']['BackupsHealth'];
         logs: components['schemas']['LogsHealth'];
+        parser: components['schemas']['ParserHealth'];
+        arrInstances: components['schemas']['ArrInstancesHealth'];
+        plugins: components['schemas']['PluginsHealth'];
       };
+    };
+    LivenessResponse: {
+      /** @enum {string} */
+      status: 'live' | 'unavailable';
+    };
+    ReadinessResponse: {
+      /** @enum {string} */
+      status: 'ready' | 'not_ready';
     };
     /**
      * @description Type of media
@@ -6790,6 +6845,35 @@ export interface components {
        */
       newestLog?: string | null;
     };
+    ParserHealth: {
+      /** @enum {string} */
+      status: 'healthy' | 'degraded';
+      message?: string;
+    };
+    ArrInstancesHealth: {
+      /**
+       * @description Degraded when an enabled instance has no recorded successful contact or the check fails
+       * @enum {string}
+       */
+      status: 'healthy' | 'degraded';
+      message?: string;
+      instances: {
+        instanceId: number;
+        enabled: boolean;
+        /**
+         * Format: date-time
+         * @description Latest successful API contact recorded by this process for the configured instance, or null
+         */
+        lastSuccessfulContactAt: string | null;
+      }[];
+    };
+    PluginsHealth: {
+      /** @enum {string} */
+      status: 'healthy' | 'degraded';
+      /** @description Whether the plugin host is enabled */
+      enabled: boolean;
+      message?: string;
+    };
     SkippedItem: {
       item: components['schemas']['StaleItem'];
       /** @description Closed user-safe reason the item was not deleted (e.g. "Profile is assigned to media", "No longer stale; not deleted", "The Arr instance rejected the request (HTTP 400).", "The delete failed unexpectedly."); the raw Arr error is logged server-side only */
@@ -7197,13 +7281,80 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Health check response */
+      /** @description Healthy or degraded */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
           'application/json': components['schemas']['HealthResponse'];
+        };
+      };
+      /** @description Unhealthy */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HealthResponse'];
+        };
+      };
+    };
+  };
+  getLiveness: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Process and SQLite handle are responsive */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LivenessResponse'];
+        };
+      };
+      /** @description SQLite handle could not be queried */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LivenessResponse'];
+        };
+      };
+    };
+  };
+  getReadiness: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Ready to serve traffic */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReadinessResponse'];
+        };
+      };
+      /** @description The database or one or more required local caches are unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReadinessResponse'];
         };
       };
     };

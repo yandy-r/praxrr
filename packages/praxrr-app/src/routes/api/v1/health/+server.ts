@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
+import type { components } from '$api/v1.d.ts';
 import { db } from '$db/db.ts';
 import { migrationRunner } from '$db/migrations.ts';
 import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
@@ -9,8 +10,10 @@ import { appInfoQueries } from '$db/queries/appInfo.ts';
 import { getCache } from '$pcd/index.ts';
 import { config } from '$config';
 import { logger } from '$logger/logger.ts';
+import { checkArrInstances, checkParser, checkPlugins } from '$server/health/dependencies.ts';
 
-type ComponentStatus = 'healthy' | 'degraded' | 'unhealthy';
+type ComponentStatus = components['schemas']['HealthResponse']['status'];
+type HealthResponse = components['schemas']['HealthResponse'];
 
 /**
  * `/api/v1/health` is unauthenticated, so a failed check reports only a fixed message; the raw
@@ -50,56 +53,32 @@ export const GET: RequestHandler = async ({ url }) => {
   const verbose = url.searchParams.get('verbose') === 'true';
 
   const sqlite = checkSqlite();
+  const version = sqlite.status === 'unhealthy' ? 'unknown' : appInfoQueries.getVersion();
   const repos = checkRepos(verbose);
   const jobs = checkJobs(verbose);
-  const backups = await checkBackups(verbose);
-  const logs = await checkLogs(verbose);
+  const arrInstances = checkArrInstances();
+  const plugins = checkPlugins();
+  const [backups, logs, parser] = await Promise.all([checkBackups(verbose), checkLogs(verbose), checkParser()]);
+  const healthComponents = { sqlite, repos, jobs, backups, logs, parser, arrInstances, plugins };
 
-  const response = {
-    status: 'healthy' as ComponentStatus,
+  const response: HealthResponse = {
+    status: determineOverallStatus(healthComponents),
     timestamp: new Date().toISOString(),
-    version: appInfoQueries.getVersion(),
+    version,
     uptime: Math.floor((Date.now() - startupTime) / 1000),
-    components: { sqlite, repos, jobs, backups, logs },
+    components: healthComponents,
   };
-
-  response.status = determineOverallStatus(response.components);
 
   const httpStatus = response.status === 'unhealthy' ? 503 : 200;
   return json(response, { status: httpStatus });
 };
 
-interface Components {
-  sqlite: { status: ComponentStatus };
-  repos: { status: ComponentStatus };
-  jobs: { status: ComponentStatus };
-  backups: { status: ComponentStatus };
-  logs: { status: ComponentStatus };
-}
-
-function determineOverallStatus(components: Components): ComponentStatus {
-  const statuses = [
-    components.sqlite.status,
-    components.repos.status,
-    components.jobs.status,
-    components.backups.status,
-    components.logs.status,
-  ];
-
-  if (components.sqlite.status === 'unhealthy') {
+function determineOverallStatus(components: HealthResponse['components']): ComponentStatus {
+  if (components.sqlite.status === 'unhealthy' || components.repos.status === 'unhealthy') {
     return 'unhealthy';
   }
 
-  if (components.repos.status === 'unhealthy') {
-    return 'unhealthy';
-  }
-
-  // If any component is degraded, system is degraded
-  if (statuses.some((s) => s === 'degraded')) {
-    return 'degraded';
-  }
-
-  return 'healthy';
+  return Object.values(components).some((component) => component.status === 'degraded') ? 'degraded' : 'healthy';
 }
 
 function checkSqlite() {

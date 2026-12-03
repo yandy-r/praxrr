@@ -10,7 +10,9 @@ health:
       - `degraded`: Core functionality works but some components have issues
       - `unhealthy`: Core functionality is broken
 
-      Use `?verbose=true` for detailed component information.
+      Use `?verbose=true` for detailed component information. Parser, Arr contact history, and
+      plugin host issues contribute at most a degraded status. Use the dedicated live and ready
+      endpoints for orchestration probes.
     tags:
       - System
     parameters:
@@ -22,11 +24,62 @@ health:
           default: false
     responses:
       '200':
-        description: Health check response
+        description: Healthy or degraded
         content:
           application/json:
             schema:
               $ref: '../schemas/health.yaml#/HealthResponse'
+      '503':
+        description: Unhealthy
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/health.yaml#/HealthResponse'
+
+health-live:
+  get:
+    operationId: getLiveness
+    summary: Liveness probe
+    description: Public probe that checks whether the running process can query its SQLite handle.
+    tags:
+      - System
+    responses:
+      '200':
+        description: Process and SQLite handle are responsive
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/health.yaml#/LivenessResponse'
+      '503':
+        description: SQLite handle could not be queried
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/health.yaml#/LivenessResponse'
+
+health-ready:
+  get:
+    operationId: getReadiness
+    summary: Readiness probe
+    description: |
+      Public probe that reports readiness once startup migrations have completed and all enabled
+      PCDs have a built local cache. Zero enabled PCDs is valid. The probe uses local state and
+      works during first-run setup.
+    tags:
+      - System
+    responses:
+      '200':
+        description: Ready to serve traffic
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/health.yaml#/ReadinessResponse'
+      '503':
+        description: The database or one or more required local caches are unavailable
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/health.yaml#/ReadinessResponse'
 
 openapi:
   get:

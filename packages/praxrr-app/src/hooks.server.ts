@@ -37,6 +37,7 @@ import { resolveWizardRedirect } from '$server/setup/progress.ts';
 import { resolveDefaultDatabaseConfig } from '$server/setup/defaultDatabase.ts';
 import { revokeOidcSessionsOnAllowlistChange } from '$auth/oidcAllowlistSessionRevocation.ts';
 import { applyPendingRestoreAtStartup } from '$server/backups/applyRestore.ts';
+import { isHealthProbe } from '$server/health/probes.ts';
 
 // Initialize configuration on server startup
 await config.init();
@@ -276,6 +277,11 @@ printBanner();
  * Handles authentication, authorization, and session management
  */
 const authHandle: Handle = async ({ event, resolve }) => {
+  // Orchestrator probes also run before first-run setup and when SQLite stops responding.
+  if (isHealthProbe(event.request.method, event.url.pathname)) {
+    return resolve(event);
+  }
+
   const auth = getAuthState(event);
   event.locals.user = auth.user;
   event.locals.session = auth.session;
