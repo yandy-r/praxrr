@@ -196,6 +196,9 @@ class Config {
     }
 
     const parsed = Number.parseInt(normalized, 10);
+    if (!Number.isSafeInteger(parsed)) {
+      throw new Error(`Invalid value for ${name}: "${raw}". Expected a finite positive integer.`);
+    }
     if (parsed <= 0) {
       throw new Error(`Invalid value for ${name}: "${raw}". Expected a value greater than 0.`);
     }

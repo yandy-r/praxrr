@@ -299,4 +299,8 @@ for (const [envName, field] of [
   Deno.test(`${envName}: rejects a non-integer`, async () => {
     await withPullEnvThrows({ [envName]: 'many' }, envName);
   });
+
+  Deno.test(`${envName}: rejects a value too large to be a safe integer`, async () => {
+    await withPullEnvThrows({ [envName]: '9'.repeat(400) }, envName);
+  });
 }
