@@ -28,7 +28,7 @@ export class BaseHttpClient {
   /**
    * Sleep for specified milliseconds
    */
-  private sleep(ms: number): Promise<void> {
+  protected sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
@@ -38,6 +38,14 @@ export class BaseHttpClient {
    */
   protected getRetryDelayMs(attempt: number, _error: HttpError): number {
     return this.retryDelay * Math.pow(2, attempt);
+  }
+
+  /**
+   * Whether the failed `attempt` should be retried. Subclasses may decline a retry the
+   * server asked to defer for too long (see `error.retryAfterMs`).
+   */
+  protected shouldRetry(attempt: number, error: HttpError): boolean {
+    return this.retryStatusCodes.includes(error.status) && attempt < this.retries;
   }
 
   /**
@@ -110,7 +118,7 @@ export class BaseHttpClient {
             );
 
             // Retry on specific status codes
-            if (this.retryStatusCodes.includes(response.status) && attempt < this.retries) {
+            if (this.shouldRetry(attempt, error)) {
               lastError = error;
               await this.sleep(this.getRetryDelayMs(attempt, error));
               continue;
@@ -139,7 +147,7 @@ export class BaseHttpClient {
       } catch (error) {
         // If it's not an HttpError or not retryable, throw immediately
         if (error instanceof HttpError) {
-          if (this.retryStatusCodes.includes(error.status) && attempt < this.retries) {
+          if (this.shouldRetry(attempt, error)) {
             lastError = error;
             await this.sleep(this.getRetryDelayMs(attempt, error));
             continue;

@@ -4,7 +4,7 @@ import { executeSyncJob } from './arrSync.ts';
 import { classifyJobFailure, FAILURE_COPY } from '../evidence.ts';
 import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
 import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { processBatches } from '$sync/processor.ts';
+import { runPool } from '$utils/concurrency/runPool.ts';
 import { notifyCanaryFailed, notifyCanaryPromoted } from '$sync/canary/notify.ts';
 import type { CanaryInstanceResult, CanaryTarget } from '$sync/canary/types.ts';
 import type { SectionType } from '$sync/types.ts';
@@ -24,9 +24,8 @@ import { publishCanaryUpdated } from '$lib/server/events/publish.ts';
  */
 
 /**
- * Sync one remaining instance. Non-throwing by contract: `processBatches` runs the
- * processor inside `Promise.all`, so a throw would reject the whole batch and lose
- * sibling results. A target disabled/deleted between the gate and rollout records a
+ * Sync one remaining instance. Non-throwing by contract: `runPool` is fail-fast, so a
+ * throw would reject the whole batch and lose sibling results. A target disabled/deleted between the gate and rollout records a
  * `skipped` result at the EXACT `instanceId` (no sibling fallback).
  */
 async function syncRemainingInstance(
@@ -35,7 +34,7 @@ async function syncRemainingInstance(
 ): Promise<CanaryInstanceResult> {
   // Fully non-throwing: the `getById` liveness read is inside the try as well, so a
   // transient DB fault records a `failure` result at the EXACT `instanceId` instead of
-  // rejecting the whole `Promise.all` batch (which would lose sibling results and strand
+  // rejecting the whole `runPool` batch (which would lose sibling results and strand
   // the rollout in `rolling_out`).
   try {
     const instance = arrInstancesQueries.getById(target.instanceId);
@@ -86,7 +85,7 @@ const canaryRolloutHandler: JobHandler = async (job) => {
   const { remainingTargets, batchCursor, maxBatchSize } = rollout;
   const slice = remainingTargets.slice(batchCursor, batchCursor + maxBatchSize);
 
-  const batchResults = await processBatches(slice, (target) => syncRemainingInstance(target, sections), maxBatchSize);
+  const batchResults = await runPool(slice, (target) => syncRemainingInstance(target, sections), maxBatchSize);
 
   const accumulatedResults: CanaryInstanceResult[] = [...rollout.rolloutResults, ...batchResults];
   const nextCursor = batchCursor + slice.length;

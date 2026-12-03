@@ -15,7 +15,7 @@ import { notify } from '$notifications/builder.ts';
 import { NotificationTypes } from '$notifications/types.ts';
 import type { HealthReport } from '$shared/health/types.ts';
 import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { processBatches } from '$sync/processor.ts';
+import { runPool } from '$utils/concurrency/runPool.ts';
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
 import { calculateNextRunFromMinutes } from '../scheduleUtils.ts';
@@ -162,11 +162,7 @@ const configHealthSnapshotHandler: JobHandler = async (job) => {
     }
 
     const chunk = eligible.filter((instance) => instance.id > cursor).slice(0, SWEEP_CHUNK_SIZE);
-    await processBatches(
-      chunk,
-      (instance) => configHealthSnapshotHandlerDeps.snapshotInstance(instance.id),
-      CONCURRENCY
-    );
+    await runPool(chunk, (instance) => configHealthSnapshotHandlerDeps.snapshotInstance(instance.id), CONCURRENCY);
 
     const lastProcessedId = chunk.length > 0 ? chunk[chunk.length - 1].id : cursor;
     const moreRemain = eligible.some((instance) => instance.id > lastProcessedId);

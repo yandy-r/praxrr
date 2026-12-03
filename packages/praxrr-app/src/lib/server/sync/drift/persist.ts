@@ -11,7 +11,7 @@
  * EFFECTIVE signature (un-acknowledged alerting keys) so acknowledged/snoozed drift never alerts.
  * A successful content refresh then offers the instance to opt-in auto-remediation.
  *
- * MUST NEVER THROW — the sweep runs it under `processBatches` (`Promise.all` per batch, no
+ * MUST NEVER THROW — the sweep runs it under `runPool` (fail-fast, no
  * per-item isolation), so a throw would abort sibling instances. On any unexpected error it
  * logs and returns `{ kind: 'error' }`; an in-flight instance returns `{ kind: 'in_flight' }`.
  */
@@ -162,7 +162,7 @@ export type CheckAndPersistOutcome =
 
 /**
  * Checks an instance and persists the merged latest-state row. Never throws — the scheduled
- * sweep runs it under `processBatches` (`Promise.all` per batch, no per-item isolation), so a
+ * sweep runs it under `runPool` (fail-fast, no per-item isolation), so a
  * throw would abort sibling instances. On any unexpected error it logs and returns
  * `{ kind: 'error' }`; an already-in-flight instance returns `{ kind: 'in_flight' }`.
  */

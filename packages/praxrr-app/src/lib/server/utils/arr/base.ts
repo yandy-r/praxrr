@@ -1,5 +1,6 @@
 import { BaseHttpClient } from '../http/client.ts';
 import { HttpError } from '../http/types.ts';
+import { computeRetryDelayMs } from '../http/retry.ts';
 import type {
   ArrSystemStatus,
   ArrDelayProfile,
@@ -29,6 +30,19 @@ export interface ArrClientOptions {
   retries?: number;
 }
 
+/**
+ * Arr status codes retried by the client. 429 mainly comes from rate-limiting reverse proxies
+ * in front of an Arr instance; it means the request was not processed, so any method is safe
+ * to retry.
+ */
+export const ARR_RETRY_STATUS_CODES: readonly number[] = [429, 500, 502, 503, 504];
+
+/**
+ * Longest `Retry-After` the client waits out. A longer request fails the call instead of
+ * stalling a sync or sweep, and is never shortened to an early retry the server rejected.
+ */
+export const ARR_MAX_RETRY_AFTER_MS = 30_000;
+
 /** Interval between `GET /command/{id}` polls in {@link BaseArrClient.waitForCommand}. */
 export const ARR_COMMAND_POLL_INTERVAL_MS = 2_000;
 
@@ -54,8 +68,24 @@ export class BaseArrClient extends BaseHttpClient {
       },
       timeout: options?.timeout,
       retries: options?.retries,
+      retryStatusCodes: [...ARR_RETRY_STATUS_CODES],
     });
     this.apiKey = apiKey;
+  }
+
+  protected override shouldRetry(attempt: number, error: HttpError): boolean {
+    if (error.retryAfterMs !== undefined && error.retryAfterMs > ARR_MAX_RETRY_AFTER_MS) {
+      return false;
+    }
+    return super.shouldRetry(attempt, error);
+  }
+
+  protected override getRetryDelayMs(attempt: number, error: HttpError): number {
+    return computeRetryDelayMs({
+      attempt,
+      baseDelayMs: this.retryDelay,
+      retryAfterMs: error.retryAfterMs,
+    });
   }
 
   /**

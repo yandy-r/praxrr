@@ -14,6 +14,7 @@ import { sonarrStartupAdapter } from './handlers/sonarr.ts';
 import { lidarrStartupAdapter } from './handlers/lidarr.ts';
 import { applyStartupSelections } from './applySelections.ts';
 import { buildRunSummary } from './results.ts';
+import { runPool } from '$utils/concurrency/runPool.ts';
 import { markInstanceStartupPullActive, markInstanceStartupPullComplete } from '$sync/processor.ts';
 import type {
   StartupPullArrType,
@@ -68,22 +69,6 @@ export async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T
   } finally {
     clearTimeout(timeoutId!);
   }
-}
-
-export async function processBatches<T, R>(
-  items: T[],
-  processor: (item: T) => Promise<R>,
-  concurrency: number
-): Promise<R[]> {
-  const results: R[] = [];
-
-  for (let i = 0; i < items.length; i += concurrency) {
-    const batch = items.slice(i, i + concurrency);
-    const batchResults = await Promise.all(batch.map(processor));
-    results.push(...batchResults);
-  }
-
-  return results;
 }
 
 function makeFailedInstanceResult(input: StartupPullInstanceInput): StartupPullInstanceResult {
@@ -192,7 +177,7 @@ export async function runStartupPull(options?: StartupPullOrchestratorOptions): 
     },
   });
 
-  const results = await processBatches(
+  const results = await runPool(
     inputs,
     ({ instance, input }) => processInstance(instance, input, timeoutMs),
     concurrency
