@@ -118,6 +118,70 @@ LogsHealth:
       nullable: true
       description: Date of newest log file (verbose only)
 
+ParserHealth:
+  type: object
+  required: [status]
+  properties:
+    status:
+      type: string
+      enum: [healthy, degraded]
+    message:
+      type: string
+
+ArrInstancesHealth:
+  type: object
+  required: [status, instances]
+  properties:
+    status:
+      type: string
+      enum: [healthy, degraded]
+      description: Degraded when an enabled instance has no recorded successful contact or the check fails
+    message:
+      type: string
+    instances:
+      type: array
+      items:
+        type: object
+        required: [instanceId, enabled, lastSuccessfulContactAt]
+        properties:
+          instanceId:
+            type: integer
+          enabled:
+            type: boolean
+          lastSuccessfulContactAt:
+            type: [string, 'null']
+            format: date-time
+            description: Latest successful API contact recorded by this process for the configured instance, or null
+
+PluginsHealth:
+  type: object
+  required: [status, enabled]
+  properties:
+    status:
+      type: string
+      enum: [healthy, degraded]
+    enabled:
+      type: boolean
+      description: Whether the plugin host is enabled
+    message:
+      type: string
+
+LivenessResponse:
+  type: object
+  required: [status]
+  properties:
+    status:
+      type: string
+      enum: [live, unavailable]
+
+ReadinessResponse:
+  type: object
+  required: [status]
+  properties:
+    status:
+      type: string
+      enum: [ready, not_ready]
+
 HealthResponse:
   type: object
   required:
@@ -147,6 +211,9 @@ HealthResponse:
         - jobs
         - backups
         - logs
+        - parser
+        - arrInstances
+        - plugins
       properties:
         sqlite:
           $ref: '#/SqliteHealth'
@@ -158,3 +225,9 @@ HealthResponse:
           $ref: '#/BackupsHealth'
         logs:
           $ref: '#/LogsHealth'
+        parser:
+          $ref: '#/ParserHealth'
+        arrInstances:
+          $ref: '#/ArrInstancesHealth'
+        plugins:
+          $ref: '#/PluginsHealth'
