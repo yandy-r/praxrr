@@ -52,6 +52,9 @@ services:
       # - PULL_ON_START=true
       # - PULL_ON_START_MAX_CONCURRENCY=2
       # - PULL_ON_START_TIMEOUT_MS=30000
+      # Optional: max Arr instances processed at once by sync preview and drift sweeps
+      # - SYNC_MAX_CONCURRENCY=3
+      # - DRIFT_MAX_CONCURRENCY=3
     depends_on:
       parser:
         condition: service_healthy

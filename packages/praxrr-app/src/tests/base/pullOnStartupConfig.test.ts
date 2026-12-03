@@ -10,7 +10,13 @@ import { assertEquals } from '@std/assert';
 
 type EnvRestore = Record<string, string | undefined>;
 
-const PULL_ENV_KEYS = ['PULL_ON_START', 'PULL_ON_START_MAX_CONCURRENCY', 'PULL_ON_START_TIMEOUT_MS'] as const;
+const PULL_ENV_KEYS = [
+  'PULL_ON_START',
+  'PULL_ON_START_MAX_CONCURRENCY',
+  'PULL_ON_START_TIMEOUT_MS',
+  'SYNC_MAX_CONCURRENCY',
+  'DRIFT_MAX_CONCURRENCY',
+] as const;
 
 function saveAndClearPullEnv(): EnvRestore {
   const saved: EnvRestore = {};
@@ -57,6 +63,8 @@ async function withPullEnv<T>(
     pullOnStart: boolean;
     pullOnStartMaxConcurrency: number | null;
     pullOnStartTimeoutMs: number | null;
+    syncMaxConcurrency: number | null;
+    driftMaxConcurrency: number | null;
   }) => T
 ): Promise<T> {
   const saved = saveAndClearPullEnv();
@@ -267,3 +275,28 @@ Deno.test('All PULL_ON_START vars parse correctly together', async () => {
     }
   );
 });
+
+for (const [envName, field] of [
+  ['SYNC_MAX_CONCURRENCY', 'syncMaxConcurrency'],
+  ['DRIFT_MAX_CONCURRENCY', 'driftMaxConcurrency'],
+] as const) {
+  Deno.test(`${envName}: defaults to null when missing`, async () => {
+    await withPullEnv({}, (cfg) => {
+      assertEquals(cfg[field], null);
+    });
+  });
+
+  Deno.test(`${envName}: parses a valid positive integer`, async () => {
+    await withPullEnv({ [envName]: '6' }, (cfg) => {
+      assertEquals(cfg[field], 6);
+    });
+  });
+
+  Deno.test(`${envName}: rejects zero`, async () => {
+    await withPullEnvThrows({ [envName]: '0' }, envName);
+  });
+
+  Deno.test(`${envName}: rejects a non-integer`, async () => {
+    await withPullEnvThrows({ [envName]: 'many' }, envName);
+  });
+}

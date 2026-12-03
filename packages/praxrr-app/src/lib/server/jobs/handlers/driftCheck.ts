@@ -4,7 +4,8 @@ import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
 import { driftSettingsQueries } from '$db/queries/driftSettings.ts';
 import { checkAndPersistInstance } from '$sync/drift/persist.ts';
 import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { processBatches } from '$sync/processor.ts';
+import { runPool } from '$utils/concurrency/runPool.ts';
+import { config } from '$config';
 import { calculateNextRunFromMinutes } from '../scheduleUtils.ts';
 import { logger } from '$logger/logger.ts';
 
@@ -13,13 +14,14 @@ import { logger } from '$logger/logger.ts';
  *
  * The sweep is CHUNKED across job runs so it can never monopolize the single-flag serialized
  * dispatcher: each invocation processes at most `SWEEP_CHUNK_SIZE` instances (id-ordered,
- * `CONCURRENCY`-bounded) then reschedules itself (`rescheduleAt = now`) to continue, yielding
+ * `DRIFT_MAX_CONCURRENCY`-bounded) then reschedules itself (`rescheduleAt = now`) to continue, yielding
  * the runner to any other due job between chunks. Sweep progress (cursor + start time) lives
  * in `drift_check_settings`, because the dispatcher's reschedule reuses the same job payload.
  * The terminal chunk reschedules to the next interval; a handler-level fault backs off.
  */
 const SWEEP_CHUNK_SIZE = 5;
-const CONCURRENCY = 3;
+/** Default per-chunk concurrency; override with `DRIFT_MAX_CONCURRENCY`. */
+const DEFAULT_CONCURRENCY = 3;
 const BACKOFF_BASE_MS = 5 * 60 * 1000; // 5 minutes
 const BACKOFF_CAP_MS = 6 * 60 * 60 * 1000; // 6 hours
 
@@ -42,9 +44,13 @@ const driftCheckHandler: JobHandler = async (job) => {
 
     const chunk = eligible.filter((instance) => instance.id > cursor).slice(0, SWEEP_CHUNK_SIZE);
 
-    // checkAndPersistInstance never throws (returns null on skip/error), so the Promise.all
-    // batch inside processBatches is safe.
-    await processBatches(chunk, (instance) => checkAndPersistInstance(instance), CONCURRENCY);
+    // checkAndPersistInstance never throws (returns null on skip/error), so runPool's
+    // fail-fast rejection can never drop sibling results.
+    await runPool(
+      chunk,
+      (instance) => checkAndPersistInstance(instance),
+      config.driftMaxConcurrency ?? DEFAULT_CONCURRENCY
+    );
 
     const lastProcessedId = chunk.length > 0 ? chunk[chunk.length - 1].id : cursor;
     const moreRemain = eligible.some((instance) => instance.id > lastProcessedId);

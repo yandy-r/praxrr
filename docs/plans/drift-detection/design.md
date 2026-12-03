@@ -550,6 +550,6 @@ see [`../drift-remediation/plan.md`](../drift-remediation/plan.md) for the desig
 - ~~**Auto-remediation**~~ — since implemented as an opt-in, per-instance policy (YAN-514; [`../drift-remediation/plan.md`](../drift-remediation/plan.md)). The drift **check** itself still never writes to any Arr: it only enqueues a `drift.remediate` job, which applies through the reviewed preview path. (The single inherited app-DB `getOrCreate` namespace write is documented in §9, not an Arr mutation.)
 - Alerting on **reachability transitions** (`unreachable`/`unauthorized`/`error`) or on **recovery** (`drifted → in-sync`); connectivity alerting stays with `arrSync`.
 - **`chaptarr` / `all`** drift — `radarr|sonarr|lidarr` only.
-- **Arr `429` / `Retry-After` respect** — V1 bounds load via timeout + shared preview window + concurrency 3 + chunking only.
+- ~~**Arr `429` / `Retry-After` respect**~~ — since implemented (YAN-527): the Arr client retries `429` honoring `Retry-After` up to a 30 s cap with jittered backoff, and sweep concurrency is configurable via `DRIFT_MAX_CONCURRENCY` on the shared `runPool`.
 - **Multi-process / HA scheduler safety** — the single-`setTimeout` queue and the module-level in-flight `Set` are process-local by design.
 - Per-entity JSON payload **size caps** (mirroring `PREVIEW_MAX_SNAPSHOTS`) — flagged as a follow-up if real-world payloads prove large. (Row count is already bounded by `#instances` via latest-state upsert + no `unchanged` persistence, so table growth is not a concern; only per-row blob size is the open follow-up.)

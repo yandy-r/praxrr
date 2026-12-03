@@ -36,6 +36,10 @@ class Config {
   public readonly pluginsEnabled: boolean;
   public readonly pullOnStartMaxConcurrency: number | null;
   public readonly pullOnStartTimeoutMs: number | null;
+  /** Max Arr instances processed concurrently by sync preview fan-out (null = built-in default). */
+  public readonly syncMaxConcurrency: number | null;
+  /** Max Arr instances checked concurrently within a drift sweep chunk (null = built-in default). */
+  public readonly driftMaxConcurrency: number | null;
   public readonly oidc: {
     discoveryUrl: string | null;
     clientId: string | null;
@@ -101,6 +105,8 @@ class Config {
     this.pluginsEnabled = Config.parseBooleanEnv(Deno.env.get('PLUGINS_ENABLED'));
     this.pullOnStartMaxConcurrency = Config.parsePositiveIntEnv('PULL_ON_START_MAX_CONCURRENCY');
     this.pullOnStartTimeoutMs = Config.parsePositiveIntEnv('PULL_ON_START_TIMEOUT_MS');
+    this.syncMaxConcurrency = Config.parsePositiveIntEnv('SYNC_MAX_CONCURRENCY');
+    this.driftMaxConcurrency = Config.parsePositiveIntEnv('DRIFT_MAX_CONCURRENCY');
 
     // OIDC configuration (only used when AUTH=oidc)
     this.oidc = {

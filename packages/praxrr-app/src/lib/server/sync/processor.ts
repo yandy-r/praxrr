@@ -1,6 +1,6 @@
 /**
  * Sync processor
- * Event-driven sync triggers, instance preview generation and batch helpers.
+ * Event-driven sync triggers and instance preview generation.
  *
  * Triggers:
  * - on_pull: Triggered directly via triggerSyncs() after database git pull completes
@@ -10,6 +10,8 @@
 import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
 import { arrSyncQueries } from '$db/queries/arrSync.ts';
 import { logger } from '$logger/logger.ts';
+import { config } from '$config';
+import { runPool } from '$utils/concurrency/runPool.ts';
 import { upsertScheduledJob } from '$lib/server/jobs/queueService.ts';
 import type { SectionType, SyncTriggerEvent, TriggerContext } from './types.ts';
 // Import handlers to trigger registration
@@ -20,8 +22,8 @@ import './metadataProfiles/handler.ts';
 
 import { generatePreview, type GeneratePreviewResult } from './preview/orchestrator.ts';
 
-// Concurrency limit for parallel instance processing
-const CONCURRENCY_LIMIT = 3;
+/** Default instance concurrency for preview fan-out; override with `SYNC_MAX_CONCURRENCY`. */
+const DEFAULT_SYNC_CONCURRENCY = 3;
 
 // Process-level guard: instances actively being processed by startup pull.
 // When set, triggerSyncs skips on_pull fanout for these instances to prevent
@@ -77,30 +79,11 @@ export async function generateInstancePreviews(requests: PreviewInstanceRequest[
     nowMs: request.nowMs ?? baseNowMs + index,
   }));
 
-  return processBatches(preparedRequests, generateSingleInstancePreview, CONCURRENCY_LIMIT);
-}
-
-/**
- * Process items in batches with concurrency limit.
- *
- * Note: each batch runs under `Promise.all`, so a rejecting `processor` aborts the whole
- * batch — callers that must not lose sibling results (e.g. the drift sweep) are required to
- * pass a processor that never throws.
- */
-export async function processBatches<T, R>(
-  items: T[],
-  processor: (item: T) => Promise<R>,
-  concurrency: number
-): Promise<R[]> {
-  const results: R[] = [];
-
-  for (let i = 0; i < items.length; i += concurrency) {
-    const batch = items.slice(i, i + concurrency);
-    const batchResults = await Promise.all(batch.map(processor));
-    results.push(...batchResults);
-  }
-
-  return results;
+  return runPool(
+    preparedRequests,
+    generateSingleInstancePreview,
+    config.syncMaxConcurrency ?? DEFAULT_SYNC_CONCURRENCY
+  );
 }
 
 /**

@@ -225,7 +225,7 @@ export const driftStatusQueries = {
    * Deliberately a bare `db.execute` (no `db.transaction` wrapper): a single
    * `INSERT ... ON CONFLICT DO UPDATE` is statement-atomic, and `db.transaction` issues a
    * bare `BEGIN` on the shared connection that is NOT re-entrancy-safe — under the drift
-   * sweep's concurrent `processBatches` a nested `BEGIN` would throw and silently drop rows.
+   * sweep's concurrent `runPool` a nested `BEGIN` would throw and silently drop rows.
    */
   upsert(input: UpsertDriftStatusInput): void {
     const changesJson = JSON.stringify(input.changes);

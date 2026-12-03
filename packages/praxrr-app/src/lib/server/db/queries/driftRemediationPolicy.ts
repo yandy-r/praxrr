@@ -51,7 +51,7 @@ function toPolicy(row: DriftRemediationPolicyRow): DriftRemediationPolicy {
 
 /**
  * All queries for drift_remediation_policy. Bare `db.execute` only (no `db.transaction`): the
- * drift sweep reads policies under concurrent `processBatches`, where a nested `BEGIN` throws.
+ * drift sweep reads policies under concurrent `runPool`, where a nested `BEGIN` throws.
  */
 export const driftRemediationPolicyQueries = {
   /**

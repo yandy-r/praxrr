@@ -299,7 +299,7 @@ export const configHealthSnapshotsQueries = {
    * Append one snapshot from a computed report. Returns the new row id.
    *
    * Deliberately a bare `db.execute` (no `db.transaction`): a single INSERT is statement-atomic,
-   * and the snapshot sweep runs under `processBatches` where a nested bare `BEGIN` is not
+   * and the snapshot sweep runs under `runPool` where a nested bare `BEGIN` is not
    * re-entrancy-safe (see the drift persist rationale).
    */
   insert(report: HealthReport): number {
