@@ -2,6 +2,7 @@ package parity
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
@@ -34,6 +35,10 @@ func TestDifferentialListenerFullCorpus(t *testing.T) {
 		record := record
 		t.Run(record.ID, func(t *testing.T) {
 			goResponse := performRecordedRequest(t, client, goURL, record)
+			if record.ID == "http-health-success" {
+				// The Go-only limits have their own golden; compare the legacy fields to the oracle.
+				goResponse.Body = legacyHealthBody(t, goResponse.Body)
+			}
 			if err := corpus.Compare(record.Response, goResponse); err != nil {
 				t.Fatalf("Go listener differs from captured C# oracle: %v", err)
 			}
@@ -51,6 +56,20 @@ func TestDifferentialListenerFullCorpus(t *testing.T) {
 	if len(corpus.Records) != 114 {
 		t.Fatalf("differential records = %d, want 114", len(corpus.Records))
 	}
+}
+
+func legacyHealthBody(t *testing.T, body string) string {
+	t.Helper()
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(body), &fields); err != nil {
+		t.Fatalf("decode Go health response: %v", err)
+	}
+	delete(fields, "limits")
+	legacy, err := json.Marshal(fields)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(legacy)
 }
 
 func startParityServer(t testing.TB) string {

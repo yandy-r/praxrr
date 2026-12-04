@@ -137,8 +137,27 @@ const (
 
 // HealthResponse is returned by GET /health.
 type HealthResponse struct {
-	Status  string `json:"status"`
-	Version string `json:"version"`
+	Status  string        `json:"status"`
+	Version string        `json:"version"`
+	Limits  *HealthLimits `json:"limits,omitempty"`
+}
+
+// HealthLimits describes the effective admission and per-request limits.
+type HealthLimits struct {
+	AdmissionLimit    int            `json:"admissionLimit"`
+	RegexRequestLimit int            `json:"regexRequestLimit"`
+	Envelope          EnvelopeLimits `json:"envelope"`
+}
+
+// EnvelopeLimits contains the parser's request size and regex work limits.
+type EnvelopeLimits struct {
+	MaxRequestBodyBytes  int64 `json:"maxRequestBodyBytes"`
+	MaxTextCharacters    int   `json:"maxTextCharacters"`
+	MaxPatternCharacters int   `json:"maxPatternCharacters"`
+	MaxTextCount         int   `json:"maxTextCount"`
+	MaxPatternCount      int   `json:"maxPatternCount"`
+	MaxUniqueKeyCount    int   `json:"maxUniqueKeyCount"`
+	MaxMatchWorkProduct  int   `json:"maxMatchWorkProduct"`
 }
 
 // ErrorResponse is returned for endpoint-level validation errors.

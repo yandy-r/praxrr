@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"runtime"
 	"unicode/utf8"
+
+	"github.com/yandy-r/praxrr/packages/praxrr-parser/internal/contract"
 )
 
 // These limits are the approved supported envelope captured in
@@ -60,6 +62,19 @@ func validateRequestBodySize(size int64) error {
 // here prevents the transport and regex-work envelopes from drifting apart.
 func RequestBodyLimit() int64 {
 	return maxRequestBodyBytes
+}
+
+// RequestEnvelope returns the limits enforced before parsing and matching.
+func RequestEnvelope() contract.EnvelopeLimits {
+	return contract.EnvelopeLimits{
+		MaxRequestBodyBytes:  maxRequestBodyBytes,
+		MaxTextCharacters:    maxTextCharacters,
+		MaxPatternCharacters: maxPatternCharacters,
+		MaxTextCount:         maxTextCount,
+		MaxPatternCount:      maxPatternCount,
+		MaxUniqueKeyCount:    maxUniqueKeyCount,
+		MaxMatchWorkProduct:  maxMatchWorkProduct,
+	}
 }
 
 // ValidateParseTitle applies the measured per-text envelope before the static

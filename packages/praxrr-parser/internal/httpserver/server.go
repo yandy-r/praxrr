@@ -188,6 +188,8 @@ type requestGuard struct {
 	requestID      atomic.Uint64
 }
 
+type admissionLimitKey struct{}
+
 func newRequestGuard(next http.Handler, limit int, timeout time.Duration, logger Logger) *requestGuard {
 	return &requestGuard{
 		next:           next,
@@ -223,6 +225,7 @@ func (guard *requestGuard) ServeHTTP(writer http.ResponseWriter, request *http.R
 
 	// Health remains responsive when all expensive request slots are occupied.
 	if request.URL.Path == "/health" {
+		request = request.WithContext(context.WithValue(requestContext, admissionLimitKey{}, cap(guard.admission)))
 		guard.next.ServeHTTP(tracked, request)
 		return
 	}

@@ -50,6 +50,11 @@ func newMatcher(workers, requestLimit int, compile dynamicRegexCompiler) *Matche
 	}
 }
 
+// RequestLimit returns the matcher admission capacity set at construction.
+func (m *Matcher) RequestLimit() int {
+	return cap(m.requests)
+}
+
 // MatchPatterns evaluates patterns with .NET-compatible, case-insensitive
 // semantics. Invalid patterns and engine failures are isolated as false.
 func (m *Matcher) MatchPatterns(ctx context.Context, text string, patterns []string) (contract.MatchResponse, error) {

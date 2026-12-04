@@ -28,6 +28,7 @@ type parseService interface {
 type matchService interface {
 	MatchPatterns(context.Context, string, []string) (contract.MatchResponse, error)
 	MatchPatternsBatch(context.Context, []string, []string) (contract.BatchMatchResponse, error)
+	RequestLimit() int
 }
 
 // Logger is the narrow structured-logging surface used by handlers. A
@@ -128,10 +129,18 @@ func (handler *Handler) handleHealth(writer http.ResponseWriter, request *http.R
 		return rejected(route, http.StatusMethodNotAllowed, "method_not_allowed")
 	}
 
-	writeJSON(writer, http.StatusOK, contract.HealthResponse{
+	response := contract.HealthResponse{
 		Status:  contract.HealthStatusHealthy,
 		Version: handler.version,
-	})
+	}
+	if admissionLimit, ok := request.Context().Value(admissionLimitKey{}).(int); ok {
+		response.Limits = &contract.HealthLimits{
+			AdmissionLimit:    admissionLimit,
+			RegexRequestLimit: handler.matcher.RequestLimit(),
+			Envelope:          parserdomain.RequestEnvelope(),
+		}
+	}
+	writeJSON(writer, http.StatusOK, response)
 	return success(route, http.StatusOK)
 }
 

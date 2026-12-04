@@ -340,6 +340,10 @@ type recordingMatcher struct {
 	err      error
 }
 
+func (matcher *recordingMatcher) RequestLimit() int {
+	return 1
+}
+
 func (matcher *recordingMatcher) MatchPatterns(context.Context, string, []string) (contract.MatchResponse, error) {
 	matcher.calls++
 	return matcher.response, matcher.err

@@ -12,12 +12,12 @@ untrusted network.
 The parser has exactly four routes. The three `POST` routes require an `application/json` (or
 `application/*+json`) content type.
 
-| Method | Route          | Request                                | Successful response                           |
-| ------ | -------------- | -------------------------------------- | --------------------------------------------- |
-| `GET`  | `/health`      | No body                                | `{"status":"healthy","version":"2.0.0-go.1"}` |
-| `POST` | `/parse`       | `{"title":"...","type":"movie          | series"}`                                     | Complete legacy-compatible parsed-release object |
-| `POST` | `/match`       | `{"text":"...","patterns":["..."]}`    | `{"results":{"pattern":true}}`                |
-| `POST` | `/match/batch` | `{"texts":["..."],"patterns":["..."]}` | `{"results":{"text":{"pattern":true}}}`       |
+| Method | Route          | Request                                              | Successful response                              |
+| ------ | -------------- | ---------------------------------------------------- | ------------------------------------------------ |
+| `GET`  | `/health`      | No body                                              | `status`, `version`, and optional `limits`       |
+| `POST` | `/parse`       | `{"title":"...","type":"movie"}` or `type: "series"` | Complete legacy-compatible parsed-release object |
+| `POST` | `/match`       | `{"text":"...","patterns":["..."]}`                  | `{"results":{"pattern":true}}`                   |
+| `POST` | `/match/batch` | `{"texts":["..."],"patterns":["..."]}`               | `{"results":{"text":{"pattern":true}}}`          |
 
 Unknown routes return `404`. Wrong methods return `405` with `Allow`; unsupported media types
 return `415`; malformed JSON and missing required values return `400`; supported-envelope
@@ -25,6 +25,13 @@ violations return `413`. A saturated matcher returns `503` with `Retry-After: 1`
 bodies for transport and limit failures, JSON field names, enum values, nulls, empty arrays, object
 key collapse for duplicate strings, and validation order are compatibility behavior. Change them
 only with new golden evidence and a behavior-version bump.
+
+The private `/health` response includes `limits.admissionLimit` for non-health requests,
+`limits.regexRequestLimit` for concurrent match requests, and `limits.envelope` for the request
+size and regex work caps. See [the health fixture](testdata/golden/health-limits.json) for an
+example. The app uses the advertised concurrency within its four-slot ceiling. Older parsers that
+omit `limits` use the app fallback of four requests total and one regex request. The `version`
+field continues to identify parsing and matching behavior for the app's caches.
 
 ### Regular-expression semantics
 
