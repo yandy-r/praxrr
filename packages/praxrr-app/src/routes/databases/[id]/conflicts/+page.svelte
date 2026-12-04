@@ -33,10 +33,17 @@
     debounceMs: 300,
   });
 
-  const entityKeys = Array.from(new Set(data.conflicts.map((row) => row.entity))).sort();
-  const reasonKeys = Array.from(new Set(data.conflicts.map((row) => row.conflictReason || ''))).sort();
   let activeEntities = new Set<string>();
   let activeReasons = new Set<string>();
+
+  $: entityKeys = Array.from(new Set(data.conflicts.map((row) => row.entity))).sort();
+  $: reasonKeys = Array.from(new Set(data.conflicts.map((row) => conflictReasonKey(row.conflictReason)))).sort();
+  $: activeEntities = new Set(entityKeys.filter((entity) => activeEntities.has(entity)));
+  $: activeReasons = new Set(reasonKeys.filter((reason) => activeReasons.has(reason)));
+
+  function conflictReasonKey(reason: string | null): string {
+    return reason || 'guard_mismatch';
+  }
 
   function handleConflictAction(successMessage: string, failureMessage: string) {
     return () => {
@@ -183,7 +190,7 @@
       header: 'Reason',
       width: '150px',
       cell: (row) => {
-        const reasonKey = row.conflictReason ?? 'guard_mismatch';
+        const reasonKey = conflictReasonKey(row.conflictReason);
         const label = reasonLabels[reasonKey] ?? reasonKey;
         const variant = reasonVariants[reasonKey] ?? 'neutral';
         return { html: badgeHtml(label, variant) };
@@ -202,18 +209,17 @@
 
   $: filteredConflicts = data.conflicts.filter((conflict) => {
     const query = $searchStore.query?.trim().toLowerCase();
+    const reasonKey = conflictReasonKey(conflict.conflictReason);
     const matchesQuery = !query
       ? true
       : conflict.title.toLowerCase().includes(query) ||
         conflict.entity.toLowerCase().includes(query) ||
         conflict.name.toLowerCase().includes(query) ||
-        (reasonLabels[conflict.conflictReason ?? 'guard_mismatch'] ?? conflict.conflictReason ?? '')
-          .toLowerCase()
-          .includes(query) ||
+        (reasonLabels[reasonKey] ?? reasonKey).toLowerCase().includes(query) ||
         conflict.status.toLowerCase().includes(query);
 
     const matchesEntity = activeEntities.size === 0 ? true : activeEntities.has(conflict.entity);
-    const matchesReason = activeReasons.size === 0 ? true : activeReasons.has(conflict.conflictReason ?? '');
+    const matchesReason = activeReasons.size === 0 || activeReasons.has(reasonKey);
 
     return matchesQuery && matchesEntity && matchesReason;
   });
@@ -284,7 +290,7 @@
             {/if}
           </button>
           {#each reasonKeys as reason}
-            {@const label = (reasonLabels[reason] ?? reason) || 'Unknown'}
+            {@const label = reasonLabels[reason] ?? reason}
             <button
               tabindex="-1"
               type="button"
