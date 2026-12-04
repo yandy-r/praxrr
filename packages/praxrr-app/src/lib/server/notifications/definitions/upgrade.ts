@@ -3,6 +3,7 @@
  */
 
 import { notify, createEmbed, Colors, type EmbedBuilder } from '../builder.ts';
+import { truncate } from '../content.ts';
 import type { UpgradeJobLog, UpgradeSelectionItem } from '$lib/server/upgrades/types.ts';
 
 interface UpgradeNotificationParams {
@@ -99,7 +100,10 @@ function truncateFieldName(name: string): string {
  * Format item as a code block for a field value
  */
 function formatItemCodeBlock(item: UpgradeSelectionItem): string {
-  return '```\n' + formatItemDetailed(item) + '\n```';
+  const openFence = '```\n';
+  const closeFence = '\n```';
+  const details = truncate(formatItemDetailed(item), MAX_FIELD_VALUE - openFence.length - closeFence.length);
+  return openFence + details + closeFence;
 }
 
 /**
@@ -223,11 +227,14 @@ export const upgrade = ({ log, manual = false }: UpgradeNotificationParams) => {
   // Add errors if any (filter out dry run messages)
   const realErrors = log.results.errors.filter((e) => !e.startsWith('[DRY RUN]'));
   if (realErrors.length > 0) {
-    const errorText = realErrors
-      .slice(0, 5)
-      .map((e) => `• ${e}`)
-      .join('\n');
+    const errorLines = realErrors.slice(0, 5).map((error) => `• ${error}`);
     const moreText = realErrors.length > 5 ? `\n...and ${realErrors.length - 5} more` : '';
+    const textLimit = MAX_FIELD_VALUE - moreText.length;
+    let errorText = errorLines.join('\n');
+    if (errorText.length > textLimit) {
+      const lineLimit = Math.floor((textLimit - (errorLines.length - 1)) / errorLines.length);
+      errorText = errorLines.map((line) => truncate(line, lineLimit)).join('\n');
+    }
     contentFields.push({
       name: 'Errors',
       value: errorText + moreText,
