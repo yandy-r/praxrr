@@ -16,6 +16,7 @@ import { GET as GET_LIST } from '../../routes/api/v1/sync-history/+server.ts';
 import { GET as GET_DETAIL } from '../../routes/api/v1/sync-history/[id]/+server.ts';
 import { GET as GET_EXPORT } from '../../routes/api/v1/sync-history/export/+server.ts';
 import { GET as GET_SETTINGS, PATCH as PATCH_SETTINGS } from '../../routes/api/v1/sync-history/settings/+server.ts';
+import { load as loadPage } from '../../routes/sync-history/+page.server.ts';
 
 type ListGetEvent = Parameters<typeof GET_LIST>[0];
 type DetailGetEvent = Parameters<typeof GET_DETAIL>[0];
@@ -24,6 +25,8 @@ type SettingsGetEvent = Parameters<typeof GET_SETTINGS>[0];
 type SettingsPatchEvent = Parameters<typeof PATCH_SETTINGS>[0];
 
 type ErrorResponse = { error: string };
+type PageLoadEvent = Parameters<typeof loadPage>[0];
+type PageLoadResult = { total: number; filters: { from?: string; to?: string } };
 
 const FORMULA_PREFIXES = ['=', '+', '-', '@', '\t', '\r', '\n', '＝', '＋', '－', '＠'] as const;
 
@@ -383,6 +386,31 @@ migratedTest('GET /sync-history: date-only "to" includes runs recorded later tha
   assertEquals(response.status, 200);
   const body = (await response.json()) as SyncHistoryListResponse;
   assertEquals(body.totalRecords, 1, 'an afternoon run must fall within an inclusive same-day range');
+});
+
+function pageLoad(query: string): PageLoadResult {
+  const url = new URL(`http://localhost/sync-history?${query}`);
+  const event = { url, depends: () => {} } as unknown as PageLoadEvent;
+  return loadPage(event) as unknown as PageLoadResult;
+}
+
+migratedTest('sync-history page: date-only "to" includes runs recorded later that day (YAN-499)', () => {
+  const radarrId = createInstance('radarr');
+  seedRow({ arrInstanceId: radarrId, startedAt: '2026-07-09T18:30:00.000Z' });
+
+  const data = pageLoad(`instanceId=${radarrId}&from=2026-07-09&to=2026-07-09`);
+  assertEquals(data.total, 1, 'the page must match the API for an inclusive same-day range');
+  assertEquals(data.filters.from, '2026-07-09T00:00:00.000Z');
+  assertEquals(data.filters.to, '2026-07-09T23:59:59.999Z');
+});
+
+migratedTest('sync-history page: a malformed date bound is ignored instead of failing the load', () => {
+  const radarrId = createInstance('radarr');
+  seedRow({ arrInstanceId: radarrId });
+
+  const data = pageLoad(`instanceId=${radarrId}&from=2026-07`);
+  assertEquals(data.filters.from, undefined);
+  assertEquals(data.total, 1);
 });
 
 migratedTest('GET /sync-history: 400 on a loose date bound SQLite cannot parse', async () => {
