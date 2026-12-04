@@ -2,7 +2,7 @@
  * Git status queries (read-only)
  */
 
-import { execGit, execGitSafe, type GitExecOptions } from './exec.ts';
+import { buildGitEnv, execGit, execGitSafe, type GitExecOptions } from './exec.ts';
 import { fetch } from './write.ts';
 import type { GitStatus, UpdateInfo, Commit, IncomingChanges } from './types.ts';
 
@@ -146,6 +146,33 @@ export async function getBranches(repoPath: string): Promise<string[]> {
 }
 
 /**
+ * Whether `relativePath` is an untracked file. Uses `-z` so paths come back unquoted (as in
+ * getStatus), literal pathspecs so glob characters match only that file, and `--` so a name
+ * starting with `-` is not read as an option. Only an exact `??` entry for the path counts.
+ */
+async function isUntrackedPath(repoPath: string, relativePath: string): Promise<boolean> {
+  const { code, stdout } = await new Deno.Command('git', {
+    args: ['--literal-pathspecs', 'status', '--porcelain', '-z', '-uall', '--', relativePath],
+    cwd: repoPath,
+    stdout: 'piped',
+    stderr: 'null',
+    env: buildGitEnv(),
+  }).output();
+  if (code !== 0) return false;
+
+  const entries = new TextDecoder().decode(stdout).split('\0');
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (entry.length < 4) continue;
+    const status = entry.substring(0, 2);
+    // Renames/copies are followed by an extra NUL-terminated field holding the original path
+    if (status[0] === 'R' || status[0] === 'C') i++;
+    if (status === '??' && entry.substring(3) === relativePath) return true;
+  }
+  return false;
+}
+
+/**
  * Get diff for specific files (or all uncommitted changes if no files specified)
  * Handles both tracked (modified) and untracked (new) files
  */
@@ -156,11 +183,7 @@ export async function getDiff(repoPath: string, filepaths?: string[]): Promise<s
     for (const filepath of filepaths) {
       const relativePath = filepath.startsWith(repoPath + '/') ? filepath.slice(repoPath.length + 1) : filepath;
 
-      // Check if file is untracked
-      const status = await execGitSafe(['status', '--porcelain', relativePath], repoPath);
-      const isUntracked = status?.startsWith('??');
-
-      if (isUntracked) {
+      if (await isUntrackedPath(repoPath, relativePath)) {
         // For untracked files, show as new file diff
         try {
           const content = await Deno.readTextFile(`${repoPath}/${relativePath}`);
@@ -178,7 +201,7 @@ ${content
         }
       } else {
         // For tracked files, use git diff
-        const diff = await execGitSafe(['diff', 'HEAD', '--', relativePath], repoPath);
+        const diff = await execGitSafe(['--literal-pathspecs', 'diff', 'HEAD', '--', relativePath], repoPath);
         if (diff) {
           diffs.push(diff);
         }
