@@ -1,4 +1,4 @@
-import { assertEquals, assertExists, assertRejects } from '@std/assert';
+import { assertEquals, assertExists, assertMatch, assertRejects } from '@std/assert';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { PCDCache as RuntimePCDCache } from '$pcd/database/cache.ts';
@@ -758,6 +758,91 @@ Deno.test('metadata profile API rejects reserved name "None" on create', async (
     assertEquals(response.status, 400);
     const payload = (await response.json()) as { error: string };
     assertEquals(payload.error, "'None' is a reserved profile name");
+  } finally {
+    await harness.cleanup();
+  }
+});
+
+const validMetadataProfilePayload = {
+  layer: 'user',
+  name: 'Route-Profile',
+  primaryTypes: [{ id: 1, name: 'Album', allowed: true }],
+  secondaryTypes: [{ id: 1, name: 'Compilation', allowed: true }],
+  releaseStatuses: [{ id: 1, name: 'Official', allowed: true }],
+};
+
+function metadataProfileWriteEvent(body: typeof validMetadataProfilePayload, id?: string) {
+  const databaseId = String(DATABASE_ID);
+  const url = `http://localhost/api/v1/pcd/${databaseId}/lidarr-metadata-profiles`;
+  return {
+    params: id ? { databaseId, id } : { databaseId },
+    request: new Request(id ? `${url}/${id}` : url, {
+      method: id ? 'PUT' : 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  } as unknown as Parameters<typeof createMetadataProfilesPost>[0];
+}
+
+for (const method of ['POST', 'PUT'] as const) {
+  Deno.test(`metadata profile ${method} rejects duplicate IDs within each section`, async (t) => {
+    const harness = await createWriteHarness(
+      baseMetadataProfilesSchema("INSERT INTO lidarr_metadata_profiles (id, name) VALUES (88, 'Existing-Profile');")
+    );
+
+    try {
+      for (const section of ['primaryTypes', 'secondaryTypes', 'releaseStatuses'] as const) {
+        await t.step(section, async () => {
+          const payload = {
+            ...validMetadataProfilePayload,
+            [section]: [...validMetadataProfilePayload[section], { id: 1, name: 'Repeated ID', allowed: false }],
+          };
+          const response =
+            method === 'POST'
+              ? await createMetadataProfilesPost(metadataProfileWriteEvent(payload))
+              : await updateMetadataProfile(metadataProfileWriteEvent(payload, '88'));
+
+          assertEquals(response.status, 400);
+          assertEquals(await response.json(), {
+            error: `${section} contains duplicate id 1`,
+          });
+          assertEquals(harness.operations.length, 0);
+        });
+      }
+    } finally {
+      await harness.cleanup();
+    }
+  });
+}
+
+Deno.test('metadata profile POST returns 400 when the writer rejects the create', async () => {
+  const harness = await createWriteHarness(
+    baseMetadataProfilesSchema(`
+CREATE TRIGGER reject_metadata_profile_insert BEFORE INSERT ON lidarr_metadata_profiles
+BEGIN
+  SELECT RAISE(ABORT, 'Metadata profile write rejected');
+END;
+`)
+  );
+
+  try {
+    const response = await createMetadataProfilesPost(metadataProfileWriteEvent(validMetadataProfilePayload));
+    assertEquals(response.status, 400);
+    assertMatch((await response.json()).error, /^Validation failed: .*Metadata profile write rejected$/);
+    assertEquals(harness.operations.length, 0);
+  } finally {
+    await harness.cleanup();
+  }
+});
+
+Deno.test('metadata profile POST allows the same ID in different sections', async () => {
+  const harness = await createWriteHarness(baseMetadataProfilesSchema());
+
+  try {
+    const response = await createMetadataProfilesPost(metadataProfileWriteEvent(validMetadataProfilePayload));
+    assertEquals(response.status, 200);
+    assertEquals((await response.json()).success, true);
+    assertEquals(harness.operations.length, 1);
   } finally {
     await harness.cleanup();
   }

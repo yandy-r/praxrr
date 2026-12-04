@@ -6,13 +6,7 @@ import type { PortableMetadataProfileType } from '$shared/pcd/portable.ts';
 import * as metadataProfiles from '$pcd/entities/metadataProfiles/index.ts';
 import { parsePositiveInteger } from '$http/params.ts';
 import { getDatabase } from '../shared.ts';
-import { metadataProfileErrorResponse } from './shared.ts';
-
-interface ProfileTypeInput {
-  id: number;
-  name: string;
-  allowed: boolean;
-}
+import { metadataProfileErrorResponse, parseMetadataTypeArray, type ProfileTypeInput } from './shared.ts';
 
 interface MetadataProfileRow {
   id: number;
@@ -76,41 +70,6 @@ async function validateLidarrMetadataProfileSupport(database: PCDCache): Promise
     }
     throw error;
   }
-}
-
-function parseMetadataTypeArray(raw: unknown, fieldName: string): { value: ProfileTypeInput[] } | { error: string } {
-  if (!Array.isArray(raw)) {
-    return { error: `${fieldName} must be an array` };
-  }
-
-  const rows: ProfileTypeInput[] = [];
-
-  for (const rawRow of raw) {
-    if (!rawRow || typeof rawRow !== 'object' || Array.isArray(rawRow)) {
-      return { error: `${fieldName} must contain objects` };
-    }
-
-    const row = rawRow as Record<string, unknown>;
-    const id = typeof row.id === 'number' && Number.isInteger(row.id) ? row.id : null;
-    const name = typeof row.name === 'string' ? row.name.trim() : '';
-    const allowed = typeof row.allowed === 'boolean' ? row.allowed : null;
-
-    if (id === null) {
-      return { error: `${fieldName} entries require an integer id` };
-    }
-
-    if (!name) {
-      return { error: `${fieldName} entries require a name` };
-    }
-
-    if (allowed === null) {
-      return { error: `${fieldName} entries require a boolean allowed field` };
-    }
-
-    rows.push({ id, name, allowed });
-  }
-
-  return { value: rows };
 }
 
 function validateCreatePayload(body: unknown): { value: CreateMetadataProfileRequest } | { error: string } {
@@ -353,6 +312,11 @@ export const POST: RequestHandler = async ({ params, request }) => {
         })),
       },
     });
+
+    if (!result.success) {
+      const message = result.error ?? 'Failed to create metadata profile';
+      return await metadataProfileErrorResponse(message, message, getWriteErrorStatus(message), 'create');
+    }
 
     return json(result);
   } catch (err) {
