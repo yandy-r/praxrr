@@ -13,6 +13,9 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/yandy-r/praxrr/packages/praxrr-parser/internal/contract"
+	parserdomain "github.com/yandy-r/praxrr/packages/praxrr-parser/internal/parser"
 )
 
 func TestDefaultServerConfigHasFiniteBudgets(t *testing.T) {
@@ -22,6 +25,9 @@ func TestDefaultServerConfigHasFiniteBudgets(t *testing.T) {
 	}
 	if config.WriteTimeout >= 30*time.Second || config.RequestTimeout >= 30*time.Second {
 		t.Fatalf("write/request budgets must precede client deadline: %s/%s", config.WriteTimeout, config.RequestTimeout)
+	}
+	if config.WriteTimeout <= config.RequestTimeout {
+		t.Fatalf("write budget must leave time to send a timeout response: %s/%s", config.WriteTimeout, config.RequestTimeout)
 	}
 	if config.IdleTimeout != 60*time.Second || config.ShutdownTimeout != 10*time.Second {
 		t.Fatalf("idle/shutdown budgets = %s/%s", config.IdleTimeout, config.ShutdownTimeout)
@@ -140,6 +146,50 @@ func TestServerPropagatesClientCancellation(t *testing.T) {
 	if err := <-requestDone; err == nil {
 		t.Fatal("cancelled client request unexpectedly succeeded")
 	}
+}
+
+func TestServerMatchDeadlineSendsGatewayTimeoutAndReleasesAdmission(t *testing.T) {
+	matcher := deadlineBatchMatcher{matchService: parserdomain.NewMatcher()}
+	handler := newHandler("test", &recordingParser{}, matcher, nil)
+	config := fastServerConfig(handler)
+	config.MaxActiveRequests = 1
+	config.RequestTimeout = 100 * time.Millisecond
+	baseURL, _ := startTestServer(t, config)
+	client := &http.Client{Timeout: 2 * time.Second}
+
+	response, err := client.Post(baseURL+"/match/batch", "application/json", strings.NewReader(
+		`{"texts":["wait"],"patterns":["a"]}`,
+	))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = response.Body.Close()
+	if response.StatusCode != http.StatusGatewayTimeout {
+		t.Fatalf("timed-out match status = %d, want 504", response.StatusCode)
+	}
+
+	response, err = client.Post(baseURL+"/match", "application/json", strings.NewReader(
+		`{"text":"a","patterns":["a"]}`,
+	))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		t.Fatalf("next match status = %d, want 200", response.StatusCode)
+	}
+}
+
+type deadlineBatchMatcher struct {
+	matchService
+}
+
+func (matcher deadlineBatchMatcher) MatchPatternsBatch(ctx context.Context, texts, patterns []string) (contract.BatchMatchResponse, error) {
+	if _, ok := ctx.Deadline(); ok {
+		<-ctx.Done()
+		return contract.NewBatchMatchResponse(), ctx.Err()
+	}
+	return matcher.matchService.MatchPatternsBatch(ctx, texts, patterns)
 }
 
 func TestServerRecoversWithoutLoggingRequestContent(t *testing.T) {

@@ -14,7 +14,7 @@ import (
 const (
 	DefaultReadHeaderTimeout = 5 * time.Second
 	DefaultReadTimeout       = 15 * time.Second
-	DefaultWriteTimeout      = 25 * time.Second
+	DefaultWriteTimeout      = 27 * time.Second
 	DefaultIdleTimeout       = 60 * time.Second
 	DefaultRequestTimeout    = 25 * time.Second
 	DefaultShutdownTimeout   = 10 * time.Second
@@ -40,7 +40,8 @@ type ServerConfig struct {
 
 // DefaultServerConfig returns the bounded production policy. The write and
 // request budgets intentionally complete before the app client's 30-second
-// deadline, while graceful shutdown retains the approved ten-second ceiling.
+// deadline. The write budget leaves time to send a response after the request
+// budget expires. Graceful shutdown retains the approved ten-second ceiling.
 func DefaultServerConfig(addr string, handler http.Handler) ServerConfig {
 	return ServerConfig{
 		Addr:              addr,
@@ -230,7 +231,8 @@ func (guard *requestGuard) ServeHTTP(writer http.ResponseWriter, request *http.R
 	case guard.admission <- struct{}{}:
 		defer func() { <-guard.admission }()
 	case <-requestContext.Done():
-		writeEmpty(tracked, http.StatusServiceUnavailable)
+		status, _ := requestContextFailure(requestContext.Err())
+		writeEmpty(tracked, status)
 		return
 	default:
 		tracked.Header().Set("Retry-After", retryAfterBusy)

@@ -2,6 +2,7 @@ package parser
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"errors"
 	"os"
@@ -21,7 +22,7 @@ func TestMatcherDotNETCaseInsensitiveSemantics(t *testing.T) {
 	t.Parallel()
 
 	matcher := NewMatcher()
-	response, err := matcher.MatchPatterns("AbC-abc", []string{
+	response, err := matcher.MatchPatterns(context.Background(), "AbC-abc", []string{
 		`^abc-ABC$`,
 		`^(?<word>abc)-\k<word>$`,
 		`^(?>a|ab)c-abc$`,
@@ -54,6 +55,7 @@ func TestMatcherCompilesDistinctPatternsOnceAndCollapsesDuplicates(t *testing.T)
 	})
 
 	response, err := matcher.MatchPatternsBatch(
+		context.Background(),
 		[]string{"first", "second", "first"},
 		[]string{"alpha", "beta", "alpha"},
 	)
@@ -91,7 +93,7 @@ func TestMatcherValidatesMaximumAndOneOverBeforeCompile(t *testing.T) {
 	for index := range patterns {
 		patterns[index] = "same-pattern"
 	}
-	if _, err := matcher.MatchPatternsBatch(texts, patterns); err != nil {
+	if _, err := matcher.MatchPatternsBatch(context.Background(), texts, patterns); err != nil {
 		t.Fatalf("maximum submitted counts rejected: %v", err)
 	}
 	if got := compileCount.Load(); got != 1 {
@@ -99,7 +101,7 @@ func TestMatcherValidatesMaximumAndOneOverBeforeCompile(t *testing.T) {
 	}
 
 	patterns = append(patterns, "one-over")
-	_, err := matcher.MatchPatternsBatch(texts, patterns)
+	_, err := matcher.MatchPatternsBatch(context.Background(), texts, patterns)
 	assertLimitClass(t, err, limitPatternCount)
 	if got := compileCount.Load(); got != 1 {
 		t.Fatalf("one-over request compiled patterns; count = %d", got)
@@ -116,14 +118,14 @@ func TestMatcherMaximumWorkProductAndOneOver(t *testing.T) {
 	patterns := numberedStrings("pattern", maxPatternCount)
 	texts := numberedStrings("text", maxMatchWorkProduct/maxPatternCount)
 
-	if _, err := matcher.MatchPatternsBatch(texts, patterns); err != nil {
+	if _, err := matcher.MatchPatternsBatch(context.Background(), texts, patterns); err != nil {
 		t.Fatalf("maximum work product rejected: %v", err)
 	}
 	if got := matches.Load(); got != int64(maxMatchWorkProduct) {
 		t.Fatalf("match operations = %d; want %d", got, maxMatchWorkProduct)
 	}
 
-	_, err := matcher.MatchPatternsBatch(append(texts, "one-over"), patterns)
+	_, err := matcher.MatchPatternsBatch(context.Background(), append(texts, "one-over"), patterns)
 	assertLimitClass(t, err, limitWorkProduct)
 	if got := matches.Load(); got != int64(maxMatchWorkProduct) {
 		t.Fatalf("one-over request performed work; operations = %d", got)
@@ -148,7 +150,7 @@ func TestMatcherIsolatesInvalidTimeoutStackAndEngineFailures(t *testing.T) {
 		}
 	})
 
-	response, err := matcher.MatchPatterns("private-release-title", []string{
+	response, err := matcher.MatchPatterns(context.Background(), "private-release-title", []string{
 		"invalid", "timeout", "stack", "engine", "safe",
 	})
 	if err != nil {
@@ -171,7 +173,7 @@ func TestMatcherRealInvalidTimeoutAndStackFailures(t *testing.T) {
 	// out of the parallel test group.
 	matcher := NewMatcher()
 
-	response, err := matcher.MatchPatterns("safe", []string{"(", "^safe$"})
+	response, err := matcher.MatchPatterns(context.Background(), "safe", []string{"(", "^safe$"})
 	if err != nil {
 		t.Fatalf("invalid-pattern match: %v", err)
 	}
@@ -179,7 +181,7 @@ func TestMatcherRealInvalidTimeoutAndStackFailures(t *testing.T) {
 		t.Fatalf("invalid-pattern isolation = %#v", response.Results)
 	}
 
-	response, err = matcher.MatchPatterns("", []string{`(?:^){60000}`})
+	response, err = matcher.MatchPatterns(context.Background(), "", []string{`(?:^){60000}`})
 	if err != nil {
 		t.Fatalf("stack-limited match: %v", err)
 	}
@@ -188,7 +190,7 @@ func TestMatcherRealInvalidTimeoutAndStackFailures(t *testing.T) {
 	}
 
 	catastrophic := `^(a|aa)+$`
-	response, err = matcher.MatchPatterns(strings.Repeat("a", 42)+"b", []string{
+	response, err = matcher.MatchPatterns(context.Background(), strings.Repeat("a", 42)+"b", []string{
 		catastrophic,
 		`^a+b$`,
 	})
@@ -216,7 +218,7 @@ func TestMatcherGoldenCorpus(t *testing.T) {
 					var want contract.MatchResponse
 					unmarshalMatcherGolden(t, []byte(record.Request.Body), &request)
 					unmarshalMatcherGolden(t, record.Response.DecodedBody, &want)
-					got, err := matcher.MatchPatterns(request.Text, request.Patterns)
+					got, err := matcher.MatchPatterns(context.Background(), request.Text, request.Patterns)
 					if err != nil {
 						t.Fatalf("MatchPatterns: %v", err)
 					}
@@ -228,7 +230,7 @@ func TestMatcherGoldenCorpus(t *testing.T) {
 					var want contract.BatchMatchResponse
 					unmarshalMatcherGolden(t, []byte(record.Request.Body), &request)
 					unmarshalMatcherGolden(t, record.Response.DecodedBody, &want)
-					got, err := matcher.MatchPatternsBatch(request.Texts, request.Patterns)
+					got, err := matcher.MatchPatternsBatch(context.Background(), request.Texts, request.Patterns)
 					if err != nil {
 						t.Fatalf("MatchPatternsBatch: %v", err)
 					}
@@ -240,6 +242,49 @@ func TestMatcherGoldenCorpus(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestMatcherCancellationStopsPatternCompilation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	compiled := 0
+	matcher := newMatcher(1, 1, func(string) (dynamicRegex, regexFailure) {
+		compiled++
+		cancel()
+		return fakeDynamicRegex{onMatch: func() { t.Error("matched after cancellation") }}, regexFailureNone
+	})
+
+	_, err := matcher.MatchPatterns(ctx, "a", []string{"a", "b"})
+	if !errors.Is(err, context.Canceled) || compiled != 1 {
+		t.Fatalf("error = %v, compiled %d patterns, want cancellation after one compile", err, compiled)
+	}
+}
+
+func TestMatcherCancellationStopsBatchWorkAndReleasesCapacity(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	matched := 0
+	matcher := newMatcher(1, 1, func(string) (dynamicRegex, regexFailure) {
+		return fakeDynamicRegex{match: true, onMatch: func() {
+			matched++
+			if matched == 3 {
+				cancel()
+			}
+		}}, regexFailureNone
+	})
+
+	response, err := matcher.MatchPatternsBatch(ctx, []string{"a", "b", "c"}, []string{"a", "b"})
+	if !errors.Is(err, context.Canceled) || len(response.Results) != 0 {
+		t.Fatalf("response = %#v, error = %v, want cancellation with no results", response, err)
+	}
+	if matched != 3 {
+		t.Fatalf("matched %d pairs, want 3 before cancellation", matched)
+	}
+
+	next, err := matcher.MatchPatterns(context.Background(), "a", []string{"a"})
+	if err != nil || !next.Results["a"] {
+		t.Fatalf("next match = %#v, error = %v, want immediately available matcher", next, err)
 	}
 }
 
@@ -263,7 +308,7 @@ func TestMatcherBoundsWorkersAndDoesNotLeak(t *testing.T) {
 
 	before := runtime.NumGoroutine()
 	for range 5 {
-		if _, err := matcher.MatchPatternsBatch(numberedStrings("text", 30), []string{"pattern"}); err != nil {
+		if _, err := matcher.MatchPatternsBatch(context.Background(), numberedStrings("text", 30), []string{"pattern"}); err != nil {
 			t.Fatalf("MatchPatternsBatch: %v", err)
 		}
 	}
@@ -294,7 +339,7 @@ func TestMatcherBoundsActiveRequestsAndLeavesHealthIndependent(t *testing.T) {
 	done := make(chan error, requestLimit)
 	for range requestLimit {
 		go func() {
-			_, err := matcher.MatchPatterns("text", []string{"pattern"})
+			_, err := matcher.MatchPatterns(context.Background(), "text", []string{"pattern"})
 			done <- err
 		}()
 	}
@@ -306,10 +351,10 @@ func TestMatcherBoundsActiveRequestsAndLeavesHealthIndependent(t *testing.T) {
 		}
 	}
 
-	_, err := matcher.MatchPatterns(strings.Repeat("x", maxTextCharacters+1), []string{"pattern"})
+	_, err := matcher.MatchPatterns(context.Background(), strings.Repeat("x", maxTextCharacters+1), []string{"pattern"})
 	assertLimitClass(t, err, limitTextSize)
 
-	_, err = matcher.MatchPatterns("private-title", []string{"private-pattern"})
+	_, err = matcher.MatchPatterns(context.Background(), "private-title", []string{"private-pattern"})
 	if !errors.Is(err, ErrMatcherAtCapacity) {
 		t.Fatalf("capacity error = %v; want ErrMatcherAtCapacity", err)
 	}
@@ -340,7 +385,7 @@ func TestMatcherLimitAndCapacityErrorsContainNoRequestContent(t *testing.T) {
 
 	secret := "private-release-title"
 	matcher := NewMatcher()
-	_, err := matcher.MatchPatterns(secret+strings.Repeat("x", maxTextCharacters), []string{"safe"})
+	_, err := matcher.MatchPatterns(context.Background(), secret+strings.Repeat("x", maxTextCharacters), []string{"safe"})
 	if err == nil {
 		t.Fatal("expected text limit error")
 	}

@@ -2,6 +2,7 @@ package httpserver
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/yandy-r/praxrr/packages/praxrr-parser/internal/contract"
 	"github.com/yandy-r/praxrr/packages/praxrr-parser/internal/parity"
@@ -158,6 +160,71 @@ func TestHandlerMatcherCapacityPolicy(t *testing.T) {
 	}
 }
 
+func TestHandlerReportsInterruptedMatch(t *testing.T) {
+	routes := []struct {
+		path string
+		body string
+	}{
+		{path: "/match", body: `{"text":"a","patterns":["a"]}`},
+		{path: "/match/batch", body: `{"texts":["a"],"patterns":["a"]}`},
+	}
+	states := []struct {
+		name       string
+		interrupt  func(context.Context) (context.Context, context.CancelFunc)
+		wantStatus int
+		wantClass  string
+	}{
+		{
+			name: "cancelled",
+			interrupt: func(parent context.Context) (context.Context, context.CancelFunc) {
+				ctx, cancel := context.WithCancel(parent)
+				cancel()
+				return ctx, cancel
+			},
+			wantStatus: http.StatusServiceUnavailable,
+			wantClass:  "request_cancelled",
+		},
+		{
+			name: "deadline",
+			interrupt: func(parent context.Context) (context.Context, context.CancelFunc) {
+				return context.WithDeadline(parent, time.Now().Add(-time.Second))
+			},
+			wantStatus: http.StatusGatewayTimeout,
+			wantClass:  "request_timeout",
+		},
+	}
+	for _, route := range routes {
+		for _, state := range states {
+			t.Run(route.path+"/"+state.name, func(t *testing.T) {
+				var logs bytes.Buffer
+				handler := NewHandler("test", slog.New(slog.NewJSONHandler(&logs, nil)))
+				ctx, cancel := state.interrupt(context.Background())
+				defer cancel()
+				request := httptest.NewRequestWithContext(ctx, http.MethodPost, route.path, strings.NewReader(route.body))
+				request.Header.Set("Content-Type", "application/json")
+				response := httptest.NewRecorder()
+
+				handler.ServeHTTP(response, request)
+
+				if response.Code != state.wantStatus || response.Body.Len() != 0 {
+					t.Fatalf("response = %d %q, want %d with an empty body", response.Code, response.Body.String(), state.wantStatus)
+				}
+				var entry struct {
+					Status     int    `json:"status"`
+					Outcome    string `json:"outcome"`
+					ErrorClass string `json:"error_class"`
+				}
+				if err := json.Unmarshal(logs.Bytes(), &entry); err != nil {
+					t.Fatalf("decode request log: %v", err)
+				}
+				if entry.Status != state.wantStatus || entry.Outcome != "rejected" || entry.ErrorClass != state.wantClass {
+					t.Fatalf("request log = %+v, want %d rejected %s", entry, state.wantStatus, state.wantClass)
+				}
+			})
+		}
+	}
+}
+
 func TestHandlerLogsMetadataWithoutRequestContent(t *testing.T) {
 	const (
 		secretText    = "PRIVATE_RELEASE_NAME"
@@ -273,12 +340,12 @@ type recordingMatcher struct {
 	err      error
 }
 
-func (matcher *recordingMatcher) MatchPatterns(string, []string) (contract.MatchResponse, error) {
+func (matcher *recordingMatcher) MatchPatterns(context.Context, string, []string) (contract.MatchResponse, error) {
 	matcher.calls++
 	return matcher.response, matcher.err
 }
 
-func (matcher *recordingMatcher) MatchPatternsBatch([]string, []string) (contract.BatchMatchResponse, error) {
+func (matcher *recordingMatcher) MatchPatternsBatch(context.Context, []string, []string) (contract.BatchMatchResponse, error) {
 	matcher.calls++
 	return matcher.batch, matcher.err
 }
