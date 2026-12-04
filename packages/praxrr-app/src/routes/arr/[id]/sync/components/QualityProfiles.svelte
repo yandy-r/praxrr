@@ -56,6 +56,8 @@
   export let databases: DatabaseWithProfiles[];
   export let trashGuideSources: TrashGuideQualityProfileSource[] = [];
   export let state: Record<number, Record<string, boolean>> = {};
+  export let availableState: Record<number, Record<string, boolean>>;
+  export let hasUnavailableSelections: boolean;
   export let syncTrigger: 'manual' | 'on_pull' | 'on_change' | 'schedule' = 'manual';
   export let cronExpression: string = '0 * * * *';
   export let canSave: boolean = true;
@@ -120,7 +122,7 @@
   }
 
   function buildCurrentState(
-    profileState: Record<number, Record<string, boolean>>,
+    selectedProfileKeys: Set<string>,
     trigger: 'manual' | 'on_pull' | 'on_change' | 'schedule',
     cron: string,
     trashState: Record<number, Record<string, boolean>>,
@@ -144,7 +146,7 @@
       .sort((a, b) => a.sourceId - b.sourceId);
 
     return JSON.stringify({
-      state: profileState,
+      selectedProfiles: [...selectedProfileKeys].sort(),
       syncTrigger: trigger,
       cronExpression: cron,
       trashGuide: trashGuideSnapshot,
@@ -154,27 +156,19 @@
   let hasInitializedSavedState = false;
   let savedState = '';
   let currentState = '';
-  $: currentState = buildCurrentState(state, syncTrigger, cronExpression, trashGuideProfileState, trashGuideSources);
+  $: currentState = buildCurrentState(
+    selectedKeys,
+    syncTrigger,
+    cronExpression,
+    trashGuideProfileState,
+    trashGuideSources
+  );
   $: if (!hasInitializedSavedState) {
     savedState = currentState;
     hasInitializedSavedState = true;
   }
   export let isDirty = false;
-  $: isDirty = hasInitializedSavedState && currentState !== savedState;
-
-  $: {
-    for (const db of databases) {
-      if (!state[db.id]) {
-        state[db.id] = {};
-      }
-
-      for (const profile of db.qualityProfiles) {
-        if (state[db.id][profile.name] === undefined) {
-          state[db.id][profile.name] = false;
-        }
-      }
-    }
-  }
+  $: isDirty = hasUnavailableSelections || (hasInitializedSavedState && currentState !== savedState);
 
   function buildServerTrashGuideState(
     sources: TrashGuideQualityProfileSource[]
@@ -234,7 +228,7 @@
   }
 
   $: selectedKeys = new Set(
-    Object.entries(state).flatMap(([dbId, profiles]) =>
+    Object.entries(availableState).flatMap(([dbId, profiles]) =>
       Object.entries(profiles)
         .filter(([, selected]) => selected)
         .map(([profileName]) => `${dbId}-${profileName}`)
@@ -360,8 +354,7 @@
   }
 
   function setProfile(databaseId: number, profileName: string, checked: boolean) {
-    state[databaseId][profileName] = checked;
-    state = { ...state };
+    state = { ...state, [databaseId]: { ...state[databaseId], [profileName]: checked } };
   }
 
   function isTrashGuideProfileSelected(sourceId: number, profileName: string): boolean {
@@ -403,7 +396,7 @@
 
   function getSelections(): { databaseId: number; profileName: string }[] {
     const selections: { databaseId: number; profileName: string }[] = [];
-    for (const [dbId, profiles] of Object.entries(state)) {
+    for (const [dbId, profiles] of Object.entries(availableState)) {
       for (const [profileName, selected] of Object.entries(profiles)) {
         if (selected) {
           selections.push({ databaseId: parseInt(dbId), profileName });
@@ -459,6 +452,8 @@
 
   async function handleSave(): Promise<boolean> {
     saving = true;
+    const submittedState = state;
+    const submittedAvailableState = availableState;
     try {
       const formData = new FormData();
       formData.set('selections', JSON.stringify(getSelections()));
@@ -476,6 +471,9 @@
         return false;
       }
 
+      if (state === submittedState) {
+        state = submittedAvailableState;
+      }
       await saveTrashGuideQualityProfiles();
       alertStore.add('success', 'Quality profiles sync config saved');
       savedState = currentState;
@@ -556,6 +554,12 @@
         Clear
       </button>
     </div>
+
+    {#if hasUnavailableSelections}
+      <p class="text-sm text-neutral-500 dark:text-neutral-400">
+        Saving will remove unavailable quality profile selections.
+      </p>
+    {/if}
 
     {#if allProfileOptions.length === 0}
       <p class="text-sm text-neutral-500 dark:text-neutral-400">
