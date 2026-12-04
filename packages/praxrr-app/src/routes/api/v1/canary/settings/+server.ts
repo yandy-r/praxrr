@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
+import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
 import { canarySettingsQueries } from '$db/queries/canarySettings.ts';
 import type { CanarySettingsUpdate } from '$db/queries/canarySettings.ts';
 import type { CanaryPartialPolicy } from '$sync/canary/types.ts';
@@ -118,6 +119,11 @@ export const PATCH: RequestHandler = async ({ request }) => {
   }
 
   try {
+    const { defaultCanaryInstanceId } = parsed.patch;
+    if (typeof defaultCanaryInstanceId === 'number' && !arrInstancesQueries.getById(defaultCanaryInstanceId)) {
+      return json({ error: 'defaultCanaryInstanceId must reference an existing Arr instance' }, { status: 400 });
+    }
+
     return json(canarySettingsQueries.update(parsed.patch));
   } catch (error) {
     await logger.error('Failed to update canary settings', {

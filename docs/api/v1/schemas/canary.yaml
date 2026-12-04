@@ -535,8 +535,10 @@ CanarySettingsUpdate:
     autoSelect:
       type: boolean
     defaultCanaryInstanceId:
+      description: Existing Arr instance ID. Omit to leave it unchanged, or set to null to clear it.
       oneOf:
         - type: integer
+          minimum: 1
         - type: 'null'
     defaultPartialPolicy:
       $ref: '#/CanaryPartialPolicy'
