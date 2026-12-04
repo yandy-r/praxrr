@@ -2,6 +2,8 @@
  * Live refresh for the Arr Sync page: re-runs the page load when job or sync-history events arrive
  * for this instance, and normalizes the per-section sync status returned by the load.
  */
+import { browser } from '$app/env';
+import { createInstanceFollower, type InstanceFollower } from '$lib/client/events/instanceFollower.ts';
 import { subscribeLive } from '$lib/client/events/liveInvalidate.ts';
 import { LIVE_DEPENDENCY_KEYS, SYNC_FAMILY_JOB_TYPES, type LiveEvent } from '$shared/events/types.ts';
 
@@ -30,6 +32,14 @@ export function subscribeInstanceSync(instanceId: number): () => void {
     types: ['job.queued', 'job.running', 'job.finished', 'sync.recorded'],
     filter: (e) => isInstanceSyncEvent(e, instanceId),
   });
+}
+
+/**
+ * A sync subscription that follows the page's current instance: `follow(id)` (re)subscribes when the
+ * id changes (SvelteKit reuses the page across `[id]` changes), `stop()` tears it down. No-op in SSR.
+ */
+export function createInstanceSyncSubscription(): InstanceFollower {
+  return createInstanceFollower(subscribeInstanceSync, browser);
 }
 
 export function toSectionLiveStatus(raw: string | undefined): SectionLiveStatus {
