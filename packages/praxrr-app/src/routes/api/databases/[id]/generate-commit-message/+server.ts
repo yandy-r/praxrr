@@ -1,7 +1,7 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { getDiff } from '$utils/git/index.ts';
+import { getDiff, isGitRepositoryRoot } from '$utils/git/index.ts';
 import { isAIEnabled, generateCommitMessage } from '$utils/ai/client.ts';
 
 /**
@@ -24,6 +24,11 @@ export const POST: RequestHandler = async ({ params, request }) => {
 
   const body = await request.json();
   const files = body.files as string[] | undefined;
+
+  // Never diff an enclosing parent repository for a copied local-path source without `.git`.
+  if (!(await isGitRepositoryRoot(database.local_path))) {
+    error(400, 'Repository is not a Git repository');
+  }
 
   const diff = await getDiff(database.local_path, files);
 

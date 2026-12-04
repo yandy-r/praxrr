@@ -20,12 +20,14 @@ export {
 
 // Write helpers
 export {
+  assertGitRepositoryRoot,
   checkout,
   clone,
   commit,
   fetch,
   fetchTags,
   getRepoInfo,
+  isGitRepositoryRoot,
   isLocalRepositorySource,
   pull,
   push,

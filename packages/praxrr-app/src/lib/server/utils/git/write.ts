@@ -3,7 +3,7 @@
  */
 
 import { buildGitEnv, execGit, execGitSafe, redactGitOutput, type GitExecOptions } from './exec.ts';
-import { GitFetchError, classifyGitFetchFailure, isNotGitRepositoryError } from './errors.ts';
+import { GitFetchError, NotGitRepositoryError, classifyGitFetchFailure, isNotGitRepositoryError } from './errors.ts';
 import type { RepoInfo } from './types.ts';
 import { getCachedRepoInfo } from '../github/cache.ts';
 import { logger } from '$logger/logger.ts';
@@ -75,7 +75,17 @@ async function copyPathRecursive(sourcePath: string, targetPath: string): Promis
 
 const LOCAL_CLONE_TIMEOUT_MS = 30_000;
 
-async function isGitRepositoryRoot(path: string): Promise<boolean> {
+/**
+ * Determine whether `path` is itself the top level of a Git repository (or a bare repository).
+ *
+ * Git walks up to the nearest enclosing repository, so a plain directory nested inside another
+ * repository (for example a copied local-path source under a dev checkout) would otherwise report
+ * the parent repository's state. Returns false for missing paths and non-repositories.
+ *
+ * @param path - Directory to check.
+ * @returns True only when `path` resolves to the repository root.
+ */
+export async function isGitRepositoryRoot(path: string): Promise<boolean> {
   const isBare = await execGitSafe(['rev-parse', '--is-bare-repository'], path);
   if (isBare === 'true') {
     return true;
@@ -89,8 +99,25 @@ async function isGitRepositoryRoot(path: string): Promise<boolean> {
     return false;
   }
 
-  const [sourcePath, repositoryRoot] = await Promise.all([Deno.realPath(path), Deno.realPath(topLevel)]);
-  return sourcePath === repositoryRoot;
+  try {
+    const [sourcePath, repositoryRoot] = await Promise.all([Deno.realPath(path), Deno.realPath(topLevel)]);
+    return sourcePath === repositoryRoot;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Throw {@link NotGitRepositoryError} unless `repoPath` is itself a repository root, so git
+ * commands never run against an enclosing parent repository.
+ *
+ * @param repoPath - Directory git commands will run in.
+ * @throws NotGitRepositoryError when `repoPath` is not a repository root.
+ */
+export async function assertGitRepositoryRoot(repoPath: string): Promise<void> {
+  if (!(await isGitRepositoryRoot(repoPath))) {
+    throw new NotGitRepositoryError(`Git command refused: not a git repository root: ${repoPath}`);
+  }
 }
 
 async function cloneLocalGitRepository(repositoryUrl: string, targetPath: string, branch?: string): Promise<void> {
@@ -422,6 +449,7 @@ export async function clone(
  * redacted detail). A missing repository still throws `NotGitRepositoryError`.
  */
 async function execFetch(args: string[], repoPath: string, options: GitExecOptions): Promise<void> {
+  await assertGitRepositoryRoot(repoPath);
   try {
     await execGit(args, repoPath, options);
   } catch (error) {
@@ -455,6 +483,7 @@ export async function fetchTags(repoPath: string, options: GitExecOptions = {}):
  * Pull from remote
  */
 export async function pull(repoPath: string, options: GitExecOptions = {}): Promise<void> {
+  await assertGitRepositoryRoot(repoPath);
   await execGit(['pull'], repoPath, options);
 }
 
@@ -462,6 +491,7 @@ export async function pull(repoPath: string, options: GitExecOptions = {}): Prom
  * Push to remote
  */
 export async function push(repoPath: string, options: GitExecOptions = {}): Promise<void> {
+  await assertGitRepositoryRoot(repoPath);
   await execGit(['push'], repoPath, options);
 }
 
@@ -469,6 +499,7 @@ export async function push(repoPath: string, options: GitExecOptions = {}): Prom
  * Checkout a branch
  */
 export async function checkout(repoPath: string, branch: string): Promise<void> {
+  await assertGitRepositoryRoot(repoPath);
   await execGit(['checkout', branch], repoPath);
 }
 
@@ -480,6 +511,7 @@ export async function resetToRemoteBranch(
   branch: string,
   options: GitExecOptions = {}
 ): Promise<void> {
+  await assertGitRepositoryRoot(repoPath);
   const remoteBranchRef = `origin/${branch}`;
 
   // --no-prune: a user/system `fetch.prune=true` would otherwise prune the very ref this refspec
@@ -506,6 +538,7 @@ export async function resetToCommit(repoPath: string, commit: string): Promise<v
   if (!COMMIT_ID_PATTERN.test(commit)) {
     throw new Error('Refusing to reset: not a full commit id');
   }
+  await assertGitRepositoryRoot(repoPath);
   await execGit(['reset', '--hard', '--end-of-options', commit], repoPath);
   await execGit(['clean', '-fdx'], repoPath);
 }
@@ -514,6 +547,7 @@ export async function resetToCommit(repoPath: string, commit: string): Promise<v
  * Stage files
  */
 export async function stage(repoPath: string, filepaths: string[]): Promise<void> {
+  await assertGitRepositoryRoot(repoPath);
   for (const filepath of filepaths) {
     // Convert to relative path if it starts with the repo path
     const relativePath = filepath.startsWith(repoPath + '/') ? filepath.slice(repoPath.length + 1) : filepath;
@@ -525,6 +559,7 @@ export async function stage(repoPath: string, filepaths: string[]): Promise<void
  * Commit staged changes
  */
 export async function commit(repoPath: string, message: string): Promise<void> {
+  await assertGitRepositoryRoot(repoPath);
   await execGit(['commit', '-m', message], repoPath);
 }
 
@@ -538,6 +573,8 @@ export async function configureIdentity(repoPath: string, name: string, email: s
   if (!trimmedName || !trimmedEmail) {
     throw new Error('Git author name and email are required');
   }
+
+  await assertGitRepositoryRoot(repoPath);
 
   await execGit(['config', 'user.name', trimmedName], repoPath);
   await execGit(['config', 'user.email', trimmedEmail], repoPath);

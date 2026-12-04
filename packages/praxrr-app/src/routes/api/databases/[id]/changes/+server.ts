@@ -7,6 +7,7 @@ import {
   getRepoInfo,
   getStatus,
   isGitFetchError,
+  isGitRepositoryRoot,
   isNotGitRepositoryError,
   readIncomingChanges,
   toGitFetchFailure,
@@ -57,10 +58,11 @@ export const GET: RequestHandler = async ({ params }) => {
   } catch {
     personalAccessToken = undefined;
   }
-  let status: GitStatus;
-  let incomingChanges: IncomingChanges;
-  let branches: string[];
-  let gitUnavailable = false;
+  // Defaults are the non-Git fallback; they are replaced only when the repository can be read.
+  let status: GitStatus = emptyGitStatus();
+  let incomingChanges: IncomingChanges = emptyIncomingChanges();
+  let branches: string[] = [];
+  let gitUnavailable = true;
   let fetchError: GitFetchFailure | null = null;
 
   // A failed remote fetch (e.g. revoked token) is reported to the page instead of being shown as
@@ -81,21 +83,22 @@ export const GET: RequestHandler = async ({ params }) => {
     }
   };
 
-  try {
-    [status, incomingChanges, branches] = await Promise.all([
-      getStatus(database.local_path),
-      loadIncomingChanges(),
-      getBranches(database.local_path),
-    ]);
-  } catch (gitError) {
-    if (!isNotGitRepositoryError(gitError)) {
-      throw gitError;
+  // A local-path source copied without `.git` can sit inside another repository (for example the
+  // dev checkout); git would then report that parent repository, so require a repository root.
+  if (await isGitRepositoryRoot(database.local_path)) {
+    try {
+      [status, incomingChanges, branches] = await Promise.all([
+        getStatus(database.local_path),
+        loadIncomingChanges(),
+        getBranches(database.local_path),
+      ]);
+      gitUnavailable = false;
+    } catch (gitError) {
+      if (!isNotGitRepositoryError(gitError)) {
+        throw gitError;
+      }
+      fetchError = null;
     }
-    status = emptyGitStatus();
-    incomingChanges = emptyIncomingChanges();
-    branches = [];
-    gitUnavailable = true;
-    fetchError = null;
   }
 
   const repoInfo = await getRepoInfo(database.repository_url, personalAccessToken);
