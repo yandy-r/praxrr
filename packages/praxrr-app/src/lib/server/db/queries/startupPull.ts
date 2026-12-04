@@ -34,7 +34,7 @@ interface StartupPullInstanceOutcomeRow {
   created_at: string;
 }
 
-export interface StartupPullRunRecord {
+interface StartupPullRunRecord {
   id: string;
   status: StartupPullRunStatus;
   startedAt: string;
@@ -49,7 +49,7 @@ export interface StartupPullRunRecord {
   createdAt: string;
 }
 
-export interface StartupPullInstanceOutcomeRecord {
+interface StartupPullInstanceOutcomeRecord {
   id: number;
   runId: string;
   instanceId: number;
@@ -64,11 +64,11 @@ export interface StartupPullInstanceOutcomeRecord {
   createdAt: string;
 }
 
-export interface StartupPullRunSummaryRecord extends StartupPullRunRecord {
+interface StartupPullRunSummaryRecord extends StartupPullRunRecord {
   instances: StartupPullInstanceOutcomeRecord[];
 }
 
-export interface InsertStartupPullRunInput {
+interface InsertStartupPullRunInput {
   id: string;
   status: StartupPullRunStatus;
   startedAt: string;
@@ -82,7 +82,7 @@ export interface InsertStartupPullRunInput {
   instancesFailed: number;
 }
 
-export interface InsertStartupPullInstanceOutcomeInput {
+interface InsertStartupPullInstanceOutcomeInput {
   runId: string;
   instanceId: number;
   instanceName: string;

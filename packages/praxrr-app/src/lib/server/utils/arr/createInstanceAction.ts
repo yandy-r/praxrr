@@ -13,12 +13,12 @@ import { detectArrVersionBestEffort } from './instanceCompatibility.ts';
 
 const VALID_TYPES = ['radarr', 'sonarr', 'lidarr'];
 
-export interface CreateArrInstanceOptions {
+interface CreateArrInstanceOptions {
   // Logger `source` tag; differs per caller (e.g. 'arr/new', 'setup/connect-arr').
   source: string;
 }
 
-export type CreateArrInstanceResult = { ok: true; id: number } | { ok: false; failure: ReturnType<typeof fail> };
+type CreateArrInstanceResult = { ok: true; id: number } | { ok: false; failure: ReturnType<typeof fail> };
 
 /**
  * Shared instance-create action body for the standalone "Add Instance" flow

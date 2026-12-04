@@ -8,7 +8,7 @@
 
 import { error } from '@sveltejs/kit';
 
-export type SimulateArrType = 'radarr' | 'sonarr';
+type SimulateArrType = 'radarr' | 'sonarr';
 
 export function isArrType(value: string): value is SimulateArrType {
   return value === 'radarr' || value === 'sonarr';
@@ -18,7 +18,7 @@ export function isReleaseType(value: unknown): value is 'movie' | 'series' {
   return value === 'movie' || value === 'series';
 }
 
-export type ProfileSelector = { kind: 'pcd'; name: string } | { kind: 'trash'; sourceId: number; name: string };
+type ProfileSelector = { kind: 'pcd'; name: string } | { kind: 'trash'; sourceId: number; name: string };
 
 /**
  * Decode a quality-profile selector. Plain names and `pcd:`-prefixed names map to

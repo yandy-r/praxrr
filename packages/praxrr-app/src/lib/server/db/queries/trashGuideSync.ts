@@ -4,8 +4,8 @@ import { parseTrashGuideSourceArrType, type TrashGuideSourceArrType } from '$lib
 import { GENERIC_SYNC_ERROR_TEXT, toSafeSyncErrorText } from '$sync/syncHistoryFailure.ts';
 
 export type TrashGuideSyncTrigger = 'none' | 'manual' | 'on_pull' | 'on_change' | 'schedule';
-export type TrashGuideSyncStatus = 'idle' | 'pending' | 'in_progress' | 'failed';
-export type TrashGuideSyncSectionType =
+type TrashGuideSyncStatus = 'idle' | 'pending' | 'in_progress' | 'failed';
+type TrashGuideSyncSectionType =
   'qualityProfiles' | 'customFormats' | 'qualityDefinitions' | 'naming' | 'mediaManagement';
 
 export class TrashGuideSyncValidationError extends Error {
@@ -15,7 +15,7 @@ export class TrashGuideSyncValidationError extends Error {
   }
 }
 
-export type TrashGuideSyncScopeErrorCode = 'scope_not_found' | 'arr_type_mismatch';
+type TrashGuideSyncScopeErrorCode = 'scope_not_found' | 'arr_type_mismatch';
 
 export class TrashGuideSyncScopeError extends Error {
   readonly code: TrashGuideSyncScopeErrorCode;
@@ -141,7 +141,7 @@ export interface TrashGuideSyncSelectionInput {
   itemName: string;
 }
 
-export interface TrashGuideSyncSourceHydration {
+interface TrashGuideSyncSourceHydration {
   sourceId: number;
   sourceName: string;
   sourceArrType: TrashGuideSourceArrType;
@@ -157,7 +157,7 @@ export interface TrashGuideSyncQualityProfileSourceHydration {
   selectedQualityProfiles: string[];
 }
 
-export interface TrashGuideSyncConfigInput {
+interface TrashGuideSyncConfigInput {
   instanceId: number;
   sourceId: number;
   trigger: TrashGuideSyncTrigger;
@@ -169,7 +169,7 @@ export interface TrashGuideSyncConfigInput {
   shouldSync?: boolean;
 }
 
-export interface TrashGuideSyncStateInput {
+interface TrashGuideSyncStateInput {
   instanceId: number;
   sourceId: number;
   trigger: TrashGuideSyncTrigger;

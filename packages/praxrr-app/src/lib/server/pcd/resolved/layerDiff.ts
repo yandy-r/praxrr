@@ -141,10 +141,7 @@ export function computeUserOverrides(
  * (`ENTITY_BY_STABLE_KEY`), extended with the per-arr media-management/metadata-profile
  * variants resolved-config also serves.
  */
-export function resolveOpMetadataEntity(
-  entityType: ResolvedEntityType,
-  arrType: ArrAppType | undefined
-): string | null {
+function resolveOpMetadataEntity(entityType: ResolvedEntityType, arrType: ArrAppType | undefined): string | null {
   switch (entityType) {
     case 'delayProfile':
       return 'delay_profile';
@@ -297,7 +294,7 @@ export function computeHasPendingConflict(
   return buildPendingConflictIndex(databaseId)(entityType, arrType, name);
 }
 
-export interface ResolveLayerStateInput {
+interface ResolveLayerStateInput {
   readonly databaseId: number;
   readonly entityType: ResolvedEntityType;
   readonly arrType: ArrAppType | undefined;
@@ -305,21 +302,21 @@ export interface ResolveLayerStateInput {
   readonly layer: ResolvedLayer;
 }
 
-export interface ResolvedLayerResolvedState {
+interface ResolvedLayerResolvedState {
   readonly layer: 'resolved';
   readonly present: true;
   readonly entity: ResolvedEntityPayload;
   readonly hasPendingConflict: boolean;
 }
 
-export interface ResolvedLayerBaseState {
+interface ResolvedLayerBaseState {
   readonly layer: 'base';
   readonly present: boolean;
   readonly entity: ResolvedEntityPayload | null;
   readonly hasPendingConflict: boolean;
 }
 
-export interface ResolvedLayerUserState {
+interface ResolvedLayerUserState {
   readonly layer: 'user';
   readonly present: boolean;
   readonly overrides: FieldChange[];
@@ -327,7 +324,7 @@ export interface ResolvedLayerUserState {
 }
 
 /** Discriminated (by `layer`) result of `resolveLayerState`. */
-export type ResolvedLayerState = ResolvedLayerResolvedState | ResolvedLayerBaseState | ResolvedLayerUserState;
+type ResolvedLayerState = ResolvedLayerResolvedState | ResolvedLayerBaseState | ResolvedLayerUserState;
 
 /**
  * Reads a resolved-config entity by name via `cache`, returning `null` ONLY on a typed

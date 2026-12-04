@@ -20,7 +20,7 @@ import type { CacheBuildStats, Operation, ValidationResult } from '../core/types
  * per-op writes during an ephemeral replay. When omitted, `buildReadOnly` is byte-identical
  * to its prior behavior — `build()` (the live registered cache) never passes hooks.
  */
-export interface BuildReadOnlyHooks {
+interface BuildReadOnlyHooks {
   onOp?: {
     /** Runs immediately before `db.exec(op.sql)`. */
     before(op: Operation, db: Database): void;

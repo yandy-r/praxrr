@@ -80,7 +80,7 @@ export interface MigrationReaderIssue {
   readonly message: string;
 }
 
-export interface MigrationReaderResult {
+interface MigrationReaderResult {
   readonly candidates: MigrationEntityCandidate[];
   readonly issues: MigrationReaderIssue[];
 }
@@ -333,10 +333,7 @@ function resolveStableEntityType(entityType: EntityType): keyof typeof STABLE_KE
   }
 }
 
-export function resolveMigrationStableIdentity(
-  entityType: EntityType,
-  entityName: string
-): MigrationEntityStableIdentity {
+function resolveMigrationStableIdentity(entityType: EntityType, entityName: string): MigrationEntityStableIdentity {
   const stableKey = STABLE_KEYS_BY_ENTITY[resolveStableEntityType(entityType)];
   return {
     kind: 'stable',

@@ -6,7 +6,7 @@
  * time. A wrapper installed once tags GET `__data.json` requests for the page being refreshed while a
  * live invalidation is in flight. Pure helpers stay free of `$app/*` so Deno tests can import them.
  */
-export const LIVE_REQUEST_HEADER = 'x-praxrr-live';
+const LIVE_REQUEST_HEADER = 'x-praxrr-live';
 
 const DATA_SUFFIX = '/__data.json';
 const HTML_DATA_SUFFIX = '.html__data.json';

@@ -22,7 +22,7 @@ export function buildGroupMap(changes: DraftEntityChange[]): Map<string, string[
   return map;
 }
 
-export function getGroupKeys(change: DraftEntityChange, map: Map<string, string[]>): string[] {
+function getGroupKeys(change: DraftEntityChange, map: Map<string, string[]>): string[] {
   if (!change.groupId) return [change.key];
   return map.get(change.groupId) ?? [change.key];
 }
@@ -62,7 +62,7 @@ export function getConflictOutcome(conflict: IncomingPreview['predictedConflicts
   return { label: 'Will conflict — needs your decision', variant: 'danger' };
 }
 
-export function formatTitle(value: string): string {
+function formatTitle(value: string): string {
   const trimmed = value.replace(/[_-]+/g, ' ').trim();
   return trimmed.replace(/\b\w/g, (char) => char.toUpperCase());
 }
@@ -90,7 +90,7 @@ export function formatEntity(entity: string | null): string {
   return formatTitle(entity);
 }
 
-export function parseDate(dateStr: string): Date | null {
+function parseDate(dateStr: string): Date | null {
   const parsed = parseUTC(dateStr) ?? new Date(dateStr);
   if (Number.isNaN(parsed.getTime())) return null;
   return parsed;

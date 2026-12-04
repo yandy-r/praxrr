@@ -29,7 +29,7 @@ export interface UserComplexityTierInput {
   suggestionDismissedAt?: string | null;
 }
 
-export interface UserComplexityTierUpdateIfUpdatedAtInput {
+interface UserComplexityTierUpdateIfUpdatedAtInput {
   userId: number;
   sectionKey: SectionKey;
   tier: ComplexityTier;

@@ -1,5 +1,5 @@
 /** Sanitized failure reasons returned to the client; never leak raw error details. */
-export type TestConnectionReason = 'unreachable' | 'unauthorized' | 'invalid_response' | 'timeout';
+type TestConnectionReason = 'unreachable' | 'unauthorized' | 'invalid_response' | 'timeout';
 
 /**
  * Map an internal error to a sanitized reason string so response bodies never

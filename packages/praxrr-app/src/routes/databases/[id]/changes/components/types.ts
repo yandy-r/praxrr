@@ -3,7 +3,7 @@ import type { OrderedItem, QualityDefinitionEntry } from '$shared/pcd/display';
 
 export type OperationType = 'create' | 'update' | 'delete';
 
-export type DraftOpDetails = {
+type DraftOpDetails = {
   id: number;
   operation: OperationType;
   title: string;
@@ -39,7 +39,7 @@ export type ConditionDiff = {
   after?: ConditionSnapshot;
 };
 
-export type ConditionsRow = {
+type ConditionsRow = {
   kind: 'conditions';
   field: string;
   label: string;
@@ -60,7 +60,7 @@ export type TestDiff = {
   after?: TestSnapshot;
 };
 
-export type TestsRow = {
+type TestsRow = {
   kind: 'tests';
   field: string;
   label: string;
@@ -72,14 +72,14 @@ export type CustomFormatScoreDiff = Pick<QualityProfileCustomFormatsRow, 'custom
   after: number | null;
 };
 
-export type CustomFormatScoresRow = {
+type CustomFormatScoresRow = {
   kind: 'custom_format_scores';
   field: string;
   label: string;
   rows: CustomFormatScoreDiff[];
 };
 
-export type OrderedItemsRow = {
+type OrderedItemsRow = {
   kind: 'ordered_items';
   field: string;
   label: string;
@@ -87,7 +87,7 @@ export type OrderedItemsRow = {
   afterItems?: OrderedItem[];
 };
 
-export type QualityDefinitionEntriesRow = {
+type QualityDefinitionEntriesRow = {
   kind: 'quality_definition_entries';
   field: string;
   label: string;

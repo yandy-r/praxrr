@@ -9,8 +9,8 @@ import { HttpError } from '../../utils/http/types.ts';
 import type { DeliveryResult } from '../types.ts';
 import { getWebhookClient } from './webhookClient.ts';
 
-export const MAX_ATTEMPTS = 3;
-export const BASE_DELAY_MS = 1000;
+const MAX_ATTEMPTS = 3;
+const BASE_DELAY_MS = 1000;
 export const MAX_RETRY_AFTER_MS = 60_000;
 
 /**
@@ -38,7 +38,7 @@ export const deliveryTiming: { sleep(ms: number): Promise<void> } = {
 /**
  * Network error/timeout (0), 408, 429 and any 5xx are worth retrying.
  */
-export function isTransientStatus(status: number): boolean {
+function isTransientStatus(status: number): boolean {
   return status === 0 || status === 408 || status === 429 || status >= 500;
 }
 

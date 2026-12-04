@@ -10,7 +10,7 @@ import type { CanaryOutcomeStatus, CanaryRolloutStatus } from '$sync/canary/type
 import type { DriftStatus } from '$sync/drift/types.ts';
 import type { SyncPreviewArrType } from '$sync/preview/types.ts';
 
-export type LiveArrType = SyncPreviewArrType;
+type LiveArrType = SyncPreviewArrType;
 
 export const LIVE_EVENT_TYPES = [
   'hello',

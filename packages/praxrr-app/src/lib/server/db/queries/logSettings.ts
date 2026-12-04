@@ -14,7 +14,7 @@ export interface LogSettings {
   updated_at: string;
 }
 
-export interface UpdateLogSettingsInput {
+interface UpdateLogSettingsInput {
   retentionDays?: number;
   minLevel?: 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
   enabled?: boolean;

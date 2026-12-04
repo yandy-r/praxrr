@@ -15,7 +15,7 @@
 export type LineageSourceLayer = 'schema' | 'base' | 'tweaks' | 'user';
 
 /** Per-field classification exposed on the wire (AC2 + AC3 + AC4). */
-export type LineageSourceKind =
+type LineageSourceKind =
   | 'schema-default' // never explicitly written by any op; value equals the parsed DEFAULT
   | 'base-op'
   | 'tweaks-op'
@@ -24,7 +24,7 @@ export type LineageSourceKind =
   | 'unavailable'; // no establishing op and no default backs this path (AC4/AC5)
 
 /** Top-level field status. Distinct from `sourceKind` so status is a first-class gate. */
-export type LineageFieldStatus = 'resolved' | 'ambiguous' | 'unavailable';
+type LineageFieldStatus = 'resolved' | 'ambiguous' | 'unavailable';
 
 /** Entity-level rollup returned alongside the lineage array. */
 export type LineageEntityStatus = 'available' | 'ambiguous' | 'unavailable';
@@ -68,12 +68,12 @@ export interface EffectiveCell {
 }
 
 /** Minimal view of a parsed schema-default entry needed to classify an implicit value. */
-export interface SchemaDefaultView {
+interface SchemaDefaultView {
   readonly hasDefault: boolean;
   readonly schemaFile: string;
 }
 
-export interface ExplainFieldLineageInput {
+interface ExplainFieldLineageInput {
   readonly fieldPath: string;
   /** The surviving explicit writer, or null when no op ever named this column. */
   readonly effectiveCell: EffectiveCell | null;

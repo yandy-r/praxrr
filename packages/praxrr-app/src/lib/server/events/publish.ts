@@ -18,7 +18,7 @@ import { isSyncPreviewArrType } from '$sync/preview/types.ts';
 import type { SyncHistoryInput } from '$sync/syncHistory/types.ts';
 import { eventBus } from './bus.ts';
 
-export interface JobFinishedOutcome {
+interface JobFinishedOutcome {
   status: JobStatus;
   runStatus: JobRunStatus;
   rescheduled: boolean;
@@ -55,7 +55,7 @@ function rfc3339(timestamp: string): string {
 }
 
 /** Identity of an Arr instance captured before its row was deleted. */
-export type DeletedArrInstanceSnapshot = { id: number; name: string; type: string };
+type DeletedArrInstanceSnapshot = { id: number; name: string; type: string };
 
 /**
  * Shared job fields. `arrType` comes from the instance row only, never from `jobType`. When the

@@ -18,7 +18,7 @@ export interface TrashGuideQualityProfileTransformContext {
   customFormatsByName: ReadonlyMap<string, readonly TrashGuideCustomFormatEntity[]>;
 }
 
-export interface TrashGuideQualityDefinitionsTransformResult {
+interface TrashGuideQualityDefinitionsTransformResult {
   portableEntityType: 'radarr_quality_definitions' | 'sonarr_quality_definitions';
   data: PortableQualityDefinitions;
 }

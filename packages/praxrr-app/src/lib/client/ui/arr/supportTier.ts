@@ -10,12 +10,12 @@ import { AlertTriangle, CheckCircle2, HelpCircle, XCircle } from 'lucide-svelte'
 import type { ArrSupportTier } from '$shared/arr/compatibility.ts';
 
 /** Subset of Badge.svelte `variant` values used for support tiers. */
-export type SupportTierBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral';
+type SupportTierBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral';
 
 /** Coarse semantic tone, independent of concrete Badge variant naming. */
-export type SupportTierTone = 'positive' | 'caution' | 'critical' | 'muted';
+type SupportTierTone = 'positive' | 'caution' | 'critical' | 'muted';
 
-export interface SupportTierDescriptor {
+interface SupportTierDescriptor {
   variant: SupportTierBadgeVariant;
   label: string;
   tone: SupportTierTone;

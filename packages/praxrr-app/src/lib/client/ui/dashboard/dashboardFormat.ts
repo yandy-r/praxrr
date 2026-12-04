@@ -23,7 +23,7 @@ export function formatAbsoluteTime(iso: string | null | undefined): string {
   return Number.isNaN(parsed.getTime()) ? '' : parsed.toLocaleString();
 }
 
-export type AttentionTone = 'warning' | 'danger' | 'info';
+type AttentionTone = 'warning' | 'danger' | 'info';
 
 export interface AttentionItem {
   id: string;

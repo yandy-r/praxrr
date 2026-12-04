@@ -2,34 +2,34 @@ import type { SourceRef } from '$shared/sources/types.ts';
 import type { ArrAppType } from '$shared/arr/capabilities.ts';
 import { DatabaseNotInitializedError } from '$db/db.ts';
 
-export type SourceContext = {
+type SourceContext = {
   availableSources: SourceRef[];
   showAllSourcesTab: boolean;
   defaultSourceKey: string;
   filterDisabledReason: string | null;
 };
 
-export type DatabaseLike = {
+type DatabaseLike = {
   id: number;
   name: string;
 };
 
-export type SourceEntityCountAccessor<TSource> = (source: TSource) => number;
-export type SourceNameAccessor<TSource> = (source: TSource) => string;
-export type SourceForContext = {
+type SourceEntityCountAccessor<TSource> = (source: TSource) => number;
+type SourceNameAccessor<TSource> = (source: TSource) => string;
+type SourceForContext = {
   id: number;
   name: string;
   arrType: ArrAppType;
 };
 
-export type DatabaseNotInitializedHandler = (error: DatabaseNotInitializedError) => void;
+type DatabaseNotInitializedHandler = (error: DatabaseNotInitializedError) => void;
 
-export type ListTrashSourcesOptions<TSource> = {
+type ListTrashSourcesOptions<TSource> = {
   listSources: () => readonly TSource[];
   onDatabaseNotInitialized?: DatabaseNotInitializedHandler;
 };
 
-export type ResolveDatabasesOptions<TDatabase> = {
+type ResolveDatabasesOptions<TDatabase> = {
   resolveDatabases: () => readonly TDatabase[];
   onDatabaseNotInitialized?: DatabaseNotInitializedHandler;
 };

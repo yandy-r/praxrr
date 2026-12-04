@@ -7,11 +7,11 @@ interface CacheEntry<T> {
   expiresAt: number;
 }
 
-export interface ArrLibraryCacheKey {
+interface ArrLibraryCacheKey {
   instanceId: number;
 }
 
-export const LIBRARY_CACHE_KEY_PREFIX = 'library';
+const LIBRARY_CACHE_KEY_PREFIX = 'library';
 
 /**
  * Build a cache key namespace prefix for a specific Arr instance.

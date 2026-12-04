@@ -11,14 +11,14 @@ export interface TrendChartPoint {
   band?: TrendChartBand | null;
 }
 
-export interface TrendChartPadding {
+interface TrendChartPadding {
   top: number;
   right: number;
   bottom: number;
   left: number;
 }
 
-export interface TrendChartOptions {
+interface TrendChartOptions {
   width?: number;
   height?: number;
   padding?: Partial<TrendChartPadding>;
@@ -26,7 +26,7 @@ export interface TrendChartOptions {
   maximumTicks?: number;
 }
 
-export type TimeDomain = readonly [minimum: number, maximum: number];
+type TimeDomain = readonly [minimum: number, maximum: number];
 
 export interface TrendChartMarker {
   sourceIndex: number;
@@ -40,7 +40,7 @@ export interface TrendChartMarker {
 
 export type TrendChartGapReason = Exclude<TrendChartPointState, 'measured'> | 'invalid-time' | 'invalid-score';
 
-export interface TrendChartGapMarker {
+interface TrendChartGapMarker {
   sourceIndex: number;
   timestamp: number | null;
   engineVersion: string;
@@ -48,18 +48,18 @@ export interface TrendChartGapMarker {
   x: number | null;
 }
 
-export interface TrendChartSegment {
+interface TrendChartSegment {
   engineVersion: string;
   points: readonly TrendChartMarker[];
   path: string;
 }
 
-export interface TrendChartTimeTick {
+interface TrendChartTimeTick {
   timestamp: number;
   x: number;
 }
 
-export interface TrendChartScoreTick {
+interface TrendChartScoreTick {
   score: number;
   y: number;
 }
@@ -76,7 +76,7 @@ export interface TrendChartGeometry {
   scoreTicks: readonly TrendChartScoreTick[];
 }
 
-export interface TrendChartEngineBoundary {
+interface TrendChartEngineBoundary {
   engineVersion: string;
   startsAt: string;
   pointIndex: number;
@@ -93,11 +93,11 @@ export interface TrendChartCriterionDefinition {
   label: string;
 }
 
-export interface TrendChartCriterionSource {
+interface TrendChartCriterionSource {
   criteria: readonly TrendChartCriterionDefinition[];
 }
 
-export interface BoundedTrendChartCriteria {
+interface BoundedTrendChartCriteria {
   definitions: readonly TrendChartCriterionDefinition[];
   hasOmitted: boolean;
 }

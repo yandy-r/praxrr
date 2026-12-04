@@ -17,13 +17,13 @@ import { buildQualityLadderOps } from '$pcd/entities/qualityProfiles/qualities/i
 import type { CompiledQuery } from 'kysely';
 import type { GoalPlan } from '$shared/goals/index.ts';
 
-export interface GoalApplyOperation {
+interface GoalApplyOperation {
   sql: string;
   metadata: OperationMetadata;
   desiredState: Record<string, unknown>;
 }
 
-export interface BuildGoalApplyOptions {
+interface BuildGoalApplyOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

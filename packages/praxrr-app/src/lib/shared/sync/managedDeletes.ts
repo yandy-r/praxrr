@@ -12,7 +12,7 @@ type ManagedDeleteSnapshot = Pick<
   'qualityProfiles' | 'delayProfiles' | 'mediaManagement' | 'metadataProfiles'
 >;
 
-export function isManagedDelete(entity: Pick<EntityChange, 'action' | 'managed'> | null | undefined): boolean {
+function isManagedDelete(entity: Pick<EntityChange, 'action' | 'managed'> | null | undefined): boolean {
   return !!entity && entity.action === 'delete' && entity.managed === true;
 }
 

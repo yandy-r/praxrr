@@ -19,7 +19,7 @@ import {
   Wrench,
 } from 'lucide-svelte';
 
-export const NAV_ICON_MAP: Record<string, ComponentType> = {
+const NAV_ICON_MAP: Record<string, ComponentType> = {
   Calculator,
   Clock,
   FolderTree,

@@ -18,7 +18,7 @@ import { checkScalarGuardConflict } from '$pcd/conflicts/scalarGuardCheck.ts';
 import type { PcdOpHistoryStatus } from '$db/queries/pcdOpHistory.ts';
 import type { OperationType } from '../core/types.ts';
 
-export type ValueGuardApplyDecision =
+type ValueGuardApplyDecision =
   | 'applied'
   | 'skipped'
   | 'rowcount_zero_conflict'
@@ -26,7 +26,7 @@ export type ValueGuardApplyDecision =
   | 'auto_align_rowcount_zero'
   | 'auto_align_full_list';
 
-export interface ValueGuardApplyContext {
+interface ValueGuardApplyContext {
   db: Database;
   conflictStrategy: ConflictStrategy;
   isUserOp: boolean;
@@ -102,14 +102,14 @@ type ValueGuardApplyDecisionAutoAlignFullList = ValueGuardApplyDecisionAutoAlign
   conflictReason: 'aligned';
 };
 
-export type ValueGuardApplyDecisionResult =
+type ValueGuardApplyDecisionResult =
   | ValueGuardApplyDecisionNoAutoResult
   | ValueGuardApplyDecisionRowcountConflict
   | ValueGuardApplyDecisionFullListConflict
   | ValueGuardApplyDecisionAutoAlignRowcount
   | ValueGuardApplyDecisionAutoAlignFullList;
 
-export interface ValueGuardErrorContext {
+interface ValueGuardErrorContext {
   conflictStrategy: ConflictStrategy;
   error: string;
   isUserOp: boolean;
@@ -117,7 +117,7 @@ export interface ValueGuardErrorContext {
   priorConflictReason: string | null;
 }
 
-export interface ValueGuardErrorDecisionResult {
+interface ValueGuardErrorDecisionResult {
   status: PcdOpHistoryStatus;
   conflictReason: string | null;
   shouldRecordHistory: boolean;
@@ -129,7 +129,7 @@ function resolveConflictStatus(conflictStrategy: ConflictStrategy): PcdOpHistory
   return conflictStrategy === 'ask' ? 'conflicted_pending' : 'conflicted';
 }
 
-export function getConflictReason(operation?: OperationType): string {
+function getConflictReason(operation?: OperationType): string {
   switch (operation) {
     case 'create':
       return 'duplicate_key';
@@ -141,11 +141,11 @@ export function getConflictReason(operation?: OperationType): string {
   }
 }
 
-export function isUniqueConstraintError(error: string): boolean {
+function isUniqueConstraintError(error: string): boolean {
   return error.includes('UNIQUE constraint failed');
 }
 
-export function isForeignKeyConstraintError(error: string): boolean {
+function isForeignKeyConstraintError(error: string): boolean {
   return error.includes('FOREIGN KEY constraint failed');
 }
 

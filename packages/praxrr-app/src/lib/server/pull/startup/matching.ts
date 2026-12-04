@@ -11,9 +11,9 @@ import type {
  * first try exact normalized name matching; if that fails, fall back to fingerprint matching.
  * Either phase can return `conflicted` when multiple candidates match.
  */
-export type StartupNameNormalizer = (name: string) => string;
+type StartupNameNormalizer = (name: string) => string;
 
-export interface StartupMatchOptions {
+interface StartupMatchOptions {
   normalizeName?: StartupNameNormalizer;
 }
 

@@ -13,7 +13,7 @@ function escapeRegExp(value: string): string {
  * @param scope - A locator scoped to the dropdown's container (e.g., a section with label text)
  * @param optionLabel - The visible label of the option to select
  */
-export async function selectDropdownOption(scope: Locator, optionLabel: string): Promise<void> {
+async function selectDropdownOption(scope: Locator, optionLabel: string): Promise<void> {
   const trigger = scope.locator('div.relative').first().getByRole('button').first();
   await trigger.waitFor({ state: 'visible', timeout: 10_000 });
   await trigger.click();

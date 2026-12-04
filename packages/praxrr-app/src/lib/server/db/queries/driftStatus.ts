@@ -14,7 +14,7 @@ import type {
 /**
  * Row shape for drift_instance_status (byte-aligned to the migration columns).
  */
-export interface DriftInstanceStatusRow {
+interface DriftInstanceStatusRow {
   arr_instance_id: number;
   arr_type: string;
   status: string;
@@ -100,7 +100,7 @@ export interface UpsertDriftStatusInput {
 }
 
 /** Recorded outcome of one remediation attempt (see {@link driftStatusQueries.recordRemediation}). */
-export interface RecordDriftRemediationInput {
+interface RecordDriftRemediationInput {
   trigger: DriftRemediationTrigger;
   status: DriftRemediationStatus;
   signature: string | null;

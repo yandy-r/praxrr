@@ -622,7 +622,7 @@ export async function goToDelayProfile(page: Page, databaseId: number, name: str
 /**
  * Navigate to a quality profile's general page by searching for it.
  */
-export async function goToQualityProfile(page: Page, databaseId: number, name: string): Promise<void> {
+async function goToQualityProfile(page: Page, databaseId: number, name: string): Promise<void> {
   await page.goto(`/quality-profiles/${databaseId}`);
   await page.waitForLoadState('networkidle');
 

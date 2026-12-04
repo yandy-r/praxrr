@@ -14,7 +14,7 @@ import { driftStatusQueries } from '$db/queries/driftStatus.ts';
 import { isSyncPreviewArrType } from '$sync/preview/types.ts';
 import { toInstanceSummary, type DriftInstanceSummary } from '$sync/drift/responses.ts';
 
-export interface DriftSummaryTotals {
+interface DriftSummaryTotals {
   instances: number;
   inSync: number;
   drifted: number;
@@ -24,7 +24,7 @@ export interface DriftSummaryTotals {
   neverChecked: number;
 }
 
-export interface DriftSummaryCore {
+interface DriftSummaryCore {
   generatedAt: string;
   totals: DriftSummaryTotals;
   instances: DriftInstanceSummary[];

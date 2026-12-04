@@ -7,7 +7,7 @@ import type { SectionType } from '$lib/server/sync/types.ts';
 // Types
 export type SyncTrigger = 'manual' | 'on_pull' | 'on_change' | 'schedule';
 
-export const VALID_TRIGGERS: ReadonlySet<string> = new Set<SyncTrigger>(['manual', 'on_pull', 'on_change', 'schedule']);
+const VALID_TRIGGERS: ReadonlySet<string> = new Set<SyncTrigger>(['manual', 'on_pull', 'on_change', 'schedule']);
 
 export function normalizeTrigger(raw: string | undefined | null): SyncTrigger {
   if (raw && VALID_TRIGGERS.has(raw)) {

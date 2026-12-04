@@ -10,7 +10,7 @@ import { forgetInstanceContacts } from '$arr/instanceContacts.ts';
 export const ENV_MANAGED_DELETE_ERROR =
   'This instance is managed by environment variables. Remove its variables and restart, then delete it.';
 
-export type DeleteArrInstanceResult =
+type DeleteArrInstanceResult =
   | { ok: true; instance: ArrInstance }
   | { ok: false; reason: 'not_found' | 'env_managed' | 'delete_failed'; instance?: ArrInstance };
 

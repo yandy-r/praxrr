@@ -3,7 +3,7 @@ import { db } from '../db.ts';
 /**
  * Types for app_info table
  */
-export interface AppInfo {
+interface AppInfo {
   id: number;
   version: string;
   created_at: string;

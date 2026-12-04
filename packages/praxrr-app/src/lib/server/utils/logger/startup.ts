@@ -67,7 +67,7 @@ export function printBanner(): void {
   console.log();
 }
 
-export interface ServerInfo {
+interface ServerInfo {
   version: string;
   env: string;
   timezone: string;

@@ -34,13 +34,13 @@ export type ApplyRestoreResult =
    */
   | { status: 'failed'; error: string; dataMissing: true; rollbackPath: string };
 
-export interface RestoreLogger {
+interface RestoreLogger {
   info(message: string, meta?: Record<string, unknown>): void | Promise<void>;
   error(message: string, meta?: Record<string, unknown>): void | Promise<void>;
 }
 
 /** Filesystem seam so tests can inject rename failures. */
-export interface ApplyRestoreDeps {
+interface ApplyRestoreDeps {
   rename?: (from: string, to: string) => Promise<void>;
 }
 

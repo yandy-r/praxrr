@@ -63,7 +63,7 @@ export interface PreviewComparableQualityProfile extends Record<string, unknown>
   readonly formatItems?: unknown;
 }
 
-export interface PreviewFormatIdMapInput {
+interface PreviewFormatIdMapInput {
   readonly arrFormat: {
     readonly name: string;
     readonly id?: number;
@@ -166,7 +166,7 @@ export function mergePreviewFormatIdMap(
   return merged;
 }
 
-export function parsePositiveInteger(rawValue: unknown): number | null {
+function parsePositiveInteger(rawValue: unknown): number | null {
   if (typeof rawValue !== 'number') {
     return null;
   }
@@ -174,7 +174,7 @@ export function parsePositiveInteger(rawValue: unknown): number | null {
   return Number.isInteger(rawValue) ? rawValue : null;
 }
 
-export function parseQualityProfileSelection(rawValue: unknown): ProfileSelection | null {
+function parseQualityProfileSelection(rawValue: unknown): ProfileSelection | null {
   if (!rawValue || typeof rawValue !== 'object' || Array.isArray(rawValue)) {
     return null;
   }
@@ -192,7 +192,7 @@ export function parseQualityProfileSelection(rawValue: unknown): ProfileSelectio
   return { databaseId, profileName: value.profileName };
 }
 
-export function parseQualityProfileSelectionArray(rawSelections: unknown): ProfileSelection[] | null {
+function parseQualityProfileSelectionArray(rawSelections: unknown): ProfileSelection[] | null {
   if (!Array.isArray(rawSelections)) {
     return null;
   }
@@ -210,7 +210,7 @@ export function parseQualityProfileSelectionArray(rawSelections: unknown): Profi
   return parsedSelections;
 }
 
-export function parseQualityProfileSelectionMap(rawSelections: unknown): ProfileSelection[] | null {
+function parseQualityProfileSelectionMap(rawSelections: unknown): ProfileSelection[] | null {
   if (!rawSelections || typeof rawSelections !== 'object' || Array.isArray(rawSelections)) {
     return null;
   }

@@ -24,7 +24,7 @@ interface ShellLayoutData {
   recentsBackend: 'api' | 'local';
 }
 
-export type RootLayoutData = ShellLessLayoutData | ShellLayoutData;
+type RootLayoutData = ShellLessLayoutData | ShellLayoutData;
 
 interface ResolveRootLayoutDataInput {
   version: string;

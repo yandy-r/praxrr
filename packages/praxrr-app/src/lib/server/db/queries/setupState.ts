@@ -3,7 +3,7 @@ import { db } from '../db.ts';
 /**
  * Types for setup_state table
  */
-export interface SetupState {
+interface SetupState {
   id: number;
   default_database_linked: number;
   wizard_completed: number;

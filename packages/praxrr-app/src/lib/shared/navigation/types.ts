@@ -2,13 +2,13 @@ import type { ArrType } from '$shared/pcd/types.ts';
 
 import { NAV_GROUP_IDS, NAV_MOBILE_PRIORITIES } from './constants.ts';
 
-export type NavVariant = 'legacy' | 'nav_v2';
+type NavVariant = 'legacy' | 'nav_v2';
 
 /** Top-level navigation group identifier */
 export type NavGroupId = (typeof NAV_GROUP_IDS)[number];
 
 /** Mobile visibility priority for bottom navigation */
-export type NavMobilePriority = (typeof NAV_MOBILE_PRIORITIES)[number];
+type NavMobilePriority = (typeof NAV_MOBILE_PRIORITIES)[number];
 
 export interface NavChildDef {
   id: string;
@@ -36,7 +36,7 @@ export interface NavItemDef {
   devOnly?: boolean;
 }
 
-export interface ResolvedNavChild {
+interface ResolvedNavChild {
   id: string;
   label: string;
   href: string;
@@ -58,7 +58,7 @@ export interface ResolvedNavItem {
 }
 
 /** Tone of a nav attention badge. */
-export type NavBadgeTone = 'warning' | 'danger';
+type NavBadgeTone = 'warning' | 'danger';
 
 export interface NavBadge {
   count: number;

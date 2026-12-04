@@ -2,9 +2,9 @@
  * Pure stacking rules for the alert store: keyed alerts replace their predecessor and the visible
  * stack is capped, dropping the oldest non-error alert first so failures stay on screen longest.
  */
-export const MAX_VISIBLE_ALERTS = 5;
+const MAX_VISIBLE_ALERTS = 5;
 
-export interface StackableAlert {
+interface StackableAlert {
   id: string;
   type: string;
   key?: string;

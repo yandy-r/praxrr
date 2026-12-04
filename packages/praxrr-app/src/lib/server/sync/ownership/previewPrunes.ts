@@ -14,7 +14,7 @@ import { resolveExpectedArrConfig } from './expectedConfig.ts';
 import { planPrunes, type PruneLiveEntity, type PrunePlan, type PrunePlanItem } from './planPrunes.ts';
 import { loadInUseQualityProfileIds } from './qualityProfileInUse.ts';
 
-export interface PreviewPrunePlanInput {
+interface PreviewPrunePlanInput {
   readonly client: BaseArrClient;
   readonly instanceId: number;
   readonly instanceType: SyncArrType;

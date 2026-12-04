@@ -58,7 +58,7 @@ export const NotificationTypes = {
 /**
  * Generic notification content (works for all services)
  */
-export interface GenericNotification {
+interface GenericNotification {
   title: string;
   message: string;
 }
@@ -66,7 +66,7 @@ export interface GenericNotification {
 /**
  * Discord-specific notification content
  */
-export interface DiscordNotification {
+interface DiscordNotification {
   embeds: DiscordEmbed[];
 }
 

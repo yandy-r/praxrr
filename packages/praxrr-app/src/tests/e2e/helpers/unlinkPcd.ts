@@ -8,7 +8,7 @@ import { getDatabaseByName } from './db';
 /**
  * Unlink a database by its ID via the settings page.
  */
-export async function unlinkPcd(page: Page, databaseId: number): Promise<void> {
+async function unlinkPcd(page: Page, databaseId: number): Promise<void> {
   // Dismiss any beforeunload dialogs from previous dirty forms
   page.on('dialog', (dialog) => dialog.accept());
 

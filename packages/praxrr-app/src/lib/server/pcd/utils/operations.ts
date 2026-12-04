@@ -69,7 +69,7 @@ export async function loadOperationsFromDir(
  *   "10.advanced.sql" -> 10
  *   "allow-DV.sql" -> Infinity (no prefix)
  */
-export function extractOrderFromFilename(filename: string): number {
+function extractOrderFromFilename(filename: string): number {
   const match = filename.match(/^(\d+)\./);
   if (match) {
     return parseInt(match[1], 10);

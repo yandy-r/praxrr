@@ -18,7 +18,7 @@ type EntityConfigDiff = components['schemas']['EntityConfigDiff'];
 type ProposedChange = components['schemas']['ProposedChange'];
 type SkippedChange = components['schemas']['SkippedChange'];
 
-export interface GoalConfigDiffResult {
+interface GoalConfigDiffResult {
   configDiff: EntityConfigDiff[];
   appliedChanges: ProposedChange[];
   skippedChanges: SkippedChange[];

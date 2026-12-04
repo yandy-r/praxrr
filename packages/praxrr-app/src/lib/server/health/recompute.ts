@@ -37,14 +37,14 @@ const inFlight = new Set<number>();
  * being recomputed (→ 409), an unknown or not-sync-capable instance (→ 404), or an unexpected
  * persistence error (→ 500).
  */
-export type RecomputeOutcome =
+type RecomputeOutcome =
   | { readonly kind: 'ok'; readonly report: HealthReport }
   | { readonly kind: 'skipped' }
   | { readonly kind: 'in_flight' }
   | { readonly kind: 'error' };
 
 /** Overridable seam so tests can drive the outcome without a real gather/score pass. */
-export interface RecomputeDeps {
+interface RecomputeDeps {
   scoreInstance: (instanceId: number) => Promise<HealthReport | null>;
 }
 

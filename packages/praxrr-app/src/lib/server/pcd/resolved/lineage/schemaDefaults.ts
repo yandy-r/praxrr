@@ -13,7 +13,7 @@
  */
 
 /** Parsed default for one column. `defaultLiteral` is a normalized comparable form (or null). */
-export interface SchemaDefaultEntry {
+interface SchemaDefaultEntry {
   readonly hasDefault: boolean;
   /** Normalized literal for equality checks: unquoted string, numeric string, or null (non-literal). */
   readonly defaultLiteral: string | null;

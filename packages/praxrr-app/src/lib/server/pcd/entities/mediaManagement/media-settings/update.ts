@@ -7,13 +7,13 @@ import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import type { LidarrMediaSettingsRow, RadarrMediaSettingsRow, SonarrMediaSettingsRow } from '$shared/pcd/display.ts';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
 
-export interface UpdateMediaSettingsInput {
+interface UpdateMediaSettingsInput {
   name: string;
   propersRepacks: RadarrMediaSettingsRow['propers_repacks'];
   enableMediaInfo: boolean;
 }
 
-export interface UpdateMediaSettingsOptions {
+interface UpdateMediaSettingsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -106,7 +106,7 @@ export async function updateRadarrMediaSettings(options: UpdateMediaSettingsOpti
   });
 }
 
-export interface UpdateSonarrMediaSettingsOptions {
+interface UpdateSonarrMediaSettingsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -114,7 +114,7 @@ export interface UpdateSonarrMediaSettingsOptions {
   input: UpdateMediaSettingsInput;
 }
 
-export interface UpdateLidarrMediaSettingsOptions {
+interface UpdateLidarrMediaSettingsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

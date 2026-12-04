@@ -16,7 +16,7 @@ export interface DriftCheckSettings {
   updated_at: string;
 }
 
-export interface UpdateDriftSettingsInput {
+interface UpdateDriftSettingsInput {
   enabled?: boolean;
   intervalMinutes?: number;
 }

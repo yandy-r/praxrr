@@ -5,7 +5,7 @@
  * No Svelte/DOM dependencies — pure TypeScript.
  */
 
-export interface NamingToken {
+interface NamingToken {
   token: string;
   description: string;
   example: string;
@@ -16,7 +16,7 @@ export interface TokenCategory {
   tokens: NamingToken[];
 }
 
-export interface NamingValidationResult {
+interface NamingValidationResult {
   valid: boolean;
   errors: string[];
 }
@@ -573,7 +573,7 @@ const SONARR_SAMPLE_VALUES: Record<string, string> = {
  * - Conditional prefix/suffix: {[Quality Full]} → "[Bluray-1080p Proper]" or "" if empty
  * - Conditional dash: {-Release Group} → "-EVOLVE" or "" if empty
  */
-export function resolveFormat(format: string, sampleValues: Record<string, string>): string {
+function resolveFormat(format: string, sampleValues: Record<string, string>): string {
   if (!format) return '';
 
   // Match tokens: {prefix token suffix} where prefix/suffix are optional [ ] - _ . space chars

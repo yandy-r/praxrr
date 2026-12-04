@@ -5,7 +5,7 @@
 import Database from 'better-sqlite3';
 import { DB_PATH } from '../env';
 
-export interface PcdOp {
+interface PcdOp {
   id: number;
   database_id: number;
   origin: string;
@@ -18,7 +18,7 @@ export interface PcdOp {
   updated_at: string;
 }
 
-export interface PcdOpHistory {
+interface PcdOpHistory {
   id: number;
   op_id: number;
   database_id: number;
@@ -31,7 +31,7 @@ export interface PcdOpHistory {
   applied_at: string;
 }
 
-export interface DatabaseInstance {
+interface DatabaseInstance {
   id: number;
   uuid: string;
   name: string;
@@ -41,7 +41,7 @@ export interface DatabaseInstance {
 }
 
 /** Open a read-only connection to the app database */
-export function openDb(): Database.Database {
+function openDb(): Database.Database {
   return new Database(DB_PATH, { readonly: true });
 }
 
@@ -176,7 +176,7 @@ export function parseDesiredState(op: PcdOp): Record<string, unknown> | null {
   }
 }
 
-export interface SetupStateRow {
+interface SetupStateRow {
   wizard_completed: number;
   wizard_dismissed_at: string | null;
   wizard_current_step: string;

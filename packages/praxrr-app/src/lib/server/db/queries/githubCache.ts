@@ -3,7 +3,7 @@ import { db } from '../db.ts';
 /**
  * Types for github_cache table
  */
-export interface GitHubCache {
+interface GitHubCache {
   cache_key: string;
   cache_type: string;
   data: string;

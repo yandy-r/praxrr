@@ -3,7 +3,7 @@ import { jobDispatcher } from '$jobs/dispatcher.ts';
 import { publishJobQueued } from '$lib/server/events/publish.ts';
 import { getPcdSyncDedupeKey } from './pcdSyncDedupeKey.ts';
 
-export interface PcdSyncQueuedJob {
+interface PcdSyncQueuedJob {
   id: number;
   status: string;
   runAt: string;
@@ -11,7 +11,7 @@ export interface PcdSyncQueuedJob {
   attempts: number;
 }
 
-export type EnqueueManualPcdSyncResult =
+type EnqueueManualPcdSyncResult =
   | {
       status: 'already_running';
       job: PcdSyncQueuedJob;

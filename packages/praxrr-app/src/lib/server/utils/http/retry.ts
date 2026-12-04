@@ -2,7 +2,7 @@
  * Retry-delay policy shared by HTTP clients that honor `Retry-After`.
  */
 
-export interface RetryDelayInput {
+interface RetryDelayInput {
   /** Zero-based index of the attempt that just failed. */
   attempt: number;
   /** Initial exponential-backoff delay in ms; attempt `n` waits `baseDelayMs * 2^n`. */

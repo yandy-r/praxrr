@@ -15,7 +15,7 @@ import {
 } from '../mappings.ts';
 import { sortConditions } from '$shared/pcd/conditions.ts';
 
-export interface ArrCustomFormatSpecification {
+interface ArrCustomFormatSpecification {
   name: string;
   implementation: string;
   negate: boolean;
@@ -30,13 +30,13 @@ export interface ArrCustomFormat {
   specifications: ArrCustomFormatSpecification[];
 }
 
-export interface SkippedCustomFormatCondition {
+interface SkippedCustomFormatCondition {
   name: string;
   type: string;
   reason: string;
 }
 
-export interface CustomFormatTransformResult {
+interface CustomFormatTransformResult {
   format: ArrCustomFormat;
   skippedConditions: SkippedCustomFormatCondition[];
 }
@@ -310,7 +310,7 @@ export function transformCustomFormat(format: PcdCustomFormat, arrType: SyncArrT
   return transformCustomFormatWithDiagnostics(format, arrType).format;
 }
 
-export interface CustomFormatComparableSpecification {
+interface CustomFormatComparableSpecification {
   name: string;
   implementation: string;
   negate: boolean;
@@ -319,7 +319,7 @@ export interface CustomFormatComparableSpecification {
   fields: Record<string, unknown>;
 }
 
-export interface CustomFormatComparablePayload {
+interface CustomFormatComparablePayload {
   name: string;
   includeCustomFormatWhenRenaming: boolean;
   specifications: CustomFormatComparableSpecification[];

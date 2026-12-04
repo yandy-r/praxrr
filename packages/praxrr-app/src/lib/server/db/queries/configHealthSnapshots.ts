@@ -4,7 +4,7 @@ import { db } from '../db.ts';
 /**
  * Row shape for config_health_snapshots (byte-aligned to the migration columns).
  */
-export interface ConfigHealthSnapshotRow {
+interface ConfigHealthSnapshotRow {
   id: number;
   arr_instance_id: number | null;
   instance_name: string;
@@ -19,7 +19,7 @@ export interface ConfigHealthSnapshotRow {
 }
 
 /** Light latest-snapshot projection per instance (no criteria/profile blobs). */
-export interface ConfigHealthLatestSnapshot {
+interface ConfigHealthLatestSnapshot {
   arrInstanceId: number;
   overallScore: number;
   band: HealthBand;
@@ -27,7 +27,7 @@ export interface ConfigHealthLatestSnapshot {
 }
 
 /** A light per-profile score carried in a snapshot (the full breakdown is recomputed live). */
-export interface SnapshotProfileScore {
+interface SnapshotProfileScore {
   name: string;
   score: number;
   band: HealthBand;
@@ -36,7 +36,7 @@ export interface SnapshotProfileScore {
 /**
  * Parsed, camelCased snapshot with the `criteria_scores` / `profile_scores` JSON blobs decoded.
  */
-export interface ConfigHealthSnapshotDetail {
+interface ConfigHealthSnapshotDetail {
   id: number;
   arrInstanceId: number | null;
   instanceName: string;
@@ -138,7 +138,7 @@ interface ConfigHealthDegradationSnapshotRow {
 }
 
 /** Persisted subset required by Config Health degradation assessment. */
-export interface ConfigHealthDegradationSnapshotDetail {
+interface ConfigHealthDegradationSnapshotDetail {
   id: number;
   arrInstanceId: number | null;
   instanceName: string;

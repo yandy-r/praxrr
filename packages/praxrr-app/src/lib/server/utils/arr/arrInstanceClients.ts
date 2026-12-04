@@ -19,7 +19,7 @@ export interface ArrInstanceReviewClient {
   readonly credentialIdentity: ArrInstanceCredentialIdentity;
 }
 
-export interface ArrInstanceClientCacheEntry {
+interface ArrInstanceClientCacheEntry {
   keyVersion: string;
   client: BaseArrClient;
 }

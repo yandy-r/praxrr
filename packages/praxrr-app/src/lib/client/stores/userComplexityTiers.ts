@@ -5,7 +5,7 @@ import { createDebouncedSectionSync, type BaseSectionSyncState } from './section
 
 const COMPLEXITY_TIER_ENDPOINT = '/api/v1/complexity-tiers';
 
-export interface UserComplexityTierRecord {
+interface UserComplexityTierRecord {
   sectionKey: string;
   tier: ComplexityTier;
   interactionCount: number;
@@ -16,7 +16,7 @@ export interface UserComplexityTierRecord {
   persisted: boolean;
 }
 
-export interface UserComplexityTiersStore {
+interface UserComplexityTiersStore {
   section: (sectionKey: SectionKey, defaultTier?: ComplexityTier) => UserComplexityTierSectionStore;
   authRequired: Readable<boolean>;
   clearAuthRequired: () => void;
@@ -258,7 +258,7 @@ const createUserComplexityTiersStore = (): UserComplexityTiersStore => ({
   clearOnAuthChange: sectionSync.clearOnAuthChange,
 });
 
-export const userComplexityTiersStore = createUserComplexityTiersStore();
+const userComplexityTiersStore = createUserComplexityTiersStore();
 
 export const getUserComplexityTierSectionStore = (
   sectionKey: SectionKey,

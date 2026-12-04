@@ -31,7 +31,7 @@ export type TimelineArrType = 'radarr' | 'sonarr' | 'lidarr';
  * Where an event happened. `id` is null when the underlying Arr instance was deleted (the
  * source FK is `ON DELETE SET NULL`) but `label` is retained from the denormalized name.
  */
-export interface TimelineScope {
+interface TimelineScope {
   kind: TimelineScopeKind;
   id: number | null;
   label: string | null;

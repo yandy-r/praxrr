@@ -77,10 +77,10 @@ export function coerceTrashGuideSourceArrType(value: unknown): TrashGuideSupport
   return typeof value === 'string' && isTrashGuideSupportedArrType(value) ? value : null;
 }
 
-export const TRASHGUIDE_SYNC_TRIGGERS = ['none', 'manual', 'on_pull', 'on_change', 'schedule'] as const;
+const TRASHGUIDE_SYNC_TRIGGERS = ['none', 'manual', 'on_pull', 'on_change', 'schedule'] as const;
 export type TrashGuideSyncTrigger = (typeof TRASHGUIDE_SYNC_TRIGGERS)[number];
 
-export const TRASHGUIDE_SYNC_STATUSES = ['idle', 'pending', 'in_progress', 'failed'] as const;
+const TRASHGUIDE_SYNC_STATUSES = ['idle', 'pending', 'in_progress', 'failed'] as const;
 export type TrashGuideSyncStatus = (typeof TRASHGUIDE_SYNC_STATUSES)[number];
 
 export const TRASHGUIDE_SYNC_SECTION_TYPES = [

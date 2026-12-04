@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import { selectDropdownByLabel } from './dropdown';
 import { getDatabaseByName } from './db';
 
-export interface LinkPcdOpts {
+interface LinkPcdOpts {
   name: string;
   repoUrl: string;
   branch?: string;

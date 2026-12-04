@@ -32,7 +32,7 @@ export interface PruneLiveEntity {
   readonly formatItems?: readonly { name?: string; format?: number; score?: number }[];
 }
 
-export interface PlanPrunesInput {
+interface PlanPrunesInput {
   readonly ledger: readonly ArrManagedEntity[];
   /** Fail-closed keep rule from `resolveExpectedArrConfig`. */
   readonly isKept: (name: string) => boolean;

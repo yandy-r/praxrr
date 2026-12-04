@@ -141,7 +141,7 @@ export const INDEXER_FLAGS = {
   },
 } as const;
 
-export const SOURCES = {
+const SOURCES = {
   radarr: {
     cam: 1,
     telesync: 2,
@@ -173,7 +173,7 @@ export const SOURCES = {
   },
 } as const;
 
-export const QUALITY_MODIFIERS = {
+const QUALITY_MODIFIERS = {
   none: 0,
   regional: 1,
   screener: 2,
@@ -182,14 +182,14 @@ export const QUALITY_MODIFIERS = {
   remux: 5,
 } as const;
 
-export const RELEASE_TYPES = {
+const RELEASE_TYPES = {
   none: 0,
   single_episode: 1,
   multi_episode: 2,
   season_pack: 3,
 } as const;
 
-export const RESOLUTIONS: Record<string, number> = {
+const RESOLUTIONS: Record<string, number> = {
   '360p': 360,
   '480p': 480,
   '540p': 540,
@@ -315,12 +315,12 @@ export const QUALITIES: Record<MappedSyncArrType, Record<string, QualityDefiniti
   },
 };
 
-export interface LanguageDefinition {
+interface LanguageDefinition {
   id: number;
   name: string;
 }
 
-export const LANGUAGES: Record<MappedSyncArrType, Record<string, LanguageDefinition>> = {
+const LANGUAGES: Record<MappedSyncArrType, Record<string, LanguageDefinition>> = {
   radarr: {
     any: { id: -1, name: 'Any' },
     original: { id: -2, name: 'Original' },
@@ -526,7 +526,7 @@ export function mapQualityName(name: string, arrType: SyncArrType): string {
 /**
  * Normalize language name for lookup
  */
-export function normalizeLanguageName(name: string): string {
+function normalizeLanguageName(name: string): string {
   if (!name) return name;
   return name.toLowerCase().replace(/-/g, ' ').replace(/_/g, ' ');
 }
@@ -676,7 +676,7 @@ export function getRadarrLanguages(): LanguageDefinition[] {
 /**
  * Language with arr type support information (for conditions UI)
  */
-export interface LanguageWithSupport {
+interface LanguageWithSupport {
   name: string;
   radarr: boolean;
   sonarr: boolean;

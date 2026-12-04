@@ -23,7 +23,7 @@ export const LIDARR_QUALITY_SKIP_REASON =
  * skips. `noop` = the subsection was never configured (no entity attempted → no outcome). The
  * other three each become exactly one {@link SyncEntityOutcome}.
  */
-export type MediaSubStatus = 'success' | 'skipped' | 'failed' | 'noop';
+type MediaSubStatus = 'success' | 'skipped' | 'failed' | 'noop';
 export interface MediaSubsectionResult {
   status: MediaSubStatus;
   reason?: string;
@@ -55,7 +55,7 @@ export function readConfigId(config: unknown): string | null {
   return null;
 }
 
-export type MediaManagementSourceKind = 'pcd' | 'trash';
+type MediaManagementSourceKind = 'pcd' | 'trash';
 
 export interface PreparedMediaManagementWrite {
   readonly name: string;
@@ -151,7 +151,7 @@ export function createReviewAccumulator(
   };
 }
 
-export type NamingRow = RadarrNamingRow | SonarrNamingRow | LidarrNamingRow;
+type NamingRow = RadarrNamingRow | SonarrNamingRow | LidarrNamingRow;
 
 export interface NamingSource {
   getByName: (cache: PCDCache, configName: string) => Promise<NamingRow | null>;

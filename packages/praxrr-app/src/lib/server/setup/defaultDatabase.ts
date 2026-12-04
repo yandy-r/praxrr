@@ -1,4 +1,4 @@
-export interface DefaultDatabaseConfig {
+interface DefaultDatabaseConfig {
   configured: boolean;
   url: string | null;
   branch: string;

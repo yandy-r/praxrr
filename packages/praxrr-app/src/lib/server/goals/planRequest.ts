@@ -24,7 +24,7 @@ function isGoalArrType(value: unknown): value is GoalArrType {
 }
 
 /** Validate and narrow a `GoalWeights` object, throwing a 400 on any bad field. */
-export function parseWeights(raw: unknown): GoalWeights {
+function parseWeights(raw: unknown): GoalWeights {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     throw error(400, 'weights must be an object');
   }

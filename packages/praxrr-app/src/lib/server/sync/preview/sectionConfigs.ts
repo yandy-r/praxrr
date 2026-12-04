@@ -1,4 +1,4 @@
-export interface NullableNamedSelection {
+interface NullableNamedSelection {
   readonly databaseId: number | null;
   readonly profileName: string | null;
 }

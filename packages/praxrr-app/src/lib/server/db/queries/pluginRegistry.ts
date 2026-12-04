@@ -2,7 +2,7 @@ import { type PluginLifecycleState, type PluginManifest, validatePluginManifest 
 import { db } from '../db.ts';
 
 /** Raw SQLite row for `plugin_registry`. INTEGER flags are mapped at the repository boundary. */
-export interface PluginRegistryRow {
+interface PluginRegistryRow {
   api_version: string;
   plugin_id: string;
   manifest_json: string;

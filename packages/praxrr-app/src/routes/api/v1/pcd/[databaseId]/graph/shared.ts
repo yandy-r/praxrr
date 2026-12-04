@@ -32,7 +32,7 @@ export function isGraphArrType(value: string): value is GraphArrType {
   return GRAPH_ARR_TYPE_SET.has(value);
 }
 
-export interface GraphErrorLogContext {
+interface GraphErrorLogContext {
   /** `logger.error`'s `source` tag, e.g. `'pcd/graph'`. */
   readonly source: string;
   /** `logger.error`'s message, describing the operation that failed. */

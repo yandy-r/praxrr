@@ -61,9 +61,9 @@ export interface MediaManagementRow {
   last_synced_at: string | null;
 }
 
-export type MediaManagementSection = 'naming' | 'qualityDefinitions' | 'mediaSettings';
+type MediaManagementSection = 'naming' | 'qualityDefinitions' | 'mediaSettings';
 
-export interface MediaManagementSectionConfig {
+interface MediaManagementSectionConfig {
   nameColumn: string;
   databaseColumn: string;
   label: string;
@@ -75,12 +75,12 @@ export type MediaManagementRenameScope = {
   databaseId?: number;
 };
 
-export interface NormalizedMediaManagementSelection {
+interface NormalizedMediaManagementSelection {
   databaseId: number | null;
   configName: string | null;
 }
 
-export const MEDIA_MANAGEMENT_SECTION_CONFIG: Record<MediaManagementSection, MediaManagementSectionConfig> = {
+const MEDIA_MANAGEMENT_SECTION_CONFIG: Record<MediaManagementSection, MediaManagementSectionConfig> = {
   naming: {
     nameColumn: 'naming_config_name',
     databaseColumn: 'naming_database_id',
@@ -98,13 +98,13 @@ export const MEDIA_MANAGEMENT_SECTION_CONFIG: Record<MediaManagementSection, Med
   },
 };
 
-export interface ArrSyncMediaManagementMatchRow {
+interface ArrSyncMediaManagementMatchRow {
   instance_id: number;
   instance_type: string;
   database_id: number | null;
 }
 
-export interface ArrSyncMetadataProfileMatchRow {
+interface ArrSyncMetadataProfileMatchRow {
   instance_id: number;
   instance_type: string;
   database_id: number | null;
@@ -116,7 +116,7 @@ export type MetadataProfileRenameScope = {
   databaseId?: number;
 };
 
-export function normalizeSelectionConfigName(configName: string | null | undefined): string | null {
+function normalizeSelectionConfigName(configName: string | null | undefined): string | null {
   if (configName === null || configName === undefined) {
     return null;
   }
@@ -129,7 +129,7 @@ export function normalizeSelectionConfigName(configName: string | null | undefin
   return configName;
 }
 
-export function normalizeMetadataProfileConfigName(configName: string | null | undefined): string | null {
+function normalizeMetadataProfileConfigName(configName: string | null | undefined): string | null {
   if (configName === null || configName === undefined) {
     return null;
   }
@@ -161,7 +161,7 @@ export function normalizeMetadataProfileSelection(
   };
 }
 
-export function normalizeMediaManagementSelection(
+function normalizeMediaManagementSelection(
   section: MediaManagementSection,
   databaseId: number | null,
   configName: string | null
@@ -222,7 +222,7 @@ export function validateMetadataProfileSyncScope(instanceId: number): void {
   }
 }
 
-export function validateRenameNames(oldName: string, newName: string): void {
+function validateRenameNames(oldName: string, newName: string): void {
   if (!oldName.trim()) {
     throw new Error('oldName is required for media management config rename propagation');
   }
@@ -232,7 +232,7 @@ export function validateRenameNames(oldName: string, newName: string): void {
   }
 }
 
-export function validateMetadataProfileRenameNames(oldName: string, newName: string): void {
+function validateMetadataProfileRenameNames(oldName: string, newName: string): void {
   if (!oldName.trim()) {
     throw new Error('oldName is required for metadata profile config rename propagation');
   }
@@ -242,7 +242,7 @@ export function validateMetadataProfileRenameNames(oldName: string, newName: str
   }
 }
 
-export function findMetadataProfileSyncRows(
+function findMetadataProfileSyncRows(
   oldName: string,
   scope: MetadataProfileRenameScope
 ): ArrSyncMetadataProfileMatchRow[] {
@@ -303,7 +303,7 @@ export function updateMetadataProfileConfigName(
   );
 }
 
-export function findMediaManagementSyncRows(
+function findMediaManagementSyncRows(
   section: MediaManagementSection,
   oldName: string,
   scope: MediaManagementRenameScope

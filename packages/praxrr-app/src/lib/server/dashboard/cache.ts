@@ -3,7 +3,7 @@
  * are cheap to share but costly to repeat (parser probe). Failures are never cached.
  */
 
-export interface TtlCache<T> {
+interface TtlCache<T> {
   get(): Promise<T>;
   invalidate(): void;
 }

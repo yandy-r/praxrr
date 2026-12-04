@@ -19,14 +19,14 @@
 
 import { writable, derived, type Writable, type Readable } from 'svelte/store';
 
-export interface ProgressiveListOptions {
+interface ProgressiveListOptions {
   /** Number of items to render per batch */
   pageSize: number;
   /** IntersectionObserver rootMargin — triggers loading before sentinel is visible */
   rootMargin?: string;
 }
 
-export interface ProgressiveList {
+interface ProgressiveList {
   visibleCount: Writable<number>;
   sentinel: (node: HTMLElement) => { destroy: () => void };
   reset: () => void;

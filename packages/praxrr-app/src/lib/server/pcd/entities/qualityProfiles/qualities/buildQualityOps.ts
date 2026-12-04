@@ -40,7 +40,7 @@ export interface BuiltQualityLadder {
   } | null;
 }
 
-export interface BuildQualityLadderOptions {
+interface BuildQualityLadderOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

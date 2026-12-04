@@ -5,7 +5,7 @@ export const QUALITY_DEFINITIONS_MISSING_NAME_ERROR = 'Missing quality definitio
 
 const SUPPORTED_QUALITY_DEFINITION_ARR_TYPES = ['radarr', 'sonarr', 'lidarr'] as const satisfies readonly ArrAppType[];
 
-export function isSupportedQualityDefinitionsArrType(arrType: string): arrType is ArrAppType {
+function isSupportedQualityDefinitionsArrType(arrType: string): arrType is ArrAppType {
   return SUPPORTED_QUALITY_DEFINITION_ARR_TYPES.includes(arrType as ArrAppType);
 }
 
@@ -33,7 +33,7 @@ type QualityDefinitionsActionValidationFailure = {
   error: string;
 };
 
-export type QualityDefinitionsActionValidationResult =
+type QualityDefinitionsActionValidationResult =
   QualityDefinitionsActionValidationSuccess | QualityDefinitionsActionValidationFailure;
 
 export function validateQualityDefinitionsActionInput(input: {

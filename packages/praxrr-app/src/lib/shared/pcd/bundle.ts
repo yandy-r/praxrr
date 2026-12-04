@@ -16,7 +16,7 @@ export const BUNDLE_MAX_JSON_BYTES = 5 * 1024 * 1024;
 
 export type BundleCollisionPolicy = 'skip' | 'rename' | 'overwrite';
 
-export const BUNDLE_COLLISION_POLICIES: readonly BundleCollisionPolicy[] = ['skip', 'rename', 'overwrite'];
+const BUNDLE_COLLISION_POLICIES: readonly BundleCollisionPolicy[] = ['skip', 'rename', 'overwrite'];
 
 export interface PcdBundleEntry {
   entityType: EntityType;
@@ -44,7 +44,7 @@ export interface BundleCollisionOptions {
 
 const VALID_ENTITY_TYPES: ReadonlySet<string> = new Set(ENTITY_TYPES);
 
-export function isBundleCollisionPolicy(value: unknown): value is BundleCollisionPolicy {
+function isBundleCollisionPolicy(value: unknown): value is BundleCollisionPolicy {
   return typeof value === 'string' && (BUNDLE_COLLISION_POLICIES as readonly string[]).includes(value);
 }
 

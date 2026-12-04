@@ -7,7 +7,7 @@ interface CommandPaletteRecentsRow {
 }
 
 /** A user's stored recents plus the row's `updated_at` concurrency token (`null` when no row exists). */
-export interface StoredCommandPaletteRecents {
+interface StoredCommandPaletteRecents {
   recents: CommandPaletteRecent[];
   updatedAt: string | null;
 }
@@ -18,7 +18,7 @@ export interface StoredCommandPaletteRecents {
  * - `null`: write only if the user has no row yet.
  * - string: write only if the row's `updated_at` still equals it.
  */
-export type RecentsWriteGuard = string | null | undefined;
+type RecentsWriteGuard = string | null | undefined;
 
 /** Next `updated_at`, always different from `previous` so two writes in one millisecond get distinct tokens. */
 function nextUpdatedAt(previous: string | null): string {

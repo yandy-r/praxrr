@@ -82,7 +82,7 @@ interface NamespaceMatchCandidate {
 }
 
 /** Result of namespace-aware matching between desired and remote names. */
-export interface NamespaceNameMatch {
+interface NamespaceNameMatch {
   /** Original remote index used for lookup. */
   readonly index: number;
   /** Whether match was exact by string or by stripped namespace suffix. */

@@ -14,12 +14,12 @@ import {
   type QualityDefinitionsType,
 } from '$pcd/entities/mediaManagement/quality-definitions/create.ts';
 
-export interface UpdateQualityDefinitionsInput {
+interface UpdateQualityDefinitionsInput {
   name: string;
   entries: QualityDefinitionEntry[];
 }
 
-export interface UpdateQualityDefinitionsOptions {
+interface UpdateQualityDefinitionsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

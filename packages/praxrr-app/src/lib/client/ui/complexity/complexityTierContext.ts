@@ -6,7 +6,7 @@ import type { UserComplexityTierSectionStore } from '$stores/userComplexityTiers
 
 const COMPLEXITY_TIER_CONTEXT = Symbol('complexity-tier-context');
 
-export interface ComplexityTierContext {
+interface ComplexityTierContext {
   tier: Writable<ComplexityTier>;
   advancedToggleCount: Readable<number>;
   lastSuggestedTier: Readable<ComplexityTier | null>;

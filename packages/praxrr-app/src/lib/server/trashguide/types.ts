@@ -141,7 +141,7 @@ export interface TrashGuideFetchResult {
   readonly discovery: TrashGuideDiscoveryResult;
 }
 
-export type TrashGuideFetcherErrorCode =
+type TrashGuideFetcherErrorCode =
   | 'arr_type_unsupported'
   | 'repository_url_invalid'
   | 'local_path_invalid'
@@ -154,7 +154,7 @@ export type TrashGuideFetcherErrorCode =
   | 'metadata_invalid'
   | 'metadata_path_missing';
 
-export interface TrashGuideFetcherErrorDetails {
+interface TrashGuideFetcherErrorDetails {
   readonly operation?: 'clone' | 'checkout' | 'pull' | 'metadata' | 'discover';
   readonly repository_url?: string;
   readonly local_path?: string;
@@ -184,7 +184,7 @@ export class TrashGuideFetcherError extends Error {
   }
 }
 
-export type TrashGuideParseIssueCode = 'file_read_error' | 'json_parse_error' | 'validation_error';
+type TrashGuideParseIssueCode = 'file_read_error' | 'json_parse_error' | 'validation_error';
 
 export interface TrashGuideParseIssue {
   readonly code: TrashGuideParseIssueCode;
@@ -315,7 +315,7 @@ export interface TrashGuideParseResult {
   readonly failed_files: number;
 }
 
-export type TrashGuideParserErrorCode = 'arr_type_mismatch' | 'unsupported_arr_type';
+type TrashGuideParserErrorCode = 'arr_type_mismatch' | 'unsupported_arr_type';
 
 export class TrashGuideParserError extends Error {
   readonly code: TrashGuideParserErrorCode;

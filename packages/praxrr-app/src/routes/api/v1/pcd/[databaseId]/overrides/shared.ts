@@ -23,9 +23,9 @@ type PcdOverrideErrorResponse = components['schemas']['PcdOverrideErrorResponse'
 type PcdOverrideEntity = components['schemas']['PcdOverrideEntity'];
 type PcdOverridesResponse = components['schemas']['PcdOverridesResponse'];
 
-export const MAX_BODY_BYTES = 8 * 1024;
-export const MAX_REVERT_OP_IDS = 1000;
-export const MAX_ACTION_ID_LENGTH = 64;
+const MAX_BODY_BYTES = 8 * 1024;
+const MAX_REVERT_OP_IDS = 1000;
+const MAX_ACTION_ID_LENGTH = 64;
 const PER_ARR_ENTITY_TYPES: Readonly<Partial<Record<ResolvedEntityType, true>>> = {
   naming: true,
   mediaSettings: true,
@@ -33,7 +33,7 @@ const PER_ARR_ENTITY_TYPES: Readonly<Partial<Record<ResolvedEntityType, true>>> 
   lidarrMetadataProfile: true,
 };
 
-export type ParseResult<T> = { value: T } | { response: Response };
+type ParseResult<T> = { value: T } | { response: Response };
 
 function badRequest(message: string): { response: Response } {
   return { response: json({ error: message } satisfies ErrorResponse, { status: 400 }) };
@@ -75,7 +75,7 @@ export function validateEntityScope(
   return null;
 }
 
-export interface EntityTarget {
+interface EntityTarget {
   entityType: ResolvedEntityType;
   arrType: ArrAppType | undefined;
   name: string;
@@ -133,7 +133,7 @@ export async function readJsonObjectBody(request: Request): Promise<ParseResult<
   return { value: body as Record<string, unknown> };
 }
 
-export interface RevertBody {
+interface RevertBody {
   opIds?: number[];
   cascadeGroup: boolean;
 }
@@ -195,7 +195,7 @@ export function toWireOverridesResponse(databaseId: number, snapshot: OverridesS
   } satisfies PcdOverridesResponse;
 }
 
-export interface OverridesErrorLogContext {
+interface OverridesErrorLogContext {
   /** `logger.error`'s `source` tag, e.g. `'pcd/overrides/revert'`. */
   readonly source: string;
   readonly logMessage: string;

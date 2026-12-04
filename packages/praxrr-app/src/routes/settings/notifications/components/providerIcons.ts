@@ -4,7 +4,7 @@ import { siDiscord, siNtfy, siTelegram } from 'simple-icons';
 import type { NotificationProviderType } from '$shared/notifications/providers';
 
 /** Either a simple-icons SVG path or a lucide component. */
-export type ProviderIcon = { kind: 'svg'; path: string } | { kind: 'component'; component: ComponentType };
+type ProviderIcon = { kind: 'svg'; path: string } | { kind: 'component'; component: ComponentType };
 
 const providerIcons: Record<NotificationProviderType, ProviderIcon> = {
   discord: { kind: 'svg', path: siDiscord.path },

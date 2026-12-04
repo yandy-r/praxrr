@@ -6,7 +6,7 @@ import { uuid } from '$shared/utils/uuid.ts';
 import { logger } from '$logger/logger.ts';
 import type { PcdOp } from '$db/queries/pcdOps.ts';
 
-export type AlignConflictResult = {
+type AlignConflictResult = {
   success: boolean;
   error?: string;
 };

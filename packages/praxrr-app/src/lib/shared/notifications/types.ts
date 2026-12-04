@@ -3,7 +3,7 @@
  * Defines all available notification types and their metadata
  */
 
-export interface NotificationType {
+interface NotificationType {
   id: string;
   label: string;
   category: string;
