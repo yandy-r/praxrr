@@ -1,11 +1,11 @@
 /**
  * Tests for selector logic
- * Tests all selectors from shared/selectors.ts
+ * Tests all selectors from shared/upgrades/selectors.ts
  */
 
 import { BaseTest } from '../base/BaseTest.ts';
 import { assertEquals, assert } from '@std/assert';
-import { selectors, getSelector } from '../../lib/shared/selectors.ts';
+import { selectors, getSelector } from '$shared/upgrades/selectors.ts';
 
 interface MockItem {
   id: number;
