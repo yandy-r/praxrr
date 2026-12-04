@@ -119,7 +119,7 @@ migratedTest('config-health.cleanup returns cancelled when scoring is disabled',
   assertEquals(result.status, 'cancelled');
   assertStringIncludes(result.decision!, 'disabled');
   // The aged snapshot survives — disabled short-circuits before pruning.
-  assertEquals(configHealthSnapshotsQueries.getTrend(radarr).length, 1);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 }).length, 1);
 });
 
 migratedTest('config-health.cleanup prunes aged snapshots and reschedules when scheduled', async () => {
@@ -135,7 +135,7 @@ migratedTest('config-health.cleanup prunes aged snapshots and reschedules when s
   assertExists(result.rescheduleAt, 'scheduled runs must reschedule to recur');
 
   // Only the recent snapshot survives the default 90-day age window.
-  const remaining = configHealthSnapshotsQueries.getTrend(radarr);
+  const remaining = configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 });
   assertEquals(remaining.length, 1);
   assertEquals(remaining[0].band, 'healthy');
 });
@@ -149,7 +149,7 @@ migratedTest('config-health.cleanup prunes on a manual run but does NOT reschedu
 
   assertEquals(result.status, 'success');
   assertEquals(result.rescheduleAt, undefined, 'manual runs must not self-perpetuate');
-  assertEquals(configHealthSnapshotsQueries.getTrend(radarr).length, 0);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 }).length, 0);
 });
 
 migratedTest('config-health.cleanup returns skipped when there is nothing to prune', async () => {
@@ -162,5 +162,5 @@ migratedTest('config-health.cleanup returns skipped when there is nothing to pru
   assertEquals(result.status, 'skipped');
   assertStringIncludes(result.decision!, 'No config health snapshots to prune');
   assertExists(result.rescheduleAt, 'a scheduled skip must still reschedule');
-  assertEquals(configHealthSnapshotsQueries.getTrend(radarr).length, 1);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 }).length, 1);
 });

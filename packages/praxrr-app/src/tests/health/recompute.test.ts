@@ -80,7 +80,7 @@ migratedTest('recomputeAndPersistInstance: ok persists exactly one snapshot and 
 
   assertEquals(outcome.kind, 'ok');
   assert(outcome.kind === 'ok' && outcome.report.overall.score === 80);
-  assertEquals(configHealthSnapshotsQueries.getTrend(id).length, 1);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(id, { limit: 10 }).length, 1);
 });
 
 migratedTest(
@@ -93,7 +93,7 @@ migratedTest(
     const outcome = await recomputeAndPersistInstance(instance, { scoreInstance: () => Promise.resolve(degraded) });
 
     assertEquals(outcome.kind, 'ok');
-    assertEquals(configHealthSnapshotsQueries.getTrend(id).length, 1);
+    assertEquals(configHealthSnapshotsQueries.searchTrend(id, { limit: 10 }).length, 1);
   }
 );
 
@@ -104,7 +104,7 @@ migratedTest('recomputeAndPersistInstance: skipped persists nothing when the sco
   const outcome = await recomputeAndPersistInstance(instance, { scoreInstance: () => Promise.resolve(null) });
 
   assertEquals(outcome.kind, 'skipped');
-  assertEquals(configHealthSnapshotsQueries.getTrend(id).length, 0);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(id, { limit: 10 }).length, 0);
 });
 
 migratedTest('recomputeAndPersistInstance: never throws and returns error when scoring throws', async () => {
@@ -116,7 +116,7 @@ migratedTest('recomputeAndPersistInstance: never throws and returns error when s
   });
 
   assertEquals(outcome.kind, 'error');
-  assertEquals(configHealthSnapshotsQueries.getTrend(id).length, 0);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(id, { limit: 10 }).length, 0);
 });
 
 migratedTest(
@@ -145,7 +145,7 @@ migratedTest(
     const firstOutcome = await first;
     assertEquals(firstOutcome.kind, 'ok');
     // Only the first (non-skipped) recompute persisted a point.
-    assertEquals(configHealthSnapshotsQueries.getTrend(id).length, 1);
+    assertEquals(configHealthSnapshotsQueries.searchTrend(id, { limit: 10 }).length, 1);
   }
 );
 

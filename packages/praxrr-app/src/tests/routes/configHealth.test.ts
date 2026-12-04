@@ -290,7 +290,7 @@ migratedTest(
     assertEquals(body.instanceId, id);
 
     // AC: exactly one trend snapshot was persisted through the route.
-    assertEquals(configHealthSnapshotsQueries.getTrend(id).length, 1);
+    assertEquals(configHealthSnapshotsQueries.searchTrend(id, { limit: 10 }).length, 1);
   }
 );
 

@@ -78,6 +78,12 @@ function seedLedger(instanceId: number, entityType: 'customFormat' | 'qualityPro
   });
 }
 
+function hasManagedCustomFormat(instanceId: number, remoteId: number): boolean {
+  return arrManagedEntitiesQueries
+    .listForInstance(instanceId)
+    .some((entity) => entity.entityType === 'customFormat' && entity.remoteId === remoteId);
+}
+
 function createProfile(name: string): PcdQualityProfile {
   return {
     id: 1,
@@ -244,7 +250,7 @@ migratedTest('AC1: policy on previews a managed delete and reviewed apply delete
   assertEquals(deleteOutcomes[0].remoteId, '10');
   assertEquals(deleteOutcomes[0].entityType, 'customFormat');
   assertEquals(result.itemsSynced, 1); // the created profile only; deletes are not counted
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(instanceId, 'customFormat').has(10), false);
+  assertEquals(hasManagedCustomFormat(instanceId, 10), false);
 });
 
 migratedTest('policy off: no managed flags, no pruneEnabled ledger evidence, no DELETE', async () => {
@@ -273,7 +279,7 @@ migratedTest('policy off: no managed flags, no pruneEnabled ledger evidence, no 
     result.outcomes.some((outcome) => outcome.action === 'delete'),
     false
   );
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(instanceId, 'customFormat').has(10), true);
+  assertEquals(hasManagedCustomFormat(instanceId, 10), true);
 });
 
 migratedTest('AC2: a hand-made CF without a ledger row stays an unmanaged delete and is never deleted', async () => {
@@ -313,7 +319,7 @@ migratedTest('unreviewed sync never deletes even with policy on and a ledger-own
 
   assertEquals(state.deletedCustomFormats, []);
   assertEquals(state.deletedQualityProfiles, []);
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(instanceId, 'customFormat').has(10), true);
+  assertEquals(hasManagedCustomFormat(instanceId, 10), true);
 });
 
 migratedTest('last profile deselected with ledger rows and policy on still plans prunes', async () => {
@@ -413,7 +419,7 @@ migratedTest('a CF write failure in the reviewed run skips prunes', async () => 
   assertEquals(result.success, false);
   assertStringIncludes(result.error ?? '', 'Skipped 1 reviewed deletion(s) because a write failed');
   assertEquals(state.deletedCustomFormats, []);
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(instanceId, 'customFormat').has(10), true);
+  assertEquals(hasManagedCustomFormat(instanceId, 10), true);
 });
 
 migratedTest('a failed prune delete fails the run without counting it as synced', async () => {
@@ -438,7 +444,7 @@ migratedTest('a failed prune delete fails the run without counting it as synced'
     failed.map((outcome) => outcome.status),
     ['failed']
   );
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(instanceId, 'customFormat').has(10), true);
+  assertEquals(hasManagedCustomFormat(instanceId, 10), true);
 });
 
 migratedTest('prune guard mismatch aborts the run before any DELETE', async () => {

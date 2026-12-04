@@ -115,20 +115,32 @@ ledgerTest('managed entities: touchUpdated never inserts and only refreshes the 
   assertEquals(arrManagedEntitiesQueries.listForInstance(otherInstanceId)[0].lastSyncedAt, FIRST_SYNC);
 });
 
-ledgerTest('managed entities: remote ids and confirmed deletion are instance and entity scoped', () => {
+ledgerTest('managed entities: confirmed deletion is scoped to the instance, entity type, and remote ID', () => {
   const instanceId = createInstance();
   const otherInstanceId = createInstance('Other');
   arrManagedEntitiesQueries.recordCreated(createdRow(instanceId));
   arrManagedEntitiesQueries.recordCreated(createdRow(instanceId, 'qualityProfile'));
   arrManagedEntitiesQueries.recordCreated(createdRow(instanceId, 'customFormat', 8));
   arrManagedEntitiesQueries.recordCreated(createdRow(otherInstanceId));
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(instanceId, 'customFormat'), new Set([7, 8]));
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(instanceId, 'qualityProfile'), new Set([7]));
+  const ownedKeys = (id: number) =>
+    arrManagedEntitiesQueries.listForInstance(id).map(({ instanceId, entityType, remoteId }) => ({
+      instanceId,
+      entityType,
+      remoteId,
+    }));
+
+  assertEquals(ownedKeys(instanceId), [
+    { instanceId, entityType: 'customFormat', remoteId: 7 },
+    { instanceId, entityType: 'customFormat', remoteId: 8 },
+    { instanceId, entityType: 'qualityProfile', remoteId: 7 },
+  ]);
 
   arrManagedEntitiesQueries.deleteConfirmed(instanceId, 'customFormat', 7);
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(instanceId, 'customFormat'), new Set([8]));
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(instanceId, 'qualityProfile'), new Set([7]));
-  assertEquals(arrManagedEntitiesQueries.listRemoteIds(otherInstanceId, 'customFormat'), new Set([7]));
+  assertEquals(ownedKeys(instanceId), [
+    { instanceId, entityType: 'customFormat', remoteId: 8 },
+    { instanceId, entityType: 'qualityProfile', remoteId: 7 },
+  ]);
+  assertEquals(ownedKeys(otherInstanceId), [{ instanceId: otherInstanceId, entityType: 'customFormat', remoteId: 7 }]);
   arrManagedEntitiesQueries.clearInstance(instanceId);
   assertEquals(arrManagedEntitiesQueries.listForInstance(instanceId), []);
   assertEquals(arrManagedEntitiesQueries.listForInstance(otherInstanceId).length, 1);
