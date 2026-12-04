@@ -123,14 +123,14 @@ function enableAuto(instance: ArrInstance, sections: SyncPreviewSection[] = ['qu
   });
 }
 
-function job(instanceId: number, signature: string): JobQueueRecord {
+function job(instanceId: number, signature: string, sections?: unknown): JobQueueRecord {
   const now = new Date().toISOString();
   return {
     id: 9100,
     jobType: 'drift.remediate',
     status: 'running',
     runAt: now,
-    payload: { instanceId, driftSignature: signature },
+    payload: { instanceId, driftSignature: signature, ...(sections === undefined ? {} : { sections }) } as never,
     source: 'system',
     dedupeKey: `drift.remediate:${instanceId}`,
     cooldownUntil: null,
@@ -582,3 +582,43 @@ migratedTest('write-started failure: apply throws → claim kept', async () => {
   assertEquals(driftStatusQueries.getById(instance.id)?.lastAutoAttemptSignature, signature);
   assertEquals(driftStatusQueries.getById(instance.id)?.lastRemediation.status, 'failed');
 });
+
+migratedTest('recorded sections: handler remediates only the payload sections, not every eligible one', async () => {
+  const instance = createInstance('Radarr A');
+  const signature = seedRow(instance, { changes: [QP_DRIFT, DP_DRIFT] });
+  enableAuto(instance, ['qualityProfiles', 'delayProfiles']);
+  const h = harness(instance, { delayProfile: DP_ENTITY });
+
+  const result = await createDriftRemediateHandler(h.deps)(job(instance.id, signature, ['delayProfiles']));
+
+  assertEquals(result.status, 'success');
+  assertEquals(h.createCalls[0].sections, ['delayProfiles']);
+  assertEquals(h.applyCalls[0].input.sections, ['delayProfiles']);
+});
+
+migratedTest('recorded sections: none still eligible → cancelled, no preview/apply, claim untouched', async () => {
+  const instance = createInstance('Radarr A');
+  const signature = seedRow(instance);
+  enableAuto(instance, ['qualityProfiles', 'delayProfiles']);
+  const h = harness(instance);
+
+  const result = await createDriftRemediateHandler(h.deps)(job(instance.id, signature, ['delayProfiles']));
+
+  assertEquals(result.status, 'cancelled');
+  assertNoWrites(h);
+  assertEquals(driftStatusQueries.getById(instance.id)?.lastAutoAttemptSignature, null);
+});
+
+for (const sections of [[], ['bogus'], 'qualityProfiles']) {
+  migratedTest(`recorded sections: malformed ${JSON.stringify(sections)} → invalidPayload failure`, async () => {
+    const instance = createInstance('Radarr A');
+    const signature = seedRow(instance);
+    enableAuto(instance);
+    const h = harness(instance);
+
+    const result = await createDriftRemediateHandler(h.deps)(job(instance.id, signature, sections));
+
+    assertEquals(result.status === 'failure' ? result.failureCode : result.status, 'invalidPayload');
+    assertNoWrites(h);
+  });
+}

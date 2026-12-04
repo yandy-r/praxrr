@@ -219,7 +219,11 @@ migratedTest('auto mode, drifted, no canary → enqueues exactly one deduped dri
     "SELECT payload, source, dedupe_key FROM job_queue WHERE job_type = 'drift.remediate'"
   );
   assertExists(row);
-  assertEquals(JSON.parse(row.payload), { instanceId: instance.id, driftSignature: signature });
+  assertEquals(JSON.parse(row.payload), {
+    instanceId: instance.id,
+    driftSignature: signature,
+    sections: ['qualityProfiles'],
+  });
   assertEquals(row.source, 'system');
   assertEquals(row.dedupe_key, `drift.remediate:${instance.id}`);
 });

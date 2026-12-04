@@ -78,13 +78,17 @@ function resolveCanaryRolloutSections(job: JobQueueRecord, instanceId: number): 
 }
 
 /**
- * Sections a running `drift.remediate` job covers on this instance. The handler applies a reviewed
- * plan through the shared apply core (no per-section queue row), restricted to the instance's
- * remediable ∩ allowed drift sections; a running job is treated as covering its policy's allowed
- * sections, mirroring how the canary resolver reports an in-flight batch.
+ * Sections a running `drift.remediate` job covers on this instance: exactly the `sections` recorded
+ * on its payload at enqueue (the handler never remediates outside them). A job queued before the
+ * payload carried `sections` falls back to the policy's allowed sections, the handler's upper bound.
  */
-function resolveDriftRemediateSections(job: JobQueueRecord, instance: { id: number; type: string }) {
+function resolveDriftRemediateSections(
+  job: JobQueueRecord,
+  instance: { id: number; type: string }
+): readonly ArrSyncSection[] {
   if (job.status !== 'running' || Number(job.payload.instanceId) !== instance.id) return [];
+  const payload: Record<string, unknown> = job.payload;
+  if (Array.isArray(payload.sections)) return payload.sections.filter(isArrSyncSection);
   if (!isSyncPreviewArrType(instance.type)) return [];
   return driftRemediationPolicyQueries.get(instance.id, instance.type).allowedSections.filter(isArrSyncSection);
 }

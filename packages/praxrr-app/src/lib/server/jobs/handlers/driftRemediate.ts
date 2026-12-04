@@ -6,7 +6,8 @@
  *      signature the job was queued for (the "never writes unless drifted" double check);
  *   2. claim the signature (`markAutoAttempt`, value-guarded on the stored signature) before any
  *      I/O — one attempt per signature;
- *   3. create a drift-tagged reviewed preview for the target sections;
+ *   3. create a drift-tagged reviewed preview for the target sections (the decision's sections
+ *      narrowed to the exact `sections` recorded on the payload at enqueue);
  *   4. drop sections whose preview contains managed deletes, then require the preview's own
  *      alerting signature over the remaining sections to equal the stored one (D12);
  *   5. apply through `applyReviewedPreview` (same core as the human apply route), which records
@@ -63,6 +64,26 @@ const DEFAULT_DEPENDENCIES: DriftRemediateDependencies = {
 interface ValidPayload {
   readonly instanceId: number;
   readonly driftSignature: string;
+  /** Exact sections recorded at enqueue; `null` only for jobs queued before the field existed. */
+  readonly sections: readonly SyncPreviewSection[] | null;
+}
+
+const KNOWN_SECTIONS: ReadonlySet<string> = new Set<SyncPreviewSection>([
+  'qualityProfiles',
+  'delayProfiles',
+  'mediaManagement',
+  'metadataProfiles',
+]);
+
+function isSyncPreviewSection(value: unknown): value is SyncPreviewSection {
+  return typeof value === 'string' && KNOWN_SECTIONS.has(value);
+}
+
+/** `undefined` = field absent (legacy job); `null` = present but malformed; else the sections. */
+function readSections(raw: unknown): SyncPreviewSection[] | null | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw) || raw.length === 0 || !raw.every(isSyncPreviewSection)) return null;
+  return [...new Set(raw)];
 }
 
 function readPayload(job: JobQueueRecord): ValidPayload | null {
@@ -71,7 +92,9 @@ function readPayload(job: JobQueueRecord): ValidPayload | null {
   const signature = payload.driftSignature;
   if (typeof instanceId !== 'number' || !Number.isInteger(instanceId) || instanceId <= 0) return null;
   if (typeof signature !== 'string' || signature.length === 0) return null;
-  return { instanceId, driftSignature: signature };
+  const sections = readSections(payload.sections);
+  if (sections === null) return null;
+  return { instanceId, driftSignature: signature, sections: sections ?? null };
 }
 
 /** Adapt a stored preview snapshot to the shape the pure drift aggregator reads. */
@@ -191,6 +214,19 @@ export function createDriftRemediateHandler(overrides: Partial<DriftRemediateDep
     if (!row || row.driftSignature !== payload.driftSignature) {
       return { status: 'cancelled', target: instance.name, decision: 'Not remediated: drift signature changed' };
     }
+    // Never touch a section outside the ones recorded at enqueue (the sync page reports exactly
+    // those as in progress); a policy change since enqueue can only narrow the attempt.
+    const recorded = payload.sections === null ? null : new Set(payload.sections);
+    const targetSections = recorded
+      ? decision.sections.filter((section) => recorded.has(section))
+      : [...decision.sections];
+    if (targetSections.length === 0) {
+      return {
+        status: 'cancelled',
+        target: instance.name,
+        decision: 'Not remediated: no recorded section is still eligible',
+      };
+    }
 
     // 2. Claim the single attempt for this signature before any I/O. The claim is value-guarded on
     //    the stored signature, so a false result is either a prior attempt or drift that moved on.
@@ -213,7 +249,7 @@ export function createDriftRemediateHandler(overrides: Partial<DriftRemediateDep
       // 3. Drift-tagged reviewed preview for exactly the target sections. Nothing is written yet.
       const created = await deps.createReviewedPreview({
         instanceId: instance.id,
-        sections: [...decision.sections],
+        sections: [...targetSections],
         driftRemediation: link,
       });
       if (created.kind !== 'ok') {
@@ -224,7 +260,7 @@ export function createDriftRemediateHandler(overrides: Partial<DriftRemediateDep
       // 4. Verify before any write. A section error is transient (nothing written), so the claim is
       //    given back; managed deletes or a real signature mismatch cannot change for this
       //    signature on retry, so those spend the attempt.
-      const verified = verifyPreview(created.preview, decision.sections, row.changes);
+      const verified = verifyPreview(created.preview, targetSections, row.changes);
       if (!verified.ok && verified.reason === 'unverifiable') {
         return releaseClaim(instance.id, signature, instance.name, 'preview sections errored; drift unverifiable');
       }
@@ -321,7 +357,7 @@ export function createDriftRemediateHandler(overrides: Partial<DriftRemediateDep
       } catch {
         /* recording is best-effort after a failure */
       }
-      notifyDriftRemediation({ ...notifyBase, kind: 'failed', sections: decision.sections, syncHistoryId: null });
+      notifyDriftRemediation({ ...notifyBase, kind: 'failed', sections: targetSections, syncHistoryId: null });
       return { status: 'failure', failureCode: 'internalError', target: instance.name };
     }
   };
