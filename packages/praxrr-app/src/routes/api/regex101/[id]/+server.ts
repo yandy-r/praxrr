@@ -53,24 +53,66 @@ async function runRegexTests(pattern: string, tests: Regex101TestDefinition[]): 
   );
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function decodeSnippet(text: string): Regex101Snippet | undefined {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch (err) {
+    if (err instanceof SyntaxError) return undefined;
+    throw err;
+  }
+
+  if (!isRecord(data)) return undefined;
+  const { permalinkFragment, version, regex, flags, flavor, unitTests } = data;
+  if (
+    typeof permalinkFragment !== 'string' ||
+    typeof version !== 'number' ||
+    typeof regex !== 'string' ||
+    (flags != null && typeof flags !== 'string') ||
+    (flavor != null && typeof flavor !== 'string') ||
+    (unitTests != null && !Array.isArray(unitTests))
+  ) {
+    return undefined;
+  }
+
+  const tests: Regex101TestDefinition[] = [];
+  for (const test of unitTests ?? []) {
+    if (!isRecord(test)) return undefined;
+    const { description, testString, criteria } = test;
+    if (
+      (description != null && typeof description !== 'string') ||
+      (testString != null && typeof testString !== 'string') ||
+      (criteria != null && typeof criteria !== 'string')
+    ) {
+      return undefined;
+    }
+
+    const expected = criteria || 'DOES_MATCH';
+    // regex101 also supports assertions that the parser's boolean match result cannot evaluate.
+    if (expected !== 'DOES_MATCH' && expected !== 'DOES_NOT_MATCH') continue;
+    tests.push({ description: description ?? '', testString: testString ?? '', criteria: expected });
+  }
+
+  return { permalinkFragment, version, regex, flags: flags ?? '', flavor: flavor || 'pcre2', unitTests: tests };
+}
+
 function getCachedSnippet(id: string): Regex101Snippet | undefined {
   const cached = regex101CacheQueries.get(id);
   if (!cached) return undefined;
 
-  const snippet: Regex101Response = JSON.parse(cached.response);
-  if (!snippet.unitTests.some((test) => 'actual' in test || 'passed' in test)) {
-    return snippet;
-  }
+  const snippet = decodeSnippet(cached.response);
+  if (!snippet) return undefined;
 
-  // Older entries stored parser outcomes alongside the snippet.
-  const unitTests = snippet.unitTests.map(({ description, testString, criteria }) => ({
-    description,
-    testString,
-    criteria,
-  }));
-  const cleaned = { ...snippet, unitTests };
-  regex101CacheQueries.set(id, JSON.stringify(cleaned));
-  return cleaned;
+  // Rewrite legacy entries to drop saved parser outcomes.
+  const normalized = JSON.stringify(snippet);
+  if (normalized !== cached.response) {
+    regex101CacheQueries.set(id, normalized);
+  }
+  return snippet;
 }
 
 async function fetchSnippet(id: string, fetch: typeof globalThis.fetch): Promise<Regex101Snippet> {
@@ -100,26 +142,10 @@ async function fetchSnippet(id: string, fetch: typeof globalThis.fetch): Promise
     throw error(response.status, `Failed to fetch from regex101: ${response.statusText}`);
   }
 
-  const data = await response.json();
-  await logger.debug('regex101 API response', {
-    source: 'Regex101API',
-    meta: data,
-  });
-
-  const unitTests: Regex101TestDefinition[] = (data.unitTests || []).map((test: Record<string, unknown>) => ({
-    description: test.description || '',
-    testString: test.testString || '',
-    criteria: (test.criteria as string) || 'DOES_MATCH',
-  }));
-
-  const snippet: Regex101Snippet = {
-    permalinkFragment: data.permalinkFragment,
-    version: data.version,
-    regex: data.regex,
-    flags: data.flags || '',
-    flavor: data.flavor || 'pcre2',
-    unitTests,
-  };
+  const snippet = decodeSnippet(await response.text());
+  if (!snippet) {
+    throw error(502, 'Invalid regex101 snippet');
+  }
 
   regex101CacheQueries.set(id, JSON.stringify(snippet));
   return snippet;

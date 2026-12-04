@@ -1,10 +1,11 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- SvelteKit app ambient types for route tests
 /// <reference path="../../app.d.ts" />
 
-import { assertEquals } from '@std/assert';
+import { assert, assertEquals, assertRejects } from '@std/assert';
+import { isHttpError } from '@sveltejs/kit';
 import { regex101CacheQueries } from '$db/queries/regex101Cache.ts';
 import { getClient } from '$lib/server/utils/arr/parser/transport.ts';
-import { GET, type Regex101Response } from '../../routes/api/regex101/[id]/+server.ts';
+import { GET, type Regex101Response, type Regex101UnitTest } from '../../routes/api/regex101/[id]/+server.ts';
 
 const id = 'example/2';
 const snippet = {
@@ -31,7 +32,8 @@ async function withRegex101Route(
     fetchedUrls: string[];
     cache: Map<string, string>;
     matchWith: (match: ParserMatch) => void;
-  }) => Promise<void>
+  }) => Promise<void>,
+  upstream: unknown = snippet
 ): Promise<void> {
   const parser = getClient();
   const originalMatch = parser.match;
@@ -49,7 +51,7 @@ async function withRegex101Route(
 
   const fetch: typeof globalThis.fetch = (input) => {
     fetchedUrls.push(String(input));
-    return Promise.resolve(Response.json(snippet));
+    return Promise.resolve(Response.json(upstream));
   };
   const fetchSnippet = async (): Promise<Regex101Response> => {
     const response = await GET({ params: { id }, fetch } as Parameters<typeof GET>[0]);
@@ -128,4 +130,66 @@ Deno.test('regex101 drops legacy cached outcomes even while the parser is unavai
     assertEquals(JSON.parse(cache.get(id) ?? 'null'), snippet);
     assertEquals(fetchedUrls, []);
   });
+});
+
+Deno.test('regex101 keeps supported assertions and defaults when other criteria are present', async () => {
+  const upstream = {
+    permalinkFragment: snippet.permalinkFragment,
+    version: snippet.version,
+    regex: snippet.regex,
+    unitTests: [
+      {},
+      snippet.unitTests[1],
+      { testString: 'one', criteria: 'STARTS_WITH' },
+      { testString: 'one', criteria: 'UNKNOWN' },
+    ],
+  };
+
+  await withRegex101Route(async ({ fetchSnippet, cache, matchWith }) => {
+    const tested: string[] = [];
+    matchWith((text) => {
+      tested.push(text);
+      return Promise.resolve({ results: { [snippet.regex]: false } });
+    });
+
+    const result = await fetchSnippet();
+    const defaultTest: Regex101UnitTest = { description: '', testString: '', criteria: 'DOES_MATCH' };
+    assertEquals(result.flags, '');
+    assertEquals(result.flavor, 'pcre2');
+    assertEquals(result.unitTests, [
+      { ...defaultTest, actual: false, passed: false },
+      { ...snippet.unitTests[1], actual: false, passed: true },
+    ]);
+    assertEquals(tested, ['', 'two']);
+    assertEquals(JSON.parse(cache.get(id) ?? 'null').unitTests, [defaultTest, snippet.unitTests[1]]);
+  }, upstream);
+});
+
+Deno.test('regex101 recovers from an invalid cached snippet', async () => {
+  await withRegex101Route(async ({ fetchSnippet, fetchedUrls, cache, matchWith }) => {
+    cache.set(id, JSON.stringify({ ...snippet, regex: null }));
+    matchWith(parserUnavailable);
+
+    assertEquals(await fetchSnippet(), snippet);
+    assertEquals(fetchedUrls.length, 1);
+    assertEquals(JSON.parse(cache.get(id) ?? 'null'), snippet);
+  });
+});
+
+Deno.test('regex101 rejects a malformed upstream snippet without caching it', async () => {
+  await withRegex101Route(
+    async ({ fetchSnippet, cache, matchWith }) => {
+      let parserCalls = 0;
+      matchWith(() => {
+        parserCalls++;
+        return Promise.resolve({ results: {} });
+      });
+
+      const error = await assertRejects(fetchSnippet);
+      assert(isHttpError(error, 502));
+      assertEquals(cache.has(id), false);
+      assertEquals(parserCalls, 0);
+    },
+    { ...snippet, unitTests: [{ ...snippet.unitTests[0], testString: 42 }] }
+  );
 });
