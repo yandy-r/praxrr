@@ -96,7 +96,6 @@ export interface UpgradeJobLog {
 
   library: {
     totalItems: number;
-    fetchedFromCache: boolean;
     fetchDurationMs: number;
   };
 

@@ -55,7 +55,6 @@ function rowToLog(row: UpgradeRunRow): UpgradeJobLog {
 
     library: {
       totalItems: row.library_total,
-      fetchedFromCache: row.library_cached === 1,
       fetchDurationMs: row.library_fetch_ms,
     },
 
@@ -113,7 +112,7 @@ export const upgradeRunsQueries = {
       log.config.selectedFilter,
       log.filter.id,
       log.library.totalItems,
-      log.library.fetchedFromCache ? 1 : 0,
+      0, // library_cached deprecated: there is no library cache, kept for backwards compatibility
       log.library.fetchDurationMs,
       log.filter.matchedCount,
       log.filter.afterCooldown,
