@@ -227,28 +227,28 @@ func (guard *requestGuard) ServeHTTP(writer http.ResponseWriter, request *http.R
 		return
 	}
 
+	status, class := http.StatusServiceUnavailable, "server_capacity"
 	select {
 	case guard.admission <- struct{}{}:
 		defer func() { <-guard.admission }()
-	case <-requestContext.Done():
-		status, _ := requestContextFailure(requestContext.Err())
-		writeEmpty(tracked, status)
+		guard.next.ServeHTTP(tracked, request)
 		return
+	case <-requestContext.Done():
+		status, class = requestContextFailure(requestContext.Err())
 	default:
 		tracked.Header().Set("Retry-After", retryAfterBusy)
-		writeEmpty(tracked, http.StatusServiceUnavailable)
-		if guard.logger != nil {
-			guard.logger.Log(
-				requestContext,
-				slog.LevelWarn,
-				"parser request rejected",
-				slog.Uint64("request_id", id),
-				slog.String("error_class", "server_capacity"),
-			)
-		}
-		return
 	}
-	guard.next.ServeHTTP(tracked, request)
+	writeEmpty(tracked, status)
+	if guard.logger != nil {
+		guard.logger.Log(
+			requestContext,
+			slog.LevelWarn,
+			"parser request rejected",
+			slog.Uint64("request_id", id),
+			slog.Int("status", status),
+			slog.String("error_class", class),
+		)
+	}
 }
 
 type trackingResponseWriter struct {

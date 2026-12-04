@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net"
@@ -190,6 +191,51 @@ func (matcher deadlineBatchMatcher) MatchPatternsBatch(ctx context.Context, text
 		return contract.NewBatchMatchResponse(), ctx.Err()
 	}
 	return matcher.matchService.MatchPatternsBatch(ctx, texts, patterns)
+}
+
+func TestRequestGuardLogsInterruptedRequestsAtCapacity(t *testing.T) {
+	cancelled, cancel := context.WithCancel(t.Context())
+	cancel()
+	expired, expire := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
+	defer expire()
+
+	tests := []struct {
+		name   string
+		ctx    context.Context
+		status int
+		class  string
+	}{
+		{"cancelled", cancelled, http.StatusServiceUnavailable, "request_cancelled"},
+		{"expired", expired, http.StatusGatewayTimeout, "request_timeout"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			var logs bytes.Buffer
+			logger := slog.New(slog.NewJSONHandler(&logs, nil))
+			guard := newRequestGuard(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+				t.Fatal("interrupted request reached the handler at capacity")
+			}), 1, time.Second, logger)
+			guard.admission <- struct{}{}
+			request := httptest.NewRequestWithContext(test.ctx, http.MethodPost, "/match", nil)
+			response := httptest.NewRecorder()
+
+			guard.ServeHTTP(response, request)
+
+			if response.Code != test.status {
+				t.Fatalf("status = %d, want %d", response.Code, test.status)
+			}
+			var entry struct {
+				Status int    `json:"status"`
+				Class  string `json:"error_class"`
+			}
+			if err := json.Unmarshal(logs.Bytes(), &entry); err != nil {
+				t.Fatalf("decode guard rejection log: %v", err)
+			}
+			if entry.Status != test.status || entry.Class != test.class {
+				t.Fatalf("guard rejection log = %+v, want %d %s", entry, test.status, test.class)
+			}
+		})
+	}
 }
 
 func TestServerRecoversWithoutLoggingRequestContent(t *testing.T) {
