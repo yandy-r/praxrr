@@ -847,6 +847,7 @@ Deno.test('trashGuideSync handler schedules a retry for transient git/network fa
       assertEquals(typeof result.rescheduleAt, 'string', `rescheduleAt type for "${message}"`);
       // A bounded retry of this run keeps the queue row's attempt count (YAN-1709).
       assertEquals(result.status === 'failure' && result.retry, true, `retry flag for "${message}"`);
+      assertEquals(typeof result.reschedulePayload?.runToken, 'string', `runToken type for "${message}"`);
       assert(result.reschedulePayload?.runToken !== 'tok-80', `fresh runToken for "${message}"`);
       assertEquals(warnCalls, 1, `warn count for "${message}"`);
       assertEquals(errorCalls, 1, `error count for "${message}"`);
