@@ -4,6 +4,7 @@
 
 import type { PCDCache } from '$pcd/index.ts';
 import { writeOperation, type OperationLayer } from '$pcd/index.ts';
+import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
 import type { LidarrNamingRow, RadarrNamingRow, SonarrNamingRow } from '$shared/pcd/display.ts';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
 import { colonReplacementToDb, multiEpisodeStyleToDb } from '$shared/pcd/mediaManagement.ts';
@@ -30,11 +31,7 @@ export async function createRadarrNaming(options: CreateRadarrNamingOptions) {
   const db = cache.kb;
 
   // Check if name already exists
-  const existing = await db
-    .selectFrom(RADARR_NAMING_TABLE)
-    .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-    .select('name')
-    .executeTakeFirst();
+  const existing = await findNameConflict(cache, RADARR_NAMING_TABLE, input.name);
 
   if (existing) {
     throw new Error(`A radarr naming config with name "${input.name}" already exists`);
@@ -104,11 +101,7 @@ async function createSonarrNamingInternal(options: CreateSonarrNamingOptions, na
   const db = cache.kb;
   const normalizedType = 'Sonarr';
 
-  const existing = await db
-    .selectFrom(SONARR_NAMING_TABLE)
-    .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-    .select('name')
-    .executeTakeFirst();
+  const existing = await findNameConflict(cache, SONARR_NAMING_TABLE, input.name);
 
   if (existing) {
     throw new Error(`A ${namingType} naming config with name "${input.name}" already exists`);
@@ -212,11 +205,7 @@ export async function createLidarrNaming(options: CreateLidarrNamingOptions) {
   const db = cache.kb;
   const tableName = LIDARR_NAMING_TABLE as keyof PCDDatabase;
 
-  const existing = await db
-    .selectFrom(tableName)
-    .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-    .select('name')
-    .executeTakeFirst();
+  const existing = await findNameConflict(cache, LIDARR_NAMING_TABLE, input.name);
 
   if (existing) {
     throw new Error(`A lidarr naming config with name "${input.name}" already exists`);

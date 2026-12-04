@@ -4,6 +4,7 @@
 
 import type { PCDCache } from '$pcd/index.ts';
 import { writeOperation, type OperationLayer } from '$pcd/index.ts';
+import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { RadarrMediaSettingsRow } from '$shared/pcd/display.ts';
 
@@ -25,11 +26,7 @@ export async function createRadarrMediaSettings(options: CreateMediaSettingsOpti
   const db = cache.kb;
 
   // Check if name already exists
-  const existing = await db
-    .selectFrom('radarr_media_settings')
-    .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-    .select('name')
-    .executeTakeFirst();
+  const existing = await findNameConflict(cache, 'radarr_media_settings', input.name);
 
   if (existing) {
     throw new Error(`A radarr media settings config with name "${input.name}" already exists`);
@@ -70,11 +67,7 @@ export async function createSonarrMediaSettings(options: CreateMediaSettingsOpti
   const db = cache.kb;
 
   // Check if name already exists
-  const existing = await db
-    .selectFrom('sonarr_media_settings')
-    .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-    .select('name')
-    .executeTakeFirst();
+  const existing = await findNameConflict(cache, 'sonarr_media_settings', input.name);
 
   if (existing) {
     throw new Error(`A sonarr media settings config with name "${input.name}" already exists`);
@@ -115,11 +108,7 @@ export async function createLidarrMediaSettings(options: CreateMediaSettingsOpti
   const db = cache.kb;
 
   const tableName = 'lidarr_media_settings' as keyof PCDDatabase;
-  const existing = await db
-    .selectFrom(tableName)
-    .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-    .select('name')
-    .executeTakeFirst();
+  const existing = await findNameConflict(cache, 'lidarr_media_settings', input.name);
 
   if (existing) {
     throw new Error(`A lidarr media settings config with name "${input.name}" already exists`);
