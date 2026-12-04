@@ -27,7 +27,7 @@ const DATABASE_ID = 4670;
 const SCHEMA_SQL = Deno.readTextFileSync(new URL('../../../../../praxrr-schema/ops/0.schema.sql', import.meta.url));
 
 const SEED_SQL = `
-INSERT INTO custom_formats (name) VALUES ('hdr'), ('ÄRGER');
+INSERT INTO custom_formats (name) VALUES ('hdr'), ('ÄRGER'), ('straße');
 INSERT INTO quality_profiles (name) VALUES ('hdr'), ('ÄRGER');
 INSERT INTO delay_profiles (name, preferred_protocol, usenet_delay, torrent_delay)
 VALUES ('hdr', 'prefer_usenet', 0, 0), ('ÄRGER', 'prefer_usenet', 0, 0);
@@ -60,6 +60,8 @@ async function idByName(cache: PCDCache, table: 'custom_formats' | 'quality_prof
 Deno.test('foldName applies Unicode case folding', () => {
   assertEquals(foldName('ÄRGER'), foldName('ärger'));
   assertEquals(foldName('Straße'), foldName('STRASSE'));
+  assertEquals(foldName('straße'), foldName('STRAẞE'));
+  assertEquals(foldName('STRAẞE'), foldName('STRASSE'));
   assertEquals(foldName('ΟΔΟΣ'), foldName('οδος'));
   assert(foldName('hdr') !== foldName('hdr10'));
 });
@@ -69,6 +71,8 @@ Deno.test('findNameConflict excludes the current row and folds non-ASCII names',
     assertEquals(await findNameConflict(cache, 'custom_formats', 'HDR'), 'hdr');
     assertEquals(await findNameConflict(cache, 'custom_formats', 'HDR', 'hdr'), undefined);
     assertEquals(await findNameConflict(cache, 'custom_formats', 'ärger'), 'ÄRGER');
+    assertEquals(await findNameConflict(cache, 'custom_formats', 'STRAẞE'), 'straße');
+    assertEquals(await findNameConflict(cache, 'custom_formats', 'Strasse'), 'straße');
     assertEquals(await findNameConflict(cache, 'custom_formats', 'new name'), undefined);
   });
 });

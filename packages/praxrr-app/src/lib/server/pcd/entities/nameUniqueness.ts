@@ -13,11 +13,13 @@ export type UniquelyNamedTable = 'custom_formats' | 'quality_profiles' | 'delay_
 /**
  * Fold a name for case-insensitive comparison.
  *
- * Upper-casing first applies Unicode special casing (`ß` -> `SS`, `ſ` -> `S`, final `ς` -> `Σ`),
- * so lower-casing the result approximates full Unicode case folding.
+ * Lower-casing first maps characters with no upper-case special casing to a form that has one
+ * (capital sharp `ẞ` -> `ß`). Upper-casing then applies Unicode special casing (`ß` -> `SS`,
+ * `ſ` -> `S`, final `ς` -> `Σ`), and the last lower-casing gives one comparable form. Together
+ * they approximate full Unicode case folding.
  */
 export function foldName(name: string): string {
-  return name.toUpperCase().toLowerCase();
+  return name.toLowerCase().toUpperCase().toLowerCase();
 }
 
 /**
