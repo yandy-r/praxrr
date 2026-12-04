@@ -1,86 +1,37 @@
 <script lang="ts">
   import StatusCard from './components/StatusCard.svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import QualityProfileDiff from './components/QualityProfileDiff.svelte';
-  import SectionRenderer from './components/SectionRenderer.svelte';
   import ActionsBar from '$ui/actions/ActionsBar.svelte';
   import ActionButton from '$ui/actions/ActionButton.svelte';
   import Modal from '$ui/modal/Modal.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import CodeBlock from '$ui/meta/CodeBlock.svelte';
-  import { Check, ArrowDown, ExternalLink, FileText, Loader2, Upload, Trash2, Wrench } from 'lucide-svelte';
+  import { Check, ArrowDown, Loader2, Upload, Trash2, Wrench } from 'lucide-svelte';
   import IconCheckbox from '$ui/form/IconCheckbox.svelte';
   import { afterNavigate } from '$app/navigation';
   import { deserialize } from '$app/forms';
   import { alertStore } from '$alerts/store';
   import type { PageData } from './$types';
-  import type { GitStatus, RepoInfo, IncomingChanges, Commit } from '$utils/git/types';
-  import type { Column } from '$ui/table/types';
+  import type { GitStatus, RepoInfo, IncomingChanges } from '$utils/git/types';
   import type { DraftEntityChange } from './components/types';
-  import { parseUTC } from '$shared/utils/dates';
   import type { components } from '$api/v1.d.ts';
-  import SnapshotDiff from '$ui/snapshots/SnapshotDiff.svelte';
   import FetchErrorNotice from '../FetchErrorNotice.svelte';
   import type { GitFetchFailure } from '$utils/git/errors';
+  import {
+    buildSelectionKey,
+    buildGroupMap,
+    getGroupKeys,
+    buildDependencyMap,
+    buildAutoSelectedKeys,
+    formatEntity,
+  } from './components/changesHelpers';
+  import type { ActionResult, ExportPreview } from './components/exportTypes';
+  import IncomingCommitsTable from './components/IncomingCommitsTable.svelte';
+  import IncomingPreviewPanel from './components/IncomingPreviewPanel.svelte';
+  import OutgoingTableSkeleton from './components/OutgoingTableSkeleton.svelte';
+  import OutgoingChangesTable from './components/OutgoingChangesTable.svelte';
+  import ExportPreviewBody from './components/ExportPreviewBody.svelte';
 
   type IncomingPreview = components['schemas']['IncomingPreview'];
 
   export let data: PageData;
-
-  type ExportPreflightChecks = {
-    repoExists: boolean;
-    manifestValid: boolean;
-    remoteReachable: boolean;
-    clean: boolean;
-    upToDate: boolean;
-    ahead: number;
-    behind: number;
-    identitySet: boolean;
-    canWriteToBase: boolean;
-    branch: string | null;
-  };
-
-  type ExportPreview = {
-    ok: boolean;
-    errors: string[];
-    checks: ExportPreflightChecks;
-    status?: GitStatus;
-    filename?: string;
-    filepath?: string;
-    content?: string;
-    contentHash?: string;
-    opIds?: number[];
-    opCount?: number;
-    filePaths?: string[];
-    exportedAt?: string;
-    commitMessage?: string;
-    gitIdentity?: { name: string; email: string };
-  };
-
-  type ActionResult = {
-    type?: 'success' | 'redirect' | 'failure' | 'error';
-    success?: boolean;
-    error?: string;
-    message?: string;
-    preview?: ExportPreview;
-    dropped?: number;
-    alreadyRunning?: boolean;
-    queued?: boolean;
-    job?: { id?: string | number };
-    data?: {
-      success?: boolean;
-      error?: string;
-      message?: string;
-      preview?: ExportPreview;
-      dropped?: number;
-      fileCount?: number;
-      filename?: string;
-      alreadyRunning?: boolean;
-      queued?: boolean;
-      job?: { id?: string | number };
-    };
-  };
-
   let loading = true;
   let pulling = false;
   let status: GitStatus | null = null;
@@ -235,44 +186,12 @@
     return selectedChanges.filter((change) => change.entity === 'file').map((change) => change.name);
   }
 
-  function buildSelectionKey(opIds: number[]): string {
-    return [...opIds].sort((a, b) => a - b).join(',');
-  }
-
-  function buildGroupMap(changes: DraftEntityChange[]): Map<string, string[]> {
-    const map = new Map<string, string[]>();
-    for (const change of changes) {
-      if (!change.groupId) continue;
-      const list = map.get(change.groupId) ?? [];
-      list.push(change.key);
-      map.set(change.groupId, list);
-    }
-    return map;
-  }
-
-  function getGroupKeys(change: DraftEntityChange, map: Map<string, string[]>): string[] {
-    if (!change.groupId) return [change.key];
-    return map.get(change.groupId) ?? [change.key];
-  }
-
   function getSelectableGroupKeys(change: DraftEntityChange, map: Map<string, string[]>): string[] {
     const keys = getGroupKeys(change, map);
     return keys.filter((key) => {
       const entry = changeByKey.get(key);
       return entry && !entry.generated;
     });
-  }
-
-  function buildDependencyMap(changes: DraftEntityChange[]): Map<string, string[]> {
-    const map = new Map<string, string[]>();
-    for (const change of changes) {
-      if (!change.requires || change.requires.length === 0) continue;
-      map.set(
-        change.key,
-        change.requires.map((requirement) => requirement.key)
-      );
-    }
-    return map;
   }
 
   function expandSelection(keys: Set<string>): Set<string> {
@@ -302,16 +221,6 @@
     }
 
     return expanded;
-  }
-
-  function buildAutoSelectedKeys(currentSelected: Set<string>, primaryKeys: Set<string>): Set<string> {
-    const autoSelected = new Set<string>();
-    for (const key of currentSelected) {
-      if (!primaryKeys.has(key)) {
-        autoSelected.add(key);
-      }
-    }
-    return autoSelected;
   }
 
   function buildDropKeys(): Set<string> {
@@ -634,19 +543,6 @@
     }
   }
 
-  function getConflictOutcome(conflict: IncomingPreview['predictedConflicts'][number]): {
-    label: string;
-    variant: 'warning' | 'danger' | 'info';
-  } {
-    if (conflict.kind === 'aligned') {
-      return { label: 'Will auto-align (local change dropped)', variant: 'info' };
-    }
-    if (conflict.autoResolvable) {
-      return { label: 'Will conflict — auto-overridden on pull', variant: 'warning' };
-    }
-    return { label: 'Will conflict — needs your decision', variant: 'danger' };
-  }
-
   async function handleRepair() {
     repairing = true;
     try {
@@ -670,108 +566,6 @@
       repairing = false;
     }
   }
-
-  function formatTitle(value: string): string {
-    const trimmed = value.replace(/[_-]+/g, ' ').trim();
-    return trimmed.replace(/\b\w/g, (char) => char.toUpperCase());
-  }
-
-  function formatOperation(op: string | null): string {
-    if (!op) return '-';
-    return formatTitle(op);
-  }
-
-  function getOperationClass(op: string | null): string {
-    switch (op) {
-      case 'create':
-        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
-      case 'update':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
-      case 'delete':
-        return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
-      default:
-        return 'bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200';
-    }
-  }
-
-  function formatEntity(entity: string | null): string {
-    if (!entity) return '-';
-    return formatTitle(entity);
-  }
-
-  function parseDate(dateStr: string): Date | null {
-    const parsed = parseUTC(dateStr) ?? new Date(dateStr);
-    if (Number.isNaN(parsed.getTime())) return null;
-    return parsed;
-  }
-
-  function getDateSortValue(dateStr: string): number {
-    const parsed = parseDate(dateStr);
-    return parsed ? parsed.getTime() : Number.NEGATIVE_INFINITY;
-  }
-
-  function formatDate(dateStr: string): string {
-    const date = parseDate(dateStr);
-    if (!date) return '-';
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffMs < 0) return date.toLocaleDateString();
-    if (diffDays === 0) {
-      const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-      if (diffHours === 0) {
-        const diffMins = Math.floor(diffMs / (1000 * 60));
-        return `${diffMins}m ago`;
-      }
-      return `${diffHours}h ago`;
-    }
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 7) return `${diffDays}d ago`;
-
-    return date.toLocaleDateString();
-  }
-
-  function formatExportedAt(value: string | null | undefined): string {
-    if (!value) return '-';
-    const parsed = parseUTC(value);
-    const date = parsed ?? new Date(value);
-    if (Number.isNaN(date.getTime())) return value;
-    return date.toLocaleString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }
-
-  function getCommitUrl(hash: string): string {
-    return `${data.database.repository_url}/commit/${hash}`;
-  }
-
-  const incomingColumns: Column<Commit>[] = [
-    { key: 'shortHash', header: 'Commit', width: 'w-24' },
-    { key: 'message', header: 'Message' },
-    { key: 'author', header: 'Author', width: 'w-40' },
-    {
-      key: 'date',
-      header: 'Date',
-      width: 'w-28',
-      align: 'right',
-      sortable: true,
-      sortAccessor: (row) => getDateSortValue(row.date),
-    },
-  ];
-
-  const outgoingColumns: Column<DraftEntityChange>[] = [
-    { key: 'select', header: '', width: 'w-12', align: 'center', hideOnMobile: true },
-    { key: 'operation', header: 'Operation', width: 'w-28' },
-    { key: 'entity', header: 'Entity', width: 'w-36' },
-    { key: 'name', header: 'Name' },
-    { key: 'summary', header: 'Summary' },
-    { key: 'updatedAt', header: 'Updated', width: 'w-28', align: 'right' },
-  ];
 </script>
 
 <svelte:head>
@@ -868,60 +662,7 @@
         </p>
       </div>
     {:else}
-      <ExpandableTable
-        columns={incomingColumns}
-        data={incomingChanges.commits}
-        getRowId={(row) => row.hash}
-        emptyMessage="No incoming changes"
-        responsive
-      >
-        <svelte:fragment slot="cell" let:row let:column>
-          {#if column.key === 'shortHash'}
-            <a
-              href={getCommitUrl(row.hash)}
-              target="_blank"
-              rel="noopener noreferrer"
-              on:click|stopPropagation
-              class="text-accent-600 dark:text-accent-400 inline-flex items-center gap-1.5 font-mono text-xs hover:underline"
-            >
-              {row.shortHash}
-              <ExternalLink size={12} />
-            </a>
-          {:else if column.key === 'message'}
-            <span class="line-clamp-1 text-sm text-neutral-900 dark:text-neutral-100">
-              {row.message}
-            </span>
-          {:else if column.key === 'author'}
-            <span class="text-sm text-neutral-600 dark:text-neutral-400">
-              {row.author}
-            </span>
-          {:else if column.key === 'date'}
-            <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-              {formatDate(row.date)}
-            </span>
-          {/if}
-        </svelte:fragment>
-
-        <svelte:fragment slot="expanded" let:row>
-          <div class="space-y-2">
-            <div class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-              <FileText size={14} />
-              <span>{row.files.length} file{row.files.length !== 1 ? 's' : ''} changed</span>
-            </div>
-            {#if row.files.length > 0}
-              <div class="grid gap-1">
-                {#each row.files as file}
-                  <code
-                    class="block rounded bg-neutral-100 px-2 py-1 font-mono text-xs text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-                  >
-                    {file}
-                  </code>
-                {/each}
-              </div>
-            {/if}
-          </div>
-        </svelte:fragment>
-      </ExpandableTable>
+      <IncomingCommitsTable commits={incomingChanges.commits} repositoryUrl={data.database.repository_url} />
 
       {#if previewLoading}
         <p class="sr-only" aria-live="polite">Building incoming preview…</p>
@@ -933,128 +674,7 @@
           changes, {incomingPreview.predictedConflicts.length} predicted conflicts
         </p>
       {/if}
-      <div class="mt-4 space-y-4">
-        {#if previewLoading}
-          <div
-            class="flex items-center gap-2 rounded-lg border border-neutral-200 p-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400"
-            role="status"
-          >
-            <Loader2 size={16} class="animate-spin" />
-            Building incoming preview…
-          </div>
-        {:else if previewStale}
-          <div
-            class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200"
-          >
-            <span>The repository changed while the preview was being built. Retry to get a current preview.</span>
-            <button
-              type="button"
-              on:click={handlePreviewIncoming}
-              class="rounded-md border border-amber-400 px-3 py-1 text-sm font-medium transition-colors hover:bg-amber-100 dark:border-amber-600 dark:hover:bg-amber-900/40"
-            >
-              Retry preview
-            </button>
-          </div>
-        {:else if incomingPreview}
-          <div class="space-y-4">
-            <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Incoming preview</h3>
-
-            {#if !incomingPreview.available}
-              <div
-                class="rounded-lg border border-dashed border-neutral-300 p-4 text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400"
-              >
-                Preview is not available for this database{incomingPreview.unavailableReason === 'local_source'
-                  ? ' because it uses a local source with no upstream to compare against'
-                  : ''}.
-              </div>
-            {:else}
-              {#if incomingPreview.commitsAhead > 0}
-                <div
-                  class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200"
-                  role="alert"
-                >
-                  The local branch has diverged from upstream ({incomingPreview.commitsAhead} local commit{incomingPreview.commitsAhead ===
-                  1
-                    ? ''
-                    : 's'} ahead). The pull itself may not fast-forward.
-                </div>
-              {/if}
-
-              <SnapshotDiff
-                sections={incomingPreview.sections}
-                summary={incomingPreview.summary}
-                desiredLabel="After pull"
-                emptyMessage="Pulling would make no entity changes."
-              />
-
-              <div class="space-y-2">
-                <h4 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Predicted conflicts</h4>
-                {#if incomingPreview.predictedConflicts.length === 0}
-                  <p class="text-sm text-neutral-500 dark:text-neutral-400">
-                    No conflicts predicted for your local changes.
-                  </p>
-                {:else}
-                  <div class="overflow-x-auto rounded-lg border border-neutral-200 dark:border-neutral-800">
-                    <table class="w-full text-sm">
-                      <caption class="sr-only">Predicted conflicts between local changes and incoming commits</caption>
-                      <thead class="bg-neutral-50 dark:bg-neutral-900">
-                        <tr
-                          class="text-left text-xs font-medium tracking-wide text-neutral-500 uppercase dark:text-neutral-400"
-                        >
-                          <th scope="col" class="px-4 py-2">Entity</th>
-                          <th scope="col" class="px-4 py-2">Op</th>
-                          <th scope="col" class="px-4 py-2">Operation</th>
-                          <th scope="col" class="px-4 py-2">Reason</th>
-                          <th scope="col" class="px-4 py-2">Outcome</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {#each incomingPreview.predictedConflicts as conflict (conflict.opId)}
-                          {@const outcome = getConflictOutcome(conflict)}
-                          <tr class="border-t border-neutral-200 align-top dark:border-neutral-800">
-                            <td class="px-4 py-2">
-                              <span class="text-neutral-900 dark:text-neutral-100">
-                                {conflict.entityName ?? 'Unknown'}
-                              </span>
-                              {#if conflict.entityType}
-                                <span class="ml-1 font-mono text-xs text-neutral-400 dark:text-neutral-500">
-                                  {conflict.entityType}
-                                </span>
-                              {/if}
-                            </td>
-                            <td class="px-4 py-2 font-mono text-xs text-neutral-500 dark:text-neutral-400">
-                              #{conflict.opId}
-                            </td>
-                            <td class="px-4 py-2 text-neutral-700 dark:text-neutral-300">
-                              {conflict.operation ?? '—'}
-                            </td>
-                            <td class="px-4 py-2 font-mono text-xs text-neutral-500 dark:text-neutral-400">
-                              {conflict.conflictReason}
-                            </td>
-                            <td class="px-4 py-2">
-                              <Badge variant={outcome.variant} size="md">{outcome.label}</Badge>
-                            </td>
-                          </tr>
-                        {/each}
-                      </tbody>
-                    </table>
-                  </div>
-                {/if}
-
-                {#each incomingPreview.predictedErrors as predictedError (predictedError.opId)}
-                  <div
-                    class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200"
-                    role="alert"
-                  >
-                    <span class="font-mono text-xs">Op #{predictedError.opId}</span>
-                    could not be evaluated: {predictedError.error}
-                  </div>
-                {/each}
-              </div>
-            {/if}
-          </div>
-        {/if}
-      </div>
+      <IncomingPreviewPanel {previewLoading} {previewStale} {incomingPreview} onRetry={handlePreviewIncoming} />
     {/if}
   </section>
 
@@ -1153,50 +773,7 @@
 
       <!-- Outgoing Table -->
       {#if loading}
-        <div class="overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
-          <table class="w-full">
-            <thead class="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-800">
-              <tr>
-                <th class="w-12 px-4 py-3"></th>
-                <th
-                  class="px-4 py-3 text-left text-xs font-medium tracking-wider text-neutral-700 uppercase dark:text-neutral-300"
-                >
-                  Operation
-                </th>
-                <th
-                  class="px-4 py-3 text-left text-xs font-medium tracking-wider text-neutral-700 uppercase dark:text-neutral-300"
-                >
-                  Entity
-                </th>
-                <th
-                  class="px-4 py-3 text-left text-xs font-medium tracking-wider text-neutral-700 uppercase dark:text-neutral-300"
-                >
-                  Name
-                </th>
-                <th
-                  class="px-4 py-3 text-left text-xs font-medium tracking-wider text-neutral-700 uppercase dark:text-neutral-300"
-                >
-                  File
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-neutral-200 bg-white dark:divide-neutral-800 dark:bg-neutral-900">
-              {#each Array(5) as _}
-                <tr class="animate-pulse">
-                  <td class="px-4 py-3 text-center">
-                    <div
-                      class="mx-auto h-5 w-5 rounded border-2 border-neutral-300 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800"
-                    ></div>
-                  </td>
-                  <td class="px-4 py-3"><div class="h-5 w-16 rounded bg-neutral-200 dark:bg-neutral-700"></div></td>
-                  <td class="px-4 py-3"><div class="h-4 w-20 rounded bg-neutral-200 dark:bg-neutral-700"></div></td>
-                  <td class="px-4 py-3"><div class="h-4 w-32 rounded bg-neutral-200 dark:bg-neutral-700"></div></td>
-                  <td class="px-4 py-3"><div class="h-4 w-28 rounded bg-neutral-200 dark:bg-neutral-700"></div></td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
+        <OutgoingTableSkeleton />
       {:else if draftChanges.length === 0}
         <div
           class="rounded-lg border border-neutral-200 bg-white p-8 text-center dark:border-neutral-800 dark:bg-neutral-900"
@@ -1204,79 +781,7 @@
           <p class="text-neutral-600 dark:text-neutral-400">No unpublished changes</p>
         </div>
       {:else}
-        <ExpandableTable
-          columns={outgoingColumns}
-          data={draftChanges}
-          getRowId={(row) => row.key}
-          emptyMessage="No unpublished changes"
-          responsive
-          chevronPosition="right"
-          expandOnRowClick={false}
-          flushExpanded={true}
-          onRowClick={(row) => toggleRow(row.key)}
-          primaryColumnKey="name"
-          disableExpandWhen={(row) => row.operation === 'delete'}
-        >
-          <svelte:fragment slot="cell" let:row let:column>
-            {#if column.key === 'select'}
-              {#if row.generated}
-                <span class="inline-block h-5 w-5"></span>
-              {:else}
-                <IconCheckbox
-                  label={`Select ${row.name} change`}
-                  checked={selected.has(row.key)}
-                  icon={Check}
-                  color={autoSelectedKeys.has(row.key) ? '#f59e0b' : 'blue'}
-                  variant={autoSelectedKeys.has(row.key) ? 'filled' : 'filled'}
-                  shape="circle"
-                  stopPropagation
-                  on:click={() => toggleRow(row.key)}
-                  title={autoSelectedKeys.has(row.key) ? 'Auto-selected (required by other changes)' : 'Selected'}
-                />
-              {/if}
-            {:else if column.key === 'operation'}
-              <span class="inline-flex rounded px-2 py-0.5 font-mono text-xs {getOperationClass(row.operation)}">
-                {formatOperation(row.operation)}
-              </span>
-            {:else if column.key === 'entity'}
-              <span class="text-sm text-neutral-700 dark:text-neutral-300">
-                {formatEntity(row.entity)}
-              </span>
-            {:else if column.key === 'summary'}
-              <span class="text-sm text-neutral-600 dark:text-neutral-400">
-                {row.summary}
-              </span>
-            {:else if column.key === 'name'}
-              <div class="flex flex-col gap-1">
-                <span class="text-sm font-medium text-neutral-900 dark:text-neutral-100">
-                  {row.name}
-                </span>
-                {#if row.requires && row.requires.length > 0}
-                  <span class="text-xs text-neutral-500 dark:text-neutral-400">
-                    Requires:{' '}
-                    {row.requires
-                      .map((requirement) => `${formatEntity(requirement.entity)} "${requirement.name}"`)
-                      .join(', ')}
-                  </span>
-                {/if}
-              </div>
-            {:else if column.key === 'updatedAt'}
-              <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-                {formatDate(row.updatedAt)}
-              </span>
-            {/if}
-          </svelte:fragment>
-
-          <svelte:fragment slot="expanded" let:row>
-            <div class="px-4 py-3 md:px-6 md:py-4">
-              {#if row.entity === 'quality_profile'}
-                <QualityProfileDiff sections={row.sections} operation={row.operation} />
-              {:else}
-                <SectionRenderer sections={row.sections} operation={row.operation} />
-              {/if}
-            </div>
-          </svelte:fragment>
-        </ExpandableTable>
+        <OutgoingChangesTable {draftChanges} {selected} {autoSelectedKeys} onToggleRow={toggleRow} />
       {/if}
     </section>
   {/if}
@@ -1307,141 +812,15 @@
   on:cancel={handlePreviewCancel}
 >
   <svelte:fragment slot="body">
-    {#if previewing}
-      <div class="flex items-center gap-3 text-sm text-neutral-600 dark:text-neutral-400">
-        <div class="h-4 w-4 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent"></div>
-        Preparing preview...
-      </div>
-    {:else if previewError}
-      <p class="text-sm text-red-600 dark:text-red-400">Preview failed: {previewError}</p>
-    {:else if previewData}
-      <div class="space-y-4">
-        <div class="space-y-1 text-sm text-neutral-600 dark:text-neutral-400">
-          <span class="font-medium text-neutral-900 dark:text-neutral-100">Commit message</span>
-          <code
-            class="block rounded bg-neutral-100 px-3 py-2 font-mono text-xs text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-          >
-            {commitMessage.trim()}
-          </code>
-        </div>
-
-        <div class="flex flex-wrap gap-2 text-sm text-neutral-600 dark:text-neutral-400">
-          {#if previewOpCount > 0 || selectedOpCount > 0}
-            <Badge variant="neutral" size="md" mono>
-              SQL: {previewData.ok ? (previewData.filepath ?? 'ops/unknown.sql') : '-'}
-            </Badge>
-          {/if}
-          <Badge variant="neutral" size="md" mono>
-            Ops: {previewData.ok ? previewOpCount : selectedOpCount}
-          </Badge>
-          {#if (previewData.filePaths?.length ?? 0) > 0}
-            <Badge variant="neutral" size="md" mono>
-              Files: {previewData.filePaths?.length}
-            </Badge>
-          {/if}
-          <Badge variant="neutral" size="md">
-            Exported: {formatExportedAt(previewData.exportedAt)}
-          </Badge>
-          <Badge variant="neutral" size="md">
-            Identity: {previewData.gitIdentity?.name ?? '-'} ({previewData.gitIdentity?.email ?? '-'})
-          </Badge>
-        </div>
-
-        <div
-          class="rounded-lg border border-neutral-200 bg-white p-3 text-sm dark:border-neutral-800 dark:bg-neutral-900"
-        >
-          <div class="mb-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">
-            Preflight
-          </div>
-          <div class="grid gap-2 text-xs text-neutral-600 md:grid-cols-2 dark:text-neutral-400">
-            <div class="flex items-center justify-between">
-              <span>Repo clean</span>
-              <Badge variant={previewData.checks.clean ? 'success' : 'danger'} size="sm">
-                {previewData.checks.clean ? 'OK' : 'Dirty'}
-              </Badge>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>Up to date</span>
-              <Badge variant={previewData.checks.upToDate ? 'success' : 'warning'} size="sm" mono>
-                {previewData.checks.upToDate ? 'OK' : `A${previewData.checks.ahead}/B${previewData.checks.behind}`}
-              </Badge>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>Remote reachable</span>
-              <Badge variant={previewData.checks.remoteReachable ? 'success' : 'danger'} size="sm">
-                {previewData.checks.remoteReachable ? 'OK' : 'Failed'}
-              </Badge>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>Manifest valid</span>
-              <Badge variant={previewData.checks.manifestValid ? 'success' : 'danger'} size="sm">
-                {previewData.checks.manifestValid ? 'OK' : 'Invalid'}
-              </Badge>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>Identity set</span>
-              <Badge variant={previewData.checks.identitySet ? 'success' : 'danger'} size="sm">
-                {previewData.checks.identitySet ? 'OK' : 'Missing'}
-              </Badge>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>Can publish</span>
-              <Badge variant={previewData.checks.canWriteToBase ? 'success' : 'danger'} size="sm">
-                {previewData.checks.canWriteToBase ? 'OK' : 'Blocked'}
-              </Badge>
-            </div>
-          </div>
-
-          {#if previewData.errors.length > 0}
-            <div
-              class="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-200"
-            >
-              {#each previewData.errors as error}
-                <div>{error}</div>
-              {/each}
-            </div>
-          {/if}
-
-          {#if previewSelectionMismatch}
-            <div
-              class="mt-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-200"
-            >
-              Selection changed since preview. Preview again before exporting.
-            </div>
-          {/if}
-
-          {#if previewMessageMismatch}
-            <div
-              class="mt-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-200"
-            >
-              Commit message changed since preview. Preview again before exporting.
-            </div>
-          {/if}
-        </div>
-
-        {#if previewData.ok && previewData.content}
-          <CodeBlock code={previewData.content} language="sql" label="Exported SQL">
-            <svelte:fragment slot="icon">
-              <FileText size={14} />
-            </svelte:fragment>
-          </CodeBlock>
-        {:else if previewData.ok && (previewData.filePaths?.length ?? 0) > 0}
-          <div
-            class="rounded border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"
-          >
-            <div class="mb-1 font-semibold">Files to commit:</div>
-            {#each previewData.filePaths ?? [] as fp}
-              <code class="block font-mono">{fp}</code>
-            {/each}
-          </div>
-        {:else if !previewData.ok}
-          <p class="text-xs text-neutral-500 dark:text-neutral-400">
-            Resolve the preflight errors, then preview again to see the export output.
-          </p>
-        {/if}
-      </div>
-    {:else}
-      <p class="text-sm text-neutral-600 dark:text-neutral-400">No preview data returned.</p>
-    {/if}
+    <ExportPreviewBody
+      {previewing}
+      {previewError}
+      {previewData}
+      {commitMessage}
+      {previewOpCount}
+      {selectedOpCount}
+      {previewSelectionMismatch}
+      {previewMessageMismatch}
+    />
   </svelte:fragment>
 </Modal>
