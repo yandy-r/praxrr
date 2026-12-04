@@ -10,7 +10,7 @@
   import DisclosureSection from '$ui/form/DisclosureSection.svelte';
   import { MP_TYPE_SELECTION } from '$shared/disclosure/sectionKeys';
   import { alertStore } from '$alerts/store';
-  import { current, isDirty, initCreate, initEdit, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initCreate, initEdit, update, markClean } from '$lib/client/stores/dirty';
   import { Save, Trash2, Loader2 } from 'lucide-svelte';
 
   interface MetadataProfileTypeToggle {
@@ -372,6 +372,7 @@
             alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete profile');
           } else if (result.type === 'redirect') {
             alertStore.add('success', 'Metadata profile deleted');
+            markClean();
           }
 
           await formUpdate();

@@ -2,6 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { ChevronDown, ChevronUp, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-svelte';
   import type { Column, SortState } from './types';
+  import { nextSortState } from './sort.ts';
   import Button from '$ui/button/Button.svelte';
   import { createProgressiveList } from '$lib/client/utils/progressiveList';
 
@@ -70,20 +71,7 @@
   function handleSort(column: Column<T>) {
     if (!column.sortable) return;
 
-    if (sortState?.key === column.key) {
-      // Toggle direction or clear
-      if (sortState.direction === 'asc') {
-        sortState = { key: column.key, direction: 'desc' };
-      } else {
-        sortState = null; // Clear sort on third click
-      }
-    } else {
-      // New column - use default direction or 'asc'
-      sortState = {
-        key: column.key,
-        direction: column.defaultSortDirection ?? 'asc',
-      };
-    }
+    sortState = nextSortState(sortState, column);
   }
 
   function getSortedData(items: T[], sort: SortState | null): T[] {

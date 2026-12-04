@@ -12,7 +12,7 @@
   import { QP_METADATA } from '$shared/disclosure/sectionKeys';
   import { alertStore } from '$alerts/store';
   import { uniqueId } from '$lib/client/utils/uniqueId';
-  import { current, isDirty, initEdit, initCreate, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
 
   // Form data shape
   interface GeneralFormData {
@@ -412,6 +412,7 @@
             alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
           } else if (result.type === 'redirect') {
             alertStore.add('success', 'Quality profile deleted');
+            markClean();
           }
           await formUpdate();
           deleting = false;

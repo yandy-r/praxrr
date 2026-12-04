@@ -3,7 +3,7 @@
   import { enhance } from '$app/forms';
   import { Save, Trash2, Loader2 } from 'lucide-svelte';
   import { alertStore } from '$alerts/store';
-  import { isDirty, initEdit, initCreate, update, current, clear } from '$lib/client/stores/dirty';
+  import { isDirty, initEdit, initCreate, update, current, clear, markClean } from '$lib/client/stores/dirty';
   import FormInput from '$ui/form/FormInput.svelte';
   import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
   import Modal from '$ui/modal/Modal.svelte';
@@ -310,6 +310,7 @@
           alertStore.add('error', (result.data as { error?: string }).error || 'Failed to unlink source');
         } else if (result.type === 'redirect') {
           alertStore.add('success', 'TRaSH source unlinked');
+          markClean();
         }
         await formUpdate();
         deleting = false;

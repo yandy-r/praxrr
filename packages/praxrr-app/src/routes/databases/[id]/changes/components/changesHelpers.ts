@@ -2,13 +2,21 @@
  * Pure selection, formatting and date helpers for the database changes page.
  */
 
-import { parseUTC } from '$shared/utils/dates';
+import { parseUTC } from '$shared/utils/dates.ts';
 import type { components } from '$api/v1.d.ts';
-import type { DraftEntityChange } from './types';
+import type { DraftEntityChange } from './types.ts';
 
 type IncomingPreview = components['schemas']['IncomingPreview'];
 export function buildSelectionKey(opIds: number[]): string {
   return [...opIds].sort((a, b) => a - b).join(',');
+}
+
+/**
+ * Identity of an export selection (op ids + file paths), order-independent.
+ * The changes page compares it with the key captured at preview time to detect a stale preview.
+ */
+export function buildChangeSelectionKey(opIds: number[], filePaths: string[]): string {
+  return buildSelectionKey(opIds) + '|' + [...filePaths].sort().join(',');
 }
 
 export function buildGroupMap(changes: DraftEntityChange[]): Map<string, string[]> {

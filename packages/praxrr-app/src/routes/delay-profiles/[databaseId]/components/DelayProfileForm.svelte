@@ -14,7 +14,7 @@
   import type { PreferredProtocol } from '$shared/pcd/display.ts';
   import { DP_BYPASS_CONDITIONS } from '$shared/disclosure/sectionKeys.ts';
   import type { SectionModeMap } from '$shared/disclosure/sectionKeys.ts';
-  import { current, isDirty, initEdit, initCreate, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
 
   // Form data shape
   interface DelayProfileFormData {
@@ -315,6 +315,7 @@
             alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
           } else if (result.type === 'redirect') {
             alertStore.add('success', 'Delay profile deleted');
+            markClean();
           }
           await update();
           deleting = false;

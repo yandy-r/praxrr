@@ -87,6 +87,16 @@ export function resetFromServer<T extends FormData>(newServerData: T) {
 }
 
 /**
+ * Accept the current data as the clean baseline without blanking it.
+ * Call before following a redirect away from a form whose entity no longer exists (e.g. after delete),
+ * so the navigation guard does not intercept it while the form stays renderable until unmount.
+ */
+export function markClean() {
+  isNewMode.set(false);
+  originalSnapshot.set(structuredClone(get(currentData)));
+}
+
+/**
  * Clear all state (call on unmount/navigation away)
  * Sets both stores to same empty object so isDirty = false
  */
