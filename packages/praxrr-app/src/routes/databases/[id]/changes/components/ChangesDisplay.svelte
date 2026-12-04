@@ -39,6 +39,7 @@
   export let dropping: boolean;
   export let repairing: boolean;
   export let draftChanges: DraftEntityChange[];
+  export let untrackedOverflow = 0;
   export let selected: Set<string>;
   export let autoSelectedKeys: Set<string>;
   export let showDropModal: boolean;
@@ -274,6 +275,12 @@
         </div>
       {:else}
         <OutgoingChangesTable {draftChanges} {selected} {autoSelectedKeys} onToggleRow={toggleRow} />
+        {#if untrackedOverflow > 0}
+          <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400" data-testid="untracked-overflow">
+            {untrackedOverflow} more untracked file{untrackedOverflow === 1 ? '' : 's'} not listed. Commit, remove, or ignore
+            them to see the rest.
+          </p>
+        {/if}
       {/if}
     </section>
   {/if}
