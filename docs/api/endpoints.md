@@ -358,18 +358,23 @@ Semantics:
 Cross-entity quick search used by the global command palette. Searches entity
 names across every linked PCD database (custom formats, quality profiles,
 regular expressions, delay profiles, metadata profiles), cached TRaSH Guide
-custom formats and quality profiles, Arr instances, and linked databases.
-Unauthenticated requests (no valid session, or a missing, invalid, revoked, or
+custom formats, quality profiles, quality sizes and naming entries, Arr
+instances, and linked databases. Regular expressions also match on their
+pattern text. Unauthenticated requests (no valid session, or a missing, invalid, revoked, or
 expired API token) receive `401`; API tokens need the `read` scope (else `403`).
 Responses are sent with `Cache-Control: no-store`.
 
 Query params:
 
 - `q` (required string): trimmed; 1–100 characters after trimming. Matching is
-  case-insensitive and literal (`%` and `_` are ordinary characters).
+  case-insensitive and literal (`%`, `_` and regex metacharacters are ordinary
+  characters).
 - `types` (optional, comma list): any of `custom_format`, `quality_profile`,
-  `regular_expression`, `delay_profile`, `metadata_profile`, `arr_instance`,
-  `database`. Default: all.
+  `regular_expression`, `delay_profile`, `metadata_profile`, `quality_size`,
+  `naming`, `arr_instance`, `database`. Default: all. `quality_size` and
+  `naming` are TRaSH-only and link to
+  `/databases/trash/{sourceId}/quality-sizes/{trashId}/` and
+  `/databases/trash/{sourceId}/naming/{trashId}/`.
 - `arrType` (optional): `all` (default), `radarr`, `sonarr`, `lidarr`.
   - Quality profiles are filtered by Arr compatibility of their qualities
     (the same rule as the sync selection UI).
@@ -381,15 +386,20 @@ Query params:
 - `limit` (optional integer 1–50, default 20).
 
 Ranking: exact match, then prefix, then word-prefix (match starts after a
-non-alphanumeric character), then substring; ties are ordered by name
-(case-insensitive, numeric-aware).
+non-alphanumeric character), then substring. Regular expressions whose name
+does not match but whose pattern contains `q` rank after every name match.
+Ties are ordered by name (case-insensitive, numeric-aware).
 
 Capping: at most `limit` results. Each requested type first gets up to
 `max(3, ceil(limit / requestedTypeCount))` slots in rank order
-(`requestedTypeCount` is the number of `types`, or 7 when omitted), then the
+(`requestedTypeCount` is the number of `types`, or 9 when omitted), then the
 remaining slots are backfilled in rank order; results stay in rank order. With
-the defaults (20 results, 7 types) each type is guaranteed 3 slots, so 30
-matching custom formats cannot hide a matching Arr instance. `truncated` is
+the defaults (20 results, 9 types) the cap is 3 per type during the first
+pass, so 30 matching custom formats take at most 3 slots before other types
+are considered. For example, when only custom formats and one Arr instance
+match, the Arr instance is always returned. The cap is not a guarantee: all
+types together still share the overall `limit`, so enough higher-ranked
+matches from other types can still fill it. `truncated` is
 `true` iff any match was omitted.
 
 ```bash

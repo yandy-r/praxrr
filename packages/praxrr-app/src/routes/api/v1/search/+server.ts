@@ -14,7 +14,7 @@ const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;
  * GET /api/v1/search
  *
  * Cross-entity quick search for the command palette: PCD entities across every linked database,
- * cached TRaSH custom formats and quality profiles, Arr instances (id/name/type only) and linked
+ * cached TRaSH custom formats, quality profiles, quality sizes and naming entries, Arr instances (id/name/type only) and linked
  * databases. Ranked exact > prefix > word-prefix > substring, then name; capped at `limit`.
  */
 export const GET: RequestHandler = async ({ url }) => {

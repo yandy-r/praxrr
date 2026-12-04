@@ -2440,14 +2440,16 @@ export interface paths {
     /**
      * Cross-entity quick search
      * @description Searches entity names across every linked PCD database (custom formats, quality profiles,
-     *     regular expressions, delay profiles, metadata profiles), cached TRaSH Guide custom formats and
-     *     quality profiles, Arr instances, and linked databases. Matching is case-insensitive and
-     *     literal (`%` and `_` have no wildcard meaning). Results are ranked exact > prefix >
-     *     word-prefix > substring, then by name.
+     *     regular expressions, delay profiles, metadata profiles), cached TRaSH Guide custom formats,
+     *     quality profiles, quality sizes and naming entries, Arr instances, and linked databases.
+     *     Regular expressions also match on their pattern text. Matching is case-insensitive and
+     *     literal (`%` and `_` have no wildcard meaning; regex metacharacters in `q` are plain text).
+     *     Results are ranked exact > prefix > word-prefix > substring name matches, then
+     *     regular-expression pattern-only matches (always below every name match), then by name.
      *
      *     At most `limit` results are returned. Each requested result type first receives up to
      *     `max(3, ceil(limit / requestedTypeCount))` slots in rank order (`requestedTypeCount` is the
-     *     number of entries in `types`, or 7 when omitted), then remaining slots are backfilled in rank
+     *     number of entries in `types`, or 9 when omitted), then remaining slots are backfilled in rank
      *     order; results stay in rank order. `truncated` is `true` iff any match was omitted.
      *
      *     Arr instances are returned without URL or API key. Quality profiles are filtered by Arr
@@ -6695,6 +6697,8 @@ export interface components {
       | 'regular_expression'
       | 'delay_profile'
       | 'metadata_profile'
+      | 'quality_size'
+      | 'naming'
       | 'arr_instance'
       | 'database';
     /**
@@ -6720,11 +6724,14 @@ export interface components {
       type: components['schemas']['SearchResultType'];
       /**
        * @description Stable result key, e.g. `pcd:3:custom_format:12`, `trash:5:custom_format:<trashId>`,
-       *     `arr:2`, `database:3`.
+       *     `trash:5:quality_size:<trashId>`, `trash:5:naming:<trashId>`, `arr:2`, `database:3`.
        */
       id: string;
       name: string;
-      /** @description Relative edit route for the entity (always starts with `/`). */
+      /**
+       * @description Relative edit or detail route for the entity (always starts with `/`). TRaSH entities link
+       *     to `/databases/trash/{sourceId}/{custom-formats|quality-profiles|quality-sizes|naming}/{trashId}/`.
+       */
       href: string;
       /** @description Entity provenance; `null` for Arr instances and databases. */
       source: components['schemas']['SearchResultSource'] | null;
@@ -6737,7 +6744,10 @@ export interface components {
     SearchResponse: {
       /** @description The trimmed query that was searched. */
       query: string;
-      /** @description Matches ranked exact > prefix > word-prefix > substring (case-insensitive), then by name. */
+      /**
+       * @description Matches ranked exact > prefix > word-prefix > substring (case-insensitive), then
+       *     regular-expression pattern matches, then by name.
+       */
       results: components['schemas']['SearchResult'][];
       /** @description True when more entities matched than `limit` allowed. */
       truncated: boolean;

@@ -7,6 +7,8 @@ SearchResultType:
     - regular_expression
     - delay_profile
     - metadata_profile
+    - quality_size
+    - naming
     - arr_instance
     - database
 
@@ -60,12 +62,14 @@ SearchResult:
       type: string
       description: |
         Stable result key, e.g. `pcd:3:custom_format:12`, `trash:5:custom_format:<trashId>`,
-        `arr:2`, `database:3`.
+        `trash:5:quality_size:<trashId>`, `trash:5:naming:<trashId>`, `arr:2`, `database:3`.
     name:
       type: string
     href:
       type: string
-      description: Relative edit route for the entity (always starts with `/`).
+      description: |
+        Relative edit or detail route for the entity (always starts with `/`). TRaSH entities link
+        to `/databases/trash/{sourceId}/{custom-formats|quality-profiles|quality-sizes|naming}/{trashId}/`.
     source:
       description: Entity provenance; `null` for Arr instances and databases.
       oneOf:
@@ -92,7 +96,8 @@ SearchResponse:
     results:
       type: array
       description: |
-        Matches ranked exact > prefix > word-prefix > substring (case-insensitive), then by name.
+        Matches ranked exact > prefix > word-prefix > substring (case-insensitive), then
+        regular-expression pattern matches, then by name.
       items:
         $ref: '#/SearchResult'
     truncated:
