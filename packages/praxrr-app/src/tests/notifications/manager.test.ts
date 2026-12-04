@@ -284,7 +284,7 @@ function makeUpgradeLog(): UpgradeJobLog {
     completedAt: '2026-10-20T10:01:00.000Z',
     status: 'success',
     config: { schedule: 60, filterMode: 'round_robin', selectedFilter: 'f', dryRun: false },
-    library: { totalItems: 10, fetchedFromCache: false, fetchDurationMs: 5 },
+    library: { totalItems: 10, fetchDurationMs: 5 },
     filter: {
       id: 'f',
       name: 'Filter',

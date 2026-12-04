@@ -296,9 +296,6 @@
           <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Library</span>
           <span class="text-sm text-neutral-900 dark:text-neutral-100">
             <span class="font-mono">{row.library.totalItems.toLocaleString()}</span> items
-            {#if row.library.fetchedFromCache}
-              <span class="text-neutral-500 dark:text-neutral-400">(cached)</span>
-            {/if}
             <span class="ml-1 font-mono text-xs text-neutral-500 dark:text-neutral-400">
               ({row.library.fetchDurationMs}ms)
             </span>

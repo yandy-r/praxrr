@@ -767,7 +767,7 @@ CREATE TABLE upgrade_runs (
 
     -- Library stats
     library_total INTEGER NOT NULL,             -- Total items in library
-    library_cached INTEGER NOT NULL DEFAULT 0,  -- 1=fetched from cache
+    library_cached INTEGER NOT NULL DEFAULT 0,  -- Deprecated: always 0 (no library cache)
     library_fetch_ms INTEGER NOT NULL,          -- Time to fetch library in ms
 
     -- Filter stats

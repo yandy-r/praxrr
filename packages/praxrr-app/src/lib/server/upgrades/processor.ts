@@ -118,7 +118,6 @@ function createSkippedLog(config: UpgradeConfig, instance: ArrInstance, reason: 
     },
     library: {
       totalItems: 0,
-      fetchedFromCache: false,
       fetchDurationMs: 0,
     },
     filter: {
@@ -392,7 +391,6 @@ export async function processUpgradeConfig(
       },
       library: {
         totalItems: movies.length,
-        fetchedFromCache: false, // TODO: implement caching
         fetchDurationMs,
       },
       filter: {
