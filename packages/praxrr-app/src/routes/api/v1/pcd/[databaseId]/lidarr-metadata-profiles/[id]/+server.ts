@@ -5,13 +5,7 @@ import type { LidarrMetadataProfileDetail } from '$shared/pcd/display.ts';
 import * as metadataProfiles from '$pcd/entities/metadataProfiles/index.ts';
 import { parsePositiveInteger } from '$http/params.ts';
 import { getDatabase } from '../../shared.ts';
-import { metadataProfileErrorResponse } from '../shared.ts';
-
-interface ProfileTypeInput {
-  id: number;
-  name: string;
-  allowed: boolean;
-}
+import { metadataProfileErrorResponse, parseMetadataTypeArray, type ProfileTypeInput } from '../shared.ts';
 
 interface CurrentMetadataProfile {
   id: number;
@@ -82,44 +76,6 @@ async function validateLidarrMetadataProfileSupport(cache: PCDCache): Promise<bo
   }
 }
 
-function parsePortableMetadataTypeArray(
-  raw: unknown,
-  fieldName: string
-): { value: ProfileTypeInput[] } | { error: string } {
-  if (!Array.isArray(raw)) {
-    return { error: `${fieldName} must be an array` };
-  }
-
-  const rows: ProfileTypeInput[] = [];
-
-  for (const rawRow of raw) {
-    if (!rawRow || typeof rawRow !== 'object' || Array.isArray(rawRow)) {
-      return { error: `${fieldName} must contain objects` };
-    }
-
-    const row = rawRow as Record<string, unknown>;
-    const id = typeof row.id === 'number' && Number.isInteger(row.id) ? row.id : null;
-    const name = typeof row.name === 'string' ? row.name.trim() : '';
-    const allowed = typeof row.allowed === 'boolean' ? row.allowed : null;
-
-    if (id === null) {
-      return { error: `${fieldName} entries require an integer id` };
-    }
-
-    if (!name) {
-      return { error: `${fieldName} entries require a name` };
-    }
-
-    if (allowed === null) {
-      return { error: `${fieldName} entries require a boolean allowed field` };
-    }
-
-    rows.push({ id, name, allowed });
-  }
-
-  return { value: rows };
-}
-
 function parseUpdatePayload(
   body: unknown,
   current: CurrentMetadataProfile
@@ -150,7 +106,7 @@ function parseUpdatePayload(
   }
 
   if (root.primaryTypes !== undefined) {
-    const primaryTypesResult = parsePortableMetadataTypeArray(root.primaryTypes, 'primaryTypes');
+    const primaryTypesResult = parseMetadataTypeArray(root.primaryTypes, 'primaryTypes');
     if ('error' in primaryTypesResult) {
       return { error: primaryTypesResult.error };
     }
@@ -158,7 +114,7 @@ function parseUpdatePayload(
   }
 
   if (root.secondaryTypes !== undefined) {
-    const secondaryTypesResult = parsePortableMetadataTypeArray(root.secondaryTypes, 'secondaryTypes');
+    const secondaryTypesResult = parseMetadataTypeArray(root.secondaryTypes, 'secondaryTypes');
     if ('error' in secondaryTypesResult) {
       return { error: secondaryTypesResult.error };
     }
@@ -166,7 +122,7 @@ function parseUpdatePayload(
   }
 
   if (root.releaseStatuses !== undefined) {
-    const releaseStatusesResult = parsePortableMetadataTypeArray(root.releaseStatuses, 'releaseStatuses');
+    const releaseStatusesResult = parseMetadataTypeArray(root.releaseStatuses, 'releaseStatuses');
     if ('error' in releaseStatusesResult) {
       return { error: releaseStatusesResult.error };
     }
