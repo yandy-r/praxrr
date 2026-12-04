@@ -27,7 +27,7 @@ export const load: PageServerLoad = async ({ params, parent }) => {
     throw error(500, 'Database cache not available');
   }
 
-  const decodedName = decodeURIComponent(name);
+  const decodedName = name;
   const qualityDefinitionsConfig = await getSonarrByName(cache, decodedName);
 
   if (!qualityDefinitionsConfig) {
@@ -62,7 +62,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const decodedName = decodeURIComponent(name);
+    const decodedName = name;
     const current = await getSonarrByName(cache, decodedName);
     if (!current) {
       return fail(404, { error: 'Quality definitions config not found' });
@@ -143,7 +143,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const decodedName = decodeURIComponent(name);
+    const decodedName = name;
     const current = await getSonarrByName(cache, decodedName);
     if (!current) {
       return fail(404, { error: 'Quality definitions config not found' });

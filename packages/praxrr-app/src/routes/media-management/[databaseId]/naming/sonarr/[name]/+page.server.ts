@@ -26,7 +26,7 @@ export const load: ServerLoad = async ({ params, parent }) => {
     throw error(500, 'Database cache not available');
   }
 
-  const decodedName = decodeURIComponent(name);
+  const decodedName = name;
   const namingConfig = await getSonarrByName(cache, decodedName);
 
   if (!namingConfig) {
@@ -59,7 +59,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const decodedName = decodeURIComponent(name);
+    const decodedName = name;
     const current = await getSonarrByName(cache, decodedName);
     if (!current) {
       return fail(404, { error: 'Naming config not found' });
@@ -187,7 +187,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const decodedName = decodeURIComponent(name);
+    const decodedName = name;
     const current = await getSonarrByName(cache, decodedName);
     if (!current) {
       return fail(404, { error: 'Naming config not found' });
