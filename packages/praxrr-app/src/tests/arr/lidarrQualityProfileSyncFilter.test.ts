@@ -1,34 +1,6 @@
 import { assertEquals, assertExists } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import { Kysely } from 'kysely';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { PCDCache } from '$pcd/index.ts';
 import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
-function createCacheFixture(seedSql: string): CacheFixture {
-  const sqlite = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: sqlite,
-    }),
-  });
-
-  sqlite.exec(seedSql);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      sqlite.close();
-    },
-  };
-}
+import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const BASE_SCHEMA_SQL = `
 CREATE TABLE quality_profiles (

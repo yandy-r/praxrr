@@ -38,6 +38,7 @@ import {
 } from '../helpers/entity';
 import { fillMarkdownInput } from '../helpers/markdown';
 import { getHead, resetToCommit } from '../helpers/reset';
+import { getQualityOrder } from '../helpers/qualityProfile';
 
 const LOCAL_DB_NAME = 'E2E Local';
 const DEV_DB_NAME = 'E2E Dev';
@@ -55,18 +56,6 @@ async function setQpLanguage(page: Page, language: string): Promise<void> {
   const input = page.locator('input[name="language-search"]');
   await input.fill(language);
   await page.getByRole('option', { name: language, exact: true }).first().click();
-}
-
-/** Read the ordered quality/group names from the qualities page. */
-async function getQualityOrder(page: Page): Promise<string[]> {
-  const rows = page.locator('div.space-y-4 > div[role="button"]');
-  const count = await rows.count();
-  const names: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const name = (await rows.nth(i).locator('div.font-medium').first().innerText()).trim();
-    names.push(name);
-  }
-  return names;
 }
 
 /** Click the move-down button on a quality row (mobile view). */

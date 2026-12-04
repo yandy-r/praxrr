@@ -15,23 +15,7 @@ import type { SectionType } from '$lib/server/sync/types.ts';
 
 import '$jobs/handlers/arrSync.ts';
 import '$sync/metadataProfiles/handler.ts';
-
-function createInstance(id: number, type: ArrInstance['type']): ArrInstance {
-  const now = new Date().toISOString();
-  return {
-    id,
-    name: `${type}-${id}`,
-    type,
-    external_url: null,
-    url: 'http://127.0.0.1:8989',
-    api_key: `${type}-key`,
-    api_key_fingerprint: null,
-    tags: null,
-    enabled: 1,
-    created_at: now,
-    updated_at: now,
-  };
-}
+import { createInstance } from '../helpers/jobFixtures.ts';
 
 function createSyncJob(instanceId: number, source: JobSource, section?: SectionType): JobQueueRecord {
   const now = new Date().toISOString();

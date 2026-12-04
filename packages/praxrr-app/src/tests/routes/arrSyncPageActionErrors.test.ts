@@ -17,6 +17,7 @@ import { TrashGuideSourceNotFoundError } from '$lib/server/trashguide/manager.ts
 import { jobDispatcher } from '$jobs/dispatcher.ts';
 import { logger } from '$logger/logger.ts';
 import { actions } from '../../routes/arr/[id]/sync/+page.server.ts';
+import { withNoopLogger } from '../helpers/noopLogger.ts';
 
 type ActionEvent = Parameters<Action>[0];
 type ActionFailure = { status: number; data?: { error?: string } };
@@ -63,28 +64,6 @@ function createInstance(type: 'radarr' | 'sonarr' | 'lidarr' = 'radarr'): number
     url: 'http://127.0.0.1:9',
     apiKey: 'test-api-key',
   });
-}
-
-function withNoopLogger(): () => void {
-  const originalWarn = logger.warn;
-  const originalInfo = logger.info;
-  const originalError = logger.error;
-  const originalDebug = logger.debug;
-  const originalErrorWithTrace = logger.errorWithTrace;
-
-  logger.warn = async () => {};
-  logger.info = async () => {};
-  logger.error = async () => {};
-  logger.debug = async () => {};
-  logger.errorWithTrace = async () => {};
-
-  return () => {
-    logger.warn = originalWarn;
-    logger.info = originalInfo;
-    logger.error = originalError;
-    logger.debug = originalDebug;
-    logger.errorWithTrace = originalErrorWithTrace;
-  };
 }
 
 /** Swap one query-module method; returns a restore function. */

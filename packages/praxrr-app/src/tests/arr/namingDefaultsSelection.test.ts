@@ -1,27 +1,12 @@
 import { assertEquals, assertExists } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import { Kysely } from 'kysely';
 import type { PCDCache } from '$pcd/index.ts';
 import { getLidarrDefaults, getRadarrDefaults, getSonarrDefaults } from '$pcd/entities/mediaManagement/naming/read.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
+import { type CacheFixture, createCacheFixture as createPcdCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 type NamingArrType = 'radarr' | 'sonarr' | 'lidarr';
 
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
 function createCacheFixture(extraInserts = ''): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(`
+  return createPcdCacheFixture(`
 CREATE TABLE IF NOT EXISTS radarr_naming (
   name TEXT NOT NULL PRIMARY KEY,
   rename INTEGER NOT NULL DEFAULT 1,
@@ -65,14 +50,6 @@ CREATE TABLE IF NOT EXISTS lidarr_naming (
 
 ${extraInserts}
 `);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
 }
 
 function insertNamingRow(arrType: NamingArrType, name: string, createdAt: string): string {

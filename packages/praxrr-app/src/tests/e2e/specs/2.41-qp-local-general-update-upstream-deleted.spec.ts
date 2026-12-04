@@ -15,31 +15,14 @@ import { unlinkPcdByName } from '../helpers/unlinkPcd';
 import { pullChanges, exportAndPush } from '../helpers/sync';
 import { goToConflicts, expectConflict, overrideConflict, alignConflict } from '../helpers/conflicts';
 import { goToQualityProfileGeneral, updateQpDescription } from '../helpers/entity';
-import { fillMarkdownInput } from '../helpers/markdown';
 import { getHead, resetToCommit } from '../helpers/reset';
+import { createQualityProfile } from '../helpers/qualityProfile';
 
 const LOCAL_DB_NAME = 'E2E Local';
 const DEV_DB_NAME = 'E2E Dev';
 const QP_NAME_PREFIX = 'E2E Update Deleted 2.41';
 const SEED_DESCRIPTION = 'Seed description for 2.41';
 const LOCAL_DESCRIPTION = 'Local update description 2.41';
-
-async function createQualityProfile(
-  page: import('@playwright/test').Page,
-  databaseId: number,
-  name: string,
-  description: string
-): Promise<void> {
-  await page.goto(`/quality-profiles/${databaseId}/new`);
-  await page.waitForLoadState('networkidle');
-  await page.locator('input[name="name"]').fill(name);
-  await fillMarkdownInput(page, 'description', description);
-  await page.getByRole('button', { name: 'Create' }).click();
-  await page.waitForURL(new RegExp(`/quality-profiles/${databaseId}/\\d+/scoring`), {
-    timeout: 15_000,
-  });
-  await page.waitForLoadState('networkidle');
-}
 
 async function deleteQualityProfile(
   page: import('@playwright/test').Page,

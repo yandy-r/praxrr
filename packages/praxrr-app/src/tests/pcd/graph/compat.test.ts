@@ -1,10 +1,7 @@
 import { assert, assertEquals } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { getQualityCompatibility, getQualityProfileCompatibility } from '$pcd/graph/compat.ts';
+import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Compatibility annotation guard for the dependency-graph node stamping. compat.ts must:
 //   - derive quality compatibility purely from quality_api_mappings (ARR_APP_TYPES order), and
@@ -12,24 +9,6 @@ import { getQualityCompatibility, getQualityProfileCompatibility } from '$pcd/gr
 //     the all-disabled arr-specific-score fallback), NEVER via arr_type='all' score inference.
 // The fixture uses REAL QUALITIES api/quality names (radarr SDTV/REGIONAL) so the intersection in
 // computeCompatibleProfileNames (Object.keys(QUALITIES[arrType]) ∩ quality_api_mappings) is non-empty.
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({ dialect: new DenoSqlite3Dialect({ database: db }) });
-  db.exec(schemaAndDataSql);
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
-
 const SCHEMA_AND_DATA_SQL = `
 CREATE TABLE quality_api_mappings (
   quality_name TEXT NOT NULL,

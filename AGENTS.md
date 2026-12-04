@@ -57,7 +57,14 @@ deno task test:e2e:headed  # E2e with browser visible
 deno task test:e2e:reset   # Reset e2e test state
 ```
 
-Test aliases defined in `scripts/test.ts`: `filters`, `normalize`, `selectors`, `backup`, `cleanup`, `upgrades`, `jobs`, `logger`.
+`deno task test <target>` looks `<target>` up in the alias table in `scripts/test.ts` (for example `filters`,
+`upgrades`, `jobs`, `resolvedConfig`, `security-posture`); the table is the source of truth. An unknown target is
+used as a file or directory path, so `deno task test packages/praxrr-app/src/tests/pcd/graph` also works. Add an
+alias only for a cross-directory group you run often.
+
+Shared test helpers live in `packages/praxrr-app/src/tests/helpers/` (in-memory PCD cache fixture, no-op logger,
+Arr instance and job records) and Playwright helpers in `packages/praxrr-app/src/tests/e2e/helpers/` (auth, quality
+profiles, conflicts, entities). Import these instead of copying helpers into a test file.
 
 ### Docker
 

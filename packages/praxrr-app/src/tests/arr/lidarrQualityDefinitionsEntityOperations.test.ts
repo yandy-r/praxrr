@@ -16,13 +16,9 @@ import {
   list as listQualityDefinitions,
 } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
 import { updateLidarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/update.ts';
+import { type CacheFixture, createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const DATABASE_ID = 2203;
-
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
 
 interface CacheFixtureWithDb extends CacheFixture {
   db: Database;
@@ -37,25 +33,6 @@ interface WriteHarness {
 interface QualityDefinitionsBadRequest extends Error {
   status?: number;
   code?: string;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
 }
 
 function createCacheFixtureWithDb(schemaAndDataSql: string): CacheFixtureWithDb {
