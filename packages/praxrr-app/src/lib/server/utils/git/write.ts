@@ -116,7 +116,7 @@ export async function isGitRepositoryRoot(path: string): Promise<boolean> {
  */
 export async function assertGitRepositoryRoot(repoPath: string): Promise<void> {
   if (!(await isGitRepositoryRoot(repoPath))) {
-    throw new NotGitRepositoryError(`Git command refused: not a git repository root: ${repoPath}`);
+    throw new NotGitRepositoryError('Git command refused: not a git repository root');
   }
 }
 
