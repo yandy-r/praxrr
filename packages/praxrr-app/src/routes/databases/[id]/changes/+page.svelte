@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import { get } from 'svelte/store';
   import { afterNavigate } from '$app/navigation';
   import { alertStore } from '$alerts/store';
   import { eventsStore } from '$stores/events';
@@ -349,7 +350,11 @@
     stopPullWatch();
     const databaseId = data.database.id;
     // Listen before the request so a run that finishes before the action responds is not missed.
-    const watcher = new PullJobWatcher((fn) => eventsStore.on('job.finished', fn), databaseId);
+    const watcher = new PullJobWatcher(
+      (fn) => eventsStore.on('job.finished', fn),
+      databaseId,
+      (fn) => eventsStore.onResync(fn)
+    );
     pullWatcher = watcher;
     let tracking = false;
     try {
@@ -377,10 +382,16 @@
         } else {
           alertStore.add('success', 'Sync requested');
         }
-        if (Number.isSafeInteger(jobId) && jobId > 0 && pullWatcher === watcher) {
+        // A stopped stream (auth stop, session expiry) delivers no events, so refresh right away instead.
+        const liveEvents = get(eventsStore.status) !== 'stopped';
+        if (liveEvents && Number.isSafeInteger(jobId) && jobId > 0 && pullWatcher === watcher) {
           // The Incoming list refreshes when this job finishes (YAN-1688), not before it runs.
           tracking = true;
-          watcher.track(jobId, (e) => void handlePullFinished(watcher, databaseId, e));
+          watcher.track(
+            jobId,
+            (e) => void handlePullFinished(watcher, databaseId, e),
+            () => void handlePullResync(databaseId)
+          );
         }
       } else {
         alertStore.add('error', `Pull failed: ${errorMsg || 'Unknown error'}`);
@@ -395,6 +406,12 @@
       }
       pulling = false;
     }
+  }
+
+  /** A resync may have dropped the job's finish event, so reload the list without waiting for it. */
+  async function handlePullResync(databaseId: number) {
+    if (databaseId !== data.database.id) return;
+    await fetchChanges();
   }
 
   async function handlePullFinished(watcher: PullJobWatcher, databaseId: number, e: LiveJobFinishedEvent) {

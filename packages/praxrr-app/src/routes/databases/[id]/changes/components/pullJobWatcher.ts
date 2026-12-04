@@ -10,6 +10,9 @@ import type { LiveJobFinishedEvent } from '$shared/events/types.ts';
 /** Subscribes to live `job.finished` events and returns an unsubscribe function. */
 export type PullJobEventSource = (fn: (e: LiveJobFinishedEvent) => void) => () => void;
 
+/** Subscribes to stream resyncs (a gap or server restart may have dropped events). */
+export type PullJobResyncSource = (fn: () => void) => () => void;
+
 export type PullJobOutcome = 'success' | 'failure' | 'ended';
 
 /** Only a successful run refreshes the Incoming list; failures and skips leave it unchanged. */
@@ -25,10 +28,12 @@ export class PullJobWatcher {
   private readonly buffered = new Map<number, LiveJobFinishedEvent>();
   private tracked: { jobId: number; onFinished: (e: LiveJobFinishedEvent) => void } | null = null;
   private off: (() => void) | null;
+  private offResync: (() => void) | null = null;
 
   constructor(
     source: PullJobEventSource,
-    private readonly databaseId: number
+    private readonly databaseId: number,
+    private readonly resyncSource: PullJobResyncSource | null = null
   ) {
     this.off = source((e) => this.handle(e));
   }
@@ -37,8 +42,12 @@ export class PullJobWatcher {
     return this.off !== null;
   }
 
-  /** Delivers the first finished run of `jobId` (already buffered or still to come), then disposes. */
-  track(jobId: number, onFinished: (e: LiveJobFinishedEvent) => void): void {
+  /**
+   * Delivers the first finished run of `jobId` (already buffered or still to come), then disposes.
+   * While waiting, `onResync` runs after each stream resync, because the run's `job.finished` event
+   * may have been dropped in the gap; the watcher keeps waiting in case the job is still running.
+   */
+  track(jobId: number, onFinished: (e: LiveJobFinishedEvent) => void, onResync?: () => void): void {
     if (!this.active) return;
     const early = this.buffered.get(jobId);
     this.buffered.clear();
@@ -48,11 +57,14 @@ export class PullJobWatcher {
       return;
     }
     this.tracked = { jobId, onFinished };
+    if (onResync && this.resyncSource) this.offResync = this.resyncSource(onResync);
   }
 
   dispose(): void {
     this.off?.();
     this.off = null;
+    this.offResync?.();
+    this.offResync = null;
     this.tracked = null;
     this.buffered.clear();
   }

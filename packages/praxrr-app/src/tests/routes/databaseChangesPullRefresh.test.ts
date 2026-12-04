@@ -84,6 +84,32 @@ Deno.test('PullJobWatcher replays a run that finished before the job ID was know
   assertEquals(source.handlers.size, 0);
 });
 
+Deno.test('PullJobWatcher runs onResync while waiting and unsubscribes when the run arrives', () => {
+  const source = new FakeSource();
+  const resyncHandlers = new Set<() => void>();
+  const resync = (fn: () => void) => {
+    resyncHandlers.add(fn);
+    return () => resyncHandlers.delete(fn);
+  };
+  const watcher = new PullJobWatcher(source.subscribe, 4, resync);
+  assertEquals(resyncHandlers.size, 0);
+
+  let resyncs = 0;
+  const seen: LiveJobFinishedEvent[] = [];
+  watcher.track(
+    11,
+    (e) => seen.push(e),
+    () => resyncs++
+  );
+  for (const fn of [...resyncHandlers]) fn();
+  assertEquals(resyncs, 1);
+  assert(watcher.active);
+
+  source.emit(finished());
+  assertEquals(seen.length, 1);
+  assertEquals(resyncHandlers.size, 0);
+});
+
 Deno.test('PullJobWatcher ignores events after dispose and track after dispose', () => {
   const source = new FakeSource();
   const watcher = new PullJobWatcher(source.subscribe, 4);
@@ -163,8 +189,13 @@ Deno.test('Changes page waits for the pull job instead of refetching right after
     source.indexOf('async function handlePull()'),
     source.indexOf('function resetIncomingPreview')
   );
-  assertMatch(pull, /new PullJobWatcher\(\(fn\) => eventsStore\.on\('job\.finished', fn\), databaseId\)/);
-  assertMatch(pull, /watcher\.track\(jobId/);
+  assertMatch(
+    pull,
+    /new PullJobWatcher\(\s*\(fn\) => eventsStore\.on\('job\.finished', fn\),\s*databaseId,\s*\(fn\) => eventsStore\.onResync\(fn\)/
+  );
+  assertMatch(pull, /handlePullResync\(databaseId\)/);
+  assertMatch(pull, /get\(eventsStore\.status\) !== 'stopped'/);
+  assertMatch(pull, /watcher\.track\(\s*jobId/);
   assertMatch(pull, /if \(!tracking\) await fetchChanges\(\)/);
   // On failure the list is left unchanged: the failure branch shows the error and never refetches.
   const failure = pull.slice(pull.indexOf("outcome === 'failure'"));
