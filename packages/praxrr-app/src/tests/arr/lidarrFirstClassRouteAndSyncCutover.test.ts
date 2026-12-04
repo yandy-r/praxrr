@@ -459,7 +459,7 @@ INSERT INTO lidarr_naming (
     const loaded = (await namingLidarrLoad({
       params: {
         databaseId: String(ROUTE_DATABASE_ID),
-        name: encodeURIComponent('Lidarr'),
+        name: 'Lidarr',
       },
       parent: async () => ({ canWriteToBase: false }),
     } as unknown as Parameters<typeof namingLidarrLoad>[0])) as {
