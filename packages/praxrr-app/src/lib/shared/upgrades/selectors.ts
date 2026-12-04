@@ -92,17 +92,3 @@ export const selectors: Selector[] = [
 export function getSelector<T extends SelectableItem = SelectableItem>(id: string): Selector<T> | undefined {
   return selectors.find((s) => s.id === id) as Selector<T> | undefined;
 }
-
-/**
- * Get all selector IDs
- */
-export function getAllSelectorIds(): string[] {
-  return selectors.map((s) => s.id);
-}
-
-/**
- * Validate if a selector ID exists
- */
-export function isValidSelector(id: string): boolean {
-  return selectors.some((s) => s.id === id);
-}

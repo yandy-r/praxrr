@@ -36,13 +36,6 @@ export function getFilterTagLabel(filterName: string): string {
 }
 
 /**
- * Check if a tag label is a praxrr filter tag
- */
-export function isFilterTag(label: string): boolean {
-  return label.startsWith(FILTER_TAG_PREFIX);
-}
-
-/**
  * Check if an item has a specific filter's tag
  */
 export function hasFilterTag(itemTagIds: number[], allTags: RadarrTag[], filterName: string): boolean {

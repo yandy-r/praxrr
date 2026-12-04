@@ -29,14 +29,6 @@ export const generalSettingsQueries = {
   },
 
   /**
-   * Check if default delay profiles should be applied when adding arr
-   */
-  shouldApplyDefaultDelayProfiles(): boolean {
-    const settings = this.get();
-    return settings?.apply_default_delay_profiles === 1;
-  },
-
-  /**
    * Check whether the plugin ecosystem master switch is on
    */
   isPluginsEnabled(): boolean {

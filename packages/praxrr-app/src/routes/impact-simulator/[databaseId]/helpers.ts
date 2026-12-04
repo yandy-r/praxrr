@@ -116,11 +116,6 @@ export function isSetCfScoreChange(change: ProposedChange): change is SetCfScore
   return change.kind === 'set_cf_score';
 }
 
-/** Narrow a `ProposedChange` union member to a profile-setting change. */
-export function isSetProfileSettingChange(change: ProposedChange): change is SetProfileSettingChange {
-  return change.kind === 'set_profile_setting';
-}
-
 /** Human-readable one-line summary of a proposed change (used in skipped/applied lists). */
 export function describeChange(change: ProposedChange): string {
   if (isSetCfScoreChange(change)) {

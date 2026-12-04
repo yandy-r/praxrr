@@ -61,10 +61,6 @@ export function derivePreviewStatus(snapshot: SyncPreviewResult, nowMs: number =
   return snapshot.status;
 }
 
-export function isPreviewExpired(snapshot: SyncPreviewResult, nowMs: number = Date.now()): boolean {
-  return derivePreviewStatus(snapshot, nowMs) === PREVIEW_STATUS_EXPIRED;
-}
-
 export interface PreviewStalenessState {
   ageMs: number;
   shouldWarn: boolean;

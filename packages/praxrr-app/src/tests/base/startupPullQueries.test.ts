@@ -163,7 +163,7 @@ Deno.test('getLatestWithOutcomes maps run and instance rows', () => {
   }
 });
 
-Deno.test('getByIdWithOutcomes throws on invalid arr_type in outcome rows', () => {
+Deno.test('getLatestWithOutcomes throws on invalid arr_type in outcome rows', () => {
   const restores: Restore[] = [];
   const runRow = {
     id: 'run-2026-01-01',
@@ -202,7 +202,7 @@ Deno.test('getByIdWithOutcomes throws on invalid arr_type in outcome rows', () =
 
   try {
     assertThrows(
-      () => startupPullQueries.getByIdWithOutcomes('run-2026-01-01'),
+      () => startupPullQueries.getLatestWithOutcomes(),
       Error,
       `Invalid ArrAppType value: ${badOutcomeRows[0].arr_type}`
     );

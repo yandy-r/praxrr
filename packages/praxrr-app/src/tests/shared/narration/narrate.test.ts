@@ -20,7 +20,6 @@ import {
   narrateDriftEntity,
   narrateDriftReason,
   narrateEntityChange,
-  narrateEntityChanges,
   narrateSyncPreviewError,
   narrateSyncPreviewSummary,
   narrateSyncSectionOutcome,
@@ -194,7 +193,7 @@ Deno.test('narrateSyncPreviewSummary: visible rows cannot retally contradictory 
     { totalCreates: 7, totalUpdates: 0, totalDeletes: 0, totalUnchanged: 9 },
     'summary'
   );
-  const rows = narrateEntityChanges(visible, 'radarr', 'qualityProfiles', 'summary');
+  const rows = visible.map((change) => narrateEntityChange(change, 'radarr', 'qualityProfiles', 'summary'));
 
   assertStringIncludes(summary.headline, '7 entities to add');
   assertStringIncludes(summary.headline, '9 entities already matching');
@@ -254,7 +253,7 @@ Deno.test('narrateSyncSectionOutcome: a typed section failure renders the generi
   assertEquals(line.tone, 'warning');
 });
 
-Deno.test('narrateEntityChanges: delegates planned wording and literal fallback for every Arr type', () => {
+Deno.test('narrateEntityChange: planned wording and literal fallback for every Arr type', () => {
   const change: EntityChange = {
     entityType: 'unknownEntity',
     name: '<img src=x onerror=alert(1)>',
@@ -265,8 +264,7 @@ Deno.test('narrateEntityChanges: delegates planned wording and literal fallback 
   const arrTypes: readonly SyncPreviewArrType[] = ['radarr', 'sonarr', 'lidarr'];
 
   for (const arrType of arrTypes) {
-    const [line] = narrateEntityChanges([change], arrType, 'qualityProfiles', 'summary');
-    assertEquals(line, narrateEntityChange(change, arrType, 'qualityProfiles', 'summary'));
+    const line = narrateEntityChange(change, arrType, 'qualityProfiles', 'summary');
     assertEquals(line.headline, 'Praxrr plans to add unknownEntity "<img src=x onerror=alert(1)>".');
     assert(!/created|added|applied|succeeded/i.test(line.headline));
   }

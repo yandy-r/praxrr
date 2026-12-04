@@ -1,11 +1,5 @@
 import { db } from '../db.ts';
 
-export interface ArrDatabaseNamespace {
-  instance_id: number;
-  database_id: number;
-  namespace_index: number;
-}
-
 /**
  * Queries for arr_database_namespaces table.
  *

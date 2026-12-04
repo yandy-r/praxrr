@@ -178,16 +178,6 @@ export function narrateSyncSectionOutcome(outcome: SyncPreviewSectionOutcome, le
   };
 }
 
-/** Narrate a list of planned entity changes through the single entity-change core. */
-export function narrateEntityChanges(
-  changes: readonly EntityChange[],
-  arrType: SyncPreviewArrType,
-  section: SyncPreviewSection,
-  level: NarrationLevel
-): readonly NarrationLine[] {
-  return changes.map((change) => narrateEntityChange(change, arrType, section, level));
-}
-
 /**
  * Frame an arbitrary preview error without classifying or rendering vendor-specific free text.
  * The input remains part of the upstream contract, but narration deliberately emits only a closed
