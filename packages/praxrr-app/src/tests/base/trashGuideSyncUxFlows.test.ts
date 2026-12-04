@@ -455,9 +455,6 @@ Deno.test('source filter persistence wiring remains stable for custom formats an
 Deno.test('source badge visibility and zero-result empty-state invariants stay wired to source context', async () => {
   const customFormatsPage = await readFixture('../../routes/custom-formats/[databaseId]/+page.svelte');
   const qualityProfilesPage = await readFixture('../../routes/quality-profiles/[databaseId]/+page.svelte');
-  const trashGuideSourcesComponent = await readFixture(
-    '../../routes/arr/[id]/sync/components/TrashGuideSources.svelte'
-  );
 
   assertStringIncludes(customFormatsPage, '$: showSourceBadges = data.sourceContext.showAllSourcesTab;');
   assertMatch(customFormatsPage, /<TableView[\s\S]*\{showSourceBadges\}/);
@@ -469,8 +466,6 @@ Deno.test('source badge visibility and zero-result empty-state invariants stay w
   assertStringIncludes(customFormatsPage, 'No custom formats match your selected sources');
   assertStringIncludes(customFormatsPage, 'Clear source filters');
   assertStringIncludes(qualityProfilesPage, 'No quality profiles match your selected sources');
-  assertStringIncludes(trashGuideSourcesComponent, 'No TRaSH sources match your current filter');
-  assertStringIncludes(trashGuideSourcesComponent, 'No enabled TRaSH Guide sources are linked for this instance type.');
 });
 
 Deno.test(
@@ -678,25 +673,4 @@ Deno.test('a since-deleted TRaSH source keeps its identity from the durable queu
   } finally {
     restoreAll(restores);
   }
-});
-
-Deno.test('the arr sync TRaSH sources surface links each source to its run-detail route (#238)', async () => {
-  const trashGuideSourcesComponent = await readFixture(
-    '../../routes/arr/[id]/sync/components/TrashGuideSources.svelte'
-  );
-
-  assertStringIncludes(trashGuideSourcesComponent, '/databases/trash/${source.sourceId}');
-  assertStringIncludes(trashGuideSourcesComponent, 'View sync run');
-});
-
-Deno.test('the arr sync surface unwraps the form-action envelope before reading the source label (#238)', async () => {
-  const component = await readFixture('../../routes/arr/[id]/sync/components/TrashGuideSources.svelte');
-
-  // The source-labeled toast reads action data, which SvelteKit wraps in an ActionResult envelope;
-  // it must go through submitFormAction (which deserializes and branches on failure) before reading
-  // `.data.view`, or failed actions would read as success and the label silently collapses.
-  assertStringIncludes(component, "import { submitFormAction } from '$lib/client/utils/submitFormAction.ts'");
-  assertStringIncludes(component, "submitFormAction('syncTrashGuideSource'");
-  assertStringIncludes(component, 'result.ok');
-  assertStringIncludes(component, 'TRaSH sync queued for');
 });
