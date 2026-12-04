@@ -9,7 +9,7 @@ import type { ArrInstance } from '$lib/server/db/queries/arrInstances.ts';
 import type { RenameSettings } from '$lib/server/db/queries/arrRenameSettings.ts';
 import type { RenameJobLog, RenameItem } from './types.ts';
 import { logRenameRun, logRenameStart, logRenameError, logRenameSkipped } from './logger.ts';
-import { groupSeriesByParentFolder } from './folderGroups.ts';
+import { renameFoldersByParent } from './folderGroups.ts';
 import { notifications } from '$lib/server/notifications/definitions/index.ts';
 import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
 import { logger } from '$logger/logger.ts';
@@ -207,28 +207,20 @@ async function processRadarrRename(
   // Rename folders if enabled
   let foldersRenamed = 0;
   if (settings.renameFolders && renamedItems.length > 0) {
-    // Group movies by root folder path for batch operation
     const movieIds = renamedItems.map((item) => item.id);
-
-    // Get movies to find their root folder paths
     const moviesToRename = movies.filter((m) => movieIds.includes(m.id));
-    const rootFolderPaths = [...new Set(moviesToRename.map((m) => m.rootFolderPath).filter(Boolean))];
 
-    for (const rootPath of rootFolderPaths) {
-      const movieIdsInPath = moviesToRename.filter((m) => m.rootFolderPath === rootPath).map((m) => m.id);
-
-      try {
-        await client.renameMovieFolders(movieIdsInPath, rootPath!);
-        foldersRenamed += movieIdsInPath.length;
-
+    // Batch by exact parent of movie.path, not movie.rootFolderPath: Radarr rebuilds the path
+    // as rootFolderPath + folder name, so the reported root would flatten nested movies.
+    foldersRenamed = await renameFoldersByParent(
+      moviesToRename,
+      {
+        renameFolders: (ids, parentFolder) => client.renameMovieFolders(ids, parentFolder),
         // Fire refresh without waiting - Radarr processes in background
-        await client.refreshMovies(movieIdsInPath);
-      } catch (error) {
-        errors.push(
-          `Failed to rename folders in ${rootPath}: ${error instanceof Error ? error.message : String(error)}`
-        );
-      }
-    }
+        refresh: (ids) => client.refreshMovies(ids),
+      },
+      errors
+    );
   }
 
   const log: RenameJobLog = {
@@ -401,25 +393,15 @@ async function processSonarrRename(
     const seriesToRename = series.filter((s) => seriesIds.includes(s.id));
 
     // Batch by exact parent folder: Sonarr moves every listed series into rootFolderPath.
-    const { groups, unresolved } = groupSeriesByParentFolder(seriesToRename);
-
-    for (const s of unresolved) {
-      errors.push(`Skipped folder rename for "${s.title}": cannot determine parent folder of path "${s.path ?? ''}"`);
-    }
-
-    for (const [rootPath, seriesIdsInPath] of groups) {
-      try {
-        await client.renameSeriesFolders(seriesIdsInPath, rootPath);
-        foldersRenamed += seriesIdsInPath.length;
-
+    foldersRenamed = await renameFoldersByParent(
+      seriesToRename,
+      {
+        renameFolders: (ids, parentFolder) => client.renameSeriesFolders(ids, parentFolder),
         // Fire refresh without waiting - Sonarr processes in background
-        await client.refreshSeries(seriesIdsInPath);
-      } catch (error) {
-        errors.push(
-          `Failed to rename folders in ${rootPath}: ${error instanceof Error ? error.message : String(error)}`
-        );
-      }
-    }
+        refresh: (ids) => client.refreshSeries(ids),
+      },
+      errors
+    );
   }
 
   const log: RenameJobLog = {
