@@ -55,5 +55,6 @@ export type ActionResult = {
     alreadyRunning?: boolean;
     queued?: boolean;
     job?: { id?: string | number };
+    run?: { status: string; error: string | null; recovery: string | null };
   };
 };

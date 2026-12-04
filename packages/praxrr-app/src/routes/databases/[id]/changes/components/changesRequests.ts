@@ -82,3 +82,28 @@ export function requestDropChanges(opIds: Set<number>): Promise<Response> {
     headers: { Accept: 'application/json' },
   });
 }
+
+export interface PullRunResult {
+  status: string;
+  error: string | null;
+  recovery: string | null;
+}
+
+/** Fetches the safe outcome of a finished pull run; null when it cannot be read. */
+export async function requestPullResult(jobId: number, runId: number): Promise<PullRunResult | null> {
+  const formData = new FormData();
+  formData.append('jobId', String(jobId));
+  formData.append('runId', String(runId));
+  try {
+    const response = await fetch('?/pullResult', {
+      method: 'POST',
+      body: formData,
+      headers: { Accept: 'application/json' },
+    });
+    const result = await parseActionResult(response);
+    const run = result?.type === 'success' ? result.data?.run : undefined;
+    return run ?? null;
+  } catch {
+    return null;
+  }
+}

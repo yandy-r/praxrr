@@ -9,6 +9,7 @@ import { listDraftEntityChanges } from '$pcd/ops/draftChanges.ts';
 import { exportDraftOps, previewDraftOps } from '$pcd/ops/exporter.ts';
 import { repairExportBatchOps } from '$pcd/ops/repairExportBatches.ts';
 import { enqueueManualPcdSync } from '$jobs/helpers/pcdSyncQueue.ts';
+import { getPcdSyncRunResult } from '$jobs/helpers/pcdSyncRunResult.ts';
 import { uuid } from '$shared/utils/uuid.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
@@ -257,6 +258,20 @@ export const actions: Actions = {
         error: err instanceof Error ? err.message : 'Failed to pull',
       };
     }
+  },
+  pullResult: async ({ request, params }) => {
+    const id = parseInt(params.id || '', 10);
+    if (!databaseInstancesQueries.getById(id)) {
+      return fail(404, { error: 'Database not found' });
+    }
+
+    const formData = await request.formData();
+    const result = getPcdSyncRunResult(formData.get('jobId'), formData.get('runId'));
+    if (!result) {
+      return fail(404, { error: 'Sync run not found' });
+    }
+
+    return { success: true, run: result };
   },
   repairExportBatches: async ({ params }) => {
     const id = parseInt(params.id || '', 10);
