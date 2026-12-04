@@ -4,7 +4,7 @@ import { pcdManager } from '$pcd/index.ts';
 import { canWriteToBase, parseOperationLayer } from '$pcd/index.ts';
 import * as customFormatQueries from '$pcd/entities/customFormats/index.ts';
 import type { ConditionResult, ParsedInfo } from '$shared/pcd/display.ts';
-import { parse, isParserHealthy } from '$lib/server/utils/arr/parser/client.ts';
+import { parse, isParserHealthy, matchPatternsBatch } from '$lib/server/utils/arr/parser/client.ts';
 import type { MediaType } from '$lib/server/utils/arr/parser/types.ts';
 
 export type TestResult = 'pass' | 'fail' | 'unknown';
@@ -81,6 +81,11 @@ export const load: ServerLoad = async ({ params }) => {
   }
 
   const conditions = await customFormatQueries.getConditionsForEvaluation(cache, format.name);
+  const patterns = customFormatQueries.extractAllPatterns([{ name: format.name, conditions }]);
+  const patternMatchResults = await matchPatternsBatch(
+    tests.map((test) => test.title),
+    patterns
+  );
 
   const testsWithResults: TestWithResult[] = await Promise.all(
     tests.map(async (test) => {
@@ -89,7 +94,13 @@ export const load: ServerLoad = async ({ params }) => {
 
         const parsed = customFormatQueries.getParsedInfo(parsedResult);
 
-        const evaluation = customFormatQueries.evaluateCustomFormat(conditions, parsedResult, test.title);
+        const patternMatches = patternMatchResults?.get(test.title);
+        const evaluation = customFormatQueries.evaluateCustomFormat(
+          conditions,
+          parsedResult,
+          test.title,
+          patternMatches
+        );
 
         // Determine if test passes (actual matches expected)
         const actual_match = evaluation.matches;
