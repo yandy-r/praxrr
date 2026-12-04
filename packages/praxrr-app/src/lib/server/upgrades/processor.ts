@@ -12,6 +12,7 @@ import type { UpgradeItem, UpgradeJobLog, UpgradeSelectionItem } from './types.t
 import { normalizeRadarrItems } from './normalize.ts';
 import {
   applyFilterTagToMovies,
+  clearFilterTagFromItems,
   filterByFilterTag,
   getFilterTagLabel,
   isFilterExhausted,
@@ -196,11 +197,10 @@ export async function processUpgradeConfig(
     // First check if filter is exhausted - if so, reset the cooldown
     if (isFilterExhausted(matchedItems, tags, filter.name)) {
       const resetResult = await resetFilterCooldown(client, filter.name);
-      if (resetResult.reset > 0) {
-        // Re-fetch tags after reset
-        const updatedTags = await client.getTags();
-        tags.length = 0;
-        tags.push(...updatedTags);
+      if (resetResult.reset > 0 && resetResult.tagId !== undefined) {
+        // The reset untagged movies in Radarr, but matchedItems still hold the
+        // pre-reset snapshot. Strip the tag in memory so this run can select them.
+        clearFilterTagFromItems(matchedItems, resetResult.tagId, resetResult.resetMovieIds);
       }
     }
 

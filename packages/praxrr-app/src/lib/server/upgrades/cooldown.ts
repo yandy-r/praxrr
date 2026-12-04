@@ -125,15 +125,28 @@ async function removeFilterTag(client: RadarrClient, movie: RadarrMovie, tagId: 
 }
 
 /**
+ * Result of a filter cooldown reset
+ */
+export interface FilterCooldownResetResult {
+  reset: number;
+  failed: number;
+  errors: string[];
+  /** ID of the filter tag that was removed (absent when no tag exists) */
+  tagId?: number;
+  /** IDs of movies whose filter tag was successfully removed */
+  resetMovieIds: number[];
+}
+
+/**
  * Reset filter cooldown by removing the filter's tag from all movies that have it
  * Called when a filter is "exhausted" (no more untagged items to search)
  *
- * @returns Count of movies that had their tags removed
+ * @returns Count and IDs of movies that had their tags removed
  */
 export async function resetFilterCooldown(
   client: RadarrClient,
   filterName: string
-): Promise<{ reset: number; failed: number; errors: string[] }> {
+): Promise<FilterCooldownResetResult> {
   const tagLabel = getFilterTagLabel(filterName);
 
   // Find the tag ID
@@ -142,7 +155,7 @@ export async function resetFilterCooldown(
 
   if (!filterTag) {
     // No tag exists, nothing to reset
-    return { reset: 0, failed: 0, errors: [] };
+    return { reset: 0, failed: 0, errors: [], resetMovieIds: [] };
   }
 
   // Get all movies that have this tag
@@ -150,10 +163,11 @@ export async function resetFilterCooldown(
   const taggedMovies = movies.filter((m) => m.tags?.includes(filterTag.id));
 
   if (taggedMovies.length === 0) {
-    return { reset: 0, failed: 0, errors: [] };
+    return { reset: 0, failed: 0, errors: [], tagId: filterTag.id, resetMovieIds: [] };
   }
 
   let reset = 0;
+  const resetMovieIds: number[] = [];
   let failed = 0;
   const errors: string[] = [];
 
@@ -161,13 +175,44 @@ export async function resetFilterCooldown(
     try {
       await removeFilterTag(client, movie, filterTag.id);
       reset++;
+      resetMovieIds.push(movie.id);
     } catch (error) {
       failed++;
       errors.push(`Failed to untag "${movie.title}": ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
-  return { reset, failed, errors };
+  return { reset, failed, errors, tagId: filterTag.id, resetMovieIds };
+}
+
+/**
+ * Remove a filter tag from in-memory item snapshots after a successful reset.
+ * Keeps `_tags` and `_raw.tags` consistent with Radarr so the same run can select
+ * the freshly reset items and re-tag them after searching.
+ *
+ * Only items whose ID is in `movieIds` are updated (movies that failed to untag
+ * keep their tag). Items are mutated in place; `_raw` is replaced with a copy.
+ *
+ * @returns Number of items whose tags were changed
+ */
+export function clearFilterTagFromItems<T extends { id: number; _tags: number[]; _raw?: { tags?: number[] } }>(
+  items: T[],
+  tagId: number,
+  movieIds: Iterable<number>
+): number {
+  const ids = new Set(movieIds);
+  let cleared = 0;
+
+  for (const item of items) {
+    if (!ids.has(item.id) || !item._tags.includes(tagId)) continue;
+    item._tags = item._tags.filter((id) => id !== tagId);
+    if (item._raw) {
+      item._raw = { ...item._raw, tags: (item._raw.tags ?? []).filter((id) => id !== tagId) };
+    }
+    cleared++;
+  }
+
+  return cleared;
 }
 
 /**
