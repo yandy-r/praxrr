@@ -2,6 +2,7 @@ import { assertEquals } from '@std/assert';
 import { type DatabaseInstance, databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
 import { GET as getChangesRoute } from '../../routes/api/databases/[id]/changes/+server.ts';
 import { GET as getCommitsRoute } from '../../routes/api/databases/[id]/commits/+server.ts';
+import { parseCommitLimit } from '../../routes/api/databases/[id]/commits/commitLimit.ts';
 
 type Restore = () => void;
 
@@ -98,6 +99,38 @@ Deno.test('database commits route returns graceful payload for local sources wit
     assertEquals(payload.commits, []);
     assertEquals(payload.branch, '');
     assertEquals(payload.gitUnavailable, true);
+  } finally {
+    for (const restore of restores.reverse()) restore();
+    Deno.removeSync(localPath, { recursive: true });
+  }
+});
+
+Deno.test('database commits limit accepts only positive digit strings and clamps the count', () => {
+  assertEquals(parseCommitLimit(null), 50);
+  assertEquals(parseCommitLimit('1'), 1);
+  assertEquals(parseCommitLimit('025'), 25);
+  assertEquals(parseCommitLimit('200'), 200);
+  assertEquals(parseCommitLimit('201'), 200);
+
+  for (const value of ['', '0', '-5', '12.5', '1e2', '12x', ' 12', '12\n']) {
+    assertEquals(parseCommitLimit(value), null);
+  }
+});
+
+Deno.test('database commits route returns 400 for an invalid limit on a local source', async () => {
+  const restores: Restore[] = [];
+  const database = buildLocalSourceDatabase();
+  const localPath = Deno.makeTempDirSync();
+  database.local_path = localPath;
+  patchTarget(databaseInstancesQueries, 'getById', () => database, restores);
+
+  try {
+    const response = await getCommitsRoute({
+      params: { id: '1' },
+      url: new URL('http://localhost/api/databases/1/commits?limit=12.5'),
+    } as unknown as Parameters<typeof getCommitsRoute>[0]);
+    assertEquals(response.status, 400);
+    assertEquals(await response.json(), { error: 'limit must be a positive integer' });
   } finally {
     for (const restore of restores.reverse()) restore();
     Deno.removeSync(localPath, { recursive: true });
