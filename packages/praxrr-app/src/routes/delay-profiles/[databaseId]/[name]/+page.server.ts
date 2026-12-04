@@ -32,7 +32,7 @@ export const load: ServerLoad = async ({ params, locals }) => {
     throw error(500, 'Database cache not available');
   }
 
-  const decodedName = decodeURIComponent(name);
+  const decodedName = name;
   const delayProfile = await delayProfileQueries.getByName(cache, decodedName);
   if (!delayProfile) {
     throw error(404, 'Delay profile not found');
@@ -66,7 +66,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const decodedName = decodeURIComponent(paramName);
+    const decodedName = paramName;
     const current = await delayProfileQueries.getByName(cache, decodedName);
     if (!current) {
       return fail(404, { error: 'Delay profile not found' });
@@ -157,7 +157,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const decodedName = decodeURIComponent(paramName);
+    const decodedName = paramName;
     const current = await delayProfileQueries.getByName(cache, decodedName);
     if (!current) {
       return fail(404, { error: 'Delay profile not found' });

@@ -152,7 +152,7 @@ function getCurrentProfile(
     return undefined;
   }
 
-  const targetName = decodeURIComponent(rawName);
+  const targetName = rawName;
   return profiles.find((profile) => profile.name === targetName);
 }
 

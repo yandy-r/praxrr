@@ -30,7 +30,7 @@ export const load: PageServerLoad = async ({ params, parent, locals }) => {
     throw error(500, 'Database cache not available');
   }
 
-  const decodedName = decodeURIComponent(name);
+  const decodedName = name;
   const mediaSettingsConfig = await getRadarrByName(cache, decodedName);
 
   if (!mediaSettingsConfig) {
@@ -65,7 +65,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const decodedName = decodeURIComponent(name);
+    const decodedName = name;
     const current = await getRadarrByName(cache, decodedName);
     if (!current) {
       return fail(404, { error: 'Media settings config not found' });
@@ -142,7 +142,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const decodedName = decodeURIComponent(name);
+    const decodedName = name;
     const current = await getRadarrByName(cache, decodedName);
     if (!current) {
       return fail(404, { error: 'Media settings config not found' });
