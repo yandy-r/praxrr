@@ -11,12 +11,13 @@
     TimelineSource,
   } from '$server/timeline/types.ts';
   import type { PageData } from './$types';
+  import { TIMELINE_SOURCE_KEYS, emptyTimelineResponse, sourceParam } from './timelineQuery.ts';
 
   export let data: PageData;
 
   type ErrorResponse = { error: string };
 
-  const SOURCE_KEYS: TimelineSource[] = ['sync', 'canary', 'snapshot', 'rollback'];
+  const SOURCE_KEYS = TIMELINE_SOURCE_KEYS;
   const SOURCE_LABEL: Record<TimelineSource, string> = {
     sync: 'Sync',
     canary: 'Canary',
@@ -57,8 +58,8 @@
     if (scope.startsWith('instance:')) params.set('instanceId', scope.slice('instance:'.length));
     else if (scope.startsWith('database:')) params.set('databaseId', scope.slice('database:'.length));
 
-    const chosen = SOURCE_KEYS.filter((key) => sourceFilters[key]);
-    if (chosen.length > 0 && chosen.length < SOURCE_KEYS.length) params.set('source', chosen.join(','));
+    const source = sourceParam(sourceFilters);
+    if (source) params.set('source', source);
 
     if (status) params.set('status', status);
     if (arrType) params.set('arrType', arrType);
@@ -74,8 +75,15 @@
 
   async function load() {
     const rid = ++requestId;
-    loading = true;
     loadError = null;
+    // The API reads a missing `source` param as "all sources"; no sources selected means no events.
+    if (sourceParam(sourceFilters) === '') {
+      loading = false;
+      result = emptyTimelineResponse(PAGE_SIZE);
+      if (selected) closeDrawer();
+      return;
+    }
+    loading = true;
     try {
       const response = await fetch(`/api/v1/timeline?${buildQuery(true).toString()}`);
       if (rid !== requestId) return;
@@ -179,7 +187,8 @@
     }
   }
 
-  function exportHref(format: 'json' | 'csv'): string {
+  function exportHref(format: 'json' | 'csv'): string | undefined {
+    if (sourceParam(sourceFilters) === '') return undefined;
     const params = buildQuery(false);
     params.set('format', format);
     return `/api/v1/timeline/export?${params.toString()}`;
@@ -192,6 +201,7 @@
 
   onMount(load);
 
+  $: noSourceSelected = sourceParam(sourceFilters) === '';
   $: totalPages = result?.totalPages ?? 0;
   $: sourceCounts = result?.sourceCounts ?? null;
 </script>
@@ -209,8 +219,8 @@
       </p>
     </div>
     <div class="flex gap-2">
-      <Button text="Export JSON" variant="secondary" href={exportHref('json')} />
-      <Button text="Export CSV" variant="secondary" href={exportHref('csv')} />
+      <Button text="Export JSON" variant="secondary" disabled={noSourceSelected} href={exportHref('json')} />
+      <Button text="Export CSV" variant="secondary" disabled={noSourceSelected} href={exportHref('csv')} />
     </div>
   </header>
 
@@ -317,10 +327,17 @@
     </div>
   {:else if result && result.items.length === 0}
     <div class="rounded-lg border border-neutral-200 p-8 text-center dark:border-neutral-800">
-      <h2 class="text-lg font-semibold">No events yet</h2>
-      <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-        Syncs, snapshots, rollbacks, and canary rollouts will appear here as they happen.
-      </p>
+      {#if noSourceSelected}
+        <h2 class="text-lg font-semibold">No event sources selected</h2>
+        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          Select at least one event source and apply the filters to see events.
+        </p>
+      {:else}
+        <h2 class="text-lg font-semibold">No events yet</h2>
+        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          Syncs, snapshots, rollbacks, and canary rollouts will appear here as they happen.
+        </p>
+      {/if}
     </div>
   {:else if result}
     <div class="space-y-2">
