@@ -8,7 +8,20 @@
 import type { PCDCache } from '$pcd/index.ts';
 
 /** Entity tables whose `name` column must be unique case-insensitively. */
-export type UniquelyNamedTable = 'custom_formats' | 'quality_profiles' | 'delay_profiles' | 'regular_expressions';
+export type UniquelyNamedTable =
+  | 'custom_formats'
+  | 'quality_profiles'
+  | 'delay_profiles'
+  | 'regular_expressions'
+  | 'radarr_naming'
+  | 'sonarr_naming'
+  | 'lidarr_naming'
+  | 'radarr_media_settings'
+  | 'sonarr_media_settings'
+  | 'lidarr_media_settings'
+  | 'radarr_quality_definitions'
+  | 'sonarr_quality_definitions'
+  | 'lidarr_quality_definitions';
 
 /**
  * Fold a name for case-insensitive comparison.
@@ -27,6 +40,9 @@ export function foldName(name: string): string {
  *
  * On rename, pass the entity's current name as `excludeName` so a case-only rename does not
  * collide with the row being renamed. The exclusion matches the exact stored name.
+ *
+ * Quality definitions tables hold one row per quality under a shared config name, so a name
+ * can appear on several rows; any of them counts as the same conflicting name.
  */
 export async function findNameConflict(
   cache: PCDCache,

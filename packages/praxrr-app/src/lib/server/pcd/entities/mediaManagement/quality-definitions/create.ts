@@ -4,6 +4,7 @@
 
 import type { PCDCache } from '$pcd/index.ts';
 import { type OperationLayer, writeOperation } from '$pcd/index.ts';
+import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { QualityDefinitionEntry } from '$shared/pcd/display.ts';
 import {
@@ -77,26 +78,7 @@ async function createQualityDefinitions(
   await ensureMappedEntries(cache, qualityDefinitionsType, input.entries);
 
   // Check if name already exists
-  let existing: { name: string } | undefined;
-  if (storageType === 'radarr') {
-    existing = await db
-      .selectFrom('radarr_quality_definitions')
-      .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-      .select('name')
-      .executeTakeFirst();
-  } else if (storageType === 'sonarr') {
-    existing = await db
-      .selectFrom('sonarr_quality_definitions')
-      .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-      .select('name')
-      .executeTakeFirst();
-  } else {
-    existing = await db
-      .selectFrom('lidarr_quality_definitions' as keyof PCDDatabase)
-      .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-      .select('name')
-      .executeTakeFirst();
-  }
+  const existing = await findNameConflict(cache, `${storageType}_quality_definitions`, input.name);
 
   if (existing) {
     throw createBadRequestError(
