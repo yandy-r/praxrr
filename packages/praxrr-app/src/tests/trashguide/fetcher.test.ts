@@ -73,16 +73,29 @@ interface StubCommandResult {
   readonly stderr?: string;
 }
 
+/**
+ * Answer the repository-root probe (`isGitRepositoryRoot`) as if `cwd` were the top level of a
+ * non-bare repository, so stubbed git write helpers proceed to the command under test.
+ */
+function repositoryRootProbe(args: readonly string[], cwd: string | URL | undefined): StubCommandResult | null {
+  if (args[0] !== 'rev-parse') return null;
+  if (args[1] === '--is-bare-repository') return { code: 0, stdout: 'false' };
+  if (args[1] === '--show-toplevel' && cwd) return { code: 0, stdout: String(cwd) };
+  return null;
+}
+
 /** Build a Deno.Command replacement whose output() is driven by a per-args handler. */
 function makeCommandStub(handler: (args: readonly string[]) => StubCommandResult): typeof Deno.Command {
   const encoder = new TextEncoder();
   class StubCommand {
     readonly #args: readonly string[];
+    readonly #cwd: string | URL | undefined;
     constructor(_command: string | URL, options?: Deno.CommandOptions) {
       this.#args = options?.args ?? [];
+      this.#cwd = options?.cwd;
     }
     output(): Promise<Deno.CommandOutput> {
-      const result = handler(this.#args);
+      const result = repositoryRootProbe(this.#args, this.#cwd) ?? handler(this.#args);
       return Promise.resolve({
         code: result.code,
         success: result.code === 0,

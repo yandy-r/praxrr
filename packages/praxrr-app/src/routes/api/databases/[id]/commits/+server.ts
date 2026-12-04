@@ -2,6 +2,7 @@ import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
 import {
+  assertGitRepositoryRoot,
   getCommits,
   getStatus,
   isGitFetchError,
@@ -40,6 +41,9 @@ export const GET: RequestHandler = async ({ params, url }) => {
   let fetchError: GitFetchFailure | null = null;
 
   try {
+    // A copied local-path source nested inside another repository must not report (or fetch) the
+    // parent repository; treat anything that is not a repository root as a non-Git source.
+    await assertGitRepositoryRoot(database.local_path);
     const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(id).catch(() => undefined);
     let status: GitStatus;
     try {

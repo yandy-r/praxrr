@@ -2,7 +2,7 @@ import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
 import { EXPORT_BATCH_METADATA_KEY, pcdOpsQueries } from '$db/queries/pcdOps.ts';
 import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
 import { logger } from '$logger/logger.ts';
-import { stage, commit, configureIdentity } from '$utils/git/write.ts';
+import { stage, commit, configureIdentity, isGitRepositoryRoot } from '$utils/git/write.ts';
 import { execGit, type GitExecOptions } from '$utils/git/exec.ts';
 import { getBranch, getStatus } from '$utils/git/read.ts';
 import { compile } from '../database/compiler.ts';
@@ -287,6 +287,12 @@ async function runPreflight(databaseId: number): Promise<ExportPreflight> {
   }
 
   if (!checks.repoExists) {
+    return { ok: false, errors, checks, status };
+  }
+
+  // Git would otherwise walk up to an enclosing repository and stage, commit, or push there.
+  if (!(await isGitRepositoryRoot(database.local_path))) {
+    errors.push('Repository is not a Git repository.');
     return { ok: false, errors, checks, status };
   }
 
