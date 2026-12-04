@@ -4444,6 +4444,7 @@ export interface components {
       enabled?: boolean;
       defaultMaxBatchSize?: number;
       autoSelect?: boolean;
+      /** @description Existing Arr instance ID. Omit to leave it unchanged, or set to null to clear it. */
       defaultCanaryInstanceId?: number | null;
       defaultPartialPolicy?: components['schemas']['CanaryPartialPolicy'];
     };

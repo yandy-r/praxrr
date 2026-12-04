@@ -572,6 +572,33 @@ migratedTest('PATCH /canary/settings: valid body updates and returns the fresh s
   assertEquals(canarySettingsQueries.get().defaultMaxBatchSize, 3);
 });
 
+migratedTest('PATCH /canary/settings: rejects a nonexistent default canary without applying other fields', async () => {
+  const original = canarySettingsQueries.get();
+  const response = await PATCH_SETTINGS(
+    settingsPatchEvent(JSON.stringify({ defaultCanaryInstanceId: 9999, enabled: true }))
+  );
+
+  assertEquals(response.status, 400);
+  const body = (await response.json()) as ErrorResponse;
+  assert(body.error.includes('defaultCanaryInstanceId'));
+  assertEquals(canarySettingsQueries.get(), original);
+});
+
+migratedTest('PATCH /canary/settings: sets, preserves, and clears a default canary', async () => {
+  const instanceId = createInstance('radarr');
+  const set = await PATCH_SETTINGS(settingsPatchEvent(JSON.stringify({ defaultCanaryInstanceId: instanceId })));
+  assertEquals(set.status, 200);
+  assertEquals(((await set.json()) as CanarySettings).defaultCanaryInstanceId, instanceId);
+
+  const omit = await PATCH_SETTINGS(settingsPatchEvent(JSON.stringify({ autoSelect: false })));
+  assertEquals(omit.status, 200);
+  assertEquals(((await omit.json()) as CanarySettings).defaultCanaryInstanceId, instanceId);
+
+  const clear = await PATCH_SETTINGS(settingsPatchEvent(JSON.stringify({ defaultCanaryInstanceId: null })));
+  assertEquals(clear.status, 200);
+  assertEquals(((await clear.json()) as CanarySettings).defaultCanaryInstanceId, null);
+});
+
 migratedTest('PATCH /canary/settings: defaultMaxBatchSize=0 returns 400 (not clamped)', async () => {
   const response = await PATCH_SETTINGS(settingsPatchEvent(JSON.stringify({ defaultMaxBatchSize: 0 })));
   assertEquals(response.status, 400);
