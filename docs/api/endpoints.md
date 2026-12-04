@@ -396,8 +396,10 @@ Capping: at most `limit` results. Each requested type first gets up to
 remaining slots are backfilled in rank order; results stay in rank order. With
 the defaults (20 results, 9 types) the cap is 3 per type during the first
 pass, so 30 matching custom formats take at most 3 slots before other types
-are considered and cannot hide a matching Arr instance. The cap is not a
-guarantee: all types together still share the overall `limit`. `truncated` is
+are considered. For example, when only custom formats and one Arr instance
+match, the Arr instance is always returned. The cap is not a guarantee: all
+types together still share the overall `limit`, so enough higher-ranked
+matches from other types can still fill it. `truncated` is
 `true` iff any match was omitted.
 
 ```bash
