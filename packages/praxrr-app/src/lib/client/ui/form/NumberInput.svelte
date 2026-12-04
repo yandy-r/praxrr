@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy, createEventDispatcher } from 'svelte';
   import { ChevronUp, ChevronDown } from 'lucide-svelte';
+  import { clampToBounds, resolveBlurValue, resolveTypedValue } from './numberInputLogic.ts';
 
   const dispatch = createEventDispatcher<{ change: number | undefined }>();
 
@@ -73,11 +74,15 @@
     inputValue = value === undefined || value === null ? '' : String(value);
   }
 
-  function updateValue(newValue: number) {
+  function emitValue(newValue: number) {
     value = newValue;
-    inputValue = String(newValue);
     onchange?.(newValue);
     dispatch('change', newValue);
+  }
+
+  function updateValue(newValue: number) {
+    inputValue = String(newValue);
+    emitValue(newValue);
   }
 
   // Increment/decrement handlers
@@ -87,7 +92,7 @@
       onMaxBlocked?.();
       return;
     }
-    updateValue(currentValue + step);
+    updateValue(clampToBounds(currentValue + step, min, max));
   }
 
   function decrement() {
@@ -96,61 +101,33 @@
       onMinBlocked?.();
       return;
     }
-    updateValue(currentValue - step);
+    updateValue(clampToBounds(currentValue - step, min, max));
   }
 
-  // Validate on input
+  // Emit only in-bounds values while typing; leave the typed text alone so a prefix
+  // below `min` (e.g. "2" on the way to "2020") is not clamped mid-entry. Blur clamps.
   function handleInput(event: Event) {
-    const target = event.target as HTMLInputElement;
-
-    inputValue = target.value;
-
-    // Allow partial input states (e.g., "-", ".", "-.")
-    if (inputValue === '' || inputValue === '-' || inputValue === '.' || inputValue === '-.') {
-      return;
+    inputValue = (event.target as HTMLInputElement).value;
+    const typed = resolveTypedValue(inputValue, min, max);
+    if (typed !== undefined) {
+      emitValue(typed);
     }
-
-    let newValue = Number(inputValue);
-
-    if (Number.isNaN(newValue)) {
-      return;
-    }
-
-    if (min !== undefined && newValue < min) {
-      newValue = min;
-    }
-
-    if (max !== undefined && newValue > max) {
-      newValue = max;
-    }
-
-    updateValue(newValue);
   }
 
   function handleBlur() {
     isFocused = false;
-    if (inputValue === '' || inputValue === '-' || inputValue === '.' || inputValue === '-.') {
+    const committed = resolveBlurValue(inputValue, min, max);
+    if (committed === null) {
       value = undefined;
       dispatch('change', undefined);
       inputValue = '';
       return;
     }
-
-    let newValue = Number(inputValue);
-    if (Number.isNaN(newValue)) {
+    if (committed === undefined) {
       inputValue = value === undefined || value === null ? '' : String(value);
       return;
     }
-
-    if (min !== undefined && newValue < min) {
-      newValue = min;
-    }
-
-    if (max !== undefined && newValue > max) {
-      newValue = max;
-    }
-
-    updateValue(newValue);
+    updateValue(committed);
   }
 
   function handleFocus() {
