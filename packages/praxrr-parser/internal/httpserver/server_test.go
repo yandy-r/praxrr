@@ -10,6 +10,8 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -63,6 +65,50 @@ func TestNewServerRejectsUnlimitedConfiguration(t *testing.T) {
 				t.Fatal("NewServer accepted unbounded configuration")
 			}
 		})
+	}
+}
+
+func TestHealthAdvertisesEffectiveLimits(t *testing.T) {
+	// Matcher admission is fixed at construction, even if the CPU limit later changes.
+	previous := runtime.GOMAXPROCS(2)
+	t.Cleanup(func() { runtime.GOMAXPROCS(previous) })
+	handler := NewHandler("1.0.0", nil)
+	runtime.GOMAXPROCS(1)
+	config := DefaultServerConfig("127.0.0.1:0", handler)
+
+	probe := func(config ServerConfig) []byte {
+		t.Helper()
+		server, err := NewServer(config, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response := httptest.NewRecorder()
+		server.httpServer.Handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/health", nil))
+		if response.Code != http.StatusOK || response.Header().Get("Content-Type") != contentTypeJSON {
+			t.Fatalf("health response = %d %v", response.Code, response.Header())
+		}
+		return response.Body.Bytes()
+	}
+
+	fixture, err := os.ReadFile("../../testdata/golden/health-limits.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want bytes.Buffer
+	if err := json.Compact(&want, fixture); err != nil {
+		t.Fatal(err)
+	}
+	if got := probe(config); !bytes.Equal(got, want.Bytes()) {
+		t.Fatalf("health response = %s, want %s", got, &want)
+	}
+
+	config.MaxActiveRequests = 3
+	var health contract.HealthResponse
+	if err := json.Unmarshal(probe(config), &health); err != nil {
+		t.Fatal(err)
+	}
+	if health.Limits == nil || health.Limits.AdmissionLimit != 3 || health.Limits.RegexRequestLimit != 2 {
+		t.Fatalf("health limits = %+v, want configured server admission 3 and matcher admission 2", health.Limits)
 	}
 }
 

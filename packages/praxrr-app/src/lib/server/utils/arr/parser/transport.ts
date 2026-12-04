@@ -1,18 +1,19 @@
 /**
  * Parser service HTTP transport.
  *
- * Every non-health request runs under one module-level FIFO limiter capped at
- * `PARSER_MAX_CONCURRENT_REQUESTS`, below the parser's admission limit. Regex
- * requests (`/match`, `/match/batch`) additionally take a slot from a matcher
- * limiter sized for the parser's own matcher admission
- * (`min(GOMAXPROCS, 8)`, i.e. 1 on a single-CPU host). Busy `503` retries
- * honor `Retry-After`.
+ * Non-health requests share a FIFO limiter. Regex requests also take a
+ * matcher slot. Both limits are sized from health within the app's own
+ * ceiling. Busy `503` retries honor `Retry-After`.
  */
 
 import { config } from '$config';
 import { BaseHttpClient } from '../../http/client.ts';
 import type { HttpError } from '../../http/types.ts';
-import { PARSER_MAX_CONCURRENT_MATCH_REQUESTS, PARSER_MAX_CONCURRENT_REQUESTS, parserRetryDelayMs } from './limits.ts';
+import {
+  PARSER_FALLBACK_CONCURRENT_MATCH_REQUESTS,
+  PARSER_MAX_CONCURRENT_REQUESTS,
+  parserRetryDelayMs,
+} from './limits.ts';
 import { RequestLimiter } from './requestLimiter.ts';
 import type { MediaType } from './types.ts';
 
@@ -56,6 +57,10 @@ export interface ParseResponse {
 interface HealthResponse {
   status: string;
   version: string;
+  limits?: {
+    admissionLimit?: unknown;
+    regexRequestLimit?: unknown;
+  } | null;
 }
 
 interface MatchResponse {
@@ -69,7 +74,24 @@ interface BatchMatchResponse {
 /** Shared by every ParserClient non-health request so callers cannot overrun parser admission. */
 const parserRequestLimiter = new RequestLimiter(PARSER_MAX_CONCURRENT_REQUESTS);
 /** Shared by every regex request so callers cannot overrun the parser's matcher admission. */
-const parserMatchLimiter = new RequestLimiter(PARSER_MAX_CONCURRENT_MATCH_REQUESTS);
+const parserMatchLimiter = new RequestLimiter(PARSER_FALLBACK_CONCURRENT_MATCH_REQUESTS);
+
+function positiveIntegerOr(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : fallback;
+}
+
+function applyHealthLimits(limits: HealthResponse['limits']): void {
+  const admission = Math.min(
+    PARSER_MAX_CONCURRENT_REQUESTS,
+    positiveIntegerOr(limits?.admissionLimit, PARSER_MAX_CONCURRENT_REQUESTS)
+  );
+  const regex = Math.min(
+    admission,
+    positiveIntegerOr(limits?.regexRequestLimit, PARSER_FALLBACK_CONCURRENT_MATCH_REQUESTS)
+  );
+  parserRequestLimiter.setLimit(admission);
+  parserMatchLimiter.setLimit(regex);
+}
 
 /**
  * Run a regex request under both limiters. Lock order is always matcher slot
@@ -112,10 +134,14 @@ class ParserClient extends BaseHttpClient {
    * Check health and get version
    */
   async health(timeoutMs?: number): Promise<HealthResponse> {
-    return this.get<HealthResponse>(
+    const response = await this.get<HealthResponse>(
       '/health',
       timeoutMs === undefined ? undefined : { signal: AbortSignal.timeout(timeoutMs) }
     );
+    if (typeof response.version === 'string' && response.version.length > 0) {
+      applyHealthLimits(response.limits);
+    }
+    return response;
   }
 
   /**

@@ -26,18 +26,10 @@ export const PARSER_MAX_MATCH_WORK_PRODUCT = 45500;
 /** Non-health requests the parser admits concurrently before answering `503`. */
 export const PARSER_ADMISSION_LIMIT = 8;
 
-/**
- * Concurrent non-health requests this app sends to the parser. Half of the
- * parser's admission slots, leaving headroom for retries and other callers.
- */
+/** App ceiling for non-health requests, also used as the legacy fallback. */
 export const PARSER_MAX_CONCURRENT_REQUESTS = 4;
-/**
- * Concurrent regex (`/match`, `/match/batch`) requests this app sends. The parser's
- * matcher admits only `min(GOMAXPROCS, 8)` regex requests and answers `503` beyond
- * that; the app cannot see the parser host's CPU count, so it assumes the
- * single-CPU worst case.
- */
-export const PARSER_MAX_CONCURRENT_MATCH_REQUESTS = 1;
+/** Legacy fallback for regex requests when the parser's capacity is unknown. */
+export const PARSER_FALLBACK_CONCURRENT_MATCH_REQUESTS = 1;
 /** Upper bound on an honored `Retry-After` delay so a hostile/buggy value cannot stall callers. */
 export const PARSER_MAX_RETRY_AFTER_MS = 5000;
 

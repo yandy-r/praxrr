@@ -282,6 +282,19 @@ func TestOracleCorpusWireContracts(t *testing.T) {
 	}
 }
 
+func TestHealthLimitsWireContract(t *testing.T) {
+	fixture, err := os.ReadFile("../../testdata/golden/health-limits.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var record goldenRecord
+	record.Request.Path = "/health"
+	record.Response.Status = 200
+	record.Response.Body = string(fixture)
+	record.Response.DecodedBody = fixture
+	verifyGoldenResponse(t, record)
+}
+
 func verifyGoldenFile(t *testing.T, path string) int {
 	t.Helper()
 
@@ -485,7 +498,7 @@ func assertValues[T comparable](t *testing.T, name string, got, want []T) {
 	}
 }
 
-func TestContractStructsHaveExplicitJSONTagsWithoutOmitEmpty(t *testing.T) {
+func TestContractStructsHaveExplicitJSONTagsAndKeepRequiredFields(t *testing.T) {
 	t.Parallel()
 
 	types := []any{
@@ -493,6 +506,8 @@ func TestContractStructsHaveExplicitJSONTagsWithoutOmitEmpty(t *testing.T) {
 		MatchRequest{},
 		BatchMatchRequest{},
 		HealthResponse{},
+		HealthLimits{},
+		EnvelopeLimits{},
 		ErrorResponse{},
 		RevisionResponse{},
 		EpisodeResponse{},
@@ -508,8 +523,9 @@ func TestContractStructsHaveExplicitJSONTagsWithoutOmitEmpty(t *testing.T) {
 			if !ok || tag == "" {
 				t.Errorf("%s.%s has no explicit JSON tag", typeOf.Name(), field.Name)
 			}
-			if bytes.Contains([]byte(tag), []byte("omitempty")) {
-				t.Errorf("%s.%s unexpectedly uses omitempty", typeOf.Name(), field.Name)
+			optional := typeOf == reflect.TypeFor[HealthResponse]() && field.Name == "Limits"
+			if bytes.Contains([]byte(tag), []byte(",omitempty")) != optional {
+				t.Errorf("%s.%s: omitempty must match field optionality (%t)", typeOf.Name(), field.Name, optional)
 			}
 		}
 	}

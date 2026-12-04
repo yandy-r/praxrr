@@ -4,6 +4,7 @@
 import { assert, assertEquals, assertFalse } from '@std/assert';
 import * as limits from '$lib/server/utils/arr/parser/limits.ts';
 import { planMatchBatches } from '$lib/server/utils/arr/parser/matchBatchPlanner.ts';
+import { RequestLimiter } from '$lib/server/utils/arr/parser/requestLimiter.ts';
 
 const PARSER_PORT = 57263;
 const PARSER_VERSION = '2.0.0-go.limits';
@@ -32,6 +33,8 @@ interface StubState {
   parseRequests: number;
   matchRequests: number;
   failFirstParseWithBusy: boolean;
+  admissionCap: number;
+  healthLimits?: Record<string, unknown>;
   /** Matcher admission (`activeRegexRequestLimit()` = min(GOMAXPROCS, 8) in the Go parser). */
   matcherCap: number;
   matchInFlight: number;
@@ -89,14 +92,14 @@ function startStub(state: StubState): Deno.HttpServer {
     handler: async (request) => {
       const url = new URL(request.url);
       if (url.pathname === '/health') {
-        return Response.json({ status: 'ok', version: PARSER_VERSION });
+        return Response.json({ status: 'healthy', version: PARSER_VERSION, limits: state.healthLimits });
       }
 
       state.inFlight += 1;
       state.maxInFlight = Math.max(state.maxInFlight, state.inFlight);
       try {
         const raw = await request.text();
-        if (state.inFlight > STUB_ADMISSION_LIMIT) {
+        if (state.inFlight > state.admissionCap) {
           state.rejected503 += 1;
           return new Response(null, { status: 503, headers: { 'Retry-After': '1' } });
         }
@@ -137,7 +140,7 @@ function startStub(state: StubState): Deno.HttpServer {
             }
             // Real hold time so overlapping batch requests are observable by the in-flight counters.
             const { promise, resolve } = Promise.withResolvers<void>();
-            setTimeout(resolve, 5);
+            setTimeout(resolve, 30);
             await promise;
             const results: Record<string, Record<string, boolean>> = {};
             for (const text of texts) {
@@ -249,8 +252,8 @@ Deno.test('parser TS limits mirror the Go parser envelope and admission limit', 
   assertEquals(STUB_ADMISSION_LIMIT, admission);
   assert(limits.PARSER_MAX_CONCURRENT_REQUESTS < admission);
   // The Go matcher admits min(GOMAXPROCS, maxActiveRegexRequests); 1 slot is safe on any host.
-  assertEquals(limits.PARSER_MAX_CONCURRENT_MATCH_REQUESTS, 1);
-  assert(goConst(limitsGo, 'maxActiveRegexRequests') >= limits.PARSER_MAX_CONCURRENT_MATCH_REQUESTS);
+  assertEquals(limits.PARSER_FALLBACK_CONCURRENT_MATCH_REQUESTS, 1);
+  assert(goConst(limitsGo, 'maxActiveRegexRequests') >= limits.PARSER_FALLBACK_CONCURRENT_MATCH_REQUESTS);
 });
 
 Deno.test('planMatchBatches covers every accepted pair exactly once inside the envelope', () => {
@@ -289,6 +292,34 @@ Deno.test('planMatchBatches covers every accepted pair exactly once inside the e
   );
 });
 
+Deno.test('parser request limiter resizes with work in flight and starts waiters in order', async () => {
+  const limiter = new RequestLimiter(3);
+  const started: number[] = [];
+  const slots = Array.from({ length: 6 }, () => Promise.withResolvers<void>());
+  const tasks = slots.map((slot, index) =>
+    limiter.run(async () => {
+      started.push(index);
+      await slot.promise;
+    })
+  );
+
+  assertEquals(started, [0, 1, 2]);
+  limiter.setLimit(1);
+  slots[0].resolve();
+  slots[1].resolve();
+  await Promise.all(tasks.slice(0, 2));
+  assertEquals(started, [0, 1, 2]);
+
+  limiter.setLimit(3);
+  await Promise.resolve();
+  assertEquals(started, [0, 1, 2, 3, 4]);
+  slots[4].resolve();
+  await tasks[4];
+  assertEquals(started, [0, 1, 2, 3, 4, 5]);
+  slots.forEach((slot) => slot.resolve());
+  await Promise.all(tasks);
+});
+
 Deno.test('parser client stays inside parser admission and envelope limits', async (test) => {
   const state: StubState = {
     inFlight: 0,
@@ -298,6 +329,7 @@ Deno.test('parser client stays inside parser admission and envelope limits', asy
     parseRequests: 0,
     matchRequests: 0,
     failFirstParseWithBusy: false,
+    admissionCap: STUB_ADMISSION_LIMIT,
     matcherCap: STUB_MATCHER_LIMIT,
     matchInFlight: 0,
     maxMatchInFlight: 0,
@@ -317,7 +349,9 @@ Deno.test('parser client stays inside parser admission and envelope limits', asy
   const resetCounters = () => {
     state.maxInFlight = 0;
     state.maxMatchInFlight = 0;
+    state.admissionCap = STUB_ADMISSION_LIMIT;
     state.matcherCap = STUB_MATCHER_LIMIT;
+    state.healthLimits = undefined;
     state.rejected503 = 0;
     state.rejected413 = 0;
     state.matchRequests = 0;
@@ -336,10 +370,7 @@ Deno.test('parser client stays inside parser admission and envelope limits', asy
         assert(value !== null, `parse result missing for ${key}`);
       }
       assertEquals(state.rejected503, 0);
-      assert(
-        state.maxInFlight <= limits.PARSER_MAX_CONCURRENT_REQUESTS,
-        `observed ${state.maxInFlight} concurrent requests`
-      );
+      assertEquals(state.maxInFlight, 4);
     });
 
     await test.step('150 titles x 486 patterns are fully matched without 413s', async () => {
@@ -369,6 +400,33 @@ Deno.test('parser client stays inside parser admission and envelope limits', asy
       assertEquals(state.rejected503, 0);
       assertEquals(state.maxMatchInFlight, 1);
       assert(state.maxInFlight <= limits.PARSER_MAX_CONCURRENT_REQUESTS);
+    });
+
+    await test.step('health resizes admission and regex concurrency within app bounds', async () => {
+      const cases = [
+        { name: 'limited', advertised: { admissionLimit: 2, regexRequestLimit: 3 }, admission: 2, regex: 2 },
+        { name: 'multicore', advertised: { admissionLimit: 8, regexRequestLimit: 3 }, admission: 4, regex: 3 },
+        { name: 'bounded', advertised: { admissionLimit: 128, regexRequestLimit: 128 }, admission: 4, regex: 4 },
+        { name: 'rollback', advertised: undefined, admission: 4, regex: 1 },
+        { name: 'invalid', advertised: { admissionLimit: 0, regexRequestLimit: '8' }, admission: 4, regex: 1 },
+      ];
+      for (const { name, advertised, admission, regex } of cases) {
+        resetCounters();
+        state.healthLimits = advertised;
+        if (name === 'limited') state.admissionCap = 2;
+        const parseTitles = makeTitles(`${name}Parse`, 10);
+        const parsed = await parserClient.parseWithCacheBatch(parseTitles.map((title) => ({ title, type: 'movie' })));
+        assert([...parsed.values()].every((value) => value !== null));
+        assertEquals(state.maxInFlight, admission, `${name} admission`);
+        assertEquals(await parserClient.getParserVersion(), PARSER_VERSION);
+
+        const texts = makeTitles(name, 420);
+        const patterns = ['tok0', '1080p'];
+        const result = await parserClient.matchPatternsBatch(texts, patterns);
+        assertCompleteAndCorrect(result, texts, patterns);
+        assertEquals(state.maxMatchInFlight, regex, `${name} regex concurrency`);
+        assertEquals(state.rejected503, 0);
+      }
     });
 
     await test.step('oversized text and pattern are skipped without failing the batch', async () => {

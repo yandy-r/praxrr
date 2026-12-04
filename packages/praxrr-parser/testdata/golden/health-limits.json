@@ -1,0 +1,17 @@
+{
+  "status": "healthy",
+  "version": "1.0.0",
+  "limits": {
+    "admissionLimit": 8,
+    "regexRequestLimit": 2,
+    "envelope": {
+      "maxRequestBodyBytes": 105999,
+      "maxTextCharacters": 1000,
+      "maxPatternCharacters": 1636,
+      "maxTextCount": 100,
+      "maxPatternCount": 910,
+      "maxUniqueKeyCount": 1010,
+      "maxMatchWorkProduct": 45500
+    }
+  }
+}
