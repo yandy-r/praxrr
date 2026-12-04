@@ -12,11 +12,13 @@ import {
 import type { GitStatus } from '$utils/git/types.ts';
 import { logger } from '$logger/logger.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '$server/utils/encryption/database-credentials.ts';
+import { parseCommitLimit } from './commitLimit.ts';
 
 /**
  * GET /api/databases/{id}/commits
  *
  * Return recent commits for the selected database repository.
+ * The limit defaults to 50 and positive integer limits above 200 are capped.
  * Uses remote commits when local branch is behind and no local unpushed changes exist.
  */
 export const GET: RequestHandler = async ({ params, url }) => {
@@ -27,7 +29,11 @@ export const GET: RequestHandler = async ({ params, url }) => {
     error(404, 'Database not found');
   }
 
-  const limit = parseInt(url.searchParams.get('limit') || '50', 10);
+  const limit = parseCommitLimit(url.searchParams.get('limit'));
+  if (limit === null) {
+    return json({ error: 'limit must be a positive integer' }, { status: 400 });
+  }
+
   let branch = '';
   let commits: Awaited<ReturnType<typeof getCommits>> = [];
   let gitUnavailable = false;
