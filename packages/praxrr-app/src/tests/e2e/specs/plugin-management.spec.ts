@@ -1,8 +1,7 @@
 import { expect, type Locator, type Page, type Route, test } from '@playwright/test';
 import type { components } from '$api/v1.d.ts';
+import { ensureAuthenticated as ensureSessionAuthenticated } from '../helpers/auth';
 
-const E2E_USERNAME = process.env.E2E_USERNAME;
-const E2E_PASSWORD = process.env.E2E_PASSWORD;
 const NOW = '2026-07-12T00:00:00.000Z';
 const HOSTILE_NAME = 'Hostile <svg data-e2e-injected="name"></svg> plugin';
 const HOSTILE_DESCRIPTION =
@@ -70,30 +69,7 @@ async function installPluginMocks(page: Page, handler: PluginHandler): Promise<v
 }
 
 async function ensureAuthenticated(page: Page): Promise<void> {
-  await page.goto('/settings/general');
-  await page.waitForLoadState('networkidle');
-  if (page.url().includes('/settings/general') || page.url().includes('/settings/security')) return;
-
-  if (page.url().includes('/auth/setup')) {
-    if (!E2E_USERNAME || !E2E_PASSWORD) {
-      test.skip('AUTH is required. Set E2E_USERNAME and E2E_PASSWORD to run auth-gated UI e2e tests.');
-    }
-    await page.getByRole('textbox', { name: 'Username' }).fill(E2E_USERNAME!);
-    await page.getByLabel('Password').fill(E2E_PASSWORD!);
-    await page.getByLabel('Confirm Password').fill(E2E_PASSWORD!);
-    await page.getByRole('button', { name: 'Create Account' }).click();
-    await page.waitForLoadState('networkidle');
-  }
-
-  if (page.url().includes('/auth/login')) {
-    if (!E2E_USERNAME || !E2E_PASSWORD) {
-      test.skip('AUTH is required. Set E2E_USERNAME and E2E_PASSWORD to run auth-gated UI e2e tests.');
-    }
-    await page.getByRole('textbox', { name: 'Username' }).fill(E2E_USERNAME!);
-    await page.getByLabel('Password').fill(E2E_PASSWORD!);
-    await page.getByRole('button', { name: 'Sign In' }).click();
-    await page.waitForLoadState('networkidle');
-  }
+  await ensureSessionAuthenticated(page);
 
   if (page.url().includes('/setup')) {
     await page.getByRole('button', { name: 'Skip wizard' }).click();

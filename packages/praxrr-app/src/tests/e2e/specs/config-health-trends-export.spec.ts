@@ -1,8 +1,7 @@
 import { expect, type Page, type Route, test } from '@playwright/test';
 import type { components } from '$api/v1.d.ts';
+import { ensureAuthenticated } from '../helpers/auth';
 
-const E2E_USERNAME = process.env.E2E_USERNAME;
-const E2E_PASSWORD = process.env.E2E_PASSWORD;
 const INSTANCE_ID = 424_242;
 const SECOND_INSTANCE_ID = 424_243;
 const CAPTURED_TO = '2026-07-10T12:00:00.000Z';
@@ -273,33 +272,6 @@ async function installConfigHealthMocks(page: Page, trendHandler: TrendHandler):
   await page.route(`**/api/v1/config-health/${INSTANCE_ID}`, async (route) => {
     await fulfillJson(route, DETAIL_RESPONSE);
   });
-}
-
-async function ensureAuthenticated(page: Page): Promise<void> {
-  await page.goto('/settings/general');
-  await page.waitForLoadState('networkidle');
-  if (page.url().includes('/settings/general') || page.url().includes('/settings/security')) return;
-
-  if (page.url().includes('/auth/setup')) {
-    if (!E2E_USERNAME || !E2E_PASSWORD) {
-      test.skip('AUTH is required. Set E2E_USERNAME and E2E_PASSWORD to run auth-gated UI e2e tests.');
-    }
-    await page.getByRole('textbox', { name: 'Username' }).fill(E2E_USERNAME!);
-    await page.getByLabel('Password').fill(E2E_PASSWORD!);
-    await page.getByLabel('Confirm Password').fill(E2E_PASSWORD!);
-    await page.getByRole('button', { name: 'Create Account' }).click();
-    await page.waitForLoadState('networkidle');
-  }
-
-  if (page.url().includes('/auth/login')) {
-    if (!E2E_USERNAME || !E2E_PASSWORD) {
-      test.skip('AUTH is required. Set E2E_USERNAME and E2E_PASSWORD to run auth-gated UI e2e tests.');
-    }
-    await page.getByRole('textbox', { name: 'Username' }).fill(E2E_USERNAME!);
-    await page.getByLabel('Password').fill(E2E_PASSWORD!);
-    await page.getByRole('button', { name: 'Sign In' }).click();
-    await page.waitForLoadState('networkidle');
-  }
 }
 
 async function openConfigHealth(page: Page): Promise<void> {

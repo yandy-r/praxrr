@@ -18,8 +18,8 @@ import { unlinkPcdByName } from '../helpers/unlinkPcd';
 import { pullChanges, exportAndPush } from '../helpers/sync';
 import { goToConflicts, expectConflict, overrideConflict, alignConflict, findConflictRow } from '../helpers/conflicts';
 import { goToQualityProfileGeneral, goToQualityProfileQualities, goToQualityProfileScoring } from '../helpers/entity';
-import { fillMarkdownInput } from '../helpers/markdown';
 import { getHead, resetToCommit } from '../helpers/reset';
+import { createQualityProfile, getQualityOrder } from '../helpers/qualityProfile';
 
 const LOCAL_DB_NAME = 'E2E Local';
 const DEV_DB_NAME = 'E2E Dev';
@@ -30,35 +30,6 @@ const LOCAL_MIN_SCORE = 50;
 const DEV_MIN_SCORE = 100;
 const MOBILE_VIEWPORT = { width: 600, height: 800 };
 const DESKTOP_VIEWPORT = { width: 1280, height: 720 };
-
-async function createQualityProfile(
-  page: import('@playwright/test').Page,
-  databaseId: number,
-  name: string,
-  description: string
-): Promise<void> {
-  await page.goto(`/quality-profiles/${databaseId}/new`);
-  await page.waitForLoadState('networkidle');
-  await page.locator('input[name="name"]').fill(name);
-  await fillMarkdownInput(page, 'description', description);
-  await page.getByRole('button', { name: 'Create' }).click();
-  await page.waitForURL(new RegExp(`/quality-profiles/${databaseId}/\\d+/scoring`), {
-    timeout: 15_000,
-  });
-  await page.waitForLoadState('networkidle');
-}
-
-/** Read the ordered quality names from the qualities page. */
-async function getQualityOrder(page: import('@playwright/test').Page): Promise<string[]> {
-  const rows = page.locator('div.space-y-4 > div[role="button"]');
-  const count = await rows.count();
-  const names: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const name = (await rows.nth(i).locator('div.font-medium').first().innerText()).trim();
-    names.push(name);
-  }
-  return names;
-}
 
 /** Click the move-down button on a quality row (mobile view). */
 async function moveQualityDown(page: import('@playwright/test').Page, index: number): Promise<void> {
