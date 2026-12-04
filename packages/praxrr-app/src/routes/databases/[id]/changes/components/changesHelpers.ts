@@ -136,3 +136,95 @@ export function formatExportedAt(value: string | null | undefined): string {
     minute: '2-digit',
   });
 }
+
+export function collectOpIds(selectedChanges: DraftEntityChange[]): number[] {
+  const opIds = new Set<number>();
+  for (const change of selectedChanges) {
+    for (const op of change.ops) {
+      opIds.add(op.id);
+    }
+  }
+  return Array.from(opIds).sort((a, b) => a - b);
+}
+
+export function collectFilePaths(selectedChanges: DraftEntityChange[]): string[] {
+  return selectedChanges.filter((change) => change.entity === 'file').map((change) => change.name);
+}
+
+export function getSelectableGroupKeys(
+  change: DraftEntityChange,
+  map: Map<string, string[]>,
+  changeByKey: Map<string, DraftEntityChange>
+): string[] {
+  const keys = getGroupKeys(change, map);
+  return keys.filter((key) => {
+    const entry = changeByKey.get(key);
+    return entry && !entry.generated;
+  });
+}
+
+export function expandSelection(
+  keys: Set<string>,
+  changeByKey: Map<string, DraftEntityChange>,
+  groupMap: Map<string, string[]>,
+  dependencyMap: Map<string, string[]>
+): Set<string> {
+  const expanded = new Set<string>();
+  const queue = Array.from(keys);
+
+  while (queue.length > 0) {
+    const key = queue.pop();
+    if (!key || expanded.has(key)) continue;
+    expanded.add(key);
+
+    const change = changeByKey.get(key);
+    if (!change) continue;
+
+    for (const groupKey of getGroupKeys(change, groupMap)) {
+      if (!expanded.has(groupKey)) {
+        queue.push(groupKey);
+      }
+    }
+
+    const deps = dependencyMap.get(key) ?? [];
+    for (const depKey of deps) {
+      if (!expanded.has(depKey)) {
+        queue.push(depKey);
+      }
+    }
+  }
+
+  return expanded;
+}
+
+export function buildDropKeys(
+  primaryKeys: string[],
+  changeByKey: Map<string, DraftEntityChange>,
+  groupMap: Map<string, string[]>
+): Set<string> {
+  const keysToDrop = new Set<string>();
+  for (const key of primaryKeys) {
+    const change = changeByKey.get(key);
+    if (!change) continue;
+    if (change.groupId && groupMap.has(change.groupId)) {
+      for (const groupKey of groupMap.get(change.groupId) ?? []) {
+        keysToDrop.add(groupKey);
+      }
+    } else {
+      keysToDrop.add(change.key);
+    }
+  }
+  return keysToDrop;
+}
+
+export function collectDroppedOpIds(dropKeys: Set<string>, changeByKey: Map<string, DraftEntityChange>): Set<number> {
+  const opIds = new Set<number>();
+  for (const key of dropKeys) {
+    const change = changeByKey.get(key);
+    if (!change) continue;
+    for (const op of change.ops) {
+      opIds.add(op.id);
+    }
+  }
+  return opIds;
+}

@@ -1,33 +1,33 @@
 <script lang="ts">
-  import StatusCard from './components/StatusCard.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import { Check, ArrowDown, Loader2, Upload, Trash2, Wrench } from 'lucide-svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
   import { afterNavigate } from '$app/navigation';
-  import { deserialize } from '$app/forms';
   import { alertStore } from '$alerts/store';
   import type { PageData } from './$types';
   import type { GitStatus, RepoInfo, IncomingChanges } from '$utils/git/types';
   import type { DraftEntityChange } from './components/types';
   import type { components } from '$api/v1.d.ts';
-  import FetchErrorNotice from '../FetchErrorNotice.svelte';
   import type { GitFetchFailure } from '$utils/git/errors';
   import {
     buildSelectionKey,
     buildGroupMap,
-    getGroupKeys,
     buildDependencyMap,
     buildAutoSelectedKeys,
     formatEntity,
+    collectOpIds as collectSelectedOpIds,
+    collectFilePaths as collectSelectedFilePaths,
+    collectDroppedOpIds,
+    getSelectableGroupKeys,
+    expandSelection as expandChangeSelection,
+    buildDropKeys,
   } from './components/changesHelpers';
-  import type { ActionResult, ExportPreview } from './components/exportTypes';
-  import IncomingCommitsTable from './components/IncomingCommitsTable.svelte';
-  import IncomingPreviewPanel from './components/IncomingPreviewPanel.svelte';
-  import OutgoingTableSkeleton from './components/OutgoingTableSkeleton.svelte';
-  import OutgoingChangesTable from './components/OutgoingChangesTable.svelte';
-  import ExportPreviewBody from './components/ExportPreviewBody.svelte';
+  import type { ExportPreview } from './components/exportTypes';
+  import {
+    parseActionResult,
+    requestExportPreview,
+    requestExport,
+    requestDropChanges,
+    reportExportRepair,
+  } from './components/changesRequests';
+  import ChangesDisplay from './components/ChangesDisplay.svelte';
 
   type IncomingPreview = components['schemas']['IncomingPreview'];
 
@@ -115,20 +115,6 @@
     fetchChanges();
   });
 
-  async function parseActionResult(response: Response): Promise<ActionResult | null> {
-    const text = await response.text();
-    if (!text) return null;
-    try {
-      return deserialize(text) as ActionResult;
-    } catch {
-      try {
-        return JSON.parse(text) as ActionResult;
-      } catch {
-        return null;
-      }
-    }
-  }
-
   function toggleAll() {
     if (allSelected) {
       primarySelected = new Set();
@@ -141,7 +127,7 @@
     const change = changeByKey.get(key);
     if (!change || change.generated) return;
 
-    const groupKeys = getSelectableGroupKeys(change, groupMap);
+    const groupKeys = getSelectableGroupKeys(change, groupMap, changeByKey);
     const newSelected = new Set(primarySelected);
     const isSelected = groupKeys.some((groupKey) => newSelected.has(groupKey));
     for (const groupKey of groupKeys) {
@@ -173,70 +159,15 @@
   }
 
   function collectOpIds(): number[] {
-    const opIds = new Set<number>();
-    for (const change of selectedChanges) {
-      for (const op of change.ops) {
-        opIds.add(op.id);
-      }
-    }
-    return Array.from(opIds).sort((a, b) => a - b);
+    return collectSelectedOpIds(selectedChanges);
   }
 
   function collectFilePaths(): string[] {
-    return selectedChanges.filter((change) => change.entity === 'file').map((change) => change.name);
-  }
-
-  function getSelectableGroupKeys(change: DraftEntityChange, map: Map<string, string[]>): string[] {
-    const keys = getGroupKeys(change, map);
-    return keys.filter((key) => {
-      const entry = changeByKey.get(key);
-      return entry && !entry.generated;
-    });
+    return collectSelectedFilePaths(selectedChanges);
   }
 
   function expandSelection(keys: Set<string>): Set<string> {
-    const expanded = new Set<string>();
-    const queue = Array.from(keys);
-
-    while (queue.length > 0) {
-      const key = queue.pop();
-      if (!key || expanded.has(key)) continue;
-      expanded.add(key);
-
-      const change = changeByKey.get(key);
-      if (!change) continue;
-
-      for (const groupKey of getGroupKeys(change, groupMap)) {
-        if (!expanded.has(groupKey)) {
-          queue.push(groupKey);
-        }
-      }
-
-      const deps = dependencyMap.get(key) ?? [];
-      for (const depKey of deps) {
-        if (!expanded.has(depKey)) {
-          queue.push(depKey);
-        }
-      }
-    }
-
-    return expanded;
-  }
-
-  function buildDropKeys(): Set<string> {
-    const keysToDrop = new Set<string>();
-    for (const key of primaryKeys) {
-      const change = changeByKey.get(key);
-      if (!change) continue;
-      if (change.groupId && groupMap.has(change.groupId)) {
-        for (const groupKey of groupMap.get(change.groupId) ?? []) {
-          keysToDrop.add(groupKey);
-        }
-      } else {
-        keysToDrop.add(change.key);
-      }
-    }
-    return keysToDrop;
+    return expandChangeSelection(keys, changeByKey, groupMap, dependencyMap);
   }
 
   async function handlePreview() {
@@ -261,21 +192,7 @@
     try {
       const opIds = collectOpIds();
       const filePaths = collectFilePaths();
-
-      const formData = new FormData();
-      for (const opId of opIds) {
-        formData.append('opIds', String(opId));
-      }
-      for (const fp of filePaths) {
-        formData.append('filePaths', fp);
-      }
-      formData.append('message', commitMessage.trim());
-
-      const response = await fetch('?/preview', {
-        method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' },
-      });
+      const response = await requestExportPreview(opIds, filePaths, commitMessage);
 
       const result = await parseActionResult(response);
 
@@ -317,24 +234,7 @@
     try {
       const opIds = collectOpIds();
       const filePaths = collectFilePaths();
-
-      const formData = new FormData();
-      for (const opId of opIds) {
-        formData.append('opIds', String(opId));
-      }
-      for (const fp of filePaths) {
-        formData.append('filePaths', fp);
-      }
-      formData.append('message', commitMessage.trim());
-      if (previewData?.exportedAt) {
-        formData.append('exportedAt', previewData.exportedAt);
-      }
-
-      const response = await fetch('?/commit', {
-        method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' },
-      });
+      const response = await requestExport(opIds, filePaths, commitMessage, previewData?.exportedAt);
 
       const result = await parseActionResult(response);
 
@@ -392,26 +292,9 @@
     if (!primaryKeys.length) return;
     dropping = true;
     try {
-      const dropKeys = buildDropKeys();
-      const opIds = new Set<number>();
-      for (const key of dropKeys) {
-        const change = changeByKey.get(key);
-        if (!change) continue;
-        for (const op of change.ops) {
-          opIds.add(op.id);
-        }
-      }
-
-      const formData = new FormData();
-      for (const opId of opIds) {
-        formData.append('opIds', String(opId));
-      }
-
-      const response = await fetch('?/drop', {
-        method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' },
-      });
+      const dropKeys = buildDropKeys(primaryKeys, changeByKey, groupMap);
+      const opIds = collectDroppedOpIds(dropKeys, changeByKey);
+      const response = await requestDropChanges(opIds);
 
       const result = await parseActionResult(response);
 
@@ -553,15 +436,7 @@
       });
 
       const result = await parseActionResult(response);
-      const isSuccess = result?.type === 'success' || result?.type === 'redirect' || result?.data?.success;
-      const message = result?.data?.message || result?.message;
-      const errorMsg = result?.data?.error || result?.error;
-
-      if (isSuccess && !errorMsg) {
-        alertStore.add('success', message || 'Repair complete');
-      } else {
-        alertStore.add('error', `Repair failed: ${errorMsg || 'Unknown error'}`);
-      }
+      reportExportRepair(result);
     } finally {
       repairing = false;
     }
@@ -572,255 +447,49 @@
   <title>Changes - {data.database.name} - Praxrr</title>
 </svelte:head>
 
-<div class="space-y-6">
-  <!-- Status Card -->
-  {#if loading || !status}
-    <div
-      class="mt-6 animate-pulse rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800"
-    >
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-4">
-          <div class="h-8 w-8 rounded-lg bg-neutral-200 dark:bg-neutral-700"></div>
-          <div class="flex flex-col gap-2">
-            <div class="h-4 w-32 rounded bg-neutral-200 dark:bg-neutral-700"></div>
-            <div class="h-3 w-24 rounded bg-neutral-200 dark:bg-neutral-700"></div>
-          </div>
-        </div>
-        <div class="flex items-center gap-4">
-          <div class="h-8 w-24 rounded-md bg-neutral-200 dark:bg-neutral-700"></div>
-        </div>
-      </div>
-    </div>
-  {:else}
-    <StatusCard {status} {repoInfo} {branches} database={data.database} onSync={handlePull} />
-  {/if}
-
-  <!-- Incoming Changes Section -->
-  <section>
-    <div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <h2 class="flex items-center gap-2 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
-        <ArrowDown size={20} />
-        Incoming Changes
-      </h2>
-      {#if incomingChanges?.hasUpdates}
-        <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-          <button
-            type="button"
-            on:click={handlePreviewIncoming}
-            disabled={previewLoading || pulling}
-            aria-busy={previewLoading}
-            class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
-          >
-            {#if previewLoading}
-              <Loader2 size={16} class="animate-spin" />
-              Previewing…
-            {:else}
-              Preview changes
-            {/if}
-          </button>
-          <button
-            type="button"
-            on:click={handlePull}
-            disabled={pulling || previewLoading}
-            class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-          >
-            {#if pulling}
-              <div class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-              Pulling...
-            {:else}
-              Pull {incomingChanges.commitsBehind} commit{incomingChanges.commitsBehind === 1 ? '' : 's'}
-            {/if}
-          </button>
-        </div>
-      {/if}
-    </div>
-
-    {#if !loading && fetchError}
-      <div class="mb-3">
-        <FetchErrorNotice {fetchError} databaseId={data.database.id} />
-      </div>
-    {/if}
-
-    {#if loading}
-      <div class="overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
-        <div class="animate-pulse p-8">
-          <div class="h-4 w-48 rounded bg-neutral-200 dark:bg-neutral-700"></div>
-        </div>
-      </div>
-    {:else if !incomingChanges?.hasUpdates}
-      <div
-        class="rounded-lg border border-neutral-200 bg-white p-8 text-center dark:border-neutral-800 dark:bg-neutral-900"
-      >
-        <p class="text-neutral-600 dark:text-neutral-400">
-          {#if fetchError}
-            No incoming changes found locally (the remote could not be checked)
-          {:else if data.database.auto_pull}
-            Up to date — updates are pulled automatically
-          {:else}
-            Up to date
-          {/if}
-        </p>
-      </div>
-    {:else}
-      <IncomingCommitsTable commits={incomingChanges.commits} repositoryUrl={data.database.repository_url} />
-
-      {#if previewLoading}
-        <p class="sr-only" aria-live="polite">Building incoming preview…</p>
-      {:else if incomingPreview}
-        <p class="sr-only" aria-live="polite">
-          Preview ready: {incomingPreview.summary.totalCreates +
-            incomingPreview.summary.totalUpdates +
-            incomingPreview.summary.totalDeletes}
-          changes, {incomingPreview.predictedConflicts.length} predicted conflicts
-        </p>
-      {/if}
-      <IncomingPreviewPanel {previewLoading} {previewStale} {incomingPreview} onRetry={handlePreviewIncoming} />
-    {/if}
-  </section>
-
-  <!-- Outgoing Changes Section (Developers Only) -->
-  {#if isDeveloper}
-    <section>
-      <h2 class="mb-3 flex items-center gap-2 text-lg font-semibold text-neutral-900 dark:text-neutral-100">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>
-        </svg>
-        Outgoing Changes
-      </h2>
-
-      <!-- Actions Bar -->
-      {#if loading}
-        <div
-          class="mb-4 animate-pulse rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800"
-        >
-          <div class="flex items-center gap-4">
-            <div class="h-9 w-48 rounded-md bg-neutral-200 dark:bg-neutral-700"></div>
-            <div class="h-9 w-24 rounded-md bg-neutral-200 dark:bg-neutral-700"></div>
-            <div class="h-9 w-24 rounded-md bg-neutral-200 dark:bg-neutral-700"></div>
-          </div>
-        </div>
-      {:else}
-        <div class="mb-4">
-          <ActionsBar className="w-full">
-            <div>
-              <button
-                type="button"
-                on:click={toggleAll}
-                aria-pressed={allSelected}
-                class="flex h-10 items-center gap-2 border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700/60 dark:bg-neutral-800/50 dark:text-neutral-300 dark:hover:bg-neutral-800"
-              >
-                <IconCheckbox decorative checked={allSelected} icon={Check} color="blue" shape="circle" />
-                Select all ({selectableKeys.length})
-              </button>
-            </div>
-
-            <div class="flex-1">
-              <div
-                class="relative flex h-10 w-full items-center border border-neutral-300 bg-white px-3 text-sm text-neutral-600 transition-colors dark:border-neutral-700/60 dark:bg-neutral-800/50 dark:text-neutral-400"
-              >
-                <input
-                  type="text"
-                  bind:value={commitMessage}
-                  placeholder={hasIncomingChanges ? 'Pull incoming changes first...' : 'Commit message...'}
-                  disabled={hasIncomingChanges}
-                  class="h-full w-full bg-transparent font-mono text-sm text-neutral-700 placeholder-neutral-400 outline-none disabled:cursor-not-allowed dark:text-neutral-300 dark:placeholder-neutral-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <ActionButton
-                icon={previewing ? Loader2 : Upload}
-                iconClass={previewing ? 'animate-spin' : ''}
-                label={previewing ? 'Preparing preview' : 'Preview export'}
-                disabled={hasIncomingChanges || previewing || committing}
-                on:click={handlePreview}
-              />
-            </div>
-
-            <div class="flex">
-              <ActionButton
-                icon={Trash2}
-                variant="danger"
-                label="Drop selected changes"
-                disabled={dropping}
-                on:click={requestDrop}
-              />
-            </div>
-
-            <div class="flex">
-              <ActionButton
-                icon={repairing ? Loader2 : Wrench}
-                iconClass={repairing ? 'animate-spin' : ''}
-                label="Repair legacy export batches"
-                disabled={repairing || committing || previewing}
-                on:click={handleRepair}
-              />
-            </div>
-          </ActionsBar>
-        </div>
-      {/if}
-
-      <!-- Outgoing Table -->
-      {#if loading}
-        <OutgoingTableSkeleton />
-      {:else if draftChanges.length === 0}
-        <div
-          class="rounded-lg border border-neutral-200 bg-white p-8 text-center dark:border-neutral-800 dark:bg-neutral-900"
-        >
-          <p class="text-neutral-600 dark:text-neutral-400">No unpublished changes</p>
-        </div>
-      {:else}
-        <OutgoingChangesTable {draftChanges} {selected} {autoSelectedKeys} onToggleRow={toggleRow} />
-      {/if}
-    </section>
-  {/if}
-</div>
-
-<Modal
-  open={showDropModal}
-  header="Drop changes"
-  bodyMessage={`Drop ${primaryKeys.length} change${primaryKeys.length === 1 ? '' : 's'}? This cannot be undone.`}
-  confirmText="Drop"
-  cancelText="Cancel"
-  confirmDanger={true}
-  loading={dropping}
-  on:confirm={handleDropConfirm}
-  on:cancel={handleDropCancel}
+<ChangesDisplay
+  database={data.database}
+  {loading}
+  {status}
+  {repoInfo}
+  {branches}
+  {incomingChanges}
+  {previewLoading}
+  {pulling}
+  {fetchError}
+  {incomingPreview}
+  {previewStale}
+  {isDeveloper}
+  {allSelected}
+  {selectableKeys}
+  bind:commitMessage
+  {hasIncomingChanges}
+  {previewing}
+  {committing}
+  {dropping}
+  {repairing}
+  {draftChanges}
+  {selected}
+  {autoSelectedKeys}
+  {showDropModal}
+  {primaryKeys}
+  {showPreviewModal}
+  {previewConfirmDisabled}
+  {previewError}
+  {previewData}
+  {previewOpCount}
+  {selectedOpCount}
+  {previewSelectionMismatch}
+  {previewMessageMismatch}
+  {handlePull}
+  {handlePreviewIncoming}
+  {toggleAll}
+  {handlePreview}
+  {requestDrop}
+  {handleRepair}
+  {toggleRow}
+  {handleDropConfirm}
+  {handleDropCancel}
+  {handleExportConfirm}
+  {handlePreviewCancel}
 />
-
-<Modal
-  open={showPreviewModal}
-  header="Export preview"
-  confirmText="Approve & Export"
-  cancelText="Close"
-  confirmDisabled={previewConfirmDisabled}
-  loading={committing}
-  size="2xl"
-  height="lg"
-  on:confirm={handleExportConfirm}
-  on:cancel={handlePreviewCancel}
->
-  <svelte:fragment slot="body">
-    <ExportPreviewBody
-      {previewing}
-      {previewError}
-      {previewData}
-      {commitMessage}
-      {previewOpCount}
-      {selectedOpCount}
-      {previewSelectionMismatch}
-      {previewMessageMismatch}
-    />
-  </svelte:fragment>
-</Modal>
