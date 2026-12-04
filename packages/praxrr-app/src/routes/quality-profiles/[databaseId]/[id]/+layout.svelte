@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
   import Tabs from '$ui/navigation/tabs/Tabs.svelte';
   import DirtyModal from '$ui/modal/DirtyModal.svelte';
   import { page } from '$stores/page';
@@ -29,11 +30,19 @@
     },
   ];
 
+  $: entityName =
+    ($page.data.profile as { name?: string } | undefined)?.name ?? ($page.data.profileName as string | undefined) ?? '';
+
   $: backButton = { label: 'Back' };
 </script>
 
 <div class="p-4 md:p-8">
   <Tabs {tabs} {backButton} responsive />
+  {#if entityName}
+    <div class="mb-4">
+      <EntityBundleActions databaseId={Number(databaseId)} entityType="quality_profile" name={entityName} />
+    </div>
+  {/if}
   <slot />
 </div>
 

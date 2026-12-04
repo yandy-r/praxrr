@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
   import { goto } from '$app/navigation';
   import RegularExpressionForm from '../components/RegularExpressionForm.svelte';
   import DirtyModal from '$ui/modal/DirtyModal.svelte';
@@ -25,6 +26,13 @@
 </svelte:head>
 
 <div class="p-4 md:p-8">
+  <div class="mb-4">
+    <EntityBundleActions
+      databaseId={data.currentDatabase.id}
+      entityType={'regular_expression'}
+      name={data.regularExpression.name}
+    />
+  </div>
   <RegularExpressionForm
     mode="edit"
     databaseName={data.currentDatabase.name}

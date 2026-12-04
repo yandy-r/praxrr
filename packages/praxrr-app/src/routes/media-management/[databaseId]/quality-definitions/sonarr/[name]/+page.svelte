@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
   import QualityDefinitionsForm from '../../components/QualityDefinitionsForm.svelte';
   import DirtyModal from '$ui/modal/DirtyModal.svelte';
   import PageTitle from '$ui/meta/PageTitle.svelte';
@@ -8,6 +9,12 @@
 </script>
 
 <PageTitle parts={[data.qualityDefinitionsConfig.name, 'Sonarr Quality Definitions', data.currentDatabase.name]} />
+
+<EntityBundleActions
+  databaseId={data.currentDatabase.id}
+  entityType="sonarr_quality_definitions"
+  name={data.qualityDefinitionsConfig.name}
+/>
 
 <QualityDefinitionsForm
   mode="edit"
