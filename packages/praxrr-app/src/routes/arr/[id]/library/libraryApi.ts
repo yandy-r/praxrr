@@ -134,3 +134,35 @@ export interface ActiveFilter {
   value: string | number | boolean;
   label: string;
 }
+
+export function buildLibraryUrl(
+  instanceId: number,
+  params: {
+    page: number;
+    pageSize: number;
+    query?: string;
+    sortKey?: string;
+    sortDirection?: string;
+  }
+): string {
+  const searchParams = new URLSearchParams({
+    instanceId: String(instanceId),
+    page: String(params.page),
+    pageSize: String(params.pageSize),
+  });
+
+  const query = params.query?.trim();
+  if (query) {
+    searchParams.set('query', query);
+  }
+
+  if (params.sortKey) {
+    searchParams.set('sortKey', params.sortKey);
+  }
+
+  if (params.sortDirection) {
+    searchParams.set('sortDirection', params.sortDirection);
+  }
+
+  return `/api/v1/arr/library?${searchParams.toString()}`;
+}
