@@ -11,7 +11,7 @@
   import Toggle from '$ui/toggle/Toggle.svelte';
   import { alertStore } from '$alerts/store';
   import { Save, Trash2, Info } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
   import type { SonarrNamingRow } from '$shared/pcd/display.ts';
   import { getArrAppMetadata } from '$shared/arr/capabilities.ts';
   import type { ArrAppType } from '$shared/pcd/types.ts';
@@ -421,6 +421,7 @@
           alertStore.add('error', getErrorMessage(result.data, 'Failed to delete'));
         } else if (result.type === 'redirect') {
           alertStore.add('success', 'Naming config deleted');
+          markClean();
         }
         await formUpdate();
         deleting = false;
