@@ -7,7 +7,7 @@
   import type { components } from '$api/v1.d.ts';
   import type { GitFetchFailure } from '$utils/git/errors';
   import {
-    buildSelectionKey,
+    buildChangeSelectionKey,
     buildGroupMap,
     buildDependencyMap,
     buildAutoSelectedKeys,
@@ -73,14 +73,17 @@
   $: primaryKeys = Array.from(primarySelected);
   $: selectedKeys = Array.from(selected);
   $: selectedChanges = draftChanges.filter((change) => selected.has(change.key));
-  $: selectionKey = buildSelectionKey(collectOpIds()) + '|' + collectFilePaths().sort().join(',');
+  // Derive from `selectedChanges` directly so Svelte tracks it as a dependency (YAN-502).
+  $: selectedOpIds = collectSelectedOpIds(selectedChanges);
+  $: selectedFilePaths = collectSelectedFilePaths(selectedChanges);
+  $: selectionKey = buildChangeSelectionKey(selectedOpIds, selectedFilePaths);
   $: previewSelectionMismatch = !!previewData?.ok && !!previewSelectionKey && selectionKey !== previewSelectionKey;
   $: previewMessageMismatch =
     !!previewData?.ok && !!previewData?.commitMessage && commitMessage.trim() !== previewData.commitMessage;
   $: previewConfirmDisabled =
     previewing || committing || !previewData?.ok || previewSelectionMismatch || previewMessageMismatch;
   $: previewOpCount = previewData?.opCount ?? previewData?.opIds?.length ?? 0;
-  $: selectedOpCount = collectOpIds().length;
+  $: selectedOpCount = selectedOpIds.length;
   $: if (data.database.id !== previewedDatabaseId) {
     previewedDatabaseId = data.database.id;
     resetIncomingPreview();
