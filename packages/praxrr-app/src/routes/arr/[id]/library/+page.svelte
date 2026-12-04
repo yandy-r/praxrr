@@ -1,24 +1,66 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page as pageStore } from '$stores/page';
-  import { AlertTriangle, Film, ExternalLink, CircleAlert, Check, ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { AlertTriangle, Film, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { browser } from '$app/env';
   import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import type { Column, SortState } from '$ui/table/types';
   import Badge from '$ui/badge/Badge.svelte';
   import type { PageData } from './$types';
   import type { RadarrLibraryItem, SonarrLibraryItem, SonarrEpisodeItem, LidarrLibraryItem } from '$utils/arr/types.ts';
   import { getPersistentSearchStore, type SearchStore } from '$stores/search';
   import { libraryCache } from '$stores/libraryCache';
-  import { getArrAppMetadata, isArrAppType, supportsArrWorkflow } from '$shared/arr/capabilities.ts';
+  import { isArrAppType, supportsArrWorkflow } from '$shared/arr/capabilities.ts';
   import { resolveInstanceBrowserUrl } from '$shared/arr/instanceUrl.ts';
-
   import LibraryActionBar from './components/LibraryActionBar.svelte';
   import MovieRow from './components/MovieRow.svelte';
   import MovieRowSkeleton from './components/MovieRowSkeleton.svelte';
   import SeriesRow from './components/SeriesRow.svelte';
   import SeriesRowSkeleton from './components/SeriesRowSkeleton.svelte';
   import SeasonTable from './components/SeasonTable.svelte';
+  import {
+    DEFAULT_LIBRARY_PAGE,
+    DEFAULT_LIBRARY_PAGE_SIZE,
+    type LibraryApiResponse,
+    parsePositiveInt,
+    parseMetadataBoolean,
+    readLibraryResponseMetadata,
+    getFilterSignature,
+    normalizeLibraryQuery,
+    getLibraryUnsupportedMessage,
+    getLibraryErrorMessage,
+    isUnsupportedLibraryError,
+    type FilterOperator,
+    type FilterField,
+    type ActiveFilter,
+  } from './libraryApi';
+  import {
+    RADARR_TOGGLEABLE_COLUMNS,
+    type RadarrToggleableColumn,
+    loadRadarrColumnVisibility,
+    saveRadarrColumnVisibility,
+    radarrColumnLabels,
+    SONARR_TOGGLEABLE_COLUMNS,
+    type SonarrToggleableColumn,
+    loadSonarrColumnVisibility,
+    saveSonarrColumnVisibility,
+    sonarrColumnLabels,
+    LIDARR_TOGGLEABLE_COLUMNS,
+    type LidarrToggleableColumn,
+    loadLidarrColumnVisibility,
+    saveLidarrColumnVisibility,
+    lidarrColumnLabels,
+    allRadarrColumns,
+    radarrDefaultSort,
+    radarrSkeletonData,
+    allSonarrColumns,
+    sonarrDefaultSort,
+    sonarrSkeletonData,
+    allLidarrColumns,
+    lidarrDefaultSort,
+    lidarrSkeletonData,
+    formatDate,
+  } from './libraryColumns';
+  import AlbumCell from './components/AlbumCell.svelte';
 
   export let data: PageData;
 
@@ -40,81 +82,6 @@
   $: searchStore = getPersistentSearchStore(`arrLibrarySearch:${instanceId ?? 'unknown'}`, {
     debounceMs: 150,
   });
-  const DEFAULT_LIBRARY_PAGE = 1;
-  const DEFAULT_LIBRARY_PAGE_SIZE = 100;
-
-  interface LibraryMetaProfile {
-    databaseId: number;
-    databaseName: string;
-    profiles: string[];
-  }
-
-  type LibraryApiResponse =
-    | {
-        type: 'radarr';
-        items: RadarrLibraryItem[];
-        profilesByDatabase: LibraryMetaProfile[];
-        page?: number;
-        pageSize?: number;
-        totalRecords?: number;
-        totalPages?: number;
-        hasNext?: boolean;
-      }
-    | {
-        type: 'sonarr';
-        items: SonarrLibraryItem[];
-        profilesByDatabase: LibraryMetaProfile[];
-        page?: number;
-        pageSize?: number;
-        totalRecords?: number;
-        totalPages?: number;
-        hasNext?: boolean;
-      }
-    | {
-        type: 'lidarr';
-        items: LidarrLibraryItem[];
-        profilesByDatabase: LibraryMetaProfile[];
-        page?: number;
-        pageSize?: number;
-        totalRecords?: number;
-        totalPages?: number;
-        hasNext?: boolean;
-      };
-
-  const parsePositiveInt = (value: string | null, fallback: number, min = 1): number => {
-    const parsed = Number.parseInt(value ?? '', 10);
-    if (!Number.isInteger(parsed) || parsed < min) {
-      return fallback;
-    }
-
-    return parsed;
-  };
-
-  const parseMetadataInt = (value: unknown, fallback: number): number => {
-    return typeof value === 'number' && Number.isInteger(value) ? value : fallback;
-  };
-
-  const parseMetadataBoolean = (value: unknown, fallback: boolean): boolean => {
-    if (typeof value === 'boolean') {
-      return value;
-    }
-
-    return fallback;
-  };
-
-  const readLibraryResponseMetadata = (rawValue: unknown, fallback: number): number => {
-    const parsed = parseMetadataInt(rawValue, fallback);
-    return parsed < 0 ? fallback : parsed;
-  };
-
-  const getFilterSignature = (
-    filters: {
-      field: string;
-      operator: string;
-      value: unknown;
-    }[]
-  ): string => filters.map((filter) => `${filter.field}:${filter.operator}:${String(filter.value)}`).join('|');
-
   const buildLibraryUrl = (params: {
     page: number;
     pageSize: number;
@@ -142,11 +109,6 @@
     }
 
     return `/api/v1/arr/library?${searchParams.toString()}`;
-  };
-
-  const normalizeLibraryQuery = (value?: string | null) => {
-    const trimmed = value?.trim();
-    return trimmed && trimmed.length > 0 ? trimmed : undefined;
   };
 
   let activeSearchQuery: string | undefined = undefined;
@@ -237,43 +199,6 @@
   let profilesByDatabase: { databaseId: number; databaseName: string; profiles: string[] }[] = [];
   let loading = true;
   let refreshing = false;
-
-  function getLibraryUnsupportedMessage(instanceType: string): string {
-    if (isArrAppType(instanceType)) {
-      return `${getArrAppMetadata(instanceType).label} library view is not available in this version yet.`;
-    }
-
-    return 'This instance type does not support library view in this version.';
-  }
-
-  async function getLibraryErrorMessage(response: Response): Promise<string> {
-    try {
-      const payload = await response.json();
-      if (payload && typeof payload.error === 'string' && payload.error.trim().length > 0) {
-        return payload.error;
-      }
-    } catch {
-      // Fall back to status-based messaging when the error body is not JSON.
-    }
-
-    if (response.statusText) {
-      return `Failed to fetch library: ${response.statusText}`;
-    }
-
-    return `Failed to fetch library (${response.status})`;
-  }
-
-  function isUnsupportedLibraryError(status: number, message: string): boolean {
-    if (status < 400 || status >= 500) {
-      return false;
-    }
-
-    const normalizedMessage = message.toLowerCase();
-    return (
-      normalizedMessage.includes('unsupported instance type') ||
-      (normalizedMessage.includes('library') && normalizedMessage.includes('not supported'))
-    );
-  }
 
   $: defaultUnsupportedLibraryMessage = getLibraryUnsupportedMessage(instanceType);
   $: libraryUnavailableMessage = !supportsLibraryWorkflow ? defaultUnsupportedLibraryMessage : libraryCapabilityError;
@@ -467,35 +392,6 @@
     episodeLoadingSet = new Set();
   }
 
-  const RADARR_STORAGE_KEY = 'praxrr-library-columns';
-  const RADARR_TOGGLEABLE_COLUMNS = [
-    'qualityName',
-    'customFormatScore',
-    'progress',
-    'popularity',
-    'dateAdded',
-  ] as const;
-  type RadarrToggleableColumn = (typeof RADARR_TOGGLEABLE_COLUMNS)[number];
-
-  function loadRadarrColumnVisibility(): Set<RadarrToggleableColumn> {
-    if (!browser) return new Set(RADARR_TOGGLEABLE_COLUMNS);
-    try {
-      const stored = localStorage.getItem(RADARR_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as RadarrToggleableColumn[];
-        return new Set(parsed);
-      }
-    } catch {
-      // Ignore invalid localStorage data
-    }
-    return new Set(RADARR_TOGGLEABLE_COLUMNS);
-  }
-
-  function saveRadarrColumnVisibility(visible: Set<RadarrToggleableColumn>) {
-    if (!browser) return;
-    localStorage.setItem(RADARR_STORAGE_KEY, JSON.stringify([...visible]));
-  }
-
   let radarrVisibleColumns = loadRadarrColumnVisibility();
 
   function toggleRadarrColumn(key: string) {
@@ -507,37 +403,6 @@
     }
     radarrVisibleColumns = radarrVisibleColumns;
     saveRadarrColumnVisibility(radarrVisibleColumns);
-  }
-
-  const radarrColumnLabels: Record<RadarrToggleableColumn, string> = {
-    qualityName: 'Quality',
-    customFormatScore: 'Score',
-    progress: 'Progress',
-    popularity: 'Popularity',
-    dateAdded: 'Added',
-  };
-
-  const SONARR_STORAGE_KEY = 'praxrr-library-sonarr-columns';
-  const SONARR_TOGGLEABLE_COLUMNS = ['episodes', 'sizeOnDisk', 'dateAdded'] as const;
-  type SonarrToggleableColumn = (typeof SONARR_TOGGLEABLE_COLUMNS)[number];
-
-  function loadSonarrColumnVisibility(): Set<SonarrToggleableColumn> {
-    if (!browser) return new Set(SONARR_TOGGLEABLE_COLUMNS);
-    try {
-      const stored = localStorage.getItem(SONARR_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as SonarrToggleableColumn[];
-        return new Set(parsed);
-      }
-    } catch {
-      // Ignore invalid localStorage data
-    }
-    return new Set(SONARR_TOGGLEABLE_COLUMNS);
-  }
-
-  function saveSonarrColumnVisibility(visible: Set<SonarrToggleableColumn>) {
-    if (!browser) return;
-    localStorage.setItem(SONARR_STORAGE_KEY, JSON.stringify([...visible]));
   }
 
   let sonarrVisibleColumns = loadSonarrColumnVisibility();
@@ -553,35 +418,6 @@
     saveSonarrColumnVisibility(sonarrVisibleColumns);
   }
 
-  const sonarrColumnLabels: Record<SonarrToggleableColumn, string> = {
-    episodes: 'Episodes',
-    sizeOnDisk: 'Size',
-    dateAdded: 'Added',
-  };
-
-  const LIDARR_STORAGE_KEY = 'praxrr-library-lidarr-columns';
-  const LIDARR_TOGGLEABLE_COLUMNS = ['tracks', 'progress', 'sizeOnDisk', 'dateAdded'] as const;
-  type LidarrToggleableColumn = (typeof LIDARR_TOGGLEABLE_COLUMNS)[number];
-
-  function loadLidarrColumnVisibility(): Set<LidarrToggleableColumn> {
-    if (!browser) return new Set(LIDARR_TOGGLEABLE_COLUMNS);
-    try {
-      const stored = localStorage.getItem(LIDARR_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as LidarrToggleableColumn[];
-        return new Set(parsed);
-      }
-    } catch {
-      // Ignore invalid localStorage data
-    }
-    return new Set(LIDARR_TOGGLEABLE_COLUMNS);
-  }
-
-  function saveLidarrColumnVisibility(visible: Set<LidarrToggleableColumn>) {
-    if (!browser) return;
-    localStorage.setItem(LIDARR_STORAGE_KEY, JSON.stringify([...visible]));
-  }
-
   let lidarrVisibleColumns = loadLidarrColumnVisibility();
 
   function toggleLidarrColumn(key: string) {
@@ -594,13 +430,6 @@
     lidarrVisibleColumns = lidarrVisibleColumns;
     saveLidarrColumnVisibility(lidarrVisibleColumns);
   }
-
-  const lidarrColumnLabels: Record<LidarrToggleableColumn, string> = {
-    tracks: 'Tracks',
-    progress: 'Progress',
-    sizeOnDisk: 'Size',
-    dateAdded: 'Added',
-  };
 
   $: activeToggleableColumns = isRadarr
     ? RADARR_TOGGLEABLE_COLUMNS
@@ -622,16 +451,6 @@
     } else {
       toggleLidarrColumn(key);
     }
-  }
-
-  type FilterOperator = 'eq' | 'neq';
-  type FilterField = 'qualityName' | 'qualityProfileName';
-
-  interface ActiveFilter {
-    field: FilterField;
-    operator: FilterOperator;
-    value: string | number | boolean;
-    label: string;
   }
 
   let activeFilters: ActiveFilter[] = [];
@@ -687,74 +506,12 @@
     return applyFilters(allMoviesWithFiles);
   })();
 
-  const allRadarrColumns: Column<RadarrLibraryItem>[] = [
-    { key: 'title', header: 'Title', align: 'left', sortable: true },
-    { key: 'qualityProfileName', header: 'Profile', align: 'left', width: 'w-40', sortable: true },
-    { key: 'qualityName', header: 'Quality', align: 'left', width: 'w-32', sortable: true },
-    {
-      key: 'customFormatScore',
-      header: 'Score',
-      align: 'right',
-      width: 'w-28',
-      sortable: true,
-      defaultSortDirection: 'desc',
-    },
-    {
-      key: 'progress',
-      header: 'Progress',
-      align: 'center',
-      width: 'w-40',
-      sortable: true,
-      sortAccessor: (row) => row.progress,
-      defaultSortDirection: 'desc',
-    },
-    {
-      key: 'popularity',
-      header: 'Popularity',
-      align: 'right',
-      width: 'w-24',
-      sortable: true,
-      defaultSortDirection: 'desc',
-    },
-    {
-      key: 'dateAdded',
-      header: 'Added',
-      align: 'right',
-      width: 'w-28',
-      sortable: true,
-      sortAccessor: (row) => (row.dateAdded ? new Date(row.dateAdded).getTime() : 0),
-      defaultSortDirection: 'desc',
-    },
-  ];
-
   $: radarrColumns = allRadarrColumns.filter(
     (col) =>
       col.key === 'title' ||
       col.key === 'qualityProfileName' ||
       radarrVisibleColumns.has(col.key as RadarrToggleableColumn)
   );
-
-  const radarrDefaultSort: SortState = { key: 'title', direction: 'asc' };
-
-  const radarrSkeletonData: RadarrLibraryItem[] = Array.from({ length: 12 }, (_, i) => ({
-    id: `skeleton-${i}`,
-    title: '',
-    year: 0,
-    tmdbId: 0,
-    hasFile: true,
-    qualityProfileId: 0,
-    qualityProfileName: '',
-    isPraxrrProfile: false,
-    qualityName: null,
-    customFormatScore: 0,
-    cutoffScore: 0,
-    cutoffMet: false,
-    progress: 0,
-    popularity: 0,
-    dateAdded: '',
-    fileName: null,
-    scoreBreakdown: [],
-  })) as unknown as RadarrLibraryItem[];
 
   $: sonarrLibrary = library as SonarrLibraryItem[];
 
@@ -763,64 +520,12 @@
     return applyFilters(sonarrLibrary);
   })();
 
-  const allSonarrColumns: Column<SonarrLibraryItem>[] = [
-    { key: 'title', header: 'Title', align: 'left', sortable: true },
-    { key: 'qualityProfileName', header: 'Profile', align: 'left', width: 'w-40', sortable: true },
-    {
-      key: 'episodes',
-      header: 'Episodes',
-      align: 'center',
-      width: 'w-28',
-      sortable: true,
-      sortAccessor: (row) => row.percentOfEpisodes,
-      defaultSortDirection: 'desc',
-    },
-    {
-      key: 'sizeOnDisk',
-      header: 'Size',
-      align: 'right',
-      width: 'w-24',
-      sortable: true,
-      sortAccessor: (row) => row.sizeOnDisk,
-      defaultSortDirection: 'desc',
-    },
-    {
-      key: 'dateAdded',
-      header: 'Added',
-      align: 'right',
-      width: 'w-28',
-      sortable: true,
-      sortAccessor: (row) => (row.dateAdded ? new Date(row.dateAdded).getTime() : 0),
-      defaultSortDirection: 'desc',
-    },
-  ];
-
   $: sonarrColumns = allSonarrColumns.filter(
     (col) =>
       col.key === 'title' ||
       col.key === 'qualityProfileName' ||
       sonarrVisibleColumns.has(col.key as SonarrToggleableColumn)
   );
-
-  const sonarrDefaultSort: SortState = { key: 'title', direction: 'asc' };
-
-  const sonarrSkeletonData: SonarrLibraryItem[] = Array.from({ length: 12 }, (_, i) => ({
-    id: i,
-    title: '',
-    year: 0,
-    qualityProfileId: 0,
-    qualityProfileName: '',
-    monitored: true,
-    seasonCount: 0,
-    episodeCount: 0,
-    episodeFileCount: 0,
-    totalEpisodeCount: 0,
-    sizeOnDisk: 0,
-    percentOfEpisodes: 0,
-    dateAdded: '',
-    seasons: [],
-    isPraxrrProfile: false,
-  })) as unknown as SonarrLibraryItem[];
 
   $: lidarrLibrary = library as LidarrLibraryItem[];
 
@@ -829,92 +534,12 @@
     return applyFilters(lidarrLibrary);
   })();
 
-  const allLidarrColumns: Column<LidarrLibraryItem>[] = [
-    { key: 'title', header: 'Album', align: 'left', sortable: true },
-    { key: 'qualityProfileName', header: 'Profile', align: 'left', width: 'w-40', sortable: true },
-    {
-      key: 'tracks',
-      header: 'Tracks',
-      align: 'center',
-      width: 'w-28',
-      sortable: true,
-      sortAccessor: (row) => row.trackCount,
-    },
-    {
-      key: 'progress',
-      header: 'Progress',
-      align: 'center',
-      width: 'w-40',
-      sortable: true,
-      sortAccessor: (row) => getLidarrProgressPercent(row),
-      defaultSortDirection: 'desc',
-    },
-    {
-      key: 'sizeOnDisk',
-      header: 'Size',
-      align: 'right',
-      width: 'w-24',
-      sortable: true,
-      sortAccessor: (row) => row.sizeOnDisk,
-      defaultSortDirection: 'desc',
-    },
-    {
-      key: 'dateAdded',
-      header: 'Added',
-      align: 'right',
-      width: 'w-28',
-      sortable: true,
-      sortAccessor: (row) => (row.dateAdded ? new Date(row.dateAdded).getTime() : 0),
-      defaultSortDirection: 'desc',
-    },
-  ];
-
   $: lidarrColumns = allLidarrColumns.filter(
     (col) =>
       col.key === 'title' ||
       col.key === 'qualityProfileName' ||
       lidarrVisibleColumns.has(col.key as LidarrToggleableColumn)
   );
-
-  const lidarrDefaultSort: SortState = { key: 'title', direction: 'asc' };
-
-  const lidarrSkeletonData: LidarrLibraryItem[] = Array.from({ length: 12 }, (_, i) => ({
-    id: i,
-    artistId: 0,
-    artistName: '',
-    title: '',
-    qualityProfileId: 0,
-    qualityProfileName: '',
-    isPraxrrProfile: false,
-    monitored: true,
-    trackFileCount: 0,
-    trackCount: 0,
-    totalTrackCount: 0,
-    sizeOnDisk: 0,
-    percentOfTracks: 0,
-    dateAdded: '',
-  }));
-
-  function formatDate(isoString?: string): string {
-    if (!isoString) return '-';
-    const date = new Date(isoString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
-  }
-
-  function formatSize(bytes: number): string {
-    if (!bytes) return '-';
-    const gb = bytes / (1024 * 1024 * 1024);
-    if (gb >= 1) return `${gb.toFixed(1)} GB`;
-    const mb = bytes / (1024 * 1024);
-    return `${mb.toFixed(0)} MB`;
-  }
-
-  function getLidarrProgressPercent(row: LidarrLibraryItem): number {
-    if (row.trackCount > 0) {
-      return (row.trackFileCount / row.trackCount) * 100;
-    }
-    return row.percentOfTracks;
-  }
 
   let episodeCache: Map<number, SonarrEpisodeItem[]> = new Map();
   let episodeLoadingSet: Set<number> = new Set();
@@ -1186,80 +811,7 @@
               : 'No albums found'}
           >
             <svelte:fragment slot="cell" let:row let:column>
-              {#if loading}
-                {#if column.key === 'title'}
-                  <div class="space-y-1.5">
-                    <div class="h-4 w-36 animate-pulse rounded bg-neutral-200 dark:bg-neutral-700"></div>
-                    <div class="h-3 w-24 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800"></div>
-                  </div>
-                {:else if column.key === 'qualityProfileName'}
-                  <div class="h-5 w-20 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-700"></div>
-                {:else if column.key === 'tracks'}
-                  <div class="h-5 w-14 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-700"></div>
-                {:else if column.key === 'progress'}
-                  <div class="flex items-center gap-2">
-                    <div class="h-2 flex-1 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-700"></div>
-                    <div class="h-4 w-8 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800"></div>
-                  </div>
-                {:else if column.key === 'sizeOnDisk' || column.key === 'dateAdded'}
-                  <div class="h-4 w-16 animate-pulse rounded bg-neutral-200 dark:bg-neutral-700"></div>
-                {/if}
-              {:else if column.key === 'title'}
-                <div>
-                  <div class="font-medium text-neutral-900 dark:text-neutral-50">{row.title}</div>
-                  <div class="text-xs text-neutral-500 dark:text-neutral-400">
-                    {row.artistName}
-                    {#if row.year}
-                      • {row.year}
-                    {/if}
-                  </div>
-                </div>
-              {:else if column.key === 'qualityProfileName'}
-                <div class="group relative inline-flex">
-                  <Badge
-                    variant={row.isPraxrrProfile ? 'accent' : 'warning'}
-                    icon={row.isPraxrrProfile ? null : CircleAlert}
-                    mono
-                  >
-                    {row.qualityProfileName}
-                  </Badge>
-                  {#if !row.isPraxrrProfile}
-                    <div
-                      class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 rounded bg-neutral-800 px-2 py-1 text-xs whitespace-nowrap text-white opacity-0 group-hover:opacity-100 dark:bg-neutral-700"
-                    >
-                      Not managed by Praxrr
-                    </div>
-                  {/if}
-                </div>
-              {:else if column.key === 'tracks'}
-                {@const trackTotal = row.trackCount > 0 ? row.trackCount : row.totalTrackCount}
-                <Badge variant={trackTotal > 0 && row.trackFileCount >= trackTotal ? 'success' : 'neutral'} mono>
-                  {row.trackFileCount}/{trackTotal}
-                </Badge>
-              {:else if column.key === 'progress'}
-                {@const progress = Math.max(0, Math.min(getLidarrProgressPercent(row), 100))}
-                <div class="flex items-center gap-2">
-                  <div class="h-2 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
-                    <div
-                      class="h-full rounded-full transition-all {progress >= 100
-                        ? 'bg-green-500 dark:bg-green-400'
-                        : 'bg-accent-500 dark:bg-accent-400'}"
-                      style="width: {progress}%"
-                    ></div>
-                  </div>
-                  {#if progress >= 100}
-                    <Check size={16} class="flex-shrink-0 text-green-600 dark:text-green-400" />
-                  {:else}
-                    <span class="w-10 text-right font-mono text-xs text-neutral-500 dark:text-neutral-400">
-                      {Math.round(progress)}%
-                    </span>
-                  {/if}
-                </div>
-              {:else if column.key === 'sizeOnDisk'}
-                <Badge variant="neutral" mono>{formatSize(row.sizeOnDisk)}</Badge>
-              {:else if column.key === 'dateAdded'}
-                <Badge variant="neutral" mono>{formatDate(row.dateAdded)}</Badge>
-              {/if}
+              <AlbumCell {row} {column} {loading} />
             </svelte:fragment>
 
             <svelte:fragment slot="actions" let:row>
