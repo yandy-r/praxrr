@@ -52,6 +52,15 @@ export const load: ServerLoad = async ({ params }) => {
   };
 };
 
+/** Strict integer parse for a form field: `null` for missing, empty, fractional or non-numeric input. */
+function parseIntegerField(raw: FormDataEntryValue | null): number | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!/^-?\d+$/.test(trimmed)) return null;
+  const value = Number(trimmed);
+  return Number.isSafeInteger(value) ? value : null;
+}
+
 export const actions: Actions = {
   update: async ({ request, params }) => {
     const { databaseId, id } = params;
@@ -77,19 +86,25 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    const minimumScore = parseInt(formData.get('minimumScore') as string, 10) || 0;
-    const upgradeUntilScore = parseInt(formData.get('upgradeUntilScore') as string, 10) || 0;
-    const upgradeScoreIncrement = parseInt(formData.get('upgradeScoreIncrement') as string, 10) || 1;
+    // Parse without `|| default` coercion so 0/empty/garbage is validated, not silently replaced (YAN-495).
+    const minimumScore = parseIntegerField(formData.get('minimumScore'));
+    if (minimumScore === null) {
+      return fail(400, { error: 'Minimum score must be an integer' });
+    }
+    const upgradeUntilScore = parseIntegerField(formData.get('upgradeUntilScore'));
+    if (upgradeUntilScore === null) {
+      return fail(400, { error: 'Upgrade until score must be an integer' });
+    }
+    const upgradeScoreIncrement = parseIntegerField(formData.get('upgradeScoreIncrement'));
+    if (upgradeScoreIncrement === null || upgradeScoreIncrement < 1) {
+      return fail(400, { error: 'Upgrade score increment must be at least 1' });
+    }
     const layerResult = parseOperationLayer(formData.get('layer'));
     if ('error' in layerResult) {
       return fail(400, { error: layerResult.error });
     }
     const layer = layerResult.value;
     const customFormatScoresJson = formData.get('customFormatScores') as string;
-
-    if (upgradeScoreIncrement < 1) {
-      return fail(400, { error: 'Upgrade score increment must be at least 1' });
-    }
 
     if (layer === 'base' && !canWriteToBase(currentDatabaseId)) {
       return fail(403, { error: 'Cannot write to base layer without personal access token' });
