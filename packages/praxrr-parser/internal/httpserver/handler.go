@@ -26,8 +26,8 @@ type parseService interface {
 }
 
 type matchService interface {
-	MatchPatterns(string, []string) (contract.MatchResponse, error)
-	MatchPatternsBatch([]string, []string) (contract.BatchMatchResponse, error)
+	MatchPatterns(context.Context, string, []string) (contract.MatchResponse, error)
+	MatchPatternsBatch(context.Context, []string, []string) (contract.BatchMatchResponse, error)
 }
 
 // Logger is the narrow structured-logging surface used by handlers. A
@@ -200,12 +200,9 @@ func (handler *Handler) handleMatch(writer http.ResponseWriter, request *http.Re
 		return rejectedWithCounts(outcome, http.StatusBadRequest, "patterns_required")
 	}
 
-	response, err := handler.matcher.MatchPatterns(payload.Text, payload.Patterns)
-	if err != nil {
-		return handler.writeMatcherError(writer, outcome, err)
-	}
-	writeJSON(writer, http.StatusOK, response)
-	return outcome
+	ctx := request.Context()
+	response, err := handler.matcher.MatchPatterns(ctx, payload.Text, payload.Patterns)
+	return writeMatcherResponse(ctx, writer, outcome, response, err)
 }
 
 func (handler *Handler) handleBatchMatch(writer http.ResponseWriter, request *http.Request) requestOutcome {
@@ -237,12 +234,9 @@ func (handler *Handler) handleBatchMatch(writer http.ResponseWriter, request *ht
 		return rejectedWithCounts(outcome, http.StatusBadRequest, "patterns_required")
 	}
 
-	response, err := handler.matcher.MatchPatternsBatch(payload.Texts, payload.Patterns)
-	if err != nil {
-		return handler.writeMatcherError(writer, outcome, err)
-	}
-	writeJSON(writer, http.StatusOK, response)
-	return outcome
+	ctx := request.Context()
+	response, err := handler.matcher.MatchPatternsBatch(ctx, payload.Texts, payload.Patterns)
+	return writeMatcherResponse(ctx, writer, outcome, response, err)
 }
 
 func rejectedWithCounts(outcome requestOutcome, status int, class string) requestOutcome {
@@ -252,11 +246,39 @@ func rejectedWithCounts(outcome requestOutcome, status int, class string) reques
 	return outcome
 }
 
-func (handler *Handler) writeMatcherError(
+func writeMatcherResponse(
+	ctx context.Context,
+	writer http.ResponseWriter,
+	outcome requestOutcome,
+	response any,
+	err error,
+) requestOutcome {
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return writeMatcherError(writer, outcome, ctxErr)
+	}
+	if err != nil {
+		return writeMatcherError(writer, outcome, err)
+	}
+	body, err := json.Marshal(response)
+	if err != nil {
+		return writeMatcherError(writer, outcome, err)
+	}
+	if err := ctx.Err(); err != nil {
+		return writeMatcherError(writer, outcome, err)
+	}
+	writeJSONBody(writer, http.StatusOK, body)
+	return outcome
+}
+
+func writeMatcherError(
 	writer http.ResponseWriter,
 	outcome requestOutcome,
 	err error,
 ) requestOutcome {
+	if status, class := requestContextFailure(err); status != 0 {
+		writeEmpty(writer, status)
+		return rejectedWithCounts(outcome, status, class)
+	}
 	if errors.Is(err, parserdomain.ErrMatcherAtCapacity) {
 		writer.Header().Set("Retry-After", retryAfterBusy)
 		writeEmpty(writer, http.StatusServiceUnavailable)
@@ -272,6 +294,17 @@ func (handler *Handler) writeMatcherError(
 	outcome.status = http.StatusInternalServerError
 	outcome.errorClass = "internal"
 	return outcome
+}
+
+func requestContextFailure(err error) (int, string) {
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		return http.StatusGatewayTimeout, "request_timeout"
+	case errors.Is(err, context.Canceled):
+		return http.StatusServiceUnavailable, "request_cancelled"
+	default:
+		return 0, ""
+	}
 }
 
 func acceptsJSON(value string) bool {
@@ -323,6 +356,10 @@ func writeJSON(writer http.ResponseWriter, status int, value any) {
 		writeEmpty(writer, http.StatusInternalServerError)
 		return
 	}
+	writeJSONBody(writer, status, body)
+}
+
+func writeJSONBody(writer http.ResponseWriter, status int, body []byte) {
 	writer.Header().Set("Content-Type", contentTypeJSON)
 	writer.WriteHeader(status)
 	_, _ = writer.Write(body)

@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"context"
 	"errors"
 	"sync"
 
@@ -51,8 +52,8 @@ func newMatcher(workers, requestLimit int, compile dynamicRegexCompiler) *Matche
 
 // MatchPatterns evaluates patterns with .NET-compatible, case-insensitive
 // semantics. Invalid patterns and engine failures are isolated as false.
-func (m *Matcher) MatchPatterns(text string, patterns []string) (contract.MatchResponse, error) {
-	batch, err := m.match([]string{text}, patterns)
+func (m *Matcher) MatchPatterns(ctx context.Context, text string, patterns []string) (contract.MatchResponse, error) {
+	batch, err := m.match(ctx, []string{text}, patterns)
 	if err != nil {
 		return contract.NewMatchResponse(), err
 	}
@@ -62,17 +63,21 @@ func (m *Matcher) MatchPatterns(text string, patterns []string) (contract.MatchR
 // MatchPatternsBatch evaluates the unique text-pattern matrix. Duplicate input
 // values collapse to the same map keys as the legacy dictionaries.
 func (m *Matcher) MatchPatternsBatch(
+	ctx context.Context,
 	texts []string,
 	patterns []string,
 ) (contract.BatchMatchResponse, error) {
-	return m.match(texts, patterns)
+	return m.match(ctx, texts, patterns)
 }
 
-func (m *Matcher) match(texts, patterns []string) (contract.BatchMatchResponse, error) {
+func (m *Matcher) match(ctx context.Context, texts, patterns []string) (contract.BatchMatchResponse, error) {
 	// Limit validation must precede admission and compilation. Besides avoiding
 	// expensive rejected work, this gives one-over requests deterministic errors
 	// even when the service is busy.
 	if err := validateRegexWork(texts, patterns); err != nil {
+		return contract.NewBatchMatchResponse(), err
+	}
+	if err := ctx.Err(); err != nil {
 		return contract.NewBatchMatchResponse(), err
 	}
 	if !m.acquire() {
@@ -83,6 +88,9 @@ func (m *Matcher) match(texts, patterns []string) (contract.BatchMatchResponse, 
 	uniquePatterns := uniqueStrings(patterns)
 	compiled := make([]compiledDynamicPattern, len(uniquePatterns))
 	for index, pattern := range uniquePatterns {
+		if err := ctx.Err(); err != nil {
+			return contract.NewBatchMatchResponse(), err
+		}
 		regex, failure := m.compile(pattern)
 		compiled[index] = compiledDynamicPattern{
 			pattern: pattern,
@@ -92,38 +100,41 @@ func (m *Matcher) match(texts, patterns []string) (contract.BatchMatchResponse, 
 	}
 
 	uniqueTexts := uniqueStrings(texts)
-	response := contract.NewBatchMatchResponse()
-	if len(uniqueTexts) == 0 {
-		return response, nil
+	jobs := make(chan int)
+	results := make([]map[string]bool, len(uniqueTexts))
+	var workerGroup sync.WaitGroup
+	for range min(m.workers, len(uniqueTexts)) {
+		workerGroup.Go(func() {
+			for index := range jobs {
+				matches := matchText(ctx, uniqueTexts[index], compiled)
+				if matches == nil {
+					return
+				}
+				results[index] = matches
+			}
+		})
 	}
 
-	workerCount := m.workers
-	if workerCount > len(uniqueTexts) {
-		workerCount = len(uniqueTexts)
-	}
-	jobs := make(chan string, len(uniqueTexts))
-	results := make(chan textMatchResult, workerCount)
-	for _, text := range uniqueTexts {
-		jobs <- text
+feedJobs:
+	for index := range uniqueTexts {
+		select {
+		case <-ctx.Done():
+			break feedJobs
+		case jobs <- index:
+		}
 	}
 	close(jobs)
-
-	var workerGroup sync.WaitGroup
-	workerGroup.Add(workerCount)
-	for range workerCount {
-		go func() {
-			defer workerGroup.Done()
-			matchTextWorker(jobs, results, compiled)
-		}()
-	}
-
-	// This collector loop is the sole owner of the outer result map. Exactly one
-	// result arrives for every unique text, so no closer goroutine is required.
-	for range uniqueTexts {
-		result := <-results
-		response.Results[result.text] = result.patterns
-	}
+	// An in-flight regex can finish within its own timeout. Join the workers
+	// before freeing admission so repeated cancellations cannot stack up work.
 	workerGroup.Wait()
+	if err := ctx.Err(); err != nil {
+		return contract.NewBatchMatchResponse(), err
+	}
+
+	response := contract.NewBatchMatchResponse()
+	for index, text := range uniqueTexts {
+		response.Results[text] = results[index]
+	}
 	return response, nil
 }
 
@@ -146,31 +157,23 @@ type compiledDynamicPattern struct {
 	valid   bool
 }
 
-type textMatchResult struct {
-	text     string
-	patterns map[string]bool
-}
-
-func matchTextWorker(
-	jobs <-chan string,
-	results chan<- textMatchResult,
-	patterns []compiledDynamicPattern,
-) {
-	for text := range jobs {
-		matches := make(map[string]bool, len(patterns))
-		for _, pattern := range patterns {
-			matched := false
-			if pattern.valid {
-				var failure regexFailure
-				matched, failure = pattern.regex.isMatch(text)
-				if failure != regexFailureNone {
-					matched = false
-				}
-			}
-			matches[pattern.pattern] = matched
+func matchText(ctx context.Context, text string, patterns []compiledDynamicPattern) map[string]bool {
+	matches := make(map[string]bool, len(patterns))
+	for _, pattern := range patterns {
+		if ctx.Err() != nil {
+			return nil
 		}
-		results <- textMatchResult{text: text, patterns: matches}
+		matched := false
+		if pattern.valid {
+			var failure regexFailure
+			matched, failure = pattern.regex.isMatch(text)
+			if failure != regexFailureNone {
+				matched = false
+			}
+		}
+		matches[pattern.pattern] = matched
 	}
+	return matches
 }
 
 func uniqueStrings(values []string) []string {
