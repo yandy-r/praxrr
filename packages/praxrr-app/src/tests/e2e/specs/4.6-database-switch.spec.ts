@@ -7,8 +7,10 @@ import { linkPcd } from '../helpers/linkPcd';
 import { unlinkPcdByName } from '../helpers/unlinkPcd';
 
 const PROFILE = 'Example Profile';
+const CUSTOM_FORMAT = 'Example Format';
 const RELEASE = 'Example.Movie.2024.1080p.WEB-DL';
 const PROFILE_VALUE = `pcd:${encodeURIComponent(PROFILE)}`;
+const CONDITIONS_KEY = 'custom-formats:general:conditions';
 
 test.describe('Database switching', () => {
   let fixturePath: string;
@@ -31,7 +33,9 @@ test.describe('Database switching', () => {
       async function linkFixture(name: string, minimumScore: number) {
         const repository = path.join(fixturePath, name);
         const profiles = path.join(repository, 'entities/quality-profiles');
+        const formats = path.join(repository, 'entities/custom-formats');
         await mkdir(profiles, { recursive: true });
+        await mkdir(formats, { recursive: true });
         await writeFile(
           path.join(repository, 'pcd.json'),
           JSON.stringify({
@@ -56,6 +60,18 @@ test.describe('Database switching', () => {
             upgradeUntilScore: 100,
             upgradeScoreIncrement: 1,
             customFormatScores: [],
+          })
+        );
+        await writeFile(
+          path.join(formats, 'example.yaml'),
+          JSON.stringify({
+            migration: { format: 'yaml', version: 1, source: 'pcd-export' },
+            name: CUSTOM_FORMAT,
+            description: 'Preference fixture',
+            includeInRename: false,
+            tags: [],
+            conditions: [],
+            tests: [],
           })
         );
         return linkPcd(page, { name, repoUrl: pathToFileURL(repository).href, autoPull: false });
@@ -217,4 +233,70 @@ test.describe('Database switching', () => {
       releaseOldNames();
     }
   });
+
+  for (const { label, endpoint, field, value } of [
+    { label: 'Show Advanced', endpoint: 'ui-preferences', field: 'mode', value: 'advanced' },
+    { label: 'Intermediate', endpoint: 'complexity-tiers', field: 'tier', value: 'intermediate' },
+  ]) {
+    test(`persists ${field} when navigating away before its debounce expires`, async ({ page }) => {
+      const writes: Record<string, unknown>[] = [];
+      for (const preferenceEndpoint of ['ui-preferences', 'complexity-tiers']) {
+        await page.route(`**/api/v1/${preferenceEndpoint}*`, async (route) => {
+          const request = route.request();
+          const body = request.method() === 'PATCH' ? (request.postDataJSON() as Record<string, unknown>) : {};
+          const sectionKey = body.section_key ?? new URL(request.url()).searchParams.get('section_key');
+          if (preferenceEndpoint === endpoint && request.method() === 'PATCH' && sectionKey === CONDITIONS_KEY) {
+            writes.push(body);
+          }
+          await route.fulfill({
+            json: {
+              section_key: sectionKey,
+              mode: body.mode ?? 'basic',
+              tier: body.tier ?? 'beginner',
+              interaction_count: 0,
+              advanced_toggle_count: 0,
+              last_suggested_tier: null,
+              suggestion_dismissed_at: null,
+              updated_at: null,
+              persisted: true,
+            },
+          });
+        });
+      }
+      await page.goto(`/custom-formats/${sourceId}`);
+      const formatLink = page
+        .getByRole('link', { name: CUSTOM_FORMAT, exact: true })
+        .and(page.locator(`a[href^="/custom-formats/${sourceId}/"]`));
+      await expect(formatLink).toBeVisible();
+      const hydrated = page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return (
+          response.request().method() === 'GET' &&
+          url.pathname === `/api/v1/${endpoint}` &&
+          url.searchParams.get('section_key') === CONDITIONS_KEY
+        );
+      });
+      await page.goto(`${await formatLink.getAttribute('href')}/general`);
+      await (await hydrated).finished();
+      const toggle =
+        endpoint === 'ui-preferences'
+          ? page.locator(`button[aria-controls="${CONDITIONS_KEY}-panel"]`)
+          : page.getByRole('button', { name: label, exact: true });
+      await expect(toggle).toBeVisible();
+
+      await page.clock.install();
+      await page.clock.pauseAt(Date.now() + 5_000);
+      try {
+        await toggle.evaluate((button: HTMLButtonElement) => button.click());
+        await expect(toggle).toHaveAttribute(endpoint === 'ui-preferences' ? 'aria-expanded' : 'aria-pressed', 'true');
+        await page.getByRole('link', { name: 'Home', exact: true }).evaluate((link: HTMLAnchorElement) => link.click());
+        // Let SvelteKit start the navigation without reaching the 300 ms preference debounce.
+        await page.clock.runFor(150);
+        await expect(page).toHaveURL('/');
+        await expect.poll(() => writes).toEqual([expect.objectContaining({ [field]: value })]);
+      } finally {
+        await page.clock.resume();
+      }
+    });
+  }
 });

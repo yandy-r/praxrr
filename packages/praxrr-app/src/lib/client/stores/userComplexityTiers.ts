@@ -216,7 +216,7 @@ const createSectionStore = (
   };
 
   const cleanup = (): void => {
-    sectionSync.decrementRefAndCleanup(state, resolved);
+    sectionSync.decrementRefAndCleanup(state);
   };
 
   return {
