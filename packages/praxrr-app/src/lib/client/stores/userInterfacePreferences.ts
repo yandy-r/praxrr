@@ -204,6 +204,9 @@ const hydrateSection = async (state: SectionState): Promise<void> => {
     })
     .finally(() => {
       state.hydration = null;
+      if (state.flushTimer === null && (state.refCount === 0 || state.pendingMode !== null)) {
+        flushSection(state);
+      }
     });
 
   await state.hydration;
@@ -244,6 +247,7 @@ const persistSection = async (state: SectionState, requestRevision: number, mode
   let lastError: Error | null = null;
 
   for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    if (sectionStates.get(state.sectionKey) !== state) return;
     try {
       const record = await writeSectionPreference(state, mode, expectedUpdatedAt);
 
@@ -286,22 +290,18 @@ const persistSection = async (state: SectionState, requestRevision: number, mode
 };
 
 const flushSection = (state: SectionState): void => {
-  if (!browser) {
-    return;
-  }
+  if (sectionStates.get(state.sectionKey) !== state) return;
 
   if (state.flushTimer !== null) {
     clearTimeout(state.flushTimer);
     state.flushTimer = null;
   }
 
-  if (state.inflight) {
-    schedulePersistence(state);
-    return;
-  }
+  if (state.inflight || state.hydration !== null) return;
 
-  if (state.pendingMode === null || state.pendingMode === state.lastAckMode) {
+  if (!browser || state.pendingMode === null || state.pendingMode === state.lastAckMode) {
     state.pendingMode = null;
+    if (state.refCount === 0) sectionStates.delete(state.sectionKey);
     return;
   }
 
@@ -331,6 +331,11 @@ const flushSection = (state: SectionState): void => {
     .finally(() => {
       state.inflight = false;
       state.isSyncing.set(false);
+
+      if (state.refCount === 0) {
+        flushSection(state);
+        return;
+      }
 
       if (state.pendingMode === null || state.pendingMode === state.lastAckMode) {
         state.pendingMode = null;
@@ -423,11 +428,8 @@ const createSectionStore = (
       return;
     }
 
-    if (state.flushTimer !== null) {
-      clearTimeout(state.flushTimer);
-    }
-    state.flushTimer = null;
-    sectionStates.delete(resolved);
+    // Retain the section until its last write settles so a remount can reuse it.
+    flushSection(state);
   };
 
   return {

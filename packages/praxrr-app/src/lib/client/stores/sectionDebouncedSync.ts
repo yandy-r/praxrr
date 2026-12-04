@@ -35,6 +35,7 @@ export interface BaseSectionSyncState<TValue> {
   lastAckUpdatedAt: string | null;
   flushTimer: ReturnType<typeof setTimeout> | null;
   inflight: boolean;
+  immediateWrites: number;
   hydration: Promise<void> | null;
   refCount: number;
 }
@@ -75,7 +76,7 @@ interface DebouncedSectionSync<TValue, TRecord> {
     extra?: Record<string, unknown>
   ) => Promise<TRecord>;
   applyRecord: (state: BaseSectionSyncState<TValue>, record: TRecord) => void;
-  decrementRefAndCleanup: (state: BaseSectionSyncState<TValue>, sectionKey: SectionKey) => void;
+  decrementRefAndCleanup: (state: BaseSectionSyncState<TValue>) => void;
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -158,6 +159,7 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
     let lastError: Error | null = null;
 
     for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+      if (sectionStates.get(state.sectionKey) !== state) return;
       try {
         const record = await writeWithAuth(state.sectionKey, value, expectedUpdatedAt);
         applyRecord(state, record);
@@ -196,22 +198,18 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
   };
 
   const flushSection = (state: BaseSectionSyncState<TValue>): void => {
-    if (!browser) {
-      return;
-    }
+    if (sectionStates.get(state.sectionKey) !== state) return;
 
     if (state.flushTimer !== null) {
       clearTimeout(state.flushTimer);
       state.flushTimer = null;
     }
 
-    if (state.inflight) {
-      schedulePersistence(state);
-      return;
-    }
+    if (state.inflight || state.immediateWrites > 0 || state.hydration !== null) return;
 
-    if (state.pendingValue === null || state.pendingValue === state.lastAckValue) {
+    if (!browser || state.pendingValue === null || state.pendingValue === state.lastAckValue) {
       state.pendingValue = null;
+      if (state.refCount === 0) sectionStates.delete(state.sectionKey);
       return;
     }
 
@@ -238,6 +236,11 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
       .finally(() => {
         state.inflight = false;
         state.isSyncing.set(false);
+
+        if (state.refCount === 0) {
+          flushSection(state);
+          return;
+        }
 
         if (state.pendingValue === null || state.pendingValue === state.lastAckValue) {
           state.pendingValue = null;
@@ -309,6 +312,9 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
       })
       .finally(() => {
         state.hydration = null;
+        if (state.flushTimer === null && (state.refCount === 0 || state.pendingValue !== null)) {
+          flushSection(state);
+        }
       });
 
     await state.hydration;
@@ -326,6 +332,7 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
     lastAckUpdatedAt: null,
     flushTimer: null,
     inflight: false,
+    immediateWrites: 0,
     hydration: null,
     refCount: 0,
   });
@@ -346,13 +353,21 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
     value: TValue,
     extra: Record<string, unknown> = {}
   ): Promise<TRecord> => {
-    const record = await writeWithAuth(state.sectionKey, value, state.lastAckUpdatedAt, extra);
-    applyRecord(state, record);
-    state.valueStore.set(config.extractSyncFields(record).value);
-    return record;
+    state.immediateWrites += 1;
+    try {
+      const record = await writeWithAuth(state.sectionKey, value, state.lastAckUpdatedAt, extra);
+      applyRecord(state, record);
+      if (state.pendingValue === null) state.valueStore.set(config.extractSyncFields(record).value);
+      return record;
+    } finally {
+      state.immediateWrites -= 1;
+      if (state.flushTimer === null && (state.refCount === 0 || state.pendingValue !== null)) {
+        flushSection(state);
+      }
+    }
   };
 
-  const decrementRefAndCleanup = (state: BaseSectionSyncState<TValue>, sectionKey: SectionKey): void => {
+  const decrementRefAndCleanup = (state: BaseSectionSyncState<TValue>): void => {
     if (state.refCount > 0) {
       state.refCount -= 1;
     }
@@ -361,11 +376,8 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
       return;
     }
 
-    if (state.flushTimer !== null) {
-      clearTimeout(state.flushTimer);
-    }
-    state.flushTimer = null;
-    sectionStates.delete(sectionKey);
+    // Retain the section until its last write settles so a remount can reuse it.
+    flushSection(state);
   };
 
   return {
