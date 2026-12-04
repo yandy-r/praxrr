@@ -31,7 +31,7 @@ export interface ReenableResult {
   status: ReenableStatus;
 }
 
-export type ReenableErrorCode = 'not_found' | 'recompile_failed';
+type ReenableErrorCode = 'not_found' | 'recompile_failed';
 
 /**
  * Typed re-enable failure. `message` is generic and safe to return to clients; the underlying
@@ -49,8 +49,8 @@ export class ReenableError extends PCDError {
   }
 }
 
-export const REENABLE_NOT_FOUND_MESSAGE = 'Database not found';
-export const REENABLE_RECOMPILE_FAILED_MESSAGE =
+const REENABLE_NOT_FOUND_MESSAGE = 'Database not found';
+const REENABLE_RECOMPILE_FAILED_MESSAGE =
   'Database could not be re-enabled because its configuration failed to compile. It remains disabled; check the server logs for details.';
 
 /** Collapses concurrent re-enables of the same database into one run. */

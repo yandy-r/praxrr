@@ -3,8 +3,8 @@ import { SECTION_KEY_MAX_LENGTH, SECTION_KEY_PATTERN, type SectionKey } from '$s
 const STRICT_TRUE = 'true';
 const STRICT_FALSE = 'false';
 
-export const SECTION_PREFERENCE_RATE_LIMIT_WINDOW_MS = 30_000;
-export const SECTION_PREFERENCE_RATE_LIMIT_MAX_REQUESTS = 8;
+const SECTION_PREFERENCE_RATE_LIMIT_WINDOW_MS = 30_000;
+const SECTION_PREFERENCE_RATE_LIMIT_MAX_REQUESTS = 8;
 
 type RateLimitState = {
   windowStart: number;

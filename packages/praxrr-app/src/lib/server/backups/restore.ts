@@ -20,7 +20,7 @@ const SQLITE_HEADER = new TextEncoder().encode('SQLite format 3\0');
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f]/;
 
-export type BackupRestoreErrorCode =
+type BackupRestoreErrorCode =
   'invalid_archive' | 'unsafe_member' | 'unsafe_entry' | 'missing_database' | 'invalid_database' | 'staging_failed';
 
 /** Restore validation/staging failure. `message` is safe to show to users; `detail` is for logs. */
@@ -40,7 +40,7 @@ export interface RestoreManifest {
   stagedAt: string;
 }
 
-export interface StageRestoreOptions {
+interface StageRestoreOptions {
   archivePath: string;
   basePath: string;
   filename: string;

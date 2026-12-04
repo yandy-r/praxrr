@@ -41,9 +41,9 @@ import {
   selectDefaultDelayProfileForStartup,
 } from '../profileMatching.ts';
 
-export type SonarrStartupFetchFailureKind = 'auth' | 'unreachable' | 'unknown';
+type SonarrStartupFetchFailureKind = 'auth' | 'unreachable' | 'unknown';
 
-export interface SonarrUnsupportedSection {
+interface SonarrUnsupportedSection {
   readonly section: StartupPullSection;
   readonly reason: string;
 }
@@ -61,19 +61,19 @@ export interface SonarrStartupRemoteSnapshot {
   };
 }
 
-export interface SonarrStartupFetchFailure {
+interface SonarrStartupFetchFailure {
   readonly success: false;
   readonly kind: SonarrStartupFetchFailureKind;
   readonly statusCode: number | null;
   readonly message: string;
 }
 
-export interface SonarrStartupFetchSuccess {
+interface SonarrStartupFetchSuccess {
   readonly success: true;
   readonly snapshot: SonarrStartupRemoteSnapshot;
 }
 
-export type SonarrStartupFetchResult = SonarrStartupFetchSuccess | SonarrStartupFetchFailure;
+type SonarrStartupFetchResult = SonarrStartupFetchSuccess | SonarrStartupFetchFailure;
 
 export interface SonarrStartupCandidates {
   readonly qualityProfiles: readonly StartupPullEntityDescriptor[];
@@ -84,7 +84,7 @@ export interface SonarrStartupCandidates {
   readonly metadataProfiles: readonly StartupPullEntityDescriptor[];
 }
 
-export interface SonarrStartupMatchRunResult {
+interface SonarrStartupMatchRunResult {
   readonly status: 'success' | 'failed';
   readonly failureKind: SonarrStartupFetchFailureKind | null;
   readonly envelope: StartupAdapterResultEnvelope;
@@ -261,7 +261,7 @@ export async function collectRemoteSectionSnapshots(client: BaseArrClient): Prom
   }
 }
 
-export async function collectSonarrStartupCandidates(databaseIds: readonly number[]): Promise<SonarrStartupCandidates> {
+async function collectSonarrStartupCandidates(databaseIds: readonly number[]): Promise<SonarrStartupCandidates> {
   const qualityProfiles: StartupPullEntityDescriptor[] = [];
   const delayProfiles: StartupPullEntityDescriptor[] = [];
   const naming: StartupPullEntityDescriptor[] = [];
@@ -467,7 +467,7 @@ export function matchSonarrStartupResources(
   };
 }
 
-export async function runSonarrStartupAdapter(
+async function runSonarrStartupAdapter(
   input: StartupPullInstanceInput,
   client: BaseArrClient
 ): Promise<SonarrStartupMatchRunResult> {

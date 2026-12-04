@@ -5,7 +5,7 @@ import type { HealthBand } from '$shared/health/index.ts';
  * band label, `Badge` variant, and score text colour used by both the `/config-health`
  * dashboard and the `/config-health/[instanceId]` detail view. Mirrors `driftStatus.ts`.
  */
-export type HealthBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral';
+type HealthBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral';
 
 export const HEALTH_BAND_LABEL: Record<HealthBand, string> = {
   healthy: 'Healthy',

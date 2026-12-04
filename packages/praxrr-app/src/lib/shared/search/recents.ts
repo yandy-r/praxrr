@@ -35,8 +35,7 @@ export const COMMAND_PALETTE_RECENT_LIMITS = {
 /** `localStorage` key used when the recents API is unavailable (401: bypass or API-token sessions). */
 export const COMMAND_PALETTE_RECENTS_STORAGE_KEY = 'praxrr:command-palette:recents';
 
-export type CommandPaletteRecentsValidation =
-  { ok: true; recents: CommandPaletteRecent[] } | { ok: false; error: string };
+type CommandPaletteRecentsValidation = { ok: true; recents: CommandPaletteRecent[] } | { ok: false; error: string };
 
 // eslint-disable-next-line no-control-regex -- intentionally matches C0/C1 control characters
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;

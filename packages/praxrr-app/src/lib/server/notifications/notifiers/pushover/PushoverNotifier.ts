@@ -4,7 +4,7 @@ import { renderText, resolveSeverity, truncate } from '../../content.ts';
 import type { DeliveryOptions, DeliveryResult, Notification } from '../../types.ts';
 import type { PushoverConfig } from './provider.ts';
 
-export const PUSHOVER_API_URL = 'https://api.pushover.net/1/messages.json';
+const PUSHOVER_API_URL = 'https://api.pushover.net/1/messages.json';
 const MAX_TITLE_LENGTH = 250;
 const MAX_MESSAGE_LENGTH = 1024;
 

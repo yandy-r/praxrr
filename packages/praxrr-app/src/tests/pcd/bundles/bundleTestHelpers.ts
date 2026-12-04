@@ -145,7 +145,7 @@ export function bundleOf(...entries: Array<[EntityType, PortableEntityData]>): P
   return { version: 1, entities: entries.map(([entityType, data]) => ({ entityType, data })) };
 }
 
-export interface OpsSnapshot {
+interface OpsSnapshot {
   ops: PcdOp[];
   historyCount: number;
 }
@@ -174,7 +174,7 @@ export function scoredFormatNames(cache: PCDCache, profileName: string): string[
  * Seed many entities quickly: one bundle import (deferred per-write compile) instead of one
  * compile per entity. Use for cap-sized fixtures.
  */
-export async function seedBundle(databaseId: number, bundle: PcdBundle): Promise<void> {
+async function seedBundle(databaseId: number, bundle: PcdBundle): Promise<void> {
   const report = await importBundle({
     databaseId,
     layer: 'user',

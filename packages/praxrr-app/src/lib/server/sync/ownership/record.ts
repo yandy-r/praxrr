@@ -9,7 +9,7 @@ import { logger } from '$logger/logger.ts';
 import { arrManagedEntitiesQueries, type ManagedEntityType } from '$db/queries/arrManagedEntities.ts';
 import type { SyncEntityOutcome } from '../types.ts';
 
-export interface ManagedWriteProvenance {
+interface ManagedWriteProvenance {
   readonly sourceKind: 'pcd' | 'trash';
   /** PCD database id, or the (possibly negative) TRaSH batch id. Stored as its absolute value. */
   readonly databaseId: number;

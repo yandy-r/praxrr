@@ -57,7 +57,7 @@ type LineageSourceKind = FieldLineage['sourceKind'];
 type BadgeVariant = 'neutral' | 'info' | 'warning' | 'accent';
 
 /** Badge label/variant legend for a field's lineage `sourceKind` (issue #231). */
-export const LINEAGE_META: Record<LineageSourceKind, { label: string; variant: BadgeVariant }> = {
+const LINEAGE_META: Record<LineageSourceKind, { label: string; variant: BadgeVariant }> = {
   'schema-default': { label: 'Schema default', variant: 'neutral' },
   'base-op': { label: 'Base op', variant: 'neutral' },
   'tweaks-op': { label: 'Tweaks op', variant: 'info' },

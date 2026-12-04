@@ -5,20 +5,20 @@
 
 import { uuid } from '../utils/uuid.ts';
 
-export interface FilterOperator {
+interface FilterOperator {
   id: string;
   label: string;
   description?: string;
 }
 
-export type FilterValueType = string | number | boolean | null;
+type FilterValueType = string | number | boolean | null;
 
-export interface FilterValue {
+interface FilterValue {
   value: FilterValueType;
   label: string;
 }
 
-export interface FilterField {
+interface FilterField {
   id: string;
   label: string;
   description: string;
@@ -127,7 +127,7 @@ const ordinalOperators: FilterOperator[] = [
  * Ordinal value mappings for ordered select fields
  * Higher number = further along in the progression
  */
-export const availabilityOrder: Record<string, number> = {
+const availabilityOrder: Record<string, number> = {
   tba: 0,
   announced: 1,
   inCinemas: 2,
@@ -347,7 +347,7 @@ export function createEmptyGroup(): FilterGroup {
  * - monitored is true
  * - minimum_availability has reached released
  */
-export function createDefaultGroup(): FilterGroup {
+function createDefaultGroup(): FilterGroup {
   return {
     type: 'group',
     match: 'all',

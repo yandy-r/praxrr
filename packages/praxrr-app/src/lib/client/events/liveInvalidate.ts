@@ -9,7 +9,7 @@ import { runLiveRefresh } from '$lib/client/events/liveFetch.ts';
 import { eventsStore } from '$stores/events';
 import type { LiveEvent, LiveEventType } from '$shared/events/types.ts';
 
-export interface LiveSubscriptionSpec {
+interface LiveSubscriptionSpec {
   /** Dependency key passed to `depends()` in the page load, e.g. `LIVE_DEPENDENCY_KEYS.jobs`. */
   key: string;
   types: LiveEventType[];

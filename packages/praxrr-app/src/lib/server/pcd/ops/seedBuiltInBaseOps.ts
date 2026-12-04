@@ -1,6 +1,6 @@
 import { logger } from '$logger/logger.ts';
 
-export interface SeedBuiltInBaseOpsResult {
+interface SeedBuiltInBaseOpsResult {
   created: number;
   skipped: number;
 }

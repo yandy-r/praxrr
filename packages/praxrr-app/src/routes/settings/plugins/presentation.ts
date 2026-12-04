@@ -8,30 +8,30 @@ export type PluginMutationResponse = components['schemas']['PluginMutationRespon
 export type PluginReloadResponse = components['schemas']['PluginReloadResponse'];
 export type PluginErrorResponse = components['schemas']['PluginErrorResponse'];
 export type PluginLifecycleState = components['schemas']['PluginLifecycleState'];
-export type PluginCapabilityId = components['schemas']['PluginCapabilityId'];
-export type PluginExtensionPointId = components['schemas']['PluginExtensionPointId'];
-export type PluginMutationAction = 'enable' | 'disable';
+type PluginCapabilityId = components['schemas']['PluginCapabilityId'];
+type PluginExtensionPointId = components['schemas']['PluginExtensionPointId'];
+type PluginMutationAction = 'enable' | 'disable';
 
-export interface LifecyclePresentation {
+interface LifecyclePresentation {
   label: string;
   description: string;
   tone: 'neutral' | 'info' | 'warning' | 'danger';
 }
 
-export interface DiscoveryPresentation {
+interface DiscoveryPresentation {
   label: string;
   description: string;
   present: boolean;
 }
 
-export interface EnablementIntentPresentation {
+interface EnablementIntentPresentation {
   label: string;
   description: string;
   action: PluginMutationAction;
   actionLabel: string;
 }
 
-export interface CapabilityPresentation {
+interface CapabilityPresentation {
   id: PluginCapabilityId;
   label: string;
   description: string;
@@ -40,7 +40,7 @@ export interface CapabilityPresentation {
   compatiblePoints: readonly PluginExtensionPointId[];
 }
 
-export interface ExtensionPointPresentation {
+interface ExtensionPointPresentation {
   id: PluginExtensionPointId;
   kind: 'observe' | 'transform' | 'provider';
   wired: boolean;
@@ -49,7 +49,7 @@ export interface ExtensionPointPresentation {
   requiredCapability: PluginCapabilityId | null;
 }
 
-export interface ExecutionTelemetryPresentation {
+interface ExecutionTelemetryPresentation {
   available: false;
   label: 'Execution telemetry unavailable in this build';
   description: string;

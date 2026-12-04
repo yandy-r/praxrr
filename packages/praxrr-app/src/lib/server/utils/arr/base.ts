@@ -36,7 +36,7 @@ export interface ArrClientOptions {
  * in front of an Arr instance; it means the request was not processed, so any method is safe
  * to retry.
  */
-export const ARR_RETRY_STATUS_CODES: readonly number[] = [429, 500, 502, 503, 504];
+const ARR_RETRY_STATUS_CODES: readonly number[] = [429, 500, 502, 503, 504];
 
 /**
  * Longest `Retry-After` the client waits out. A longer request fails the call instead of
@@ -51,12 +51,7 @@ export const ARR_COMMAND_POLL_INTERVAL_MS = 2_000;
  * Terminal non-success statuses of the Arr CommandStatus enum
  * (Radarr, Sonarr and Lidarr share it). Compared lowercase.
  */
-export const ARR_COMMAND_FAILURE_STATUSES: ReadonlySet<string> = new Set([
-  'failed',
-  'aborted',
-  'cancelled',
-  'orphaned',
-]);
+const ARR_COMMAND_FAILURE_STATUSES: ReadonlySet<string> = new Set(['failed', 'aborted', 'cancelled', 'orphaned']);
 
 export class BaseArrClient extends BaseHttpClient {
   private apiKey: string;

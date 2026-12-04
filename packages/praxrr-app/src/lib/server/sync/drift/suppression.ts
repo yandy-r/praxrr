@@ -52,10 +52,7 @@ export function driftContentSignature(changes: readonly DriftEntityChange[]): st
 }
 
 /** Content-matching acks for the current alerting changes (key → ack), stale acks dropped. */
-export function currentEntityAcks(
-  changes: readonly DriftEntityChange[],
-  acks: readonly DriftEntityAck[]
-): DriftEntityAck[] {
+function currentEntityAcks(changes: readonly DriftEntityChange[], acks: readonly DriftEntityAck[]): DriftEntityAck[] {
   const fingerprints = new Map(changes.filter(isAlerting).map((change) => [driftEntityKey(change), change]));
   return acks.filter((ack) => {
     const change = fingerprints.get(ack.key);

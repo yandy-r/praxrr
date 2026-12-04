@@ -14,7 +14,7 @@ import { serializeEntityPortable } from '$pcd/migration/converter.ts';
 import { buildExportSnapshotCache, parseOpMetadata } from './exportSnapshot.ts';
 import { parseOpLabelLabels, type EntityRef } from './snapshotEntityFiles.ts';
 
-export interface RepairExportBatchesResult {
+interface RepairExportBatchesResult {
   /** published rows that got export_batch:true set */
   flagged: number;
   /** orphaned rows safely flipped back to published (+flag) */

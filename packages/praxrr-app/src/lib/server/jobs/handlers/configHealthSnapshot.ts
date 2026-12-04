@@ -34,7 +34,7 @@ const CONCURRENCY = 3;
 const BACKOFF_BASE_MS = 5 * 60 * 1000; // 5 minutes
 const BACKOFF_CAP_MS = 6 * 60 * 60 * 1000; // 6 hours
 
-export interface ConfigHealthSnapshotInstanceDeps {
+interface ConfigHealthSnapshotInstanceDeps {
   readonly scoreInstance: (instanceId: number) => Promise<HealthReport | null>;
   readonly sendHealthDegraded: (event: HealthDegradedEvent) => Promise<void>;
   readonly assessHealthDegradation: (

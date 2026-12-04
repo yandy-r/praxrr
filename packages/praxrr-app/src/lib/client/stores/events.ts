@@ -15,8 +15,8 @@ import {
 } from '$lib/client/events/reconnect.ts';
 import { LIVE_EVENTS_PATH, type LiveEvent, type LiveEventOf, type LiveEventType } from '$shared/events/types.ts';
 
-export type LiveStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'stopped';
-export type LiveStopReason = 'auth' | 'expired';
+type LiveStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'stopped';
+type LiveStopReason = 'auth' | 'expired';
 
 type LiveHandler = (e: LiveEvent) => void;
 

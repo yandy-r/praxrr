@@ -9,7 +9,7 @@ import type { RollbackSection, RollbackSummary } from '../snapshots/rollback/typ
 
 export type { ConflictStrategy, RollbackSection, RollbackSummary };
 
-export interface IncomingCommit {
+interface IncomingCommit {
   hash: string;
   shortHash: string;
   message: string;
@@ -19,8 +19,8 @@ export interface IncomingCommit {
   files: string[];
 }
 
-export type PredictedConflictKind = 'conflict' | 'aligned';
-export type PredictedConflictStatus = 'conflicted' | 'conflicted_pending' | 'dropped';
+type PredictedConflictKind = 'conflict' | 'aligned';
+type PredictedConflictStatus = 'conflicted' | 'conflicted_pending' | 'dropped';
 
 export interface PredictedConflict {
   opId: number;
@@ -47,7 +47,7 @@ export interface PredictedError {
   error: string;
 }
 
-export type IncomingPreviewUnavailableReason = 'local_source';
+type IncomingPreviewUnavailableReason = 'local_source';
 
 export interface IncomingPreview {
   databaseId: number;
@@ -68,7 +68,7 @@ export interface IncomingPreview {
   incomingHead: string | null;
 }
 
-export type IncomingPreviewErrorCode = 'sync_in_progress' | 'preview_stale' | 'fetch_failed' | 'incoming_unavailable';
+type IncomingPreviewErrorCode = 'sync_in_progress' | 'preview_stale' | 'fetch_failed' | 'incoming_unavailable';
 
 /** Typed failure mapped to an HTTP status/code by the route. */
 export class IncomingPreviewError extends Error {

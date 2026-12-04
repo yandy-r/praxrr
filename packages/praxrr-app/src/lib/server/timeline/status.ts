@@ -12,7 +12,7 @@
 import type { TimelineBadge, TimelineStatus } from './types.ts';
 
 /** Normalized status -> badge variant. This is the colour contract for a timeline row. */
-export const TIMELINE_STATUS_BADGE: Record<TimelineStatus, TimelineBadge> = {
+const TIMELINE_STATUS_BADGE: Record<TimelineStatus, TimelineBadge> = {
   success: 'success',
   partial: 'warning',
   failed: 'danger',
@@ -30,7 +30,7 @@ export function statusBadge(status: TimelineStatus): TimelineBadge {
  * (canary_rollouts.status) is the "how did this rollout go" signal, distinct from the canary
  * instance's own sync outcome (canary_status). A rollout still in flight is `pending`.
  */
-export const CANARY_STATE_STATUS: Record<string, TimelineStatus> = {
+const CANARY_STATE_STATUS: Record<string, TimelineStatus> = {
   completed: 'success',
   failed: 'failed',
   aborted: 'skipped',

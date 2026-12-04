@@ -6,7 +6,7 @@ export interface MigrationEntityStableIdentity {
   readonly kind: 'stable';
 }
 
-export const ENTITY_IMPORT_ORDER: readonly EntityType[] = [
+const ENTITY_IMPORT_ORDER: readonly EntityType[] = [
   'regular_expression',
   'custom_format',
   'quality_profile',

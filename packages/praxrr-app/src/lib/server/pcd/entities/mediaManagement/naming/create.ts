@@ -9,7 +9,7 @@ import type { PCDDatabase } from '$shared/pcd/types.ts';
 import { colonReplacementToDb, multiEpisodeStyleToDb } from '$shared/pcd/mediaManagement.ts';
 import { LIDARR_NAMING_TABLE, RADARR_NAMING_TABLE, SONARR_NAMING_TABLE } from './constants.ts';
 
-export interface CreateRadarrNamingInput {
+interface CreateRadarrNamingInput {
   name: string;
   rename: boolean;
   movieFormat: string;
@@ -18,7 +18,7 @@ export interface CreateRadarrNamingInput {
   colonReplacementFormat: RadarrNamingRow['colon_replacement_format'];
 }
 
-export interface CreateRadarrNamingOptions {
+interface CreateRadarrNamingOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -76,7 +76,7 @@ export async function createRadarrNaming(options: CreateRadarrNamingOptions) {
   });
 }
 
-export interface CreateSonarrNamingInput {
+interface CreateSonarrNamingInput {
   name: string;
   rename: boolean;
   standardEpisodeFormat: string;
@@ -90,7 +90,7 @@ export interface CreateSonarrNamingInput {
   multiEpisodeStyle: SonarrNamingRow['multi_episode_style'];
 }
 
-export interface CreateSonarrNamingOptions {
+interface CreateSonarrNamingOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -171,7 +171,7 @@ interface LegacyPortableLidarrNamingInput {
   seriesFolderFormat?: string;
 }
 
-export interface CreateLidarrNamingInput extends LegacyPortableLidarrNamingInput {
+interface CreateLidarrNamingInput extends LegacyPortableLidarrNamingInput {
   name: string;
   rename: boolean;
   standardTrackFormat?: string;
@@ -183,7 +183,7 @@ export interface CreateLidarrNamingInput extends LegacyPortableLidarrNamingInput
   customColonReplacementFormat: string | null;
 }
 
-export interface CreateLidarrNamingOptions {
+interface CreateLidarrNamingOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

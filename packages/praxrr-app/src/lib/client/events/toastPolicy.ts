@@ -6,7 +6,7 @@
 import { SYNC_FAMILY_JOB_TYPES, type LiveJobFinishedEvent } from '$shared/events/types.ts';
 import type { SyncOperationStatus } from '$sync/syncHistory/types.ts';
 
-export type ToastDecision =
+type ToastDecision =
   | { kind: 'none' }
   | {
       kind: 'toast';
@@ -16,7 +16,7 @@ export type ToastDecision =
       href: string;
     };
 
-export interface JobToastContext {
+interface JobToastContext {
   syncHistoryId: number | null;
   syncStatus: SyncOperationStatus | null;
   base: string;

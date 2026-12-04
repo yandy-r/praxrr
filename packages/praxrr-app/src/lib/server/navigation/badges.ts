@@ -18,9 +18,9 @@ import { resolveDriftSuppression } from '$sync/drift/suppression.ts';
 import { isSyncPreviewArrType } from '$sync/preview/types.ts';
 import type { NavBadge, NavShell } from '$shared/navigation/types.ts';
 
-export const NAV_BADGE_CACHE_TTL_MS = 3_000;
+const NAV_BADGE_CACHE_TTL_MS = 3_000;
 
-export interface NavBadgeCounts {
+interface NavBadgeCounts {
   driftAttention: number;
   conflicts: number;
 }
@@ -86,7 +86,7 @@ function computeCounts(): { counts: NavBadgeCounts; ok: boolean } {
   return { counts: { driftAttention, conflicts }, ok };
 }
 
-export function getNavBadgeCounts(now: number = Date.now()): NavBadgeCounts {
+function getNavBadgeCounts(now: number = Date.now()): NavBadgeCounts {
   if (cache && now - cache.at < NAV_BADGE_CACHE_TTL_MS) {
     return cache.counts;
   }
@@ -100,7 +100,7 @@ function plural(count: number, singular: string, pluralForm: string): string {
 }
 
 /** Badge for a nav item id, or undefined when there is nothing to flag. */
-export function resolveNavBadge(itemId: string, counts: NavBadgeCounts): NavBadge | undefined {
+function resolveNavBadge(itemId: string, counts: NavBadgeCounts): NavBadge | undefined {
   if (itemId === 'overview.drift' && counts.driftAttention > 0) {
     return {
       count: counts.driftAttention,

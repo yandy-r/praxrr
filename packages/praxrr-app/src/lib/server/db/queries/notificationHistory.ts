@@ -17,7 +17,7 @@ export interface NotificationHistoryRecord {
   sent_at: string;
 }
 
-export interface CreateNotificationHistoryInput {
+interface CreateNotificationHistoryInput {
   serviceId: string;
   notificationType: string;
   title: string;

@@ -9,7 +9,7 @@ import { renderText, resolveSeverity } from '../../content.ts';
 
 export const WEBHOOK_PAYLOAD_VERSION = 1;
 
-export interface NotificationWebhookPayload {
+interface NotificationWebhookPayload {
   version: typeof WEBHOOK_PAYLOAD_VERSION;
   /** Unique delivery id (UUID v4), stable across retries of the same request. */
   id: string;

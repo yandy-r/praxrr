@@ -3,7 +3,7 @@
  * Separated from job definition to avoid database/config dependencies for testing
  */
 
-export interface CleanupLogsResult {
+interface CleanupLogsResult {
   deletedCount: number;
   errorCount: number;
   errors: Array<{ file: string; error: unknown }>;

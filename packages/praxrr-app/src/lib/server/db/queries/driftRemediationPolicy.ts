@@ -7,7 +7,7 @@ import { toUTC } from '$shared/utils/dates.ts';
  * Row shape for drift_remediation_policy (byte-aligned to the migration columns).
  * No row == mode `off` (default off without backfill).
  */
-export interface DriftRemediationPolicyRow {
+interface DriftRemediationPolicyRow {
   arr_instance_id: number;
   arr_type: string;
   mode: string;
@@ -20,7 +20,7 @@ export interface DriftRemediationPolicyRow {
  * Input for {@link driftRemediationPolicyQueries.upsert}. `allowedSections` must already be
  * validated per `arrType` by the caller (route layer); this query persists it verbatim.
  */
-export interface UpsertDriftRemediationPolicyInput {
+interface UpsertDriftRemediationPolicyInput {
   instanceId: number;
   arrType: SyncPreviewArrType;
   mode: DriftRemediationMode;

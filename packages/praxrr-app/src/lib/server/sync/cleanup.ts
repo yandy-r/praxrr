@@ -35,7 +35,7 @@ export interface CleanupScanResult {
   staleQualityProfiles: StaleItem[];
 }
 
-export interface CleanupDeleteResult {
+interface CleanupDeleteResult {
   deletedCustomFormats: StaleItem[];
   deletedQualityProfiles: StaleItem[];
   failedCustomFormats: { item: StaleItem; reason: string }[];

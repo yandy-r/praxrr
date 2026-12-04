@@ -37,7 +37,7 @@ export interface RenameSettings {
 /**
  * Input for creating/updating rename settings
  */
-export interface RenameSettingsInput {
+interface RenameSettingsInput {
   dryRun?: boolean;
   renameFolders?: boolean;
   ignoreTag?: string | null;

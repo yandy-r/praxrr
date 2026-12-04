@@ -22,7 +22,7 @@ import type { ConfigHealthTrendResult } from './trends.ts';
 
 // --- wire shapes (mutable; mirror the OpenAPI schemas) ----------------------------------------
 
-export interface WireSuggestion {
+interface WireSuggestion {
   headline: string;
   detail: string[];
   tone: NarrationTone;
@@ -39,18 +39,18 @@ export interface WireCriterion {
   suggestions: WireSuggestion[];
 }
 
-export interface WireScoredUnit {
+interface WireScoredUnit {
   score: number;
   band: HealthBand;
   criteria: WireCriterion[];
   suggestions: WireSuggestion[];
 }
 
-export interface WireProfileHealth extends WireScoredUnit {
+interface WireProfileHealth extends WireScoredUnit {
   name: string;
 }
 
-export interface ConfigHealthInstanceSummary {
+interface ConfigHealthInstanceSummary {
   instanceId: number;
   instanceName: string;
   arrType: HealthArrType;
@@ -59,7 +59,7 @@ export interface ConfigHealthInstanceSummary {
   generatedAt: string;
 }
 
-export interface ConfigHealthTotals {
+interface ConfigHealthTotals {
   instances: number;
   healthy: number;
   attention: number;
@@ -68,7 +68,7 @@ export interface ConfigHealthTotals {
   averageScore: number | null;
 }
 
-export interface ConfigHealthSettingsSnapshot {
+interface ConfigHealthSettingsSnapshot {
   enabled: boolean;
   intervalMinutes: number;
 }
@@ -97,7 +97,7 @@ export type ConfigHealthTrendFilter = ConfigHealthTrendsResponse['normalizedFilt
 export type ConfigHealthTrendRetention = ConfigHealthTrendsResponse['retention'];
 export type ConfigHealthTrendCounts = ConfigHealthTrendsResponse['counts'];
 export type ConfigHealthTrendEngineBoundary = ConfigHealthTrendsResponse['engineBoundaries'][number];
-export type ConfigHealthTrendPoint = ConfigHealthTrendsResponse['points'][number];
+type ConfigHealthTrendPoint = ConfigHealthTrendsResponse['points'][number];
 export type ConfigHealthTrendCriterion = ConfigHealthTrendPoint['criteria'][number];
 
 export interface ConfigHealthSettingsResponse {

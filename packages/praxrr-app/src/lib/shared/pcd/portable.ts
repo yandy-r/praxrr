@@ -40,7 +40,7 @@ interface LidarrMediaManagementPortableEntry {
   forbiddenFields?: readonly string[];
 }
 
-export const LIDARR_MEDIA_MANAGEMENT_PORTABLE_MATRIX: Record<
+const LIDARR_MEDIA_MANAGEMENT_PORTABLE_MATRIX: Record<
   LidarrMediaManagementPortableEntityType,
   LidarrMediaManagementPortableEntry
 > = {
@@ -87,7 +87,7 @@ export const LIDARR_MEDIA_MANAGEMENT_PORTABLE_MATRIX: Record<
  * @param entityType - The entity type to validate.
  * @returns True when the entity type is Lidarr media-management compatible.
  */
-export function isLidarrMediaManagementPortableEntityType(
+function isLidarrMediaManagementPortableEntityType(
   entityType: string
 ): entityType is LidarrMediaManagementPortableEntityType {
   return (LIDARR_MEDIA_MANAGEMENT_PORTABLE_ENTITIES as readonly string[]).includes(entityType);
@@ -107,10 +107,10 @@ export function getLidarrMediaManagementPortableEntry(entityType: EntityType) {
   return LIDARR_MEDIA_MANAGEMENT_PORTABLE_MATRIX[entityType];
 }
 
-export const LIDARR_METADATA_PROFILE_PORTABLE_ENTITIES = ['lidarr_metadata_profile'] as const;
+const LIDARR_METADATA_PROFILE_PORTABLE_ENTITIES = ['lidarr_metadata_profile'] as const;
 
 export type PortableMigrationFormat = 'json' | 'yaml';
-export const PORTABLE_MIGRATION_FORMATS = ['json', 'yaml'] as const satisfies readonly PortableMigrationFormat[];
+const PORTABLE_MIGRATION_FORMATS = ['json', 'yaml'] as const satisfies readonly PortableMigrationFormat[];
 export const PORTABLE_MIGRATION_MIN_VERSION = 1;
 export const PORTABLE_MIGRATION_SOURCE_EXPORT = 'pcd-export';
 
@@ -237,7 +237,7 @@ export interface PortableRegularExpression {
   regex101Id: string | null;
 }
 
-export interface PortableCustomFormatTest {
+interface PortableCustomFormatTest {
   title: string;
   type: 'movie' | 'series';
   shouldMatch: boolean;

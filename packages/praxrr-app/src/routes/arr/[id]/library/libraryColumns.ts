@@ -7,7 +7,7 @@ import { browser } from '$app/env';
 import type { Column, SortState } from '$ui/table/types';
 import type { RadarrLibraryItem, SonarrLibraryItem, LidarrLibraryItem } from '$utils/arr/types.ts';
 
-export const RADARR_STORAGE_KEY = 'praxrr-library-columns';
+const RADARR_STORAGE_KEY = 'praxrr-library-columns';
 
 export const RADARR_TOGGLEABLE_COLUMNS = [
   'qualityName',
@@ -46,7 +46,7 @@ export const radarrColumnLabels: Record<RadarrToggleableColumn, string> = {
   dateAdded: 'Added',
 };
 
-export const SONARR_STORAGE_KEY = 'praxrr-library-sonarr-columns';
+const SONARR_STORAGE_KEY = 'praxrr-library-sonarr-columns';
 
 export const SONARR_TOGGLEABLE_COLUMNS = ['episodes', 'sizeOnDisk', 'dateAdded'] as const;
 
@@ -77,7 +77,7 @@ export const sonarrColumnLabels: Record<SonarrToggleableColumn, string> = {
   dateAdded: 'Added',
 };
 
-export const LIDARR_STORAGE_KEY = 'praxrr-library-lidarr-columns';
+const LIDARR_STORAGE_KEY = 'praxrr-library-lidarr-columns';
 
 export const LIDARR_TOGGLEABLE_COLUMNS = ['tracks', 'progress', 'sizeOnDisk', 'dateAdded'] as const;
 

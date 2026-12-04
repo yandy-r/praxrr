@@ -16,7 +16,7 @@ import { sanitizeSectionResult, sanitizeSyncHistoryInput, toSafeSyncErrorText } 
 /**
  * Row shape for sync_history (byte-aligned to the migration columns).
  */
-export interface SyncHistoryRow {
+interface SyncHistoryRow {
   id: number;
   arr_instance_id: number | null;
   instance_name: string;

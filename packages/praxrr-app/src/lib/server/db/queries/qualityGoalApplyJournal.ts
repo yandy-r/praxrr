@@ -27,7 +27,7 @@ export interface QualityGoalApplyJournalRow {
   updated_at: string;
 }
 
-export interface InsertPendingJournalInput {
+interface InsertPendingJournalInput {
   databaseId: number;
   profileName: string;
   arrType: 'radarr' | 'sonarr' | 'lidarr';
@@ -40,7 +40,7 @@ export interface InsertPendingJournalInput {
   startedAt: string;
 }
 
-export interface MarkJournalFailedInput {
+interface MarkJournalFailedInput {
   failureStage: 'scoring' | 'binding';
   failureReason: string;
   /** Conservative report: 1 whenever scoring writes may have landed, 0 only when nothing could have. */

@@ -13,7 +13,7 @@ export interface UserInterfacePreference {
   updatedAt: string;
 }
 
-export interface UserInterfacePreferenceInput {
+interface UserInterfacePreferenceInput {
   userId: number;
   sectionKey: SectionKey;
   mode: UiPreferenceMode;

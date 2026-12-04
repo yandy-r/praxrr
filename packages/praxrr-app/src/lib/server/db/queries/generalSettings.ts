@@ -3,7 +3,7 @@ import { db } from '../db.ts';
 /**
  * Types for general_settings table
  */
-export interface GeneralSettings {
+interface GeneralSettings {
   id: number;
   apply_default_delay_profiles: number; // 1=true, 0=false
   plugins_enabled: number; // 1=true, 0=false
@@ -11,7 +11,7 @@ export interface GeneralSettings {
   updated_at: string;
 }
 
-export interface UpdateGeneralSettingsInput {
+interface UpdateGeneralSettingsInput {
   applyDefaultDelayProfiles?: boolean;
   pluginsEnabled?: boolean;
 }

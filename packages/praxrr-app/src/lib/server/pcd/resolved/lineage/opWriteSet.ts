@@ -28,7 +28,7 @@ export interface WriteSet {
   readonly whereExpr: string | null;
 }
 
-export interface OpWriteSetResult {
+interface OpWriteSetResult {
   readonly writeSets: WriteSet[];
   readonly parseStatus: 'parsed' | 'ambiguous';
 }

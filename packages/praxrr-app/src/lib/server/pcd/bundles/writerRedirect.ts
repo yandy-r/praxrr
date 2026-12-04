@@ -10,7 +10,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { WriteOptions, WriteResult } from '../core/types.ts';
 
-export type WriterApply = (options: WriteOptions) => Promise<WriteResult>;
+type WriterApply = (options: WriteOptions) => Promise<WriteResult>;
 
 const storage = new AsyncLocalStorage<WriterApply>();
 

@@ -12,7 +12,7 @@ type NodeKind = components['schemas']['GraphNodeKind'];
 /** Subset of `$ui/badge/Badge.svelte`'s `variant` prop used for node kinds. */
 type NodeBadgeVariant = 'info' | 'warning' | 'success' | 'neutral' | 'accent';
 
-export interface NodeMeta {
+interface NodeMeta {
   /** Human label for the kind. */
   label: string;
   /** Badge variant for the kind chip. */

@@ -2,7 +2,7 @@ import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
 import type { TrashGuideSourceResponse } from '$lib/server/trashguide/manager.ts';
 import type { TrashGuideSupportedArrType } from '$lib/server/trashguide/types.ts';
 
-export type DatabaseWithCache = DatabaseInstance & { cacheAvailable: boolean };
+type DatabaseWithCache = DatabaseInstance & { cacheAvailable: boolean };
 
 export type UnifiedDatabaseItem =
   | {

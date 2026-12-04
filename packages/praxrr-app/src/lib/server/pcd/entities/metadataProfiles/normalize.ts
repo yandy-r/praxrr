@@ -6,7 +6,7 @@
 
 import type { PortableMetadataProfileType } from '$shared/pcd/portable.ts';
 
-export interface LidarrMetadataProfileTypeRow {
+interface LidarrMetadataProfileTypeRow {
   id?: number;
   typeId?: number;
   statusId?: number;
@@ -14,7 +14,7 @@ export interface LidarrMetadataProfileTypeRow {
   allowed?: boolean;
 }
 
-export type MetadataProfileSectionKind = 'primary' | 'secondary' | 'status';
+type MetadataProfileSectionKind = 'primary' | 'secondary' | 'status';
 
 function metadataProfileTypeId(typeRow: LidarrMetadataProfileTypeRow, kind: 'album' | 'status'): number {
   if (typeof typeRow.id === 'number' && Number.isInteger(typeRow.id)) {

@@ -13,7 +13,7 @@ import type { EntityRef } from './exportSnapshot.ts';
 
 export type { EntityRef };
 
-export const ENTITY_YAML_ROOT = 'entities';
+const ENTITY_YAML_ROOT = 'entities';
 
 /** Re-export op-label parsing so exporter + repair share one SQL-label regex. */
 export function parseOpLabelLabels(sql: string): EntityRef[] {
@@ -31,7 +31,7 @@ function dirPath(repoDir: string, type: EntityType): string {
   return `${repoDir}/${ENTITY_YAML_ROOT}/${ENTITY_DIRECTORY_BY_TYPE[type]}`;
 }
 
-export async function symlinkSafeWrite(repoDir: string, absolutePath: string, content: string): Promise<null> {
+async function symlinkSafeWrite(repoDir: string, absolutePath: string, content: string): Promise<null> {
   if (!absolutePath.startsWith(`${repoDir}/`)) throw new Error(`Path escapes repo clone: ${absolutePath}`);
   const relative = absolutePath.slice(repoDir.length + 1);
   let current = repoDir;
@@ -48,7 +48,7 @@ export async function symlinkSafeWrite(repoDir: string, absolutePath: string, co
 }
 
 /** Enumerate existing slug stems (`<slug>` of `<slug>.yaml|.yml|.json`) in a clone dir. */
-export async function existingSlugs(dir: string): Promise<Map<string, string>> {
+async function existingSlugs(dir: string): Promise<Map<string, string>> {
   const entries = new Map<string, string>();
   try {
     for await (const entry of Deno.readDir(dir)) {

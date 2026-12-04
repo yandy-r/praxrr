@@ -18,7 +18,7 @@ import {
 
 export const COMMAND_PALETTE_RECENTS_ENDPOINT = '/api/v1/ui-preferences/command-palette-recents';
 
-export interface RecentInput {
+interface RecentInput {
   key: string;
   label: string;
   href: string;
@@ -63,7 +63,7 @@ export type RecentsBackend = 'api' | 'local';
  * - `unauthorized`: API 401 (expired session); nothing may be written.
  * - `unavailable`: server or network error; retry the read later, skip writes until then.
  */
-export type RecentsLoadResult =
+type RecentsLoadResult =
   | { status: 'loaded'; recents: CommandPaletteRecent[]; updatedAt: string | null }
   | { status: 'unauthorized' }
   | { status: 'unavailable' };
@@ -75,7 +75,7 @@ export type RecentsLoadResult =
  * - `unauthorized`: API 401 (expired session); drop the write.
  * - `rejected`: any other refusal (e.g. 400); retrying the same list cannot succeed.
  */
-export type RecentsSaveResult =
+type RecentsSaveResult =
   { status: 'saved'; updatedAt: string | null } | { status: 'conflict' | 'retry' | 'unauthorized' | 'rejected' };
 
 function readLocal(): CommandPaletteRecent[] {
@@ -125,7 +125,7 @@ export async function loadRecents(backend: RecentsBackend, fetchFn: typeof fetch
   }
 }
 
-export interface SaveRecentsOptions {
+interface SaveRecentsOptions {
   /** Lets the request outlive the page (teardown). */
   keepalive?: boolean;
   /** API concurrency token; omitted makes the write unconditional. Ignored for `localStorage`. */
@@ -165,12 +165,12 @@ export async function saveRecents(
   return { status: 'rejected' };
 }
 
-export type RecentsLoadState = 'idle' | 'loading' | 'loaded' | 'failed';
+type RecentsLoadState = 'idle' | 'loading' | 'loaded' | 'failed';
 
 /** Platform timer handle (`number` in browsers and Deno). */
 export type TimerHandle = ReturnType<typeof setTimeout>;
 
-export interface RecentsSyncOptions {
+interface RecentsSyncOptions {
   backend: RecentsBackend;
   /** Called with the new list whenever it changes. */
   onChange: (recents: CommandPaletteRecent[]) => void;

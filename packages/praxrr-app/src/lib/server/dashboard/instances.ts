@@ -53,7 +53,7 @@ export interface InstanceSections {
   recentSyncs: DashboardRecentSync[];
 }
 
-export function buildInstanceLinks(id: number): DashboardInstanceCard['links'] {
+function buildInstanceLinks(id: number): DashboardInstanceCard['links'] {
   return {
     instance: `/arr/${id}`,
     previewSync: `/arr/${id}/sync`,

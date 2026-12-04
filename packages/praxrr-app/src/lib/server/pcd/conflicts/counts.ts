@@ -8,7 +8,7 @@
 
 import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
 
-export const CONFLICT_COUNTS_TTL_MS = 5_000;
+const CONFLICT_COUNTS_TTL_MS = 5_000;
 
 let entry: { counts: ReadonlyMap<number, number>; at: number } | null = null;
 let generation = 0;

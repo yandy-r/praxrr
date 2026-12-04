@@ -41,7 +41,7 @@ export async function buildExportSnapshotCache(
   return cache;
 }
 
-export type ExportOpMetadata = {
+type ExportOpMetadata = {
   operation?: string;
   entity?: string;
   name?: string;

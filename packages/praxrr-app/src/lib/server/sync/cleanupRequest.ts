@@ -5,7 +5,7 @@
 import { isRecord } from '$lib/server/trashguide/utils.ts';
 import type { CleanupScanResult, StaleItem } from './cleanup.ts';
 
-export type CleanupRequest =
+type CleanupRequest =
   | { action: 'scan'; instanceId: number; includeUnmanaged: boolean }
   | {
       action: 'execute';
@@ -14,7 +14,7 @@ export type CleanupRequest =
       scanResult: CleanupScanResult;
     };
 
-export type CleanupRequestParseResult = { ok: true; request: CleanupRequest } | { ok: false; error: string };
+type CleanupRequestParseResult = { ok: true; request: CleanupRequest } | { ok: false; error: string };
 
 /** Upper bound on each requested stale-items array; larger payloads are rejected with 400. */
 export const MAX_CLEANUP_ITEMS = 10000;

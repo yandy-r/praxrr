@@ -16,7 +16,7 @@ const SECTION_LIVE_STATUSES: readonly SectionLiveStatus[] = ['idle', 'pending', 
  * source-scoped (no instance id) but feed the TRaSH source data the page's load returns, so they
  * always pass; they only trigger a debounced invalidate.
  */
-export function isInstanceSyncEvent(e: LiveEvent, instanceId: number): boolean {
+function isInstanceSyncEvent(e: LiveEvent, instanceId: number): boolean {
   if (e.type === 'job.queued' || e.type === 'job.running' || e.type === 'job.finished') {
     if (!SYNC_FAMILY_JOB_TYPES.includes(e.jobType)) return false;
     return e.jobType === 'trashguide.sync' || e.instanceId === instanceId;

@@ -10,7 +10,7 @@ export const DEFAULT_LIBRARY_PAGE = 1;
 
 export const DEFAULT_LIBRARY_PAGE_SIZE = 100;
 
-export interface LibraryMetaProfile {
+interface LibraryMetaProfile {
   databaseId: number;
   databaseName: string;
   profiles: string[];
@@ -57,7 +57,7 @@ export const parsePositiveInt = (value: string | null, fallback: number, min = 1
   return parsed;
 };
 
-export const parseMetadataInt = (value: unknown, fallback: number): number => {
+const parseMetadataInt = (value: unknown, fallback: number): number => {
   return typeof value === 'number' && Number.isInteger(value) ? value : fallback;
 };
 

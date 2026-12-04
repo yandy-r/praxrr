@@ -2,7 +2,7 @@ import type { StartupPullArrType, StartupPullSection } from './types.ts';
 
 export type StartupDefaultConfidence = 'certain' | 'uncertain';
 
-export type StartupDefaultFieldComparator = 'eq' | 'is-empty-array';
+type StartupDefaultFieldComparator = 'eq' | 'is-empty-array';
 
 export interface StartupDefaultFieldCriterion {
   readonly field: string;
@@ -17,27 +17,27 @@ interface StartupDefaultCatalogRuleBase {
   readonly reason: string;
 }
 
-export interface StartupDefaultIdRule extends StartupDefaultCatalogRuleBase {
+interface StartupDefaultIdRule extends StartupDefaultCatalogRuleBase {
   readonly kind: 'ids';
   readonly ids: readonly number[];
 }
 
-export interface StartupDefaultNameRule extends StartupDefaultCatalogRuleBase {
+interface StartupDefaultNameRule extends StartupDefaultCatalogRuleBase {
   readonly kind: 'names';
   readonly names: readonly string[];
   readonly caseSensitive?: boolean;
 }
 
-export interface StartupDefaultFieldRule extends StartupDefaultCatalogRuleBase {
+interface StartupDefaultFieldRule extends StartupDefaultCatalogRuleBase {
   readonly kind: 'fields';
   readonly criteria: readonly StartupDefaultFieldCriterion[];
 }
 
 export type StartupDefaultCatalogRule = StartupDefaultIdRule | StartupDefaultNameRule | StartupDefaultFieldRule;
 
-export type StartupDefaultRulesBySection = Record<StartupPullSection, readonly StartupDefaultCatalogRule[]>;
+type StartupDefaultRulesBySection = Record<StartupPullSection, readonly StartupDefaultCatalogRule[]>;
 
-export type StartupDefaultCatalog = Record<StartupPullArrType, StartupDefaultRulesBySection>;
+type StartupDefaultCatalog = Record<StartupPullArrType, StartupDefaultRulesBySection>;
 
 const RADARR_DELAY_PROFILE_DEFAULT_IDS = [1] as const;
 const SONARR_DELAY_PROFILE_DEFAULT_IDS = [1] as const;

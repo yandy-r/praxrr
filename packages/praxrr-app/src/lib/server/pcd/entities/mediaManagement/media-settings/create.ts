@@ -7,13 +7,13 @@ import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { RadarrMediaSettingsRow } from '$shared/pcd/display.ts';
 
-export interface CreateMediaSettingsInput {
+interface CreateMediaSettingsInput {
   name: string;
   propersRepacks: RadarrMediaSettingsRow['propers_repacks'];
   enableMediaInfo: boolean;
 }
 
-export interface CreateMediaSettingsOptions {
+interface CreateMediaSettingsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

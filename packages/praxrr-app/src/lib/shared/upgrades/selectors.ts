@@ -3,7 +3,7 @@
  * Defines all available selectors for upgrade item selection
  */
 
-export interface SelectableItem {
+interface SelectableItem {
   id?: string | number;
   title?: string;
   dateAdded?: string;
@@ -11,7 +11,7 @@ export interface SelectableItem {
   popularity?: number;
 }
 
-export interface Selector<T extends SelectableItem = SelectableItem> {
+interface Selector<T extends SelectableItem = SelectableItem> {
   id: string;
   label: string;
   description: string;

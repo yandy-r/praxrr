@@ -41,17 +41,17 @@ interface PreparedCustomFormatResult {
 }
 
 /** Confirmed custom-format sync outcomes plus the resolved PCD-name → arr-id map. */
-export interface SyncCustomFormatsResult {
+interface SyncCustomFormatsResult {
   readonly pcdFormatIdMap: Map<string, number>;
   readonly outcomes: SyncEntityOutcome[];
 }
 
-export interface CustomFormatPayloadWrite {
+interface CustomFormatPayloadWrite {
   readonly pcdName: string;
   readonly payload: ArrCustomFormat;
 }
 
-export interface CustomFormatPayloadWriteResult {
+interface CustomFormatPayloadWriteResult {
   readonly remoteId: number | null;
   readonly outcome: SyncEntityOutcome;
 }

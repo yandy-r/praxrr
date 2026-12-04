@@ -68,7 +68,7 @@ export function filterByFilterTag<T extends { _tags: number[] }>(
  * Apply a filter's tag to a movie
  * Adds the tag to the movie's existing tags and updates via API
  */
-export async function applyFilterTag(client: RadarrClient, movie: RadarrMovie, tagId: number): Promise<RadarrMovie> {
+async function applyFilterTag(client: RadarrClient, movie: RadarrMovie, tagId: number): Promise<RadarrMovie> {
   const currentTags = movie.tags ?? [];
   if (currentTags.includes(tagId)) {
     return movie; // Already has the tag
@@ -110,7 +110,7 @@ export async function applyFilterTagToMovies(
 /**
  * Remove a filter's tag from a single movie
  */
-export async function removeFilterTag(client: RadarrClient, movie: RadarrMovie, tagId: number): Promise<RadarrMovie> {
+async function removeFilterTag(client: RadarrClient, movie: RadarrMovie, tagId: number): Promise<RadarrMovie> {
   const currentTags = movie.tags ?? [];
   if (!currentTags.includes(tagId)) {
     return movie; // Doesn't have the tag

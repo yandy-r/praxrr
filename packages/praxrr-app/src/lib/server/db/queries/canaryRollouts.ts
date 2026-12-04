@@ -61,7 +61,7 @@ export interface InsertCanaryRolloutInput {
  * re-issues `state_token` so the token captured before the canary ran can no
  * longer authorize a proceed. `finishedAt` is set only on a terminal transition.
  */
-export interface RecordCanaryOutcomeInput {
+interface RecordCanaryOutcomeInput {
   status: CanaryRolloutStatus;
   canaryStatus: CanaryOutcomeStatus;
   canaryOutput: string | null;

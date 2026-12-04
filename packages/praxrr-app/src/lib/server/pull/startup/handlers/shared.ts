@@ -161,7 +161,7 @@ export function toStartupPullInstanceResult(
   };
 }
 
-export interface StartupFetchFailure {
+interface StartupFetchFailure {
   readonly success: false;
   readonly kind: 'auth' | 'unreachable' | 'unknown';
   readonly statusCode: number | null;

@@ -14,7 +14,7 @@ export interface LiveEventEnvelope {
   event: LiveDomainEvent;
 }
 
-export type ReplayResult = { kind: 'replay'; events: LiveEventEnvelope[] } | { kind: 'resync'; reason: 'boot' | 'gap' };
+type ReplayResult = { kind: 'replay'; events: LiveEventEnvelope[] } | { kind: 'resync'; reason: 'boot' | 'gap' };
 
 type LiveEventListener = (envelope: LiveEventEnvelope) => void;
 

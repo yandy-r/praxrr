@@ -27,7 +27,7 @@ import {
 } from './transformers/qualityProfiles.ts';
 import { toPortableNaming } from './transformers/mediaManagement.ts';
 
-export type TrashGuideTransformErrorCode =
+type TrashGuideTransformErrorCode =
   'arr_type_mismatch' | 'identity_collision' | 'unsupported_spec_implementation' | 'ambiguous_mapping';
 
 export class TrashGuideTransformError extends Error {
@@ -40,14 +40,14 @@ export class TrashGuideTransformError extends Error {
   }
 }
 
-export interface TrashGuideTransformInput {
+interface TrashGuideTransformInput {
   sourceId: number;
   arrType: TrashGuideSupportedArrType;
   parsed: TrashGuideParseResult;
   existingMappings?: readonly TrashIdMapping[];
 }
 
-export interface TrashGuideTransformIdentity {
+interface TrashGuideTransformIdentity {
   sourceId: number;
   arrType: TrashGuideSupportedArrType;
   entityType: TrashGuideEntityType;
@@ -55,7 +55,7 @@ export interface TrashGuideTransformIdentity {
   entityName: string;
 }
 
-export type TrashGuideTransformedOperation =
+type TrashGuideTransformedOperation =
   | {
       identity: TrashGuideTransformIdentity;
       previousName: string | null;
@@ -87,12 +87,12 @@ export type TrashGuideTransformedOperation =
       data: PortableSonarrNaming;
     };
 
-export interface TrashGuideRemovedEntity {
+interface TrashGuideRemovedEntity {
   identity: TrashGuideTransformIdentity;
   reason: 'upstream_deleted';
 }
 
-export interface TrashGuideSkippedEntity {
+interface TrashGuideSkippedEntity {
   identity: TrashGuideTransformIdentity;
   reason: 'unsupported_entity_type';
 }

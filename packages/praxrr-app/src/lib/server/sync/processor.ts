@@ -44,7 +44,7 @@ export function isStartupPullInstanceActive(instanceId: number): boolean {
 
 export type { SyncTriggerEvent, TriggerContext };
 
-export interface PreviewInstanceRequest {
+interface PreviewInstanceRequest {
   instanceId: number;
   sections?: SectionType[];
   nowMs?: number;

@@ -245,7 +245,7 @@ export interface RadarrRelease {
 /**
  * Season statistics from /api/v3/series
  */
-export interface SonarrSeasonStatistics {
+interface SonarrSeasonStatistics {
   previousAiring?: string;
   nextAiring?: string;
   episodeFileCount: number;
@@ -386,7 +386,7 @@ export interface SonarrEpisodeFile {
 /**
  * Artist statistics from /api/v1/artist
  */
-export interface LidarrArtistStatistics {
+interface LidarrArtistStatistics {
   albumCount: number;
   trackFileCount: number;
   trackCount: number;
@@ -412,7 +412,7 @@ export interface LidarrArtist {
 /**
  * Album statistics from /api/v1/album
  */
-export interface LidarrAlbumStatistics {
+interface LidarrAlbumStatistics {
   trackFileCount: number;
   trackCount: number;
   totalTrackCount: number;
@@ -423,7 +423,7 @@ export interface LidarrAlbumStatistics {
 /**
  * Minimal artist payload nested in /api/v1/album responses
  */
-export interface LidarrAlbumArtistRef {
+interface LidarrAlbumArtistRef {
   id: number;
   artistName?: string | null;
   foreignArtistId?: string | null;
@@ -495,17 +495,17 @@ export interface LidarrRelease {
   albumId?: number | null;
 }
 
-export interface LidarrProfilePrimaryAlbumTypeValue {
+interface LidarrProfilePrimaryAlbumTypeValue {
   id: number;
   name: string;
 }
 
-export interface LidarrProfileSecondaryAlbumTypeValue {
+interface LidarrProfileSecondaryAlbumTypeValue {
   id: number;
   name: string;
 }
 
-export interface LidarrReleaseStatusValue {
+interface LidarrReleaseStatusValue {
   id: number;
   name: string;
 }
@@ -548,7 +548,7 @@ export interface LidarrMetadataProfileUpdatePayload extends LidarrMetadataProfil
   id: number;
 }
 
-export type LidarrMetadataProfileSchemaResponse = Omit<LidarrMetadataProfile, 'id'>;
+type LidarrMetadataProfileSchemaResponse = Omit<LidarrMetadataProfile, 'id'>;
 
 export interface LidarrMetadataProfileSchema extends LidarrMetadataProfileSchemaResponse {
   id?: number;
@@ -742,7 +742,7 @@ export interface ArrMediaManagementConfig {
 /**
  * Radarr colon replacement format (string enum)
  */
-export type RadarrColonReplacementFormat = 'delete' | 'dash' | 'spaceDash' | 'spaceDashSpace' | 'smart';
+type RadarrColonReplacementFormat = 'delete' | 'dash' | 'spaceDash' | 'spaceDashSpace' | 'smart';
 
 /**
  * Radarr naming config from /api/v3/config/naming
@@ -801,7 +801,7 @@ export type ArrNamingConfig = RadarrNamingConfig | SonarrNamingConfig | LidarrNa
 /**
  * Quality info within a quality definition
  */
-export interface ArrQuality {
+interface ArrQuality {
   id: number;
   name: string | null;
   source?: string;
@@ -824,7 +824,7 @@ export interface ArrQualityDefinition {
 /**
  * Custom format specification field
  */
-export interface ArrSpecificationField {
+interface ArrSpecificationField {
   name: string;
   value: unknown;
 }
@@ -832,7 +832,7 @@ export interface ArrSpecificationField {
 /**
  * Custom format specification (condition)
  */
-export interface ArrCustomFormatSpecification {
+interface ArrCustomFormatSpecification {
   name: string;
   implementation: string;
   negate: boolean;
@@ -932,17 +932,17 @@ export interface ArrSystemStatus {
  * Log level for filtering
  * API accepts: Trace, Debug, Info, Warn, Error, Fatal
  */
-export type ArrLogLevel = 'Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal';
+type ArrLogLevel = 'Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal';
 
 /**
  * Sort direction for log queries
  */
-export type ArrSortDirection = 'ascending' | 'descending' | 'default';
+type ArrSortDirection = 'ascending' | 'descending' | 'default';
 
 /**
  * Log entry from /api/v3/log
  */
-export interface ArrLogEntry {
+interface ArrLogEntry {
   id: number;
   time: string; // ISO 8601 UTC
   level: string; // lowercase: "info", "warn", "error", "debug", "trace", "fatal"

@@ -32,7 +32,7 @@ import type { DriftRemediationLink, DriftRemediationPolicy } from './types.ts';
 
 const SOURCE = 'DriftRemediation';
 
-export type AutoRemediationSkipReason =
+type AutoRemediationSkipReason =
   | 'mode_off'
   | 'mode_notify'
   | 'not_drifted'
@@ -43,7 +43,7 @@ export type AutoRemediationSkipReason =
   | 'canary_rollout_active'
   | 'sync_in_progress';
 
-export type AutoRemediationDecision =
+type AutoRemediationDecision =
   | { readonly kind: 'skip'; readonly reason: AutoRemediationSkipReason }
   | { readonly kind: 'hold_canary'; readonly sections: SyncPreviewSection[] }
   | { readonly kind: 'remediate'; readonly sections: SyncPreviewSection[]; readonly link: DriftRemediationLink };
@@ -59,7 +59,7 @@ export interface AutoRemediationCanaryContext {
   readonly activeRolloutForType: boolean;
 }
 
-export interface DecideAutoRemediationArgs {
+interface DecideAutoRemediationArgs {
   readonly policy: DriftRemediationPolicy;
   readonly row: DriftInstanceStatusDetail | undefined;
   readonly nowMs: number;
@@ -180,7 +180,7 @@ const NEUTRAL_CANARY: AutoRemediationCanaryContext = {
   activeRolloutForType: false,
 };
 
-export interface AutoRemediationEvaluation {
+interface AutoRemediationEvaluation {
   readonly decision: AutoRemediationDecision;
   readonly policy: DriftRemediationPolicy;
   readonly row: DriftInstanceStatusDetail | undefined;
@@ -225,7 +225,7 @@ export function evaluateAutoRemediation(
  * `partial` is delivered as `drift.remediation.failed` (some sections did not apply) with copy
  * that says what actually happened; there is no separate partial type to subscribe to.
  */
-export type DriftRemediationNotificationKind = 'applied' | 'partial' | 'failed' | 'held';
+type DriftRemediationNotificationKind = 'applied' | 'partial' | 'failed' | 'held';
 
 const NOTIFICATION_TYPE: Record<DriftRemediationNotificationKind, string> = {
   applied: 'drift.remediation.applied',
@@ -234,7 +234,7 @@ const NOTIFICATION_TYPE: Record<DriftRemediationNotificationKind, string> = {
   held: 'drift.remediation.held',
 };
 
-export interface DriftRemediationNotificationInput {
+interface DriftRemediationNotificationInput {
   readonly kind: DriftRemediationNotificationKind;
   readonly instanceId: number;
   readonly instanceName: string;
@@ -318,7 +318,7 @@ export function notifyDriftRemediation(input: DriftRemediationNotificationInput)
   }
 }
 
-export const DRIFT_REMEDIATE_DEDUPE_PREFIX = 'drift.remediate:';
+const DRIFT_REMEDIATE_DEDUPE_PREFIX = 'drift.remediate:';
 
 /**
  * Called by drift persistence after a successful content refresh. Enqueues one `drift.remediate`

@@ -39,7 +39,7 @@ export interface RestoreDeps {
 
 const defaultDeps: RestoreDeps = { compile };
 
-export interface RestoreOptions {
+interface RestoreOptions {
   /**
    * Internal recovery pass: skips the from-state guard, the pre-rollback capture, and any
    * further nested recovery. Used to re-restore the pre-rollback snapshot when a rollback's

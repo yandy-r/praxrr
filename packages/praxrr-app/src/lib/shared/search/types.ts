@@ -17,7 +17,7 @@ export const SEARCH_RESULT_TYPES = [
 export type SearchResultType = (typeof SEARCH_RESULT_TYPES)[number];
 
 /** Arr filter accepted by the search endpoint. */
-export const SEARCH_ARR_TYPES = ['all', 'radarr', 'sonarr', 'lidarr'] as const;
+const SEARCH_ARR_TYPES = ['all', 'radarr', 'sonarr', 'lidarr'] as const;
 
 export type SearchArrType = (typeof SEARCH_ARR_TYPES)[number];
 

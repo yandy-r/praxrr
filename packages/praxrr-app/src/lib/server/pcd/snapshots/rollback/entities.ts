@@ -27,7 +27,7 @@ import {
 import type { PerArrEntityType, ResolvedEntityPayload, ResolvedEntityType } from '../../resolved/types.ts';
 import type { RollbackSection, RollbackSummary } from './types.ts';
 
-export interface RollbackEntityTarget {
+interface RollbackEntityTarget {
   entityType: ResolvedEntityType;
   arrType: ArrAppType | undefined;
 }

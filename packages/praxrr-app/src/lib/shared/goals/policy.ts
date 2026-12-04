@@ -33,7 +33,7 @@ export const CEILING_MATCH_BONUS = 200;
 export const CEILING_BELOW_BONUS = 50;
 
 /** Span the upgrade-until ceiling moves across the full quality-vs-size range. */
-export const UPGRADE_SPAN = 1000;
+const UPGRADE_SPAN = 1000;
 
 const SCORE_CLAMP = 10000;
 
@@ -113,7 +113,7 @@ export function ceilingLevel(weights: GoalWeights): 1 | 2 | 3 {
   }
 }
 
-export interface CategoryScore {
+interface CategoryScore {
   score: number;
   base: number;
   axisContributions: GoalAxisContribution[];
@@ -150,7 +150,7 @@ export function scoreCategory(
   return { score: clamp(total), base: row.base, axisContributions };
 }
 
-export interface CeilingGateResult {
+interface CeilingGateResult {
   score: number;
   relation: GoalCeilingRelation;
 }

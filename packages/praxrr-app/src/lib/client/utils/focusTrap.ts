@@ -1,4 +1,4 @@
-export type FocusTrapParams = {
+type FocusTrapParams = {
   enabled?: boolean;
   initialFocus?: HTMLElement | string | null;
   restoreFocus?: boolean;

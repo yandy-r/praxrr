@@ -11,7 +11,7 @@ export interface ConfigHealthTrendFilters {
   readonly profile: string | undefined;
 }
 
-export type ConfigHealthTrendClock = () => Date | number;
+type ConfigHealthTrendClock = () => Date | number;
 
 /** A client-supplied trend filter is invalid. Routes map this error to HTTP 400. */
 export class ConfigHealthTrendQueryError extends Error {

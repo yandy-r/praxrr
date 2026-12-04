@@ -25,7 +25,7 @@ import { logger } from '$logger/logger.ts';
 import type { SyncArrType } from './mappings.ts';
 
 /** Caller-specific log wording; messages are kept byte-identical to each caller's history. */
-export interface TrashSourceResolutionLog {
+interface TrashSourceResolutionLog {
   logSource: string;
   instanceId: number;
   rowParseFailedMessage: string;
@@ -202,7 +202,7 @@ export interface TrashNamespaceAssignment {
  * Result of planning one pass. `blockedSourceIds` is non-empty only when TRaSH writes must be
  * withheld for this pass; `plan` is then empty.
  */
-export interface TrashNamespacePlan {
+interface TrashNamespacePlan {
   plan: Map<number, TrashNamespaceAssignment>;
   blockedSourceIds: number[];
 }

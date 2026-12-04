@@ -14,7 +14,7 @@ import {
 
 export type SyncFailureCode = ArrWriteFailureCode;
 
-export interface ClassifiedSyncFailure {
+interface ClassifiedSyncFailure {
   code: SyncFailureCode;
   message: string;
   protectedDetails: Record<string, unknown>;

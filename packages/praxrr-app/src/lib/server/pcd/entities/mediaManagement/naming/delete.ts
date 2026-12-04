@@ -8,7 +8,7 @@ import type { LidarrNamingRow, RadarrNamingRow, SonarrNamingRow } from '$shared/
 import { colonReplacementToDb, multiEpisodeStyleToDb } from '$shared/pcd/mediaManagement.ts';
 import { LIDARR_NAMING_TABLE, RADARR_NAMING_TABLE, SONARR_NAMING_TABLE } from './constants.ts';
 
-export interface RemoveRadarrNamingOptions {
+interface RemoveRadarrNamingOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -55,7 +55,7 @@ export async function removeRadarrNaming(options: RemoveRadarrNamingOptions) {
   });
 }
 
-export interface RemoveSonarrNamingOptions {
+interface RemoveSonarrNamingOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -119,7 +119,7 @@ export async function removeSonarrNaming(options: RemoveSonarrNamingOptions) {
   });
 }
 
-export interface RemoveLidarrNamingOptions {
+interface RemoveLidarrNamingOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

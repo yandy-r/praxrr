@@ -41,7 +41,7 @@ export interface SimulateScoreContext {
   formats: CustomFormatWithConditions[];
 }
 
-export interface SimulatedProfileScore {
+interface SimulatedProfileScore {
   profileName: string;
   totalScore: number;
   minimumScore: number;
@@ -50,7 +50,7 @@ export interface SimulatedProfileScore {
   matchedCfScores: Map<string, number>;
 }
 
-export interface SimulateReleaseScoreResult {
+interface SimulateReleaseScoreResult {
   id?: string;
   title: string;
   /** Parsed release info (source-inferred for anime); invariant across caches in Phase-2. */

@@ -49,7 +49,7 @@ export interface TimelineFeedRow {
   state_hash: string | null;
 }
 
-export interface Pagination {
+interface Pagination {
   limit: number;
   offset: number;
 }

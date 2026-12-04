@@ -89,7 +89,7 @@ function buildDetailHref(row: TimelineFeedRow): string {
   }
 }
 
-export function toTimelineEvent(row: TimelineFeedRow, annotations: TimelineAnnotation[]): TimelineEvent {
+function toTimelineEvent(row: TimelineFeedRow, annotations: TimelineAnnotation[]): TimelineEvent {
   const status = row.status as TimelineStatus;
   return {
     id: annotationKey(row.source, row.source_id),

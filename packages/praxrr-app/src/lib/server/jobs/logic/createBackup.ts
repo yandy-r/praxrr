@@ -3,7 +3,7 @@
  * Separated from job definition to avoid database/config dependencies for testing
  */
 
-export interface CreateBackupResult {
+interface CreateBackupResult {
   success: boolean;
   filename?: string;
   sizeBytes?: number;
@@ -12,7 +12,7 @@ export interface CreateBackupResult {
   warning?: string;
 }
 
-export interface CreateBackupOptions {
+interface CreateBackupOptions {
   /** Database filename inside sourceDir that is replaced by the snapshot (default `praxrr.db`) */
   databaseFilename?: string;
   /**
@@ -23,10 +23,10 @@ export interface CreateBackupOptions {
   snapshotDatabase?: (destPath: string) => void | Promise<void>;
 }
 
-export type TarExitClassification = { ok: true; warning?: string } | { ok: false; error: string };
+type TarExitClassification = { ok: true; warning?: string } | { ok: false; error: string };
 
 const FILE_CHANGED_PATTERN = /file changed as we read it/;
-export const BACKUP_STAGING_PREFIX = '.backup-staging-';
+const BACKUP_STAGING_PREFIX = '.backup-staging-';
 
 /**
  * Classify a tar exit status.

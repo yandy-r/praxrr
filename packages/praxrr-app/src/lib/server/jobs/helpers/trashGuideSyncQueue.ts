@@ -18,9 +18,9 @@ export function getTrashGuideSyncDedupeKey(sourceId: number): string {
   return `${TRASHGUIDE_SYNC_DEDUPE_KEY_PREFIX}${sourceId}`;
 }
 
-export type TrashGuideSyncEnqueueTrigger = 'manual' | 'scheduled';
+type TrashGuideSyncEnqueueTrigger = 'manual' | 'scheduled';
 
-export interface EnqueueTrashGuideSyncResult {
+interface EnqueueTrashGuideSyncResult {
   status: 'queued' | 'already_running';
   runToken: string;
   view: TrashGuideSyncStatusView;

@@ -11,7 +11,7 @@ type SetCfScoreChange = components['schemas']['SetCfScoreChange'];
 type SetProfileSettingChange = components['schemas']['SetProfileSettingChange'];
 
 export type ImpactArrType = components['schemas']['SimulateImpactRequest']['arrType'];
-export type ReleaseType = components['schemas']['SimulateReleaseInput']['type'];
+type ReleaseType = components['schemas']['SimulateReleaseInput']['type'];
 export type ProfileSettingField = SetProfileSettingChange['field'];
 
 export type ImpactProfileOption = {
@@ -26,7 +26,7 @@ const MAX_BATCH_TITLES = 50;
 const MAX_TITLE_LENGTH = 500;
 
 /** Map the request `arrType` to the per-release `type` the parser expects. */
-export function resolveReleaseType(arrType: ImpactArrType): ReleaseType {
+function resolveReleaseType(arrType: ImpactArrType): ReleaseType {
   return arrType === 'radarr' ? 'movie' : 'series';
 }
 
@@ -91,7 +91,7 @@ export function thresholdStateLabel(state: ThresholdState): string {
   }
 }
 
-export type ThresholdBadgeVariant = 'danger' | 'success' | 'info';
+type ThresholdBadgeVariant = 'danger' | 'success' | 'info';
 
 export function thresholdStateBadgeVariant(state: ThresholdState): ThresholdBadgeVariant {
   switch (state) {
@@ -112,7 +112,7 @@ export const PROFILE_SETTING_FIELDS: readonly { field: ProfileSettingField; labe
 ];
 
 /** Narrow a `ProposedChange` union member to a CF-score change. */
-export function isSetCfScoreChange(change: ProposedChange): change is SetCfScoreChange {
+function isSetCfScoreChange(change: ProposedChange): change is SetCfScoreChange {
   return change.kind === 'set_cf_score';
 }
 

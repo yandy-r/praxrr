@@ -117,7 +117,7 @@ export function parseUrlState(searchParams: URLSearchParams): ImpactUrlState {
   };
 }
 
-export function serializeUrlState(state: ImpactUrlState): URLSearchParams {
+function serializeUrlState(state: ImpactUrlState): URLSearchParams {
   const searchParams = new URLSearchParams();
 
   if (state.arrType) {

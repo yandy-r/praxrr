@@ -6,7 +6,7 @@ import { maskSecrets, NotificationDeliveryError } from './base/delivery.ts';
 import { resolveSeverity } from './content.ts';
 import { getProvider } from './registry.ts';
 
-export interface ServiceDeliveryOutcome {
+interface ServiceDeliveryOutcome {
   success: boolean;
   attempts: number;
   /** Already masked of the provider's secret values */

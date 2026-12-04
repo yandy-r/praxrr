@@ -11,12 +11,12 @@ import {
 export type { PcdBundle };
 export type CollisionPolicy = BundleCollisionPolicy;
 export type BundleReport = components['schemas']['PcdBundleImportReport'];
-export interface BundleImportResponse {
+interface BundleImportResponse {
   status: number;
   report: BundleReport;
   body: Record<string, unknown>;
 }
-export type BundleImportOptions = Omit<components['schemas']['PcdBundleImportRequest'], 'bundle'> & {
+type BundleImportOptions = Omit<components['schemas']['PcdBundleImportRequest'], 'bundle'> & {
   bundle: PcdBundle;
 };
 export interface BundleTarget {
@@ -28,7 +28,7 @@ export interface BundleTarget {
 }
 export const MAX_BUNDLE_BYTES = BUNDLE_MAX_JSON_BYTES;
 // Compact bundle plus the request envelope must remain under the server limit.
-export const MAX_IMPORT_BUNDLE_BYTES = BUNDLE_MAX_JSON_BYTES - 64 * 1024;
+const MAX_IMPORT_BUNDLE_BYTES = BUNDLE_MAX_JSON_BYTES - 64 * 1024;
 
 export function parseBundle(text: string): PcdBundle {
   if (new TextEncoder().encode(text).byteLength > MAX_BUNDLE_BYTES) {

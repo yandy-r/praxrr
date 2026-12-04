@@ -16,7 +16,7 @@ import type { ArrSupportTier } from '$shared/arr/compatibility.ts';
 import type { BaseArrClient } from '$arr/base.ts';
 
 /** A single tier-resolution expectation for `resolveArrCompatibility`. */
-export interface ArrTierCase {
+interface ArrTierCase {
   /** Echoed `arr_type` (may be an untracked value such as `chaptarr`). */
   arrType: string;
   /** Raw reported version, or `null` when never detected. */

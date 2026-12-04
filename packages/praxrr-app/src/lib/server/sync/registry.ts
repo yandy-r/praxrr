@@ -86,6 +86,6 @@ export function getAllSections(): SectionHandler[] {
 /**
  * Get all section types
  */
-export function getAllSectionTypes(): SectionType[] {
+function getAllSectionTypes(): SectionType[] {
   return Array.from(sectionRegistry.keys());
 }

@@ -10,7 +10,7 @@ import type { SonarrSeries, SonarrSeason, RadarrRelease, SonarrRelease } from '.
  * Normalize Radarr indexer flags (string array with G_ prefix)
  * Example: ["G_Freeleech", "G_Internal"] -> ["freeleech", "internal"]
  */
-export function normalizeRadarrFlags(flags: string[]): string[] {
+function normalizeRadarrFlags(flags: string[]): string[] {
   return flags.map((f) => f.replace(/^G_/i, '').toLowerCase().replace(/_/g, ' '));
 }
 
@@ -50,7 +50,7 @@ export function sanitizeIndexerName(name: string): string {
  * - Collapse multiple spaces
  * - Trim
  */
-export function normalizeTitle(title: string): string {
+function normalizeTitle(title: string): string {
   return title.toLowerCase().replace(/[._]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 

@@ -90,7 +90,7 @@ async function resolveSchemaOpsPath(pcdPath: string): Promise<string> {
   return `${pcdPath}/deps/schema/ops`;
 }
 
-export interface LoadOperationsOptions {
+interface LoadOperationsOptions {
   /**
    * Point-in-time snapshot replay (rollback, issue #16): when present, the base and user
    * layers are loaded as EXACTLY the ops whose id is in this set (the reconstructed
