@@ -9,6 +9,7 @@ import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
 import { arrSyncQueries } from '$db/queries/arrSync.ts';
 import { jobQueueQueries } from '$db/queries/jobQueue.ts';
 import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
+import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
 import { jobDispatcher } from '$jobs/dispatcher.ts';
 import type { ArrSyncSection, JobType } from '$jobs/queueTypes.ts';
 import { load } from '../../routes/arr/[id]/sync/+page.server.ts';
@@ -241,5 +242,51 @@ migratedTest('arr sync load: finished canary rollout job never covers the instan
   jobQueueQueries.markFinished(enqueueRollout(insertRollingOut([instanceId])), 'success');
 
   const status = await loadSectionStatus(instanceId);
+  assertEquals(status.qualityProfiles, 'idle');
+});
+
+/** Auto policy allowing both seeded sections, so a policy-wide fallback would cover both. */
+function allowBothSections(instanceId: number): void {
+  driftRemediationPolicyQueries.upsert({
+    instanceId,
+    arrType: 'radarr',
+    mode: 'auto',
+    allowedSections: ['qualityProfiles', 'delayProfiles'],
+  });
+}
+
+migratedTest('arr sync load: running partial drift.remediate covers only its recorded sections', async () => {
+  const instanceId = createInstance();
+  markSectionsPending(instanceId);
+  allowBothSections(instanceId);
+  const jobId = enqueue('drift.remediate', instanceId, { driftSignature: 'sig', sections: ['delayProfiles'] });
+  jobQueueQueries.setStatus(jobId, 'running');
+
+  const status = await loadSectionStatus(instanceId);
+  assertEquals(status.delayProfiles, 'in_progress');
+  // Allowed by the policy but not targeted by this job: not reported as busy.
+  assertEquals(status.qualityProfiles, 'idle');
+});
+
+migratedTest('arr sync load: legacy drift.remediate without recorded sections falls back to policy', async () => {
+  const instanceId = createInstance();
+  markSectionsPending(instanceId);
+  allowBothSections(instanceId);
+  const jobId = enqueue('drift.remediate', instanceId, { driftSignature: 'sig' });
+  jobQueueQueries.setStatus(jobId, 'running');
+
+  const status = await loadSectionStatus(instanceId);
+  assertEquals(status.qualityProfiles, 'in_progress');
+  assertEquals(status.delayProfiles, 'in_progress');
+});
+
+migratedTest('arr sync load: queued drift.remediate never marks its sections in progress', async () => {
+  const instanceId = createInstance();
+  markSectionsPending(instanceId);
+  allowBothSections(instanceId);
+  enqueue('drift.remediate', instanceId, { driftSignature: 'sig', sections: ['delayProfiles'] });
+
+  const status = await loadSectionStatus(instanceId);
+  assertEquals(status.delayProfiles, 'idle');
   assertEquals(status.qualityProfiles, 'idle');
 });

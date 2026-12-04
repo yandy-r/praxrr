@@ -375,7 +375,11 @@ export function queueAutoRemediationIfEligible(instance: ArrInstance): void {
 
     upsertScheduledJob({
       jobType: 'drift.remediate',
-      payload: { instanceId: instance.id, driftSignature: decision.link.driftSignature },
+      payload: {
+        instanceId: instance.id,
+        driftSignature: decision.link.driftSignature,
+        sections: [...decision.sections],
+      },
       source: 'system',
       runAt: new Date(nowMs).toISOString(),
       dedupeKey: `${DRIFT_REMEDIATE_DEDUPE_PREFIX}${instance.id}`,

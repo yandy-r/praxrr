@@ -178,10 +178,14 @@ interface DriftCheckJobPayload {
 /**
  * Payload for one opt-in drift auto-remediation attempt. `driftSignature` pins the drift
  * event the job was queued for; the handler cancels when the stored signature has moved on.
+ * `sections` records the exact sections the attempt targets: the handler never remediates a
+ * section outside it, and the sync page marks only these sections in progress. It is optional
+ * only so jobs queued before it existed still run (they fall back to the handler's decision).
  */
 interface DriftRemediateJobPayload {
   instanceId: number;
   driftSignature: string;
+  sections?: ArrSyncSection[];
 }
 
 interface CanaryRolloutJobPayload {
