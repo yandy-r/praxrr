@@ -2,6 +2,7 @@ import type { ServerLoad } from '@sveltejs/kit';
 import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
 import { syncHistoryQueries, type SyncHistoryFilters, type SyncHistorySummary } from '$db/queries/syncHistory.ts';
 import { isSyncPreviewArrType, type SyncPreviewArrType } from '$sync/preview/types.ts';
+import { parseDateBound } from '$sync/syncHistory/filters.ts';
 import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
 
 /** Eligible instance picker option (id/name/type only — never credentials). */
@@ -32,6 +33,19 @@ function parsePositiveInt(raw: string | null, fallback: number): number {
 }
 
 /**
+ * Normalize a `from`/`to` bound the same way `/api/v1/sync-history` does, so a
+ * date-only `to` covers the whole selected day. A malformed bound is dropped
+ * rather than failing the page (the API answers 400 for the same input).
+ */
+function pageDateBound(raw: string | null, name: string, bound: 'lower' | 'upper'): string | undefined {
+  try {
+    return parseDateBound(raw, name, bound);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Sync-history list load.
  *
  * Parses list/filter query params, runs the shared filtered `search` + `count`
@@ -56,8 +70,8 @@ export const load: ServerLoad = ({ url, depends }) => {
     status: params.get('status') || undefined,
     trigger: params.get('trigger') || undefined,
     section: params.get('section') || undefined,
-    from: params.get('from') || undefined,
-    to: params.get('to') || undefined,
+    from: pageDateBound(params.get('from'), 'from', 'lower'),
+    to: pageDateBound(params.get('to'), 'to', 'upper'),
     q: params.get('q') || undefined,
   };
 
