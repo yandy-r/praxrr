@@ -3,6 +3,7 @@
   import Button from '$ui/button/Button.svelte';
   import CopyToDatabaseModal from './CopyToDatabaseModal.svelte';
   import { downloadBundle } from '$lib/client/bundles/api.ts';
+  import { isDirty } from '$lib/client/stores/dirty';
   import type { EntityType } from '$shared/pcd/portable.ts';
   import { Copy, Download } from 'lucide-svelte';
 
@@ -14,8 +15,12 @@
   let copyModalOpen = false;
   let downloading = false;
 
+  // Both actions read the saved entity, and a successful copy reloads page data (invalidateAll), which would
+  // silently discard unsaved edits. Require the form to be saved or discarded first.
+  $: dirtyHint = $isDirty ? 'Save or discard your changes first' : '';
+
   async function handleDownload() {
-    if (downloading) return;
+    if (downloading || $isDirty) return;
     downloading = true;
     try {
       await downloadBundle(databaseId, entityType, name);
@@ -32,7 +37,8 @@
   <Button
     text="Download bundle"
     icon={Download}
-    disabled={downloading || !name}
+    disabled={downloading || !name || $isDirty}
+    title={dirtyHint}
     responsive
     hideTextOnMobile
     on:click={handleDownload}
@@ -40,10 +46,13 @@
   <Button
     text="Copy to database…"
     icon={Copy}
-    disabled={!name}
+    disabled={!name || $isDirty}
+    title={dirtyHint}
     responsive
     hideTextOnMobile
-    on:click={() => (copyModalOpen = true)}
+    on:click={() => {
+      if (!$isDirty) copyModalOpen = true;
+    }}
   />
 </div>
 

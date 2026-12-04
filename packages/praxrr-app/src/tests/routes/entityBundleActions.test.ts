@@ -41,6 +41,15 @@ Deno.test('EntityBundleActions reuses the list-row bundle wiring', async () => {
   assertStringIncludes(source, 'text="Copy to database…"');
 });
 
+Deno.test('EntityBundleActions is disabled while the edit form has unsaved changes', async () => {
+  // A successful copy calls invalidateAll(), which would reload the editor and drop unsaved edits.
+  const source = await read(COMPONENT);
+  assertStringIncludes(source, "import { isDirty } from '$lib/client/stores/dirty';");
+  assertStringIncludes(source, 'disabled={downloading || !name || $isDirty}');
+  assertStringIncludes(source, 'disabled={!name || $isDirty}');
+  assertStringIncludes(source, 'if (!$isDirty) copyModalOpen = true;');
+});
+
 for (const [path, entityType] of EDIT_PAGES) {
   Deno.test(`edit page offers bundle actions for ${entityType}: ${path}`, async () => {
     const source = await read(path);
