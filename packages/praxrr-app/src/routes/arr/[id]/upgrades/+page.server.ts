@@ -16,6 +16,7 @@ import { buildJobDisplayName } from '$lib/server/jobs/display.ts';
 import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '$shared/arr/capabilities.ts';
 import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
 import { ARR_UPGRADES_FILTER } from '$shared/disclosure/sectionKeys.ts';
+import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
 
 function getUpgradeUnsupportedError(instanceType: string): string | null {
   if (!isArrAppType(instanceType)) {
@@ -47,7 +48,8 @@ function getUpgradeUnsupportedErrorAndCancel(instanceId: number, instanceType: s
   return unsupportedError;
 }
 
-export const load: ServerLoad = ({ params, locals }) => {
+export const load: ServerLoad = ({ params, locals, depends }) => {
+  depends(LIVE_DEPENDENCY_KEYS.upgrades);
   const id = parseInt(params.id || '', 10);
 
   if (isNaN(id)) {

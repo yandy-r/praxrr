@@ -10,6 +10,7 @@ import { cancelQueuedRenameJobs } from '$lib/server/jobs/renameHelpers.ts';
 import { jobQueueQueries } from '$db/queries/jobQueue.ts';
 import { buildJobDisplayName } from '$lib/server/jobs/display.ts';
 import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '$shared/arr/capabilities.ts';
+import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
 
 function getRenameUnsupportedError(instanceType: string): string | null {
   if (!isArrAppType(instanceType)) {
@@ -24,7 +25,8 @@ function getRenameUnsupportedError(instanceType: string): string | null {
   return null;
 }
 
-export const load: ServerLoad = ({ params }) => {
+export const load: ServerLoad = ({ params, depends }) => {
+  depends(LIVE_DEPENDENCY_KEYS.rename);
   const id = parseInt(params.id || '', 10);
 
   if (isNaN(id)) {
