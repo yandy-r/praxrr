@@ -80,13 +80,11 @@
   let entityNames: string[] = [];
   let namesLoading = false;
   let namesError: string | null = null;
+  let namesRequestId = 0;
 
-  // Tracks the database the entity-name state was last loaded for. Initialized to the
-  // load's own selectedDatabaseId so this doesn't fire redundantly alongside onMount's
-  // initial load below -- it only reacts to *subsequent* database switches (client-side
-  // navigation via handleDatabaseChange, which updates `data` without remounting this
-  // component / re-running onMount).
-  let previousDatabaseId: number | null = data.selectedDatabaseId;
+  // Seed the previous context so onMount handles the initial request on its own.
+  let previousDatabaseId = data.selectedDatabaseId;
+  let previousDatabaseError = data.error;
 
   $: currentOption =
     ENTITY_TYPE_OPTIONS.find((option) => option.value === selectedEntityType) ?? ENTITY_TYPE_OPTIONS[0];
@@ -94,15 +92,10 @@
   $: isLidarrOnly = selectedEntityType === 'lidarrMetadataProfile';
   $: currentArrType = computeArrTypeFor(selectedEntityType, selectedArrType);
 
-  // Database switch: reset stale entity-name state from the previous database and reload
-  // for the new one.
-  $: if (data.selectedDatabaseId !== previousDatabaseId) {
+  $: if (data.selectedDatabaseId !== previousDatabaseId || data.error !== previousDatabaseError) {
     previousDatabaseId = data.selectedDatabaseId;
-    entityNames = [];
-    selectedEntityName = null;
-    if (browser && data.selectedDatabaseId !== null && !data.error) {
-      void loadEntityNames(currentArrType);
-    }
+    previousDatabaseError = data.error;
+    if (browser) void loadEntityNames(currentArrType);
   }
 
   function computeArrTypeFor(entityType: ResolvedEntityType, arrType: ArrAppType): ArrAppType | undefined {
@@ -135,34 +128,42 @@
   }
 
   async function loadEntityNames(arrTypeOverride: ArrAppType | undefined) {
-    if (data.selectedDatabaseId === null || data.error) return;
-
-    namesLoading = true;
+    const requestId = ++namesRequestId;
+    const { selectedDatabaseId, error } = data;
     namesError = null;
     entityNames = [];
     selectedEntityName = null;
+    if (selectedDatabaseId === null || error) {
+      namesLoading = false;
+      return;
+    }
+    namesLoading = true;
 
     try {
       const query = new URLSearchParams();
       if (arrTypeOverride) query.set('arrType', arrTypeOverride);
       const queryString = query.toString();
       const response = await fetch(
-        `/api/v1/pcd/${data.selectedDatabaseId}/resolved/${selectedEntityType}${queryString ? `?${queryString}` : ''}`
+        `/api/v1/pcd/${selectedDatabaseId}/resolved/${selectedEntityType}${queryString ? `?${queryString}` : ''}`
       );
+      if (requestId !== namesRequestId) return;
 
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as ErrorResponse | null;
+        if (requestId !== namesRequestId) return;
         namesError = body?.error ?? `Failed to load entities (HTTP ${response.status})`;
         return;
       }
 
       const body = (await response.json()) as ResolvedEntityListResponse;
+      if (requestId !== namesRequestId) return;
       entityNames = body.entities.map((entity) => entity.name);
       selectedEntityName = entityNames[0] ?? null;
     } catch (err) {
+      if (requestId !== namesRequestId) return;
       namesError = err instanceof Error ? err.message : 'Failed to load entities';
     } finally {
-      namesLoading = false;
+      if (requestId === namesRequestId) namesLoading = false;
     }
   }
 

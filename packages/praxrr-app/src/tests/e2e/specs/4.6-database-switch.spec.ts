@@ -10,7 +10,7 @@ const PROFILE = 'Example Profile';
 const RELEASE = 'Example.Movie.2024.1080p.WEB-DL';
 const PROFILE_VALUE = `pcd:${encodeURIComponent(PROFILE)}`;
 
-test.describe('Database switching in Goals and simulators', () => {
+test.describe('Database switching', () => {
   let fixturePath: string;
   let sourceName: string;
   let destinationName: string;
@@ -182,5 +182,39 @@ test.describe('Database switching in Goals and simulators', () => {
     const simulation = page.waitForRequest('**/api/v1/simulate/impact');
     await page.getByRole('button', { name: 'Simulate', exact: true }).click();
     expect((await simulation).postDataJSON()).toMatchObject({ databaseId: destinationId, proposedChanges: [] });
+  });
+
+  test('Resolved Config keeps the latest entity names when a previous database responds last', async ({ page }) => {
+    const oldNamesUrl = `**/api/v1/pcd/${sourceId}/resolved/qualityProfile`;
+    const newNamesUrl = `**/api/v1/pcd/${destinationId}/resolved/customFormat`;
+    let releaseOldNames!: () => void;
+    const oldNamesGate = new Promise<void>((resolve) => {
+      releaseOldNames = resolve;
+    });
+    await page.route(oldNamesUrl, async (route) => {
+      await oldNamesGate;
+      await route.fulfill({ json: { entities: [{ name: PROFILE }] } });
+    });
+    await page.route(newNamesUrl, (route) => route.fulfill({ json: { entities: [{ name: 'Example Format' }] } }));
+
+    try {
+      const oldNamesRequest = page.waitForRequest(oldNamesUrl);
+      await page.goto(`/resolved-config/${sourceId}`);
+      await oldNamesRequest;
+      await page.getByRole('combobox', { name: 'Entity type' }).selectOption('customFormat');
+      await page.getByRole('combobox', { name: 'Database' }).selectOption(String(destinationId));
+      await expect(page).toHaveURL(`/resolved-config/${destinationId}`);
+      const entityName = page.getByRole('combobox', { name: 'Entity name' });
+      await expect(entityName).toHaveValue('Example Format');
+
+      const oldNamesResponse = page.waitForResponse(oldNamesUrl);
+      releaseOldNames();
+      await (await oldNamesResponse).finished();
+      await page.waitForLoadState('networkidle');
+      await expect(entityName).toHaveValue('Example Format');
+      await expect(entityName.getByRole('option', { name: PROFILE })).toHaveCount(0);
+    } finally {
+      releaseOldNames();
+    }
   });
 });
