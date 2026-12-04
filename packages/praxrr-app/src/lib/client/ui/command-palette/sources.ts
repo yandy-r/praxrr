@@ -48,6 +48,8 @@ const PALETTE_GROUP_LABELS: Record<PaletteGroupId, string> = {
   regular_expression: 'Regular expressions',
   delay_profile: 'Delay profiles',
   metadata_profile: 'Metadata profiles',
+  quality_size: 'Quality sizes',
+  naming: 'Naming',
   arr_instance: 'Arr instances',
   database: 'Databases',
 };
@@ -60,6 +62,8 @@ const RECENT_KIND_LABELS: Readonly<Record<string, string>> = {
   regular_expression: 'Regular expression',
   delay_profile: 'Delay profile',
   metadata_profile: 'Metadata profile',
+  quality_size: 'Quality size',
+  naming: 'Naming',
   arr_instance: 'Arr instance',
   database: 'Database',
 };

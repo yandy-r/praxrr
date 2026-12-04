@@ -4,14 +4,16 @@ search:
     summary: Cross-entity quick search
     description: |
       Searches entity names across every linked PCD database (custom formats, quality profiles,
-      regular expressions, delay profiles, metadata profiles), cached TRaSH Guide custom formats and
-      quality profiles, Arr instances, and linked databases. Matching is case-insensitive and
-      literal (`%` and `_` have no wildcard meaning). Results are ranked exact > prefix >
-      word-prefix > substring, then by name.
+      regular expressions, delay profiles, metadata profiles), cached TRaSH Guide custom formats,
+      quality profiles, quality sizes and naming entries, Arr instances, and linked databases.
+      Regular expressions also match on their pattern text. Matching is case-insensitive and
+      literal (`%` and `_` have no wildcard meaning; regex metacharacters in `q` are plain text).
+      Results are ranked exact > prefix > word-prefix > substring name matches, then
+      regular-expression pattern-only matches (always below every name match), then by name.
 
       At most `limit` results are returned. Each requested result type first receives up to
       `max(3, ceil(limit / requestedTypeCount))` slots in rank order (`requestedTypeCount` is the
-      number of entries in `types`, or 7 when omitted), then remaining slots are backfilled in rank
+      number of entries in `types`, or 9 when omitted), then remaining slots are backfilled in rank
       order; results stay in rank order. `truncated` is `true` iff any match was omitted.
 
       Arr instances are returned without URL or API key. Quality profiles are filtered by Arr

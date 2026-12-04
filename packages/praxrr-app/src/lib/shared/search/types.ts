@@ -10,6 +10,8 @@ export const SEARCH_RESULT_TYPES = [
   'regular_expression',
   'delay_profile',
   'metadata_profile',
+  'quality_size',
+  'naming',
   'arr_instance',
   'database',
 ] as const;
@@ -37,10 +39,13 @@ export interface SearchResultSource {
 
 export interface SearchResult {
   type: SearchResultType;
-  /** Stable key, e.g. `pcd:3:custom_format:12`, `trash:5:custom_format:<trashId>`, `arr:2`, `database:3`. */
+  /**
+   * Stable key, e.g. `pcd:3:custom_format:12`, `trash:5:custom_format:<trashId>`,
+   * `trash:5:quality_size:<trashId>`, `trash:5:naming:<trashId>`, `arr:2`, `database:3`.
+   */
   id: string;
   name: string;
-  /** Relative edit route. */
+  /** Relative edit or detail route. */
   href: string;
   source: SearchResultSource | null;
   /** Arr instance type, or TRaSH source arr type. */

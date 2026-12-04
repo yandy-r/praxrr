@@ -232,8 +232,35 @@ Deno.test('addRecent only records entries the shared PUT validator accepts', () 
   assertEquals(validateCommandPaletteRecents([fallback]).ok, true);
 });
 
+Deno.test('buildPaletteGroups groups TRaSH quality sizes and naming after metadata profiles', () => {
+  const trash = { type: 'trash' as const, id: 5, name: 'TRaSH Radarr', arrType: 'radarr' as const };
+  const results = [
+    result('database', 'database:3', 'Movie DB', '/databases/3'),
+    result('naming', 'trash:5:naming:radarr-naming', 'Movie Naming', '/databases/trash/5/naming/radarr-naming/', {
+      source: trash,
+      arrType: 'radarr',
+    }),
+    result('quality_size', 'trash:5:quality_size:movie', 'Movie Sizes', '/databases/trash/5/quality-sizes/movie/', {
+      source: trash,
+      arrType: 'radarr',
+    }),
+  ];
+  const groups = buildPaletteGroups({ query: 'movie', recents: [], navItems: [], results });
+  const entityGroups = groups.filter((group) => group.id !== 'action');
+  assertEquals(
+    entityGroups.map((group) => [group.id, group.label]),
+    [
+      ['quality_size', 'Quality sizes'],
+      ['naming', 'Naming'],
+      ['database', 'Databases'],
+    ]
+  );
+});
+
 Deno.test('recentKindLabel and isEditableTarget', () => {
   assertEquals(recentKindLabel('custom_format'), 'Custom format');
+  assertEquals(recentKindLabel('quality_size'), 'Quality size');
+  assertEquals(recentKindLabel('naming'), 'Naming');
   assertEquals(recentKindLabel('toString'), null);
   assertEquals(isEditableTarget({ tagName: 'input' } as unknown as EventTarget), true);
   assertEquals(isEditableTarget({ tagName: 'DIV', isContentEditable: true } as unknown as EventTarget), true);

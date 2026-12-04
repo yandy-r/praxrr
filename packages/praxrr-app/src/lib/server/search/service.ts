@@ -1,8 +1,9 @@
 /**
  * Cross-entity quick search for the global command palette (`GET /api/v1/search`).
  *
- * Reads only `id`/`name` per entity (never the heavy list loaders, which pull tags, conditions and
- * tests), matches names in JS as literal case-insensitive text, ranks, and caps the result count
+ * Reads only `id`/`name` per entity (plus a regular expression's `pattern`; never the heavy list
+ * loaders, which pull tags, conditions and tests), matches in JS as literal case-insensitive text
+ * (pattern-only matches rank below every name match), ranks, and caps the result count
  * with a per-type quota so one dense type cannot crowd every other type out of the response.
  * Arr instances are projected to id/name/type so URLs and API keys never cross this boundary.
  */
@@ -23,7 +24,7 @@ import {
   type SearchResultType,
 } from '$shared/search/types.ts';
 import type { SearchParams } from './params.ts';
-import { compareNames, rankName, type MatchRank } from './ranking.ts';
+import { compareNames, rankName, SECONDARY_FIELD_RANK, type MatchRank } from './ranking.ts';
 
 type PcdEntityType = Extract<
   SearchResultType,
@@ -33,6 +34,8 @@ type PcdEntityType = Extract<
 interface IdName {
   id: number | bigint;
   name: string;
+  /** Secondary literal-match field (regular expression pattern); ranked below name matches. */
+  pattern?: string;
 }
 
 interface Match {
@@ -53,7 +56,7 @@ const PCD_ENTITY_TYPES: readonly PcdEntityType[] = [
 const PCD_LOADERS: Record<PcdEntityType, (cache: PCDCache) => Promise<IdName[]>> = {
   custom_format: (cache) => cache.kb.selectFrom('custom_formats').select(['id', 'name']).execute(),
   quality_profile: (cache) => cache.kb.selectFrom('quality_profiles').select(['id', 'name']).execute(),
-  regular_expression: (cache) => cache.kb.selectFrom('regular_expressions').select(['id', 'name']).execute(),
+  regular_expression: (cache) => cache.kb.selectFrom('regular_expressions').select(['id', 'name', 'pattern']).execute(),
   delay_profile: (cache) => cache.kb.selectFrom('delay_profiles').select(['id', 'name']).execute(),
   metadata_profile: (cache) => cache.kb.selectFrom('lidarr_metadata_profiles').select(['id', 'name']).execute(),
 };
@@ -73,10 +76,20 @@ function pcdHref(type: PcdEntityType, databaseId: number, row: IdName): string {
   }
 }
 
+/** Name match first; otherwise a literal match on the secondary `pattern` field ranks below it. */
+function rankRow(row: IdName, needle: string): MatchRank | null {
+  const rank = rankName(row.name, needle);
+  if (rank !== null) return rank;
+  return row.pattern !== undefined && row.pattern.toLowerCase().includes(needle) ? SECONDARY_FIELD_RANK : null;
+}
+
+/** TRaSH cache entity types searched, keyed by result type, with their detail route segment. */
 const TRASH_ENTITY_TYPES = {
-  custom_format: { segment: 'custom-formats' },
-  quality_profile: { segment: 'quality-profiles' },
-} as const satisfies Partial<Record<SearchResultType, { segment: string }>>;
+  custom_format: { entityType: 'custom_format', segment: 'custom-formats' },
+  quality_profile: { entityType: 'quality_profile', segment: 'quality-profiles' },
+  quality_size: { entityType: 'quality_size', segment: 'quality-sizes' },
+  naming: { entityType: 'naming', segment: 'naming' },
+} as const satisfies Partial<Record<SearchResultType, { entityType: TrashGuideEntityType; segment: string }>>;
 
 const TYPE_ORDER = Object.fromEntries(SEARCH_RESULT_TYPES.map((type, index) => [type, index])) as Record<
   SearchResultType,
@@ -95,7 +108,7 @@ async function searchPcdDatabase(
   const source = { type: 'pcd' as const, id: database.id, name: database.name };
   for (const type of requested) {
     let hits = (await PCD_LOADERS[type](cache)).flatMap((row) => {
-      const rank = rankName(row.name, needle);
+      const rank = rankRow(row, needle);
       return rank === null ? [] : [{ row, rank }];
     });
 
@@ -165,7 +178,7 @@ function searchTrash(params: SearchParams, needle: string, matches: Match[]): vo
 
     const sourceRef = { type: 'trash' as const, id: source.id, name: source.name, arrType: source.arr_type };
     for (const type of requested) {
-      const entityType: TrashGuideEntityType = type;
+      const { entityType, segment } = TRASH_ENTITY_TYPES[type];
       for (const entity of trashGuideEntityCacheQueries.getNamesBySourceAndType(source.id, entityType)) {
         const rank = rankName(entity.name, needle);
         if (rank === null) continue;
@@ -176,7 +189,7 @@ function searchTrash(params: SearchParams, needle: string, matches: Match[]): vo
             type,
             id: `trash:${source.id}:${type}:${entity.trashId}`,
             name: entity.name,
-            href: `/databases/trash/${source.id}/${TRASH_ENTITY_TYPES[type].segment}/${encodeURIComponent(entity.trashId)}/`,
+            href: `/databases/trash/${source.id}/${segment}/${encodeURIComponent(entity.trashId)}/`,
             source: sourceRef,
             arrType: source.arr_type,
           },

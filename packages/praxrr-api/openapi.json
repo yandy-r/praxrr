@@ -8453,7 +8453,7 @@
       "get": {
         "operationId": "searchEntities",
         "summary": "Cross-entity quick search",
-        "description": "Searches entity names across every linked PCD database (custom formats, quality profiles,\nregular expressions, delay profiles, metadata profiles), cached TRaSH Guide custom formats and\nquality profiles, Arr instances, and linked databases. Matching is case-insensitive and\nliteral (`%` and `_` have no wildcard meaning). Results are ranked exact > prefix >\nword-prefix > substring, then by name.\n\nAt most `limit` results are returned. Each requested result type first receives up to\n`max(3, ceil(limit / requestedTypeCount))` slots in rank order (`requestedTypeCount` is the\nnumber of entries in `types`, or 7 when omitted), then remaining slots are backfilled in rank\norder; results stay in rank order. `truncated` is `true` iff any match was omitted.\n\nArr instances are returned without URL or API key. Quality profiles are filtered by Arr\ncompatibility (enabled qualities mapped for the Arr) when `arrType` is not `all`; metadata\nprofiles are only returned for `lidarr` or `all`. Databases whose cache is not loaded, or\nwhose cache fails mid-query (for example during a concurrent rebuild), are skipped. Responses\nare sent with `Cache-Control: no-store`. API tokens need the `read` scope.\n",
+        "description": "Searches entity names across every linked PCD database (custom formats, quality profiles,\nregular expressions, delay profiles, metadata profiles), cached TRaSH Guide custom formats,\nquality profiles, quality sizes and naming entries, Arr instances, and linked databases.\nRegular expressions also match on their pattern text. Matching is case-insensitive and\nliteral (`%` and `_` have no wildcard meaning; regex metacharacters in `q` are plain text).\nResults are ranked exact > prefix > word-prefix > substring name matches, then\nregular-expression pattern-only matches (always below every name match), then by name.\n\nAt most `limit` results are returned. Each requested result type first receives up to\n`max(3, ceil(limit / requestedTypeCount))` slots in rank order (`requestedTypeCount` is the\nnumber of entries in `types`, or 9 when omitted), then remaining slots are backfilled in rank\norder; results stay in rank order. `truncated` is `true` iff any match was omitted.\n\nArr instances are returned without URL or API key. Quality profiles are filtered by Arr\ncompatibility (enabled qualities mapped for the Arr) when `arrType` is not `all`; metadata\nprofiles are only returned for `lidarr` or `all`. Databases whose cache is not loaded, or\nwhose cache fails mid-query (for example during a concurrent rebuild), are skipped. Responses\nare sent with `Cache-Control: no-store`. API tokens need the `read` scope.\n",
         "tags": ["Search"],
         "parameters": [
           {
@@ -14099,9 +14099,11 @@
             "type": "boolean"
           },
           "defaultCanaryInstanceId": {
+            "description": "Existing Arr instance ID. Omit to leave it unchanged, or set to null to clear it.",
             "oneOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
                 "type": "null"
@@ -20224,6 +20226,8 @@
           "regular_expression",
           "delay_profile",
           "metadata_profile",
+          "quality_size",
+          "naming",
           "arr_instance",
           "database"
         ]
@@ -20266,14 +20270,14 @@
           },
           "id": {
             "type": "string",
-            "description": "Stable result key, e.g. `pcd:3:custom_format:12`, `trash:5:custom_format:<trashId>`,\n`arr:2`, `database:3`.\n"
+            "description": "Stable result key, e.g. `pcd:3:custom_format:12`, `trash:5:custom_format:<trashId>`,\n`trash:5:quality_size:<trashId>`, `trash:5:naming:<trashId>`, `arr:2`, `database:3`.\n"
           },
           "name": {
             "type": "string"
           },
           "href": {
             "type": "string",
-            "description": "Relative edit route for the entity (always starts with `/`)."
+            "description": "Relative edit or detail route for the entity (always starts with `/`). TRaSH entities link\nto `/databases/trash/{sourceId}/{custom-formats|quality-profiles|quality-sizes|naming}/{trashId}/`.\n"
           },
           "source": {
             "description": "Entity provenance; `null` for Arr instances and databases.",
@@ -20303,7 +20307,7 @@
           },
           "results": {
             "type": "array",
-            "description": "Matches ranked exact > prefix > word-prefix > substring (case-insensitive), then by name.\n",
+            "description": "Matches ranked exact > prefix > word-prefix > substring (case-insensitive), then\nregular-expression pattern matches, then by name.\n",
             "items": {
               "$ref": "#/components/schemas/SearchResult"
             }

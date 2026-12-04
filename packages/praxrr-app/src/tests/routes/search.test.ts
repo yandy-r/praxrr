@@ -88,7 +88,7 @@ function createTrashSource(name: string, arrType: 'radarr' | 'sonarr'): number {
 
 function seedTrashEntity(
   sourceId: number,
-  entityType: 'custom_format' | 'quality_profile',
+  entityType: 'custom_format' | 'quality_profile' | 'quality_size' | 'naming',
   trashId: string,
   name: string
 ): void {
@@ -293,6 +293,83 @@ migratedTest('search returns TRaSH entities with source badge data and respects 
   assertEquals(names(all.results), ['Remux + WEB 1080p', 'Remux Tier 01', 'Remux Tier 02']);
 });
 
+migratedTest('search returns TRaSH quality sizes and naming entries linked to their detail routes', async () => {
+  // Arrange
+  const radarrSource = createTrashSource('TRaSH Radarr', 'radarr');
+  const sonarrSource = createTrashSource('TRaSH Sonarr', 'sonarr');
+  seedTrashEntity(radarrSource, 'quality_size', 'movie', 'Movie Sizes');
+  seedTrashEntity(radarrSource, 'naming', 'radarr-naming', 'Radarr Movie Naming');
+  seedTrashEntity(sonarrSource, 'quality_size', 'series', 'Series Sizes');
+  seedTrashEntity(sonarrSource, 'naming', 'sonarr naming/v4', 'Sonarr Naming');
+
+  // Act
+  const sizes = await searchOk('q=sizes');
+  const naming = await searchOk('q=naming&types=naming');
+  const radarrOnly = await searchOk('q=naming&arrType=radarr');
+  const sizesOnly = await searchOk('q=movie&types=quality_size');
+  const scopedToDatabase = await searchOk('q=sizes&databaseId=1');
+
+  // Assert
+  assertEquals(names(sizes.results), ['Movie Sizes', 'Series Sizes']);
+  const movieSizes = sizes.results[0];
+  assertEquals(movieSizes.type, 'quality_size');
+  assertEquals(movieSizes.id, `trash:${radarrSource}:quality_size:movie`);
+  assertEquals(movieSizes.href, `/databases/trash/${radarrSource}/quality-sizes/movie/`);
+  assertEquals(movieSizes.source, { type: 'trash', id: radarrSource, name: 'TRaSH Radarr', arrType: 'radarr' });
+  assertEquals(movieSizes.arrType, 'radarr');
+  assertEquals(sizes.results[1].href, `/databases/trash/${sonarrSource}/quality-sizes/series/`);
+
+  assertEquals(names(naming.results), ['Radarr Movie Naming', 'Sonarr Naming']);
+  assertEquals(
+    naming.results.map((result) => [result.type, result.id, result.href]),
+    [
+      [
+        'naming',
+        `trash:${radarrSource}:naming:radarr-naming`,
+        `/databases/trash/${radarrSource}/naming/radarr-naming/`,
+      ],
+      [
+        'naming',
+        `trash:${sonarrSource}:naming:sonarr naming/v4`,
+        `/databases/trash/${sonarrSource}/naming/sonarr%20naming%2Fv4/`,
+      ],
+    ]
+  );
+  assertEquals(names(radarrOnly.results), ['Radarr Movie Naming']);
+  assertEquals(
+    sizesOnly.results.map((result) => result.type),
+    ['quality_size']
+  );
+  assertEquals(names(sizesOnly.results), ['Movie Sizes']);
+  assertEquals(scopedToDatabase.results, []);
+});
+
+migratedTest('search matches regular expression patterns literally, ranked below every name match', async () => {
+  // Arrange
+  const databaseId = await createPcd(
+    'Main DB',
+    `
+      INSERT INTO regular_expressions (name, pattern) VALUES ('Zeta x265 Name', 'zzz');
+      INSERT INTO regular_expressions (name, pattern) VALUES ('Alpha Pattern', '\\b(x265|HEVC)\\b');
+      INSERT INTO regular_expressions (name, pattern) VALUES ('Unrelated', 'x264');
+      INSERT INTO regular_expressions (name, pattern) VALUES ('Dots', 'a.c');
+      ${customFormatsSql('Beta x265 Format')}
+    `
+  );
+
+  // Act
+  const body = await searchOk('q=x265');
+  const metachar = await searchOk(`q=${encodeURIComponent('(x265|')}&types=regular_expression`);
+  const literalDot = await searchOk(`q=${encodeURIComponent('abc')}&types=regular_expression`);
+
+  // Assert: both name matches (word-prefix) outrank the pattern-only match despite sorting later by name.
+  assertEquals(names(body.results), ['Beta x265 Format', 'Zeta x265 Name', 'Alpha Pattern']);
+  assertEquals(body.results[2].type, 'regular_expression');
+  assertEquals(body.results[2].href.startsWith(`/regular-expressions/${databaseId}/`), true);
+  assertEquals(names(metachar.results), ['Alpha Pattern']);
+  assertEquals(literalDot.results, []);
+});
+
 migratedTest('search returns Arr instances and databases without credentials or URLs', async () => {
   // Arrange
   const databaseId = await createPcd('Living Room DB');
@@ -372,7 +449,7 @@ migratedTest('search reserves per-type slots so a dense type cannot crowd out ot
   // Act
   const body = await searchOk('q=match&limit=20');
 
-  // Assert: 7 requested types -> cap max(3, ceil(20 / 7)) = 3, then backfilled in rank order.
+  // Assert: 9 requested types -> cap max(3, ceil(20 / 9)) = 3, then backfilled in rank order.
   assertEquals(body.results.length, 20);
   assertEquals(names(body.results), [...formatNames.slice(0, 19), 'Match Radarr']);
   assertEquals(body.results.at(-1)?.id, `arr:${instanceId}`);
