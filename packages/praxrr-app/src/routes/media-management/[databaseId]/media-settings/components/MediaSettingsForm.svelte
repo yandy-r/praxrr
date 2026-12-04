@@ -10,7 +10,7 @@
   import DisclosureSection from '$ui/form/DisclosureSection.svelte';
   import { alertStore } from '$alerts/store';
   import { Save, Trash2 } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
   import type { RadarrMediaSettingsRow } from '$shared/pcd/display.ts';
   import type { ArrType } from '$shared/pcd/types.ts';
   import { PROPERS_REPACKS_OPTIONS, type PropersRepacks } from '$shared/pcd/mediaManagement.ts';
@@ -284,6 +284,7 @@
           alertStore.add('error', getResultError(result.data));
         } else if (result.type === 'redirect') {
           alertStore.add('success', 'Media settings deleted');
+          markClean();
         }
         await formUpdate();
         deleting = false;

@@ -12,7 +12,7 @@
   import { REGEX_METADATA } from '$shared/disclosure/sectionKeys';
   import { alertStore } from '$alerts/store';
   import { Save, Trash2, Loader2 } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
   import DependencyImpact from '$ui/graph/DependencyImpact.svelte';
   import { formatCascadeSummary } from '$ui/graph/cascadeSummary.ts';
   import type { components } from '$api/v1.d.ts';
@@ -238,6 +238,7 @@
             alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
           } else if (result.type === 'redirect') {
             alertStore.add('success', 'Regular expression deleted');
+            markClean();
           }
           await update();
           deleting = false;
