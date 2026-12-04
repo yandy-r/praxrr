@@ -87,6 +87,16 @@ interface ConditionTransformResult {
   skipReason: string | null;
 }
 
+const ARR_DISPLAY_NAMES: Record<SyncArrType, string> = {
+  radarr: 'Radarr',
+  sonarr: 'Sonarr',
+  lidarr: 'Lidarr',
+};
+
+function arrDisplayName(arrType: SyncArrType): string {
+  return ARR_DISPLAY_NAMES[arrType];
+}
+
 /**
  * Transform a single condition to arr API specification format
  * Returns null if the condition should be skipped for this arr type
@@ -152,7 +162,14 @@ function transformCondition(condition: PcdCondition, arrType: SyncArrType): Cond
           skipReason: `Condition "${condition.name}" is missing source data`,
         };
       }
-      spec.fields = [{ name: 'value', value: getSource(source, arrType) }];
+      const sourceValue = getSource(source, arrType);
+      if (sourceValue === null) {
+        return {
+          specification: null,
+          skipReason: `Source "${source}" is not supported by ${arrDisplayName(arrType)}`,
+        };
+      }
+      spec.fields = [{ name: 'value', value: sourceValue }];
       break;
     }
 
@@ -177,10 +194,10 @@ function transformCondition(condition: PcdCondition, arrType: SyncArrType): Cond
         };
       }
       const flagValue = getIndexerFlag(flag, arrType);
-      if (arrType === 'lidarr' && flagValue === 0) {
+      if (flagValue === null) {
         return {
           specification: null,
-          skipReason: `Indexer flag "${flag}" is not supported by Lidarr`,
+          skipReason: `Indexer flag "${flag}" is not supported by ${arrDisplayName(arrType)}`,
         };
       }
       spec.fields = [{ name: 'value', value: flagValue }];
