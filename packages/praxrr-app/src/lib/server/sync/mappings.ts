@@ -565,12 +565,13 @@ const SOURCE_ALIASES: Record<MappedSyncArrType, Record<string, string>> = {
 };
 
 /**
- * Get indexer flag value
+ * Get indexer flag value for the target Arr, or null when that Arr does not define the flag.
+ * Callers must skip the condition on null; sending 0 would silently change its meaning.
  */
-export function getIndexerFlag(flag: string, arrType: SyncArrType): number {
+export function getIndexerFlag(flag: string, arrType: SyncArrType): number | null {
   const mappedArrType = requireMappedSyncArrType(arrType);
-  const flags = INDEXER_FLAGS[mappedArrType];
-  return flags[flag.toLowerCase() as keyof typeof flags] ?? 0;
+  const flags: Readonly<Record<string, number>> = INDEXER_FLAGS[mappedArrType];
+  return Object.hasOwn(flags, flag.toLowerCase()) ? flags[flag.toLowerCase()] : null;
 }
 
 /**
@@ -582,13 +583,14 @@ function normalizeSourceName(source: string, arrType: MappedSyncArrType): string
 }
 
 /**
- * Get source value
+ * Get source value for the target Arr, or null when that Arr does not define the source.
+ * Callers must skip the condition on null; sending 0 would silently change its meaning.
  */
-export function getSource(source: string, arrType: SyncArrType): number {
+export function getSource(source: string, arrType: SyncArrType): number | null {
   const mappedArrType = requireMappedSyncArrType(arrType);
   const normalizedSource = normalizeSourceName(source, mappedArrType);
-  const sources = SOURCES[mappedArrType];
-  return sources[normalizedSource as keyof typeof sources] ?? 0;
+  const sources: Readonly<Record<string, number>> = SOURCES[mappedArrType];
+  return Object.hasOwn(sources, normalizedSource) ? sources[normalizedSource] : null;
 }
 
 /**
