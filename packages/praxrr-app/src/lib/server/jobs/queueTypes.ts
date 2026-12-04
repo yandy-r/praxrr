@@ -316,6 +316,11 @@ export type JobHandlerResult =
       reschedulePayload?: Record<string, unknown>;
       /** Overrides the queue row `source` on reschedule; see the success/skip variant. */
       rescheduleSource?: JobSource;
+      /**
+       * Marks `rescheduleAt` as a bounded retry of this same run: the queue row keeps its
+       * `attempts` count. Any other reschedule starts a new run and resets `attempts` to 0.
+       */
+      retry?: boolean;
     };
 
 export type JobHandler = (job: JobQueueRecord) => Promise<JobHandlerResult>;

@@ -110,9 +110,10 @@ export const jobQueueQueries = {
     const source = input.source ?? 'schedule';
     const cooldownUntil = input.cooldownUntil ?? null;
 
+    // Re-arming the slot starts a new run, so its retry budget (`attempts`) starts over too.
     db.execute(
       `UPDATE job_queue
-			 SET run_at = ?, payload = ?, source = ?, cooldown_until = ?, status = 'queued', updated_at = CURRENT_TIMESTAMP
+			 SET run_at = ?, payload = ?, source = ?, cooldown_until = ?, status = 'queued', attempts = 0, updated_at = CURRENT_TIMESTAMP
 			 WHERE dedupe_key = ?`,
       input.runAt,
       payload,
@@ -239,21 +240,26 @@ export const jobQueueQueries = {
   /**
    * Re-queue a finished handler-driven job. `options.payload` / `options.source`, when provided,
    * replace the stored payload / source; when omitted the row keeps its existing values.
+   *
+   * `attempts` counts claims of the current run. It resets to 0 unless `options.keepAttempts` is
+   * set: only a bounded retry of the same run keeps counting, so a reused (deduped) slot starts
+   * every new run with a fresh retry budget.
    */
   reschedule(
     id: number,
     runAt: string,
     cooldownUntil?: string | null,
-    options: { payload?: Record<string, unknown>; source?: JobSource } = {}
+    options: { payload?: Record<string, unknown>; source?: JobSource; keepAttempts?: boolean } = {}
   ): void {
     db.execute(
       `UPDATE job_queue
-			 SET status = 'queued', run_at = ?, payload = COALESCE(?, payload), source = COALESCE(?, source), cooldown_until = ?, started_at = NULL, finished_at = NULL, updated_at = CURRENT_TIMESTAMP
+			 SET status = 'queued', run_at = ?, payload = COALESCE(?, payload), source = COALESCE(?, source), cooldown_until = ?, attempts = CASE WHEN ? THEN attempts ELSE 0 END, started_at = NULL, finished_at = NULL, updated_at = CURRENT_TIMESTAMP
 			 WHERE id = ?`,
       runAt,
       options.payload === undefined ? null : JSON.stringify(options.payload),
       options.source ?? null,
       cooldownUntil ?? null,
+      options.keepAttempts ? 1 : 0,
       id
     );
   },
