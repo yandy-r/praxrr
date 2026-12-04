@@ -12,6 +12,7 @@ import {
   filterByFilterTag,
   isFilterExhausted,
   applyFilterTagToMovies,
+  clearFilterTagFromItems,
   resetFilterCooldown,
 } from '../../lib/server/upgrades/cooldown.ts';
 import type { RadarrTag, RadarrMovie } from '../../lib/server/utils/arr/types.ts';
@@ -490,6 +491,80 @@ class CooldownTest extends BaseTest {
       available = filterByFilterTag(items, tags, filterName);
       assertEquals(available.length, 3, 'All 3 should be available after reset');
       assertEquals(isFilterExhausted(items, tags, filterName), false);
+    });
+
+    this.test('resetFilterCooldown: returns tag id and reset movie ids', async () => {
+      const filterName = 'Reset Ids Filter';
+      const client = new MockRadarrClient([
+        { id: 1, title: 'Tagged', tags: [1] },
+        { id: 2, title: 'Untagged', tags: [] },
+      ]);
+      client.tags = [{ id: 1, label: getFilterTagLabel(filterName) }];
+
+      const result = await resetFilterCooldown(client as unknown as RadarrClient, filterName);
+
+      assertEquals(result.tagId, 1);
+      assertEquals(result.resetMovieIds, [1]);
+    });
+
+    this.test('clearFilterTagFromItems: only clears listed items and keeps other tags', () => {
+      const raw = (id: number, tags: number[]) => ({ id, tags }) as unknown as RadarrMovie;
+      const items = [
+        { id: 1, _tags: [1, 2], _raw: raw(1, [1, 2]) },
+        { id: 2, _tags: [1], _raw: raw(2, [1]) }, // failed to untag in Radarr
+        { id: 3, _tags: [2], _raw: raw(3, [2]) },
+      ];
+
+      const cleared = clearFilterTagFromItems(items, 1, [1, 3]);
+
+      assertEquals(cleared, 1);
+      assertEquals(items[0]._tags, [2]);
+      assertEquals(items[0]._raw.tags, [2]);
+      assertEquals(items[1]._tags, [1], 'Item that failed to untag keeps its tag');
+      assertEquals(items[2]._tags, [2]);
+    });
+
+    // Regression (YAN-459): the run that resets an exhausted filter must still select items.
+    this.test('regression: same run selects items after cooldown reset', async () => {
+      const filterName = 'Exhausted Filter';
+      const client = new MockRadarrClient([
+        { id: 1, title: 'Movie A', tags: [1] },
+        { id: 2, title: 'Movie B', tags: [1, 2] },
+        { id: 3, title: 'Movie C', tags: [1] },
+      ]);
+      client.tags = [
+        { id: 1, label: getFilterTagLabel(filterName) },
+        { id: 2, label: 'other-tag' },
+      ];
+
+      // Snapshot taken at the start of the run, before the reset (as the processor does)
+      const snapshot = await client.getMovies();
+      const items = snapshot.map((m) => ({ id: m.id, title: m.title, _raw: m, _tags: m.tags ?? [] }));
+      const tags = await client.getTags();
+      assertEquals(isFilterExhausted(items, tags, filterName), true);
+
+      const resetResult = await resetFilterCooldown(client as unknown as RadarrClient, filterName);
+      assertEquals(resetResult.reset, 3);
+
+      // Without the in-memory strip, the stale snapshot still excludes every item
+      assertEquals(filterByFilterTag(items, tags, filterName).length, 0);
+
+      clearFilterTagFromItems(items, resetResult.tagId!, resetResult.resetMovieIds);
+
+      const available = filterByFilterTag(items, tags, filterName);
+      assertEquals(available.length, 3, 'All items should be selectable in the same run');
+      assertEquals(items[1]._tags, [2], 'Unrelated tags are preserved');
+
+      // Re-tagging searched items uses _raw; it must not skip them as "already tagged"
+      const tagResult = await applyFilterTagToMovies(
+        client as unknown as RadarrClient,
+        [available[0]._raw],
+        resetResult.tagId!
+      );
+      assertEquals(tagResult.success, 1);
+      const movies = await client.getMovies();
+      assertEquals(movies[0].tags?.includes(1), true, 'Searched item is re-tagged in Radarr');
+      assertEquals(movies[1].tags?.includes(1), false);
     });
   }
 }
