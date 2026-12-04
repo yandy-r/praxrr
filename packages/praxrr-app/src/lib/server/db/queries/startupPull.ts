@@ -205,11 +205,6 @@ export const startupPullQueries = {
     return row ? runRowToRecord(row) : undefined;
   },
 
-  getById(id: string): StartupPullRunRecord | undefined {
-    const row = db.queryFirst<StartupPullRunRow>('SELECT * FROM startup_pull_runs WHERE id = ?', id);
-    return row ? runRowToRecord(row) : undefined;
-  },
-
   getLatestWithOutcomes(): StartupPullRunSummaryRecord | undefined {
     const run = this.getLatest();
     if (!run) return undefined;

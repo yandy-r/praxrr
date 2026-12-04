@@ -1,23 +1,6 @@
 import type { CriterionResult, HealthArrType, HealthBand, HealthReport } from '$shared/health/index.ts';
 import { db } from '../db.ts';
 
-/**
- * Row shape for config_health_snapshots (byte-aligned to the migration columns).
- */
-interface ConfigHealthSnapshotRow {
-  id: number;
-  arr_instance_id: number | null;
-  instance_name: string;
-  arr_type: string;
-  engine_version: string;
-  overall_score: number;
-  band: string;
-  criteria_scores: string;
-  profile_scores: string;
-  generated_at: string;
-  created_at: string;
-}
-
 /** Light latest-snapshot projection per instance (no criteria/profile blobs). */
 interface ConfigHealthLatestSnapshot {
   arrInstanceId: number;
@@ -33,13 +16,10 @@ interface SnapshotProfileScore {
   band: HealthBand;
 }
 
-/**
- * Parsed, camelCased snapshot with the `criteria_scores` / `profile_scores` JSON blobs decoded.
- */
-interface ConfigHealthSnapshotDetail {
+/** Snapshot subset used by historical analysis; names/creation metadata never enter trend queries. */
+export interface ConfigHealthTrendSnapshotDetail {
   id: number;
   arrInstanceId: number | null;
-  instanceName: string;
   arrType: HealthArrType;
   engineVersion: string;
   overallScore: number;
@@ -47,14 +27,6 @@ interface ConfigHealthSnapshotDetail {
   criteriaScores: CriterionResult[];
   profileScores: SnapshotProfileScore[];
   generatedAt: string;
-  createdAt: string;
-}
-
-/** Snapshot subset used by historical analysis; names/creation metadata never enter trend queries. */
-export interface ConfigHealthTrendSnapshotDetail extends Omit<
-  ConfigHealthSnapshotDetail,
-  'instanceName' | 'createdAt'
-> {
   criteriaScoresValid: boolean;
   profileScoresValid: boolean;
   criteriaScoresBytes: number;
@@ -163,22 +135,6 @@ function parseJsonArrayEvidence<T>(raw: string, maxItems = Number.POSITIVE_INFIN
     if (error instanceof ConfigHealthTrendEvidenceLimitError) throw error;
     return { values: [], valid: false };
   }
-}
-
-function rowToDetail(row: ConfigHealthSnapshotRow): ConfigHealthSnapshotDetail {
-  return {
-    id: row.id,
-    arrInstanceId: row.arr_instance_id,
-    instanceName: row.instance_name,
-    arrType: row.arr_type as HealthArrType,
-    engineVersion: row.engine_version,
-    overallScore: row.overall_score,
-    band: row.band as HealthBand,
-    criteriaScores: parseJsonArray<CriterionResult>(row.criteria_scores),
-    profileScores: parseJsonArray<SnapshotProfileScore>(row.profile_scores),
-    generatedAt: row.generated_at,
-    createdAt: row.created_at,
-  };
 }
 
 function rowToTrendDetail(
@@ -365,29 +321,6 @@ export const configHealthSnapshotsQueries = {
       currentSnapshotId
     );
     return row ? rowToDegradationDetail(row) : undefined;
-  },
-
-  /**
-   * Trend series for one instance, oldest → newest for charting. Bounded to the last `days` when
-   * provided (retention compares wrap `generated_at` in `datetime(...)` since it is ISO UTC).
-   */
-  getTrend(instanceId: number, days?: number): ConfigHealthSnapshotDetail[] {
-    if (days !== undefined && days > 0) {
-      const rows = db.query<ConfigHealthSnapshotRow>(
-        `SELECT * FROM config_health_snapshots
-				 WHERE arr_instance_id = ? AND datetime(generated_at) >= datetime('now', '-' || ? || ' days')
-				 ORDER BY datetime(generated_at) ASC, id ASC`,
-        instanceId,
-        days
-      );
-      return rows.map(rowToDetail);
-    }
-    const rows = db.query<ConfigHealthSnapshotRow>(
-      `SELECT * FROM config_health_snapshots WHERE arr_instance_id = ?
-			 ORDER BY datetime(generated_at) ASC, id ASC`,
-      instanceId
-    );
-    return rows.map(rowToDetail);
   },
 
   /**

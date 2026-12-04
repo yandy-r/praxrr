@@ -3,7 +3,6 @@ import { arrSyncQueries } from '../../lib/server/db/queries/arrSync.ts';
 import { jobDispatcher } from '../../lib/server/jobs/dispatcher.ts';
 import { jobQueueQueries } from '../../lib/server/db/queries/jobQueue.ts';
 import {
-  isStartupPullInstanceActive,
   markInstanceStartupPullActive,
   markInstanceStartupPullComplete,
   triggerSyncs,
@@ -27,16 +26,7 @@ function patchTarget<T extends object, K extends keyof T>(
   });
 }
 
-Deno.test('startup pull active instance set tracks active instance IDs', () => {
-  const instanceId = 111;
-
-  markInstanceStartupPullActive(instanceId);
-  assertEquals(isStartupPullInstanceActive(instanceId), true);
-  markInstanceStartupPullComplete(instanceId);
-  assertEquals(isStartupPullInstanceActive(instanceId), false);
-});
-
-Deno.test('startup pull processInstance clears active flag in finally when processing throws', async () => {
+Deno.test('startup pull skips sync fanout during processing and restores it after failure', async () => {
   const instance = {
     id: 222,
     name: 'radarr-main',
@@ -59,13 +49,43 @@ Deno.test('startup pull processInstance clears active flag in finally when proce
     databaseIds: [1],
   };
 
-  const result = await processInstance(instance, input, undefined, () => {
-    throw new Error('boom');
-  });
+  const restores: Restore[] = [];
+  const evaluatedInstances: number[] = [];
+  const trigger = { event: 'on_pull', databaseId: 1 } as const;
+  const manualStatus = { trigger: 'manual', cron: null, nextRunAt: null, syncStatus: 'idle' } as const;
 
-  assertEquals(result.status, 'failure');
-  assertEquals(result.failed, 1);
-  assertEquals(isStartupPullInstanceActive(222), false);
+  patchTarget(arrSyncQueries, 'getInstanceIdsForTrigger', () => [instance.id], restores);
+  patchTarget(
+    arrSyncQueries,
+    'getSyncConfigStatus',
+    (instanceId) => {
+      evaluatedInstances.push(instanceId);
+      return {
+        qualityProfiles: manualStatus,
+        delayProfiles: manualStatus,
+        mediaManagement: manualStatus,
+        metadataProfiles: manualStatus,
+      };
+    },
+    restores
+  );
+
+  try {
+    const result = await processInstance(instance, input, undefined, async () => {
+      await triggerSyncs(trigger);
+      throw new Error('boom');
+    });
+
+    assertEquals(result.status, 'failure');
+    assertEquals(result.failed, 1);
+    assertEquals(evaluatedInstances, []);
+
+    await triggerSyncs(trigger);
+    assertEquals(evaluatedInstances, [instance.id]);
+  } finally {
+    markInstanceStartupPullComplete(instance.id);
+    for (const restore of restores.reverse()) restore();
+  }
 });
 
 Deno.test('triggerSyncs skips instances marked active in startup pull', async () => {

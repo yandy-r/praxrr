@@ -38,10 +38,6 @@ export function markInstanceStartupPullComplete(instanceId: number): void {
   startupPullActiveInstances.delete(instanceId);
 }
 
-export function isStartupPullInstanceActive(instanceId: number): boolean {
-  return startupPullActiveInstances.has(instanceId);
-}
-
 export type { SyncTriggerEvent, TriggerContext };
 
 interface PreviewInstanceRequest {

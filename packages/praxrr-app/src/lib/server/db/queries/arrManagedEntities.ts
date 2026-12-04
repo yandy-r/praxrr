@@ -90,13 +90,4 @@ export const arrManagedEntitiesQueries = {
   clearInstance(instanceId: number): void {
     db.execute('DELETE FROM arr_managed_entities WHERE instance_id = ?', instanceId);
   },
-
-  listRemoteIds(instanceId: number, entityType: ManagedEntityType): Set<number> {
-    const rows = db.query<{ remoteId: number }>(
-      'SELECT remote_id AS remoteId FROM arr_managed_entities WHERE instance_id = ? AND entity_type = ?',
-      instanceId,
-      entityType
-    );
-    return new Set(rows.map((row) => row.remoteId));
-  },
 };

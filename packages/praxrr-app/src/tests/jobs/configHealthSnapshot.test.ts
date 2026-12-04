@@ -193,7 +193,7 @@ migratedTest('snapshotInstance establishes a quiet baseline and persists before 
 
   await persistReport(makeReport(instanceId, 'radarr', 86, 'healthy'), events);
   assertEquals(events, []);
-  assertEquals(configHealthSnapshotsQueries.getTrend(instanceId).length, 1);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).length, 1);
 
   const current = makeReport(instanceId, 'radarr', 84, 'attention', {
     generatedAt: '2026-07-18T13:00:00.000Z',
@@ -201,7 +201,7 @@ migratedTest('snapshotInstance establishes a quiet baseline and persists before 
   await snapshotInstance(instanceId, {
     scoreInstance: async () => current,
     sendHealthDegraded: async (event) => {
-      const persisted = configHealthSnapshotsQueries.getTrend(instanceId);
+      const persisted = configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 });
       assertEquals(persisted.length, 2, 'dispatch must observe the current persisted row');
       assertEquals(persisted.at(-1)?.id, event.currentSnapshotId);
       events.push(event);
@@ -212,7 +212,7 @@ migratedTest('snapshotInstance establishes a quiet baseline and persists before 
   assertEquals(events[0].kind, 'band');
   assertEquals(events[0].previousScore, 86);
   assertEquals(events[0].currentScore, 84);
-  assertEquals(events[0].previousSnapshotId, configHealthSnapshotsQueries.getTrend(instanceId)[0].id);
+  assertEquals(events[0].previousSnapshotId, configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 })[0].id);
   assertExists(configHealthNotificationStateQueries.get(instanceId));
 });
 
@@ -243,7 +243,7 @@ migratedTest('snapshotInstance emits at exactly five points and keeps smaller or
   assertEquals(events.length, 1);
   assertEquals(events[0].kind, 'score');
   assertEquals(events[0].pointDrop, 5);
-  assertEquals(configHealthSnapshotsQueries.getTrend(instanceId).length, 4);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).length, 4);
 });
 
 migratedTest(
@@ -296,7 +296,7 @@ migratedTest(
       const instanceId = seedInstance('radarr');
       const events: HealthDegradedEvent[] = [];
       await persistReport(makeReport(instanceId, 'radarr', 79, 'attention'), events);
-      const baselineSnapshotId = configHealthSnapshotsQueries.getTrend(instanceId).at(-1)?.id;
+      const baselineSnapshotId = configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).at(-1)?.id;
       assertExists(baselineSnapshotId);
       configHealthNotificationStateQueries.claim(
         instanceId,
@@ -373,7 +373,7 @@ migratedTest('snapshotInstance overlapping identical regressions produce one cla
   };
   await Promise.all([snapshotInstance(instanceId, deps), snapshotInstance(instanceId, deps)]);
 
-  assertEquals(configHealthSnapshotsQueries.getTrend(instanceId).length, 3);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).length, 3);
   assertEquals(events.length, 1);
   assertEquals(configHealthNotificationStateQueries.get(instanceId)?.notifiedSignature, events[0].signature);
 });
@@ -414,7 +414,7 @@ migratedTest('newer recovery tombstone rejects an older degradation that finishe
   releaseOlder.resolve();
   await older;
 
-  const newestSnapshotId = configHealthSnapshotsQueries.getTrend(instanceId).at(-1)?.id;
+  const newestSnapshotId = configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).at(-1)?.id;
   const state = configHealthNotificationStateQueries.get(instanceId);
   assertExists(newestSnapshotId);
   assertExists(state);
@@ -459,7 +459,7 @@ migratedTest('newer degradation rejects a distinct older degradation that finish
   releaseOlder.resolve();
   await older;
 
-  const newestSnapshotId = configHealthSnapshotsQueries.getTrend(instanceId).at(-1)?.id;
+  const newestSnapshotId = configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).at(-1)?.id;
   const state = configHealthNotificationStateQueries.get(instanceId);
   assertExists(newestSnapshotId);
   assertExists(state);
@@ -503,7 +503,7 @@ migratedTest('snapshotInstance claims safely with zero notification subscribers'
   });
   await snapshotInstance(instanceId, { scoreInstance: async () => current });
 
-  assertEquals(configHealthSnapshotsQueries.getTrend(instanceId).length, 2);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).length, 2);
   assertExists(configHealthNotificationStateQueries.get(instanceId));
 });
 
@@ -523,7 +523,7 @@ migratedTest('snapshotInstance contains state and dispatch failures after persis
   } finally {
     configHealthNotificationStateQueries.claim = originalClaim;
   }
-  assertEquals(configHealthSnapshotsQueries.getTrend(stateFailureInstance).length, 2);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(stateFailureInstance, { limit: 10 }).length, 2);
   assertEquals(configHealthNotificationStateQueries.get(stateFailureInstance), undefined);
 
   const dispatchFailureInstance = seedInstance('sonarr');
@@ -546,7 +546,7 @@ migratedTest('snapshotInstance contains state and dispatch failures after persis
     dispatchAttempts
   );
 
-  assertEquals(configHealthSnapshotsQueries.getTrend(dispatchFailureInstance).length, 3);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(dispatchFailureInstance, { limit: 10 }).length, 3);
   assertEquals(dispatchAttempts.length, 1, 'a failed claimed attempt is not retried');
   assertExists(configHealthNotificationStateQueries.get(dispatchFailureInstance));
 });
@@ -568,7 +568,7 @@ migratedTest('snapshotInstance contains production notification manager failures
     notificationManager.notify = originalNotify;
   }
 
-  assertEquals(configHealthSnapshotsQueries.getTrend(instanceId).length, 2);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).length, 2);
   assertExists(configHealthNotificationStateQueries.get(instanceId));
 });
 
@@ -608,7 +608,7 @@ migratedTest('snapshotInstance isolates real notification-history failure after 
   }
 
   assertEquals(providerCalls, 1);
-  assertEquals(configHealthSnapshotsQueries.getTrend(instanceId).length, 2);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).length, 2);
   const state = configHealthNotificationStateQueries.get(instanceId);
   assertExists(state);
   assertEquals(state.notifiedSignature === null, false);
@@ -656,10 +656,10 @@ migratedTest(
     assertEquals(settings.backoff_until, null);
     assertEquals(settings.last_run_at, null);
     for (const instanceId of instanceIds.slice(0, 5)) {
-      assertEquals(configHealthSnapshotsQueries.getTrend(instanceId).length, 2);
+      assertEquals(configHealthSnapshotsQueries.searchTrend(instanceId, { limit: 10 }).length, 2);
       assertExists(configHealthNotificationStateQueries.get(instanceId));
     }
-    assertEquals(configHealthSnapshotsQueries.getTrend(instanceIds[5]).length, 1);
+    assertEquals(configHealthSnapshotsQueries.searchTrend(instanceIds[5], { limit: 10 }).length, 1);
   }
 );
 
