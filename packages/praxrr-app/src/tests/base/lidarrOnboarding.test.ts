@@ -5,7 +5,6 @@ import { actions } from '../../routes/arr/new/+page.server.ts';
 import { actions as settingsActions } from '../../routes/arr/[id]/settings/+page.server.ts';
 import { POST as testConnectionPost } from '../../routes/arr/test/+server.ts';
 import { type ArrInstance, arrInstancesQueries } from '../../lib/server/db/queries/arrInstances.ts';
-import { generalSettingsQueries } from '../../lib/server/db/queries/generalSettings.ts';
 import { LidarrClient } from '../../lib/server/utils/arr/clients/lidarr.ts';
 
 interface CapturedCreate {
@@ -191,7 +190,6 @@ class LidarrOnboardingTest extends BaseTest {
 
     this.test('arr/new accepts lidarr and redirects after create', async () => {
       let created: CapturedCreate | null = null;
-      let delayProfileChecks = 0;
 
       const nameExistsMock: typeof arrInstancesQueries.nameExists = () => false;
       const apiKeyExistsMock: typeof arrInstancesQueries.apiKeyExists = () => false;
@@ -199,15 +197,10 @@ class LidarrOnboardingTest extends BaseTest {
         created = input;
         return 77;
       };
-      const shouldApplyDefaultDelayProfilesMock: typeof generalSettingsQueries.shouldApplyDefaultDelayProfiles = () => {
-        delayProfileChecks++;
-        return true;
-      };
 
       this.patch(arrInstancesQueries, 'nameExists', nameExistsMock);
       this.patch(arrInstancesQueries, 'apiKeyExists', apiKeyExistsMock);
       this.patch(arrInstancesQueries, 'create', createMock);
-      this.patch(generalSettingsQueries, 'shouldApplyDefaultDelayProfiles', shouldApplyDefaultDelayProfilesMock);
 
       const request = this.createFormRequest({
         name: 'Lidarr Main',
@@ -236,7 +229,6 @@ class LidarrOnboardingTest extends BaseTest {
       assertEquals(c.apiKey, 'lidarr-api-key');
       assertEquals(c.tags, ['music']);
       assertEquals(c.enabled, true);
-      assertEquals(delayProfileChecks, 0);
     });
 
     this.test('arr/[id]/settings rejects malformed optional external URL', async () => {

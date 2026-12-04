@@ -155,11 +155,3 @@ export async function readLastLogs(): Promise<LogEntry[]> {
     return [];
   }
 }
-
-/**
- * Filter options for reading logs
- */
-export interface LogFilterOptions {
-  source?: string;
-  instanceId?: number;
-}

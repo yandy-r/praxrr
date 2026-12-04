@@ -211,10 +211,3 @@ export function groupNotificationTypesByCategory(): Record<string, NotificationT
 export function getAllNotificationTypeIds(): string[] {
   return notificationTypes.map((type) => type.id);
 }
-
-/**
- * Validate if a notification type ID exists
- */
-export function isValidNotificationType(typeId: string): boolean {
-  return notificationTypes.some((type) => type.id === typeId);
-}

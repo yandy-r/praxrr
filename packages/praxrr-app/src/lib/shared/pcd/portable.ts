@@ -108,7 +108,6 @@ export function getLidarrMediaManagementPortableEntry(entityType: EntityType) {
 }
 
 export const LIDARR_METADATA_PROFILE_PORTABLE_ENTITIES = ['lidarr_metadata_profile'] as const;
-export type LidarrMetadataProfilePortableEntityType = (typeof LIDARR_METADATA_PROFILE_PORTABLE_ENTITIES)[number];
 
 export type PortableMigrationFormat = 'json' | 'yaml';
 export const PORTABLE_MIGRATION_FORMATS = ['json', 'yaml'] as const satisfies readonly PortableMigrationFormat[];
@@ -145,18 +144,6 @@ export type PortableEntityData =
   | PortableMediaSettings
   | PortableQualityDefinitions
   | PortableLidarrMetadataProfile;
-
-export interface PortableImportRequest extends PortableExportMetadata {
-  databaseId: number;
-  layer: 'user' | 'base';
-  entityType: EntityType;
-  data: PortableEntityData;
-}
-
-export interface PortableExportResponse extends PortableExportMetadata {
-  entityType: EntityType;
-  data: PortableEntityData;
-}
 
 function validateMigrationFormat(value: unknown): value is PortableMigrationFormat {
   if (typeof value !== 'string') {

@@ -28,12 +28,6 @@ class Config {
   public readonly pullOnStart: boolean;
   public readonly mcpEnabled: boolean;
   public readonly metricsEnabled: boolean;
-  /**
-   * @deprecated Legacy env seed source only. Runtime gating uses
-   * `$server/plugins/featureFlag.ts` (`general_settings.plugins_enabled`).
-   * Kept so one-time upgrade seed and older tests can still read `PLUGINS_ENABLED`.
-   */
-  public readonly pluginsEnabled: boolean;
   public readonly pullOnStartMaxConcurrency: number | null;
   public readonly pullOnStartTimeoutMs: number | null;
   /** Max Arr instances processed concurrently by sync preview fan-out (null = built-in default). */
@@ -100,9 +94,6 @@ class Config {
     // Prometheus metrics endpoint (/api/v1/metrics). Disabled by default; set
     // METRICS_ENABLED=1|true|yes|on to enable.
     this.metricsEnabled = Config.parseBooleanEnv(Deno.env.get('METRICS_ENABLED'));
-    // Legacy PLUGINS_ENABLED env (non-throwing). Runtime master switch is DB-backed via
-    // featureFlag.ts; this field remains only for one-time upgrade seed / deprecated reads.
-    this.pluginsEnabled = Config.parseBooleanEnv(Deno.env.get('PLUGINS_ENABLED'));
     this.pullOnStartMaxConcurrency = Config.parsePositiveIntEnv('PULL_ON_START_MAX_CONCURRENCY');
     this.pullOnStartTimeoutMs = Config.parsePositiveIntEnv('PULL_ON_START_TIMEOUT_MS');
     this.syncMaxConcurrency = Config.parsePositiveIntEnv('SYNC_MAX_CONCURRENCY');

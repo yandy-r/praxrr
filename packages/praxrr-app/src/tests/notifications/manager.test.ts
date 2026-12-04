@@ -11,11 +11,7 @@ import { deliveryTiming, NotificationDeliveryError } from '$notifications/base/d
 import { notifications } from '$notifications/definitions/index.ts';
 import type { UpgradeJobLog } from '$lib/server/upgrades/types.ts';
 import type { RenameJobLog } from '$lib/server/rename/types.ts';
-import {
-  groupNotificationTypesByCategory,
-  isValidNotificationType,
-  notificationTypes,
-} from '$shared/notifications/types.ts';
+import { groupNotificationTypesByCategory, notificationTypes } from '$shared/notifications/types.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file, run the full migration chain, invoke the test,
@@ -60,8 +56,7 @@ migratedTest('health.degraded catalog entry supports lookup, grouping, and valid
 
   const grouped = groupNotificationTypesByCategory();
   assertEquals(grouped['Config Health'], [catalogEntry]);
-  assert(isValidNotificationType(NotificationTypes.HEALTH_DEGRADED));
-  assertEquals(isValidNotificationType('health.decreased'), false);
+  assert(notificationTypes.some((type) => type.id === NotificationTypes.HEALTH_DEGRADED));
 });
 
 migratedTest('notification manager routes health.degraded only to enabled subscribed services', async () => {
@@ -227,7 +222,7 @@ migratedTest('sendToService with record:false returns the masked outcome without
     }
   );
 
-  assertEquals(notificationHistoryQueries.getByServiceId('test-discord').length, 0);
+  assertEquals(notificationHistoryQueries.getRecent().filter((row) => row.service_id === 'test-discord').length, 0);
 });
 
 migratedTest('Discord delivery fills embed author from service config and records success', async () => {
@@ -246,7 +241,7 @@ migratedTest('Discord delivery fills embed author from service config and record
     }
   );
 
-  const history = notificationHistoryQueries.getByServiceId('ok-discord');
+  const history = notificationHistoryQueries.getRecent().filter((row) => row.service_id === 'ok-discord');
   assertEquals(history.length, 1);
   assertEquals(history[0].status, 'success');
   assertEquals(history[0].attempts, 1);
@@ -333,7 +328,7 @@ migratedTest('upgrade and rename definitions route through the manager with inst
     }
   );
 
-  const history = notificationHistoryQueries.getByServiceId('jobs-discord');
+  const history = notificationHistoryQueries.getRecent().filter((row) => row.service_id === 'jobs-discord');
   const contexts = history.map((row) => [row.notification_type, JSON.parse(row.metadata ?? '{}').context]);
   assertEquals(
     contexts.sort((a, b) => String(a[0]).localeCompare(String(b[0]))),

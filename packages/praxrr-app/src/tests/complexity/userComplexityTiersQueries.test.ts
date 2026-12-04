@@ -1,10 +1,6 @@
 import { assertEquals } from '@std/assert';
 import { db } from '$db/db.ts';
-import {
-  MAX_COMPLEXITY_ACTIVITY_COUNT,
-  userComplexityTiersQueries,
-  type UserComplexityTier,
-} from '$db/queries/user_complexity_tiers.ts';
+import { userComplexityTiersQueries, type UserComplexityTier } from '$db/queries/user_complexity_tiers.ts';
 import { CF_CONDITIONS, CF_SCORING } from '$shared/disclosure/sectionKeys.ts';
 
 type Restore = () => void;
@@ -142,28 +138,6 @@ Deno.test('userComplexityTiersQueries upsert is idempotent when tier state is un
     assertEquals(writeCount, 1);
   } finally {
     db.execute = originalExecute;
-    restore();
-  }
-});
-
-Deno.test('userComplexityTiersQueries incrementActivity clamps counters to a bounded non-negative range', () => {
-  const restore = withInMemoryDb(() => undefined);
-
-  try {
-    const afterNegative = userComplexityTiersQueries.incrementActivity(2, CF_CONDITIONS, {
-      interaction: -10,
-      advancedToggle: -10,
-    });
-    assertEquals(afterNegative.interactionCount, 0);
-    assertEquals(afterNegative.advancedToggleCount, 0);
-
-    const afterOverflow = userComplexityTiersQueries.incrementActivity(2, CF_CONDITIONS, {
-      interaction: MAX_COMPLEXITY_ACTIVITY_COUNT + 500,
-      advancedToggle: MAX_COMPLEXITY_ACTIVITY_COUNT + 500,
-    });
-    assertEquals(afterOverflow.interactionCount, MAX_COMPLEXITY_ACTIVITY_COUNT);
-    assertEquals(afterOverflow.advancedToggleCount, MAX_COMPLEXITY_ACTIVITY_COUNT);
-  } finally {
     restore();
   }
 });

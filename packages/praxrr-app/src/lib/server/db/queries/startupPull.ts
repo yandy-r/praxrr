@@ -225,21 +225,6 @@ export const startupPullQueries = {
     };
   },
 
-  getByIdWithOutcomes(id: string): StartupPullRunSummaryRecord | undefined {
-    const run = this.getById(id);
-    if (!run) return undefined;
-
-    const outcomeRows = db.query<StartupPullInstanceOutcomeRow>(
-      'SELECT * FROM startup_pull_instance_outcomes WHERE run_id = ? ORDER BY instance_id',
-      run.id
-    );
-
-    return {
-      ...run,
-      instances: outcomeRows.map(outcomeRowToRecord),
-    };
-  },
-
   getRecent(limit: number = 50): StartupPullRunRecord[] {
     const rows = db.query<StartupPullRunRow>('SELECT * FROM startup_pull_runs ORDER BY started_at DESC LIMIT ?', limit);
     return rows.map(runRowToRecord);
