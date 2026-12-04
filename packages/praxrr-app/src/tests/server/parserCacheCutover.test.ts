@@ -23,6 +23,9 @@ interface ParserStubState {
   generation: number;
   matchRequests: number;
   parseRequests: number;
+  healthRequests: number;
+  /** Called after a successful /parse so a test can change the version mid-batch. */
+  afterParse?: () => void;
   matches: Map<string, Record<string, boolean>>;
 }
 
@@ -30,7 +33,30 @@ function response(data: unknown, status = 200): Response {
   return Response.json(data, { status });
 }
 
+function parseResponse(title: string, version: string): Record<string, unknown> {
+  return {
+    title,
+    type: 'movie',
+    source: 'WEBDL',
+    resolution: 1080,
+    modifier: 'None',
+    revision: { version: 1, real: 0, isRepack: false },
+    languages: [],
+    // Tag the producing behavior version so tests can see which parser made a cached entry.
+    releaseGroup: version,
+    movieTitles: [],
+    year: 0,
+    edition: null,
+    imdbId: null,
+    tmdbId: 0,
+    hardcodedSubs: null,
+    releaseHash: null,
+    episode: null,
+  };
+}
+
 function installCacheFakes(): {
+  parsedCache: Map<string, string>;
   patternCache: Map<string, string>;
   namespaces: string[];
   restore: () => void;
@@ -77,6 +103,7 @@ function installCacheFakes(): {
   };
 
   return {
+    parsedCache,
     patternCache,
     namespaces,
     restore: () => {
@@ -103,6 +130,7 @@ Deno.test('parser cache cutover namespaces behavior versions and redacts request
     generation: 1,
     matchRequests: 0,
     parseRequests: 0,
+    healthRequests: 0,
     matches: new Map(),
   };
   const logs: unknown[] = [];
@@ -129,6 +157,7 @@ Deno.test('parser cache cutover namespaces behavior versions and redacts request
         return response({ error: `${SECRET_TITLE}:${SECRET_PATTERN}` }, 422);
       }
       if (url.pathname === '/health') {
+        state.healthRequests += 1;
         return response({ status: 'ok', version: state.version });
       }
 
@@ -150,7 +179,13 @@ Deno.test('parser cache cutover namespaces behavior versions and redacts request
       }
       if (url.pathname === '/parse') {
         state.parseRequests += 1;
-        return response({ error: String(payload.title) }, 422);
+        const title = String(payload.title);
+        if (title === SECRET_TITLE) {
+          return response({ error: title }, 422);
+        }
+        const body = parseResponse(title, state.version);
+        state.afterParse?.();
+        return response(body);
       }
       return response({ error: 'not found' }, 404);
     },
@@ -239,6 +274,85 @@ Deno.test('parser cache cutover namespaces behavior versions and redacts request
       assertFalse(serializedLogs.includes(SECRET_TITLE), 'logs leaked the raw title/text');
       assertFalse(serializedLogs.includes(SECRET_PATTERN), 'logs leaked the raw pattern');
       assert(serializedLogs.includes('ParserRequestFailed'));
+    });
+
+    await test.step('parse cache refreshes the version per batch instead of reusing a stale one', async () => {
+      const title = 'Parse.Cache.Release.1080p.WEB-DL';
+      const cacheKey = `${title}:movie`;
+      state.version = 'parse-v1';
+
+      const first = await parserClient.parseWithCacheBatch([{ title, type: 'movie' }]);
+      assertEquals(first.get(cacheKey)?.releaseGroup, 'parse-v1');
+      assert(cache.parsedCache.has(`parse-v1\0${cacheKey}`));
+      const parsesAfterV1 = state.parseRequests;
+
+      // Same version: served from cache, no parse request.
+      const hit = await parserClient.parseWithCacheBatch([{ title, type: 'movie' }]);
+      assertEquals(hit.get(cacheKey)?.releaseGroup, 'parse-v1');
+      assertEquals(state.parseRequests, parsesAfterV1);
+
+      // Upgrade with no pattern-match call in between: the stale v1 entry must not be served,
+      // and the v2 result must be stored under v2, never under v1.
+      state.version = 'parse-v2';
+      const upgraded = await parserClient.parseWithCacheBatch([{ title, type: 'movie' }]);
+      assertEquals(upgraded.get(cacheKey)?.releaseGroup, 'parse-v2');
+      assertEquals(state.parseRequests, parsesAfterV1 + 1);
+      assertEquals(JSON.parse(cache.parsedCache.get(`parse-v1\0${cacheKey}`)!).releaseGroup, 'parse-v1');
+      assertEquals(JSON.parse(cache.parsedCache.get(`parse-v2\0${cacheKey}`)!).releaseGroup, 'parse-v2');
+
+      // Rollback to v1 reads v1's own entry, not v2's output.
+      state.version = 'parse-v1';
+      const single = await parserClient.parseWithCache(title, 'movie');
+      assertEquals(single?.releaseGroup, 'parse-v1');
+      assertEquals(state.parseRequests, parsesAfterV1 + 1);
+    });
+
+    await test.step('isParserHealthy records the version it reads', async () => {
+      parserClient.clearParserVersionCache();
+      state.version = 'health-v9';
+      const healthBefore = state.healthRequests;
+      assert(await parserClient.isParserHealthy());
+      assertEquals(await parserClient.getParserVersion(), 'health-v9');
+      assertEquals(state.healthRequests, healthBefore + 1, 'getParserVersion should reuse the recorded version');
+    });
+
+    await test.step('failed refresh serves proven hits but never parses or writes misses', async () => {
+      const cachedTitle = 'Outage.Cached.Release';
+      const missingTitle = 'Outage.Missing.Release';
+      state.version = 'outage-v1';
+      await parserClient.parseWithCacheBatch([{ title: cachedTitle, type: 'movie' }]);
+      const parsesBefore = state.parseRequests;
+      const cacheSizeBefore = cache.parsedCache.size;
+
+      state.available = false;
+      try {
+        const partial = await parserClient.parseWithCacheBatch([
+          { title: cachedTitle, type: 'movie' },
+          { title: missingTitle, type: 'movie' },
+        ]);
+        assertEquals(partial.get(`${cachedTitle}:movie`)?.releaseGroup, 'outage-v1');
+        assertEquals(partial.get(`${missingTitle}:movie`), null);
+        assertEquals(state.parseRequests, parsesBefore);
+        assertEquals(cache.parsedCache.size, cacheSizeBefore);
+      } finally {
+        state.available = true;
+      }
+    });
+
+    await test.step('version change during a batch skips cache writes', async () => {
+      const title = 'Mid.Batch.Upgrade.Release';
+      state.version = 'race-v1';
+      state.afterParse = () => {
+        state.version = 'race-v2';
+      };
+      try {
+        const result = await parserClient.parseWithCacheBatch([{ title, type: 'movie' }]);
+        assertEquals(result.get(`${title}:movie`)?.releaseGroup, 'race-v1');
+        assertFalse(cache.parsedCache.has(`race-v1\0${title}:movie`));
+        assertFalse(cache.parsedCache.has(`race-v2\0${title}:movie`));
+      } finally {
+        state.afterParse = undefined;
+      }
     });
 
     assert(cache.patternCache.size > 0);

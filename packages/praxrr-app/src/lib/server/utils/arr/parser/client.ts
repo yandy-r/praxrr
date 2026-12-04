@@ -23,10 +23,19 @@ import {
   type MediaType,
 } from './types.ts';
 
-// Last successfully observed parser behavior version. Match-cache callers
-// refresh it so parser restarts and runtime rollbacks cannot reuse another
-// implementation's entries.
+// Last successfully observed parser behavior version. Cache callers refresh it
+// per request so parser restarts and runtime rollbacks cannot reuse another
+// implementation's entries; health probes also record it.
 let cachedParserVersion: string | null = null;
+
+/** Remember a behavior version reported by `/health`; returns it when valid. */
+function recordParserVersion(version: unknown): string | null {
+  if (typeof version !== 'string' || version.length === 0) {
+    return null;
+  }
+  cachedParserVersion = version;
+  return version;
+}
 
 /**
  * Parse a release title - returns quality, resolution, modifier, revision, and languages
@@ -88,7 +97,8 @@ export async function parseQuality(title: string, type: MediaType): Promise<Qual
  */
 export async function isParserHealthy(timeoutMs?: number): Promise<boolean> {
   try {
-    await getClient().health(timeoutMs);
+    const data = await getClient().health(timeoutMs);
+    recordParserVersion(data.version);
     return true;
   } catch {
     return false;
@@ -96,8 +106,8 @@ export async function isParserHealthy(timeoutMs?: number): Promise<boolean> {
 }
 
 /**
- * Get the parser version from the health endpoint
- * Caches the version for the session to avoid repeated calls
+ * Get the last observed parser version, calling `/health` only when none is known.
+ * The result may be stale; cache readers and writers use `refreshParserVersion()`.
  */
 export async function getParserVersion(): Promise<string | null> {
   if (cachedParserVersion) {
@@ -118,14 +128,14 @@ export async function getParserVersion(): Promise<string | null> {
 export async function refreshParserVersion(): Promise<string | null> {
   try {
     const data = await getClient().health();
-    if (typeof data.version !== 'string' || data.version.length === 0) {
+    const version = recordParserVersion(data.version);
+    if (!version) {
       throw new Error('Parser health response omitted behavior version');
     }
-    cachedParserVersion = data.version;
-    await logger.debug(`Parser version: ${data.version}`, {
+    await logger.debug(`Parser version: ${version}`, {
       source: 'ParserClient',
     });
-    return cachedParserVersion;
+    return version;
   } catch {
     await logger.warn('Failed to connect to parser service', {
       source: 'ParserClient',
@@ -164,36 +174,8 @@ function parserRequestFailureMeta(titleLength: number, type: MediaType) {
  * @returns ParseResult or null if parser unavailable
  */
 export async function parseWithCache(title: string, type: MediaType): Promise<ParseResult | null> {
-  const parserVersion = await getParserVersion();
-  if (!parserVersion) {
-    // Parser not available
-    return null;
-  }
-
-  const cacheKey = getCacheKey(title, type);
-
-  // Check cache first
-  const cached = parsedReleaseCacheQueries.get(cacheKey, parserVersion);
-  if (cached) {
-    return JSON.parse(cached.parsed_result) as ParseResult;
-  }
-
-  // Cache miss - parse and store
-  try {
-    const result = await parse(title, type);
-
-    // Store in cache
-    parsedReleaseCacheQueries.set(cacheKey, parserVersion, JSON.stringify(result));
-
-    return result;
-  } catch {
-    await logger.warn('Failed to parse release title for parser cache', {
-      source: 'ParserCache',
-      meta: parserRequestFailureMeta(title.length, type),
-    });
-    // Parser error
-    return null;
-  }
+  const results = await parseWithCacheBatch([{ title, type }]);
+  return results.get(getCacheKey(title, type)) ?? null;
 }
 
 interface UncachedParseItem {
@@ -202,14 +184,9 @@ interface UncachedParseItem {
   cacheKey: string;
 }
 
-async function parseAndCacheUncachedItem(
-  item: UncachedParseItem,
-  parserVersion: string
-): Promise<{ cacheKey: string; result: ParseResult | null }> {
+async function parseUncachedItem(item: UncachedParseItem): Promise<{ cacheKey: string; result: ParseResult | null }> {
   try {
-    const result = await parse(item.title, item.type);
-    parsedReleaseCacheQueries.set(item.cacheKey, parserVersion, JSON.stringify(result));
-    return { cacheKey: item.cacheKey, result };
+    return { cacheKey: item.cacheKey, result: await parse(item.title, item.type) };
   } catch {
     await logger.warn('Failed to parse release title in batch parser cache', {
       source: 'ParserCache',
@@ -224,6 +201,13 @@ async function parseAndCacheUncachedItem(
  * More efficient than calling parseWithCache in a loop. Uncached titles are
  * requested together but gated by the shared parser request limiter.
  *
+ * The parser behavior version is refreshed from `/health` at the start of every
+ * batch and confirmed again after parsing. Results are cached only when both
+ * reads report the same version, so an upgrade or rollback can never store one
+ * implementation's output under another implementation's namespace. When the
+ * refresh fails, entries already proven for the last known version may still be
+ * served, but misses are neither parsed nor written.
+ *
  * @param items - Array of { title, type } to parse
  * @returns Map of cache key to ParseResult (null for failures)
  */
@@ -232,7 +216,8 @@ export async function parseWithCacheBatch(
 ): Promise<Map<string, ParseResult | null>> {
   const results = new Map<string, ParseResult | null>();
 
-  const parserVersion = await getParserVersion();
+  const refreshedParserVersion = await refreshParserVersion();
+  const parserVersion = refreshedParserVersion ?? cachedParserVersion;
   if (!parserVersion) {
     // Parser not available - return all nulls
     await logger.debug(`Parser unavailable, skipping ${items.length} items`, {
@@ -260,19 +245,44 @@ export async function parseWithCacheBatch(
 
   const cacheHits = items.length - uncached.length;
 
-  // Parse uncached items; the shared limiter bounds how many are in flight
-  if (uncached.length > 0) {
-    const parsePromises = uncached.map((item) => parseAndCacheUncachedItem(item, parserVersion));
+  // A failed health refresh may serve entries from the last proven namespace,
+  // but it must never parse or write misses there: the service could have
+  // restarted with a different behavior version while health was unavailable.
+  if (!refreshedParserVersion) {
+    for (const item of uncached) {
+      results.set(item.cacheKey, null);
+    }
+    return results;
+  }
 
-    const parsed = await Promise.all(parsePromises);
+  // Parse uncached items; the shared limiter bounds how many are in flight
+  let stored = 0;
+  if (uncached.length > 0) {
+    const parsed = await Promise.all(uncached.map(parseUncachedItem));
     for (const { cacheKey, result } of parsed) {
       results.set(cacheKey, result);
+    }
+
+    // Only persist under a version confirmed on both sides of the parse calls.
+    const confirmedParserVersion = await refreshParserVersion();
+    if (confirmedParserVersion === refreshedParserVersion) {
+      for (const { cacheKey, result } of parsed) {
+        if (result) {
+          parsedReleaseCacheQueries.set(cacheKey, refreshedParserVersion, JSON.stringify(result));
+          stored += 1;
+        }
+      }
+    } else {
+      await logger.warn('Parser version changed during parse batch; skipping cache writes', {
+        source: 'ParserCache',
+        meta: { before: refreshedParserVersion, after: confirmedParserVersion, parsed: uncached.length },
+      });
     }
   }
 
   await logger.debug(`Parsed ${items.length} releases: ${cacheHits} cache hits, ${uncached.length} parsed`, {
     source: 'ParserCache',
-    meta: { total: items.length, cacheHits, parsed: uncached.length, version: parserVersion },
+    meta: { total: items.length, cacheHits, parsed: uncached.length, stored, version: parserVersion },
   });
 
   return results;
@@ -283,7 +293,8 @@ export async function parseWithCacheBatch(
  * Call this on startup or periodically
  */
 export async function cleanupOldCacheEntries(): Promise<number> {
-  const parserVersion = await getParserVersion();
+  // Never delete other namespaces based on a stale in-memory version.
+  const parserVersion = await refreshParserVersion();
   if (!parserVersion) {
     return 0;
   }
