@@ -5,6 +5,7 @@
 import type { PCDCache } from '$pcd/index.ts';
 import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import { logger } from '$logger/logger.ts';
+import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
 import type { ArrAppType } from '$shared/arr/capabilities.ts';
 import { buildSeedItems, resolveSeedTarget } from './createSeed.ts';
 
@@ -43,11 +44,7 @@ export async function create(options: CreateQualityProfileOptions) {
 
   const queries = [];
 
-  const existing = await db
-    .selectFrom('quality_profiles')
-    .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-    .select('name')
-    .executeTakeFirst();
+  const existing = await findNameConflict(cache, 'quality_profiles', input.name);
 
   if (existing) {
     await logger.warn(`Duplicate quality profile name "${input.name}"`, {

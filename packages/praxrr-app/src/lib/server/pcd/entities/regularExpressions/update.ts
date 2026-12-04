@@ -7,6 +7,7 @@ import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import type { RegularExpressionWithTags } from '$shared/pcd/display.ts';
 import { uuid } from '$shared/utils/uuid.ts';
 import { logger } from '$logger/logger.ts';
+import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
 import type { CompiledQuery } from 'kysely';
 
 interface UpdateRegularExpressionInput {
@@ -147,11 +148,7 @@ export async function update(options: UpdateRegularExpressionOptions) {
   }
 
   if (input.name !== current.name) {
-    const existing = await db
-      .selectFrom('regular_expressions')
-      .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-      .select('name')
-      .executeTakeFirst();
+    const existing = await findNameConflict(cache, 'regular_expressions', input.name, current.name);
 
     if (existing) {
       await logger.warn(`Duplicate regular expression name "${input.name}"`, {

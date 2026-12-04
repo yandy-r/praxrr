@@ -5,6 +5,7 @@
 import type { PCDCache } from '$pcd/index.ts';
 import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import { logger } from '$logger/logger.ts';
+import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
 import { uuid } from '$shared/utils/uuid.ts';
 
 interface CreateCustomFormatInput {
@@ -28,11 +29,7 @@ export async function create(options: CreateCustomFormatOptions) {
   const { databaseId, cache, layer, input } = options;
   const db = cache.kb;
 
-  const existing = await db
-    .selectFrom('custom_formats')
-    .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-    .select('name')
-    .executeTakeFirst();
+  const existing = await findNameConflict(cache, 'custom_formats', input.name);
 
   if (existing) {
     await logger.warn(`Duplicate custom format name "${input.name}"`, {

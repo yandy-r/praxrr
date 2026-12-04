@@ -7,6 +7,7 @@ import { getCustomFormatDependentScores, writeOperation, type OperationLayer, ty
 import type { CustomFormatGeneral } from '$shared/pcd/display.ts';
 import { uuid } from '$shared/utils/uuid.ts';
 import { logger } from '$logger/logger.ts';
+import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
 import type { CompiledQuery } from 'kysely';
 
 interface UpdateGeneralInput {
@@ -42,11 +43,7 @@ export async function updateGeneral(options: UpdateGeneralOptions) {
   const isRename = input.name !== current.name;
 
   if (input.name !== current.name) {
-    const existing = await db
-      .selectFrom('custom_formats')
-      .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-      .select('name')
-      .executeTakeFirst();
+    const existing = await findNameConflict(cache, 'custom_formats', input.name, current.name);
 
     if (existing) {
       await logger.warn(`Duplicate custom format name "${input.name}"`, {

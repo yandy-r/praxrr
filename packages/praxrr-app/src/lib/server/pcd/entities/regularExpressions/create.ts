@@ -5,6 +5,7 @@
 import type { PCDCache } from '$pcd/index.ts';
 import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import { logger } from '$logger/logger.ts';
+import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
 
 interface CreateRegularExpressionInput {
   name: string;
@@ -37,11 +38,7 @@ export async function create(options: CreateRegularExpressionOptions) {
 
   const queries = [];
 
-  const existing = await db
-    .selectFrom('regular_expressions')
-    .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-    .select('name')
-    .executeTakeFirst();
+  const existing = await findNameConflict(cache, 'regular_expressions', input.name);
 
   if (existing) {
     await logger.warn(`Duplicate regular expression name "${input.name}"`, {

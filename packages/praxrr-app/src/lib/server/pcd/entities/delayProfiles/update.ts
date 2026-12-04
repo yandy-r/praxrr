@@ -6,6 +6,7 @@ import type { PCDCache } from '$pcd/index.ts';
 import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import type { DelayProfilesRow, PreferredProtocol } from '$shared/pcd/display.ts';
 import { logger } from '$logger/logger.ts';
+import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
 
 interface UpdateDelayProfileInput {
   name: string;
@@ -36,11 +37,7 @@ export async function update(options: UpdateDelayProfileOptions) {
   const db = cache.kb;
 
   if (input.name !== current.name) {
-    const existing = await db
-      .selectFrom('delay_profiles')
-      .where((eb) => eb(eb.fn('lower', [eb.ref('name')]), '=', input.name.toLowerCase()))
-      .select('name')
-      .executeTakeFirst();
+    const existing = await findNameConflict(cache, 'delay_profiles', input.name, current.name);
 
     if (existing) {
       await logger.warn(`Duplicate delay profile name "${input.name}"`, {
