@@ -1,44 +1,27 @@
 <script lang="ts">
-  import FormInput from '$ui/form/FormInput.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import {
-    Info,
-    ArrowUpDown,
-    ArrowUp,
-    ArrowDown,
-    Layers,
-    Check,
-    LayoutGrid,
-    Settings,
-    User,
-    X,
-    Save,
-    Plus,
-    Loader2,
-  } from 'lucide-svelte';
-  import InfoModal from '$ui/modal/InfoModal.svelte';
+  import { Info, Save, Loader2 } from 'lucide-svelte';
   import StickyCard from '$ui/card/StickyCard.svelte';
   import Button from '$ui/button/Button.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import CustomGroupManager from '$ui/dropdown/CustomGroupManager.svelte';
-  import thanksGif from '$assets/thanks.gif';
-  import nggyuGif from '$assets/nggyu.gif';
-  import ScoringTable from './components/ScoringTable.svelte';
-  import SimulateButton from './components/SimulateButton.svelte';
   import { getPersistentSearchStore, type SearchStore } from '$lib/client/stores/search';
   import { onMount, tick } from 'svelte';
   import { page } from '$stores/page';
   import { enhance } from '$app/forms';
-  import { invalidateAll } from '$app/navigation';
   import { current, isDirty, initEdit, update } from '$lib/client/stores/dirty';
   import { alertStore } from '$alerts/store';
-  import { getArrAppMetadata, isArrAppType, type ArrAppType } from '$shared/arr/capabilities.ts';
   import type { CustomFormatScoring } from '$shared/pcd/display.ts';
   import type { PageData } from './$types';
+  import SimulateButton from './components/SimulateButton.svelte';
+  import ScoringDisplay from './components/ScoringDisplay.svelte';
+  import ScoringHelp from './components/ScoringHelp.svelte';
+  import {
+    buildCustomFormatScoresArray,
+    buildInitialData,
+    createBuiltInGroups,
+    getDefaultSortKey,
+    sortFormats,
+    type SortDirection,
+    type SortKey,
+  } from './scoringValues';
 
   export let data: PageData;
 
@@ -51,49 +34,8 @@
   let showInfoModal = false;
   let showOptionsInfoModal = false;
 
-  // Scoring data shape
-  interface ScoringFormData {
-    minimumScore: number;
-    upgradeUntilScore: number;
-    upgradeScoreIncrement: number;
-    customFormatScores: Record<string, Record<string, number | null>>;
-    customFormatEnabled: Record<string, Record<string, boolean>>;
-    [key: string]: unknown;
-  }
-
   // Build initial data from server
   $: initialData = buildInitialData(data.scoring);
-
-  function buildInitialData(scoring: typeof data.scoring): ScoringFormData {
-    if (!scoring) {
-      return {
-        minimumScore: 0,
-        upgradeUntilScore: 0,
-        upgradeScoreIncrement: 1,
-        customFormatScores: {},
-        customFormatEnabled: {},
-      };
-    }
-
-    const scores: Record<string, Record<string, number | null>> = {};
-    const enabled: Record<string, Record<string, boolean>> = {};
-
-    scoring.customFormats.forEach((cf: CustomFormatScoring) => {
-      scores[cf.name] = { ...cf.scores };
-      enabled[cf.name] = {};
-      scoring.arrTypes.forEach((arrType: string) => {
-        enabled[cf.name][arrType] = scores[cf.name][arrType] !== null;
-      });
-    });
-
-    return {
-      minimumScore: scoring.minimum_custom_format_score,
-      upgradeUntilScore: scoring.upgrade_until_score,
-      upgradeScoreIncrement: scoring.upgrade_score_increment,
-      customFormatScores: scores,
-      customFormatEnabled: enabled,
-    };
-  }
 
   // Initialize dirty tracking
   $: initEdit(initialData);
@@ -111,22 +53,7 @@
   let selectedLayer: 'user' | 'base' = data.canWriteToBase ? 'base' : 'user';
   let formElement: HTMLFormElement;
 
-  type SortKey = 'name' | ArrAppType;
-  type SortDirection = 'asc' | 'desc';
-
   let sortState: { key: SortKey; direction: SortDirection } | null = null;
-
-  function getArrSortKeys(arrTypes: string[]): ArrAppType[] {
-    return arrTypes.filter((arrType): arrType is ArrAppType => isArrAppType(arrType));
-  }
-
-  function getDefaultSortKey(arrTypes: string[]): SortKey {
-    const keys = getArrSortKeys(arrTypes);
-    if (keys.includes('radarr')) {
-      return 'radarr';
-    }
-    return keys[0] ?? 'name';
-  }
 
   // Tiling
   let tileColumns: number = 1;
@@ -143,47 +70,7 @@
   const GROUPING_STORAGE_KEY = 'scoring-selected-groups';
   const CUSTOM_GROUPS_STORAGE_KEY = 'scoring-custom-groups';
 
-  // Define built-in groups with their tags (order matters - first match wins)
-  const builtInGroups = [
-    { name: 'Audio', key: 'audio' as const, tags: ['audio'], custom: false },
-    { name: 'HDR/Colour', key: 'hdr' as const, tags: ['hdr', 'colour grade'], custom: false },
-    {
-      name: 'Release Group',
-      key: 'release-group' as const,
-      tags: ['release group', 'release groups'],
-      custom: false,
-    },
-    {
-      name: 'Release Group Tier',
-      key: 'release-group-tier' as const,
-      tags: ['release group tier', 'release group tiers'],
-      custom: false,
-    },
-    {
-      name: 'Streaming Service',
-      key: 'streaming-service' as const,
-      tags: ['streaming service'],
-      custom: false,
-    },
-    { name: 'Codec', key: 'codec' as const, tags: ['codec'], custom: false },
-    { name: 'Storage', key: 'storage' as const, tags: ['storage'], custom: false },
-    { name: 'Source', key: 'source' as const, tags: ['source'], custom: false },
-    {
-      name: 'Resolution',
-      key: 'resolution' as const,
-      tags: ['sd', '480p', '576p', '720p', '1080p', '2160p', '4k', '8k', 'resolution'],
-      custom: false,
-    },
-    { name: 'Indexer Flag', key: 'indexer-flag' as const, tags: ['flag'], custom: false },
-    { name: 'Edition', key: 'edition' as const, tags: ['edition'], custom: false },
-    {
-      name: 'Enhancement',
-      key: 'enhancement' as const,
-      tags: ['enhancement', 'enhancements'],
-      custom: false,
-    },
-    { name: 'Languages', key: 'languages' as const, tags: ['languages'], custom: false },
-  ];
+  const builtInGroups = createBuiltInGroups();
 
   // Custom groups from localStorage
   let customGroups: Array<{ name: string; key: string; tags: string[]; custom: boolean }> = [];
@@ -410,16 +297,6 @@
     isLoadingProfile = false;
   }
 
-  type IconCheckboxColor = 'accent' | 'blue' | 'green' | 'red' | 'neutral' | `#${string}` | `var(--${string})`;
-
-  function getArrTypeLabel(arrType: string): string {
-    return isArrAppType(arrType) ? getArrAppMetadata(arrType).label : arrType;
-  }
-
-  function getArrTypeColor(arrType: string): IconCheckboxColor {
-    return isArrAppType(arrType) ? getArrAppMetadata(arrType).conditionTargetCheckboxColor : '#3b82f6';
-  }
-
   $: scoring = data.scoring;
   // Compute filtered and sorted formats
   $: searchQuery = ($searchStore.query ?? '').trim().toLowerCase();
@@ -441,31 +318,6 @@
   // Apply default sort
   $: if (scoring && !sortState) {
     sortState = { key: getDefaultSortKey(scoring.arrTypes), direction: 'desc' };
-  }
-
-  // Build custom format scores array for form submission
-  function buildCustomFormatScoresArray(
-    currentScores: Record<string, Record<string, number | null>>,
-    initialScores: Record<string, Record<string, number | null>>
-  ): Array<{
-    customFormatName: string;
-    arrType: string;
-    score: number | null;
-  }> {
-    const result: Array<{ customFormatName: string; arrType: string; score: number | null }> = [];
-
-    for (const [cfName, arrTypeScores] of Object.entries(currentScores)) {
-      const initialScoresForFormat = initialScores[cfName] || {};
-
-      for (const [arrType, score] of Object.entries(arrTypeScores)) {
-        // Only include if different from initial
-        if (score !== initialScoresForFormat[arrType]) {
-          result.push({ customFormatName: cfName, arrType, score });
-        }
-      }
-    }
-
-    return result;
   }
 
   $: customFormatScoresPayload = JSON.stringify(
@@ -503,38 +355,6 @@
       // New sort key
       sortState = { key, direction: defaultDirection };
     }
-  }
-
-  function sortFormats(
-    formats: CustomFormatScoring[],
-    scores: Record<string, Record<string, number | null>>,
-    sortState: { key: SortKey; direction: SortDirection } | null
-  ) {
-    if (!sortState) return formats;
-
-    const sorted = [...formats].sort((a, b) => {
-      let aVal: string | number | null;
-      let bVal: string | number | null;
-
-      if (sortState.key === 'name') {
-        aVal = a.name?.toLowerCase() || '';
-        bVal = b.name?.toLowerCase() || '';
-        return sortState.direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-      } else {
-        // Sort by score for selected Arr app.
-        aVal = scores[a.name]?.[sortState.key] ?? null;
-        bVal = scores[b.name]?.[sortState.key] ?? null;
-
-        // Handle nulls - always put them at the end
-        if (aVal === null && bVal === null) return 0;
-        if (aVal === null) return 1;
-        if (bVal === null) return -1;
-
-        return sortState.direction === 'desc' ? bVal - aVal : aVal - bVal;
-      }
-    });
-
-    return sorted;
   }
 
   function groupFormats(formats: CustomFormatScoring[], selectedGroups: Set<GroupKey>) {
@@ -636,462 +456,40 @@
     <input type="hidden" name="layer" value={selectedLayer} />
   </form>
 
-  <div class="mt-6 space-y-6 md:px-4">
-    <!-- Profile-level Score Settings -->
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-      <div class="space-y-2">
-        <label for="minimumScore" class="block text-sm font-medium text-neutral-900 dark:text-neutral-100">
-          Minimum Score
-        </label>
-        <p class="text-xs text-neutral-600 dark:text-neutral-400">Minimum custom format score required to download</p>
-        <NumberInput
-          name="minimumScore"
-          value={minimumScore}
-          onchange={(v) => update('minimumScore', v)}
-          step={1}
-          font="mono"
-        />
-      </div>
-
-      <div class="space-y-2">
-        <label for="upgradeUntilScore" class="block text-sm font-medium text-neutral-900 dark:text-neutral-100">
-          Upgrade Until Score
-        </label>
-        <p class="text-xs text-neutral-600 dark:text-neutral-400">Stop upgrading when this score is reached</p>
-        <NumberInput
-          name="upgradeUntilScore"
-          value={upgradeUntilScore}
-          onchange={(v) => update('upgradeUntilScore', v)}
-          step={1}
-          font="mono"
-        />
-      </div>
-
-      <div class="space-y-2">
-        <label for="upgradeScoreIncrement" class="block text-sm font-medium text-neutral-900 dark:text-neutral-100">
-          Upgrade Score Increment
-        </label>
-        <p class="text-xs text-neutral-600 dark:text-neutral-400">Minimum score improvement needed to upgrade</p>
-        <NumberInput
-          name="upgradeScoreIncrement"
-          value={upgradeScoreIncrement}
-          onchange={(v) => update('upgradeScoreIncrement', v)}
-          step={1}
-          font="mono"
-        />
-      </div>
-    </div>
-
-    <!-- Custom Format Scoring -->
-
-    <ActionsBar className="md:w-full">
-      <SearchAction {searchStore} placeholder="Search custom formats..." responsive />
-      <ActionButton icon={ArrowUpDown} hasDropdown={true} dropdownPosition="right" label="Sort by">
-        <svelte:fragment slot="dropdown" let:dropdownPosition let:open>
-          <Dropdown position={dropdownPosition} mobilePosition="middle" minWidth="10rem" role="menu" label="Sort by">
-            <div role="presentation" class="py-1">
-              <button
-                tabindex="-1"
-                type="button"
-                role="menuitemradio"
-                aria-checked={sortState?.key === 'name'}
-                on:click={() => toggleSort('name', 'asc')}
-                class="flex w-full items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-700 {sortState?.key ===
-                'name'
-                  ? 'bg-neutral-50 dark:bg-neutral-700'
-                  : ''}"
-              >
-                <span class="text-neutral-700 dark:text-neutral-300">Name</span>
-                <IconCheckbox
-                  decorative
-                  checked={sortState?.key === 'name'}
-                  icon={sortState?.key === 'name' && sortState.direction === 'desc' ? ArrowDown : ArrowUp}
-                  color="blue"
-                  shape="circle"
-                />
-              </button>
-              {#each getArrSortKeys(scoring.arrTypes) as arrType}
-                <button
-                  tabindex="-1"
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={sortState?.key === arrType}
-                  on:click={() => toggleSort(arrType, 'desc')}
-                  class="flex w-full items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-700 {sortState?.key ===
-                  arrType
-                    ? 'bg-neutral-50 dark:bg-neutral-700'
-                    : ''}"
-                >
-                  <span class="text-neutral-700 dark:text-neutral-300">
-                    {getArrTypeLabel(arrType)}
-                  </span>
-                  <IconCheckbox
-                    decorative
-                    checked={sortState?.key === arrType}
-                    icon={sortState?.key === arrType && sortState.direction === 'asc' ? ArrowUp : ArrowDown}
-                    color={getArrTypeColor(arrType)}
-                    shape="circle"
-                  />
-                </button>
-              {/each}
-            </div>
-          </Dropdown>
-        </svelte:fragment>
-      </ActionButton>
-      <ActionButton icon={Layers} hasDropdown={true} popupRole="dialog" dropdownPosition="right" label="Group by">
-        <svelte:fragment slot="dropdown" let:dropdownPosition let:open>
-          <Dropdown position={dropdownPosition} mobilePosition="middle" minWidth="14rem" role="dialog" label="Group by">
-            <div role="presentation" class="py-1">
-              <button
-                type="button"
-                aria-pressed={selectedGroups.size === 0}
-                on:click={clearGrouping}
-                class="flex w-full items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-700 {selectedGroups.size ===
-                0
-                  ? 'bg-neutral-50 dark:bg-neutral-700'
-                  : ''}"
-              >
-                <span class="text-neutral-700 dark:text-neutral-300">No Grouping</span>
-                <IconCheckbox decorative checked={selectedGroups.size === 0} icon={Check} color="blue" shape="circle" />
-              </button>
-              {#each builtInGroups as group}
-                <button
-                  type="button"
-                  aria-pressed={selectedGroups.has(group.key)}
-                  on:click={() => toggleGroup(group.key)}
-                  class="flex w-full items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-700 {selectedGroups.has(
-                    group.key
-                  )
-                    ? 'bg-neutral-50 dark:bg-neutral-700'
-                    : ''}"
-                >
-                  <span class="text-neutral-700 dark:text-neutral-300">{group.name}</span>
-                  <IconCheckbox
-                    decorative
-                    checked={selectedGroups.has(group.key)}
-                    icon={Check}
-                    color="blue"
-                    shape="circle"
-                  />
-                </button>
-              {/each}
-            </div>
-            <CustomGroupManager
-              {customGroups}
-              {selectedGroups}
-              onAdd={addCustomGroup}
-              onDelete={deleteCustomGroup}
-              onToggle={toggleGroup}
-            />
-          </Dropdown>
-        </svelte:fragment>
-      </ActionButton>
-      <ActionButton icon={LayoutGrid} hasDropdown={true} dropdownPosition="right" label="Tile columns">
-        <svelte:fragment slot="dropdown" let:dropdownPosition let:open>
-          <Dropdown
-            position={dropdownPosition}
-            mobilePosition="middle"
-            minWidth="10rem"
-            role="menu"
-            label="Tile columns"
-          >
-            <div role="presentation" class="py-1">
-              {#each [1, 2, 3] as columns}
-                <button
-                  tabindex="-1"
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={tileColumns === columns}
-                  on:click={() => setTileColumns(columns)}
-                  class="flex w-full items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-700 {tileColumns ===
-                  columns
-                    ? 'bg-neutral-50 dark:bg-neutral-700'
-                    : ''}"
-                >
-                  <span class="text-neutral-700 dark:text-neutral-300">{columns} Column{columns > 1 ? 's' : ''}</span>
-                  <IconCheckbox decorative checked={tileColumns === columns} icon={Check} color="blue" shape="circle" />
-                </button>
-              {/each}
-            </div>
-          </Dropdown>
-        </svelte:fragment>
-      </ActionButton>
-      <ActionButton icon={Settings} hasDropdown={true} dropdownPosition="right" label="Display options">
-        <svelte:fragment slot="dropdown" let:dropdownPosition let:open>
-          <Dropdown
-            position={dropdownPosition}
-            mobilePosition="middle"
-            minWidth="14rem"
-            role="menu"
-            label="Display options"
-          >
-            <div role="presentation" class="py-1">
-              <button
-                tabindex="-1"
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={hideUnscoredFormats}
-                on:click={toggleHideUnscored}
-                class="flex w-full items-center justify-between gap-3 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-700 {hideUnscoredFormats
-                  ? 'bg-neutral-50 dark:bg-neutral-700'
-                  : ''}"
-              >
-                <span class="text-neutral-700 dark:text-neutral-300">Hide Unscored Formats</span>
-                <IconCheckbox decorative checked={hideUnscoredFormats} icon={Check} color="blue" shape="circle" />
-              </button>
-            </div>
-          </Dropdown>
-        </svelte:fragment>
-      </ActionButton>
-      <ActionButton icon={User} hasDropdown={true} popupRole="dialog" dropdownPosition="right" label="Profiles">
-        <svelte:fragment slot="dropdown" let:dropdownPosition let:open>
-          <Dropdown position={dropdownPosition} minWidth="16rem" role="dialog" label="Profiles">
-            <!-- Save current config form -->
-            <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
-              <div class="mb-2 text-xs font-medium text-neutral-700 dark:text-neutral-300">Save Current Settings</div>
-              <form on:submit|preventDefault={handleSaveProfile} class="space-y-2">
-                <FormInput
-                  label="Profile name"
-                  name="profileName"
-                  placeholder="Profile name"
-                  bind:value={newProfileName}
-                  hideLabel
-                  size="sm"
-                />
-                <Button
-                  type="submit"
-                  text="Save Profile"
-                  icon={Plus}
-                  variant="primary"
-                  size="xs"
-                  fullWidth
-                  disabled={!newProfileName.trim()}
-                />
-              </form>
-            </div>
-
-            <!-- Saved profiles list -->
-            <div class="py-1">
-              <!-- Default profile option -->
-              <div
-                class="group flex items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-700"
-              >
-                <button
-                  type="button"
-                  aria-pressed={currentProfileId === null}
-                  on:click={loadDefaultProfile}
-                  class="flex flex-1 items-center justify-between gap-3"
-                >
-                  <div class="flex-1 text-left">
-                    <div class="text-xs font-medium text-neutral-700 dark:text-neutral-300">Default</div>
-                  </div>
-                  <IconCheckbox
-                    decorative
-                    checked={currentProfileId === null}
-                    icon={Check}
-                    color="blue"
-                    shape="circle"
-                  />
-                </button>
-              </div>
-
-              {#if profiles.length > 0}
-                <div role="separator" class="border-t border-neutral-200 dark:border-neutral-700"></div>
-                {#each profiles as profile}
-                  <div
-                    class="group flex items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={currentProfileId === profile.id}
-                      on:click={() => loadProfile(profile.id)}
-                      class="flex flex-1 items-center justify-between gap-3"
-                    >
-                      <div class="flex-1 text-left">
-                        <div class="text-xs font-medium text-neutral-700 dark:text-neutral-300">
-                          {profile.name}
-                        </div>
-                      </div>
-                      <IconCheckbox
-                        decorative
-                        checked={currentProfileId === profile.id}
-                        icon={Check}
-                        color="blue"
-                        shape="circle"
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Delete profile {profile.name}"
-                      on:click|stopPropagation={() => deleteProfile(profile.id)}
-                      class="flex h-5 w-5 items-center justify-center rounded text-neutral-400 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400"
-                    >
-                      <X size={12} />
-                    </button>
-                  </div>
-                {/each}
-              {/if}
-            </div>
-          </Dropdown>
-        </svelte:fragment>
-      </ActionButton>
-    </ActionsBar>
-
-    <!-- Custom Format Scores Tables -->
-    {#if searchQuery === 'yandy-r'}
-      <div
-        class="flex items-center justify-center rounded-lg border border-neutral-200 bg-white p-8 dark:border-neutral-800 dark:bg-neutral-900"
-      >
-        <img src={thanksGif} alt="Thanks!" class="max-w-full" />
-      </div>
-    {:else if searchQuery === 'rickroll' || searchQuery === 'nevergonnagiveyouup'}
-      <div
-        class="flex items-center justify-center rounded-lg border border-neutral-200 bg-white p-8 dark:border-neutral-800 dark:bg-neutral-900"
-      >
-        <img src={nggyuGif} alt="Never gonna give you up" class="max-w-full" />
-      </div>
-    {:else if sortedCustomFormats.length === 0}
-      <div class="overflow-x-auto rounded-lg border border-neutral-200 dark:border-neutral-800">
-        <div class="px-6 py-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
-          {#if scoring.customFormats.length === 0}
-            No custom formats found
-          {:else}
-            No custom formats match your search
-          {/if}
-        </div>
-      </div>
-    {:else}
-      <div
-        class="grid gap-6"
-        class:grid-cols-1={tileColumns === 1}
-        class:grid-cols-2={tileColumns === 2}
-        class:grid-cols-3={tileColumns === 3}
-      >
-        {#each groupedFormats as group}
-          {#if group.formats.length > 0}
-            <div class="min-w-0">
-              <ScoringTable
-                formats={group.formats}
-                arrTypes={scoring.arrTypes}
-                {customFormatScores}
-                {customFormatEnabled}
-                {getArrTypeColor}
-                title={group.name}
-                on:scoreChange={handleScoreChange}
-                on:enabledChange={handleEnabledChange}
-              />
-            </div>
-          {/if}
-        {/each}
-      </div>
-    {/if}
-  </div>
+  <ScoringDisplay
+    {scoring}
+    {minimumScore}
+    {upgradeUntilScore}
+    {upgradeScoreIncrement}
+    {searchStore}
+    {searchQuery}
+    {sortState}
+    {selectedGroups}
+    {builtInGroups}
+    {customGroups}
+    {tileColumns}
+    {hideUnscoredFormats}
+    bind:newProfileName
+    {currentProfileId}
+    {profiles}
+    {sortedCustomFormats}
+    {groupedFormats}
+    {customFormatScores}
+    {customFormatEnabled}
+    {toggleSort}
+    {clearGrouping}
+    {toggleGroup}
+    {addCustomGroup}
+    {deleteCustomGroup}
+    {setTileColumns}
+    {toggleHideUnscored}
+    {handleSaveProfile}
+    {loadDefaultProfile}
+    {loadProfile}
+    {deleteProfile}
+    {handleScoreChange}
+    {handleEnabledChange}
+  />
 {/if}
 
-<InfoModal bind:open={showInfoModal} header="Custom Format Scoring">
-  <div class="space-y-4 text-sm text-neutral-600 dark:text-neutral-400">
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Custom Format Scores</div>
-      <div class="mt-1">
-        Each custom format can have different scores for different Arr types (Radarr, Sonarr). The score determines how
-        much a release is preferred when it matches the custom format.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Minimum Score</div>
-      <div class="mt-1">
-        The minimum total custom format score required for a release to be downloaded. Releases with scores below this
-        threshold will be rejected.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Upgrade Until Score</div>
-      <div class="mt-1">
-        Once a release reaches this score, the system will stop looking for upgrades. This prevents unnecessary upgrades
-        when you've already got a good quality release.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Upgrade Score Increment</div>
-      <div class="mt-1">
-        The minimum score improvement required to trigger an upgrade. This prevents minor upgrades that don't
-        significantly improve quality.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Positive vs Negative Scores</div>
-      <div class="mt-1">
-        Positive scores increase preference for releases matching the custom format. Negative scores decrease preference
-        or can block releases entirely when combined with the minimum score setting.
-      </div>
-    </div>
-  </div>
-</InfoModal>
-
-<InfoModal bind:open={showOptionsInfoModal} header="Display Options">
-  <div class="space-y-4 text-sm text-neutral-600 dark:text-neutral-400">
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Search</div>
-      <div class="mt-1">
-        Filter custom formats by name. The search is case-insensitive and matches any part of the format name.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Sort</div>
-      <div class="mt-1">
-        Sort custom formats by Name (A-Z), Radarr score, or Sonarr score. Click the same option again to reverse the
-        sort direction (ascending ↑ or descending ↓). Formats with no score are always shown at the end.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Grouping</div>
-      <div class="mt-1">
-        Organize custom formats into separate tables based on their tags. You can select multiple groups at once.
-        Available groups include Audio, HDR/Colour, Release Group, Codec, Resolution, and more. Formats that don't match
-        any selected group appear in the "Other" table. If a format matches multiple groups, it appears in the first
-        matching group only.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Custom Groups</div>
-      <div class="mt-1">
-        Create your own custom groups by entering a name and comma-separated tags at the bottom of the Grouping
-        dropdown. Your custom groups are saved to your browser and can be deleted at any time. Custom groups work the
-        same as built-in groups - formats are assigned to the first matching group based on their tags.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Tiling</div>
-      <div class="mt-1">
-        Display tables in 1, 2, or 3 columns. This is especially useful when using grouping to view multiple format
-        categories side-by-side.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Hide Unscored Formats</div>
-      <div class="mt-1">
-        Hide custom formats that have no score assigned for any Arr type. This helps focus on formats that are currently
-        being used in your quality profile.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Profiles</div>
-      <div class="mt-1">
-        Save your current display configuration (search, sort, grouping, custom groups, tiling, and options) as a named
-        profile. Load saved profiles to quickly switch between different views. The "Default" profile resets everything
-        to the baseline configuration. Profiles are stored in your browser and automatically uncheck when you modify any
-        settings.
-      </div>
-    </div>
-  </div>
-</InfoModal>
+<ScoringHelp bind:showInfoModal bind:showOptionsInfoModal />
