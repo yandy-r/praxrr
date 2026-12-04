@@ -16,7 +16,7 @@
   import { Save, Trash2, ChevronDown } from 'lucide-svelte';
   import Dropdown from '$ui/dropdown/Dropdown.svelte';
   import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
-  import { isDirty, initEdit, initCreate, update } from '$lib/client/stores/dirty';
+  import { isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
   import type { ArrType } from '$shared/pcd/types.ts';
   import type { QualityDefinitionsConfig, QualityDefinitionEntry } from '$shared/pcd/display.ts';
 
@@ -585,6 +585,7 @@
           alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
         } else if (result.type === 'redirect') {
           alertStore.add('success', 'Quality definitions deleted');
+          markClean();
         }
         await formUpdate();
         deleting = false;

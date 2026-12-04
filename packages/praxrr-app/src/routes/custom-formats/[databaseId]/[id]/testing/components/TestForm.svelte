@@ -8,7 +8,7 @@
   import StickyCard from '$ui/card/StickyCard.svelte';
   import Button from '$ui/button/Button.svelte';
   import { Trash2, Loader2, Save, X } from 'lucide-svelte';
-  import { isDirty, initEdit, initCreate, update, clear } from '$lib/client/stores/dirty';
+  import { isDirty, initEdit, initCreate, update, clear, markClean } from '$lib/client/stores/dirty';
 
   // Props
   export let mode: 'create' | 'edit';
@@ -239,6 +239,7 @@
             alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
           } else if (result.type === 'redirect') {
             alertStore.add('success', 'Test case deleted');
+            markClean();
           }
           await formUpdate();
           deleting = false;

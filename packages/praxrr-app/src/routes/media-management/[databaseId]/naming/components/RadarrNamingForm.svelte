@@ -9,7 +9,7 @@
   import Toggle from '$ui/toggle/Toggle.svelte';
   import { alertStore } from '$alerts/store';
   import { Save, Trash2, Info } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
   import type { RadarrNamingRow } from '$shared/pcd/display.ts';
   import { RADARR_COLON_REPLACEMENT_OPTIONS, type RadarrColonReplacementFormat } from '$shared/pcd/mediaManagement.ts';
   import { resolveRadarrFormat, getRadarrTokenCategories } from '$shared/pcd/namingTokens.ts';
@@ -270,6 +270,7 @@
           alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
         } else if (result.type === 'redirect') {
           alertStore.add('success', 'Naming config deleted');
+          markClean();
         }
         await formUpdate();
         deleting = false;

@@ -23,7 +23,7 @@
   import type { SectionTierMap } from '$shared/complexity/tiers.ts';
   import type { components } from '$api/v1.d.ts';
   import { alertStore } from '$alerts/store';
-  import { current, isDirty, initEdit, initCreate, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
   import DependencyImpact from '$ui/graph/DependencyImpact.svelte';
   import { formatCascadeSummary } from '$ui/graph/cascadeSummary.ts';
 
@@ -318,6 +318,7 @@
               alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
             } else if (result.type === 'redirect') {
               alertStore.add('success', 'Custom format deleted');
+              markClean();
             }
             await formUpdate();
             deleting = false;
