@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
   import MediaSettingsForm from '../../components/MediaSettingsForm.svelte';
   import DirtyModal from '$ui/modal/DirtyModal.svelte';
   import PageTitle from '$ui/meta/PageTitle.svelte';
@@ -8,6 +9,12 @@
 </script>
 
 <PageTitle parts={[data.mediaSettingsConfig.name, 'Radarr Media Settings', data.currentDatabase.name]} />
+
+<EntityBundleActions
+  databaseId={data.currentDatabase.id}
+  entityType="radarr_media_settings"
+  name={data.mediaSettingsConfig.name}
+/>
 
 <MediaSettingsForm
   mode="edit"

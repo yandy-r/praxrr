@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
   import RadarrNamingForm from '../../components/RadarrNamingForm.svelte';
   import DirtyModal from '$ui/modal/DirtyModal.svelte';
   import PageTitle from '$ui/meta/PageTitle.svelte';
@@ -8,6 +9,8 @@
 </script>
 
 <PageTitle parts={[data.namingConfig.name, 'Radarr Naming', data.currentDatabase.name]} />
+
+<EntityBundleActions databaseId={data.currentDatabase.id} entityType="radarr_naming" name={data.namingConfig.name} />
 
 <RadarrNamingForm
   mode="edit"

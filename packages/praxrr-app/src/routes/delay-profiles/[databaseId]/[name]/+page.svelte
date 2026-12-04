@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
   import { goto } from '$app/navigation';
   import DelayProfileForm from '../components/DelayProfileForm.svelte';
   import DirtyModal from '$ui/modal/DirtyModal.svelte';
@@ -27,6 +28,13 @@
 </svelte:head>
 
 <div class="p-4 md:p-8">
+  <div class="mb-4">
+    <EntityBundleActions
+      databaseId={data.currentDatabase.id}
+      entityType={'delay_profile'}
+      name={data.delayProfile.name}
+    />
+  </div>
   <DelayProfileForm
     mode="edit"
     databaseName={data.currentDatabase.name}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
   import MetadataProfileForm from '../components/MetadataProfileForm.svelte';
   import DirtyModal from '$ui/modal/DirtyModal.svelte';
   import { goto } from '$app/navigation';
@@ -16,6 +17,13 @@
 </svelte:head>
 
 <div class="p-4 md:p-8">
+  <div class="mb-4">
+    <EntityBundleActions
+      databaseId={data.currentDatabase.id}
+      entityType={'lidarr_metadata_profile'}
+      name={data.currentProfile.name}
+    />
+  </div>
   <MetadataProfileForm
     mode="edit"
     databaseName={data.currentDatabase.name}
