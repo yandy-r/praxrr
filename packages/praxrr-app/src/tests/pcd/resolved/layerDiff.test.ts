@@ -10,9 +10,6 @@
 // fixes, which cannot be exercised without a real cache/query surface.
 
 import { assertEquals, assertRejects } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 import type {
   PortableCustomFormat,
   PortableDelayProfile,
@@ -20,7 +17,6 @@ import type {
   PortableQualityDefinitions,
   PortableQualityProfile,
 } from '$shared/pcd/portable.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
 import type { PcdOpHistoryWithOp } from '$db/queries/pcdOpHistory.ts';
@@ -32,6 +28,7 @@ import {
   PORTABLE_ARRAY_KEY_STRATEGIES,
   readEntityOrNull,
 } from '$pcd/resolved/layerDiff.ts';
+import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 function buildQualityProfile(overrides: Partial<PortableQualityProfile> = {}): PortableQualityProfile {
   return {
@@ -250,30 +247,6 @@ Deno.test('computeUserOverrides: identical base and resolved entities produce no
 
   assertEquals(computeUserOverrides(base, resolved), []);
 });
-
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
 
 // Complete schema (mirrors readers.test.ts's fixture) -- a present row round-trips
 // through both of serializeRegularExpression's queries without error.

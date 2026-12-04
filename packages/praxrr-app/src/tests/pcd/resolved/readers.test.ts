@@ -1,8 +1,5 @@
 import { assert, assertEquals, assertRejects } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import {
   isReaderNotFoundMessage,
@@ -13,35 +10,12 @@ import {
   ResolvedConfigValidationError,
   ResolvedEntityNotFoundError,
 } from '$pcd/resolved/readers.ts';
+import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Mirrors parityMapApi.test.ts's fixture recipe: an in-memory PCDCache built from
 // hand-written CREATE TABLE/INSERT statements covering only the tables the readers
 // under test touch. `isBuilt: () => true` is not needed here since readers.ts never
 // calls it -- only `cache.kb` is exercised.
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
-
 const SCHEMA_AND_DATA_SQL = `
 CREATE TABLE regular_expressions (
   name TEXT PRIMARY KEY,

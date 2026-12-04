@@ -1,9 +1,4 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { PCDCache } from '$pcd/index.ts';
 import { deleteCache, setCache } from '$pcd/database/registry.ts';
 import { arrSyncQueries, type MediaManagementSyncData } from '$db/queries/arrSync.ts';
 import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
@@ -13,39 +8,16 @@ import { BaseArrClient } from '$arr/base.ts';
 import type { ArrQualityDefinition } from '$arr/types.ts';
 import { MediaManagementSyncer } from '$sync/mediaManagement/syncer.ts';
 import { getQualityApiMappings, list } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
+import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const QUALITY_LOOKUP_MISSING_WARNING_REASON =
   'Quality entries are filtered out when quality_api_mappings reference unknown API quality names';
 const LIDARR_QUALITY_SKIP_REASON =
   'Lidarr quality definition sync applies only to entries with Lidarr mappings and matching Lidarr definitions';
 
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
 interface CapturedLog {
   message: string;
   options?: LogOptions;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
 }
 
 function cloneQualityDefinitions(definitions: ArrQualityDefinition[]): ArrQualityDefinition[] {

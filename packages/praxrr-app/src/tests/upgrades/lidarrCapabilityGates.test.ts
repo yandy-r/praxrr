@@ -5,7 +5,6 @@ import type { RenameSettings } from '$db/queries/arrRenameSettings.ts';
 import { arrRenameSettingsQueries } from '$db/queries/arrRenameSettings.ts';
 import { upgradeConfigsQueries } from '$db/queries/upgradeConfigs.ts';
 import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobQueueRecord, JobSource, JobType } from '$jobs/queueTypes.ts';
 import type { UpgradeConfig } from '$shared/upgrades/filters.ts';
 import {
   supportsArrWorkflow,
@@ -19,23 +18,7 @@ import { getUnsupportedSyncSectionReason } from '$lib/server/sync/mappings.ts';
 
 import '$jobs/handlers/arrRename.ts';
 import '$jobs/handlers/arrUpgrade.ts';
-
-function createInstance(id: number, type: ArrInstance['type']): ArrInstance {
-  const now = new Date().toISOString();
-  return {
-    id,
-    name: `${type}-${id}`,
-    type,
-    external_url: null,
-    url: 'http://127.0.0.1:8989',
-    api_key: `${type}-key`,
-    api_key_fingerprint: null,
-    tags: null,
-    enabled: 1,
-    created_at: now,
-    updated_at: now,
-  };
-}
+import { createInstance, createJob } from '../helpers/jobFixtures.ts';
 
 function createRenameSettings(instanceId: number, enabled: boolean): RenameSettings {
   const now = new Date().toISOString();
@@ -66,25 +49,6 @@ function createUpgradeConfig(instanceId: number, enabled: boolean): UpgradeConfi
     filters: [],
     currentFilterIndex: 0,
     lastRunAt: null,
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
-function createJob(jobType: JobType, instanceId: number, source: JobSource): JobQueueRecord {
-  const now = new Date().toISOString();
-  return {
-    id: instanceId,
-    jobType,
-    status: 'queued',
-    runAt: now,
-    payload: { instanceId },
-    source,
-    dedupeKey: null,
-    cooldownUntil: null,
-    attempts: 0,
-    startedAt: null,
-    finishedAt: null,
     createdAt: now,
     updatedAt: now,
   };

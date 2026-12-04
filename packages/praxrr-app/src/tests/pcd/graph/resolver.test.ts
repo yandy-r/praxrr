@@ -1,12 +1,9 @@
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { buildDependencyGraph, getImpact } from '$pcd/graph/resolver.ts';
 import { GraphNodeNotFoundError, IMPACT_MAX_DEPTH } from '$pcd/graph/types.ts';
 import type { DependencyGraph, GraphNode, NodeKind } from '$pcd/graph/types.ts';
+import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Resolver behaviour guard for the read-only dependency graph. The fixture is a single
 // connected component wired through every edge family the resolver traverses:
@@ -16,24 +13,6 @@ import type { DependencyGraph, GraphNode, NodeKind } from '$pcd/graph/types.ts';
 //   E4 quality_definition 'QD SDTV' -> quality 'SDTV'        (radarr)
 // Plus an orphan custom_format 'CF Orphan' (no edges) and an unreferenced quality row
 // 'REGIONAL' that must never surface as a node (leaf kinds only appear inside edges).
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({ dialect: new DenoSqlite3Dialect({ database: db }) });
-  db.exec(schemaAndDataSql);
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
-
 const SCHEMA_AND_DATA_SQL = `
 CREATE TABLE custom_formats (
   id INTEGER PRIMARY KEY,

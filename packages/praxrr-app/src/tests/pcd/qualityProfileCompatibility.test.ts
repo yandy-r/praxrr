@@ -7,41 +7,13 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { PCDCache } from '$pcd/index.ts';
 import type { ArrAppType } from '$shared/arr/capabilities.ts';
 import {
   computeCompatibleProfileNames,
   computeProfileCompatibility,
 } from '$pcd/entities/qualityProfiles/compatibility.ts';
 import { list } from '$pcd/entities/qualityProfiles/list.ts';
-
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
+import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 // Fixture profiles cover the two compatibility bases in computeCompatibleProfileNames:
 // - Video-Profile / Audio-Profile / Legacy-Lidarr-Profile exercise the enabled-qualities path.

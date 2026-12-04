@@ -17,10 +17,6 @@
 /// <reference path="../../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { setCache, deleteCache } from '$pcd/database/registry.ts';
 import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
@@ -36,6 +32,7 @@ import {
 } from '../../../routes/api/v1/pcd/[databaseId]/resolved/[entityType]/[name]/diff/+server.ts';
 import { resetPreviewCreateRateLimitForTests } from '$sync/preview/limits.ts';
 import type { components } from '$api/v1.d.ts';
+import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 type ResolvedEntityState = components['schemas']['ResolvedEntityState'];
 
@@ -68,11 +65,6 @@ function buildAuthenticatedLocals() {
   };
 }
 
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
 // Same tables/rows as resolvedConfigApi.test.ts's SCHEMA_AND_DATA_SQL, plus a tag row so
 // the equivalence check also exercises the entity's nested-array field, not just scalars.
 const SCHEMA_AND_DATA_SQL = `
@@ -102,25 +94,6 @@ INSERT INTO regular_expression_tags (regular_expression_name, tag_name) VALUES
   ('Sample RE', 'important');
 `;
 
-function createCacheFixture(): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(SCHEMA_AND_DATA_SQL);
-
-  return {
-    cache: { kb, isBuilt: () => true } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
-
 function buildArrInstanceFixture(id: number): ArrInstance {
   return {
     id,
@@ -138,7 +111,7 @@ function buildArrInstanceFixture(id: number): ArrInstance {
 }
 
 async function withFixture(databaseId: number, fn: (cache: PCDCache) => Promise<void>): Promise<void> {
-  const fixture = createCacheFixture();
+  const fixture = createCacheFixture(SCHEMA_AND_DATA_SQL, { isBuilt: true });
   setCache(databaseId, fixture.cache);
 
   const restores: Restore[] = [];

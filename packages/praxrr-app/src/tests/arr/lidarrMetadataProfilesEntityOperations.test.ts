@@ -1,7 +1,4 @@
 import { assertEquals, assertExists, assertRejects } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { PCDCache as RuntimePCDCache } from '$pcd/database/cache.ts';
@@ -23,37 +20,14 @@ import {
 } from '../../routes/api/v1/pcd/[databaseId]/lidarr-metadata-profiles/[id]/+server.ts';
 import { POST as importPortablePost } from '../../routes/api/v1/pcd/import/+server.ts';
 import { GET as exportPortableGet } from '../../routes/api/v1/pcd/export/+server.ts';
+import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const DATABASE_ID = 2401;
-
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
 
 interface WriteHarness {
   cache: RuntimePCDCache;
   operations: PcdOp[];
   cleanup: () => Promise<void>;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
 }
 
 function baseMetadataProfilesSchema(extraInserts = ''): string {

@@ -1,8 +1,5 @@
 import { assertEquals, assertExists } from '@std/assert';
 import { isRedirect } from '@sveltejs/kit';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { PCDCache as RuntimePCDCache } from '$pcd/database/cache.ts';
@@ -21,15 +18,11 @@ import { actions as namingNewActions } from '../../routes/media-management/[data
 import { load as namingLidarrLoad } from '../../routes/media-management/[databaseId]/naming/lidarr/[name]/+page.server.ts';
 import { POST as importPortablePost } from '../../routes/api/v1/pcd/import/+server.ts';
 import { GET as exportPortableGet } from '../../routes/api/v1/pcd/export/+server.ts';
+import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const ROUTE_DATABASE_ID = 2244;
 const IMPORT_EXPORT_DATABASE_ID = 2245;
 const SYNC_DATABASE_ID = 2246;
-
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
 
 interface WriteHarness {
   cache: RuntimePCDCache;
@@ -68,25 +61,6 @@ async function withMutedLogger<T>(fn: () => Promise<T>): Promise<T> {
     logger.info = originalInfo;
     logger.error = originalError;
   }
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
 }
 
 function baseMediaManagementSchema(extraInserts = ''): string {

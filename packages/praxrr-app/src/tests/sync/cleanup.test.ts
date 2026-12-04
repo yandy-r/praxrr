@@ -12,10 +12,10 @@ import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.
 import type { TrashGuideEntityCache } from '$db/queries/trashGuideEntityCache.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { clearAllCaches, setCache } from '$pcd/database/registry.ts';
-import { logger } from '$logger/logger.ts';
 import { deleteStaleItems, executeCleanup, NO_LONGER_STALE_REASON, scanForStaleItems } from '$sync/cleanup.ts';
 import { arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
 import type { ArrManagedEntity, ManagedEntityType } from '$db/queries/arrManagedEntities.ts';
+import { withNoopLogger } from '../helpers/noopLogger.ts';
 
 const INSTANCE_ID = 3;
 const INSTANCE_TYPE = 'radarr';
@@ -34,28 +34,6 @@ function makeEntityCache(overrides: Partial<TrashGuideEntityCache>): TrashGuideE
     contentHash: 'hash',
     fetchedAt: '2025-01-01T00:00:00.000Z',
     ...overrides,
-  };
-}
-
-function withNoopLogger(): () => void {
-  const originalWarn = logger.warn;
-  const originalInfo = logger.info;
-  const originalError = logger.error;
-  const originalDebug = logger.debug;
-  const originalErrorWithTrace = logger.errorWithTrace;
-
-  logger.warn = async () => {};
-  logger.info = async () => {};
-  logger.error = async () => {};
-  logger.debug = async () => {};
-  logger.errorWithTrace = async () => {};
-
-  return () => {
-    logger.warn = originalWarn;
-    logger.info = originalInfo;
-    logger.error = originalError;
-    logger.debug = originalDebug;
-    logger.errorWithTrace = originalErrorWithTrace;
   };
 }
 

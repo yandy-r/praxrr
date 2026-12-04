@@ -1,14 +1,11 @@
 import { assertEquals } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import type { ArrInstance } from '$db/queries/arrInstances.ts';
 import { logger } from '$logger/logger.ts';
 import type { EntityChange } from '$sync/preview/types.ts';
 import type { LiveDiffResult } from '$pcd/resolved/liveDiff.ts';
 import { compareAcrossInstances, type CompareDeps } from '$pcd/resolved/compare.ts';
+import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Mirrors readers.test.ts's fixture recipe: an in-memory PCDCache built from
 // hand-written CREATE TABLE/INSERT statements covering only the tables the compared
@@ -16,30 +13,6 @@ import { compareAcrossInstances, type CompareDeps } from '$pcd/resolved/compare.
 // `cache.kb` (via readResolvedEntity), so a real fixture is used instead of stubbing
 // readResolvedEntity -- only `computeLiveDiff`/`registerPreviewCreateAttempt` (bare
 // named function exports, unpatchable ESM bindings) are injected via `deps`.
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
-
 const SCHEMA_AND_DATA_SQL = `
 CREATE TABLE regular_expressions (
   name TEXT PRIMARY KEY,
