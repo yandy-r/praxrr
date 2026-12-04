@@ -4,7 +4,7 @@
   import { Save, Wifi, Trash2, Eraser, Loader2, Eye, EyeOff, Copy } from 'lucide-svelte';
   import CleanupModal from './CleanupModal.svelte';
   import { alertStore } from '$alerts/store';
-  import { isDirty, initEdit, update, current, clear } from '$lib/client/stores/dirty';
+  import { isDirty, initEdit, update, current, clear, markClean } from '$lib/client/stores/dirty';
   import { isValidExternalUrl } from '$lib/client/validation/arrUrls.ts';
   import type { ArrInstance } from '$db/queries/arrInstances.ts';
   import { page } from '$stores/page';
@@ -719,6 +719,7 @@
           alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
         } else if (result.type === 'redirect') {
           alertStore.add('success', 'Instance deleted successfully');
+          markClean();
         }
         await update();
         deleting = false;

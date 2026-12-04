@@ -3,7 +3,7 @@
   import { enhance } from '$app/forms';
   import { Save, Trash2, Eye, EyeOff, Copy } from 'lucide-svelte';
   import { alertStore } from '$alerts/store';
-  import { isDirty, initEdit, initCreate, update, current, clear } from '$lib/client/stores/dirty';
+  import { isDirty, initEdit, initCreate, update, current, clear, markClean } from '$lib/client/stores/dirty';
   import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
   import FormInput from '$ui/form/FormInput.svelte';
   import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
@@ -553,6 +553,7 @@
           alertStore.add('error', (result.data as { error?: string }).error || 'Failed to unlink database');
         } else if (result.type === 'redirect') {
           alertStore.add('success', 'Database unlinked successfully');
+          markClean();
         }
         await update();
         deleting = false;

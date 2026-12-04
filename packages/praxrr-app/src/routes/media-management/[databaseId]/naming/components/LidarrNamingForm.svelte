@@ -9,7 +9,7 @@
   import Toggle from '$ui/toggle/Toggle.svelte';
   import { alertStore } from '$alerts/store';
   import { Save, Trash2, Info } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
   import type { LidarrNamingRow } from '$shared/pcd/display.ts';
   import { SONARR_COLON_REPLACEMENT_OPTIONS } from '$shared/pcd/mediaManagement.ts';
 
@@ -279,6 +279,7 @@
           alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
         } else if (result.type === 'redirect') {
           alertStore.add('success', 'Naming config deleted');
+          markClean();
         }
         await formUpdate();
         deleting = false;
