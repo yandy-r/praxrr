@@ -845,6 +845,8 @@ Deno.test('trashGuideSync handler schedules a retry for transient git/network fa
       assertFalse(result.output?.includes(message) ?? false, `output leak for "${message}"`);
       assertFalse(evidence.failure?.message?.includes(message) ?? false, `error leak for "${message}"`);
       assertEquals(typeof result.rescheduleAt, 'string', `rescheduleAt type for "${message}"`);
+      // A bounded retry of this run keeps the queue row's attempt count (YAN-1709).
+      assertEquals(result.status === 'failure' && result.retry, true, `retry flag for "${message}"`);
       assertEquals(warnCalls, 1, `warn count for "${message}"`);
       assertEquals(errorCalls, 1, `error count for "${message}"`);
     }
@@ -999,6 +1001,8 @@ Deno.test('trashGuideSync handler stops retrying transient failures at the attem
     assertEquals(result.status, 'failure');
     assertEquals(evidence.failure?.code, 'network');
     assertEquals(counters.warnCalls(), 0);
+    // At the ceiling the run is over: the next scheduled slot is a new run, so attempts reset.
+    assertEquals(result.status === 'failure' && result.retry, undefined);
     assertEquals(typeof result.rescheduleAt, 'string');
     const deltaMinutes = (Date.parse(result.rescheduleAt as string) - before) / 60_000;
     assertAlmostEquals(deltaMinutes, 60, 1);

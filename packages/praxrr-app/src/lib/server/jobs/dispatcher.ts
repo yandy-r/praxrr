@@ -281,6 +281,7 @@ class JobDispatcher {
         jobQueueQueries.reschedule(job.id, result.rescheduleAt, job.cooldownUntil, {
           payload: result.reschedulePayload,
           source: result.rescheduleSource,
+          keepAttempts: result.status === 'failure' && result.retry === true,
         });
         rescheduled = true;
         nextRunAt = result.rescheduleAt;

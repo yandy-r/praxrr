@@ -72,3 +72,37 @@ migratedTest('reschedule without options keeps the existing source and payload',
   assertEquals(row?.source, 'manual');
   assertEquals(row?.payload, { sourceId: 7, trigger: 'manual', runToken: 'tok-manual' });
 });
+
+// YAN-1709: attempts count claims of the current run only.
+migratedTest('reschedule resets attempts unless keepAttempts is set', () => {
+  const id = createManualRunningJob('trashguide.sync:9');
+  db.execute(`UPDATE job_queue SET attempts = 2 WHERE id = ?`, id);
+
+  jobQueueQueries.reschedule(id, '2026-03-01T01:00:00.000Z', null, { keepAttempts: true });
+  assertEquals(jobQueueQueries.getById(id)?.attempts, 2);
+
+  jobQueueQueries.reschedule(id, '2026-03-01T02:00:00.000Z');
+  assertEquals(jobQueueQueries.getById(id)?.attempts, 0);
+});
+
+migratedTest('upsertScheduled resets attempts when it re-arms an existing slot', () => {
+  const dedupeKey = 'trashguide.sync:10';
+  const id = jobQueueQueries.create({
+    jobType: 'trashguide.sync',
+    runAt: '2026-03-01T00:00:00.000Z',
+    payload: { sourceId: 10, trigger: 'scheduled', runToken: 'tok-10' },
+    source: 'schedule',
+    dedupeKey,
+  });
+  db.execute(`UPDATE job_queue SET attempts = 5, status = 'failed' WHERE id = ?`, id);
+
+  const row = jobQueueQueries.upsertScheduled({
+    jobType: 'trashguide.sync',
+    runAt: '2026-03-01T01:00:00.000Z',
+    payload: { sourceId: 10, trigger: 'scheduled', runToken: 'tok-10' },
+    dedupeKey,
+  });
+  assertEquals(row.id, id);
+  assertEquals(row.status, 'queued');
+  assertEquals(row.attempts, 0);
+});
