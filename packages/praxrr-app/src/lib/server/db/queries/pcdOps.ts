@@ -26,7 +26,7 @@ export interface PcdOp {
   updated_at: string;
 }
 
-interface CreatePcdOpInput {
+export interface CreatePcdOpInput {
   databaseId: number;
   origin: PcdOpOrigin;
   state: PcdOpState;

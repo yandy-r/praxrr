@@ -28,7 +28,7 @@ const BAND_RANK: Readonly<Record<MeasurableHealthBand, number>> = {
   'needs-review': 2,
 };
 
-type MeasurableHealthBand = Exclude<HealthBand, 'unknown'>;
+export type MeasurableHealthBand = Exclude<HealthBand, 'unknown'>;
 
 /** The persisted subset consumed by the pure policy. */
 export interface HealthDegradationCriterionSnapshot {
@@ -54,7 +54,7 @@ export interface HealthDegradationSnapshot {
   readonly generatedAt: string;
 }
 
-interface HealthDegradedCriterionContext {
+export interface HealthDegradedCriterionContext {
   readonly id: CriterionId;
   readonly label: string;
   readonly previousScore: number | null;
@@ -87,7 +87,7 @@ export interface HealthDegradedEvent {
   readonly detailsPath: string;
 }
 
-type HealthDegradationIncomparableReason =
+export type HealthDegradationIncomparableReason =
   | 'no-baseline'
   | 'invalid-identity'
   | 'different-instance'
@@ -109,7 +109,7 @@ export type HealthDegradationAssessment =
   | { readonly kind: 'recovery'; readonly pointGain: number }
   | { readonly kind: 'degradation'; readonly event: HealthDegradedEvent };
 
-interface HealthDegradedNotificationProjection {
+export interface HealthDegradedNotificationProjection {
   readonly title: string;
   readonly message: string;
   readonly embed: DiscordEmbed;

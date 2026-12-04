@@ -19,14 +19,14 @@ export const GOAL_DECISION_LOG_EVENT = 'quality_goal.applied' as const;
 export const GOAL_DECISION_LOG_MAX_DECISIONS = 50;
 export const GOAL_DECISION_LOG_MAX_IDENTIFIER_LENGTH = 128;
 
-interface GoalDecisionLogInput {
+export interface GoalDecisionLogInput {
   readonly databaseId: number;
   readonly profileName: string;
   readonly presetId: string;
   readonly plan: GoalPlan;
 }
 
-interface GoalDecisionLogReason {
+export interface GoalDecisionLogReason {
   readonly code: string;
   readonly category: GoalCategory | null;
   readonly ruleId: string;
@@ -35,7 +35,7 @@ interface GoalDecisionLogReason {
   readonly ceiling: GoalCeilingRelation | null;
 }
 
-interface GoalDecisionLogDecision {
+export interface GoalDecisionLogDecision {
   readonly customFormatName: string;
   readonly score: number;
   readonly reason: GoalDecisionLogReason;
