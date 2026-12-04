@@ -1,6 +1,10 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
+  import { get } from 'svelte/store';
   import { afterNavigate } from '$app/navigation';
   import { alertStore } from '$alerts/store';
+  import { eventsStore } from '$stores/events';
+  import type { LiveJobFinishedEvent } from '$shared/events/types';
   import type { PageData } from './$types';
   import type { GitStatus, RepoInfo, IncomingChanges } from '$utils/git/types';
   import type { DraftEntityChange } from './components/types';
@@ -26,7 +30,9 @@
     requestExport,
     requestDropChanges,
     reportExportRepair,
+    requestPullResult,
   } from './components/changesRequests';
+  import { PullJobWatcher, classifyPullJobOutcome } from './components/pullJobWatcher';
   import ChangesDisplay from './components/ChangesDisplay.svelte';
 
   type IncomingPreview = components['schemas']['IncomingPreview'];
@@ -63,6 +69,7 @@
   let previewStale = false;
   let previewGeneration = 0;
   let previewedDatabaseId = data.database.id;
+  let pullWatcher: PullJobWatcher | null = null;
 
   $: isDeveloper = data.isDeveloper;
   $: hasIncomingChanges = incomingChanges?.hasUpdates ?? false;
@@ -116,9 +123,12 @@
   }
 
   afterNavigate(() => {
+    stopPullWatch();
     resetIncomingPreview();
     fetchChanges();
   });
+
+  onDestroy(stopPullWatch);
 
   function toggleAll() {
     if (allSelected) {
@@ -330,8 +340,23 @@
     showDropModal = false;
   }
 
+  function stopPullWatch() {
+    pullWatcher?.dispose();
+    pullWatcher = null;
+  }
+
   async function handlePull() {
     pulling = true;
+    stopPullWatch();
+    const databaseId = data.database.id;
+    // Listen before the request so a run that finishes before the action responds is not missed.
+    const watcher = new PullJobWatcher(
+      (fn) => eventsStore.on('job.finished', fn),
+      databaseId,
+      (fn) => eventsStore.onResync(fn)
+    );
+    pullWatcher = watcher;
+    let tracking = false;
     try {
       const response = await fetch('?/pull', {
         method: 'POST',
@@ -345,6 +370,8 @@
       const alreadyRunning = result?.data?.alreadyRunning || result?.alreadyRunning;
       const queued = result?.data?.queued || result?.queued;
       const queuedJobId = result?.data?.job?.id ?? result?.job?.id;
+      const requestedAt = result?.data?.requestedAt ?? null;
+      const jobId = Number(queuedJobId);
 
       if (isSuccess && !errorMsg) {
         incomingPreview = null;
@@ -356,14 +383,52 @@
         } else {
           alertStore.add('success', 'Sync requested');
         }
+        // A stopped stream (auth stop, session expiry) delivers no events, so refresh right away instead.
+        const liveEvents = get(eventsStore.status) !== 'stopped';
+        if (liveEvents && Number.isSafeInteger(jobId) && jobId > 0 && pullWatcher === watcher) {
+          // The Incoming list refreshes when this job finishes (YAN-1688), not before it runs.
+          tracking = true;
+          watcher.track(jobId, (e) => void handlePullFinished(watcher, databaseId, e), {
+            requestedAt,
+            onResync: () => void handlePullResync(databaseId),
+          });
+        }
       } else {
         alertStore.add('error', `Pull failed: ${errorMsg || 'Unknown error'}`);
       }
 
       resetIncomingPreview();
-      await fetchChanges();
+      if (!tracking) await fetchChanges();
     } finally {
+      if (!tracking) {
+        watcher.dispose();
+        if (pullWatcher === watcher) pullWatcher = null;
+      }
       pulling = false;
+    }
+  }
+
+  /** A resync may have dropped the job's finish event, so reload the list without waiting for it. */
+  async function handlePullResync(databaseId: number) {
+    if (databaseId !== data.database.id) return;
+    await fetchChanges();
+  }
+
+  async function handlePullFinished(watcher: PullJobWatcher, databaseId: number, e: LiveJobFinishedEvent) {
+    if (pullWatcher === watcher) pullWatcher = null;
+    if (databaseId !== data.database.id) return;
+
+    const outcome = classifyPullJobOutcome(e);
+    if (outcome === 'success') {
+      await fetchChanges();
+      return;
+    }
+    if (outcome === 'failure') {
+      // Leave the Incoming list as it was and surface the run's safe error copy.
+      const run = await requestPullResult(e.jobId, e.runId);
+      const detail = run?.error ?? 'Sync job failed';
+      const recovery = run?.recovery ? ` ${run.recovery}` : '';
+      alertStore.add('error', `Pull failed: ${detail}${recovery}`, 0);
     }
   }
 

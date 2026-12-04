@@ -9,6 +9,7 @@ import { listDraftEntityChanges } from '$pcd/ops/draftChanges.ts';
 import { exportDraftOps, previewDraftOps } from '$pcd/ops/exporter.ts';
 import { repairExportBatchOps } from '$pcd/ops/repairExportBatches.ts';
 import { enqueueManualPcdSync } from '$jobs/helpers/pcdSyncQueue.ts';
+import { getPcdSyncRunResult } from '$jobs/helpers/pcdSyncRunResult.ts';
 import { uuid } from '$shared/utils/uuid.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
@@ -224,6 +225,8 @@ export const actions: Actions = {
     }
 
     try {
+      // Taken before enqueueing so the page can ignore replayed finishes of earlier runs (YAN-1688).
+      const requestedAt = new Date().toISOString();
       const result = enqueueManualPcdSync(id);
 
       if (result.status === 'already_running') {
@@ -233,6 +236,7 @@ export const actions: Actions = {
           queued: false,
           message: 'Sync already running',
           job: result.job,
+          requestedAt,
         };
       }
 
@@ -246,6 +250,7 @@ export const actions: Actions = {
         queued: true,
         message: 'Sync queued',
         job: result.job,
+        requestedAt,
       };
     } catch (err) {
       await logger.error('Failed to pull changes', {
@@ -257,6 +262,20 @@ export const actions: Actions = {
         error: err instanceof Error ? err.message : 'Failed to pull',
       };
     }
+  },
+  pullResult: async ({ request, params }) => {
+    const id = parseInt(params.id || '', 10);
+    if (!databaseInstancesQueries.getById(id)) {
+      return fail(404, { error: 'Database not found' });
+    }
+
+    const formData = await request.formData();
+    const result = getPcdSyncRunResult(formData.get('jobId'), formData.get('runId'));
+    if (!result) {
+      return fail(404, { error: 'Sync run not found' });
+    }
+
+    return { success: true, run: result };
   },
   repairExportBatches: async ({ params }) => {
     const id = parseInt(params.id || '', 10);

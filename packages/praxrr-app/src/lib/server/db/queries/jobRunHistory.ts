@@ -75,6 +75,11 @@ export const jobRunHistoryQueries = {
     return rows.map(rowToRecord);
   },
 
+  getById(id: number): JobRunHistoryRecord | undefined {
+    const row = db.queryFirst<JobRunHistoryRow>(`SELECT * FROM job_run_history WHERE id = ?`, id);
+    return row ? rowToRecord(row) : undefined;
+  },
+
   getByQueueId(queueId: number, limit: number = 1): JobRunHistoryRecord[] {
     const rows = db.query<JobRunHistoryRow>(
       `SELECT * FROM job_run_history WHERE queue_id = ? ORDER BY started_at DESC LIMIT ?`,
