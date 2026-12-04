@@ -67,12 +67,14 @@ Deno.test('rename and upgrades loads depend on their live keys and pages subscri
   for (const { dir, key, jobType } of cases) {
     assertEquals(LIVE_DEPENDENCY_KEYS[key], `praxrr:${key}`);
     assertMatch(await source(`${dir}/+page.server.ts`), new RegExp(`depends\\(LIVE_DEPENDENCY_KEYS\\.${key}\\)`));
+    const page = await source(`${dir}/+page.svelte`);
     assertMatch(
-      await source(`${dir}/+page.svelte`),
-      new RegExp(
-        `subscribeInstanceRuns\\(LIVE_DEPENDENCY_KEYS\\.${key}, '${jobType.replace('.', '\\.')}', data\\.instance\\.id\\)`
-      )
+      page,
+      new RegExp(`createInstanceRunsSubscription\\(LIVE_DEPENDENCY_KEYS\\.${key}, '${jobType.replace('.', '\\.')}'\\)`)
     );
+    // Reactive, so navigating between instances (same component, new `[id]`) re-subscribes.
+    assertMatch(page, /\$: liveRuns\.follow\(data\.instance\.id\);/);
+    assertMatch(page, /onDestroy\(liveRuns\.stop\)/);
   }
 });
 

@@ -2,8 +2,8 @@
   import type { PageData, ActionData } from './$types';
   import type { FilterConfig, FilterMode } from '$shared/upgrades/filters';
   import { enhance } from '$app/forms';
-  import { onMount } from 'svelte';
-  import { subscribeInstanceRuns } from '$lib/client/events/liveInstanceRuns';
+  import { onDestroy, onMount } from 'svelte';
+  import { createInstanceRunsSubscription } from '$lib/client/events/liveInstanceRuns';
   import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types';
   import { alertStore } from '$lib/client/alerts/store';
   import { isDirty, initEdit, update, current, clear } from '$lib/client/stores/dirty';
@@ -35,7 +35,10 @@
   });
 
   // Re-run the load when a upgrades run finishes for this instance so lastRunAt and the next-run countdown update.
-  onMount(() => subscribeInstanceRuns(LIVE_DEPENDENCY_KEYS.upgrades, 'arr.upgrade', data.instance.id));
+  // SvelteKit reuses this component when only `[id]` changes, so re-subscribe whenever the instance changes.
+  const liveRuns = createInstanceRunsSubscription(LIVE_DEPENDENCY_KEYS.upgrades, 'arr.upgrade');
+  $: liveRuns.follow(data.instance.id);
+  onDestroy(liveRuns.stop);
 
   // Track if config exists
   $: isNewConfig = !data.config;
