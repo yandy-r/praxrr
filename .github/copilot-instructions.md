@@ -183,7 +183,7 @@ SQLite file (`praxrr.db`) managed by `DatabaseManager` in `$db/db.ts`. Schema ch
 - **API namespace.** All new API work under `/api/v1/*`; legacy routes are migration targets.
 - **Contract-first API.** Define OpenAPI spec first, generate types, then implement.
 - **Conventional commits.** `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`.
-- **Formatting.** Tabs, single quotes, no trailing commas, 100 char print width (Prettier + prettier-plugin-svelte + prettier-plugin-tailwindcss).
+- **Formatting.** Prettier (`.prettierrc`): 2-space indent, single quotes, semicolons, `trailingComma: es5`, 120-char print width (Markdown: 80). Plugins: prettier-plugin-svelte, prettier-plugin-tailwindcss. `deno task format` writes; `deno task lint` checks.
 - **Entity names.** Case-insensitive uniqueness enforced on create/rename for all PCD entities.
 - **Template-required issue/PR creation.** Every `gh issue create` must use a template from `.github/ISSUE_TEMPLATE/`, and every `gh pr create` must use the repository PR template once it exists (or a `--body-file` derived from it). Do not create freeform issues or PR bodies.
 - **Missing template handling.** If a matching issue or PR template is missing or unclear, stop and ask for direction before creating it.
