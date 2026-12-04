@@ -4,8 +4,6 @@
 import { assert, assertEquals } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 // Value import (not `import type`) -- Task 3.1's layer=base/user fixtures patch
 // `PCDCache.prototype.buildReadOnly`, which needs the class itself, not just its type.
 import { PCDCache, COMPARE_MAX_INSTANCES } from '$pcd/index.ts';
@@ -39,6 +37,7 @@ import {
 import { DEFAULT_RATE_LIMIT_MAX_REQUESTS, resetRateLimitForTests } from '$utils/rateLimit.ts';
 import { logger } from '$logger/logger.ts';
 import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
+import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 type ListGetEvent = Parameters<typeof GET_LIST>[0];
 type NamedGetEvent = Parameters<typeof GET_NAMED>[0];
@@ -183,34 +182,10 @@ function withArrInstancesFixture(instances: ArrInstance[], restores: Restore[]):
   );
 }
 
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
 // Mirrors parityMapApi.test.ts's fixture recipe: an in-memory PCDCache covering only
 // the tables the resolved-config readers under test touch (see
 // pcd/resolved/readers.test.ts for the same recipe at the readers layer).
 // `isBuilt: () => true` is added on top since the routes gate on `cache?.isBuilt()`.
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb, isBuilt: () => true } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
-
 const SCHEMA_AND_DATA_SQL = `
 CREATE TABLE regular_expressions (
   name TEXT PRIMARY KEY,
@@ -288,7 +263,7 @@ async function withFixture(
   options?: { conflicts?: PcdOpHistoryWithOp[] }
 ): Promise<void> {
   const databaseId = 909090;
-  const fixture = createCacheFixture(SCHEMA_AND_DATA_SQL);
+  const fixture = createCacheFixture(SCHEMA_AND_DATA_SQL, { isBuilt: true });
   setCache(databaseId, fixture.cache);
 
   const restores: Restore[] = [];
@@ -402,7 +377,7 @@ async function withLayerDivergenceFixture(
   options?: { conflicts?: PcdOpHistoryWithOp[] }
 ): Promise<void> {
   const databaseId = 909091;
-  const resolvedFixture = createCacheFixture(RESOLVED_LAYER_DIVERGENT_SQL);
+  const resolvedFixture = createCacheFixture(RESOLVED_LAYER_DIVERGENT_SQL, { isBuilt: true });
   setCache(databaseId, resolvedFixture.cache);
 
   const restores: Restore[] = [];

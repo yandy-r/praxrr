@@ -1,7 +1,7 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/env';
 
-export const ALERT_POSITIONS = [
+const ALERT_POSITIONS = [
   'top-left',
   'top-center',
   'top-right',
@@ -12,7 +12,7 @@ export const ALERT_POSITIONS = [
 
 export type AlertPosition = (typeof ALERT_POSITIONS)[number];
 
-export interface AlertSettings {
+interface AlertSettings {
   position: AlertPosition;
   durationMs: number;
 }

@@ -17,7 +17,7 @@ import type { ArrAppType } from '$shared/arr/capabilities.ts';
 export type NodeKind = 'custom_format' | 'regular_expression' | 'quality_profile' | 'quality' | 'quality_definition';
 
 /** Relationship families. Direction is always referrer (`from`) -> dependency (`to`). */
-export type EdgeKind =
+type EdgeKind =
   | 'quality_profile_custom_format'
   | 'custom_format_regular_expression'
   | 'quality_profile_quality'

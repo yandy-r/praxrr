@@ -2,15 +2,12 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { setCache, deleteCache } from '$pcd/database/registry.ts';
 import { GET } from '../../routes/api/v1/compatibility/parity/+server.ts';
 import type { components } from '$api/v1.d.ts';
+import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 type GetEvent = Parameters<typeof GET>[0];
 type ParityMapResponse = components['schemas']['ParityMapResponse'];
@@ -43,35 +40,11 @@ function buildGetEvent(query: string, authenticated: boolean): GetEvent {
   return event as GetEvent;
 }
 
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
 // Mirrors qualityProfileCompatibility.test.ts's fixture: an in-memory PCDCache
 // covering the tables computeProfileCompatibility() reads (quality_api_mappings,
 // quality_profiles, quality_profile_qualities, quality_group_members,
 // quality_profile_custom_formats). `isBuilt: () => true` is added on top since the
 // parity endpoint gates on `cache?.isBuilt()` before computing compatibility.
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({
-    dialect: new DenoSqlite3Dialect({
-      database: db,
-    }),
-  });
-
-  db.exec(schemaAndDataSql);
-
-  return {
-    cache: { kb, isBuilt: () => true } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
-
 const SCHEMA_AND_DATA_SQL = `
 CREATE TABLE quality_api_mappings (
   quality_name TEXT NOT NULL,
@@ -152,7 +125,7 @@ Deno.test(
 
 Deno.test('authenticated parity map request with a built cache returns per-profile compatibility', async () => {
   const databaseId = 424242;
-  const fixture = createCacheFixture(SCHEMA_AND_DATA_SQL);
+  const fixture = createCacheFixture(SCHEMA_AND_DATA_SQL, { isBuilt: true });
 
   try {
     setCache(databaseId, fixture.cache);

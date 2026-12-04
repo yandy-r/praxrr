@@ -1,7 +1,7 @@
 import { db } from '../db.ts';
 
 /** Database row for the per-instance Config Health notification high-water state. */
-export interface ConfigHealthNotificationStateRow {
+interface ConfigHealthNotificationStateRow {
   arr_instance_id: number;
   last_snapshot_id: number;
   notified_signature: string | null;
@@ -12,7 +12,7 @@ export interface ConfigHealthNotificationStateRow {
 }
 
 /** Camel-cased diagnostic view of Config Health notification high-water state. */
-export interface ConfigHealthNotificationStateDetail {
+interface ConfigHealthNotificationStateDetail {
   arrInstanceId: number;
   lastSnapshotId: number;
   notifiedSignature: string | null;

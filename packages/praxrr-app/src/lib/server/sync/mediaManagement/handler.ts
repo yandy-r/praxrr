@@ -9,7 +9,7 @@ import { MediaManagementSyncer } from './syncer.ts';
 import type { ArrType } from '$arr/types.ts';
 import { registerSection, type SectionHandler } from '../registry.ts';
 
-export const mediaManagementHandler: SectionHandler = {
+const mediaManagementHandler: SectionHandler = {
   type: 'mediaManagement',
 
   setShouldSync(instanceId: number, value: boolean): void {

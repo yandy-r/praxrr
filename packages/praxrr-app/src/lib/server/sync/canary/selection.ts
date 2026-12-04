@@ -13,14 +13,14 @@ import { isSyncPreviewArrType } from '$sync/preview/types.ts';
 import type { CanaryArrType, CanaryResolution, CanarySettings, CanaryStartInput, CanaryTarget } from './types.ts';
 
 /** Fail-closed outcome of `resolveCanary` when no canary is resolvable. */
-export interface CanaryResolutionError {
+interface CanaryResolutionError {
   error: string;
   /** True when an explicit `canaryInstanceId` referenced a non-existent instance (→ 404). */
   notFound?: boolean;
 }
 
 /** Either a fully-applied resolution or a fail-closed error. */
-export type CanaryResolutionResult = CanaryResolution | CanaryResolutionError;
+type CanaryResolutionResult = CanaryResolution | CanaryResolutionError;
 
 /** Discriminates the `resolveCanary` result without leaking `'error' in x` checks. */
 export function isCanaryResolutionError(result: CanaryResolutionResult): result is CanaryResolutionError {
@@ -46,7 +46,7 @@ function toTarget(instance: ArrInstance): CanaryTarget {
  * excluding the canary itself. Filtered by explicit `arr_type` — a Radarr canary
  * never pulls a Sonarr instance into the cohort.
  */
-export function computeRemaining(canary: ArrInstance, eligible: readonly ArrInstance[]): CanaryTarget[] {
+function computeRemaining(canary: ArrInstance, eligible: readonly ArrInstance[]): CanaryTarget[] {
   const cohortType = resolveSyncArrType(canary.type);
   if (cohortType === null) {
     return [];

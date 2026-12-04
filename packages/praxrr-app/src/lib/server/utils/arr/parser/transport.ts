@@ -112,7 +112,10 @@ class ParserClient extends BaseHttpClient {
    * Check health and get version
    */
   async health(timeoutMs?: number): Promise<HealthResponse> {
-    return this.get<HealthResponse>('/health', timeoutMs === undefined ? undefined : { timeout: timeoutMs });
+    return this.get<HealthResponse>(
+      '/health',
+      timeoutMs === undefined ? undefined : { signal: AbortSignal.timeout(timeoutMs) }
+    );
   }
 
   /**

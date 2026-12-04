@@ -9,7 +9,7 @@ import type { PCDDatabase } from '$shared/pcd/types.ts';
 import { colonReplacementToDb, multiEpisodeStyleToDb } from '$shared/pcd/mediaManagement.ts';
 import { LIDARR_NAMING_TABLE, RADARR_NAMING_TABLE, SONARR_NAMING_TABLE } from './constants.ts';
 
-export interface UpdateRadarrNamingInput {
+interface UpdateRadarrNamingInput {
   name: string;
   rename: boolean;
   movieFormat: string;
@@ -18,7 +18,7 @@ export interface UpdateRadarrNamingInput {
   colonReplacementFormat: RadarrNamingRow['colon_replacement_format'];
 }
 
-export interface UpdateRadarrNamingOptions {
+interface UpdateRadarrNamingOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -151,7 +151,7 @@ export async function updateRadarrNaming(options: UpdateRadarrNamingOptions) {
   });
 }
 
-export interface UpdateSonarrNamingInput {
+interface UpdateSonarrNamingInput {
   name: string;
   rename: boolean;
   standardEpisodeFormat: string;
@@ -165,7 +165,7 @@ export interface UpdateSonarrNamingInput {
   multiEpisodeStyle: SonarrNamingRow['multi_episode_style'];
 }
 
-export interface UpdateSonarrNamingOptions {
+interface UpdateSonarrNamingOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -411,7 +411,7 @@ export async function updateSonarrNaming(options: UpdateSonarrNamingOptions) {
   return updateSonarrNamingInternal(options, 'sonarr');
 }
 
-export interface UpdateLidarrNamingInput {
+interface UpdateLidarrNamingInput {
   name: string;
   rename: boolean;
   standardTrackFormat: string;
@@ -423,7 +423,7 @@ export interface UpdateLidarrNamingInput {
   customColonReplacementFormat: string | null;
 }
 
-export interface UpdateLidarrNamingOptions {
+interface UpdateLidarrNamingOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

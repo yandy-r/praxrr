@@ -16,7 +16,7 @@ async function resolveLidarrQualityDefinitionsByRouteName(
     return null;
   }
 
-  const decodedName = decodeURIComponent(routeName);
+  const decodedName = routeName;
   const directMatch = await getLidarrByName(cache, decodedName);
   if (directMatch) {
     return { config: directMatch, resolvedName: decodedName };

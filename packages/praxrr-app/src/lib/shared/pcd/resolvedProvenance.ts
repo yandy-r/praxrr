@@ -1,11 +1,11 @@
 /** Evidence-backed provenance labels for the Resolved Config viewer. */
 
-export interface ResolvedProvenanceFieldChange {
+interface ResolvedProvenanceFieldChange {
   readonly field: string;
   readonly type: 'added' | 'changed' | 'removed';
 }
 
-export interface ResolvedProvenanceEvidence {
+interface ResolvedProvenanceEvidence {
   /** `null` means the currently loaded response does not establish base presence. */
   readonly basePresent: boolean | null;
   readonly resolvedPresent: boolean;
@@ -17,7 +17,7 @@ export interface ResolvedProvenanceEvidence {
 export type ResolvedProvenanceKind =
   'base-side' | 'user-override' | 'user-created' | 'unavailable' | 'pending-conflict';
 
-export interface ResolvedProvenanceExplanation {
+interface ResolvedProvenanceExplanation {
   readonly kind: ResolvedProvenanceKind;
   readonly label: string;
   readonly detail: string;

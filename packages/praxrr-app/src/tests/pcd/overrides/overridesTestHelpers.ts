@@ -52,7 +52,7 @@ export interface PcdFixture {
   cleanup: () => Promise<void>;
 }
 
-export interface SetUpPcdOptions {
+interface SetUpPcdOptions {
   /** Replaces `DEFAULT_BASE_OPS`. */
   baseOps?: readonly string[];
 }
@@ -84,7 +84,7 @@ async function copyRealSchema(pcdPath: string): Promise<void> {
 }
 
 /** Must run inside `migratedTest` (needs the migrated app DB). Prefer `overridesTest`. */
-export async function setUpPcd(options: SetUpPcdOptions = {}): Promise<PcdFixture> {
+async function setUpPcd(options: SetUpPcdOptions = {}): Promise<PcdFixture> {
   const restoreLogger = silenceLogger();
   const pcdPath = await Deno.makeTempDir({ prefix: 'overrides-test-pcd-' });
   let databaseId = 0;

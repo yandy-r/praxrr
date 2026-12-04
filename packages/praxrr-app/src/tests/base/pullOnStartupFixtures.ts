@@ -43,7 +43,7 @@ const LATER_ISO = '2026-02-21T00:00:01.000Z';
 
 const STABLE_RUN_ID = 'test-run-00000000-0000-0000-0000-000000000000';
 
-export interface ArrInstanceFixtureOptions {
+interface ArrInstanceFixtureOptions {
   id?: number;
   name?: string;
   type?: string;
@@ -52,7 +52,7 @@ export interface ArrInstanceFixtureOptions {
   source?: ArrInstance['source'];
 }
 
-export function buildArrInstance(arrType: StartupPullArrType, overrides: ArrInstanceFixtureOptions = {}): ArrInstance {
+function buildArrInstance(arrType: StartupPullArrType, overrides: ArrInstanceFixtureOptions = {}): ArrInstance {
   const id = overrides.id ?? getDefaultInstanceId(arrType);
   const now = NOW_ISO;
   return {
@@ -109,7 +109,7 @@ function getDefaultPort(arrType: StartupPullArrType): number {
   }
 }
 
-export interface InstanceInputFixtureOptions {
+interface InstanceInputFixtureOptions {
   instanceId?: number;
   instanceName?: string;
   arrType?: StartupPullArrType;
@@ -117,7 +117,7 @@ export interface InstanceInputFixtureOptions {
   databaseIds?: readonly number[];
 }
 
-export function buildInstanceInput(
+function buildInstanceInput(
   arrType: StartupPullArrType,
   overrides: InstanceInputFixtureOptions = {}
 ): StartupPullInstanceInput {
@@ -143,7 +143,7 @@ export function buildLidarrInput(overrides: InstanceInputFixtureOptions = {}): S
   return buildInstanceInput('lidarr', overrides);
 }
 
-export interface EntityDescriptorFixtureOptions {
+interface EntityDescriptorFixtureOptions {
   id?: number | string;
   name?: string;
   section?: StartupPullSection;
@@ -229,7 +229,7 @@ export function buildMetadataProfileDescriptor(
   });
 }
 
-export interface RemoteDescriptorFixtureOptions {
+interface RemoteDescriptorFixtureOptions {
   id?: number | string;
   name?: string;
   section?: StartupPullSection;
@@ -251,7 +251,7 @@ export function buildRemoteDescriptor(
   };
 }
 
-export interface MatchRequestFixtureOptions {
+interface MatchRequestFixtureOptions {
   instanceId?: number;
   databaseId?: number;
   section?: StartupPullSection;
@@ -277,7 +277,7 @@ export function buildMatchRequest(
   };
 }
 
-export interface MatchResultFixtureOptions {
+interface MatchResultFixtureOptions {
   instanceId?: number;
   databaseId?: number;
   section?: StartupPullSection;
@@ -291,7 +291,7 @@ export interface MatchResultFixtureOptions {
   candidatesChecked?: number;
 }
 
-export function buildMatchResult(
+function buildMatchResult(
   arrType: StartupPullArrType,
   section: StartupPullSection,
   status: StartupPullMatchStatus,
@@ -448,7 +448,7 @@ export function buildEmptyCounters(): StartupPullCounters {
   };
 }
 
-export interface CountersFixtureOptions {
+interface CountersFixtureOptions {
   imported?: number;
   skippedDefault?: number;
   skippedNoMatch?: number;
@@ -456,7 +456,7 @@ export interface CountersFixtureOptions {
   failed?: number;
 }
 
-export function buildCounters(overrides: CountersFixtureOptions = {}): StartupPullCounters {
+function buildCounters(overrides: CountersFixtureOptions = {}): StartupPullCounters {
   return {
     imported: overrides.imported ?? 0,
     skippedDefault: overrides.skippedDefault ?? 0,
@@ -466,14 +466,14 @@ export function buildCounters(overrides: CountersFixtureOptions = {}): StartupPu
   };
 }
 
-export interface InstanceResultFixtureOptions extends CountersFixtureOptions {
+interface InstanceResultFixtureOptions extends CountersFixtureOptions {
   instanceId?: number;
   instanceName?: string;
   arrType?: StartupPullArrType;
   status?: JobRunStatus;
 }
 
-export function buildInstanceResult(
+function buildInstanceResult(
   arrType: StartupPullArrType,
   status: JobRunStatus,
   overrides: InstanceResultFixtureOptions = {}
@@ -516,7 +516,7 @@ export function buildSkippedInstanceResult(
   return buildInstanceResult(arrType, 'skipped', overrides);
 }
 
-export function buildAdapterEnvelope(
+function buildAdapterEnvelope(
   status: JobRunStatus = 'skipped',
   overrides: CountersFixtureOptions = {}
 ): StartupAdapterResultEnvelope {
@@ -540,7 +540,7 @@ export function buildFailureAdapterEnvelope(
   };
 }
 
-export interface RunSummaryFixtureOptions extends CountersFixtureOptions {
+interface RunSummaryFixtureOptions extends CountersFixtureOptions {
   runId?: string;
   status?: StartupPullRunStatus;
   startedAt?: string;
@@ -638,7 +638,7 @@ export function buildUnchangedOutcome(count: number): ApplySectionOutcome {
   return { written: false, reason: 'unchanged', count };
 }
 
-export function buildNoMatchesOutcome(): ApplySectionOutcome {
+function buildNoMatchesOutcome(): ApplySectionOutcome {
   return { written: false, reason: 'no_matches', count: 0 };
 }
 

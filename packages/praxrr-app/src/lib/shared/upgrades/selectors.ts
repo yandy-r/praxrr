@@ -3,7 +3,7 @@
  * Defines all available selectors for upgrade item selection
  */
 
-export interface SelectableItem {
+interface SelectableItem {
   id?: string | number;
   title?: string;
   dateAdded?: string;
@@ -11,7 +11,7 @@ export interface SelectableItem {
   popularity?: number;
 }
 
-export interface Selector<T extends SelectableItem = SelectableItem> {
+interface Selector<T extends SelectableItem = SelectableItem> {
   id: string;
   label: string;
   description: string;
@@ -91,18 +91,4 @@ export const selectors: Selector[] = [
  */
 export function getSelector<T extends SelectableItem = SelectableItem>(id: string): Selector<T> | undefined {
   return selectors.find((s) => s.id === id) as Selector<T> | undefined;
-}
-
-/**
- * Get all selector IDs
- */
-export function getAllSelectorIds(): string[] {
-  return selectors.map((s) => s.id);
-}
-
-/**
- * Validate if a selector ID exists
- */
-export function isValidSelector(id: string): boolean {
-  return selectors.some((s) => s.id === id);
 }

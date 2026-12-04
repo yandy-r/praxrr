@@ -102,7 +102,7 @@ export interface CompareInstanceResult {
 }
 
 /** Pairwise diff of one compatible+present instance's desired payload against the baseline. */
-export interface CompareDiffRow {
+interface CompareDiffRow {
   readonly instanceId: number;
   readonly changes: readonly EntityChange[];
 }

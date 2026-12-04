@@ -21,7 +21,7 @@ interface UpgradeConfigRow {
 /**
  * Input for creating/updating an upgrade config
  */
-export interface UpgradeConfigInput {
+interface UpgradeConfigInput {
   enabled?: boolean;
   dryRun?: boolean;
   schedule?: number;

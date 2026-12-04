@@ -1,11 +1,10 @@
 import { assert, assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
 import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
 import type { RenameSettings } from '$db/queries/arrRenameSettings.ts';
 import { arrRenameSettingsQueries } from '$db/queries/arrRenameSettings.ts';
 import { upgradeConfigsQueries } from '$db/queries/upgradeConfigs.ts';
 import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobHandler, JobQueueRecord, JobSource, JobType } from '$jobs/queueTypes.ts';
+import type { JobHandler } from '$jobs/queueTypes.ts';
 import type { FilterConfig, UpgradeConfig } from '$shared/upgrades/filters.ts';
 import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
 import { logger } from '$logger/logger.ts';
@@ -13,6 +12,7 @@ import { logger } from '$logger/logger.ts';
 // Side-effect imports register the 'arr.rename' and 'arr.upgrade' handlers.
 import '$jobs/handlers/arrRename.ts';
 import '$jobs/handlers/arrUpgrade.ts';
+import { createInstance, createJob } from '../helpers/jobFixtures.ts';
 
 // Evidence branches and recurring failure recovery for arr.rename / arr.upgrade.
 // Query/logger methods are restored after each test; no database or network is used.
@@ -21,23 +21,6 @@ function getHandler(jobType: 'arr.rename' | 'arr.upgrade'): JobHandler {
   const handler = jobQueueRegistry.get(jobType);
   assertExists(handler, `${jobType} handler should be registered`);
   return handler;
-}
-
-function createInstance(id: number, type: ArrInstance['type']): ArrInstance {
-  const now = new Date().toISOString();
-  return {
-    id,
-    name: `${type}-${id}`,
-    type,
-    external_url: null,
-    url: 'http://127.0.0.1:8989',
-    api_key: `${type}-key`,
-    api_key_fingerprint: null,
-    tags: null,
-    enabled: 1,
-    created_at: now,
-    updated_at: now,
-  };
 }
 
 function createRenameSettings(instanceId: number, enabled: boolean): RenameSettings {
@@ -84,25 +67,6 @@ function createUpgradeConfig(instanceId: number, overrides: Partial<UpgradeConfi
     createdAt: now,
     updatedAt: now,
     ...overrides,
-  };
-}
-
-function createJob(jobType: JobType, instanceId: number, source: JobSource): JobQueueRecord {
-  const now = new Date().toISOString();
-  return {
-    id: instanceId,
-    jobType,
-    status: 'queued',
-    runAt: now,
-    payload: { instanceId },
-    source,
-    dedupeKey: null,
-    cooldownUntil: null,
-    attempts: 0,
-    startedAt: null,
-    finishedAt: null,
-    createdAt: now,
-    updatedAt: now,
   };
 }
 

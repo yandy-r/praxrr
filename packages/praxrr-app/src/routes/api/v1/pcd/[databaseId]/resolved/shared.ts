@@ -35,7 +35,7 @@ type ErrorResponse = components['schemas']['ErrorResponse'];
 
 // readers.ts is the single source of truth for which entity types exist -- derive the
 // known-entityType set from its dispatch tables instead of re-declaring the union here.
-export const RESOLVED_ENTITY_TYPES: ReadonlySet<string> = new Set<string>([
+const RESOLVED_ENTITY_TYPES: ReadonlySet<string> = new Set<string>([
   ...Object.keys(ARR_AGNOSTIC_READERS),
   ...Object.keys(PER_ARR_READERS),
 ]);
@@ -83,7 +83,7 @@ export function toWireLineage(lineage: readonly FieldLineage[]): ResolvedEntityS
 // routes). See `$http/sanitizeBigInts.ts`.
 export { sanitizeBigInts } from '$http/sanitizeBigInts.ts';
 
-export interface ResolvedErrorLogContext {
+interface ResolvedErrorLogContext {
   /** `logger.error`'s `source` tag, e.g. `'pcd/resolved/[entityType]'`. */
   readonly source: string;
   /** `logger.error`'s message, describing the operation that failed. */

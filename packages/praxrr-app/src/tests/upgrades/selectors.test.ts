@@ -1,11 +1,11 @@
 /**
  * Tests for selector logic
- * Tests all selectors from shared/selectors.ts
+ * Tests all selectors from shared/upgrades/selectors.ts
  */
 
 import { BaseTest } from '../base/BaseTest.ts';
 import { assertEquals, assert } from '@std/assert';
-import { selectors, getSelector, isValidSelector, getAllSelectorIds } from '../../lib/shared/selectors.ts';
+import { selectors, getSelector } from '$shared/upgrades/selectors.ts';
 
 interface MockItem {
   id: number;
@@ -68,22 +68,8 @@ class SelectorsTest extends BaseTest {
       assertEquals(selector, undefined);
     });
 
-    this.test('isValidSelector returns true for valid ids', () => {
-      assertEquals(isValidSelector('random'), true);
-      assertEquals(isValidSelector('oldest'), true);
-      assertEquals(isValidSelector('newest'), true);
-      assertEquals(isValidSelector('lowest_score'), true);
-      assertEquals(isValidSelector('most_popular'), true);
-      assertEquals(isValidSelector('least_popular'), true);
-    });
-
-    this.test('isValidSelector returns false for invalid ids', () => {
-      assertEquals(isValidSelector('nonexistent'), false);
-      assertEquals(isValidSelector(''), false);
-    });
-
-    this.test('getAllSelectorIds returns all selector ids', () => {
-      const ids = getAllSelectorIds();
+    this.test('selectors exposes all selector ids', () => {
+      const ids = selectors.map((s) => s.id);
       assertEquals(ids.length, 6);
       assert(ids.includes('random'));
       assert(ids.includes('oldest'));

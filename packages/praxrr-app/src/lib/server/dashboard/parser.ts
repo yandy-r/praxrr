@@ -2,8 +2,8 @@ import { isParserHealthy } from '$lib/server/utils/arr/parser/index.ts';
 import { createTtlCache } from './cache.ts';
 
 /** Short cap so an unreachable parser never delays `/`. */
-export const PARSER_PROBE_TIMEOUT_MS = 750;
-export const PARSER_CACHE_TTL_MS = 15_000;
+const PARSER_PROBE_TIMEOUT_MS = 750;
+const PARSER_CACHE_TTL_MS = 15_000;
 
 const parserCache = createTtlCache(PARSER_CACHE_TTL_MS, () => isParserHealthy(PARSER_PROBE_TIMEOUT_MS));
 

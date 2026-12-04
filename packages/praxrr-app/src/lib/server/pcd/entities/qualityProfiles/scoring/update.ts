@@ -8,7 +8,7 @@ import { logger } from '$logger/logger.ts';
 import { ARR_APP_TYPES } from '$shared/arr/capabilities.ts';
 import type { CompiledQuery } from 'kysely';
 
-export interface CustomFormatScore {
+interface CustomFormatScore {
   customFormatName: string;
   arrType: string;
   score: number | null;
@@ -21,7 +21,7 @@ export interface UpdateScoringInput {
   customFormatScores: CustomFormatScore[];
 }
 
-export interface UpdateScoringOptions {
+interface UpdateScoringOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -29,7 +29,7 @@ export interface UpdateScoringOptions {
   input: UpdateScoringInput;
 }
 
-export interface ScoringOp {
+interface ScoringOp {
   description: string;
   queries: CompiledQuery[];
   desiredState: Record<string, unknown>;

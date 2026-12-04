@@ -84,7 +84,7 @@ export async function parseQuality(title: string, type: MediaType): Promise<Qual
 }
 
 /**
- * Check parser service health. `timeoutMs` caps each attempt (e.g. the metrics scrape path).
+ * Check parser service health. `timeoutMs` bounds network I/O, including reading the response.
  */
 export async function isParserHealthy(timeoutMs?: number): Promise<boolean> {
   try {

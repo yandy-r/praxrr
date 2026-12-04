@@ -1,4 +1,4 @@
-import { assertAlmostEquals, assertEquals, assertExists, assertFalse } from '@std/assert';
+import { assert, assertAlmostEquals, assertEquals, assertExists, assertFalse } from '@std/assert';
 import { type CreateJobQueueInput, jobQueueQueries } from '$db/queries/jobQueue.ts';
 import { jobRunHistoryQueries } from '$db/queries/jobRunHistory.ts';
 import { type TrashGuideSource, trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
@@ -845,6 +845,10 @@ Deno.test('trashGuideSync handler schedules a retry for transient git/network fa
       assertFalse(result.output?.includes(message) ?? false, `output leak for "${message}"`);
       assertFalse(evidence.failure?.message?.includes(message) ?? false, `error leak for "${message}"`);
       assertEquals(typeof result.rescheduleAt, 'string', `rescheduleAt type for "${message}"`);
+      // A bounded retry of this run keeps the queue row's attempt count (YAN-1709).
+      assertEquals(result.status === 'failure' && result.retry, true, `retry flag for "${message}"`);
+      assertEquals(typeof result.reschedulePayload?.runToken, 'string', `runToken type for "${message}"`);
+      assert(result.reschedulePayload?.runToken !== 'tok-80', `fresh runToken for "${message}"`);
       assertEquals(warnCalls, 1, `warn count for "${message}"`);
       assertEquals(errorCalls, 1, `error count for "${message}"`);
     }
@@ -999,6 +1003,8 @@ Deno.test('trashGuideSync handler stops retrying transient failures at the attem
     assertEquals(result.status, 'failure');
     assertEquals(evidence.failure?.code, 'network');
     assertEquals(counters.warnCalls(), 0);
+    // At the ceiling the run is over: the next scheduled slot is a new run, so attempts reset.
+    assertEquals(result.status === 'failure' && result.retry, undefined);
     assertEquals(typeof result.rescheduleAt, 'string');
     const deltaMinutes = (Date.parse(result.rescheduleAt as string) - before) / 60_000;
     assertAlmostEquals(deltaMinutes, 60, 1);
@@ -1293,6 +1299,11 @@ Deno.test('trashGuideSync handler skips and reschedules a scheduled job that is 
     assertEquals(evidence.failure, null);
     assertEquals(evidence.counts, null);
     assertEquals(result.rescheduleAt, calculateNextRunFromMinutes(lastSyncedAt, 60));
+    // YAN-1710: the rescheduled slot is a new run with a fresh correlation token.
+    assertEquals(result.reschedulePayload?.trigger, 'scheduled');
+    assertEquals(typeof result.reschedulePayload?.runToken, 'string');
+    assert(result.reschedulePayload?.runToken !== 'tok-89');
+    assertEquals(result.rescheduleSource, undefined);
     assertEquals(check.calls(), 0);
   } finally {
     for (const restore of restores.reverse()) {

@@ -9,7 +9,7 @@ import { createSearchStore, getPersistentSearchStore, type SearchStore } from '.
 
 export type ViewMode = 'table' | 'cards';
 
-export interface DataPageConfig<T> {
+interface DataPageConfig<T> {
   /** Key for localStorage persistence */
   storageKey: string;
   /** Fields to search within items */
@@ -24,7 +24,7 @@ export interface DataPageConfig<T> {
   searchStore?: SearchStore;
 }
 
-export interface DataPageStore<T> {
+interface DataPageStore<T> {
   /** Search store for SearchAction component */
   search: SearchStore;
   /** Current view mode ('table' | 'cards') */

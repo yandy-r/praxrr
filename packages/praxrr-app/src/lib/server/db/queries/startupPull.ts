@@ -34,7 +34,7 @@ interface StartupPullInstanceOutcomeRow {
   created_at: string;
 }
 
-export interface StartupPullRunRecord {
+interface StartupPullRunRecord {
   id: string;
   status: StartupPullRunStatus;
   startedAt: string;
@@ -49,7 +49,7 @@ export interface StartupPullRunRecord {
   createdAt: string;
 }
 
-export interface StartupPullInstanceOutcomeRecord {
+interface StartupPullInstanceOutcomeRecord {
   id: number;
   runId: string;
   instanceId: number;
@@ -64,11 +64,11 @@ export interface StartupPullInstanceOutcomeRecord {
   createdAt: string;
 }
 
-export interface StartupPullRunSummaryRecord extends StartupPullRunRecord {
+interface StartupPullRunSummaryRecord extends StartupPullRunRecord {
   instances: StartupPullInstanceOutcomeRecord[];
 }
 
-export interface InsertStartupPullRunInput {
+interface InsertStartupPullRunInput {
   id: string;
   status: StartupPullRunStatus;
   startedAt: string;
@@ -82,7 +82,7 @@ export interface InsertStartupPullRunInput {
   instancesFailed: number;
 }
 
-export interface InsertStartupPullInstanceOutcomeInput {
+interface InsertStartupPullInstanceOutcomeInput {
   runId: string;
   instanceId: number;
   instanceName: string;
@@ -205,28 +205,8 @@ export const startupPullQueries = {
     return row ? runRowToRecord(row) : undefined;
   },
 
-  getById(id: string): StartupPullRunRecord | undefined {
-    const row = db.queryFirst<StartupPullRunRow>('SELECT * FROM startup_pull_runs WHERE id = ?', id);
-    return row ? runRowToRecord(row) : undefined;
-  },
-
   getLatestWithOutcomes(): StartupPullRunSummaryRecord | undefined {
     const run = this.getLatest();
-    if (!run) return undefined;
-
-    const outcomeRows = db.query<StartupPullInstanceOutcomeRow>(
-      'SELECT * FROM startup_pull_instance_outcomes WHERE run_id = ? ORDER BY instance_id',
-      run.id
-    );
-
-    return {
-      ...run,
-      instances: outcomeRows.map(outcomeRowToRecord),
-    };
-  },
-
-  getByIdWithOutcomes(id: string): StartupPullRunSummaryRecord | undefined {
-    const run = this.getById(id);
     if (!run) return undefined;
 
     const outcomeRows = db.query<StartupPullInstanceOutcomeRow>(

@@ -25,7 +25,7 @@ import { logger } from '$logger/logger.ts';
 /** Same source label as cleanup.ts so moved warnings stay byte-identical. */
 const SOURCE = 'Cleanup';
 
-export interface ExpectedArrConfig {
+interface ExpectedArrConfig {
   expectedQPNames: Set<string>;
   expectedCFNames: Set<string>;
   isKept(name: string): boolean;

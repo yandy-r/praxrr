@@ -14,7 +14,7 @@ import './handlers/index.ts';
  * at MAX_SCHEDULE_INTERVAL_MINUTES) overflows and fires after ~1 ms, hot-looping the dispatcher.
  * Waking at the cap is safe: runDueJobs finds nothing due and reschedules the next wake.
  */
-export const MAX_TIMER_DELAY_MS = 2_147_483_647;
+const MAX_TIMER_DELAY_MS = 2_147_483_647;
 const DISPATCHER_RETRY_DELAY_MS = 60_000;
 
 class JobDispatcher {
@@ -281,6 +281,7 @@ class JobDispatcher {
         jobQueueQueries.reschedule(job.id, result.rescheduleAt, job.cooldownUntil, {
           payload: result.reschedulePayload,
           source: result.rescheduleSource,
+          keepAttempts: result.status === 'failure' && result.retry === true,
         });
         rescheduled = true;
         nextRunAt = result.rescheduleAt;

@@ -3,7 +3,7 @@ import { db } from '../db.ts';
 /**
  * Types for github_cache table
  */
-export interface GitHubCache {
+interface GitHubCache {
   cache_key: string;
   cache_type: string;
   data: string;
@@ -72,10 +72,17 @@ export const githubCacheQueries = {
   },
 
   /**
-   * Delete all expired entries
+   * Delete expired entries. With `graceMinutes > 0`, only rows that expired more than that long
+   * ago are removed, so recently-expired rows stay available to stale-while-revalidate readers.
    */
-  deleteExpired(): number {
-    return db.execute("DELETE FROM github_cache WHERE expires_at <= datetime('now')");
+  deleteExpired(graceMinutes = 0): number {
+    if (!Number.isInteger(graceMinutes) || graceMinutes < 0) {
+      throw new RangeError(`graceMinutes must be a non-negative integer, got ${graceMinutes}`);
+    }
+    return db.execute(
+      `DELETE FROM github_cache WHERE expires_at <= datetime('now', '-' || ? || ' minutes')`,
+      graceMinutes
+    );
   },
 
   /**

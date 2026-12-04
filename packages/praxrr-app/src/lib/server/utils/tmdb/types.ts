@@ -2,7 +2,7 @@
  * TMDB API response types
  */
 
-export interface TMDBMovie {
+interface TMDBMovie {
   adult: boolean;
   backdrop_path: string | null;
   genre_ids: number[];
@@ -26,7 +26,7 @@ export interface TMDBMovieSearchResponse {
   total_results: number;
 }
 
-export interface TMDBTVShow {
+interface TMDBTVShow {
   adult: boolean;
   backdrop_path: string | null;
   genre_ids: number[];

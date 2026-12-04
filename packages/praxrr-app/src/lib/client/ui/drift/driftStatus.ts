@@ -11,7 +11,7 @@ import type {
  * the status label and `Badge` variant used by both the `/drift` dashboard and the
  * `/drift/[instanceId]` detail view.
  */
-export type DriftBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral' | 'info';
+type DriftBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral' | 'info';
 
 export const DRIFT_STATUS_LABEL: Record<DriftSummaryStatus, string> = {
   'in-sync': 'In sync',

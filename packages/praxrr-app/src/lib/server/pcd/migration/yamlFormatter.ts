@@ -8,7 +8,7 @@ interface JsonLikeRecord {
 
 type JsonLikeValue = string | number | boolean | null | JsonLikeRecord | JsonLikeValue[];
 
-export interface DeterministicYamlFormatOptions {
+interface DeterministicYamlFormatOptions {
   readonly migration?: PortableMigrationMetadata;
 }
 

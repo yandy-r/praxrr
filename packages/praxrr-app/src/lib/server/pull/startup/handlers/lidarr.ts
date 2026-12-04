@@ -55,9 +55,9 @@ import {
   selectDefaultDelayProfileForStartup,
 } from '../profileMatching.ts';
 
-export type LidarrStartupFetchFailureKind = 'auth' | 'unreachable' | 'unknown';
+type LidarrStartupFetchFailureKind = 'auth' | 'unreachable' | 'unknown';
 
-export interface LidarrUnsupportedSection {
+interface LidarrUnsupportedSection {
   readonly section: StartupPullSection;
   readonly reason: string;
 }
@@ -75,19 +75,19 @@ export interface LidarrStartupRemoteSnapshot {
   };
 }
 
-export interface LidarrStartupFetchFailure {
+interface LidarrStartupFetchFailure {
   readonly success: false;
   readonly kind: LidarrStartupFetchFailureKind;
   readonly statusCode: number | null;
   readonly message: string;
 }
 
-export interface LidarrStartupFetchSuccess {
+interface LidarrStartupFetchSuccess {
   readonly success: true;
   readonly snapshot: LidarrStartupRemoteSnapshot;
 }
 
-export type LidarrStartupFetchResult = LidarrStartupFetchSuccess | LidarrStartupFetchFailure;
+type LidarrStartupFetchResult = LidarrStartupFetchSuccess | LidarrStartupFetchFailure;
 
 export interface LidarrStartupCandidates {
   readonly qualityProfiles: readonly StartupPullEntityDescriptor[];
@@ -98,7 +98,7 @@ export interface LidarrStartupCandidates {
   readonly metadataProfiles: readonly StartupPullEntityDescriptor[];
 }
 
-export interface LidarrStartupMatchRunResult {
+interface LidarrStartupMatchRunResult {
   readonly status: 'success' | 'failed';
   readonly failureKind: LidarrStartupFetchFailureKind | null;
   readonly envelope: StartupAdapterResultEnvelope;
@@ -305,7 +305,7 @@ export async function collectRemoteSectionSnapshots(client: BaseArrClient): Prom
   }
 }
 
-export async function collectLidarrStartupCandidates(databaseIds: readonly number[]): Promise<LidarrStartupCandidates> {
+async function collectLidarrStartupCandidates(databaseIds: readonly number[]): Promise<LidarrStartupCandidates> {
   const qualityProfiles: StartupPullEntityDescriptor[] = [];
   const delayProfiles: StartupPullEntityDescriptor[] = [];
   const naming: StartupPullEntityDescriptor[] = [];
@@ -517,7 +517,7 @@ export function matchLidarrStartupResources(
   };
 }
 
-export async function runLidarrStartupAdapter(
+async function runLidarrStartupAdapter(
   input: StartupPullInstanceInput,
   client: BaseArrClient
 ): Promise<LidarrStartupMatchRunResult> {

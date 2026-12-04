@@ -6,7 +6,7 @@ import type { PCDCache } from '$pcd/index.ts';
 import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import type { LidarrMediaSettingsRow, RadarrMediaSettingsRow, SonarrMediaSettingsRow } from '$shared/pcd/display.ts';
 
-export interface RemoveMediaSettingsOptions {
+interface RemoveMediaSettingsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -47,7 +47,7 @@ export async function removeRadarrMediaSettings(options: RemoveMediaSettingsOpti
   });
 }
 
-export interface RemoveSonarrMediaSettingsOptions {
+interface RemoveSonarrMediaSettingsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;
@@ -88,7 +88,7 @@ export async function removeSonarrMediaSettings(options: RemoveSonarrMediaSettin
   });
 }
 
-export interface RemoveLidarrMediaSettingsOptions {
+interface RemoveLidarrMediaSettingsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

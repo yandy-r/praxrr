@@ -14,7 +14,7 @@ export type ArrIconKey = ArrAppType;
 export type ArrConditionTargetType = ArrType;
 
 /** CSS color value for condition-target checkboxes */
-export type ArrConditionTargetCheckboxColor = 'accent' | `var(--arr-${ArrAppType}-color)`;
+type ArrConditionTargetCheckboxColor = 'accent' | `var(--arr-${ArrAppType}-color)`;
 
 /** Feature surfaces driven by page/route access */
 export type ArrWorkflowSurface = 'instances' | 'library' | 'releases' | 'rename' | 'upgrades';
@@ -54,12 +54,12 @@ void ARR_CAPABILITY_KEY_NON_REGRESSION_CHECK;
 /** Union of all feature surfaces for generic lookups */
 export type ArrFeature = ArrWorkflowSurface | ArrSyncSurface;
 
-export interface ArrCapabilities {
+interface ArrCapabilities {
   workflows: Record<ArrWorkflowSurface, boolean>;
   sync: Record<ArrSyncSurface, boolean>;
 }
 
-export interface ArrAppMetadata {
+interface ArrAppMetadata {
   type: ArrAppType;
   label: string;
   iconKey: ArrIconKey;
@@ -67,7 +67,7 @@ export interface ArrAppMetadata {
   capabilities: ArrCapabilities;
 }
 
-export interface ArrConditionTargetOption {
+interface ArrConditionTargetOption {
   value: ArrConditionTargetType;
   label: string;
   checkboxColor: ArrConditionTargetCheckboxColor;

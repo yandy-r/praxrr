@@ -29,22 +29,22 @@ export const MAX_CONFIG_HEALTH_TREND_POINTS = 10_000;
 const TREND_QUERY_LIMIT = MAX_CONFIG_HEALTH_TREND_POINTS + 1;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type ConfigHealthTrendPointState = 'measured' | 'unknown' | 'profile-missing' | 'not-recorded';
-export type ConfigHealthTrendCriterionState = 'measured' | 'not-evaluated' | 'not-recorded';
+type ConfigHealthTrendPointState = 'measured' | 'unknown' | 'profile-missing' | 'not-recorded';
+type ConfigHealthTrendCriterionState = 'measured' | 'not-evaluated' | 'not-recorded';
 
-export interface ConfigHealthTrendInstance {
+interface ConfigHealthTrendInstance {
   readonly id: number;
   readonly name: string;
   readonly arrType: HealthArrType;
 }
 
-export interface ConfigHealthTrendNormalizedFilter {
+interface ConfigHealthTrendNormalizedFilter {
   readonly from: string | null;
   readonly to: string;
   readonly profile: string | null;
 }
 
-export interface ConfigHealthTrendRetention {
+interface ConfigHealthTrendRetention {
   readonly days: number;
   readonly maxEntries: number;
   readonly ageCutoffAt: string;
@@ -52,14 +52,14 @@ export interface ConfigHealthTrendRetention {
   readonly newestAvailableAt: string | null;
 }
 
-export interface ConfigHealthTrendCounts {
+interface ConfigHealthTrendCounts {
   readonly points: number;
   readonly measured: number;
   readonly unknown: number;
   readonly missing: number;
 }
 
-export interface ConfigHealthTrendEngineBoundary {
+interface ConfigHealthTrendEngineBoundary {
   readonly engineVersion: string;
   readonly startsAt: string;
   readonly pointIndex: number;
@@ -103,7 +103,7 @@ type TrendInstanceRecord = {
   readonly enabled: number;
 };
 
-export interface BuildConfigHealthTrendResultInput {
+interface BuildConfigHealthTrendResultInput {
   readonly instance: ConfigHealthTrendInstance;
   readonly filters: ConfigHealthTrendFilters;
   readonly snapshots: readonly ConfigHealthTrendSnapshotDetail[];

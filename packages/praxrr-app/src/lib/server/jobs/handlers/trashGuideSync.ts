@@ -211,11 +211,12 @@ const trashGuideSyncHandler: JobHandler = async (job) => {
     // `output`; a failure additionally carries the generic typed `failureCode` (issue #237) so the
     // dispatcher persists safe cross-job evidence. Raw text never enters either channel.
     const rescheduleAt = evidence.retry.rescheduleAt;
-    // A manual run owns the single per-source slot. When it hands the slot back to the schedule,
-    // replace the row payload with a fresh scheduled one (new correlation token) so the next run is
-    // a scheduled run. The recorded evidence above still says `manual` for THIS run.
+    // Every reschedule queues a new run, so it gets a fresh scheduled payload (new correlation
+    // token): a "Sync now" that coalesces onto the queued slot must never match THIS run's evidence.
+    // A manual run additionally hands the single per-source slot back to the schedule. The recorded
+    // evidence above still says `manual` for THIS run.
     const handBack = rescheduleAt !== null && evidence.trigger === 'manual';
-    const reschedulePayload = handBack ? buildScheduledSlotPayload() : undefined;
+    const reschedulePayload = rescheduleAt !== null ? buildScheduledSlotPayload() : undefined;
     const rescheduleSource = handBack ? ('schedule' as const) : undefined;
     // L2: for a manual failure the hand-back time (the next regular scheduled slot) rides only in
     // the handler result's `rescheduleAt`; the evidence `retry.rescheduleAt` stays null so the
@@ -308,17 +309,21 @@ const trashGuideSyncHandler: JobHandler = async (job) => {
     function resolveRunFailure(message: string): JobHandlerResult {
       const transient = isTransientGitOrNetworkError(message);
       const code: TrashGuideSyncFailureCode = transient ? 'network' : 'sync_failed';
-      let rescheduleAt = scheduledRescheduleAt;
-
-      if (trigger === 'scheduled' && transient && scheduleEnabled && job.attempts < MAX_TRANSIENT_RETRY_ATTEMPTS) {
-        rescheduleAt = calculateRetryAt(job.attempts);
-        void logger.warn('TRaSH sync job transient failure, scheduling retry', {
-          source: 'TrashGuideSyncJob',
-          meta: { jobId: job.id, sourceId: identity.id, attempts: job.attempts, retryAt: rescheduleAt, error: message },
-        });
+      // `job.attempts` counts claims of this run only: the dispatcher resets it whenever the slot is
+      // re-armed for a new run, and keeps it only across the `retry` reschedules below.
+      const retry =
+        trigger === 'scheduled' && transient && scheduleEnabled && job.attempts < MAX_TRANSIENT_RETRY_ATTEMPTS;
+      if (!retry) {
+        return failureEvidence(trigger, code, 'failure', scheduledRescheduleAt);
       }
 
-      return failureEvidence(trigger, code, 'failure', rescheduleAt);
+      const rescheduleAt = calculateRetryAt(job.attempts);
+      void logger.warn('TRaSH sync job transient failure, scheduling retry', {
+        source: 'TrashGuideSyncJob',
+        meta: { jobId: job.id, sourceId: identity.id, attempts: job.attempts, retryAt: rescheduleAt, error: message },
+      });
+      const result = failureEvidence(trigger, code, 'failure', rescheduleAt);
+      return result.status === 'failure' ? { ...result, retry: true } : result;
     }
 
     let updates: Awaited<ReturnType<typeof trashGuideManager.checkForUpdates>>;

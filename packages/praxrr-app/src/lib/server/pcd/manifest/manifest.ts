@@ -6,7 +6,7 @@
 import { logger } from '$logger/logger.ts';
 import { ManifestValidationError } from '../core/errors.ts';
 
-export const SCHEMA_DEPENDENCY_URL = 'https://github.com/yandy-r/praxrr-schema';
+const SCHEMA_DEPENDENCY_URL = 'https://github.com/yandy-r/praxrr-schema';
 const SCHEMA_DEPENDENCY_CODE = 'SCHEMA_DEPENDENCY_RESOLUTION_ERROR';
 const SCHEMA_DEPENDENCY_PATTERN = /^https:\/\/github\.com\/[^/]+\/praxrr-schema$/;
 

@@ -66,14 +66,6 @@ export interface QualityProfileLanguages {
   languages: QualityProfileLanguage[];
 }
 
-/** Single quality item for display */
-export interface QualitySingle {
-  name: string;
-  position: number;
-  enabled: boolean;
-  isUpgradeUntil: boolean;
-}
-
 /** Quality group with members for display */
 export interface QualityGroup {
   name: string;

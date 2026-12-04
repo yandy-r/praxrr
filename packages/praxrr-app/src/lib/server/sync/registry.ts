@@ -67,24 +67,6 @@ export function getConfiguredSections(instanceId: number): SectionType[] {
 }
 
 /**
- * Resolve section execution order for an instance, optionally filtering to
- * explicitly requested sections.
- */
-export function resolveSectionsForInstance(instanceId: number, requestedSections: SectionType[] = []): SectionType[] {
-  if (requestedSections.length === 0) {
-    return getConfiguredSections(instanceId);
-  }
-
-  return dedupeSectionTypes(
-    requestedSections.filter((sectionType) => {
-      assertKnownSection(sectionType);
-      const handler = sectionRegistry.get(sectionType);
-      return !!handler && handler.hasConfig(instanceId);
-    })
-  );
-}
-
-/**
  * Check whether a section is configured for a specific instance
  */
 export function hasConfiguredSection(instanceId: number, sectionType: SectionType): boolean {
@@ -104,13 +86,6 @@ export function getAllSections(): SectionHandler[] {
 /**
  * Get all section types
  */
-export function getAllSectionTypes(): SectionType[] {
+function getAllSectionTypes(): SectionType[] {
   return Array.from(sectionRegistry.keys());
-}
-
-/**
- * Check if a section type is registered
- */
-export function hasSection(type: SectionType): boolean {
-  return sectionRegistry.has(type);
 }

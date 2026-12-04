@@ -18,7 +18,7 @@ export type SimulatorProfileOption = {
   displayName?: string;
 };
 
-export type ProfileScoreDelta = {
+type ProfileScoreDelta = {
   readonly cfName: string;
   readonly scoreA: number;
   readonly originalScoreA?: number;

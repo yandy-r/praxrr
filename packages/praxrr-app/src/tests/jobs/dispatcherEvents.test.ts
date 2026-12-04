@@ -8,7 +8,7 @@ import { logger } from '$logger/logger.ts';
 import { jobDispatcher } from '$jobs/dispatcher.ts';
 import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
 import { enqueueJob, upsertScheduledJob } from '$jobs/queueService.ts';
-import type { JobHandler, JobType } from '$jobs/queueTypes.ts';
+import type { JobHandler, JobHandlerResult, JobType } from '$jobs/queueTypes.ts';
 import { eventBus } from '$lib/server/events/bus.ts';
 import type { LiveEvent, LiveEventOf } from '$shared/events/types.ts';
 import { driftSettingsQueries } from '$db/queries/driftSettings.ts';
@@ -540,6 +540,36 @@ migratedTest('dispatcher keeps a handler reschedule when the history write fails
     logger.error = originalError;
   }
 });
+// YAN-1709: a deduped scheduled slot is reused forever, so `attempts` must count claims of the
+// current run only. A `retry` reschedule keeps counting; any other reschedule starts a new run.
+migratedTest('dispatcher resets attempts on a non-retry reschedule so every run gets a retry budget', async () => {
+  const jobId = jobQueueQueries.create({
+    jobType: 'logs.cleanup',
+    runAt: new Date(Date.now() - 1000).toISOString(),
+    source: 'schedule',
+    dedupeKey: 'logs.cleanup:yan-1709',
+  });
+  const seen: number[] = [];
+  await withStub(
+    (job): Promise<JobHandlerResult> => {
+      seen.push(job.attempts);
+      // Past-due so the same drain claims the row again; stop after two full runs.
+      const rescheduleAt = new Date(Date.now() - 1000).toISOString();
+      if (job.attempts < 3) {
+        return Promise.resolve({ status: 'failure', failureCode: 'gitNetwork', rescheduleAt, retry: true });
+      }
+      return Promise.resolve(
+        seen.length < 6 ? { status: 'failure', failureCode: 'gitNetwork', rescheduleAt } : { status: 'success' }
+      );
+    },
+    async () => {
+      for (let i = 0; i < 6 && seen.length < 6; i++) await drainDispatcher();
+    }
+  );
+  assertEquals(seen, [1, 2, 3, 1, 2, 3]);
+  assertEquals(jobQueueQueries.getById(jobId)?.attempts, 3);
+});
+
 migratedTest('dispatcher publishes a failed terminal event when marking finished fails', async () => {
   const originalFinish = jobQueueQueries.markFinished;
   jobQueueQueries.markFinished = () => {

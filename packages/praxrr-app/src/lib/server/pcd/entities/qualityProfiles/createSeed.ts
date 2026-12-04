@@ -12,7 +12,7 @@ import type { OrderedItem } from '$shared/pcd/display.ts';
 import { getSupportedQualityNames } from './compatibility.ts';
 
 /** One ladder entry, highest preference first (position 1 = top of the profile). */
-export type SeedEntry =
+type SeedEntry =
   | { type: 'quality'; name: string; enabled?: boolean; upgradeUntil?: boolean }
   | { type: 'group'; name: string; members: readonly string[]; enabled?: boolean; upgradeUntil?: boolean };
 
@@ -52,7 +52,7 @@ export const VIDEO_SEED_LADDER: readonly SeedEntry[] = [
  * (`NzbDrone.Core.Qualities.Quality.DefaultQualityDefinitions`); lossless and high-quality lossy
  * are allowed, with lossless as the upgrade-until target.
  */
-export const AUDIO_SEED_LADDER: readonly SeedEntry[] = [
+const AUDIO_SEED_LADDER: readonly SeedEntry[] = [
   { type: 'quality', name: 'WAV' },
   {
     type: 'group',
@@ -95,9 +95,9 @@ export const AUDIO_SEED_LADDER: readonly SeedEntry[] = [
  * enabled qualities are compatible with. Seeds the union of their supported qualities, which is
  * what the Qualities editor offers a multi-app profile.
  */
-export const INFERRED_SEED_ARR_TYPES: readonly ArrAppType[] = ['radarr', 'sonarr'];
+const INFERRED_SEED_ARR_TYPES: readonly ArrAppType[] = ['radarr', 'sonarr'];
 
-export interface SeedTarget {
+interface SeedTarget {
   arrTypes: readonly ArrAppType[];
   ladder: readonly SeedEntry[];
   /** Lower-cased quality names supported by at least one target app. */

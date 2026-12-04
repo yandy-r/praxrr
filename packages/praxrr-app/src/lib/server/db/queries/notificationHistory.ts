@@ -17,7 +17,7 @@ export interface NotificationHistoryRecord {
   sent_at: string;
 }
 
-export interface CreateNotificationHistoryInput {
+interface CreateNotificationHistoryInput {
   serviceId: string;
   notificationType: string;
   title: string;
@@ -26,14 +26,6 @@ export interface CreateNotificationHistoryInput {
   status: 'success' | 'failed';
   error?: string;
   attempts?: number;
-}
-
-export interface NotificationHistoryFilters {
-  serviceId?: string;
-  notificationType?: string;
-  status?: 'success' | 'failed';
-  limit?: number;
-  offset?: number;
 }
 
 /**
@@ -74,17 +66,6 @@ export const notificationHistoryQueries = {
   getRecent(limit: number = 50): NotificationHistoryRecord[] {
     return db.query<NotificationHistoryRecord>(
       'SELECT * FROM notification_history ORDER BY sent_at DESC LIMIT ?',
-      limit
-    );
-  },
-
-  /**
-   * Get notification history for a specific service
-   */
-  getByServiceId(serviceId: string, limit: number = 50): NotificationHistoryRecord[] {
-    return db.query<NotificationHistoryRecord>(
-      'SELECT * FROM notification_history WHERE service_id = ? ORDER BY sent_at DESC LIMIT ?',
-      serviceId,
       limit
     );
   },

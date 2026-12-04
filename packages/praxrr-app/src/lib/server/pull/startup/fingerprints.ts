@@ -132,10 +132,3 @@ export function createStartupMetadataFingerprint(
 
   return fingerprint;
 }
-
-export function normalizeMetadataForStartupFingerprint(
-  value: StartupMetadataFingerprintInput,
-  options: StartupMetadataFingerprintOptions = {}
-): string | null {
-  return createStartupMetadataFingerprint(value, options);
-}

@@ -12,14 +12,14 @@ const UI_PREFERENCE_ENDPOINT = '/api/v1/ui-preferences';
 const DEBOUNCE_MS = 300;
 const RETRY_DELAYS_MS = [300, 600, 1200];
 
-export interface UserInterfacePreferenceRecord {
+interface UserInterfacePreferenceRecord {
   sectionKey: string;
   mode: UiPreferenceMode;
   updatedAt: string | null;
   persisted: boolean;
 }
 
-export interface UserInterfacePreferenceStore {
+interface UserInterfacePreferenceStore {
   section: (sectionKey: SectionKey, defaultMode?: UiPreferenceMode) => UserInterfaceSectionPreferenceStore;
   authRequired: Readable<boolean>;
   clearAuthRequired: () => void;
@@ -27,7 +27,7 @@ export interface UserInterfacePreferenceStore {
   clearOnAuthChange: () => void;
 }
 
-export interface UserInterfaceSectionPreferenceStore {
+interface UserInterfaceSectionPreferenceStore {
   readonly mode: Writable<UiPreferenceMode>;
   readonly persisted: Readable<boolean>;
   readonly isSyncing: Readable<boolean>;

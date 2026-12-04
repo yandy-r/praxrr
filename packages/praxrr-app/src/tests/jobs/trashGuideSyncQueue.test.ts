@@ -153,6 +153,82 @@ Deno.test('enqueueManualTrashGuideSourceSync coalesces re-clicks onto the queued
   }
 });
 
+// YAN-1710: a slot re-queued with its last run's token must not hand that token to a new click.
+Deno.test(
+  'enqueueManualTrashGuideSourceSync mints a fresh token when the queued token belongs to a finished run',
+  () => {
+    const restores: Restore[] = [];
+    const sourceId = 24;
+    const runAt = '2026-02-25T19:00:00.000Z';
+    const captured: CreateJobQueueInput<'trashguide.sync'>[] = [];
+    let slot: JobQueueRecord | undefined = createQueuedJob(sourceId, 'queued', runAt, { runToken: 'tok-old' });
+    const evidence: TrashGuideSyncRunEvidence = {
+      schemaVersion: 1,
+      runToken: 'tok-old',
+      source: { id: sourceId, name: 'Src', arrType: 'radarr' },
+      trigger: 'scheduled',
+      requestedAt: runAt,
+      status: 'success',
+      counts: null,
+      failure: null,
+      retry: { rescheduleAt: null, retryable: false },
+    };
+
+    patchTarget(jobQueueQueries, 'getByDedupeKey', (() => slot) as typeof jobQueueQueries.getByDedupeKey, restores);
+    patchTarget(
+      jobQueueQueries,
+      'upsertScheduled',
+      ((input: CreateJobQueueInput<'trashguide.sync'>) => {
+        captured.push(input);
+        slot = createQueuedJob(sourceId, 'queued', input.runAt, input.payload ?? {});
+        return slot;
+      }) as typeof jobQueueQueries.upsertScheduled,
+      restores
+    );
+    patchTarget(
+      jobRunHistoryQueries,
+      'getByQueueId',
+      (() => [
+        {
+          id: 1024,
+          queueId: sourceId + 100,
+          jobType: 'trashguide.sync',
+          status: 'success',
+          startedAt: runAt,
+          finishedAt: runAt,
+          durationMs: 1,
+          error: null,
+          output: JSON.stringify(evidence),
+          evidence: null,
+          createdAt: runAt,
+        },
+      ]) as typeof jobRunHistoryQueries.getByQueueId,
+      restores
+    );
+    patchTarget(
+      trashGuideSourcesQueries,
+      'getById',
+      ((id: number) => createSource(id)) as typeof trashGuideSourcesQueries.getById,
+      restores
+    );
+    patchTarget(jobDispatcher, 'notifyJobEnqueued', (() => {}) as typeof jobDispatcher.notifyJobEnqueued, restores);
+
+    try {
+      const result = enqueueManualTrashGuideSourceSync(sourceId);
+
+      assertEquals(result.status, 'queued');
+      assert(result.runToken !== 'tok-old');
+      assertEquals(captured[0]?.payload?.runToken, result.runToken);
+      // The page's done check (evidence.runToken === runToken) cannot match the previous run.
+      assert(result.view.latestRun?.evidence?.runToken !== result.runToken);
+    } finally {
+      for (const restore of restores.reverse()) {
+        restore();
+      }
+    }
+  }
+);
+
 Deno.test('enqueueManualTrashGuideSourceSync dedupes onto a running slot without upserting or notifying', () => {
   const restores: Restore[] = [];
   const sourceId = 23;

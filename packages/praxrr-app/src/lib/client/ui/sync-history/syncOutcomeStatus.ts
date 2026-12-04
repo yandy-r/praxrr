@@ -8,7 +8,7 @@ import type { SyncEntityAction, SyncEntityOutcomeStatus } from '$sync/types.ts';
  * never mistaken for planned intent. The label composes the attempted action with the
  * terminal status; the badge variant is driven by the status alone.
  */
-export type SyncOutcomeBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral';
+type SyncOutcomeBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral';
 
 export function syncOutcomeLabel(action: SyncEntityAction, status: SyncEntityOutcomeStatus): string {
   if (status === 'failed') {

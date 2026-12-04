@@ -396,7 +396,7 @@ function resolveQualityDefinitionsByName(
   return getLidarrQualityDefinitionsByName(cache, name);
 }
 
-export async function collectStartupNamingCandidates(
+async function collectStartupNamingCandidates(
   cache: PCDCache,
   databaseId: number,
   arrType: StartupPullArrType
@@ -422,7 +422,7 @@ export async function collectStartupNamingCandidates(
   return candidates;
 }
 
-export async function collectStartupMediaSettingsCandidates(
+async function collectStartupMediaSettingsCandidates(
   cache: PCDCache,
   databaseId: number,
   arrType: StartupPullArrType
@@ -451,7 +451,7 @@ export async function collectStartupMediaSettingsCandidates(
   return candidates.filter(isStartupPullEntityDescriptor);
 }
 
-export async function collectStartupQualityDefinitionsCandidates(
+async function collectStartupQualityDefinitionsCandidates(
   cache: PCDCache,
   databaseId: number,
   arrType: StartupPullArrType

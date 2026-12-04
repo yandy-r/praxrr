@@ -1,5 +1,5 @@
 import { BaseHttpClient } from '../http/client.ts';
-import { HttpError } from '../http/types.ts';
+import { HttpError, type RequestOptions } from '../http/types.ts';
 import { computeRetryDelayMs } from '../http/retry.ts';
 import type {
   ArrSystemStatus,
@@ -28,6 +28,7 @@ import { logger } from '$logger/logger.ts';
 export interface ArrClientOptions {
   timeout?: number;
   retries?: number;
+  onSuccessfulContact?: () => void;
 }
 
 /**
@@ -35,7 +36,7 @@ export interface ArrClientOptions {
  * in front of an Arr instance; it means the request was not processed, so any method is safe
  * to retry.
  */
-export const ARR_RETRY_STATUS_CODES: readonly number[] = [429, 500, 502, 503, 504];
+const ARR_RETRY_STATUS_CODES: readonly number[] = [429, 500, 502, 503, 504];
 
 /**
  * Longest `Retry-After` the client waits out. A longer request fails the call instead of
@@ -50,15 +51,11 @@ export const ARR_COMMAND_POLL_INTERVAL_MS = 2_000;
  * Terminal non-success statuses of the Arr CommandStatus enum
  * (Radarr, Sonarr and Lidarr share it). Compared lowercase.
  */
-export const ARR_COMMAND_FAILURE_STATUSES: ReadonlySet<string> = new Set([
-  'failed',
-  'aborted',
-  'cancelled',
-  'orphaned',
-]);
+const ARR_COMMAND_FAILURE_STATUSES: ReadonlySet<string> = new Set(['failed', 'aborted', 'cancelled', 'orphaned']);
 
 export class BaseArrClient extends BaseHttpClient {
   private apiKey: string;
+  private readonly onSuccessfulContact?: () => void;
   protected apiVersion: string = 'v3'; // Default to v3, can be overridden by subclasses
 
   constructor(url: string, apiKey: string, options?: ArrClientOptions) {
@@ -71,6 +68,17 @@ export class BaseArrClient extends BaseHttpClient {
       retryStatusCodes: [...ARR_RETRY_STATUS_CODES],
     });
     this.apiKey = apiKey;
+    this.onSuccessfulContact = options?.onSuccessfulContact;
+  }
+
+  protected override async request<T>(
+    method: string,
+    path: string,
+    options?: RequestOptions & { body?: unknown; bodyText?: string }
+  ): Promise<T> {
+    const result = await super.request<T>(method, path, options);
+    this.onSuccessfulContact?.();
+    return result;
   }
 
   protected override shouldRetry(attempt: number, error: HttpError): boolean {

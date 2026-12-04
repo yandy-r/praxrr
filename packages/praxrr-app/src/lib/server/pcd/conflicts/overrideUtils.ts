@@ -156,7 +156,7 @@ function extractRenamesFromSql(sql: string, tableName: string, renameMap: Map<st
 
 // ── Value helpers ──
 
-export function isFromTo(value: unknown): value is { to: unknown } {
+function isFromTo(value: unknown): value is { to: unknown } {
   return !!value && typeof value === 'object' && 'to' in value;
 }
 
@@ -170,7 +170,7 @@ export function normalizeText(value: unknown): string {
   return String(value);
 }
 
-export function normalizeTags(value: unknown): string[] {
+function normalizeTags(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   const set = new Set<string>();
   for (const item of value) {
@@ -207,7 +207,7 @@ export function tagsEqual(a: string[], b: string[]): boolean {
   return sortedA.every((value, idx) => value === sortedB[idx]);
 }
 
-export function normalizeOrderedItems(items: unknown): Array<{
+function normalizeOrderedItems(items: unknown): Array<{
   type?: string;
   name?: string;
   position?: number;

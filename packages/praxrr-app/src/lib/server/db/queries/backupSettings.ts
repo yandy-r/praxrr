@@ -3,7 +3,7 @@ import { db } from '../db.ts';
 /**
  * Types for backup_settings table
  */
-export interface BackupSettings {
+interface BackupSettings {
   id: number;
   schedule: string;
   retention_days: number;
@@ -14,7 +14,7 @@ export interface BackupSettings {
   updated_at: string;
 }
 
-export interface UpdateBackupSettingsInput {
+interface UpdateBackupSettingsInput {
   schedule?: string;
   retentionDays?: number;
   enabled?: boolean;

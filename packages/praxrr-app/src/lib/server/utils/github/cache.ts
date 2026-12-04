@@ -2,7 +2,7 @@
  * GitHub API caching utilities
  */
 
-import { githubCacheQueries } from '$db/queries/githubCache.ts';
+import { githubCacheQueries, type GitHubCacheType } from '$db/queries/githubCache.ts';
 import { logger } from '$logger/logger.ts';
 import type { RepoInfo } from '../git/types.ts';
 
@@ -14,6 +14,28 @@ const TTL = {
   AVATAR: 1440, // 24 hours - avatars rarely change
   RELEASES: 30, // 30 minutes - releases are less frequent
 };
+
+/**
+ * How long an expired row is kept for stale-while-revalidate before it is pruned (in minutes).
+ */
+export const STALE_RETENTION_MINUTES = 7 * 24 * 60;
+
+/**
+ * Store a cache entry, then prune rows that expired more than `STALE_RETENTION_MINUTES` ago so
+ * the table cannot grow without bound. Pruning is best-effort: a failure is logged, never thrown,
+ * because the entry itself was already written.
+ */
+async function storeInCache(cacheKey: string, cacheType: GitHubCacheType, data: string, ttlMinutes: number) {
+  githubCacheQueries.set(cacheKey, cacheType, data, ttlMinutes);
+  try {
+    githubCacheQueries.deleteExpired(STALE_RETENTION_MINUTES);
+  } catch (err) {
+    await logger.warn('Failed to prune expired GitHub cache rows', {
+      source: 'GitHubCache',
+      meta: { error: String(err) },
+    });
+  }
+}
 
 /**
  * GitHub Release type
@@ -110,7 +132,7 @@ export async function getCachedRepoInfo(repositoryUrl: string, pat?: string | nu
     };
 
     // Cache the result
-    githubCacheQueries.set(cacheKey, 'repo_info', JSON.stringify(repoInfo), TTL.REPO_INFO);
+    await storeInCache(cacheKey, 'repo_info', JSON.stringify(repoInfo), TTL.REPO_INFO);
 
     return repoInfo;
   } catch (err) {
@@ -145,7 +167,7 @@ async function fetchAndCacheAvatar(
     const dataUrl = `data:${contentType};base64,${base64}`;
 
     // Cache the result
-    githubCacheQueries.set(cacheKey, 'avatar', dataUrl, TTL.AVATAR);
+    await storeInCache(cacheKey, 'avatar', dataUrl, TTL.AVATAR);
 
     return dataUrl;
   } catch (err) {
@@ -240,7 +262,7 @@ export async function getCachedReleases(
     }));
 
     // Cache the result
-    githubCacheQueries.set(cacheKey, 'releases', JSON.stringify(releases), TTL.RELEASES);
+    await storeInCache(cacheKey, 'releases', JSON.stringify(releases), TTL.RELEASES);
 
     return releases;
   } catch (err) {

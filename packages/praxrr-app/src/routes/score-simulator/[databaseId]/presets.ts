@@ -88,7 +88,7 @@ function shuffleTitles(titles: readonly string[], random: () => number): string[
 
 const parsedPresetData = parsePresetData(rawPresetData as unknown);
 
-export const PRESET_GROUPS: PresetGroup[] = parsedPresetData.groups;
+const PRESET_GROUPS: PresetGroup[] = parsedPresetData.groups;
 
 export function getPresetsForCategory(category: PresetCategory): PresetGroup[] {
   return PRESET_GROUPS.filter((group) => group.category === category);

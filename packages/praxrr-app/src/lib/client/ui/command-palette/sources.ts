@@ -14,7 +14,7 @@ import {
   type SearchResultType,
 } from '$shared/search/types.ts';
 
-export type PaletteGroupId = 'recent' | 'nav' | 'action' | SearchResultType;
+type PaletteGroupId = 'recent' | 'nav' | 'action' | SearchResultType;
 
 export interface PaletteItem {
   /** Stable key; also the recents key. */
@@ -31,15 +31,15 @@ export interface PaletteItem {
   arrType?: 'radarr' | 'sonarr' | 'lidarr';
 }
 
-export interface PaletteGroup {
+interface PaletteGroup {
   id: PaletteGroupId;
   label: string;
   items: PaletteItem[];
 }
 
-export const PALETTE_GROUP_ORDER: readonly PaletteGroupId[] = ['recent', 'nav', 'action', ...SEARCH_RESULT_TYPES];
+const PALETTE_GROUP_ORDER: readonly PaletteGroupId[] = ['recent', 'nav', 'action', ...SEARCH_RESULT_TYPES];
 
-export const PALETTE_GROUP_LABELS: Record<PaletteGroupId, string> = {
+const PALETTE_GROUP_LABELS: Record<PaletteGroupId, string> = {
   recent: 'Recent',
   nav: 'Pages',
   action: 'Actions',
@@ -74,7 +74,7 @@ const LOGOUT_HREF = '/auth/logout';
 type ScopeAwareNavItem = ResolvedNavItem & { requiredFeature?: ArrFeature };
 
 /** Mirrors pageNav's `isScopedItemVisible`: hide items whose feature the scoped Arr lacks. */
-export function isScopedNavItemVisible(item: ScopeAwareNavItem, scope: ArrType): boolean {
+function isScopedNavItemVisible(item: ScopeAwareNavItem, scope: ArrType): boolean {
   if (scope === 'all' || !item.requiredFeature) return true;
   return supportsFeature(scope, item.requiredFeature);
 }
@@ -151,7 +151,7 @@ export function resolveNewCustomFormatHref(pathname: string): string {
 }
 
 /** "Sync instance X" actions derived from Arr instance search results (`/arr/{id}` → `/arr/{id}/sync`). */
-export function buildSyncActions(results: readonly SearchResult[]): PaletteItem[] {
+function buildSyncActions(results: readonly SearchResult[]): PaletteItem[] {
   const actions: PaletteItem[] = [];
   for (const result of results) {
     if (result.type !== 'arr_instance') continue;
@@ -175,7 +175,7 @@ function resolveStaticActions(pathname: string): Array<PaletteItem & { keywords:
   );
 }
 
-export function buildActions(query: string, results: readonly SearchResult[], pathname = ''): PaletteItem[] {
+function buildActions(query: string, results: readonly SearchResult[], pathname = ''): PaletteItem[] {
   const statics = resolveStaticActions(pathname)
     .filter((action) => matchesQuery(`${action.label} ${action.keywords}`, query))
     .map(({ keywords: _keywords, ...action }) => action);
@@ -187,7 +187,7 @@ export function buildActions(query: string, results: readonly SearchResult[], pa
  * A recent action stores the href it had when used; static actions are context-aware, so a recent
  * of one re-resolves to the current page's href. Other recents keep their stored href.
  */
-export function resolveRecentHref(recent: CommandPaletteRecent, pathname = ''): string {
+function resolveRecentHref(recent: CommandPaletteRecent, pathname = ''): string {
   if (!recent.key.startsWith('action:')) return recent.href;
   return resolveStaticActions(pathname).find((action) => action.key === recent.key)?.href ?? recent.href;
 }
@@ -274,7 +274,7 @@ export function parseSearchResults(body: unknown): SearchResult[] {
   return results;
 }
 
-export function searchResultToItem(result: SearchResult): PaletteItem | null {
+function searchResultToItem(result: SearchResult): PaletteItem | null {
   if (!isSafeRelativeHref(result.href)) return null;
   return {
     key: result.id,
@@ -287,7 +287,7 @@ export function searchResultToItem(result: SearchResult): PaletteItem | null {
   };
 }
 
-export function recentToItem(recent: CommandPaletteRecent, pathname = ''): PaletteItem {
+function recentToItem(recent: CommandPaletteRecent, pathname = ''): PaletteItem {
   return {
     key: recent.key,
     label: recent.label,
@@ -297,7 +297,7 @@ export function recentToItem(recent: CommandPaletteRecent, pathname = ''): Palet
   };
 }
 
-export interface PaletteGroupInput {
+interface PaletteGroupInput {
   query: string;
   recents: readonly CommandPaletteRecent[];
   navItems: readonly PaletteItem[];

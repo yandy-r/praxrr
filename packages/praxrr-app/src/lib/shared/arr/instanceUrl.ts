@@ -1,4 +1,4 @@
-export interface ArrInstanceUrlPair {
+interface ArrInstanceUrlPair {
   url: string;
   external_url: string | null;
 }

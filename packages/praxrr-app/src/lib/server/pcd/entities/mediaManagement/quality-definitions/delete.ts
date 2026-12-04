@@ -7,7 +7,7 @@ import { writeOperation, type OperationLayer } from '$pcd/index.ts';
 import type { QualityDefinitionsConfig } from '$shared/pcd/display.ts';
 import type { PCDDatabase } from '$shared/pcd/types.ts';
 
-export interface RemoveQualityDefinitionsOptions {
+interface RemoveQualityDefinitionsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

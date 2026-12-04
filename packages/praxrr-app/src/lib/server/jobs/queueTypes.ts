@@ -39,7 +39,7 @@ export type JobRunStatus = 'success' | 'failure' | 'skipped' | 'cancelled';
 
 export type ArrSyncSection = 'qualityProfiles' | 'delayProfiles' | 'mediaManagement' | 'metadataProfiles';
 
-export interface ArrSyncJobPayload {
+interface ArrSyncJobPayload {
   instanceId: number;
   sections?: ArrSyncSection[];
   section?: ArrSyncSection;
@@ -47,19 +47,19 @@ export interface ArrSyncJobPayload {
   previewId?: string;
 }
 
-export interface ArrSyncSectionJobPayload {
+interface ArrSyncSectionJobPayload {
   instanceId: number;
 }
 
-export interface ArrRenameJobPayload {
+interface ArrRenameJobPayload {
   instanceId: number;
 }
 
-export interface ArrUpgradeJobPayload {
+interface ArrUpgradeJobPayload {
   instanceId: number;
 }
 
-export interface PcdSyncJobPayload {
+interface PcdSyncJobPayload {
   databaseId: number;
 }
 
@@ -154,14 +154,14 @@ export interface TrashGuideSyncStatusView {
   } | null;
 }
 
-export interface ArrPullStartupJobPayload {
+interface ArrPullStartupJobPayload {
   enqueuedAt?: string;
 }
 
-export type ArrSyncCleanupOnlyPayload = Record<string, never>;
+type ArrSyncCleanupOnlyPayload = Record<string, never>;
 
 /** Payload for a backup.create slot: scheduled runs retain their schedule; manual runs omit it. */
-export interface BackupCreateJobPayload {
+interface BackupCreateJobPayload {
   schedule?: string;
 }
 
@@ -170,7 +170,7 @@ export interface BackupCreateJobPayload {
  * continuation carries a cursor so a chunked sweep can resume without monopolizing the
  * single-flag serialized dispatcher.
  */
-export interface DriftCheckJobPayload {
+interface DriftCheckJobPayload {
   sweepStartedAt?: string;
   cursor?: number;
 }
@@ -179,12 +179,12 @@ export interface DriftCheckJobPayload {
  * Payload for one opt-in drift auto-remediation attempt. `driftSignature` pins the drift
  * event the job was queued for; the handler cancels when the stored signature has moved on.
  */
-export interface DriftRemediateJobPayload {
+interface DriftRemediateJobPayload {
   instanceId: number;
   driftSignature: string;
 }
 
-export interface CanaryRolloutJobPayload {
+interface CanaryRolloutJobPayload {
   rolloutId: number;
 }
 
@@ -316,6 +316,11 @@ export type JobHandlerResult =
       reschedulePayload?: Record<string, unknown>;
       /** Overrides the queue row `source` on reschedule; see the success/skip variant. */
       rescheduleSource?: JobSource;
+      /**
+       * Marks `rescheduleAt` as a bounded retry of this same run: the queue row keeps its
+       * `attempts` count. Any other reschedule starts a new run and resets `attempts` to 0.
+       */
+      retry?: boolean;
     };
 
 export type JobHandler = (job: JobQueueRecord) => Promise<JobHandlerResult>;

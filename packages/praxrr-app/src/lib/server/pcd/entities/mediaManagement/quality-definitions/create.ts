@@ -24,12 +24,12 @@ export interface QualityDefinitionsBadRequestError extends Error {
   code: QualityDefinitionsBadRequestCode;
 }
 
-export interface CreateQualityDefinitionsInput {
+interface CreateQualityDefinitionsInput {
   name: string;
   entries: QualityDefinitionEntry[];
 }
 
-export interface CreateQualityDefinitionsOptions {
+interface CreateQualityDefinitionsOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

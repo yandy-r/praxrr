@@ -42,7 +42,6 @@ message)`. See [Store Patterns](/app/components/patterns/).
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `FormInput`         | Labeled text field wrapper supporting text/number/email/password/url/time/date, textarea, auto-resize wrap, password visibility toggle, and a suffix slot. |
 | `NumberInput`       | Bare numeric input with custom stepper buttons, min/max/step clamping, partial-input tolerance, and compact/responsive sizing.                             |
-| `DateInput`         | Composite YYYY-MM-DD date picker built from three SearchDropdown selects with per-month day clamping and a configurable year range.                        |
 | `TimeInput`         | Composite HH:MM (24-hour) time picker built from two SearchDropdown selects with fixed-width fields.                                                       |
 | `SearchDropdown`    | Single-select searchable combobox on FormInput with typed filtering, keyboard navigation, clear button, and a custom item slot.                            |
 | `MarkdownInput`     | Markdown-aware textarea/input with a formatting toolbar, Ctrl+B/Ctrl+I shortcuts, and a live rendered preview toggle via marked.                           |

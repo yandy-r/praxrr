@@ -197,68 +197,6 @@ export const trashIdMappingsQueries = {
   },
 
   /**
-   * Lookup mapping rows by arr_type and trash_id across sources.
-   */
-  getByArrTypeAndTrashId(
-    arrType: TrashGuideSourceArrType,
-    trashId: string,
-    entityType?: TrashIdMappingEntityType
-  ): TrashIdMapping[] {
-    const normalizedTrashId = normalizeTrashId(trashId);
-    if (!normalizedTrashId) {
-      throw new Error('TRaSH mapping trash_id must be non-empty');
-    }
-
-    const rows = entityType
-      ? db.query<TrashIdMappingRow>(
-          `SELECT source_id, trash_id, arr_type, entity_type, entity_name
-					 FROM trash_id_mappings
-					 WHERE arr_type = ? AND trash_id = ? AND entity_type = ?
-					 ORDER BY source_id ASC`,
-          arrType,
-          normalizedTrashId,
-          entityType
-        )
-      : db.query<TrashIdMappingRow>(
-          `SELECT source_id, trash_id, arr_type, entity_type, entity_name
-					 FROM trash_id_mappings
-					 WHERE arr_type = ? AND trash_id = ?
-					 ORDER BY source_id ASC, entity_type ASC`,
-          arrType,
-          normalizedTrashId
-        );
-
-    return rows.map(rowToMapping);
-  },
-
-  /**
-   * Lookup a single mapping row by source + identity key.
-   */
-  getByIdentity(
-    sourceId: number,
-    arrType: TrashGuideSourceArrType,
-    trashId: string,
-    entityType: TrashIdMappingEntityType
-  ): TrashIdMapping | undefined {
-    const normalizedTrashId = normalizeTrashId(trashId);
-    if (!normalizedTrashId) {
-      throw new Error(`TRaSH mapping trash_id must be non-empty (source=${sourceId})`);
-    }
-
-    const row = db.queryFirst<TrashIdMappingRow>(
-      `SELECT source_id, trash_id, arr_type, entity_type, entity_name
-			 FROM trash_id_mappings
-			 WHERE source_id = ? AND arr_type = ? AND trash_id = ? AND entity_type = ?
-			 LIMIT 1`,
-      sourceId,
-      arrType,
-      normalizedTrashId,
-      entityType
-    );
-    return row ? rowToMapping(row) : undefined;
-  },
-
-  /**
    * Upsert one mapping row.
    */
   upsert(mapping: TrashIdMappingInput): number {
@@ -302,19 +240,6 @@ export const trashIdMappingsQueries = {
       db.rollback();
       throw error;
     }
-  },
-
-  /**
-   * Compute diff against current persisted mappings for one source + arr_type.
-   */
-  diffSourceMappings(
-    sourceId: number,
-    arrType: TrashGuideSourceArrType,
-    nextMappings: readonly TrashIdMappingInput[]
-  ): TrashIdMappingDiff {
-    const normalized = normalizeMappings(nextMappings, sourceId, arrType);
-    const current = this.getBySource(sourceId, arrType);
-    return computeDiff(current, normalized);
   },
 
   /**

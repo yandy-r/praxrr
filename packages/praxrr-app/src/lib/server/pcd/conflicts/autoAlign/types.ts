@@ -15,7 +15,7 @@ export type AutoAlignDecision = {
   rule?: string;
 };
 
-export type UpdateRuleContext = {
+type UpdateRuleContext = {
   db: Database;
   entityName: string | undefined;
   metadata: ParsedOpMetadata | null;
@@ -28,7 +28,7 @@ export type UpdateRule = {
   shouldAlign: (ctx: UpdateRuleContext) => boolean;
 };
 
-export type DeleteRuleContext = {
+type DeleteRuleContext = {
   db: Database;
   entityName: string | undefined;
   metadata: ParsedOpMetadata | null;

@@ -32,7 +32,7 @@ export interface SyncHistoryListResponse {
   hasNext: boolean;
 }
 
-export function toSyncHistorySummary(record: SyncHistorySummary): SyncHistorySummary {
+function toSyncHistorySummary(record: SyncHistorySummary): SyncHistorySummary {
   return record;
 }
 

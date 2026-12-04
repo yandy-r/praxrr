@@ -9,7 +9,7 @@
 
 export const SECTION_KEY_PATTERN = /^[a-z0-9-]+:[a-z0-9-]+:[a-z0-9-]+$/;
 export const SECTION_KEY_MAX_LENGTH = 96;
-export const UI_PREFERENCE_MODES = ['basic', 'advanced'] as const;
+const UI_PREFERENCE_MODES = ['basic', 'advanced'] as const;
 
 export type UiPreferenceMode = (typeof UI_PREFERENCE_MODES)[number];
 
@@ -57,7 +57,7 @@ export const MP_TYPE_SELECTION = 'metadata-profiles:general:type-selection' as c
 // -- Score Simulator --
 export const SS_ADVANCED_OPTIONS = 'score-simulator:simulator:advanced-options' as const;
 
-export const SECTION_KEYS = [
+const SECTION_KEYS = [
   CF_CONDITIONS,
   CF_SCORING,
   CF_NEGATION_AND_GROUPS,

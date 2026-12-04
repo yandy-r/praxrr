@@ -19,7 +19,7 @@ import { pcdSnapshotQueries } from '$db/queries/pcdSnapshots.ts';
 import type { PcdSnapshotDetail } from './types.ts';
 import { computeStateFingerprint, type FingerprintOpRow } from './fingerprint.ts';
 
-export interface VerifyResult {
+interface VerifyResult {
   reconstructable: boolean;
   reason: string | null;
   recomputedHash: string | null;

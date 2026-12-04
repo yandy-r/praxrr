@@ -29,12 +29,7 @@ export interface UserComplexityTierInput {
   suggestionDismissedAt?: string | null;
 }
 
-export interface UserComplexityActivityInput {
-  interaction?: number;
-  advancedToggle?: number;
-}
-
-export interface UserComplexityTierUpdateIfUpdatedAtInput {
+interface UserComplexityTierUpdateIfUpdatedAtInput {
   userId: number;
   sectionKey: SectionKey;
   tier: ComplexityTier;
@@ -85,10 +80,6 @@ function clampCount(value: number | undefined): number {
   }
 
   return Math.max(0, Math.min(MAX_COMPLEXITY_ACTIVITY_COUNT, Math.trunc(value)));
-}
-
-function addBoundedCount(current: number, delta: number | undefined): number {
-  return clampCount(current + clampCount(delta));
 }
 
 export const userComplexityTiersQueries = {
@@ -228,28 +219,6 @@ export const userComplexityTiersQueries = {
     }
 
     return this.getByUserIdAndSectionKey(input.userId, input.sectionKey) ?? null;
-  },
-
-  /**
-   * Increment bounded activity counters, creating a beginner row if necessary.
-   */
-  incrementActivity(userId: number, sectionKey: SectionKey, activity: UserComplexityActivityInput): UserComplexityTier {
-    assertSectionKey(sectionKey);
-
-    const existing = this.getByUserIdAndSectionKey(userId, sectionKey);
-    const tier = existing?.tier ?? 'beginner';
-    const interactionCount = addBoundedCount(existing?.interactionCount ?? 0, activity.interaction);
-    const advancedToggleCount = addBoundedCount(existing?.advancedToggleCount ?? 0, activity.advancedToggle);
-
-    return this.upsert({
-      userId,
-      sectionKey,
-      tier,
-      interactionCount,
-      advancedToggleCount,
-      lastSuggestedTier: existing?.lastSuggestedTier ?? null,
-      suggestionDismissedAt: existing?.suggestionDismissedAt ?? null,
-    });
   },
 
   /**

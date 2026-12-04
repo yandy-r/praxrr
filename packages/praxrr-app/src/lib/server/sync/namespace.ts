@@ -65,30 +65,6 @@ export function isTrashGuideNamespaceSuffix(suffix: string): boolean {
 }
 
 /**
- * Extracts the namespace index from a suffixed name.
- * Returns null if the name has no namespace suffix.
- */
-export function getNamespaceIndex(name: string): number | null {
-  const match = name.match(SUFFIX_PATTERN);
-  if (!match) return null;
-
-  const suffix = match[0];
-
-  // Check single-character matches first (indices 1–5)
-  if (suffix.length === 1) {
-    const charIndex = NAMESPACE_CHARS.indexOf(suffix);
-    if (charIndex !== -1) return charIndex + 1;
-  }
-
-  // Overflow: repeated U+200B → index = (repeat count) + NAMESPACE_CHARS.length - 1
-  if ([...suffix].every((c) => c === '\u200B')) {
-    return suffix.length + NAMESPACE_CHARS.length - 1;
-  }
-
-  return null;
-}
-
-/**
  * Preview/preview-diff invariant:
  * - Normalize display output by stripping namespace suffixes.
  * - Preserve suffixes when deciding exact identity.
@@ -106,7 +82,7 @@ interface NamespaceMatchCandidate {
 }
 
 /** Result of namespace-aware matching between desired and remote names. */
-export interface NamespaceNameMatch {
+interface NamespaceNameMatch {
   /** Original remote index used for lookup. */
   readonly index: number;
   /** Whether match was exact by string or by stripped namespace suffix. */

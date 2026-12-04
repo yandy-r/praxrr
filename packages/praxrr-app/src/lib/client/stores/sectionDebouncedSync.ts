@@ -3,8 +3,8 @@ import { alertStore } from '$alerts/store';
 import { get, writable, type Writable } from 'svelte/store';
 import { SECTION_KEY_MAX_LENGTH, SECTION_KEY_PATTERN, type SectionKey } from '$shared/disclosure/sectionKeys.ts';
 
-export const DEBOUNCE_MS = 300;
-export const RETRY_DELAYS_MS = [300, 600, 1200];
+const DEBOUNCE_MS = 300;
+const RETRY_DELAYS_MS = [300, 600, 1200];
 
 export class AuthRequiredError extends Error {
   constructor(message: string) {
@@ -13,7 +13,7 @@ export class AuthRequiredError extends Error {
   }
 }
 
-export class RequestFailedError extends Error {
+class RequestFailedError extends Error {
   constructor(
     public readonly status: number,
     message: string
@@ -39,7 +39,7 @@ export interface BaseSectionSyncState<TValue> {
   refCount: number;
 }
 
-export interface DebouncedSectionSyncConfig<TValue, TRecord> {
+interface DebouncedSectionSyncConfig<TValue, TRecord> {
   authRequiredMessage: string;
   hydrateFailureLog: string;
   persistFailureLog: string;
@@ -60,7 +60,7 @@ export interface DebouncedSectionSyncConfig<TValue, TRecord> {
   ) => Promise<Response>;
 }
 
-export interface DebouncedSectionSync<TValue, TRecord> {
+interface DebouncedSectionSync<TValue, TRecord> {
   authRequired: Writable<boolean>;
   sectionStates: Map<SectionKey, BaseSectionSyncState<TValue>>;
   clearOnAuthChange: () => void;

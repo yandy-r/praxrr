@@ -17,21 +17,10 @@ import { pullChanges, exportAndPush } from '../helpers/sync';
 import { goToConflicts, expectConflict, overrideConflict, alignConflict } from '../helpers/conflicts';
 import { openFirstQualityProfileGeneral, goToQualityProfileQualities } from '../helpers/entity';
 import { getHead, resetToCommit } from '../helpers/reset';
+import { getQualityOrder } from '../helpers/qualityProfile';
 
 const LOCAL_DB_NAME = 'E2E Local';
 const DEV_DB_NAME = 'E2E Dev';
-
-/** Read the ordered quality names from the qualities page. */
-async function getQualityOrder(page: import('@playwright/test').Page): Promise<string[]> {
-  const rows = page.locator('div.space-y-4 > div[role="button"]');
-  const count = await rows.count();
-  const names: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const name = (await rows.nth(i).locator('div.font-medium').first().innerText()).trim();
-    names.push(name);
-  }
-  return names;
-}
 
 /**
  * Find which quality name currently has the upgrade-until marker.

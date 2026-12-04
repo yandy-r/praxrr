@@ -15,7 +15,7 @@ import type { SyncEntityOutcome } from '../types.ts';
 import type { BaseArrClient } from '$arr/base.ts';
 import { logger } from '$logger/logger.ts';
 
-export interface ExecutePruneGuards {
+interface ExecutePruneGuards {
   readonly customFormats: readonly PruneLiveEntity[];
   readonly qualityProfiles: readonly PruneLiveEntity[];
 }

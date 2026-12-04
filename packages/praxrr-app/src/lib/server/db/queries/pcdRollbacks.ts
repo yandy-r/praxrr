@@ -6,10 +6,10 @@ import { db } from '../db.ts';
  * failure. Mirrors the syncHistoryQueries/pcdSnapshotQueries raw-SQL query-module shape.
  */
 
-export type PcdRollbackStatus = 'success' | 'failed';
+type PcdRollbackStatus = 'success' | 'failed';
 
 /** Raw snake_case row shape for the pcd_rollbacks table. */
-export interface PcdRollbackRow {
+interface PcdRollbackRow {
   id: number;
   database_id: number;
   snapshot_id: number | null;
@@ -23,7 +23,7 @@ export interface PcdRollbackRow {
 }
 
 /** CamelCase API/domain shape for a single rollback record. */
-export interface PcdRollbackDetail {
+interface PcdRollbackDetail {
   id: number;
   databaseId: number;
   snapshotId: number | null;
@@ -36,7 +36,7 @@ export interface PcdRollbackDetail {
   createdAt: string;
 }
 
-export interface InsertRollbackInput {
+interface InsertRollbackInput {
   databaseId: number;
   snapshotId: number | null;
   preRollbackSnapshotId: number | null;
@@ -47,12 +47,12 @@ export interface InsertRollbackInput {
   error?: string | null;
 }
 
-export interface PcdRollbackListOptions {
+interface PcdRollbackListOptions {
   limit?: number;
   offset?: number;
 }
 
-export interface PcdRollbackListResponse {
+interface PcdRollbackListResponse {
   rollbacks: PcdRollbackDetail[];
   total: number;
 }

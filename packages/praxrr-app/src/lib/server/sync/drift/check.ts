@@ -34,7 +34,7 @@ import type { DriftCategory, DriftEntityChange, HeartbeatResult, InstanceDriftRe
 const SOURCE = 'DriftCheck';
 
 /** Default wall-clock budget for the full section fetch+diff of a single instance. */
-export const DEFAULT_DRIFT_BUDGET_MS = 20_000;
+const DEFAULT_DRIFT_BUDGET_MS = 20_000;
 
 export interface DriftCheckDeps {
   /** Runs the live-vs-desired section diff for an instance. */
@@ -125,7 +125,7 @@ function defaultResolveAvailableSections(instance: ArrInstance, version: string 
   return available;
 }
 
-export const defaultDriftCheckDeps: DriftCheckDeps = {
+const defaultDriftCheckDeps: DriftCheckDeps = {
   generatePreview,
   heartbeat: defaultHeartbeat,
   isPcdCacheReady: defaultIsPcdCacheReady,
@@ -190,7 +190,7 @@ function collectSection(
   }
 }
 
-export interface AggregateResult {
+interface AggregateResult {
   changes: DriftEntityChange[];
   counts: { drifted: number; missing: number; unmanaged: number; prune: number };
   /** Every available section that ran errored (none produced a result). */

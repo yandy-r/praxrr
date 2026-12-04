@@ -27,7 +27,7 @@ export interface ArrInstance {
 
 export type ArrInstanceSource = 'ui' | 'env';
 
-export interface CreateArrInstanceInput {
+interface CreateArrInstanceInput {
   name: string;
   type: string;
   url: string;

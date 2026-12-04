@@ -57,13 +57,6 @@ export interface TrashGuideEntityCacheInput {
   contentHash: string;
 }
 
-export interface TrashGuideEntityCacheHash {
-  trashId: string;
-  entityType: TrashGuideEntityType;
-  contentHash: string;
-  filePath: string;
-}
-
 function assertRowSource(entity: TrashGuideEntityCacheInput, expectedSourceId: number): void {
   if (entity.sourceId !== expectedSourceId) {
     throw new Error(`TRaSH entity source_id mismatch: expected ${expectedSourceId}, got ${entity.sourceId}`);
@@ -285,30 +278,5 @@ export const trashGuideEntityCacheQueries = {
     );
 
     return row ? rowToCache(row) : undefined;
-  },
-
-  /**
-   * Get change decision for a specific cached entity.
-   */
-  hasContentChanged(sourceId: number, trashId: string, entityType: TrashGuideEntityType, contentHash: string): boolean {
-    const normalizedTrashId = normalizeTrashId(trashId);
-    if (!normalizedTrashId) {
-      throw new Error(`TRaSH cache trash_id must be non-empty (source=${sourceId})`);
-    }
-
-    const row = db.queryFirst<{ content_hash: string }>(
-      `SELECT content_hash
-       FROM trash_guide_entity_cache
-       WHERE source_id = ? AND trash_id = ? AND entity_type = ?`,
-      sourceId,
-      normalizedTrashId,
-      entityType
-    );
-
-    if (!row) {
-      return false;
-    }
-
-    return row.content_hash !== contentHash;
   },
 };

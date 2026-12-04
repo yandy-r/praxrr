@@ -6,7 +6,7 @@ import type { OrderedItem, QualitiesEditorData } from '$shared/pcd/display.ts';
 import { getArrAppMetadata } from '$shared/arr/capabilities.ts';
 
 /** Dirty-tracking form shape of the qualities editor */
-export interface QualitiesFormData {
+interface QualitiesFormData {
   orderedItems: OrderedItem[];
   [key: string]: unknown;
 }

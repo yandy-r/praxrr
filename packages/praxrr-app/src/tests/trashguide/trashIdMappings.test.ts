@@ -4,12 +4,14 @@ import {
   type TrashIdMapping,
   type TrashIdMappingInput,
 } from '../../lib/server/db/queries/trashIdMappings.ts';
+import { db } from '../../lib/server/db/db.ts';
 
-// These suites drive the module-private normalizeMappings + computeDiff helpers through the
-// exported read-only trashIdMappingsQueries.diffSourceMappings(sourceId, arrType, next). That
-// method runs normalizeMappings first (all throw/dedup branches, DB-free), then calls the
-// singleton's getBySource for the `current` set, then computeDiff. We stub getBySource so no
-// real SQLite is touched, and restore it in a finally block (shared module singleton).
+// These suites drive the module-private normalizeMappings + computeDiff helpers through
+// trashIdMappingsQueries.replaceSourceMappings(sourceId, arrType, next). That method runs
+// normalizeMappings first (all throw/dedup branches, DB-free), then calls the singleton's
+// getBySource for the `current` set, then computeDiff, and returns the diff after writing. We stub
+// getBySource and the write path so no real SQLite is touched, and restore them in a finally block
+// (shared module singletons).
 
 type Restore = () => void;
 
@@ -48,7 +50,8 @@ function makeMapping(overrides: Partial<TrashIdMapping> = {}): TrashIdMapping {
   };
 }
 
-// Stub the singleton's getBySource to supply the `current` fixture with zero DB access.
+// Stub the singleton's getBySource to supply the `current` fixture, and the write path, with zero
+// DB access.
 function stubCurrent(current: readonly TrashIdMapping[], restores: Restore[]): void {
   patchTarget(
     trashIdMappingsQueries,
@@ -56,29 +59,36 @@ function stubCurrent(current: readonly TrashIdMapping[], restores: Restore[]): v
     (() => [...current]) as typeof trashIdMappingsQueries.getBySource,
     restores
   );
+  patchTarget(trashIdMappingsQueries, 'upsert', (() => 0) as typeof trashIdMappingsQueries.upsert, restores);
+  patchTarget(db, 'beginTransaction', (() => {}) as typeof db.beginTransaction, restores);
+  patchTarget(db, 'execute', (() => 0) as typeof db.execute, restores);
+  patchTarget(db, 'commit', (() => {}) as typeof db.commit, restores);
 }
 
-Deno.test('diffSourceMappings dedups duplicate identity with identical name (first-write-wins, trim/lowercase)', () => {
-  const restores: Restore[] = [];
-  stubCurrent([], restores);
-  try {
-    const diff = trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [
-      makeInput({ trashId: 'ABC123', entityName: 'HDR' }),
-      makeInput({ trashId: 'abc123', entityName: 'HDR' }),
-    ]);
+Deno.test(
+  'replaceSourceMappings dedups duplicate identity with identical name (first-write-wins, trim/lowercase)',
+  () => {
+    const restores: Restore[] = [];
+    stubCurrent([], restores);
+    try {
+      const diff = trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [
+        makeInput({ trashId: 'ABC123', entityName: 'HDR' }),
+        makeInput({ trashId: 'abc123', entityName: 'HDR' }),
+      ]);
 
-    assertEquals(diff.created.length, 1);
-    assertEquals(diff.created[0].trashId, 'abc123');
-    assertEquals(diff.created[0].entityName, 'HDR');
-  } finally {
-    for (const restore of restores.reverse()) restore();
+      assertEquals(diff.created.length, 1);
+      assertEquals(diff.created[0].trashId, 'abc123');
+      assertEquals(diff.created[0].entityName, 'HDR');
+    } finally {
+      for (const restore of restores.reverse()) restore();
+    }
   }
-});
+);
 
-Deno.test('diffSourceMappings throws on conflicting duplicate rows when entity_name diverges', () => {
+Deno.test('replaceSourceMappings throws on conflicting duplicate rows when entity_name diverges', () => {
   assertThrows(
     () => {
-      trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [
+      trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [
         makeInput({ trashId: 'abc', entityName: 'HDR' }),
         makeInput({ trashId: 'abc', entityName: 'HDR10' }),
       ]);
@@ -88,11 +98,11 @@ Deno.test('diffSourceMappings throws on conflicting duplicate rows when entity_n
   );
 });
 
-Deno.test('diffSourceMappings keeps same trash_id under different entity_type as distinct rows', () => {
+Deno.test('replaceSourceMappings keeps same trash_id under different entity_type as distinct rows', () => {
   const restores: Restore[] = [];
   stubCurrent([], restores);
   try {
-    const diff = trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [
+    const diff = trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [
       makeInput({ trashId: 'abc', entityType: 'custom_format', entityName: 'X' }),
       makeInput({ trashId: 'abc', entityType: 'quality_profile', entityName: 'X' }),
     ]);
@@ -103,41 +113,41 @@ Deno.test('diffSourceMappings keeps same trash_id under different entity_type as
   }
 });
 
-Deno.test('diffSourceMappings throws on empty/whitespace trash_id', () => {
+Deno.test('replaceSourceMappings throws on empty/whitespace trash_id', () => {
   assertThrows(
     () => {
-      trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [makeInput({ trashId: '   ', entityName: 'X' })]);
+      trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [makeInput({ trashId: '   ', entityName: 'X' })]);
     },
     Error,
     'TRaSH mapping trash_id must be non-empty (source=1)'
   );
 });
 
-Deno.test('diffSourceMappings throws on source id mismatch', () => {
+Deno.test('replaceSourceMappings throws on source id mismatch', () => {
   assertThrows(
     () => {
-      trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [makeInput({ sourceId: 2 })]);
+      trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [makeInput({ sourceId: 2 })]);
     },
     Error,
     'TRaSH mapping source mismatch: expected 1, received 2'
   );
 });
 
-Deno.test('diffSourceMappings throws on arr_type mismatch', () => {
+Deno.test('replaceSourceMappings throws on arr_type mismatch', () => {
   assertThrows(
     () => {
-      trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [makeInput({ arrType: 'sonarr' })]);
+      trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [makeInput({ arrType: 'sonarr' })]);
     },
     Error,
     'TRaSH mapping arr_type mismatch: expected radarr, received sonarr'
   );
 });
 
-Deno.test('diffSourceMappings sorts normalized output by entityType, entityName, trashId', () => {
+Deno.test('replaceSourceMappings sorts normalized output by entityType, entityName, trashId', () => {
   const restores: Restore[] = [];
   stubCurrent([], restores);
   try {
-    const diff = trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [
+    const diff = trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [
       makeInput({ entityType: 'quality_profile', entityName: 'zeta', trashId: 'zzz' }),
       makeInput({ entityType: 'custom_format', entityName: 'beta', trashId: 'bbb' }),
       makeInput({ entityType: 'custom_format', entityName: 'alpha', trashId: 'aaa' }),
@@ -156,14 +166,14 @@ Deno.test('diffSourceMappings sorts normalized output by entityType, entityName,
   }
 });
 
-Deno.test('diffSourceMappings classifies created, renamed, unchanged, and removed rows', () => {
+Deno.test('replaceSourceMappings classifies created, renamed, unchanged, and removed rows', () => {
   const restores: Restore[] = [];
   const currentAaa = makeMapping({ trashId: 'aaa', entityName: 'X' });
   const currentBbb = makeMapping({ trashId: 'bbb', entityName: 'Y' });
   const currentDdd = makeMapping({ trashId: 'ddd', entityName: 'W' });
   stubCurrent([currentAaa, currentBbb, currentDdd], restores);
   try {
-    const diff = trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [
+    const diff = trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [
       makeInput({ trashId: 'aaa', entityName: 'X' }),
       makeInput({ trashId: 'bbb', entityName: 'Y2' }),
       makeInput({ trashId: 'ccc', entityName: 'Z' }),
@@ -194,12 +204,12 @@ Deno.test('diffSourceMappings classifies created, renamed, unchanged, and remove
   }
 });
 
-Deno.test('diffSourceMappings unchanged bucket returns the persisted row, not the next input', () => {
+Deno.test('replaceSourceMappings unchanged bucket returns the persisted row, not the next input', () => {
   const restores: Restore[] = [];
   const currentRow = makeMapping({ trashId: 'aaa', entityName: 'X' });
   stubCurrent([currentRow], restores);
   try {
-    const diff = trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [
+    const diff = trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [
       makeInput({ trashId: 'aaa', entityName: 'X' }),
     ]);
 
@@ -213,11 +223,11 @@ Deno.test('diffSourceMappings unchanged bucket returns the persisted row, not th
   }
 });
 
-Deno.test('diffSourceMappings marks all current rows removed when next is empty', () => {
+Deno.test('replaceSourceMappings marks all current rows removed when next is empty', () => {
   const restores: Restore[] = [];
   stubCurrent([makeMapping({ trashId: 'aaa' }), makeMapping({ trashId: 'bbb' })], restores);
   try {
-    const diff = trashIdMappingsQueries.diffSourceMappings(1, 'radarr', []);
+    const diff = trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', []);
 
     assertEquals(diff.removed.length, 2);
     assertEquals(diff.created, []);
@@ -228,11 +238,11 @@ Deno.test('diffSourceMappings marks all current rows removed when next is empty'
   }
 });
 
-Deno.test('diffSourceMappings marks all next rows created when current is empty', () => {
+Deno.test('replaceSourceMappings marks all next rows created when current is empty', () => {
   const restores: Restore[] = [];
   stubCurrent([], restores);
   try {
-    const diff = trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [
+    const diff = trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [
       makeInput({ trashId: 'aaa' }),
       makeInput({ trashId: 'bbb' }),
     ]);
@@ -246,11 +256,11 @@ Deno.test('diffSourceMappings marks all next rows created when current is empty'
   }
 });
 
-Deno.test('diffSourceMappings detects a rename on entity_name-only change', () => {
+Deno.test('replaceSourceMappings detects a rename on entity_name-only change', () => {
   const restores: Restore[] = [];
   stubCurrent([makeMapping({ trashId: 'aaa', entityName: 'Old' })], restores);
   try {
-    const diff = trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [
+    const diff = trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [
       makeInput({ trashId: 'aaa', entityName: 'New' }),
     ]);
 
@@ -272,11 +282,11 @@ Deno.test('diffSourceMappings detects a rename on entity_name-only change', () =
   }
 });
 
-Deno.test('diffSourceMappings matches current vs next keys case-insensitively', () => {
+Deno.test('replaceSourceMappings matches current vs next keys case-insensitively', () => {
   const restores: Restore[] = [];
   stubCurrent([makeMapping({ trashId: 'aaa', entityName: 'X' })], restores);
   try {
-    const diff = trashIdMappingsQueries.diffSourceMappings(1, 'radarr', [
+    const diff = trashIdMappingsQueries.replaceSourceMappings(1, 'radarr', [
       makeInput({ trashId: 'AAA', entityName: 'X' }),
     ]);
 

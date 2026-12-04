@@ -19,10 +19,10 @@ import { withUserOpAction } from '$pcd/ops/actionContext.ts';
 import { importBaseOps } from '$pcd/ops/importBaseOps.ts';
 import { compile } from '$pcd/database/compiler.ts';
 
-export const SCHEMA_ENV = 'PRAXRR_SCHEMA_LOCAL_PATH';
-export const SCHEMA_PACKAGE_PATH = new URL('../../../../../praxrr-schema', import.meta.url).pathname;
+const SCHEMA_ENV = 'PRAXRR_SCHEMA_LOCAL_PATH';
+const SCHEMA_PACKAGE_PATH = new URL('../../../../../praxrr-schema', import.meta.url).pathname;
 
-export const MANIFEST = JSON.stringify(
+const MANIFEST = JSON.stringify(
   {
     name: 'Incoming Preview Test DB',
     version: '1.0.0',

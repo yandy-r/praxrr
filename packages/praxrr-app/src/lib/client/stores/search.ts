@@ -5,13 +5,13 @@
 import { writable, derived, get } from 'svelte/store';
 import { browser } from '$app/env';
 
-export interface SearchState {
+interface SearchState {
   query: string;
   filters: Record<string, unknown>;
   isActive: boolean;
 }
 
-export interface SearchStoreConfig {
+interface SearchStoreConfig {
   debounceMs?: number;
   caseSensitive?: boolean;
 }

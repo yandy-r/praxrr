@@ -49,7 +49,7 @@ function detectPlatform(): Platform {
  *
  * @returns The normalized platform identifier.
  */
-export function getPlatform(): Platform {
+function getPlatform(): Platform {
   const envPlatform = import.meta.env.VITE_PLATFORM as Platform | undefined;
   return envPlatform || detectPlatform();
 }
@@ -59,7 +59,7 @@ export function getPlatform(): Platform {
  *
  * @returns The resolved channel.
  */
-export function getChannel(): Channel {
+function getChannel(): Channel {
   const envChannel = import.meta.env.VITE_CHANNEL as Channel | undefined;
   if (envChannel) return envChannel;
 

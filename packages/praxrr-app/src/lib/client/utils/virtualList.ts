@@ -18,7 +18,7 @@
 
 import { writable, derived, type Readable } from 'svelte/store';
 
-export interface VirtualListOptions {
+interface VirtualListOptions {
   /** Fixed height per item in px */
   itemHeight: number;
   /** Extra items to render above/below viewport */
@@ -27,14 +27,14 @@ export interface VirtualListOptions {
   headerOffset?: number;
 }
 
-export interface VirtualListState {
+interface VirtualListState {
   start: number;
   end: number;
   topHeight: number;
   bottomHeight: number;
 }
 
-export interface VirtualList {
+interface VirtualList {
   state: Readable<VirtualListState>;
   action: (node: HTMLElement) => { destroy: () => void };
   setItemCount: (count: number) => void;

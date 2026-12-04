@@ -21,7 +21,7 @@ import type {
   SyncPreviewSection,
   SyncPreviewSectionOutcome,
 } from '$sync/preview/types.ts';
-import { getNamespaceIndex, getNamespaceSuffix, hasNamespaceSuffix, stripNamespaceSuffix } from '$sync/namespace.ts';
+import { getNamespaceSuffix, hasNamespaceSuffix, stripNamespaceSuffix } from '$sync/namespace.ts';
 
 const QP_SECTIONS = new Set<SyncPreviewSection>(['qualityProfiles']);
 
@@ -139,9 +139,6 @@ Deno.test('drift: genuine field change on a suffixed entity IS drift, name passe
   assertEquals(change.name, suffixedName);
   assert(hasNamespaceSuffix(change.name));
   assertEquals(stripNamespaceSuffix(change.name), 'HDR10+');
-  // Index === 1 proves exactly ONE namespace char is present. A double-suffix
-  // (drift re-appending getNamespaceSuffix(1)) would read back as overflow index 6.
-  assertEquals(getNamespaceIndex(change.name), 1);
 
   // Field-level diff direction (current = LIVE, desired = PCD) is preserved verbatim.
   assertEquals(change.fields[0], { field: 'score', type: 'changed', current: 100, desired: 200 });

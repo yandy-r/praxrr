@@ -36,13 +36,6 @@ export function getFilterTagLabel(filterName: string): string {
 }
 
 /**
- * Check if a tag label is a praxrr filter tag
- */
-export function isFilterTag(label: string): boolean {
-  return label.startsWith(FILTER_TAG_PREFIX);
-}
-
-/**
  * Check if an item has a specific filter's tag
  */
 export function hasFilterTag(itemTagIds: number[], allTags: RadarrTag[], filterName: string): boolean {
@@ -75,7 +68,7 @@ export function filterByFilterTag<T extends { _tags: number[] }>(
  * Apply a filter's tag to a movie
  * Adds the tag to the movie's existing tags and updates via API
  */
-export async function applyFilterTag(client: RadarrClient, movie: RadarrMovie, tagId: number): Promise<RadarrMovie> {
+async function applyFilterTag(client: RadarrClient, movie: RadarrMovie, tagId: number): Promise<RadarrMovie> {
   const currentTags = movie.tags ?? [];
   if (currentTags.includes(tagId)) {
     return movie; // Already has the tag
@@ -117,7 +110,7 @@ export async function applyFilterTagToMovies(
 /**
  * Remove a filter's tag from a single movie
  */
-export async function removeFilterTag(client: RadarrClient, movie: RadarrMovie, tagId: number): Promise<RadarrMovie> {
+async function removeFilterTag(client: RadarrClient, movie: RadarrMovie, tagId: number): Promise<RadarrMovie> {
   const currentTags = movie.tags ?? [];
   if (!currentTags.includes(tagId)) {
     return movie; // Doesn't have the tag

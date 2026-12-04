@@ -16,7 +16,7 @@ type ParsedMetadata = {
   generated?: boolean;
 };
 
-export type DraftOpDetails = {
+type DraftOpDetails = {
   id: number;
   operation: OperationType;
   title: string;
@@ -70,7 +70,7 @@ type TestDiff = {
   after?: TestSnapshot;
 };
 
-export type DraftEntitySectionRow =
+type DraftEntitySectionRow =
   | {
       kind: 'field';
       field: string;
@@ -132,13 +132,13 @@ export type DraftEntitySectionRow =
       }>;
     };
 
-export type DraftEntitySection = {
+type DraftEntitySection = {
   id: string;
   title: string;
   rows: DraftEntitySectionRow[];
 };
 
-export type DraftEntityChange = {
+type DraftEntityChange = {
   key: string;
   entity: string;
   name: string;

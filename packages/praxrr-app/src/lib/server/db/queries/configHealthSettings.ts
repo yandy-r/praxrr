@@ -4,7 +4,7 @@ import { CRITERION_IDS, DEFAULT_CRITERIA, type CriterionConfig, type CriterionId
 /**
  * Raw row shape for config_health_settings (singleton, id = 1). `criteria` is a JSON string on disk.
  */
-export interface ConfigHealthSettingsRow {
+interface ConfigHealthSettingsRow {
   id: number;
   enabled: number;
   interval_minutes: number;

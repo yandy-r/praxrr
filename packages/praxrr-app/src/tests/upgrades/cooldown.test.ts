@@ -8,7 +8,6 @@ import { BaseTest } from '../base/BaseTest.ts';
 import { assertEquals } from '@std/assert';
 import {
   getFilterTagLabel,
-  isFilterTag,
   hasFilterTag,
   filterByFilterTag,
   isFilterExhausted,
@@ -118,18 +117,6 @@ class CooldownTest extends BaseTest {
       assertEquals(label.length <= 60, true);
       assertEquals(label.startsWith('praxrr-'), true);
       assertEquals(label, 'praxrr-this-is-a-very-long-filter-name-that-should-be-tru');
-    });
-
-    this.test('isFilterTag: matches praxrr tag', () => {
-      assertEquals(isFilterTag('praxrr-my-filter'), true);
-    });
-
-    this.test('isFilterTag: rejects non-praxrr tag', () => {
-      assertEquals(isFilterTag('some-other-tag'), false);
-    });
-
-    this.test('isFilterTag: rejects empty string', () => {
-      assertEquals(isFilterTag(''), false);
     });
 
     this.test('hasFilterTag: finds matching tag', () => {

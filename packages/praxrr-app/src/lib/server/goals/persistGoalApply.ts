@@ -16,7 +16,7 @@ import type { OperationLayer, WriteResult } from '$pcd/core/types.ts';
 import type { GoalPlan } from '$shared/goals/index.ts';
 import { buildGoalApplyOps } from './buildGoalApplyOps.ts';
 
-export interface PersistGoalApplyOptions {
+interface PersistGoalApplyOptions {
   databaseId: number;
   cache: PCDCache;
   layer: OperationLayer;

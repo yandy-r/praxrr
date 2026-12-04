@@ -22,7 +22,7 @@ import type { components } from '$api/v1.d.ts';
 
 type GoalReconcileResponse = components['schemas']['GoalReconcileResponse'];
 
-export interface GoalReconcileRequestInput {
+interface GoalReconcileRequestInput {
   databaseId: number;
   arrType: 'radarr' | 'sonarr' | 'lidarr';
   profileName: string;

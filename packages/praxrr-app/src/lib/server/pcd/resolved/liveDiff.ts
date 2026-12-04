@@ -66,7 +66,7 @@ export interface LiveDiffDeps {
 
 const defaultDeps: LiveDiffDeps = { generatePreview };
 
-export interface ComputeLiveDiffInput {
+interface ComputeLiveDiffInput {
   readonly instance: ArrInstance;
   readonly entityType: ResolvedEntityType;
   readonly name: string;

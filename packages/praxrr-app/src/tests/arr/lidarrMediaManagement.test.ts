@@ -1039,7 +1039,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
       const loaded = (await namingLidarrEditLoad({
         params: {
           databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
-          name: encodeURIComponent('Lidarr Naming Deep Link'),
+          name: 'Lidarr Naming Deep Link', // SvelteKit passes params already decoded
         },
         parent: async () => ({
           canWriteToBase: false,

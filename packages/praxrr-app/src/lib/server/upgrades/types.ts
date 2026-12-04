@@ -48,7 +48,7 @@ export interface UpgradeItem {
 /**
  * Original file info for upgrade comparison
  */
-export interface UpgradeOriginalFile {
+interface UpgradeOriginalFile {
   fileName: string;
   formats: string[];
   score: number;
@@ -57,7 +57,7 @@ export interface UpgradeOriginalFile {
 /**
  * Upgrade/new release info
  */
-export interface UpgradeNewRelease {
+interface UpgradeNewRelease {
   release: string; // release title
   formats: string[];
   score: number;
@@ -96,7 +96,6 @@ export interface UpgradeJobLog {
 
   library: {
     totalItems: number;
-    fetchedFromCache: boolean;
     fetchDurationMs: number;
   };
 

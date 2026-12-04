@@ -26,7 +26,7 @@ interface TimelineAnnotationRow {
   updated_at: string;
 }
 
-export interface CreateAnnotationInput {
+interface CreateAnnotationInput {
   eventSource: TimelineSource;
   eventId: number;
   body: string;

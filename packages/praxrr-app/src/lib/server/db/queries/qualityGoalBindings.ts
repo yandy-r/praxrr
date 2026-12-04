@@ -16,7 +16,7 @@ export interface QualityGoalBindingRow {
   updated_at: string;
 }
 
-export interface UpsertQualityGoalBindingInput {
+interface UpsertQualityGoalBindingInput {
   databaseId: number;
   profileName: string;
   arrType: 'radarr' | 'sonarr' | 'lidarr';

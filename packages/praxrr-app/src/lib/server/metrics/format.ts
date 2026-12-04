@@ -2,7 +2,7 @@
  * Prometheus exposition format (0.0.4) helpers for /api/v1/metrics.
  */
 
-export function escapeLabelValue(raw: string): string {
+function escapeLabelValue(raw: string): string {
   return raw.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
 }
 

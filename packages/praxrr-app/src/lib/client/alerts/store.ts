@@ -19,7 +19,7 @@ export interface Alert {
   key?: string; // Alerts sharing a key replace each other instead of stacking
 }
 
-export interface AlertOptions {
+interface AlertOptions {
   /** A new alert with the same key replaces the previous one. */
   key?: string;
 }

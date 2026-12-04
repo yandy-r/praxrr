@@ -16,15 +16,15 @@ type GoalApplyFailure = components['schemas']['GoalApplyFailure'];
 type GoalRecoveryAction = components['schemas']['GoalRecoveryAction'];
 
 /** The safe recovery action for a failed/pending apply: re-drive the recorded intent idempotently. */
-export const RECONCILE_RECOVERY: GoalRecoveryAction = {
+const RECONCILE_RECOVERY: GoalRecoveryAction = {
   action: 'reconcile',
   endpoint: '/api/v1/goals/reconcile',
 };
 
 /** No recovery needed — the apply reached its confirmed terminal state. */
-export const NONE_RECOVERY: GoalRecoveryAction = { action: 'none', endpoint: null };
+const NONE_RECOVERY: GoalRecoveryAction = { action: 'none', endpoint: null };
 
-export interface ApplyStatusFields {
+interface ApplyStatusFields {
   applyId: number;
   status: GoalApplyStatus['status'];
   /** Whether scoring reached (or may have reached) its intended terminal state via a write this attempt. */
@@ -78,7 +78,7 @@ export async function logGoalApplyInternalFailure(
   return GOAL_APPLY_FAILED_MESSAGE;
 }
 
-export interface ApplyFailureFields {
+interface ApplyFailureFields {
   applyId: number;
   message: string;
   /** Stable code; set for internal (5xx) failures whose message is the fixed {@link GOAL_APPLY_FAILED_MESSAGE}. */

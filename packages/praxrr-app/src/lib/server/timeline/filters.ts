@@ -14,7 +14,7 @@ import { TimelineHttpError } from './errors.ts';
 import type { TimelineArrType, TimelineFilters, TimelineScopeKind, TimelineSource, TimelineStatus } from './types.ts';
 
 /** Thrown on any invalid/contradictory query param. Routes map it to HTTP 400. */
-export class TimelineQueryError extends TimelineHttpError {
+class TimelineQueryError extends TimelineHttpError {
   constructor(message: string) {
     super(400, message);
     this.name = 'TimelineQueryError';
@@ -30,7 +30,7 @@ const DEFAULT_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 100;
 const MAX_PAGE_SIZE = 250;
 
-export interface TimelinePagination {
+interface TimelinePagination {
   page: number;
   pageSize: number;
 }

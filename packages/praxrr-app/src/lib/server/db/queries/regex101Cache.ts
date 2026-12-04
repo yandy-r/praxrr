@@ -3,7 +3,7 @@ import { db } from '../db.ts';
 /**
  * Types for regex101_cache table
  */
-export interface Regex101Cache {
+interface Regex101Cache {
   regex101_id: string;
   response: string;
   fetched_at: string;

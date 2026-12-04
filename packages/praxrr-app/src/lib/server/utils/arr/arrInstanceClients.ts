@@ -6,6 +6,7 @@ import { createArrClient } from './factory.ts';
 import type { BaseArrClient } from './base.ts';
 import type { ArrType } from './types.ts';
 import { assertSafeArrUrl } from './urlSafety.ts';
+import { observeSuccessfulContact } from './instanceContacts.ts';
 
 export interface ArrInstanceCredentialIdentity {
   readonly fingerprint: string;
@@ -18,7 +19,7 @@ export interface ArrInstanceReviewClient {
   readonly credentialIdentity: ArrInstanceCredentialIdentity;
 }
 
-export interface ArrInstanceClientCacheEntry {
+interface ArrInstanceClientCacheEntry {
   keyVersion: string;
   client: BaseArrClient;
 }
@@ -79,6 +80,13 @@ function getCredentialSnapshot(instanceId: number) {
   }
 }
 
+function createObservedClient(type: ArrType, id: number, url: string, apiKey: string, options?: ArrClientOptions) {
+  return createArrClient(type, url, apiKey, {
+    ...options,
+    onSuccessfulContact: observeSuccessfulContact({ id, type, url }),
+  });
+}
+
 /**
  * Acquire one client and its non-secret identity from the same authoritative credential snapshot.
  *
@@ -98,7 +106,7 @@ export async function getArrInstanceReviewClient(
       throw new Error(`No Arr credentials found for instance ${instance.id}`);
     }
     return Object.freeze({
-      client: createArrClient(type, instance.url, instance.api_key, options),
+      client: createObservedClient(type, instance.id, instance.url, instance.api_key, options),
       credentialIdentity: Object.freeze({
         fingerprint: instance.api_key_fingerprint,
         keyVersion: 'legacy',
@@ -113,7 +121,7 @@ export async function getArrInstanceReviewClient(
     ciphertext: credential.ciphertext,
   });
   return Object.freeze({
-    client: createArrClient(type, instance.url, apiKey, options),
+    client: createObservedClient(type, instance.id, instance.url, apiKey, options),
     credentialIdentity: Object.freeze({
       fingerprint: credential.fingerprint,
       keyVersion: credential.key_version,
@@ -148,7 +156,7 @@ export async function getArrInstanceClient(
       throw new Error(`No Arr credentials found for instance ${instanceId}`);
     }
 
-    return createArrClient(type, url, instance.api_key, options);
+    return createObservedClient(type, instanceId, url, instance.api_key, options);
   }
 
   const cacheKey = getCacheKey(instanceId, credentials.key_version);
@@ -176,7 +184,7 @@ export async function getArrInstanceClient(
     throw error;
   }
 
-  const client = createArrClient(type, url, apiKey, options);
+  const client = createObservedClient(type, instanceId, url, apiKey, options);
 
   if (cache) {
     cache.set(cacheKey, { keyVersion: credentials.key_version, client });

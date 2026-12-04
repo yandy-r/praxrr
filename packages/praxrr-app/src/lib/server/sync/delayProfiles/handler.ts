@@ -8,7 +8,7 @@ import type { ArrInstance } from '$db/queries/arrInstances.ts';
 import { DelayProfileSyncer } from './syncer.ts';
 import { registerSection, type SectionHandler } from '../registry.ts';
 
-export const delayProfilesHandler: SectionHandler = {
+const delayProfilesHandler: SectionHandler = {
   type: 'delayProfiles',
 
   setShouldSync(instanceId: number, value: boolean): void {

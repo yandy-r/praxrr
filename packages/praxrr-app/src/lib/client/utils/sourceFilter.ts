@@ -1,10 +1,10 @@
 import { browser } from '$app/env';
 import type { SourceRef, SourceKind } from '$shared/sources/types.ts';
 
-export type SourceFilterKey = `${SourceRef['type']}:${number}`;
+type SourceFilterKey = `${SourceRef['type']}:${number}`;
 export type SourceFilterSelection = SourceFilterKey[];
 
-export interface SourceFilterItem {
+interface SourceFilterItem {
   sourceType?: SourceKind;
   sourceDatabaseId?: number;
 }
@@ -76,7 +76,7 @@ export function loadSourceSelection(
   return normalizeSourceSelection([], sources, defaultKey, selectAllSourcesByDefault);
 }
 
-export function resolveSourceKey(item: SourceFilterItem, fallbackSourceKey: SourceFilterKey): SourceFilterKey {
+function resolveSourceKey(item: SourceFilterItem, fallbackSourceKey: SourceFilterKey): SourceFilterKey {
   if (item.sourceType && typeof item.sourceDatabaseId === 'number') {
     return `${item.sourceType}:${item.sourceDatabaseId}`;
   }

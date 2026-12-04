@@ -1,10 +1,8 @@
 import { assert, assertEquals } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { getAllEdges, getIncomingEdges, getOutgoingEdges } from '$pcd/graph/edges.ts';
+import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Edge-catalog coverage for the E1-E4 families the reviewer flagged as error-prone:
 // arr-scope fidelity ('all' stays 'all', per-arr definitions stay per-arr, condition
@@ -12,24 +10,6 @@ import { getAllEdges, getIncomingEdges, getOutgoingEdges } from '$pcd/graph/edge
 // carries groupName; a quality that is both a direct pick and a group member is two
 // DISTINCT edges, never merged or double-counted). Fixture recipe mirrors
 // references.test.ts (in-memory SQLite via a real Kysely, cast to PCDCache).
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({ dialect: new DenoSqlite3Dialect({ database: db }) });
-  db.exec(schemaAndDataSql);
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
-
 const SCHEMA_AND_DATA_SQL = `
 CREATE TABLE quality_profile_custom_formats (
   quality_profile_name TEXT NOT NULL,

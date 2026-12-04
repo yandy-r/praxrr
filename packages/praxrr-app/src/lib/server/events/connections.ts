@@ -6,8 +6,8 @@
  */
 import { LIVE_MAX_STREAMS_GLOBAL, LIVE_MAX_STREAMS_PER_PRINCIPAL } from '$shared/events/types.ts';
 
-export type AcquireResult = { ok: true; release: () => void } | { ok: false; status: 429 | 503 };
-export type CheckResult = { ok: true } | { ok: false; status: 429 | 503 };
+type AcquireResult = { ok: true; release: () => void } | { ok: false; status: 429 | 503 };
+type CheckResult = { ok: true } | { ok: false; status: 429 | 503 };
 
 export class EventConnectionRegistry {
   private byKey = new Map<string, number>();

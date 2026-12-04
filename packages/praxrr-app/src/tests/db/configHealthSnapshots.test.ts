@@ -198,18 +198,18 @@ migratedTest('getPrevious uses the instance/id predecessor index without a tempo
   assertEquals(detail.includes('USE TEMP B-TREE'), false, detail);
 });
 
-migratedTest('getTrend returns snapshots oldest -> newest regardless of insert order', () => {
+migratedTest('searchTrend returns snapshots oldest -> newest regardless of insert order', () => {
   const radarr = seedInstance('radarr');
   const tOld = isoDaysAgo(10);
   const tMid = isoDaysAgo(5);
   const tNew = isoDaysAgo(1);
 
-  // Insert scrambled; getTrend must reorder ascending by generated_at.
+  // Insert scrambled; searchTrend must reorder ascending by generated_at.
   configHealthSnapshotsQueries.insert(makeReport(radarr, 'radarr', tMid, 60, 'attention'));
   configHealthSnapshotsQueries.insert(makeReport(radarr, 'radarr', tNew, 90, 'healthy'));
   configHealthSnapshotsQueries.insert(makeReport(radarr, 'radarr', tOld, 40, 'needs-review'));
 
-  const trend = configHealthSnapshotsQueries.getTrend(radarr);
+  const trend = configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 });
   assertEquals(trend.length, 3);
   assertEquals(
     trend.map((s) => s.generatedAt),
@@ -223,13 +223,13 @@ migratedTest('getTrend returns snapshots oldest -> newest regardless of insert o
   assertEquals(trend[0].profileScores, [{ name: 'HD', score: 40, band: 'needs-review' }]);
 });
 
-migratedTest('getTrend(days) excludes snapshots older than the window', () => {
+migratedTest('searchTrend excludes snapshots older than the requested lower bound', () => {
   const radarr = seedInstance('radarr');
   configHealthSnapshotsQueries.insert(makeReport(radarr, 'radarr', isoDaysAgo(10), 40, 'needs-review'));
   configHealthSnapshotsQueries.insert(makeReport(radarr, 'radarr', isoDaysAgo(5), 60, 'attention'));
   configHealthSnapshotsQueries.insert(makeReport(radarr, 'radarr', isoDaysAgo(1), 90, 'healthy'));
 
-  const bounded = configHealthSnapshotsQueries.getTrend(radarr, 7);
+  const bounded = configHealthSnapshotsQueries.searchTrend(radarr, { from: isoDaysAgo(7), limit: 10 });
   assertEquals(bounded.length, 2, 'the 10-day-old snapshot falls outside a 7-day window');
   assertEquals(
     bounded.map((s) => s.overallScore),
@@ -237,16 +237,16 @@ migratedTest('getTrend(days) excludes snapshots older than the window', () => {
   );
 
   // No bound returns the full series.
-  assertEquals(configHealthSnapshotsQueries.getTrend(radarr).length, 3);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 }).length, 3);
 });
 
-migratedTest('getTrend is scoped to one instance', () => {
+migratedTest('searchTrend is scoped to one instance', () => {
   const radarr = seedInstance('radarr');
   const sonarr = seedInstance('sonarr');
   configHealthSnapshotsQueries.insert(makeReport(radarr, 'radarr', isoDaysAgo(2), 80, 'healthy'));
   configHealthSnapshotsQueries.insert(makeReport(sonarr, 'sonarr', isoDaysAgo(2), 30, 'needs-review'));
 
-  const radarrTrend = configHealthSnapshotsQueries.getTrend(radarr);
+  const radarrTrend = configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 });
   assertEquals(radarrTrend.length, 1);
   assertEquals(radarrTrend[0].arrType, 'radarr');
   assertEquals(radarrTrend[0].arrInstanceId, radarr);
@@ -553,7 +553,7 @@ migratedTest('pruneOlderThan deletes only snapshots older than the cutoff', () =
   const deleted = configHealthSnapshotsQueries.pruneOlderThan(30);
   assertEquals(deleted, 1);
 
-  const remaining = configHealthSnapshotsQueries.getTrend(radarr);
+  const remaining = configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 });
   assertEquals(remaining.length, 1);
   assertEquals(remaining[0].overallScore, 90);
 });
@@ -567,7 +567,7 @@ migratedTest('pruneBeyondMaxEntries keeps exactly the newest max snapshots', () 
   const deleted = configHealthSnapshotsQueries.pruneBeyondMaxEntries(2);
   assertEquals(deleted, 1, 'the single oldest of three snapshots is dropped');
 
-  const remaining = configHealthSnapshotsQueries.getTrend(radarr);
+  const remaining = configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 });
   assertEquals(
     remaining.map((s) => s.overallScore),
     [60, 90],
@@ -581,5 +581,5 @@ migratedTest('pruneBeyondMaxEntries(0) is a no-op (age-only retention)', () => {
   configHealthSnapshotsQueries.insert(makeReport(radarr, 'radarr', isoDaysAgo(1), 90, 'healthy'));
 
   assertEquals(configHealthSnapshotsQueries.pruneBeyondMaxEntries(0), 0);
-  assertEquals(configHealthSnapshotsQueries.getTrend(radarr).length, 2);
+  assertEquals(configHealthSnapshotsQueries.searchTrend(radarr, { limit: 10 }).length, 2);
 });

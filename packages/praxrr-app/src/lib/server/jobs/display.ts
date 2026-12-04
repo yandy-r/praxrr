@@ -3,7 +3,7 @@ import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
 import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
 import type { JobType } from './queueTypes.ts';
 
-export type JobNameLookups = {
+type JobNameLookups = {
   arrNameById?: Map<number, string>;
   databaseNameById?: Map<number, string>;
 };

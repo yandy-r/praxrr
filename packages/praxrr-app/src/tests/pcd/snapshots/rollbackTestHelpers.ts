@@ -44,7 +44,7 @@ export function createTestDatabase(localPath = '/tmp/praxrr-rollback-none'): num
   });
 }
 
-export interface InsertOpInput {
+interface InsertOpInput {
   id: number;
   databaseId: number;
   origin?: 'base' | 'user';

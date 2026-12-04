@@ -1,20 +1,20 @@
 import type { ArrAppType } from '../arr/capabilities.ts';
 
 /** Canonical source-kind discriminator values for source-aware UX. */
-export const SOURCE_KINDS = ['pcd', 'trash'] as const;
+const SOURCE_KINDS = ['pcd', 'trash'] as const;
 
 /** Supported source kinds for entity provenance. */
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 
 /** Reference to a PCD-backed source. */
-export interface PcdSourceRef {
+interface PcdSourceRef {
   type: 'pcd';
   id: number;
   name: string;
 }
 
 /** Reference to a TRaSH-backed source. */
-export interface TrashSourceRef {
+interface TrashSourceRef {
   type: 'trash';
   id: number;
   name: string;

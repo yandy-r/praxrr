@@ -3,12 +3,7 @@ import { arrSyncQueries } from '$db/queries/arrSync.ts';
 import { jobQueueQueries, type CreateJobQueueInput } from '$db/queries/jobQueue.ts';
 import { jobDispatcher } from '$jobs/dispatcher.ts';
 import { JobQueueRecord } from '$jobs/queueTypes.ts';
-import {
-  isStartupPullInstanceActive,
-  markInstanceStartupPullActive,
-  markInstanceStartupPullComplete,
-  triggerSyncs,
-} from '$sync/processor.ts';
+import { markInstanceStartupPullActive, markInstanceStartupPullComplete, triggerSyncs } from '$sync/processor.ts';
 
 type Restore = () => void;
 
@@ -221,8 +216,6 @@ Deno.test('triggerSyncs skips startup-active instances to avoid duplicate enqueu
 
   markInstanceStartupPullActive(901);
   try {
-    assertEquals(isStartupPullInstanceActive(901), true);
-
     await triggerSyncs({ event: 'on_pull', databaseId: 10 });
 
     assertEquals(scheduledCalls.length, 0);

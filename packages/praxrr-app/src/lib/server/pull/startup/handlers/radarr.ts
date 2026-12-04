@@ -40,9 +40,9 @@ import {
   selectDefaultDelayProfileForStartup,
 } from '../profileMatching.ts';
 
-export type RadarrStartupFetchFailureKind = 'auth' | 'unreachable' | 'unknown';
+type RadarrStartupFetchFailureKind = 'auth' | 'unreachable' | 'unknown';
 
-export interface RadarrUnsupportedSection {
+interface RadarrUnsupportedSection {
   readonly section: StartupPullSection;
   readonly reason: string;
 }
@@ -60,19 +60,19 @@ export interface RadarrStartupRemoteSnapshot {
   };
 }
 
-export interface RadarrStartupFetchFailure {
+interface RadarrStartupFetchFailure {
   readonly success: false;
   readonly kind: RadarrStartupFetchFailureKind;
   readonly statusCode: number | null;
   readonly message: string;
 }
 
-export interface RadarrStartupFetchSuccess {
+interface RadarrStartupFetchSuccess {
   readonly success: true;
   readonly snapshot: RadarrStartupRemoteSnapshot;
 }
 
-export type RadarrStartupFetchResult = RadarrStartupFetchSuccess | RadarrStartupFetchFailure;
+type RadarrStartupFetchResult = RadarrStartupFetchSuccess | RadarrStartupFetchFailure;
 
 export interface RadarrStartupCandidates {
   readonly qualityProfiles: readonly StartupPullEntityDescriptor[];
@@ -83,7 +83,7 @@ export interface RadarrStartupCandidates {
   readonly metadataProfiles: readonly StartupPullEntityDescriptor[];
 }
 
-export interface RadarrStartupMatchRunResult {
+interface RadarrStartupMatchRunResult {
   readonly status: 'success' | 'failed';
   readonly failureKind: RadarrStartupFetchFailureKind | null;
   readonly envelope: StartupAdapterResultEnvelope;
@@ -295,7 +295,7 @@ export async function collectRemoteSectionSnapshots(client: BaseArrClient): Prom
   }
 }
 
-export async function collectRadarrStartupCandidates(databaseIds: readonly number[]): Promise<RadarrStartupCandidates> {
+async function collectRadarrStartupCandidates(databaseIds: readonly number[]): Promise<RadarrStartupCandidates> {
   const qualityProfiles: StartupPullEntityDescriptor[] = [];
   const delayProfiles: StartupPullEntityDescriptor[] = [];
   const naming: StartupPullEntityDescriptor[] = [];
@@ -479,7 +479,7 @@ export function matchRadarrStartupResources(
   };
 }
 
-export async function runRadarrStartupAdapter(
+async function runRadarrStartupAdapter(
   input: StartupPullInstanceInput,
   client: BaseArrClient
 ): Promise<RadarrStartupMatchRunResult> {

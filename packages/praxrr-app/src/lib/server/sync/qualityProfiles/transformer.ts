@@ -30,7 +30,7 @@ export interface PcdQualityProfile {
   customFormats: PcdCustomFormatScore[];
 }
 
-export interface PcdQualityItem {
+interface PcdQualityItem {
   type: 'quality' | 'group';
   referenceId: number;
   name: string;
@@ -40,13 +40,13 @@ export interface PcdQualityItem {
   members?: { id: number; name: string }[];
 }
 
-export interface PcdLanguageConfig {
+interface PcdLanguageConfig {
   id: number;
   name: string;
   type: 'must' | 'only' | 'not' | 'simple';
 }
 
-export interface PcdCustomFormatScore {
+interface PcdCustomFormatScore {
   formatId: number;
   formatName: string;
   score: number;
@@ -64,7 +64,7 @@ export interface QualityProfileComparableInput {
   formatItems?: unknown;
 }
 
-export interface QualityProfileComparablePayload {
+interface QualityProfileComparablePayload {
   name: string;
   items: ArrQualityProfileItem[];
   language?: ArrLanguage;

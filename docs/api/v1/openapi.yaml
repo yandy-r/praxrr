@@ -74,6 +74,10 @@ tags:
 paths:
   /health:
     $ref: './paths/system.yaml#/health'
+  /health/live:
+    $ref: './paths/system.yaml#/health-live'
+  /health/ready:
+    $ref: './paths/system.yaml#/health-ready'
   /openapi.json:
     $ref: './paths/system.yaml#/openapi'
   /parser/health:
@@ -849,6 +853,10 @@ components:
     # Health
     HealthResponse:
       $ref: './schemas/health.yaml#/HealthResponse'
+    LivenessResponse:
+      $ref: './schemas/health.yaml#/LivenessResponse'
+    ReadinessResponse:
+      $ref: './schemas/health.yaml#/ReadinessResponse'
     # Entity Testing
     MediaType:
       $ref: './schemas/entity-testing.yaml#/MediaType'

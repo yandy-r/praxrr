@@ -1,34 +1,13 @@
 import { assertEquals } from '@std/assert';
-import { Database } from '@jsr/db__sqlite';
-import { Kysely } from 'kysely';
-import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
 import type { PCDCache } from '$pcd/index.ts';
 import { getCustomFormatDependentScores, getRegularExpressionDependentConditions } from '$pcd/graph/references.ts';
+import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Op-equivalence regression guard for the Phase 4 DRY refactor: the reverse-dependency
 // readers extracted from customFormats/delete.ts, customFormats/general/update.ts, and
 // regularExpressions/delete.ts must return the EXACT rows (columns + order) those handlers
 // relied on, so op generation stays byte-identical after they switch to consuming these
 // readers. Fixture recipe mirrors resolved/readers.test.ts.
-interface CacheFixture {
-  cache: PCDCache;
-  destroy: () => Promise<void>;
-}
-
-function createCacheFixture(schemaAndDataSql: string): CacheFixture {
-  const db = new Database(':memory:', { int64: true });
-  const kb = new Kysely<PCDDatabase>({ dialect: new DenoSqlite3Dialect({ database: db }) });
-  db.exec(schemaAndDataSql);
-  return {
-    cache: { kb } as unknown as PCDCache,
-    destroy: async () => {
-      await kb.destroy();
-      db.close();
-    },
-  };
-}
-
 const SCHEMA_AND_DATA_SQL = `
 CREATE TABLE quality_profile_custom_formats (
   quality_profile_name TEXT NOT NULL,
