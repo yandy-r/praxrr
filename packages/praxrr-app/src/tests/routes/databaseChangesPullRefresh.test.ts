@@ -96,11 +96,7 @@ Deno.test('PullJobWatcher runs onResync while waiting and unsubscribes when the 
 
   let resyncs = 0;
   const seen: LiveJobFinishedEvent[] = [];
-  watcher.track(
-    11,
-    (e) => seen.push(e),
-    () => resyncs++
-  );
+  watcher.track(11, (e) => seen.push(e), { onResync: () => resyncs++ });
   for (const fn of [...resyncHandlers]) fn();
   assertEquals(resyncs, 1);
   assert(watcher.active);
@@ -108,6 +104,29 @@ Deno.test('PullJobWatcher runs onResync while waiting and unsubscribes when the 
   source.emit(finished());
   assertEquals(seen.length, 1);
   assertEquals(resyncHandlers.size, 0);
+});
+
+Deno.test('PullJobWatcher ignores replayed runs that finished before the pull was requested', () => {
+  const source = new FakeSource();
+  const watcher = new PullJobWatcher(source.subscribe, 4);
+  // A replayed finish of an earlier run of the reused queue ID arrives before the action responds.
+  source.emit(finished({ runId: 40, runStatus: 'failure', finishedAt: '2026-12-01T00:00:00.000Z' }));
+
+  const seen: LiveJobFinishedEvent[] = [];
+  watcher.track(11, (e) => seen.push(e), { requestedAt: '2026-12-01T00:05:00.000Z' });
+  assertEquals(seen.length, 0);
+  assert(watcher.active);
+
+  source.emit(finished({ runId: 41, finishedAt: '2026-12-01T00:04:59.999Z' }));
+  assertEquals(seen.length, 0);
+
+  // An already-running run that finishes after the request still counts.
+  source.emit(finished({ runId: 42, finishedAt: '2026-12-01T00:05:03.000Z' }));
+  assertEquals(
+    seen.map((e) => e.runId),
+    [42]
+  );
+  assertEquals(source.handlers.size, 0);
 });
 
 Deno.test('PullJobWatcher ignores events after dispose and track after dispose', () => {
@@ -193,7 +212,7 @@ Deno.test('Changes page waits for the pull job instead of refetching right after
     pull,
     /new PullJobWatcher\(\s*\(fn\) => eventsStore\.on\('job\.finished', fn\),\s*databaseId,\s*\(fn\) => eventsStore\.onResync\(fn\)/
   );
-  assertMatch(pull, /handlePullResync\(databaseId\)/);
+  assertMatch(pull, /requestedAt,\s*onResync: \(\) => void handlePullResync\(databaseId\)/);
   assertMatch(pull, /get\(eventsStore\.status\) !== 'stopped'/);
   assertMatch(pull, /watcher\.track\(\s*jobId/);
   assertMatch(pull, /if \(!tracking\) await fetchChanges\(\)/);

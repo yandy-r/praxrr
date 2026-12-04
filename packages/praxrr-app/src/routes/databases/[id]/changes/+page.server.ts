@@ -225,6 +225,8 @@ export const actions: Actions = {
     }
 
     try {
+      // Taken before enqueueing so the page can ignore replayed finishes of earlier runs (YAN-1688).
+      const requestedAt = new Date().toISOString();
       const result = enqueueManualPcdSync(id);
 
       if (result.status === 'already_running') {
@@ -234,6 +236,7 @@ export const actions: Actions = {
           queued: false,
           message: 'Sync already running',
           job: result.job,
+          requestedAt,
         };
       }
 
@@ -247,6 +250,7 @@ export const actions: Actions = {
         queued: true,
         message: 'Sync queued',
         job: result.job,
+        requestedAt,
       };
     } catch (err) {
       await logger.error('Failed to pull changes', {

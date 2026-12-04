@@ -24,9 +24,35 @@ export function classifyPullJobOutcome(e: LiveJobFinishedEvent): PullJobOutcome 
 
 const BUFFER_MAX = 20;
 
+/** True when the run finished at or after the server-side request time (ISO timestamps). */
+function finishedSince(e: LiveJobFinishedEvent, notBefore: number | null): boolean {
+  if (notBefore === null) return true;
+  const finishedAt = Date.parse(e.finishedAt);
+  return Number.isFinite(finishedAt) && finishedAt >= notBefore;
+}
+
+interface TrackedPull {
+  jobId: number;
+  notBefore: number | null;
+  onFinished: (e: LiveJobFinishedEvent) => void;
+}
+
+export interface TrackOptions {
+  /**
+   * Server time (ISO) taken before the pull was queued. Queue IDs are reused across pulls, so a
+   * replayed `job.finished` from an earlier run of the same job finished before this and is ignored.
+   */
+  requestedAt?: string | null;
+  /**
+   * Runs after each stream resync while waiting, because the run's `job.finished` event may have
+   * been dropped in the gap. The watcher keeps waiting in case the job is still running.
+   */
+  onResync?: () => void;
+}
+
 export class PullJobWatcher {
-  private readonly buffered = new Map<number, LiveJobFinishedEvent>();
-  private tracked: { jobId: number; onFinished: (e: LiveJobFinishedEvent) => void } | null = null;
+  private buffered: LiveJobFinishedEvent[] = [];
+  private tracked: TrackedPull | null = null;
   private off: (() => void) | null;
   private offResync: (() => void) | null = null;
 
@@ -42,22 +68,20 @@ export class PullJobWatcher {
     return this.off !== null;
   }
 
-  /**
-   * Delivers the first finished run of `jobId` (already buffered or still to come), then disposes.
-   * While waiting, `onResync` runs after each stream resync, because the run's `job.finished` event
-   * may have been dropped in the gap; the watcher keeps waiting in case the job is still running.
-   */
-  track(jobId: number, onFinished: (e: LiveJobFinishedEvent) => void, onResync?: () => void): void {
+  /** Delivers the first matching finished run of `jobId` (already buffered or still to come), then disposes. */
+  track(jobId: number, onFinished: (e: LiveJobFinishedEvent) => void, options: TrackOptions = {}): void {
     if (!this.active) return;
-    const early = this.buffered.get(jobId);
-    this.buffered.clear();
+    const parsed = options.requestedAt ? Date.parse(options.requestedAt) : NaN;
+    const tracked: TrackedPull = { jobId, notBefore: Number.isFinite(parsed) ? parsed : null, onFinished };
+    const early = this.buffered.find((e) => this.matches(tracked, e));
+    this.buffered = [];
     if (early) {
       this.dispose();
       onFinished(early);
       return;
     }
-    this.tracked = { jobId, onFinished };
-    if (onResync && this.resyncSource) this.offResync = this.resyncSource(onResync);
+    this.tracked = tracked;
+    if (options.onResync && this.resyncSource) this.offResync = this.resyncSource(options.onResync);
   }
 
   dispose(): void {
@@ -66,7 +90,11 @@ export class PullJobWatcher {
     this.offResync?.();
     this.offResync = null;
     this.tracked = null;
-    this.buffered.clear();
+    this.buffered = [];
+  }
+
+  private matches(tracked: TrackedPull, e: LiveJobFinishedEvent): boolean {
+    return e.jobId === tracked.jobId && finishedSince(e, tracked.notBefore);
   }
 
   private handle(e: LiveJobFinishedEvent): void {
@@ -74,19 +102,13 @@ export class PullJobWatcher {
 
     const tracked = this.tracked;
     if (tracked) {
-      if (e.jobId !== tracked.jobId) return;
+      if (!this.matches(tracked, e)) return;
       this.dispose();
       tracked.onFinished(e);
       return;
     }
 
-    // Keep only the first run per job: a later run of a reused (scheduled) job ID is not ours.
-    if (this.buffered.has(e.jobId)) return;
-    this.buffered.set(e.jobId, e);
-    while (this.buffered.size > BUFFER_MAX) {
-      const oldest = this.buffered.keys().next().value;
-      if (oldest === undefined) break;
-      this.buffered.delete(oldest);
-    }
+    this.buffered.push(e);
+    if (this.buffered.length > BUFFER_MAX) this.buffered.shift();
   }
 }

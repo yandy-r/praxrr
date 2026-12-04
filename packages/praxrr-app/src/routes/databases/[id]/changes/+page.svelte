@@ -370,6 +370,7 @@
       const alreadyRunning = result?.data?.alreadyRunning || result?.alreadyRunning;
       const queued = result?.data?.queued || result?.queued;
       const queuedJobId = result?.data?.job?.id ?? result?.job?.id;
+      const requestedAt = result?.data?.requestedAt ?? null;
       const jobId = Number(queuedJobId);
 
       if (isSuccess && !errorMsg) {
@@ -387,11 +388,10 @@
         if (liveEvents && Number.isSafeInteger(jobId) && jobId > 0 && pullWatcher === watcher) {
           // The Incoming list refreshes when this job finishes (YAN-1688), not before it runs.
           tracking = true;
-          watcher.track(
-            jobId,
-            (e) => void handlePullFinished(watcher, databaseId, e),
-            () => void handlePullResync(databaseId)
-          );
+          watcher.track(jobId, (e) => void handlePullFinished(watcher, databaseId, e), {
+            requestedAt,
+            onResync: () => void handlePullResync(databaseId),
+          });
         }
       } else {
         alertStore.add('error', `Pull failed: ${errorMsg || 'Unknown error'}`);
