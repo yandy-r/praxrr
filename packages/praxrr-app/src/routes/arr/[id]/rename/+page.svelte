@@ -2,6 +2,8 @@
   import type { PageData, ActionData } from './$types';
   import { enhance } from '$app/forms';
   import { onMount } from 'svelte';
+  import { subscribeInstanceRuns } from '$lib/client/events/liveInstanceRuns';
+  import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types';
   import { alertStore } from '$lib/client/alerts/store';
   import { isDirty, initEdit, update, current, clear } from '$lib/client/stores/dirty';
   import { Info, Save, Play, Settings, History } from 'lucide-svelte';
@@ -29,6 +31,9 @@
     initEdit(initialFormData);
     return () => clear();
   });
+
+  // Re-run the load when a rename run finishes for this instance so lastRunAt and the next-run countdown update.
+  onMount(() => subscribeInstanceRuns(LIVE_DEPENDENCY_KEYS.rename, 'arr.rename', data.instance.id));
 
   $: isNewConfig = !data.settings;
 

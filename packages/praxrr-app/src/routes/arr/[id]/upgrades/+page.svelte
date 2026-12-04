@@ -3,6 +3,8 @@
   import type { FilterConfig, FilterMode } from '$shared/upgrades/filters';
   import { enhance } from '$app/forms';
   import { onMount } from 'svelte';
+  import { subscribeInstanceRuns } from '$lib/client/events/liveInstanceRuns';
+  import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types';
   import { alertStore } from '$lib/client/alerts/store';
   import { isDirty, initEdit, update, current, clear } from '$lib/client/stores/dirty';
   import { Info, Save, Play, RotateCcw, Settings, History } from 'lucide-svelte';
@@ -31,6 +33,9 @@
     initEdit(initialFormData);
     return () => clear();
   });
+
+  // Re-run the load when a upgrades run finishes for this instance so lastRunAt and the next-run countdown update.
+  onMount(() => subscribeInstanceRuns(LIVE_DEPENDENCY_KEYS.upgrades, 'arr.upgrade', data.instance.id));
 
   // Track if config exists
   $: isNewConfig = !data.config;

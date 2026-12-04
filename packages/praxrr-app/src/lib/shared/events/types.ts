@@ -148,6 +148,8 @@ export const LIVE_DEPENDENCY_KEYS = {
   syncHistory: 'praxrr:sync-history',
   canary: 'praxrr:canary',
   drift: 'praxrr:drift',
+  rename: 'praxrr:rename',
+  upgrades: 'praxrr:upgrades',
 } as const;
 
 export const SYNC_FAMILY_JOB_TYPES: readonly JobType[] = [

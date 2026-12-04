@@ -1,7 +1,8 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
-  import { createEventDispatcher, onMount, tick } from 'svelte';
+  import { createEventDispatcher, tick } from 'svelte';
   import { alertStore } from '$alerts/store.ts';
+  import { clock } from '$stores/clock.ts';
   import { narrateSyncPreviewSummary, narrateSyncSectionOutcome } from '$shared/narration/index.ts';
   import type { NarrationLevel, NarrationLine } from '$shared/narration/index.ts';
   import { countManagedDeletes } from '$shared/sync/managedDeletes.ts';
@@ -61,7 +62,6 @@
   let hasManagedDeletes = false;
   let hasApplyPermission = false;
 
-  let stalenessNow = Date.now();
   let staleness: StalenessState | null = null;
   let stalenessText = '';
   let showApplyModal = false;
@@ -100,16 +100,6 @@
     'mediaManagement',
     'metadataProfiles',
   ]);
-
-  onMount(() => {
-    const timer = setInterval(() => {
-      stalenessNow = Date.now();
-    }, 15000);
-
-    return () => {
-      clearInterval(timer);
-    };
-  });
 
   function evaluateStaleness(createdAt: string, nowMs: number): StalenessState | null {
     const createdMs = Date.parse(createdAt);
@@ -422,7 +412,7 @@
     const focusedGroups = groups.filter((group) => group.section === focusSection);
     return focusedGroups.length > 0 ? focusedGroups : groups;
   })();
-  $: staleness = preview ? evaluateStaleness(preview.createdAt, stalenessNow) : null;
+  $: staleness = preview ? evaluateStaleness(preview.createdAt, $clock) : null;
   $: confirmationMatches = !!preview && deleteConfirmText === preview.instanceName;
   $: reviewedSections = preview ? resolveReviewedSections(preview) : [];
   $: selectedSectionText = reviewedSections.map((section) => sectionLabels[section]).join(', ');

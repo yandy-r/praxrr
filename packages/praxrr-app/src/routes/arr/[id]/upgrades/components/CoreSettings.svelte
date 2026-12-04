@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
+  import { clock } from '$stores/clock';
   import { filterModes, type FilterMode } from '$shared/upgrades/filters';
   import { parseUTC } from '$shared/utils/dates';
   import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
@@ -30,25 +30,12 @@
   // Map filterModes to DropdownSelect format
   $: modeOptions = filterModes.map((m) => ({ value: m.id, label: m.label }));
 
-  // Cooldown tracking
-  let now = Date.now();
-  let interval: ReturnType<typeof setInterval>;
-
-  onMount(() => {
-    interval = setInterval(() => {
-      now = Date.now();
-    }, 1000);
-  });
-
-  onDestroy(() => {
-    if (interval) clearInterval(interval);
-  });
-
+  // Cooldown tracking driven by the shared clock
   $: scheduleMinutes = parseInt(schedule, 10);
   $: lastRunTime = parseUTC(lastRunAt)?.getTime() ?? null;
   $: scheduleMs = scheduleMinutes * 60 * 1000;
   $: nextRunTime = lastRunTime ? lastRunTime + scheduleMs : null;
-  $: timeUntilNext = nextRunTime ? nextRunTime - now : null;
+  $: timeUntilNext = nextRunTime ? nextRunTime - $clock : null;
 
   function formatTimeRemaining(ms: number): string {
     if (ms <= 0) return 'now';
