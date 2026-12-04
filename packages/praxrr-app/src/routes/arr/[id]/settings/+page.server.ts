@@ -2,6 +2,7 @@ import { error, fail, redirect, type ServerLoad } from '@sveltejs/kit';
 import type { Actions } from '@sveltejs/kit';
 import { arrInstancesQueries, type ArrInstance, type ArrInstanceSource } from '$db/queries/arrInstances.ts';
 import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
+import type { User } from '$db/queries/users.ts';
 import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
 import { ARR_CONNECTION_DETAILS } from '$shared/disclosure/sectionKeys.ts';
 import { canDeleteArrInstance, deleteArrInstance, ENV_MANAGED_DELETE_ERROR } from '$arr/deleteInstance.ts';
@@ -67,7 +68,8 @@ export const load: ServerLoad = async ({ parent, locals }) => {
   const instance = rawInstance as ArrInstance;
   const source: ArrInstanceSource = instance.source ?? 'ui';
   const apiKeyState = await getInstanceApiKeyState(instance.id);
-  const arrSettingsSectionModes = loadSectionModes(locals.user?.id, [ARR_CONNECTION_DETAILS]);
+  const { user } = locals as { user: User | null };
+  const arrSettingsSectionModes = loadSectionModes(user?.id, [ARR_CONNECTION_DETAILS]);
 
   return {
     instance: {
