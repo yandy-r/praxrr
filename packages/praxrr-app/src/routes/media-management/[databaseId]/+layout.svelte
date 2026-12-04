@@ -2,6 +2,7 @@
   import Tabs from '$ui/navigation/tabs/Tabs.svelte';
   import { page } from '$stores/page';
   import { browser } from '$app/env';
+  import { isMediaManagementNestedPage } from '$shared/navigation/mediaManagement.ts';
   import type { LayoutData } from './$types';
 
   export let data: LayoutData;
@@ -15,8 +16,7 @@
       : 'naming';
 
   // Check if we're on a nested page (new/edit)
-  $: isNestedPage =
-    currentPath.includes('/new') || currentPath.includes('/radarr/') || currentPath.includes('/sonarr/');
+  $: isNestedPage = isMediaManagementNestedPage(currentPath);
 
   // Map databases to tabs - preserve current config type when switching databases
   $: databaseTabs = data.databases.map((db) => ({
