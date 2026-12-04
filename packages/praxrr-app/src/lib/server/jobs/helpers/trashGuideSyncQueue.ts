@@ -102,12 +102,27 @@ export function getTrashGuideSyncStatus(sourceId: number): TrashGuideSyncStatusV
 }
 
 /**
+ * The queued slot's token, unless a finished run already recorded it. Reschedules mint a fresh token,
+ * but a slot re-queued by older code can still carry its last run's token; reusing it would let the
+ * caller resolve against that previous run's evidence.
+ */
+function reusableQueuedRunToken(existing: JobQueueRecord | undefined): string | undefined {
+  if (existing?.status !== 'queued') return undefined;
+  const token = readRunToken(existing.payload);
+  if (!token) return undefined;
+  const latest = jobRunHistoryQueries.getByQueueId(existing.id, 1)[0];
+  const latestToken = latest ? parseTrashGuideSyncRunEvidence(latest.output)?.runToken : undefined;
+  return latestToken === token ? undefined : token;
+}
+
+/**
  * Enqueue (or coalesce onto) a TRaSH source sync — the shared path used by BOTH the manual route and
  * the scheduler.
  *
  * Correlation-token rules (issue #238):
  * - existing slot is `running` -> dedupe onto it, returning that run's token (no new work).
- * - existing slot is `queued`  -> REUSE its token so re-clicks / a scheduler tick converge on one run.
+ * - existing slot is `queued`  -> REUSE its token so re-clicks / a scheduler tick converge on one run,
+ *                                  unless a finished run already recorded that token.
  * - otherwise                  -> mint a fresh token.
  *
  * Durable identity (`sourceName`/`sourceArrType`) is snapshotted on EVERY enqueue so a scheduled tick
@@ -145,7 +160,7 @@ function enqueueTrashGuideSourceSyncRecord(input: {
     };
   }
 
-  const runToken = (existing?.status === 'queued' ? readRunToken(existing.payload) : undefined) ?? crypto.randomUUID();
+  const runToken = reusableQueuedRunToken(existing) ?? crypto.randomUUID();
 
   const source = trashGuideSourcesQueries.getById(sourceId);
   const sourceName = source?.name;

@@ -211,11 +211,12 @@ const trashGuideSyncHandler: JobHandler = async (job) => {
     // `output`; a failure additionally carries the generic typed `failureCode` (issue #237) so the
     // dispatcher persists safe cross-job evidence. Raw text never enters either channel.
     const rescheduleAt = evidence.retry.rescheduleAt;
-    // A manual run owns the single per-source slot. When it hands the slot back to the schedule,
-    // replace the row payload with a fresh scheduled one (new correlation token) so the next run is
-    // a scheduled run. The recorded evidence above still says `manual` for THIS run.
+    // Every reschedule queues a new run, so it gets a fresh scheduled payload (new correlation
+    // token): a "Sync now" that coalesces onto the queued slot must never match THIS run's evidence.
+    // A manual run additionally hands the single per-source slot back to the schedule. The recorded
+    // evidence above still says `manual` for THIS run.
     const handBack = rescheduleAt !== null && evidence.trigger === 'manual';
-    const reschedulePayload = handBack ? buildScheduledSlotPayload() : undefined;
+    const reschedulePayload = rescheduleAt !== null ? buildScheduledSlotPayload() : undefined;
     const rescheduleSource = handBack ? ('schedule' as const) : undefined;
     // L2: for a manual failure the hand-back time (the next regular scheduled slot) rides only in
     // the handler result's `rescheduleAt`; the evidence `retry.rescheduleAt` stays null so the
