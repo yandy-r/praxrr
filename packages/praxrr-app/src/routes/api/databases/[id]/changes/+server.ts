@@ -16,6 +16,7 @@ import {
 import type { GitStatus, IncomingChanges } from '$utils/git/types.ts';
 import { logger } from '$logger/logger.ts';
 import { listDraftEntityChanges } from '$pcd/ops/draftChanges.ts';
+import { buildWorkingTreeFileChanges, capStatusUntracked } from '$pcd/ops/workingTreeFileChanges.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '$server/utils/encryption/database-credentials.ts';
 
 function emptyGitStatus(): GitStatus {
@@ -105,43 +106,23 @@ export const GET: RequestHandler = async ({ params }) => {
 
   // Only fetch draft changes for developers
   let draftChanges = null;
+  let untrackedOverflow = 0;
   if (database.has_personal_access_token || database.personal_access_token) {
     draftChanges = listDraftEntityChanges(id);
 
-    // Append working-tree file changes (modified + untracked, excluding deps/ and ops/)
-    const FILE_CHANGE_EXCLUDED_PREFIXES = ['deps/', 'ops/'];
-    for (const filepath of status.modified) {
-      if (FILE_CHANGE_EXCLUDED_PREFIXES.some((prefix) => filepath.startsWith(prefix))) continue;
-      draftChanges.push({
-        key: `file:${filepath}`,
-        entity: 'file',
-        name: filepath,
-        operation: 'update',
-        summary: 'Modified on disk',
-        changedFields: [],
-        updatedAt: new Date().toISOString(),
-        ops: [],
-        sections: [],
-      });
-    }
-    for (const filepath of status.untracked) {
-      if (FILE_CHANGE_EXCLUDED_PREFIXES.some((prefix) => filepath.startsWith(prefix))) continue;
-      draftChanges.push({
-        key: `file:${filepath}`,
-        entity: 'file',
-        name: filepath,
-        operation: 'create',
-        summary: 'New file',
-        changedFields: [],
-        updatedAt: new Date().toISOString(),
-        ops: [],
-        sections: [],
-      });
-    }
+    // Append working-tree file changes (modified + untracked, excluding deps/ and ops/); untracked
+    // entries are capped so a large untracked tree cannot flood the response (YAN-753).
+    const fileChanges = buildWorkingTreeFileChanges(status, new Date().toISOString());
+    draftChanges.push(...fileChanges.changes);
+    untrackedOverflow = fileChanges.untrackedOverflow;
   }
 
+  const capped = capStatusUntracked(status);
+
   return json({
-    status,
+    status: capped.status,
+    untrackedTotal: capped.untrackedTotal,
+    untrackedOverflow,
     incomingChanges,
     branches,
     repoInfo,

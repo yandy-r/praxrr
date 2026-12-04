@@ -38,6 +38,7 @@
   let incomingChanges: IncomingChanges | null = null;
   let fetchError: GitFetchFailure | null = null;
   let draftChanges: DraftEntityChange[] = [];
+  let untrackedOverflow = 0;
   let branches: string[] = [];
   let repoInfo: RepoInfo | null = null;
   let primarySelected = new Set<string>();
@@ -105,6 +106,7 @@
         incomingChanges = result.incomingChanges;
         fetchError = result.fetchError ?? null;
         draftChanges = result.draftChanges || [];
+        untrackedOverflow = result.untrackedOverflow ?? 0;
         branches = result.branches;
         repoInfo = result.repoInfo;
       }
@@ -472,6 +474,7 @@
   {dropping}
   {repairing}
   {draftChanges}
+  {untrackedOverflow}
   {selected}
   {autoSelectedKeys}
   {showDropModal}
