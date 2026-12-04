@@ -2,6 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import type { Column, SortDirection, SortState } from './types';
   import { createProgressiveList } from '$lib/client/utils/progressiveList';
+  import { nextSortState } from './sort.ts';
 
   /**
    * Props
@@ -100,18 +101,9 @@
       return;
     }
 
-    if (sortKey === column.key) {
-      if (sortDirection === 'asc') {
-        sortDirection = 'desc';
-      } else {
-        sortKey = null;
-        onSortChange?.(null);
-        return;
-      }
-    } else {
-      sortKey = column.key;
-      sortDirection = column.defaultSortDirection ?? 'asc';
-    }
+    const next = nextSortState(sortKey ? { key: sortKey, direction: sortDirection } : null, column);
+    sortKey = next?.key ?? null;
+    if (next) sortDirection = next.direction;
 
     onSortChange?.(sortKey ? { key: sortKey, direction: sortDirection } : null);
   }
