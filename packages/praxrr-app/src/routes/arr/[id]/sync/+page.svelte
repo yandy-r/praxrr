@@ -18,6 +18,7 @@
   import type { SyncPreviewSummary } from '$sync/preview/types.ts';
   import { initEdit, update, clear } from '$lib/client/stores/dirty';
   import { submitFormAction } from '$lib/client/utils/submitFormAction.ts';
+  import { filterQualityProfileState } from './qualityProfileState.ts';
   import { subscribeInstanceSync, toSectionLiveStatus } from './liveSync.ts';
 
   type SyncPreviewSection = 'qualityProfiles' | 'delayProfiles' | 'mediaManagement' | 'metadataProfiles';
@@ -68,9 +69,7 @@
   ): Record<number, Record<string, boolean>> {
     const state: Record<number, Record<string, boolean>> = {};
     for (const sel of selections) {
-      if (!state[sel.databaseId]) {
-        state[sel.databaseId] = {};
-      }
+      state[sel.databaseId] ??= Object.create(null);
       state[sel.databaseId][sel.profileName] = true;
     }
     return state;
@@ -104,7 +103,7 @@
   };
   let metadataProfileTrigger: SyncTrigger = data.syncData.metadataProfiles.trigger;
   let metadataProfileCron: string = data.syncData.metadataProfiles.cron || '0 * * * *';
-  $: qualityProfilesPreviewConfig = { ...qualityProfileState };
+  $: qualityProfiles = filterQualityProfileState(data.databases, qualityProfileState);
   $: delayProfilesPreviewConfig = { ...delayProfileState };
   $: mediaManagementPreviewConfig = { ...mediaManagementState };
   $: metadataProfilePreviewConfig = { ...metadataProfileState };
@@ -164,7 +163,7 @@
   }
 
   // Validation: Quality profiles require both media management AND delay profiles (saved, not dirty)
-  $: hasQualityProfilesSelected = Object.values(qualityProfileState).some((db) =>
+  $: hasQualityProfilesSelected = Object.values(qualityProfiles.available).some((db) =>
     Object.values(db).some((selected) => selected)
   );
 
@@ -419,6 +418,8 @@
     databases={data.databases}
     trashGuideSources={data.trashGuideQualityProfilesBySource}
     bind:state={qualityProfileState}
+    availableState={qualityProfiles.available}
+    hasUnavailableSelections={qualityProfiles.hasUnavailableSelections}
     bind:syncTrigger={qualityProfileTrigger}
     bind:cronExpression={qualityProfileCron}
     bind:isDirty={qualityProfilesDirty}
@@ -426,7 +427,7 @@
     warning={qualityProfilesWarning}
     lastSyncedAt={data.syncData.qualityProfiles.config.lastSyncedAt ?? null}
     liveStatus={toSectionLiveStatus(data.sectionStatus?.qualityProfiles)}
-    previewConfig={qualityProfilesPreviewConfig}
+    previewConfig={qualityProfiles.available}
     previewSection="qualityProfiles"
     bind:previewEnabled={qualityProfilesPreviewEnabled}
     on:previewGenerated={(event) => handlePreviewGenerated('qualityProfiles', event)}
