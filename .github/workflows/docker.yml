@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - dev
     paths-ignore:
       - '**/*.md'
       - '**/*.mdx'
@@ -76,8 +75,6 @@ jobs:
         run: |
           if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
             echo "value=develop" >>"${GITHUB_OUTPUT}"
-          elif [[ "${GITHUB_REF}" == "refs/heads/dev" ]]; then
-            echo "value=testing" >>"${GITHUB_OUTPUT}"
           elif [[ "${GITHUB_REF}" == refs/tags/app/v*-beta* ]]; then
             echo "value=beta" >>"${GITHUB_OUTPUT}"
           elif [[ "${GITHUB_REF}" == refs/tags/app/v* ]]; then
@@ -97,9 +94,8 @@ jobs:
             org.opencontainers.image.licenses=AGPL-3.0
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
           tags: |
-            # Branch pushes
+            # main pushes -> develop (dev image)
             type=raw,value=develop,enable=${{ github.ref == 'refs/heads/main' }}
-            type=raw,value=testing,enable=${{ github.ref == 'refs/heads/dev' }}
             # Beta release -> beta + version
             type=raw,value=beta,enable=${{ steps.version.outputs.is_release == 'true' && contains(github.ref, '-beta') }}
             type=raw,value=${{ steps.version.outputs.value }},enable=${{ steps.version.outputs.is_release == 'true' && contains(github.ref, '-beta') }}
