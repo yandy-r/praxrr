@@ -200,8 +200,19 @@
     }
 
     generating = true;
+    const requestDatabaseId = data.database.id;
+    const requestSelectionKey = selectionKey;
+    const requestMessage = commitMessage;
     try {
-      commitMessage = await requestGeneratedCommitMessage(data.database.id, collectOpIds(), collectFilePaths());
+      const generated = await requestGeneratedCommitMessage(requestDatabaseId, collectOpIds(), collectFilePaths());
+      // Drop a result for a selection, database, or message that changed while the request was in flight.
+      if (data.database.id !== requestDatabaseId || selectionKey !== requestSelectionKey) {
+        alertStore.add('info', 'Selection changed while generating; commit message was not replaced.');
+      } else if (commitMessage !== requestMessage) {
+        alertStore.add('info', 'Commit message was edited while generating; your edit was kept.');
+      } else {
+        commitMessage = generated;
+      }
     } catch (err) {
       const detail = err instanceof Error ? err.message : 'Request failed';
       alertStore.add('error', `Commit message generation failed: ${detail}`);
