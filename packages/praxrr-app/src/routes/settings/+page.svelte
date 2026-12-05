@@ -41,7 +41,7 @@
     {
       label: 'Plugins',
       href: '/settings/plugins',
-      description: 'Enable the plugins ecosystem and manage saved enablement intent',
+      description: 'Coming soon: plugin execution. Manage plugin manifests and saved enablement intent',
       icon: Package,
       iconClass: 'text-violet-600 dark:text-violet-400',
     },

@@ -5,6 +5,9 @@ The page is an operator console for validated metadata, durable enablement inten
 lifecycle evidence, declared extension points, and granted capabilities. It does not prove that a
 plugin runtime is available or that a plugin has run successfully.
 
+Plugin execution is **coming soon**. No plugin runtime ships yet, so plugins cannot run; the page
+shows a "Coming soon: plugin execution" notice in every state to make this clear.
+
 ## Configure plugin discovery
 
 Plugin management uses an in-app master switch plus an optional directory override:

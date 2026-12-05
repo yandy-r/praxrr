@@ -80,6 +80,7 @@ async function ensureAuthenticated(page: Page): Promise<void> {
 async function openPlugins(page: Page): Promise<void> {
   await page.goto('/settings/plugins');
   await expect(page.getByRole('heading', { name: 'Plugin Management' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Coming soon: plugin execution' })).toBeVisible();
 }
 
 async function expectTouchTarget(control: Locator, name: string): Promise<void> {
