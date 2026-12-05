@@ -40,7 +40,6 @@ import '$jobs/handlers/arrSync.ts';
 import '$sync/metadataProfiles/handler.ts';
 
 interface MetadataProfileConfigRow {
-  should_sync: number;
   sync_status: string;
   last_error: string | null;
   last_synced_at: string | null;
@@ -149,7 +148,6 @@ function bootstrapSchema(): void {
       trigger TEXT NOT NULL DEFAULT 'manual',
       cron TEXT,
       next_run_at TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       sync_status TEXT NOT NULL DEFAULT 'idle',
       last_error TEXT,
       last_synced_at TEXT
@@ -162,7 +160,6 @@ function bootstrapSchema(): void {
       next_run_at TEXT,
       database_id INTEGER,
       profile_name TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       sync_status TEXT NOT NULL DEFAULT 'idle',
       last_error TEXT,
       last_synced_at TEXT
@@ -173,7 +170,6 @@ function bootstrapSchema(): void {
       trigger TEXT NOT NULL DEFAULT 'manual',
       cron TEXT,
       next_run_at TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       sync_status TEXT NOT NULL DEFAULT 'idle',
       last_error TEXT,
       last_synced_at TEXT,
@@ -189,7 +185,6 @@ function bootstrapSchema(): void {
       instance_id INTEGER PRIMARY KEY,
       trigger TEXT NOT NULL DEFAULT 'manual',
       cron TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       next_run_at TEXT,
       database_id INTEGER,
       profile_name TEXT,
@@ -244,7 +239,7 @@ function createMetadataSyncJob(instanceId: number, source: JobSource): JobQueueR
 
 function getMetadataProfileRow(instanceId: number): MetadataProfileConfigRow {
   const row = db.queryFirst<MetadataProfileConfigRow>(
-    'SELECT should_sync, sync_status, last_error, last_synced_at FROM arr_sync_metadata_profiles_config WHERE instance_id = ?',
+    'SELECT sync_status, last_error, last_synced_at FROM arr_sync_metadata_profiles_config WHERE instance_id = ?',
     instanceId
   );
   assertExists(row);
@@ -723,12 +718,10 @@ Deno.test({
 
       let row = getMetadataProfileRow(401);
       assertEquals(row.sync_status, 'idle');
-      assertEquals(row.should_sync, 0);
 
       arrSyncQueries.setMetadataProfilesStatusPending(401);
       row = getMetadataProfileRow(401);
       assertEquals(row.sync_status, 'pending');
-      assertEquals(row.should_sync, 1);
 
       assertEquals(arrSyncQueries.claimMetadataProfilesSync(401), true);
       assertEquals(arrSyncQueries.claimMetadataProfilesSync(401), false);
@@ -736,7 +729,6 @@ Deno.test({
       arrSyncQueries.completeMetadataProfilesSync(401);
       row = getMetadataProfileRow(401);
       assertEquals(row.sync_status, 'idle');
-      assertEquals(row.should_sync, 0);
       assertEquals(row.last_error, null);
       assertEquals(typeof row.last_synced_at, 'string');
 
@@ -744,7 +736,6 @@ Deno.test({
       arrSyncQueries.failMetadataProfilesSync(401, 'metadata profile sync failed');
       row = getMetadataProfileRow(401);
       assertEquals(row.sync_status, 'failed');
-      assertEquals(row.should_sync, 0);
       assertEquals(row.last_error, GENERIC_SYNC_ERROR_TEXT);
     } finally {
       db.close();
@@ -840,7 +831,6 @@ Deno.test({
         assertEquals(successResult.status, 'success');
         assertEquals(successResult.output, 'metadataProfiles: 7 item(s)');
         assertEquals(getMetadataProfileRow(501).sync_status, 'idle');
-        assertEquals(getMetadataProfileRow(501).should_sync, 0);
 
         metadataProfilesHandler.createSyncer = () => ({
           sync: async () => ({
@@ -864,7 +854,6 @@ Deno.test({
 
         const failedRow = getMetadataProfileRow(501);
         assertEquals(failedRow.sync_status, 'failed');
-        assertEquals(failedRow.should_sync, 0);
         assertEquals(failedRow.last_error, GENERIC_SYNC_ERROR_TEXT);
       } finally {
         metadataProfilesHandler.setStatusPending = originalSetStatusPending;

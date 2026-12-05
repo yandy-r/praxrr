@@ -474,14 +474,13 @@ CREATE TABLE arr_sync_quality_profiles (
 -- ==============================================================================
 -- TABLE: arr_sync_quality_profiles_config
 -- Purpose: Store quality profile sync trigger configuration (one per instance)
--- Migration: 015_create_arr_sync_tables.ts, 016_add_should_sync_flags.ts, 034_add_sync_status.ts
+-- Migration: 015_create_arr_sync_tables.ts, 016_add_should_sync_flags.ts, 034_add_sync_status.ts, 20261206_drop_arr_sync_should_sync.ts
 -- ==============================================================================
 
 CREATE TABLE arr_sync_quality_profiles_config (
     instance_id INTEGER PRIMARY KEY,
     trigger TEXT NOT NULL DEFAULT 'none',       -- 'none', 'manual', 'on_pull', 'on_change', 'schedule'
     cron TEXT,                                  -- Cron expression for schedule trigger
-    should_sync INTEGER NOT NULL DEFAULT 0,     -- Flag for pending sync (Migration 016); still live: re-run request raised while a reviewed sync is in_progress
     next_run_at TEXT,                           -- Next scheduled run timestamp (Migration 022)
     sync_status TEXT NOT NULL DEFAULT 'idle',   -- Status: idle, pending, in_progress, failed (Migration 034)
     last_error TEXT,                            -- Last sync error message (Migration 034)
@@ -492,14 +491,13 @@ CREATE TABLE arr_sync_quality_profiles_config (
 -- ==============================================================================
 -- TABLE: arr_sync_delay_profiles_config
 -- Purpose: Store delay profile sync configuration (one per instance, single profile)
--- Migration: 015_create_arr_sync_tables.ts, 016_add_should_sync_flags.ts, 028_simplify_delay_profile_sync.ts, 029_add_database_id_foreign_keys.ts, 034_add_sync_status.ts
+-- Migration: 015_create_arr_sync_tables.ts, 016_add_should_sync_flags.ts, 028_simplify_delay_profile_sync.ts, 029_add_database_id_foreign_keys.ts, 034_add_sync_status.ts, 20261206_drop_arr_sync_should_sync.ts
 -- ==============================================================================
 
 CREATE TABLE arr_sync_delay_profiles_config (
     instance_id INTEGER PRIMARY KEY,
     trigger TEXT NOT NULL DEFAULT 'none',       -- 'none', 'manual', 'on_pull', 'on_change', 'schedule'
     cron TEXT,                                  -- Cron expression for schedule trigger
-    should_sync INTEGER NOT NULL DEFAULT 0,     -- Flag for pending sync (Migration 016); still live: re-run request raised while a reviewed sync is in_progress
     next_run_at TEXT,                           -- Next scheduled run timestamp (Migration 022)
     database_id INTEGER,                        -- Single database reference (Migration 028)
     profile_id INTEGER,                         -- Single profile reference (Migration 028)
@@ -513,14 +511,13 @@ CREATE TABLE arr_sync_delay_profiles_config (
 -- ==============================================================================
 -- TABLE: arr_sync_metadata_profiles_config
 -- Purpose: Store metadata profile sync configuration (one per instance, single profile)
--- Migration: 20260218_add_lidarr_metadata_profiles.ts
+-- Migration: 20260218_add_lidarr_metadata_profiles.ts, 20261206_drop_arr_sync_should_sync.ts
 -- ==============================================================================
 
 CREATE TABLE arr_sync_metadata_profiles_config (
     instance_id INTEGER PRIMARY KEY,
     trigger TEXT NOT NULL DEFAULT 'none',       -- 'none', 'manual', 'on_pull', 'on_change', 'schedule'
     cron TEXT,                                  -- Cron expression for schedule trigger
-    should_sync INTEGER NOT NULL DEFAULT 0,      -- Flag for pending sync (Migration 016); still live: re-run request raised while a reviewed sync is in_progress
     next_run_at TEXT,                           -- Next scheduled run timestamp (Migration 022)
     database_id INTEGER,                        -- Single database reference
     profile_name TEXT,                          -- Single profile reference by stable name
@@ -534,7 +531,7 @@ CREATE TABLE arr_sync_metadata_profiles_config (
 -- ==============================================================================
 -- TABLE: arr_sync_media_management
 -- Purpose: Store media management sync configuration (one per instance)
--- Migration: 015_create_arr_sync_tables.ts, 016_add_should_sync_flags.ts, 029_add_database_id_foreign_keys.ts, 034_add_sync_status.ts, 038_add_media_management_config_names.ts
+-- Migration: 015_create_arr_sync_tables.ts, 016_add_should_sync_flags.ts, 029_add_database_id_foreign_keys.ts, 034_add_sync_status.ts, 038_add_media_management_config_names.ts, 20261206_drop_arr_sync_should_sync.ts
 -- ==============================================================================
 
 CREATE TABLE arr_sync_media_management (
@@ -547,7 +544,6 @@ CREATE TABLE arr_sync_media_management (
     media_settings_config_name TEXT,            -- Name of the media settings config to sync (Migration 038); null only when media_settings_database_id is null
     trigger TEXT NOT NULL DEFAULT 'none',       -- 'none', 'manual', 'on_pull', 'on_change', 'schedule'
     cron TEXT,                                  -- Cron expression for schedule trigger
-    should_sync INTEGER NOT NULL DEFAULT 0,     -- Flag for pending sync (Migration 016); still live: re-run request raised while a reviewed sync is in_progress
     next_run_at TEXT,                           -- Next scheduled run timestamp (Migration 022)
     sync_status TEXT NOT NULL DEFAULT 'idle',   -- Status: idle, pending, in_progress, failed (Migration 034)
     last_error TEXT,                            -- Last sync error message (Migration 034)

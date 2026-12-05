@@ -15,10 +15,6 @@ import { registerSection, type SectionHandler } from '../registry.ts';
 export const qualityProfilesHandler: SectionHandler = {
   type: 'qualityProfiles',
 
-  setShouldSync(instanceId: number, value: boolean): void {
-    arrSyncQueries.setQualityProfilesShouldSync(instanceId, value);
-  },
-
   setNextRunAt(instanceId: number, nextRunAt: string | null): void {
     arrSyncQueries.setQualityProfilesNextRunAt(instanceId, nextRunAt);
   },

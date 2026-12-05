@@ -101,6 +101,7 @@ import { migration as migration20261029NormalizeBackupSchedules } from './migrat
 import { migration as migration20261030CreateUserCommandPaletteRecents } from './migrations/20261030_create_user_command_palette_recents.ts';
 import { migration as migration20261103AddDriftRemediation } from './migrations/20261103_add_drift_remediation.ts';
 import { migration as migration20261205DropAuthSettingsApiKey } from './migrations/20261205_drop_auth_settings_api_key.ts';
+import { migration as migration20261206DropArrSyncShouldSync } from './migrations/20261206_drop_arr_sync_should_sync.ts';
 
 export interface Migration {
   version: number;
@@ -423,6 +424,7 @@ export function loadMigrations(): Migration[] {
     migration20261030CreateUserCommandPaletteRecents,
     migration20261103AddDriftRemediation,
     migration20261205DropAuthSettingsApiKey,
+    migration20261206DropArrSyncShouldSync,
   ];
 
   // Sort by version number

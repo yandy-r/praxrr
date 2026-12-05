@@ -20,7 +20,6 @@ type ArrSyncMetadataProfilesRow = {
 };
 
 type ArrSyncMetadataProfilesStatusRow = {
-  should_sync: number;
   trigger: string;
   sync_status: string;
   next_run_at: string | null;
@@ -47,7 +46,6 @@ function bootstrapSchema(): void {
       media_settings_config_name TEXT,
       trigger TEXT NOT NULL DEFAULT 'manual',
       cron TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       next_run_at TEXT,
       sync_status TEXT NOT NULL DEFAULT 'idle',
       last_error TEXT,
@@ -59,7 +57,6 @@ function bootstrapSchema(): void {
       trigger TEXT NOT NULL DEFAULT 'manual',
       cron TEXT,
       next_run_at TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       sync_status TEXT NOT NULL DEFAULT 'idle',
       last_error TEXT,
       last_synced_at TEXT
@@ -72,7 +69,6 @@ function bootstrapSchema(): void {
       next_run_at TEXT,
       database_id INTEGER,
       profile_name TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       sync_status TEXT NOT NULL DEFAULT 'idle',
       last_error TEXT,
       last_synced_at TEXT
@@ -82,7 +78,6 @@ function bootstrapSchema(): void {
       instance_id INTEGER PRIMARY KEY,
       trigger TEXT NOT NULL DEFAULT 'manual',
       cron TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       next_run_at TEXT,
       database_id INTEGER,
       profile_name TEXT,
@@ -141,7 +136,7 @@ function getMetadataProfilesRow(instanceId: number): ArrSyncMetadataProfilesRow 
 
 function getMetadataProfilesStatusRow(instanceId: number): ArrSyncMetadataProfilesStatusRow {
   const row = db.queryFirst<ArrSyncMetadataProfilesStatusRow>(
-    `SELECT should_sync, trigger, sync_status, next_run_at, last_error
+    `SELECT trigger, sync_status, next_run_at, last_error
       FROM arr_sync_metadata_profiles_config
       WHERE instance_id = ?`,
     instanceId
@@ -520,8 +515,8 @@ Deno.test({
 
         db.execute(
           `INSERT INTO arr_sync_metadata_profiles_config
-            (instance_id, trigger, cron, should_sync, next_run_at, database_id, profile_name, sync_status, last_error, last_synced_at)
-            VALUES (12, 'manual', null, 0, null, 1101, 'Radarr Metadata', 'idle', null, null)`
+            (instance_id, trigger, cron, next_run_at, database_id, profile_name, sync_status, last_error, last_synced_at)
+            VALUES (12, 'manual', null, null, 1101, 'Radarr Metadata', 'idle', null, null)`
         );
 
         const before = getMetadataProfilesRow(11);
@@ -570,21 +565,16 @@ Deno.test({
         });
         db.execute(
           `INSERT INTO arr_sync_metadata_profiles_config
-            (instance_id, trigger, cron, should_sync, next_run_at, database_id, profile_name, sync_status, last_error, last_synced_at)
-            VALUES (10, 'manual', '*/15 * * * *', 1, '2026-02-17T00:00:00.000Z', 901, 'Scoped Manual', 'idle', NULL, NULL)`
+            (instance_id, trigger, cron, next_run_at, database_id, profile_name, sync_status, last_error, last_synced_at)
+            VALUES (10, 'manual', '*/15 * * * *', '2026-02-17T00:00:00.000Z', 901, 'Scoped Manual', 'idle', NULL, NULL)`
         );
-        arrSyncQueries.setMetadataProfilesShouldSync(9, true);
-        assertEquals(getMetadataProfilesStatusRow(9).should_sync, 1);
-        assertEquals(getMetadataProfilesStatusRow(10).should_sync, 1);
 
-        db.execute(
-          "UPDATE arr_sync_metadata_profiles_config SET sync_status = 'pending', should_sync = 1 WHERE instance_id IN (9, 10)"
-        );
+        db.execute("UPDATE arr_sync_metadata_profiles_config SET sync_status = 'pending' WHERE instance_id IN (9, 10)");
         assertEquals(arrSyncQueries.claimMetadataProfilesSync(10), false);
         assertEquals(getMetadataProfilesStatusRow(10).sync_status, 'pending');
 
         db.execute(
-          "UPDATE arr_sync_metadata_profiles_config SET trigger = 'schedule', should_sync = 0, sync_status = 'idle', next_run_at = '2026-02-18T00:00:00.000Z' WHERE instance_id IN (9, 10)"
+          "UPDATE arr_sync_metadata_profiles_config SET trigger = 'schedule', sync_status = 'idle', next_run_at = '2026-02-18T00:00:00.000Z' WHERE instance_id IN (9, 10)"
         );
 
         assertEquals(arrSyncQueries.getSyncConfigStatus(9).metadataProfiles.trigger, 'schedule');
@@ -607,7 +597,6 @@ Deno.test({
 
         arrSyncQueries.setMetadataProfilesStatusPending(9);
         assertEquals(getMetadataProfilesStatusRow(9).sync_status, 'pending');
-        assertEquals(getMetadataProfilesStatusRow(9).should_sync, 1);
 
         assertEquals(arrSyncQueries.claimMetadataProfilesSync(9), true);
         assertEquals(arrSyncQueries.claimMetadataProfilesSync(9), false);
