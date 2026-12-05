@@ -33,6 +33,31 @@ export function requestExportPreview(opIds: number[], filePaths: string[], commi
   });
 }
 
+/**
+ * Ask the server to draft a commit message for the selected changes (AI must be enabled).
+ * Returns the message, or throws with the server's error text.
+ */
+export async function requestGeneratedCommitMessage(
+  databaseId: number,
+  opIds: number[],
+  filePaths: string[]
+): Promise<string> {
+  const response = await fetch(`/api/databases/${databaseId}/generate-commit-message`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ opIds, files: filePaths }),
+  });
+  const body = (await response.json().catch(() => null)) as { message?: unknown } | null;
+  const message = typeof body?.message === 'string' ? body.message : '';
+  if (!response.ok) {
+    throw new Error(message || `HTTP ${response.status}`);
+  }
+  if (!message.trim()) {
+    throw new Error('The AI returned an empty commit message');
+  }
+  return message.trim();
+}
+
 export function requestExport(
   opIds: number[],
   filePaths: string[],

@@ -11,12 +11,14 @@ import { repairExportBatchOps } from '$pcd/ops/repairExportBatches.ts';
 import { enqueueManualPcdSync } from '$jobs/helpers/pcdSyncQueue.ts';
 import { getPcdSyncRunResult } from '$jobs/helpers/pcdSyncRunResult.ts';
 import { uuid } from '$shared/utils/uuid.ts';
+import { isAIEnabled } from '$utils/ai/client.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
   const { database } = await parent();
 
   return {
     isDeveloper: !!database.has_personal_access_token || !!database.personal_access_token,
+    aiEnabled: isAIEnabled(),
   };
 };
 

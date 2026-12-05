@@ -3,7 +3,7 @@
   import ActionsBar from '$ui/actions/ActionsBar.svelte';
   import ActionButton from '$ui/actions/ActionButton.svelte';
   import Modal from '$ui/modal/Modal.svelte';
-  import { Check, ArrowDown, Loader2, Upload, Trash2, Wrench } from 'lucide-svelte';
+  import { Check, ArrowDown, Loader2, Upload, Trash2, Wrench, Sparkles } from 'lucide-svelte';
   import IconCheckbox from '$ui/form/IconCheckbox.svelte';
   import type { GitStatus, RepoInfo, IncomingChanges } from '$utils/git/types';
   import type { DraftEntityChange } from './types';
@@ -33,6 +33,9 @@
   export let allSelected: boolean;
   export let selectableKeys: string[];
   export let commitMessage: string;
+  export let aiEnabled = false;
+  export let generating = false;
+  export let handleGenerateMessage: () => Promise<void> = async () => {};
   export let hasIncomingChanges: boolean;
   export let previewing: boolean;
   export let committing: boolean;
@@ -225,11 +228,23 @@
                   type="text"
                   bind:value={commitMessage}
                   placeholder={hasIncomingChanges ? 'Pull incoming changes first...' : 'Commit message...'}
-                  disabled={hasIncomingChanges}
+                  disabled={hasIncomingChanges || generating}
                   class="h-full w-full bg-transparent font-mono text-sm text-neutral-700 placeholder-neutral-400 outline-none disabled:cursor-not-allowed dark:text-neutral-300 dark:placeholder-neutral-500"
                 />
               </div>
             </div>
+
+            {#if aiEnabled}
+              <div>
+                <ActionButton
+                  icon={generating ? Loader2 : Sparkles}
+                  iconClass={generating ? 'animate-spin' : ''}
+                  label={generating ? 'Generating commit message' : 'Generate commit message'}
+                  disabled={hasIncomingChanges || generating || selected.size === 0}
+                  on:click={handleGenerateMessage}
+                />
+              </div>
+            {/if}
 
             <div>
               <ActionButton
