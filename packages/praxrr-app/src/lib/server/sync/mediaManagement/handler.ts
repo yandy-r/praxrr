@@ -12,10 +12,6 @@ import { registerSection, type SectionHandler } from '../registry.ts';
 const mediaManagementHandler: SectionHandler = {
   type: 'mediaManagement',
 
-  setShouldSync(instanceId: number, value: boolean): void {
-    arrSyncQueries.setMediaManagementShouldSync(instanceId, value);
-  },
-
   setNextRunAt(instanceId: number, nextRunAt: string | null): void {
     arrSyncQueries.setMediaManagementNextRunAt(instanceId, nextRunAt);
   },

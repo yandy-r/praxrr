@@ -15,7 +15,12 @@ export interface ReviewedSyncClaimRecord {
   readonly instanceId: number;
   readonly sections: readonly SectionType[];
   readonly previousStatuses: ReadonlyMap<SectionType, SyncStatus>;
-  readonly previousShouldSync: ReadonlyMap<SectionType, number>;
+  /**
+   * Sections that received an ordinary pending trigger while this claim held them. Kept in memory
+   * like the claim itself: a restart drops every claim and startup recovery turns `in_progress`
+   * rows back into `pending`, so nothing is lost.
+   */
+  readonly rerunRequested: Set<SectionType>;
 }
 
 export interface ReviewedSyncSectionConfig {
@@ -106,6 +111,14 @@ export function isReviewedSyncRowOwned(instanceId: number, section: SectionType)
   return reviewedSyncClaimRows.has(reviewedSyncRowKey(instanceId, section));
 }
 
+/**
+ * Record that an ordinary pending trigger arrived for a row held by a reviewed claim. The row stays
+ * `in_progress`; finalizing the claim turns it into `pending` so the trigger is not lost.
+ */
+export function requestReviewedSyncRerun(instanceId: number, section: SectionType): void {
+  reviewedSyncClaimRows.get(reviewedSyncRowKey(instanceId, section))?.rerunRequested.add(section);
+}
+
 export function forgetReviewedSyncClaim(record: ReviewedSyncClaimRecord): void {
   reviewedSyncClaimRecords.delete(record.claim);
   for (const section of record.sections) {
@@ -126,14 +139,13 @@ export function claimReviewedSyncSections(
 
   const sections = normalizeReviewedSyncSections(requestedSections);
   const previousStatuses = new Map<SectionType, SyncStatus>();
-  const previousShouldSync = new Map<SectionType, number>();
 
   try {
     runReviewedSyncSavepoint(() => {
       for (const section of sections) {
         const sectionConfig = REVIEWED_SYNC_SECTION_CONFIG[section];
-        const row = db.queryFirst<{ sync_status: string; should_sync: number }>(
-          `SELECT sync_status, should_sync FROM ${sectionConfig.table} WHERE ${sectionConfig.instanceScopeSql}`,
+        const row = db.queryFirst<{ sync_status: string }>(
+          `SELECT sync_status FROM ${sectionConfig.table} WHERE ${sectionConfig.instanceScopeSql}`,
           instanceId
         );
 
@@ -144,18 +156,16 @@ export function claimReviewedSyncSections(
         const previousStatus = row.sync_status;
         const updated = db.execute(
           `UPDATE ${sectionConfig.table}
-SET sync_status = 'in_progress', should_sync = 0
-WHERE ${sectionConfig.instanceScopeSql} AND sync_status = ? AND should_sync = ?`,
+SET sync_status = 'in_progress'
+WHERE ${sectionConfig.instanceScopeSql} AND sync_status = ?`,
           instanceId,
-          previousStatus,
-          row.should_sync
+          previousStatus
         );
         if (updated !== 1) {
           throw new ReviewedSyncClaimConflict();
         }
 
         previousStatuses.set(section, previousStatus);
-        previousShouldSync.set(section, row.should_sync);
       }
     });
   } catch (error) {
@@ -171,7 +181,7 @@ WHERE ${sectionConfig.instanceScopeSql} AND sync_status = ? AND should_sync = ?`
     instanceId,
     sections,
     previousStatuses,
-    previousShouldSync,
+    rerunRequested: new Set<SectionType>(),
   };
   reviewedSyncClaimRecords.set(claim, record);
   for (const section of sections) {
@@ -198,40 +208,39 @@ export function finalizeReviewedSyncSections(
       for (const section of record.sections) {
         const sectionConfig = REVIEWED_SYNC_SECTION_CONFIG[section];
         const previousStatus = record.previousStatuses.get(section);
-        const previousShouldSync = record.previousShouldSync.get(section);
-        if (!previousStatus || previousShouldSync === undefined) {
+        if (!previousStatus) {
           throw new ReviewedSyncClaimConflict();
         }
 
+        // A trigger raised during the claim wins over the mode's own end state.
+        const rerun = record.rerunRequested.has(section);
         let updated: number;
         if (mode === 'release') {
           updated = db.execute(
             `UPDATE ${sectionConfig.table}
-SET sync_status = CASE WHEN should_sync = 1 THEN 'pending' ELSE ? END,
-    should_sync = CASE WHEN should_sync = 1 THEN 1 ELSE ? END
+SET sync_status = ?
 WHERE ${sectionConfig.instanceScopeSql} AND sync_status = 'in_progress'`,
-            previousStatus,
-            previousShouldSync,
+            rerun ? 'pending' : previousStatus,
             record.instanceId
           );
         } else if (mode === 'complete') {
           updated = db.execute(
             `UPDATE ${sectionConfig.table}
-SET sync_status = CASE WHEN should_sync = 1 THEN 'pending' ELSE 'idle' END,
-    should_sync = CASE WHEN should_sync = 1 THEN 1 ELSE 0 END,
+SET sync_status = ?,
     last_error = NULL,
     last_synced_at = ?
 WHERE ${sectionConfig.instanceScopeSql} AND sync_status = 'in_progress'`,
+            rerun ? 'pending' : 'idle',
             completedAt,
             record.instanceId
           );
         } else {
           updated = db.execute(
             `UPDATE ${sectionConfig.table}
-SET sync_status = CASE WHEN should_sync = 1 THEN 'pending' ELSE 'failed' END,
-    should_sync = CASE WHEN should_sync = 1 THEN 1 ELSE 0 END,
+SET sync_status = ?,
     last_error = ?
 WHERE ${sectionConfig.instanceScopeSql} AND sync_status = 'in_progress'`,
+            rerun ? 'pending' : 'failed',
             toSafeSyncErrorText(errorMessage) ?? GENERIC_SYNC_ERROR_TEXT,
             record.instanceId
           );

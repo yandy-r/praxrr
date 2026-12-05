@@ -1,5 +1,5 @@
 /**
- * Arr sync status queries: should-sync flags, next-run scheduling, claims, completion,
+ * Arr sync status queries: next-run scheduling, claims, completion,
  * failure, pending status, recovery, status reads and trigger lookups.
  */
 
@@ -12,54 +12,11 @@ import {
   isReviewedSyncRowOwned,
   claimReviewedSyncSections,
   finalizeReviewedSyncSections,
+  requestReviewedSyncRerun,
 } from './arrSyncReviewedClaims.ts';
 import type { ConfigStatusRow } from './arrSyncSelectionHelpers.ts';
 
 export const arrSyncStatusQueries = {
-  /**
-   * Set should_sync flag for quality profiles
-   */
-  setQualityProfilesShouldSync(instanceId: number, shouldSync: boolean): void {
-    db.execute(
-      'UPDATE arr_sync_quality_profiles_config SET should_sync = ? WHERE instance_id = ?',
-      shouldSync ? 1 : 0,
-      instanceId
-    );
-  },
-
-  /**
-   * Set should_sync flag for delay profiles
-   */
-  setDelayProfilesShouldSync(instanceId: number, shouldSync: boolean): void {
-    db.execute(
-      'UPDATE arr_sync_delay_profiles_config SET should_sync = ? WHERE instance_id = ?',
-      shouldSync ? 1 : 0,
-      instanceId
-    );
-  },
-
-  /**
-   * Set should_sync flag for media management
-   */
-  setMediaManagementShouldSync(instanceId: number, shouldSync: boolean): void {
-    db.execute(
-      'UPDATE arr_sync_media_management SET should_sync = ? WHERE instance_id = ?',
-      shouldSync ? 1 : 0,
-      instanceId
-    );
-  },
-
-  setMetadataProfilesShouldSync(instanceId: number, shouldSync: boolean): void {
-    db.execute(
-      `UPDATE arr_sync_metadata_profiles_config
-			 SET should_sync = ?
-			 WHERE instance_id = ?
-			 AND instance_id IN (SELECT id FROM arr_instances WHERE type = 'lidarr')`,
-      shouldSync ? 1 : 0,
-      instanceId
-    );
-  },
-
   /**
    * Update next_run_at for a quality profiles config
    */
@@ -171,7 +128,7 @@ export const arrSyncStatusQueries = {
   completeQualityProfilesSync(instanceId: number): void {
     if (isReviewedSyncRowOwned(instanceId, 'qualityProfiles')) return;
     db.execute(
-      "UPDATE arr_sync_quality_profiles_config SET sync_status = 'idle', should_sync = 0, last_error = NULL, last_synced_at = ? WHERE instance_id = ?",
+      "UPDATE arr_sync_quality_profiles_config SET sync_status = 'idle', last_error = NULL, last_synced_at = ? WHERE instance_id = ?",
       new Date().toISOString(),
       instanceId
     );
@@ -180,7 +137,7 @@ export const arrSyncStatusQueries = {
   completeDelayProfilesSync(instanceId: number): void {
     if (isReviewedSyncRowOwned(instanceId, 'delayProfiles')) return;
     db.execute(
-      "UPDATE arr_sync_delay_profiles_config SET sync_status = 'idle', should_sync = 0, last_error = NULL, last_synced_at = ? WHERE instance_id = ?",
+      "UPDATE arr_sync_delay_profiles_config SET sync_status = 'idle', last_error = NULL, last_synced_at = ? WHERE instance_id = ?",
       new Date().toISOString(),
       instanceId
     );
@@ -189,7 +146,7 @@ export const arrSyncStatusQueries = {
   completeMediaManagementSync(instanceId: number): void {
     if (isReviewedSyncRowOwned(instanceId, 'mediaManagement')) return;
     db.execute(
-      "UPDATE arr_sync_media_management SET sync_status = 'idle', should_sync = 0, last_error = NULL, last_synced_at = ? WHERE instance_id = ?",
+      "UPDATE arr_sync_media_management SET sync_status = 'idle', last_error = NULL, last_synced_at = ? WHERE instance_id = ?",
       new Date().toISOString(),
       instanceId
     );
@@ -199,7 +156,7 @@ export const arrSyncStatusQueries = {
     if (isReviewedSyncRowOwned(instanceId, 'metadataProfiles')) return;
     db.execute(
       `UPDATE arr_sync_metadata_profiles_config
-			 SET sync_status = 'idle', should_sync = 0, last_error = NULL, last_synced_at = ?
+			 SET sync_status = 'idle', last_error = NULL, last_synced_at = ?
 			 WHERE instance_id = ?
 			 AND instance_id IN (SELECT id FROM arr_instances WHERE type = 'lidarr')`,
       new Date().toISOString(),
@@ -213,7 +170,7 @@ export const arrSyncStatusQueries = {
   failQualityProfilesSync(instanceId: number, error: string): void {
     if (isReviewedSyncRowOwned(instanceId, 'qualityProfiles')) return;
     db.execute(
-      "UPDATE arr_sync_quality_profiles_config SET sync_status = 'failed', should_sync = 0, last_error = ? WHERE instance_id = ?",
+      "UPDATE arr_sync_quality_profiles_config SET sync_status = 'failed', last_error = ? WHERE instance_id = ?",
       toSafeSyncErrorText(error) ?? GENERIC_SYNC_ERROR_TEXT,
       instanceId
     );
@@ -222,7 +179,7 @@ export const arrSyncStatusQueries = {
   failDelayProfilesSync(instanceId: number, error: string): void {
     if (isReviewedSyncRowOwned(instanceId, 'delayProfiles')) return;
     db.execute(
-      "UPDATE arr_sync_delay_profiles_config SET sync_status = 'failed', should_sync = 0, last_error = ? WHERE instance_id = ?",
+      "UPDATE arr_sync_delay_profiles_config SET sync_status = 'failed', last_error = ? WHERE instance_id = ?",
       toSafeSyncErrorText(error) ?? GENERIC_SYNC_ERROR_TEXT,
       instanceId
     );
@@ -231,7 +188,7 @@ export const arrSyncStatusQueries = {
   failMediaManagementSync(instanceId: number, error: string): void {
     if (isReviewedSyncRowOwned(instanceId, 'mediaManagement')) return;
     db.execute(
-      "UPDATE arr_sync_media_management SET sync_status = 'failed', should_sync = 0, last_error = ? WHERE instance_id = ?",
+      "UPDATE arr_sync_media_management SET sync_status = 'failed', last_error = ? WHERE instance_id = ?",
       toSafeSyncErrorText(error) ?? GENERIC_SYNC_ERROR_TEXT,
       instanceId
     );
@@ -241,7 +198,7 @@ export const arrSyncStatusQueries = {
     if (isReviewedSyncRowOwned(instanceId, 'metadataProfiles')) return;
     db.execute(
       `UPDATE arr_sync_metadata_profiles_config
-			 SET sync_status = 'failed', should_sync = 0, last_error = ?
+			 SET sync_status = 'failed', last_error = ?
 			 WHERE instance_id = ?
 			 AND instance_id IN (SELECT id FROM arr_instances WHERE type = 'lidarr')`,
       toSafeSyncErrorText(error) ?? GENERIC_SYNC_ERROR_TEXT,
@@ -255,42 +212,42 @@ export const arrSyncStatusQueries = {
   setQualityProfilesStatusPending(instanceId: number): void {
     db.execute(
       `UPDATE arr_sync_quality_profiles_config
-			 SET sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END,
-			     should_sync = 1
+			 SET sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END
 			 WHERE instance_id = ?`,
       instanceId
     );
+    requestReviewedSyncRerun(instanceId, 'qualityProfiles');
   },
 
   setDelayProfilesStatusPending(instanceId: number): void {
     db.execute(
       `UPDATE arr_sync_delay_profiles_config
-			 SET sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END,
-			     should_sync = 1
+			 SET sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END
 			 WHERE instance_id = ?`,
       instanceId
     );
+    requestReviewedSyncRerun(instanceId, 'delayProfiles');
   },
 
   setMediaManagementStatusPending(instanceId: number): void {
     db.execute(
       `UPDATE arr_sync_media_management
-			 SET sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END,
-			     should_sync = 1
+			 SET sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END
 			 WHERE instance_id = ?`,
       instanceId
     );
+    requestReviewedSyncRerun(instanceId, 'mediaManagement');
   },
 
   setMetadataProfilesStatusPending(instanceId: number): void {
     db.execute(
       `UPDATE arr_sync_metadata_profiles_config
-			 SET sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END,
-			     should_sync = 1
+			 SET sync_status = CASE WHEN sync_status = 'in_progress' THEN 'in_progress' ELSE 'pending' END
 			 WHERE instance_id = ?
 			 AND instance_id IN (SELECT id FROM arr_instances WHERE type = 'lidarr')`,
       instanceId
     );
+    requestReviewedSyncRerun(instanceId, 'metadataProfiles');
   },
 
   /**

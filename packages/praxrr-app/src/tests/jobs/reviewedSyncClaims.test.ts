@@ -15,7 +15,6 @@ const TABLES: Record<SectionType, string> = {
 
 interface StatusRow {
   sync_status: string;
-  should_sync: number;
   last_error: string | null;
 }
 
@@ -31,7 +30,6 @@ function bootstrapSchema(): void {
 			trigger TEXT NOT NULL DEFAULT 'manual',
 			cron TEXT,
 			next_run_at TEXT,
-			should_sync INTEGER NOT NULL DEFAULT 0,
 			sync_status TEXT NOT NULL DEFAULT 'idle',
 			last_error TEXT,
 			last_synced_at TEXT
@@ -42,7 +40,6 @@ function bootstrapSchema(): void {
 			trigger TEXT NOT NULL DEFAULT 'manual',
 			cron TEXT,
 			next_run_at TEXT,
-			should_sync INTEGER NOT NULL DEFAULT 0,
 			sync_status TEXT NOT NULL DEFAULT 'idle',
 			last_error TEXT,
 			last_synced_at TEXT
@@ -53,7 +50,6 @@ function bootstrapSchema(): void {
 			trigger TEXT NOT NULL DEFAULT 'manual',
 			cron TEXT,
 			next_run_at TEXT,
-			should_sync INTEGER NOT NULL DEFAULT 0,
 			sync_status TEXT NOT NULL DEFAULT 'idle',
 			last_error TEXT,
 			last_synced_at TEXT
@@ -64,7 +60,6 @@ function bootstrapSchema(): void {
 			trigger TEXT NOT NULL DEFAULT 'manual',
 			cron TEXT,
 			next_run_at TEXT,
-			should_sync INTEGER NOT NULL DEFAULT 0,
 			sync_status TEXT NOT NULL DEFAULT 'idle',
 			last_error TEXT,
 			last_synced_at TEXT
@@ -77,8 +72,8 @@ function insertInstance(instanceId: number): void {
   for (const section of SECTIONS) {
     db.execute(
       `INSERT INTO ${TABLES[section]}
-			 (instance_id, trigger, should_sync, sync_status)
-			 VALUES (?, 'manual', 0, 'idle')`,
+			 (instance_id, trigger, sync_status)
+			 VALUES (?, 'manual', 'idle')`,
       instanceId
     );
   }
@@ -86,25 +81,19 @@ function insertInstance(instanceId: number): void {
 
 function getStatus(instanceId: number, section: SectionType): StatusRow {
   const row = db.queryFirst<StatusRow>(
-    `SELECT sync_status, should_sync, last_error FROM ${TABLES[section]} WHERE instance_id = ?`,
+    `SELECT sync_status, last_error FROM ${TABLES[section]} WHERE instance_id = ?`,
     instanceId
   );
   assertExists(row);
   return row;
 }
 
-function setStatus(
-  instanceId: number,
-  section: SectionType,
-  syncStatus: string,
-  shouldSync = syncStatus === 'pending' ? 1 : 0
-): void {
+function setStatus(instanceId: number, section: SectionType, syncStatus: string): void {
   db.execute(
     `UPDATE ${TABLES[section]}
-		 SET sync_status = ?, should_sync = ?, last_error = NULL
+		 SET sync_status = ?, last_error = NULL
 		 WHERE instance_id = ?`,
     syncStatus,
-    shouldSync,
     instanceId
   );
 }
@@ -122,23 +111,6 @@ function setOrdinaryPending(instanceId: number, section: SectionType): void {
       return;
     case 'metadataProfiles':
       arrSyncQueries.setMetadataProfilesStatusPending(instanceId);
-      return;
-  }
-}
-
-function setOrdinaryShouldSync(instanceId: number, section: SectionType): void {
-  switch (section) {
-    case 'qualityProfiles':
-      arrSyncQueries.setQualityProfilesShouldSync(instanceId, true);
-      return;
-    case 'delayProfiles':
-      arrSyncQueries.setDelayProfilesShouldSync(instanceId, true);
-      return;
-    case 'mediaManagement':
-      arrSyncQueries.setMediaManagementShouldSync(instanceId, true);
-      return;
-    case 'metadataProfiles':
-      arrSyncQueries.setMetadataProfilesShouldSync(instanceId, true);
       return;
   }
 }
@@ -281,11 +253,9 @@ Deno.test({
           setStatus(1, section, 'pending');
           const claim = arrSyncQueries.claimReviewedSyncSections(1, [section]);
           assertExists(claim, section);
-          assertEquals(getStatus(1, section).should_sync, 0, section);
 
           assertEquals(arrSyncQueries.completeReviewedSyncSections(claim), true, section);
           assertEquals(getStatus(1, section).sync_status, 'idle', section);
-          assertEquals(getStatus(1, section).should_sync, 0, section);
         }
       });
 
@@ -294,16 +264,35 @@ Deno.test({
           setStatus(1, section, 'pending');
           const claim = arrSyncQueries.claimReviewedSyncSections(1, [section]);
           assertExists(claim, section);
-          assertEquals(getStatus(1, section).should_sync, 0, section);
 
-          setOrdinaryShouldSync(1, section);
+          setOrdinaryPending(1, section);
           assertEquals(arrSyncQueries.completeReviewedSyncSections(claim), true, section);
           assertEquals(getStatus(1, section).sync_status, 'pending', section);
-          assertEquals(getStatus(1, section).should_sync, 1, section);
 
           assertEquals(claimOrdinary(1, section), true, section);
           completeOrdinary(1, section);
         }
+      });
+
+      await t.step('re-run requests stay with the claim that held the row', () => {
+        for (const section of SECTIONS) setStatus(1, section, 'idle');
+
+        // No claim held: an ordinary trigger is a plain pending row, not a re-run.
+        setOrdinaryPending(1, 'qualityProfiles');
+        assertEquals(getStatus(1, 'qualityProfiles').sync_status, 'pending');
+        setStatus(1, 'qualityProfiles', 'idle');
+
+        const first = arrSyncQueries.claimReviewedSyncSections(1, ['qualityProfiles']);
+        assertExists(first);
+        setOrdinaryPending(1, 'qualityProfiles');
+        assertEquals(arrSyncQueries.completeReviewedSyncSections(first), true);
+        assertEquals(getStatus(1, 'qualityProfiles').sync_status, 'pending');
+
+        // The next claim starts clean: the earlier re-run request does not leak into it.
+        const second = arrSyncQueries.claimReviewedSyncSections(1, ['qualityProfiles']);
+        assertExists(second);
+        assertEquals(arrSyncQueries.completeReviewedSyncSections(second), true);
+        assertEquals(getStatus(1, 'qualityProfiles').sync_status, 'idle');
       });
 
       await t.step('reviewed release restores prior states and failure affects only owned rows', () => {
@@ -313,9 +302,7 @@ Deno.test({
         assertExists(releaseClaim);
         assertEquals(arrSyncQueries.releaseReviewedSyncSections(releaseClaim), true);
         assertEquals(getStatus(1, 'qualityProfiles').sync_status, 'failed');
-        assertEquals(getStatus(1, 'qualityProfiles').should_sync, 0);
         assertEquals(getStatus(1, 'delayProfiles').sync_status, 'pending');
-        assertEquals(getStatus(1, 'delayProfiles').should_sync, 1);
 
         setStatus(1, 'qualityProfiles', 'idle');
         setStatus(1, 'delayProfiles', 'idle');
@@ -354,7 +341,6 @@ Deno.test({
         for (const section of SECTIONS) {
           const status = getStatus(1, section);
           assertEquals(status.sync_status, 'pending', section);
-          assertEquals(status.should_sync, 1, section);
           assertEquals(status.last_error, 'Reviewed sync failed', section);
         }
       });

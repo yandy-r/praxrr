@@ -11,10 +11,6 @@ import { registerSection, type SectionHandler } from '../registry.ts';
 const delayProfilesHandler: SectionHandler = {
   type: 'delayProfiles',
 
-  setShouldSync(instanceId: number, value: boolean): void {
-    arrSyncQueries.setDelayProfilesShouldSync(instanceId, value);
-  },
-
   setNextRunAt(instanceId: number, nextRunAt: string | null): void {
     arrSyncQueries.setDelayProfilesNextRunAt(instanceId, nextRunAt);
   },

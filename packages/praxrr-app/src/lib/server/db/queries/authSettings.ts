@@ -6,8 +6,6 @@ import { db } from '../db.ts';
 export interface AuthSettings {
   id: number;
   session_duration_hours: number;
-  /** Deprecated: always NULL since migration 20261021 (see api_tokens). */
-  api_key: string | null;
   created_at: string;
   updated_at: string;
 }

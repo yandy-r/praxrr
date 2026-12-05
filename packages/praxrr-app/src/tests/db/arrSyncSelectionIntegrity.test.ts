@@ -39,7 +39,6 @@ function bootstrapSchema(): void {
       trigger TEXT NOT NULL DEFAULT 'manual',
       cron TEXT,
       next_run_at TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       sync_status TEXT NOT NULL DEFAULT 'idle',
       last_error TEXT,
       last_synced_at TEXT
@@ -52,7 +51,6 @@ function bootstrapSchema(): void {
       next_run_at TEXT,
       database_id INTEGER REFERENCES database_instances(id) ON DELETE SET NULL,
       profile_name TEXT,
-      should_sync INTEGER NOT NULL DEFAULT 0,
       sync_status TEXT NOT NULL DEFAULT 'idle',
       last_error TEXT,
       last_synced_at TEXT

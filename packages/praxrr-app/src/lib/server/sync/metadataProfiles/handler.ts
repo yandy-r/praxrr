@@ -11,10 +11,6 @@ import { registerSection, type SectionHandler } from '../registry.ts';
 export const metadataProfilesHandler: SectionHandler = {
   type: 'metadataProfiles',
 
-  setShouldSync(instanceId: number, value: boolean): void {
-    arrSyncQueries.setMetadataProfilesShouldSync(instanceId, value);
-  },
-
   setNextRunAt(instanceId: number, nextRunAt: string | null): void {
     arrSyncQueries.setMetadataProfilesNextRunAt(instanceId, nextRunAt);
   },

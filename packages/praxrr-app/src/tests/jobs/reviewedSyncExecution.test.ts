@@ -143,7 +143,6 @@ function harness(options: HarnessOptions) {
   const client = { close: () => undefined } as unknown as BaseArrClient;
   const handler = (section: SyncPreviewSection): SectionHandler => ({
     type: section,
-    setShouldSync: () => undefined,
     setNextRunAt: () => undefined,
     claimSync: () => false,
     completeSync: () => undefined,
@@ -288,21 +287,21 @@ Deno.test('pre-write invalidation exactly restores an initially pending ordinary
     actualEvidence: [evidence('qualityProfiles', { pcd: { revision: 2 } })],
     contexts: { qualityProfiles: prepared('qualityProfiles') },
   });
-  let queueState = { status: 'pending', shouldSync: 1 };
+  let queueState: { status: string } = { status: 'pending' };
   const dependencies = {
     ...baseDependencies,
     claimSections: (instanceId: number, selectedSections: readonly SectionType[]) => {
-      assertEquals(queueState, { status: 'pending', shouldSync: 1 });
-      queueState = { status: 'in_progress', shouldSync: 0 };
+      assertEquals(queueState, { status: 'pending' });
+      queueState = { status: 'in_progress' };
       return baseDependencies.claimSections(instanceId, selectedSections);
     },
     releaseSections: (claim: ReviewedSyncClaim) => {
       const released = baseDependencies.releaseSections(claim);
-      queueState = { status: 'pending', shouldSync: 1 };
+      queueState = { status: 'pending' };
       return released;
     },
     failSections: (claim: ReviewedSyncClaim, error: string) => {
-      queueState = { status: 'failed', shouldSync: 0 };
+      queueState = { status: 'failed' };
       return baseDependencies.failSections(claim, error);
     },
   } satisfies ReviewedSyncExecutionDependencies;
@@ -316,7 +315,7 @@ Deno.test('pre-write invalidation exactly restores an initially pending ordinary
   });
 
   assertEquals(result.kind, 'invalidated');
-  assertEquals(queueState, { status: 'pending', shouldSync: 1 });
+  assertEquals(queueState, { status: 'pending' });
   assertEquals(calls.release, 1);
   assertEquals(calls.fail, 0);
   assertEquals(calls.snapshots, 0);

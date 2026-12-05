@@ -54,7 +54,7 @@ function createInstance(type: 'radarr' | 'sonarr' = 'radarr'): number {
   });
 }
 
-/** Seed delay + quality profile config rows and mark both sections pending (should_sync). */
+/** Seed delay + quality profile config rows and mark both sections pending. */
 function markSectionsPending(instanceId: number): void {
   arrSyncQueries.saveQualityProfilesSync(instanceId, [], { trigger: 'manual', cron: null });
   arrSyncQueries.saveDelayProfilesSync(instanceId, {

@@ -84,11 +84,10 @@ export type SectionType = 'qualityProfiles' | 'delayProfiles' | 'mediaManagement
 export interface SectionHandler {
   readonly type: SectionType;
 
-  // Flag operations (legacy - uses should_sync)
-  setShouldSync(instanceId: number, value: boolean): void;
+  // Scheduling
   setNextRunAt(instanceId: number, nextRunAt: string | null): void;
 
-  // Status operations (new - uses sync_status)
+  // Status operations (sync_status)
   claimSync(instanceId: number): boolean;
   completeSync(instanceId: number): void;
   failSync(instanceId: number, error: string): void;
