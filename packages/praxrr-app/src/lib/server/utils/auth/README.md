@@ -219,8 +219,8 @@ sequenceDiagram
 ## API Tokens
 
 Programmatic access uses named, scoped, revocable API tokens managed in Settings → Security
-(replaces the single plaintext `auth_settings.api_key`, which is always NULL since migration
-`20261021`).
+(replaces the single plaintext `auth_settings.api_key`, cleared by migration `20261021` and
+dropped by migration `20261205`).
 
 - **Transport**: `X-Api-Key: prx_…` header or `?apikey=prx_…` query parameter.
 - **Where**: only paths under `/api/v1/`; tokens never authenticate page routes, form actions, or

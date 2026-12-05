@@ -100,6 +100,7 @@ import { migration as migration20261028ScrubSyncErrorText } from './migrations/2
 import { migration as migration20261029NormalizeBackupSchedules } from './migrations/20261029_normalize_backup_schedules.ts';
 import { migration as migration20261030CreateUserCommandPaletteRecents } from './migrations/20261030_create_user_command_palette_recents.ts';
 import { migration as migration20261103AddDriftRemediation } from './migrations/20261103_add_drift_remediation.ts';
+import { migration as migration20261205DropAuthSettingsApiKey } from './migrations/20261205_drop_auth_settings_api_key.ts';
 
 export interface Migration {
   version: number;
@@ -421,6 +422,7 @@ export function loadMigrations(): Migration[] {
     migration20261029NormalizeBackupSchedules,
     migration20261030CreateUserCommandPaletteRecents,
     migration20261103AddDriftRemediation,
+    migration20261205DropAuthSettingsApiKey,
   ];
 
   // Sort by version number
