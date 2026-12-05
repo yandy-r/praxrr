@@ -12,7 +12,7 @@
  * `generatePreview`/`getSystemStatus`/`registerPreviewCreateAttempt` are bare ESM bindings
  * (not monkey-patchable), so everything with I/O is injected via `DriftCheckDeps`.
  *
- * See docs/plans/drift-detection/design.md §4.
+ * See docs/internal/archive/plans/drift-detection/design.md §4.
  */
 
 import { logger } from '$logger/logger.ts';

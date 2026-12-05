@@ -12,7 +12,7 @@ import type { Migration } from '../migrations.ts';
  *   partial index for drift-linked lookups.
  *
  * Additive only: existing rows read as no ack, no snooze, policy off.
- * See docs/plans/drift-remediation/plan.md §2.
+ * See docs/internal/archive/plans/drift-remediation/plan.md §2.
  */
 export const migration: Migration = {
   version: 20261103,

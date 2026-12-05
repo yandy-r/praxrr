@@ -44,7 +44,7 @@ Lidarr v1 support in this database covers additive, arr-scoped seeding for:
 
 Validation evidence for the current v1 seed set under `entities/` shows replay-safe inserts
 with minimum dataset checks passing. See the
-[Lidarr Compatibility Matrix](docs/plans/lidarr-support/lidarr-compatibility-matrix.md).
+[Lidarr Compatibility Matrix](https://github.com/yandy-r/praxrr/blob/e6bfb3efcd7deec0e4301a78e66091a72a6d807c/docs/internal/archive/plans/lidarr-support/lidarr-compatibility-matrix.md).
 
 ## Compatibility Gate
 

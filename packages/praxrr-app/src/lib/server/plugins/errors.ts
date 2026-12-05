@@ -14,7 +14,7 @@
  *
  * Each class sets `this.name` so structured logs and `instanceof` checks stay unambiguous.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
 import type { PluginManifestIssue } from '$shared/plugins/index.ts';

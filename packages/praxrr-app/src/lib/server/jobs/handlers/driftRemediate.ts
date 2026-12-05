@@ -1,5 +1,5 @@
 /**
- * `drift.remediate` handler — one opt-in auto-remediation attempt (docs/plans/drift-remediation/plan.md §6).
+ * `drift.remediate` handler — one opt-in auto-remediation attempt (docs/internal/archive/plans/drift-remediation/plan.md §6).
  *
  * Never writes unless every guard holds at handler time:
  *   1. re-evaluate the policy/row/Canary/in-progress state and require `remediate` with the SAME

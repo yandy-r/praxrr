@@ -1,6 +1,6 @@
 /**
  * Pure unit tests for drift suppression (acknowledge / snooze) and the entity-key helpers.
- * See docs/plans/drift-remediation/plan.md §3.2 / §8 "Snooze expiry".
+ * See docs/internal/archive/plans/drift-remediation/plan.md §3.2 / §8 "Snooze expiry".
  *
  * No IO: rows are hand-built fixtures.
  */

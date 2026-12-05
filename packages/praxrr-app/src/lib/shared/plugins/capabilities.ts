@@ -8,7 +8,7 @@
  * `requiredCapability` reference there is a plain `CapabilityId` literal), keeping the contract
  * cycle-free.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md (Pinned Capability <-> Extension-Point Mapping).
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md (Pinned Capability <-> Extension-Point Mapping).
  */
 
 import type { CapabilityId, ExtensionPointId } from './types.ts';

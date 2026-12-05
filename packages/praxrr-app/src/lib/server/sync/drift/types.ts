@@ -6,7 +6,7 @@
  * one-row-per-instance drift record. These types describe the drift service surface;
  * the persisted DB row shapes live co-located in `$db/queries/driftStatus.ts`.
  *
- * See docs/plans/drift-detection/design.md.
+ * See docs/internal/archive/plans/drift-detection/design.md.
  */
 
 import type { FieldChange, SyncPreviewArrType, SyncPreviewSection } from '$sync/preview/types.ts';

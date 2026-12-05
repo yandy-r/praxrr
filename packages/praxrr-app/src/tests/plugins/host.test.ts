@@ -13,7 +13,7 @@
  *
  * Feature enablement is flipped via `withPluginsFeature` (process cache over DB-backed settings).
  * `PLUGINS_DIR` is read lazily by the `config.paths.plugins` getter, so it is steered with
- * `Deno.env.set` / `Deno.env.delete`. See docs/plans/35-wasm-plugin-system/plan.md for the
+ * `Deno.env.set` / `Deno.env.delete`. See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the
  * authoritative Phase-1 spec.
  */
 

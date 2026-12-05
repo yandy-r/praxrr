@@ -20,7 +20,7 @@
  * {@link UnavailablePluginExecutor}); `setExecutor` lets Phase-2 (or a test fake) swap in a real
  * runtime with zero other changes. No WASM/Extism type ever reaches this module.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
 import {

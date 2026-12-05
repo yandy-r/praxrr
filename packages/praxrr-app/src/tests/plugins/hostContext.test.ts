@@ -7,7 +7,7 @@
  * allow-listed fields projected, planted secret-shaped keys scrubbed to `[REDACTED]`, no grantable
  * fields yields no snapshot, and the projection is structured-clone-safe.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
 import { assert, assertEquals } from '@std/assert';

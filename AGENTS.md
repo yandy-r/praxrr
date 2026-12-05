@@ -180,7 +180,7 @@ SQLite file (`praxrr.db`) managed by `DatabaseManager` in `$db/db.ts`. Schema ch
 - **Routes over modals.** Only use modals for confirmations or rare one-off forms.
 - **API namespace.** All new API work under `/api/v1/*`; legacy routes are migration targets.
 - **Contract-first API.** Define OpenAPI spec first, generate types, then implement.
-- **Conventional commits.** `feat|fix|docs|refactor|perf|test|build|ci|chore|style(scope): …`. Use `docs(internal): …` for files under `docs/plans` or `docs/internal`.
+- **Conventional commits.** `feat|fix|docs|refactor|perf|test|build|ci|chore|style(scope): …`. Use `docs(internal): …` for files under `docs/internal` (shipped-feature plans are archived in `docs/internal/archive/plans`).
 - **Formatting.** Prettier (`.prettierrc`): 2-space indent, single quotes, semicolons, `trailingComma: es5`, 120-char print width (Markdown: 80). Plugins: prettier-plugin-svelte, prettier-plugin-tailwindcss. `deno task format` writes; `deno task lint` checks.
 - **Entity names.** Case-insensitive uniqueness enforced on create/rename for all PCD entities.
 - **Parser contract fidelity.** Preserve the four parser routes and their exact JSON/status behavior. User-supplied patterns continue to use .NET-compatible regex syntax through `regexp2`; do not replace them with Go `regexp` or silently narrow accepted syntax.

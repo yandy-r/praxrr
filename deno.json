@@ -42,7 +42,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:docs": "prettier --write docs/**/*.md",
-    "format:plans": "prettier --write docs/plans/**/*.md",
+    "format:plans": "prettier --write docs/internal/archive/plans/**/*.md",
     "format:modified": "./scripts/style.sh format --modified",
     "format:staged": "./scripts/style.sh format --staged",
     "format:unstaged": "./scripts/style.sh format --unstaged",
