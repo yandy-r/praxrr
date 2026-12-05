@@ -39,4 +39,4 @@ relevant API behavior.
 - [Architecture Guide](../ARCHITECTURE.md)
 - [Plugin System Architecture](../architecture/plugins.md)
 - [Development Guide](../DEVELOPMENT.md)
-- [Documentation strategy](../plans/documentation-strategy.md)
+- [Documentation strategy](../internal/archive/plans/documentation-strategy.md)

@@ -10,7 +10,7 @@
  * runs `scrubPluginBoundary` at the seam immediately before any executor call, so even a projection
  * regression cannot leak an api_key/token across the boundary.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
 import type { CapabilityId, PluginJsonValue } from '$shared/plugins/index.ts';

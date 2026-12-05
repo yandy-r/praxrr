@@ -9,7 +9,7 @@
  * `Deno.readDir` / `Deno.readTextFile` are injected via {@link ScanDeps} so tests can exercise the
  * unexpected-error rethrow path without provoking a real permission failure.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
 import { logger } from '$logger/logger.ts';

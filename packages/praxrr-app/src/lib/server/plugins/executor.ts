@@ -13,7 +13,7 @@
  * edge) so `executor.ts → registry.ts` adds no runtime import cycle; `registry.ts` imports nothing
  * from here. There is NO Extism/WASM import anywhere in this module.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
 import type { ExtensionPointId, PluginJsonValue } from '$shared/plugins/index.ts';

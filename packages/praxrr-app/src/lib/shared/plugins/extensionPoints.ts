@@ -8,7 +8,7 @@
  * decision-#4 map in `capabilities.ts` (a plain `CapabilityId` literal — no code import, no cycle).
  * PURE: no I/O, no `Deno.env`, client + server safe.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md (Pinned Capability <-> Extension-Point Mapping).
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md (Pinned Capability <-> Extension-Point Mapping).
  */
 
 import { PLUGIN_API_VERSION, type CapabilityId, type ExtensionPointId, type ExtensionPointKind } from './types.ts';

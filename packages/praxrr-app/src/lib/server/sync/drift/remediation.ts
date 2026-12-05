@@ -1,5 +1,5 @@
 /**
- * Drift auto-remediation — decision core + enqueue shell (docs/plans/drift-remediation/plan.md §3.5, §6).
+ * Drift auto-remediation — decision core + enqueue shell (docs/internal/archive/plans/drift-remediation/plan.md §3.5, §6).
  *
  * `decideAutoRemediation` is pure: it never writes and only returns `remediate` for a stored,
  * fresh, unsuppressed `drifted` row whose signature has not been attempted yet, restricted to

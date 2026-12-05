@@ -6,7 +6,7 @@
  * {@link PluginJsonValue} and the readonly manifest / validation-result shapes. Type-only, zero I/O,
  * zero `Deno.env` — safe to import from client and server alike, mirroring `$shared/security/types.ts`.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
 /**

@@ -74,7 +74,7 @@ change.
 - [Architecture Guide](ARCHITECTURE.md) - module boundaries, data flow, and PCD context.
 - [Development Guide](DEVELOPMENT.md) - branching, release channels, and versioning.
 - [OpenAPI Source](api/v1/openapi.yaml) - canonical `/api/v1` API contract.
-- [Documentation Plans](plans/) - active planning artifacts and implementation specs.
+- [Archived Plans](internal/archive/plans/) - planning docs for shipped features, kept for history. New internal design docs go in [internal/](internal/).
 
 ## PRs
 

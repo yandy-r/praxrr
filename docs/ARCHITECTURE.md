@@ -702,7 +702,7 @@ through `quality_api_mappings` with `arr_type = 'lidarr'`.
 Lidarr entities were promoted from Sonarr‑backed reuse to first‑class tables.
 Existing installations are migrated automatically via PCD base‑op migrations
 that copy legacy rows, normalize names, and seed Lidarr‑native defaults. See
-[migration runbook](plans/enhance-lidarr-support/migration-runbook.md) for
+[migration runbook](https://github.com/yandy-r/praxrr/blob/e6bfb3efcd7deec0e4301a78e66091a72a6d807c/docs/internal/archive/plans/enhance-lidarr-support/migration-runbook.md) for
 operator steps and rollback procedures.
 
 ## 13) Regular Expressions

@@ -8,7 +8,7 @@
  * unknown extension-point rejection (fail-closed), and least-privilege via `checkCapabilityGrant`.
  * PURE: no I/O, no `Deno.env`, client + server safe.
  *
- * See docs/plans/35-wasm-plugin-system/plan.md and implementation-notes.md.
+ * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md and implementation-notes.md.
  */
 
 import { CAPABILITY_IDS, checkCapabilityGrant } from './capabilities.ts';

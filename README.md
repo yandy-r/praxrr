@@ -163,7 +163,7 @@ or `?apikey=` query param. See
 - [Parser Service](packages/praxrr-parser/README.md)
 - [Development and Release Guide](docs/DEVELOPMENT.md)
 - [API v1 OpenAPI Spec](docs/api/v1/openapi.yaml)
-- [Documentation Strategy Plan](docs/plans/documentation-strategy.md)
+- [Documentation Strategy Plan](docs/internal/archive/plans/documentation-strategy.md)
 
 ## Getting Started
 

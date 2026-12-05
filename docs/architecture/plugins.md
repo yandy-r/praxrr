@@ -389,7 +389,7 @@ Therefore the runtime seam remains intentionally inert: no Extism dependency, ex
 lockfile change, or production trigger is present; `UnavailablePluginExecutor` remains the only
 production executor; and UI enablement remains default OFF. Timeout is not treated as fuel, and
 exchange-memory accounting is not described as a total guest-memory limit. See the validated
-[issue #262 feature spec](../plans/262-wasm-extism-runtime/feature-spec.md) and its sibling
+[issue #262 feature spec](../internal/archive/plans/262-wasm-extism-runtime/feature-spec.md) and its sibling
 `research-*.md` files for the reproducible spike, threat model, and gates a future backend must pass.
 
 ## Configuration
@@ -417,7 +417,7 @@ exchange-memory accounting is not described as a total guest-memory limit. See t
 - `packages/praxrr-app/src/hooks.server.ts` — startup wiring (after `trashGuideManager.initialize()`)
 - `packages/praxrr-app/src/lib/server/mcp/context.ts`, `mcp/redact.ts`, `mcp/errors.ts` — the
   projection / redaction / error-taxonomy precedents this subsystem mirrors
-- `docs/plans/35-wasm-plugin-system/phase-1-foundation.md` — internal design doc (contract, risk
+- `docs/internal/archive/plans/35-wasm-plugin-system/phase-1-foundation.md` — internal design doc (contract, risk
   register, Extism evaluation, Phase-2 spike gate)
 - [Plugin Management operator guide](../features/plugin-management.md) — deployment, UI state, and
   reload guidance

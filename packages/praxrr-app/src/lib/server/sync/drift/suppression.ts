@@ -12,7 +12,7 @@
  * - A per-entity ack (`{ key, fingerprint }`) is active iff the current alerting change with that
  *   key has the same `driftEntityFingerprint`; active acks are subtracted from the alerting set.
  *
- * See docs/plans/drift-remediation/plan.md §3.2.
+ * See docs/internal/archive/plans/drift-remediation/plan.md §3.2.
  */
 
 import type { DriftInstanceStatusDetail } from '$db/queries/driftStatus.ts';
