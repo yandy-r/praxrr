@@ -31,6 +31,7 @@
     requestDropChanges,
     reportExportRepair,
     requestPullResult,
+    requestGeneratedCommitMessage,
   } from './components/changesRequests';
   import { PullJobWatcher, classifyPullJobOutcome } from './components/pullJobWatcher';
   import ChangesDisplay from './components/ChangesDisplay.svelte';
@@ -51,6 +52,7 @@
   let selected = new Set<string>();
   let commitMessage = '';
   let committing = false;
+  let generating = false;
   let dropping = false;
   let repairing = false;
   let showDropModal = false;
@@ -72,6 +74,7 @@
   let pullWatcher: PullJobWatcher | null = null;
 
   $: isDeveloper = data.isDeveloper;
+  $: aiEnabled = data.aiEnabled;
   $: hasIncomingChanges = incomingChanges?.hasUpdates ?? false;
   $: selectableChanges = draftChanges.filter((change) => !change.generated);
   $: selectableKeys = selectableChanges.map((change) => change.key);
@@ -183,6 +186,28 @@
 
   function expandSelection(keys: Set<string>): Set<string> {
     return expandChangeSelection(keys, changeByKey, groupMap, dependencyMap);
+  }
+
+  async function handleGenerateMessage() {
+    if (generating) return;
+    if (hasIncomingChanges) {
+      alertStore.add('warning', 'Pull incoming changes before generating a commit message.');
+      return;
+    }
+    if (selectedChanges.length === 0) {
+      alertStore.add('warning', 'Select at least one change to generate a commit message.');
+      return;
+    }
+
+    generating = true;
+    try {
+      commitMessage = await requestGeneratedCommitMessage(data.database.id, collectOpIds(), collectFilePaths());
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : 'Request failed';
+      alertStore.add('error', `Commit message generation failed: ${detail}`);
+    } finally {
+      generating = false;
+    }
   }
 
   async function handlePreview() {
@@ -533,6 +558,9 @@
   {allSelected}
   {selectableKeys}
   bind:commitMessage
+  {aiEnabled}
+  {generating}
+  {handleGenerateMessage}
   {hasIncomingChanges}
   {previewing}
   {committing}
