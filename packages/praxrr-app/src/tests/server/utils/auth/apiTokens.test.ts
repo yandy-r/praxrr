@@ -65,9 +65,19 @@ function fakeEvent(path: string, headers: Record<string, string> = {}): RequestE
   } as unknown as RequestEvent;
 }
 
+/**
+ * Migration 20261205 drops `auth_settings.api_key` at the end of the chain. `migrateLegacyApiKey`
+ * runs inside 20261021, before that drop, so these tests put the column back to reproduce the
+ * schema it actually sees.
+ */
+function restoreLegacyApiKeyColumn(): void {
+  db.exec('ALTER TABLE auth_settings ADD COLUMN api_key TEXT');
+}
+
 migratedTest('migrateLegacyApiKey converts an existing key into a hashed legacy admin token', async () => {
   const legacyKey = 'abcd0123456789abcdef0123456789ef';
   usersQueries.create('admin', 'hash');
+  restoreLegacyApiKeyColumn();
   db.execute('UPDATE auth_settings SET api_key = ? WHERE id = 1', legacyKey);
 
   await migrateLegacyApiKey();
@@ -93,6 +103,7 @@ migratedTest('migrateLegacyApiKey converts an existing key into a hashed legacy 
 });
 
 migratedTest('migrateLegacyApiKey without users clears the key and creates no token', async () => {
+  restoreLegacyApiKeyColumn();
   db.execute('UPDATE auth_settings SET api_key = ? WHERE id = 1', 'ffff0123456789abcdef0123456789ef');
 
   await migrateLegacyApiKey();
@@ -103,6 +114,7 @@ migratedTest('migrateLegacyApiKey without users clears the key and creates no to
 
 migratedTest('migrateLegacyApiKey with only OIDC users clears the key and creates no token', async () => {
   usersQueries.getOrCreateOidcUser('someone');
+  restoreLegacyApiKeyColumn();
   db.execute('UPDATE auth_settings SET api_key = ? WHERE id = 1', 'eeee0123456789abcdef0123456789ef');
 
   await migrateLegacyApiKey();
@@ -114,6 +126,7 @@ migratedTest('migrateLegacyApiKey with only OIDC users clears the key and create
 migratedTest('migrateLegacyApiKey with an oidc:-prefixed local account (real hash) creates the token', async () => {
   const legacyKey = 'cdef0123456789abcdef0123456789ef';
   db.execute('INSERT INTO users (username, password_hash) VALUES (?, ?)', 'oidc:admin', 'bcrypt-hash');
+  restoreLegacyApiKeyColumn();
   db.execute('UPDATE auth_settings SET api_key = ? WHERE id = 1', legacyKey);
 
   await migrateLegacyApiKey();

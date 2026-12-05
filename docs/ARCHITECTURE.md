@@ -1045,7 +1045,7 @@ Auth and security routes:
 
 - `users` — single local admin (OIDC users stored as `oidc:<sub>`)
 - `sessions` — multi-session support + metadata. `id` is the SHA-256 of the cookie token, not the token.
-- `auth_settings` — session duration (singleton; the old `api_key` column is always NULL)
+- `auth_settings` — session duration (singleton; the old `api_key` column was dropped in migration 20261205)
 - `api_tokens` — named API tokens: hash, prefix, scopes, legacy flag, created/last-used/expiry/
   revoked timestamps
 
