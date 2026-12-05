@@ -228,7 +228,7 @@
                   type="text"
                   bind:value={commitMessage}
                   placeholder={hasIncomingChanges ? 'Pull incoming changes first...' : 'Commit message...'}
-                  disabled={hasIncomingChanges}
+                  disabled={hasIncomingChanges || generating}
                   class="h-full w-full bg-transparent font-mono text-sm text-neutral-700 placeholder-neutral-400 outline-none disabled:cursor-not-allowed dark:text-neutral-300 dark:placeholder-neutral-500"
                 />
               </div>
