@@ -85,10 +85,10 @@
     }
 
     goto(url.toString(), {
-      replaceState: true,
+      replace: true,
       // Kit 3 replaced noScroll/keepFocus with `reset`.
       reset: false,
-      invalidateAll: true,
+      refreshAll: true,
     });
   };
 
