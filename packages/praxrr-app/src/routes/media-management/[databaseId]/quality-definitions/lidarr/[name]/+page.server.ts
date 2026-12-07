@@ -6,23 +6,8 @@ import { getLidarrByName, getAvailableQualities } from '$pcd/entities/mediaManag
 import { updateLidarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/update.ts';
 import { removeLidarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/delete.ts';
 import { arrSyncQueries } from '$db/queries/arrSync.ts';
+import { resolveByRouteName } from '../../../resolveByRouteName.ts';
 import { failWithDomainError } from '../../domainError.ts';
-
-async function resolveLidarrQualityDefinitionsByRouteName(
-  cache: ReturnType<typeof pcdManager.getCache>,
-  routeName: string
-) {
-  if (!cache) {
-    return null;
-  }
-
-  const decodedName = routeName;
-  const directMatch = await getLidarrByName(cache, decodedName);
-  if (directMatch) {
-    return { config: directMatch, resolvedName: decodedName };
-  }
-  return null;
-}
 
 export const load: ServerLoad = async ({ params, parent }) => {
   const { databaseId, name } = params;
@@ -41,7 +26,7 @@ export const load: ServerLoad = async ({ params, parent }) => {
     throw error(500, 'Database cache not available');
   }
 
-  const resolved = await resolveLidarrQualityDefinitionsByRouteName(cache, name);
+  const resolved = await resolveByRouteName(cache, name, getLidarrByName);
   if (!resolved) {
     throw error(404, 'Quality definitions config not found');
   }
@@ -74,7 +59,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const resolved = await resolveLidarrQualityDefinitionsByRouteName(cache, name);
+    const resolved = await resolveByRouteName(cache, name, getLidarrByName);
     if (!resolved) {
       return fail(404, { error: 'Quality definitions config not found' });
     }
@@ -153,7 +138,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const resolved = await resolveLidarrQualityDefinitionsByRouteName(cache, name);
+    const resolved = await resolveByRouteName(cache, name, getLidarrByName);
     if (!resolved) {
       return fail(404, { error: 'Quality definitions config not found' });
     }

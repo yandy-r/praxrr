@@ -7,22 +7,10 @@ import { getLidarrByName } from '$pcd/entities/mediaManagement/media-settings/re
 import { updateLidarrMediaSettings } from '$pcd/entities/mediaManagement/media-settings/update.ts';
 import { removeLidarrMediaSettings } from '$pcd/entities/mediaManagement/media-settings/index.ts';
 import { arrSyncQueries } from '$db/queries/arrSync.ts';
+import { resolveByRouteName } from '../../../resolveByRouteName.ts';
 import type { PropersRepacks } from '$shared/pcd/mediaManagement.ts';
 import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
 import { MEDIA_SETTINGS_KEYS } from '$shared/disclosure/sectionKeys.ts';
-
-async function resolveLidarrMediaSettingsByRouteName(cache: ReturnType<typeof pcdManager.getCache>, routeName: string) {
-  if (!cache) {
-    return null;
-  }
-
-  const decodedName = routeName;
-  const directMatch = await getLidarrByName(cache, decodedName);
-  if (directMatch) {
-    return { config: directMatch, resolvedName: decodedName };
-  }
-  return null;
-}
 
 export const load: ServerLoad = async ({ params, parent, locals }) => {
   const { databaseId, name } = params;
@@ -41,7 +29,7 @@ export const load: ServerLoad = async ({ params, parent, locals }) => {
     throw error(500, 'Database cache not available');
   }
 
-  const resolved = await resolveLidarrMediaSettingsByRouteName(cache, name);
+  const resolved = await resolveByRouteName(cache, name, getLidarrByName);
   if (!resolved) {
     throw error(404, 'Media settings config not found');
   }
@@ -74,7 +62,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const resolved = await resolveLidarrMediaSettingsByRouteName(cache, name);
+    const resolved = await resolveByRouteName(cache, name, getLidarrByName);
     if (!resolved) {
       return fail(404, { error: 'Media settings config not found' });
     }
@@ -152,7 +140,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const resolved = await resolveLidarrMediaSettingsByRouteName(cache, name);
+    const resolved = await resolveByRouteName(cache, name, getLidarrByName);
     if (!resolved) {
       return fail(404, { error: 'Media settings config not found' });
     }

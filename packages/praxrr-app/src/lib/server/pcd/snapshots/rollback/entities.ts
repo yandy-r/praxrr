@@ -17,13 +17,8 @@ import type { ArrAppType } from '$shared/pcd/types.ts';
 import { diffToFieldChanges } from '$sync/preview/diff.ts';
 import type { EntityChange, SyncPreviewAction } from '$sync/preview/types.ts';
 import type { PCDCache } from '../../database/cache.ts';
-import { PORTABLE_ARRAY_KEY_STRATEGIES } from '../../resolved/layerDiff.ts';
-import {
-  isResolvedEntityNotFoundError,
-  listResolvedEntityNames,
-  PER_ARR_READERS,
-  readResolvedEntity,
-} from '../../resolved/readers.ts';
+import { PORTABLE_ARRAY_KEY_STRATEGIES, readEntityOrNull } from '../../resolved/layerDiff.ts';
+import { listResolvedEntityNames, PER_ARR_READERS } from '../../resolved/readers.ts';
 import type { PerArrEntityType, ResolvedEntityPayload, ResolvedEntityType } from '../../resolved/types.ts';
 import type { RollbackSection, RollbackSummary } from './types.ts';
 
@@ -94,22 +89,6 @@ function sectionTitle(target: RollbackEntityTarget): string {
 /** Namespace per-arr entity names so identical names across arrs never collide in the diff. */
 function entityNamespace(target: RollbackEntityTarget): string {
   return target.arrType ? `${target.entityType}:${target.arrType}` : target.entityType;
-}
-
-async function readEntityOrNull(
-  cache: PCDCache,
-  entityType: ResolvedEntityType,
-  arrType: ArrAppType | undefined,
-  name: string
-): Promise<ResolvedEntityPayload | null> {
-  try {
-    return await readResolvedEntity(cache, entityType, arrType, name);
-  } catch (error) {
-    if (isResolvedEntityNotFoundError(error)) {
-      return null;
-    }
-    throw error;
-  }
 }
 
 /**

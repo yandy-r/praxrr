@@ -4,7 +4,7 @@ import type { LidarrNamingRow, RadarrNamingRow, SonarrNamingRow } from '$shared/
 import { getLidarrByName, getRadarrByName, getSonarrByName } from './read.ts';
 import { updateLidarrNaming, updateRadarrNaming, updateSonarrNaming } from './update.ts';
 import type { StoredDesiredState, StoredOpMetadata } from '$pcd/conflicts/overrideUtils.ts';
-import { followRenameChain, getDesiredTo, valuesEqual } from '$pcd/conflicts/overrideUtils.ts';
+import { followRenameChain, getDesiredTo, resolveDesiredBoolean, valuesEqual } from '$pcd/conflicts/overrideUtils.ts';
 
 type NamingTable = 'radarr_naming' | 'sonarr_naming' | 'lidarr_naming';
 
@@ -55,14 +55,6 @@ function resolveNullableString(value: unknown, fallback: string | null): string 
   return fallback;
 }
 
-function resolveBoolean(value: unknown, fallback: boolean): boolean {
-  const resolved = getDesiredTo<boolean>(value);
-  if (typeof resolved === 'boolean') return resolved;
-  if (typeof value === 'boolean') return value;
-  if (typeof value === 'number') return value === 1;
-  return fallback;
-}
-
 async function overrideRadarr(
   databaseId: number,
   metadata: StoredOpMetadata | null,
@@ -88,10 +80,10 @@ async function overrideRadarr(
   }
 
   const desiredName = resolveString(desiredState.name, current.name);
-  const desiredRename = resolveBoolean(desiredState.rename, current.rename);
+  const desiredRename = resolveDesiredBoolean(desiredState.rename, current.rename);
   const desiredMovieFormat = resolveString(desiredState.movie_format, current.movie_format);
   const desiredMovieFolderFormat = resolveString(desiredState.movie_folder_format, current.movie_folder_format);
-  const desiredReplaceIllegal = resolveBoolean(
+  const desiredReplaceIllegal = resolveDesiredBoolean(
     desiredState.replace_illegal_characters,
     current.replace_illegal_characters
   );
@@ -153,13 +145,13 @@ async function overrideSonarr(
   }
 
   const desiredName = resolveString(desiredState.name, current.name);
-  const desiredRename = resolveBoolean(desiredState.rename, current.rename);
+  const desiredRename = resolveDesiredBoolean(desiredState.rename, current.rename);
   const desiredStandard = resolveString(desiredState.standard_episode_format, current.standard_episode_format);
   const desiredDaily = resolveString(desiredState.daily_episode_format, current.daily_episode_format);
   const desiredAnime = resolveString(desiredState.anime_episode_format, current.anime_episode_format);
   const desiredSeriesFolder = resolveString(desiredState.series_folder_format, current.series_folder_format);
   const desiredSeasonFolder = resolveString(desiredState.season_folder_format, current.season_folder_format);
-  const desiredReplaceIllegal = resolveBoolean(
+  const desiredReplaceIllegal = resolveDesiredBoolean(
     desiredState.replace_illegal_characters,
     current.replace_illegal_characters
   );
@@ -239,12 +231,12 @@ async function overrideLidarr(
   }
 
   const desiredName = resolveString(desiredState.name, current.name);
-  const desiredRename = resolveBoolean(desiredState.rename, current.rename);
+  const desiredRename = resolveDesiredBoolean(desiredState.rename, current.rename);
   const desiredStandardTrack = resolveString(desiredState.standard_track_format, current.standard_track_format);
   const desiredArtistName = resolveString(desiredState.artist_name, current.artist_name);
   const desiredMultiDiscTrack = resolveString(desiredState.multi_disc_track_format, current.multi_disc_track_format);
   const desiredArtistFolder = resolveString(desiredState.artist_folder_format, current.artist_folder_format);
-  const desiredReplaceIllegal = resolveBoolean(
+  const desiredReplaceIllegal = resolveDesiredBoolean(
     desiredState.replace_illegal_characters,
     current.replace_illegal_characters
   );

@@ -4,7 +4,7 @@ import type { LidarrMediaSettingsRow, RadarrMediaSettingsRow, SonarrMediaSetting
 import { getLidarrByName, getRadarrByName, getSonarrByName } from './read.ts';
 import { updateLidarrMediaSettings, updateRadarrMediaSettings, updateSonarrMediaSettings } from './update.ts';
 import type { StoredDesiredState, StoredOpMetadata } from '$pcd/conflicts/overrideUtils.ts';
-import { followRenameChain, getDesiredTo, valuesEqual } from '$pcd/conflicts/overrideUtils.ts';
+import { followRenameChain, getDesiredTo, resolveDesiredBoolean, valuesEqual } from '$pcd/conflicts/overrideUtils.ts';
 
 type SettingsTable = 'radarr_media_settings' | 'sonarr_media_settings' | 'lidarr_media_settings';
 
@@ -52,14 +52,6 @@ function resolveString(value: unknown, fallback: string): string {
   return fallback;
 }
 
-function resolveBoolean(value: unknown, fallback: boolean): boolean {
-  const resolved = getDesiredTo<boolean>(value);
-  if (typeof resolved === 'boolean') return resolved;
-  if (typeof value === 'boolean') return value;
-  if (typeof value === 'number') return value === 1;
-  return fallback;
-}
-
 async function overrideRadarr(
   databaseId: number,
   metadata: StoredOpMetadata | null,
@@ -89,7 +81,7 @@ async function overrideRadarr(
     desiredState.propers_repacks,
     current.propers_repacks
   ) as RadarrMediaSettingsRow['propers_repacks'];
-  const desiredEnableMediaInfo = resolveBoolean(desiredState.enable_media_info, current.enable_media_info);
+  const desiredEnableMediaInfo = resolveDesiredBoolean(desiredState.enable_media_info, current.enable_media_info);
 
   const matches =
     current.name === desiredName &&
@@ -142,7 +134,7 @@ async function overrideSonarr(
     desiredState.propers_repacks,
     current.propers_repacks
   ) as SonarrMediaSettingsRow['propers_repacks'];
-  const desiredEnableMediaInfo = resolveBoolean(desiredState.enable_media_info, current.enable_media_info);
+  const desiredEnableMediaInfo = resolveDesiredBoolean(desiredState.enable_media_info, current.enable_media_info);
 
   const matches =
     current.name === desiredName &&
@@ -195,7 +187,7 @@ async function overrideLidarr(
     desiredState.propers_repacks,
     current.propers_repacks
   ) as LidarrMediaSettingsRow['propers_repacks'];
-  const desiredEnableMediaInfo = resolveBoolean(desiredState.enable_media_info, current.enable_media_info);
+  const desiredEnableMediaInfo = resolveDesiredBoolean(desiredState.enable_media_info, current.enable_media_info);
 
   const matches =
     current.name === desiredName &&
