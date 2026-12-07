@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRegexDefaultDotNETMode(t *testing.T) {
@@ -92,6 +93,10 @@ func TestRegexDotNETReplacement(t *testing.T) {
 	}
 }
 
+// stackLimitTestTimeout is far above the time the stack-limited match needs,
+// so the classification does not depend on runner load.
+const stackLimitTestTimeout = 30 * time.Second
+
 func TestRegexDynamicFailuresAreFalseAndContentFree(t *testing.T) {
 	t.Parallel()
 
@@ -103,7 +108,10 @@ func TestRegexDynamicFailuresAreFalseAndContentFree(t *testing.T) {
 		t.Fatalf("matchesDynamicRegex = %v, %q; want false, invalid", matched, failure)
 	}
 
-	stackLimited, err := compileRegex(`(?:^){60000}`, 0, dynamicRegexTimeout)
+	// Use a long match timeout so the backtracking stack limit always trips
+	// first. With dynamicRegexTimeout a loaded runner could hit the timeout
+	// before the stack limit and report "timeout" instead of "stack".
+	stackLimited, err := compileRegex(`(?:^){60000}`, 0, stackLimitTestTimeout)
 	if err != nil {
 		t.Fatalf("compile stack pattern: %v", err)
 	}
