@@ -147,10 +147,13 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist/staging dist/build/prerendered
-          # adapter-node output; static assets are embedded with --include
+          # adapter-node output; static assets are embedded with --include.
+          # --no-npm: the adapter-node server bundle is self-contained, so embedding the
+          # installed node_modules only adds ~320 MB to the binary.
           cp packages/praxrr-app/server-entry.js dist/build/server-entry.js
           deno compile \
             --no-check \
+            --no-npm \
             --allow-net --allow-read --allow-write \
             --allow-env --allow-ffi --allow-run --allow-sys \
             --target "${{ matrix.deno_target }}" \
