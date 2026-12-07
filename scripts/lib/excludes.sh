@@ -5,9 +5,7 @@
 #   # shellcheck source=./excludes.sh
 #   . "${BASH_SOURCE%/*}/excludes.sh"
 #
-# Consumers: modified-files.sh filter step. Tool-config templates under
-# ../templates/ maintain parallel lists by hand — keep them aligned with this
-# array (see the "canonical excludes" comment at the top of each template).
+# Consumers: modified-files.sh filter step.
 
 if [[ -n "${STYLE_EXCLUDES_LOADED:-}" ]]; then
     return 0
@@ -50,16 +48,4 @@ STYLE_EXCLUDES=(
     .cursor-plugin
     .codex-plugin
     .opencode-plugin
-
-    # Managed formatter bundle assets copied into downstream repos. Keep these
-    # as exact file paths so user-authored files under scripts/templates/ still lint.
-    scripts/templates/biome.json
-    scripts/templates/clippy.toml
-    scripts/templates/markdownlint.json
-    scripts/templates/markdownlintignore
-    scripts/templates/prettierrc.json
-    scripts/templates/prettierignore
-    scripts/templates/python-pyproject.toml
-    scripts/templates/rustfmt.toml
-    scripts/templates/tsconfig.json
 )
