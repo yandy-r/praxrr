@@ -11,7 +11,11 @@ import { logDryRunCacheCleared } from '$lib/server/upgrades/logger.ts';
 import { scheduleUpgradeForInstance } from '$lib/server/jobs/init.ts';
 import { upsertScheduledJob } from '$lib/server/jobs/queueService.ts';
 import { publishJobsCancelled } from '$lib/server/events/publish.ts';
-import { calculateCooldownUntil } from '$lib/server/jobs/scheduleUtils.ts';
+import {
+  ARR_WORKFLOW_SCHEDULE_RANGE_ERROR,
+  calculateCooldownUntil,
+  parseArrWorkflowScheduleMinutes,
+} from '$lib/server/jobs/scheduleUtils.ts';
 import { buildJobDisplayName } from '$lib/server/jobs/display.ts';
 import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '$shared/arr/capabilities.ts';
 import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
@@ -95,11 +99,14 @@ export const actions: Actions = {
     }
 
     const formData = await request.formData();
+    const schedule = parseArrWorkflowScheduleMinutes(formData.get('schedule'), 360);
+    if (schedule === null) {
+      return fail(400, { error: ARR_WORKFLOW_SCHEDULE_RANGE_ERROR });
+    }
 
     try {
       const enabled = formData.get('enabled') === 'true';
       const dryRun = formData.get('dryRun') === 'true';
-      const schedule = parseInt(formData.get('schedule') as string, 10) || 360;
       const filterMode = (formData.get('filterMode') as FilterMode) || 'round_robin';
       const filtersJson = formData.get('filters') as string;
       const filters: FilterConfig[] = filtersJson ? JSON.parse(filtersJson) : [];

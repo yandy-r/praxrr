@@ -5,6 +5,7 @@ import { arrRenameSettingsQueries } from '$db/queries/arrRenameSettings.ts';
 import { renameRunsQueries } from '$db/queries/renameRuns.ts';
 import { logger } from '$logger/logger.ts';
 import { scheduleRenameForInstance } from '$lib/server/jobs/init.ts';
+import { ARR_WORKFLOW_SCHEDULE_RANGE_ERROR, parseArrWorkflowScheduleMinutes } from '$lib/server/jobs/scheduleUtils.ts';
 import { enqueueJob } from '$lib/server/jobs/queueService.ts';
 import { cancelQueuedRenameJobs } from '$lib/server/jobs/renameHelpers.ts';
 import { jobQueueQueries } from '$db/queries/jobQueue.ts';
@@ -69,13 +70,16 @@ export const actions: Actions = {
     }
 
     const formData = await request.formData();
+    const schedule = parseArrWorkflowScheduleMinutes(formData.get('schedule'), 1440);
+    if (schedule === null) {
+      return fail(400, { error: ARR_WORKFLOW_SCHEDULE_RANGE_ERROR });
+    }
 
     try {
       const enabled = formData.get('enabled') === 'true';
       const dryRun = formData.get('dryRun') === 'true';
       const renameFolders = formData.get('renameFolders') === 'true';
       const ignoreTag = (formData.get('ignoreTag') as string) || null;
-      const schedule = parseInt(formData.get('schedule') as string, 10) || 1440;
       const summaryNotifications = formData.get('summaryNotifications') === 'true';
 
       const settingsData = {
@@ -137,13 +141,16 @@ export const actions: Actions = {
     }
 
     const formData = await request.formData();
+    const schedule = parseArrWorkflowScheduleMinutes(formData.get('schedule'), 1440);
+    if (schedule === null) {
+      return fail(400, { error: ARR_WORKFLOW_SCHEDULE_RANGE_ERROR });
+    }
 
     try {
       const enabled = formData.get('enabled') === 'true';
       const dryRun = formData.get('dryRun') === 'true';
       const renameFolders = formData.get('renameFolders') === 'true';
       const ignoreTag = (formData.get('ignoreTag') as string) || null;
-      const schedule = parseInt(formData.get('schedule') as string, 10) || 1440;
       const summaryNotifications = formData.get('summaryNotifications') === 'true';
 
       const settingsData = {

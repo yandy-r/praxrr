@@ -17,6 +17,30 @@ export function isValidScheduleIntervalMinutes(value: unknown, min = 0): value i
   return Number.isInteger(value) && (value as number) >= min && (value as number) <= MAX_SCHEDULE_INTERVAL_MINUTES;
 }
 
+/**
+ * Smallest accepted upgrade/rename `schedule` interval. A 0-minute interval would re-arm the job
+ * immediately after every run, so the floor is one minute.
+ */
+export const MIN_ARR_WORKFLOW_SCHEDULE_MINUTES = 1;
+
+/** User-facing rejection message for an out-of-range upgrade/rename `schedule`. */
+export const ARR_WORKFLOW_SCHEDULE_RANGE_ERROR = `schedule must be an integer number of minutes between ${MIN_ARR_WORKFLOW_SCHEDULE_MINUTES} and ${MAX_SCHEDULE_INTERVAL_MINUTES}`;
+
+/**
+ * Parse an upgrade/rename `schedule` form field. A missing or blank field yields `fallback`; any
+ * other value must be a plain base-10 integer in
+ * [MIN_ARR_WORKFLOW_SCHEDULE_MINUTES, MAX_SCHEDULE_INTERVAL_MINUTES], otherwise `null` (reject).
+ */
+export function parseArrWorkflowScheduleMinutes(raw: FormDataEntryValue | null, fallback: number): number | null {
+  if (raw === null) return fallback;
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (trimmed === '') return fallback;
+  if (!/^\d+$/.test(trimmed)) return null;
+  const value = Number(trimmed);
+  return isValidScheduleIntervalMinutes(value, MIN_ARR_WORKFLOW_SCHEDULE_MINUTES) ? value : null;
+}
+
 const MS_PER_MINUTE = 60_000;
 // ECMAScript's maximum representable Date (±8.64e15 ms from the epoch).
 const MAX_DATE_MS = 8.64e15;
