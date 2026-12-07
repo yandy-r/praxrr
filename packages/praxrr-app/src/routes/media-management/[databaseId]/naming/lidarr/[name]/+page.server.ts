@@ -7,21 +7,9 @@ import { getLidarrByName } from '$pcd/entities/mediaManagement/naming/read.ts';
 import { updateLidarrNaming } from '$pcd/entities/mediaManagement/naming/update.ts';
 import { removeLidarrNaming } from '$pcd/entities/mediaManagement/naming/index.ts';
 import { arrSyncQueries } from '$db/queries/arrSync.ts';
+import { resolveByRouteName } from '../../../resolveByRouteName.ts';
 import { logger } from '$logger/logger.ts';
 import type { LidarrNamingRow } from '$shared/pcd/display.ts';
-
-async function resolveLidarrNamingByRouteName(cache: ReturnType<typeof pcdManager.getCache>, routeName: string) {
-  if (!cache) {
-    return null;
-  }
-
-  const decodedName = routeName;
-  const directMatch = await getLidarrByName(cache, decodedName);
-  if (directMatch) {
-    return { config: directMatch, resolvedName: decodedName };
-  }
-  return null;
-}
 
 export const load: ServerLoad = async ({ params, parent }) => {
   const { databaseId, name } = params;
@@ -40,7 +28,7 @@ export const load: ServerLoad = async ({ params, parent }) => {
     throw error(500, 'Database cache not available');
   }
 
-  const resolved = await resolveLidarrNamingByRouteName(cache, name);
+  const resolved = await resolveByRouteName(cache, name, getLidarrByName);
   if (!resolved) {
     throw error(404, 'Naming config not found');
   }
@@ -71,7 +59,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const resolved = await resolveLidarrNamingByRouteName(cache, name);
+    const resolved = await resolveByRouteName(cache, name, getLidarrByName);
     if (!resolved) {
       return fail(404, { error: 'Naming config not found' });
     }
@@ -190,7 +178,7 @@ export const actions: Actions = {
       return fail(500, { error: 'Database cache not available' });
     }
 
-    const resolved = await resolveLidarrNamingByRouteName(cache, name);
+    const resolved = await resolveByRouteName(cache, name, getLidarrByName);
     if (!resolved) {
       return fail(404, { error: 'Naming config not found' });
     }

@@ -12,6 +12,7 @@ import { writeOperation, type OperationLayer, type WriteResult } from '$pcd/inde
 import type { ConditionData } from '$shared/pcd/display.ts';
 import { uuid } from '$shared/utils/uuid.ts';
 import { logger } from '$logger/logger.ts';
+import { deepEquals } from '$shared/utils/deepEquals.ts';
 
 interface UpdateConditionsOptions {
   databaseId: number;
@@ -649,29 +650,4 @@ function getConditionFingerprint(condition: ConditionData): string {
     base: baseSnapshot(condition),
     values: getConditionValues(condition),
   });
-}
-
-/**
- * Deep equality check
- */
-function deepEquals(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (typeof a !== typeof b) return false;
-  if (a === null || b === null) return a === b;
-
-  if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) return false;
-    return a.every((item, i) => deepEquals(item, b[i]));
-  }
-
-  if (typeof a === 'object' && typeof b === 'object') {
-    const aObj = a as Record<string, unknown>;
-    const bObj = b as Record<string, unknown>;
-    const aKeys = Object.keys(aObj);
-    const bKeys = Object.keys(bObj);
-    if (aKeys.length !== bKeys.length) return false;
-    return aKeys.every((key) => deepEquals(aObj[key], bObj[key]));
-  }
-
-  return false;
 }

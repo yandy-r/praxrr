@@ -3,6 +3,14 @@
  */
 
 import { notify, createEmbed, Colors, type EmbedBuilder } from '../builder.ts';
+import {
+  MAX_EMBED_SIZE,
+  MAX_FIELDS_PER_EMBED,
+  MAX_FIELD_VALUE,
+  truncateFieldName,
+  getEmbedSize,
+  getFieldCount,
+} from './embedUtils.ts';
 import type { RenameJobLog } from '$lib/server/rename/types.ts';
 import type { NotificationContext } from '../types.ts';
 
@@ -10,12 +18,6 @@ interface RenameNotificationParams {
   log: RenameJobLog;
   summaryNotifications?: boolean;
 }
-
-// Discord limits (https://birdie0.github.io/discord-webhooks-guide/other/field_limits.html)
-const MAX_EMBED_SIZE = 5800; // Using 5800 to stay safely under 6000
-const MAX_FIELDS_PER_EMBED = 25;
-const MAX_FIELD_VALUE = 1024;
-const MAX_FIELD_NAME = 256;
 
 /**
  * Extract filename from full path
@@ -165,41 +167,6 @@ function splitFilesIntoChunks(
 function formatChunk(files: { existingPath: string; newPath: string }[]): string {
   const lines = files.map(formatFileEntry);
   return '```\n' + lines.join('\n\n') + '\n```';
-}
-
-/**
- * Truncate field name to fit Discord limits
- */
-function truncateFieldName(name: string): string {
-  if (name.length <= MAX_FIELD_NAME) return name;
-  return name.slice(0, MAX_FIELD_NAME - 3) + '...';
-}
-
-/**
- * Calculate the character count of an embed's current content
- */
-function getEmbedSize(embed: EmbedBuilder): number {
-  const built = embed.build();
-  let size = 0;
-  if (built.author?.name) size += built.author.name.length;
-  if (built.title) size += built.title.length;
-  if (built.description) size += built.description.length;
-  if (built.footer?.text) size += built.footer.text.length;
-  if (built.timestamp) size += built.timestamp.length;
-  if (built.fields) {
-    for (const field of built.fields) {
-      size += field.name.length + field.value.length;
-    }
-  }
-  return size;
-}
-
-/**
- * Get the field count of an embed
- */
-function getFieldCount(embed: EmbedBuilder): number {
-  const built = embed.build();
-  return built.fields?.length || 0;
 }
 
 /**

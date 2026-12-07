@@ -3,6 +3,14 @@
  */
 
 import { notify, createEmbed, Colors, type EmbedBuilder } from '../builder.ts';
+import {
+  MAX_EMBED_SIZE,
+  MAX_FIELDS_PER_EMBED,
+  MAX_FIELD_VALUE,
+  truncateFieldName,
+  getEmbedSize,
+  getFieldCount,
+} from './embedUtils.ts';
 import { truncate } from '../content.ts';
 import type { UpgradeJobLog, UpgradeSelectionItem } from '$lib/server/upgrades/types.ts';
 
@@ -10,12 +18,6 @@ interface UpgradeNotificationParams {
   log: UpgradeJobLog;
   manual?: boolean;
 }
-
-// Discord limits
-const MAX_EMBED_SIZE = 5800;
-const MAX_FIELDS_PER_EMBED = 25;
-const MAX_FIELD_VALUE = 1024;
-const MAX_FIELD_NAME = 256;
 
 /**
  * Get the notification title based on status
@@ -89,14 +91,6 @@ function getItemFieldName(item: UpgradeSelectionItem): string {
 }
 
 /**
- * Truncate field name to fit Discord limits
- */
-function truncateFieldName(name: string): string {
-  if (name.length <= MAX_FIELD_NAME) return name;
-  return name.slice(0, MAX_FIELD_NAME - 3) + '...';
-}
-
-/**
  * Format item as a code block for a field value
  */
 function formatItemCodeBlock(item: UpgradeSelectionItem): string {
@@ -104,33 +98,6 @@ function formatItemCodeBlock(item: UpgradeSelectionItem): string {
   const closeFence = '\n```';
   const details = truncate(formatItemDetailed(item), MAX_FIELD_VALUE - openFence.length - closeFence.length);
   return openFence + details + closeFence;
-}
-
-/**
- * Calculate the character count of an embed's current content
- */
-function getEmbedSize(embed: EmbedBuilder): number {
-  const built = embed.build();
-  let size = 0;
-  if (built.author?.name) size += built.author.name.length;
-  if (built.title) size += built.title.length;
-  if (built.description) size += built.description.length;
-  if (built.footer?.text) size += built.footer.text.length;
-  if (built.timestamp) size += built.timestamp.length;
-  if (built.fields) {
-    for (const field of built.fields) {
-      size += field.name.length + field.value.length;
-    }
-  }
-  return size;
-}
-
-/**
- * Get the field count of an embed
- */
-function getFieldCount(embed: EmbedBuilder): number {
-  const built = embed.build();
-  return built.fields?.length || 0;
 }
 
 /**

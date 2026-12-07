@@ -4,7 +4,7 @@ import type { PreferredProtocol } from '$shared/pcd/display.ts';
 import { get as getDelayProfile } from './read.ts';
 import { update } from './update.ts';
 import type { StoredOpMetadata, StoredDesiredState } from '$pcd/conflicts/overrideUtils.ts';
-import { getDesiredTo, followRenameChain, valuesEqual } from '$pcd/conflicts/overrideUtils.ts';
+import { getDesiredTo, resolveDesiredBoolean, followRenameChain, valuesEqual } from '$pcd/conflicts/overrideUtils.ts';
 
 async function resolveProfileName(
   cache: PCDCache,
@@ -50,14 +50,6 @@ function resolveNullableNumber(value: unknown, fallback: number | null): number 
   const resolved = getDesiredTo<number | null>(value);
   if (resolved !== undefined) return resolved;
   if (typeof value === 'number' || value === null) return value as number | null;
-  return fallback;
-}
-
-function resolveBoolean(value: unknown, fallback: boolean): boolean {
-  const resolved = getDesiredTo<boolean>(value);
-  if (typeof resolved === 'boolean') return resolved;
-  if (typeof value === 'boolean') return value;
-  if (typeof value === 'number') return value === 1;
   return fallback;
 }
 
@@ -107,11 +99,11 @@ async function overrideDelay(
   const desiredProtocol = resolveProtocol(desiredState.preferred_protocol, current.preferred_protocol);
   const desiredUsenetDelay = resolveNumber(desiredState.usenet_delay, current.usenet_delay);
   const desiredTorrentDelay = resolveNumber(desiredState.torrent_delay, current.torrent_delay);
-  const desiredBypassHighest = resolveBoolean(
+  const desiredBypassHighest = resolveDesiredBoolean(
     desiredState.bypass_if_highest_quality,
     current.bypass_if_highest_quality
   );
-  const desiredBypassCf = resolveBoolean(
+  const desiredBypassCf = resolveDesiredBoolean(
     desiredState.bypass_if_above_custom_format_score,
     current.bypass_if_above_custom_format_score
   );

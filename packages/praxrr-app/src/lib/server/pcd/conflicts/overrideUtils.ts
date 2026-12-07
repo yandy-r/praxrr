@@ -165,6 +165,18 @@ export function getDesiredTo<T = unknown>(value: unknown): T | undefined {
   return value.to as T;
 }
 
+/**
+ * Resolve a desired-state boolean: a `{ from, to }` change yields its `to`, a raw boolean is used
+ * as-is, a number is true only when `1`, and anything else falls back.
+ */
+export function resolveDesiredBoolean(value: unknown, fallback: boolean): boolean {
+  const resolved = getDesiredTo<boolean>(value);
+  if (typeof resolved === 'boolean') return resolved;
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value === 1;
+  return fallback;
+}
+
 export function normalizeText(value: unknown): string {
   if (value === null || value === undefined) return '';
   return String(value);

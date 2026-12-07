@@ -7,6 +7,7 @@
  */
 
 import { writable, derived, get } from 'svelte/store';
+import { deepEquals } from '$shared/utils/deepEquals.ts';
 
 type FormData = Record<string, unknown>;
 
@@ -16,31 +17,6 @@ const currentData = writable<FormData>({});
 const isNewMode = writable(false);
 const showWarningModal = writable(false);
 let resolveNavigation: ((value: boolean) => void) | null = null;
-
-/**
- * Deep equality check (order-sensitive for arrays)
- */
-function deepEquals(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (typeof a !== typeof b) return false;
-  if (a === null || b === null) return a === b;
-
-  if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) return false;
-    return a.every((item, i) => deepEquals(item, b[i]));
-  }
-
-  if (typeof a === 'object' && typeof b === 'object') {
-    const aObj = a as Record<string, unknown>;
-    const bObj = b as Record<string, unknown>;
-    const aKeys = Object.keys(aObj);
-    const bKeys = Object.keys(bObj);
-    if (aKeys.length !== bKeys.length) return false;
-    return aKeys.every((key) => deepEquals(aObj[key], bObj[key]));
-  }
-
-  return false;
-}
 
 // Derived store for isDirty
 export const isDirty = derived([originalSnapshot, currentData, isNewMode], ([$original, $current, $isNew]) => {
