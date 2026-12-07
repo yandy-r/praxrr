@@ -128,11 +128,6 @@ export interface PortableMigrationMetadata {
   source: string;
 }
 
-export interface PortableExportMetadata {
-  /** Optional portable metadata included on export responses. */
-  migration?: PortableMigrationMetadata;
-}
-
 export type PortableEntityData =
   | PortableDelayProfile
   | PortableRegularExpression
