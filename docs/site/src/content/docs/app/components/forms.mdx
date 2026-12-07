@@ -93,7 +93,6 @@ import NumberInput from '$ui/form/NumberInput.svelte';
 | `responsive`   | `boolean`                                | `false`     | No       | Auto-switch to compact and hide steppers below 1280px (via `matchMedia`).         |
 | `onchange`     | `((value: number) => void) \| undefined` | `undefined` | No       | Callback prop fired on committed value changes (not fired for undefined/cleared). |
 | `onMinBlocked` | `(() => void) \| undefined`              | `undefined` | No       | Callback when decrement is blocked at min.                                        |
-| `onMaxBlocked` | `(() => void) \| undefined`              | `undefined` | No       | Callback when increment is blocked at max.                                        |
 
 ### Usage
 
@@ -526,19 +525,18 @@ Read-only API key display with reveal/hide and copy-to-clipboard controls, an au
 import MaskedApiKey from '$ui/form/MaskedApiKey.svelte';
 ```
 
-| Prop                    | Type      | Default            | Required | Description                                               |
-| ----------------------- | --------- | ------------------ | -------- | --------------------------------------------------------- |
-| `id`                    | `string`  | `'masked-api-key'` | No       | Base id; the status region uses `${id}-status`.           |
-| `label`                 | `string`  | `'API key'`        | No       | Label above the value and in button aria-labels.          |
-| `maskedValue`           | `string`  | `''`               | No       | Masked representation shown when not revealed.            |
-| `value`                 | `string`  | `''`               | No       | Actual secret value (shown when revealed, used for copy). |
-| `hasValue`              | `boolean` | `false`            | No       | Whether a key exists (drives interactivity/labels).       |
-| `revealTimeoutMs`       | `number`  | `30000`            | No       | Auto-hide delay after reveal; `0` disables auto-hide.     |
-| `copyFeedbackVisibleMs` | `number`  | `2000`             | No       | Duration the status feedback stays visible.               |
-| `disabled`              | `boolean` | `false`            | No       | Disable reveal/copy interaction.                          |
-| `revealLabel`           | `string`  | `'Reveal'`         | No       | Reveal button aria fragment.                              |
-| `hideLabel`             | `string`  | `'Hide'`           | No       | Hide button aria fragment.                                |
-| `copyLabel`             | `string`  | `'Copy'`           | No       | Copy button aria fragment.                                |
+| Prop              | Type      | Default            | Required | Description                                               |
+| ----------------- | --------- | ------------------ | -------- | --------------------------------------------------------- |
+| `id`              | `string`  | `'masked-api-key'` | No       | Base id; the status region uses `${id}-status`.           |
+| `label`           | `string`  | `'API key'`        | No       | Label above the value and in button aria-labels.          |
+| `maskedValue`     | `string`  | `''`               | No       | Masked representation shown when not revealed.            |
+| `value`           | `string`  | `''`               | No       | Actual secret value (shown when revealed, used for copy). |
+| `hasValue`        | `boolean` | `false`            | No       | Whether a key exists (drives interactivity/labels).       |
+| `revealTimeoutMs` | `number`  | `30000`            | No       | Auto-hide delay after reveal; `0` disables auto-hide.     |
+| `disabled`        | `boolean` | `false`            | No       | Disable reveal/copy interaction.                          |
+| `revealLabel`     | `string`  | `'Reveal'`         | No       | Reveal button aria fragment.                              |
+| `hideLabel`       | `string`  | `'Hide'`           | No       | Hide button aria fragment.                                |
+| `copyLabel`       | `string`  | `'Copy'`           | No       | Copy button aria fragment.                                |
 
 ### Usage
 
@@ -572,6 +570,7 @@ import MaskedApiKey from '$ui/form/MaskedApiKey.svelte';
 
 - With/without value (a `noValueLabel` state); reveal auto-hide vs. manual (`revealTimeoutMs=0`).
 - Copy uses `navigator.clipboard.writeText`; it fails gracefully with an error status if unavailable or the value is empty. Timers are cleared on destroy, and it auto-hides if it becomes non-interactive while revealed.
+- Status messages clear on fixed timers: 2,000 ms for a successful copy or a clipboard write error, and 1,500 ms for reveal/hide notices and missing-value errors.
 - Button label text is hardcoded (`Reveal`/`Hide`/`Copy`) in the markup; `revealLabel`/`hideLabel`/`copyLabel` drive the `aria-label`/`title` only.
 
 ## CronInput

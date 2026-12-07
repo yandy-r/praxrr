@@ -26,7 +26,6 @@
   export let title: string = '';
   export let ariaLabel: string = '';
   export let tooltip: string = '';
-  export let tooltipPosition: 'top' | 'bottom' = 'bottom';
 
   let isSmallScreen = false;
   let mediaQuery: MediaQueryList | null = null;
@@ -84,7 +83,7 @@
   $: iconSize = effectiveSize === 'xs' ? 12 : effectiveSize === 'sm' ? 14 : 16;
 </script>
 
-<Tooltip text={tooltip} position={tooltipPosition}>
+<Tooltip text={tooltip} position="bottom">
   {#if href}
     <a
       {href}

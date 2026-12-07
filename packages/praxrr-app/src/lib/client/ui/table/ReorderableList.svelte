@@ -5,8 +5,6 @@
   export let items: T[];
   export let onReorder: (items: T[]) => void;
   export let getKey: (item: T) => string | number;
-  export let dragGap: string = 'space-y-6';
-  export let normalGap: string = 'space-y-4';
   export let sensitivity: number = 0.3;
 
   let draggedItemIndex: number | null = null;
@@ -126,7 +124,7 @@
   <p id={instructionsId} class="sr-only">Press Alt+ArrowUp or Alt+ArrowDown to reorder.</p>
   <div class="sr-only" role="status" aria-live="polite">{announcement}</div>
   <div
-    class="{draggedItemIndex !== null ? dragGap : normalGap} transition-all duration-100"
+    class="{draggedItemIndex !== null ? 'space-y-6' : 'space-y-4'} transition-all duration-100"
     on:dragover={handleDragOver}
     role="list"
   >

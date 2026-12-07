@@ -9,11 +9,12 @@
   export let value = '';
   export let hasValue = false;
   export let revealTimeoutMs = 30_000;
-  export let copyFeedbackVisibleMs = 2_000;
   export let disabled = false;
   export let revealLabel = 'Reveal';
   export let hideLabel = 'Hide';
   export let copyLabel = 'Copy';
+
+  const COPY_FEEDBACK_VISIBLE_MS = 2_000;
   const noValueLabel = 'No API key configured';
 
   const dispatch = createEventDispatcher<{
@@ -62,7 +63,11 @@
     }
   }
 
-  function publishStatus(message: string, nextType: 'success' | 'error' | 'info', clearAfter = copyFeedbackVisibleMs) {
+  function publishStatus(
+    message: string,
+    nextType: 'success' | 'error' | 'info',
+    clearAfter = COPY_FEEDBACK_VISIBLE_MS
+  ) {
     statusMessage = message;
     statusType = nextType === 'info' ? 'info' : nextType;
 

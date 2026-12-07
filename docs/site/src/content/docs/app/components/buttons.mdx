@@ -35,8 +35,7 @@ import Button from '$ui/button/Button.svelte';
 | `justify`          | `'center' \| 'between'`                           | `'center'`    | No       | Content alignment; `'between'` is used for dropdown-style triggers (`justify-between`).                       |
 | `title`            | `string`                                          | `''`          | No       | Native title attribute, applied only when no tooltip is set.                                                  |
 | `ariaLabel`        | `string`                                          | `''`          | No       | `aria-label`; falls back to `tooltip`, then to `title` for icon-only buttons.                                 |
-| `tooltip`          | `string`                                          | `''`          | No       | Tooltip text rendered via the wrapping `Tooltip` component.                                                   |
-| `tooltipPosition`  | `'top' \| 'bottom'`                               | `'bottom'`    | No       | Position passed to the `Tooltip`.                                                                             |
+| `tooltip`          | `string`                                          | `''`          | No       | Tooltip text rendered below the button via the wrapping `Tooltip` component.                                  |
 
 ### Usage
 
@@ -239,7 +238,6 @@ import SearchAction from '$ui/actions/SearchAction.svelte';
 | `placeholder` | `string`      | `'Search...'` | No       | Input placeholder text (suppressed on desktop while an `activeQuery` badge is shown).             |
 | `activeQuery` | `string`      | `''`          | No       | An already-applied query shown as an accent `Badge` inside the field; enables Backspace-to-clear. |
 | `responsive`  | `boolean`     | `false`       | No       | When true, switches to the mobile button+modal presentation on screens below 768px.               |
-| `hideIcon`    | `boolean`     | `false`       | No       | Hides the leading Search icon and adjusts input padding accordingly.                              |
 
 ### Usage
 
@@ -285,26 +283,24 @@ import SearchAction from '$ui/actions/SearchAction.svelte';
 
 ## SourceFilterAction
 
-Action-bar filter for selecting one or more PCD sources. Renders as inline segmented pill buttons for small source counts, or a labeled dropdown (with active count badge) when there are many sources, on mobile, or when forced. Supports single- and multi-select modes.
+Action-bar filter for selecting one or more PCD sources. Renders as inline segmented pill buttons for small source counts, or a labeled dropdown (with active count badge) when there are many sources, on mobile, or when forced. Multi-select only, with an "All sources" option.
 
 ```svelte
 import SourceFilterAction from '$ui/actions/SourceFilterAction.svelte';
 ```
 
-| Prop             | Type                            | Default              | Required | Description                                                                                                            |
-| ---------------- | ------------------------------- | -------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `sources`        | `SourceRef[]`                   | `[]`                 | No       | Available sources; each maps to an option keyed `${source.type}:${source.id}` with a Database or Trash2 icon.          |
-| `selectedKeys`   | `SourceFilterKey[]`             | `[]`                 | No       | Currently selected source keys; normalized against available options. Bindable — updated before each change dispatch.  |
-| `selectionMode`  | `'single' \| 'multi'`           | `'multi'`            | No       | single=exactly one source active (radio-like); multi=any subset, with an 'All sources' option and a last-source guard. |
-| `position`       | `'left' \| 'right' \| 'middle'` | `'right'`            | No       | Dropdown menu position (dropdown mode).                                                                                |
-| `responsive`     | `boolean`                       | `true`               | No       | When true, forces dropdown mode on screens below 768px via `matchMedia`.                                               |
-| `hideWhenSingle` | `boolean`                       | `true`               | No       | When true, the component renders nothing if there is 0 or 1 source option.                                             |
-| `pillsThreshold` | `number`                        | `5`                  | No       | Source count at/above which the inline pills collapse into a dropdown.                                                 |
-| `dropdownOnly`   | `boolean`                       | `false`              | No       | Forces dropdown presentation regardless of source count or viewport.                                                   |
-| `label`          | `string`                        | `'Sources'`          | No       | Text label on the dropdown trigger button.                                                                             |
-| `ariaLabel`      | `string`                        | `'Filter by source'` | No       | Accessible label applied to the group and trigger button/title.                                                        |
-| `disabled`       | `boolean`                       | `false`              | No       | Disables all interaction (toggle, select-all, dropdown open).                                                          |
-| `active`         | `boolean \| undefined`          | `undefined`          | No       | Optional override of the computed 'active' (filtered) visual state; when undefined it is derived.                      |
+| Prop             | Type                            | Default              | Required | Description                                                                                                           |
+| ---------------- | ------------------------------- | -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `sources`        | `SourceRef[]`                   | `[]`                 | No       | Available sources; each maps to an option keyed `${source.type}:${source.id}` with a Database or Trash2 icon.         |
+| `selectedKeys`   | `SourceFilterKey[]`             | `[]`                 | No       | Currently selected source keys; normalized against available options. Bindable — updated before each change dispatch. |
+| `position`       | `'left' \| 'right' \| 'middle'` | `'right'`            | No       | Dropdown menu position (dropdown mode).                                                                               |
+| `responsive`     | `boolean`                       | `true`               | No       | When true, forces dropdown mode on screens below 768px via `matchMedia`.                                              |
+| `hideWhenSingle` | `boolean`                       | `true`               | No       | When true, the component renders nothing if there is 0 or 1 source option.                                            |
+| `dropdownOnly`   | `boolean`                       | `false`              | No       | Forces dropdown presentation regardless of source count or viewport.                                                  |
+| `label`          | `string`                        | `'Sources'`          | No       | Text label on the dropdown trigger button.                                                                            |
+| `ariaLabel`      | `string`                        | `'Filter by source'` | No       | Accessible label applied to the group and trigger button/title.                                                       |
+| `disabled`       | `boolean`                       | `false`              | No       | Disables all interaction (toggle, select-all, dropdown open).                                                         |
+| `active`         | `boolean \| undefined`          | `undefined`          | No       | Optional override of the computed 'active' (filtered) visual state; when undefined it is derived.                     |
 
 ### Usage
 
@@ -319,25 +315,21 @@ import SourceFilterAction from '$ui/actions/SourceFilterAction.svelte';
   }
 </script>
 
-<SourceFilterAction
-  {sources}
-  bind:selectedKeys
-  selectionMode="multi"
-  on:change={(e) => applyFilter(e.detail.selectedSources)}
-/>
+<SourceFilterAction {sources} bind:selectedKeys on:change={(e) => applyFilter(e.detail.selectedSources)} />
 ```
 
 ### Events & Slots
 
-- `on:change` — dispatches `SourceFilterChangeDetail { selectedKeys, selectedSources, selectionMode, active }` whenever the normalized selection changes.
+- `on:change` — dispatches `SourceFilterChangeDetail { selectedKeys, selectedSources, active }` whenever the normalized selection changes.
 - No slots (internally composes `Dropdown` + `DropdownItem` in dropdown mode; native pill buttons in inline mode).
 
 ### Variants & Notes
 
 - Inline segmented pills (`aria-pressed` toggles) vs. dropdown trigger with Filter icon, active count badge (`n/total`), and ChevronDown.
-- Multi mode adds an 'All sources' item; items use `role="menuitemcheckbox"` in multi mode and `role="menuitemradio"` in single mode. Single mode closes the dropdown on select and returns focus to the trigger.
+- Multi-select only: the dropdown has an 'All sources' item, items use `role="menuitemcheckbox"`, and the last selected source cannot be deselected.
+- Inline pills collapse into the dropdown at 5 or more sources.
 - Uses local types `SourceOption` and `SourceFilterChangeDetail`; keys are the template-literal type `${SourceRef['type']}:${number}`.
-- `normalizeSelection()` filters invalid keys and defaults empty multi-selection to all options / empty single-selection to the first option.
+- `normalizeSelection()` filters invalid keys and defaults an empty selection to all options.
 - `computeActiveState()` marks the filter active when a strict subset is selected.
 - Dropdown uses `use:clickOutside` and `use:focusOutside` to close and also closes when the viewport crosses into mobile width; registers a `(max-width: 767px)` `matchMedia` listener when responsive.
 - The dropdown trigger sets `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls`. Keyboard activation focuses the first menu item; Escape (on the trigger or inside the menu) closes it and refocuses the trigger. Arrow-key navigation comes from `Dropdown`.

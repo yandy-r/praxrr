@@ -10,7 +10,6 @@
   import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
   import type { SourceRef } from '$shared/sources/types.ts';
 
-  type SourceFilterSelectionMode = 'single' | 'multi';
   type SourceFilterKey = `${SourceRef['type']}:${number}`;
 
   interface SourceOption {
@@ -22,22 +21,21 @@
   interface SourceFilterChangeDetail {
     selectedKeys: SourceFilterKey[];
     selectedSources: SourceRef[];
-    selectionMode: SourceFilterSelectionMode;
     active: boolean;
   }
 
   export let sources: SourceRef[] = [];
   export let selectedKeys: SourceFilterKey[] = [];
-  export let selectionMode: SourceFilterSelectionMode = 'multi';
   export let position: 'left' | 'right' | 'middle' = 'right';
   export let responsive: boolean = true;
   export let hideWhenSingle: boolean = true;
-  export let pillsThreshold: number = 5;
   export let dropdownOnly: boolean = false;
   export let label: string = 'Sources';
   export let ariaLabel: string = 'Filter by source';
   export let disabled: boolean = false;
   export let active: boolean | undefined = undefined;
+
+  const PILLS_THRESHOLD = 5;
 
   const dispatch = createEventDispatcher<{ change: SourceFilterChangeDetail }>();
 
@@ -73,20 +71,11 @@
     return a.length === b.length && a.every((value, index) => value === b[index]);
   }
 
-  function normalizeSelection(
-    keys: SourceFilterKey[],
-    options: SourceOption[],
-    mode: SourceFilterSelectionMode
-  ): SourceFilterKey[] {
+  function normalizeSelection(keys: SourceFilterKey[], options: SourceOption[]): SourceFilterKey[] {
     if (options.length === 0) return [];
 
     const validKeys = new Set(options.map((option) => option.key));
     const filteredKeys = [...new Set(keys.filter((key) => validKeys.has(key)))];
-
-    if (mode === 'single') {
-      if (filteredKeys.length > 0) return [filteredKeys[0]];
-      return [options[0].key];
-    }
 
     if (filteredKeys.length === 0) {
       return options.map((option) => option.key);
@@ -95,27 +84,18 @@
     return options.filter((option) => filteredKeys.includes(option.key)).map((option) => option.key);
   }
 
-  function computeActiveState(
-    keys: SourceFilterKey[],
-    options: SourceOption[],
-    mode: SourceFilterSelectionMode
-  ): boolean {
+  function computeActiveState(keys: SourceFilterKey[], options: SourceOption[]): boolean {
     if (options.length === 0) return false;
-    if (mode === 'multi') return keys.length < options.length;
-    if (options.length === 1 || keys.length === 0) return false;
-    return keys[0] !== options[0].key;
+    return keys.length < options.length;
   }
 
   function optionAriaLabel(option: SourceOption): string {
     const selected = selectedSet.has(option.key);
-    if (selectionMode === 'single') {
-      return `Show only source ${option.source.name}`;
-    }
     return `${selected ? 'Exclude' : 'Include'} source ${option.source.name}`;
   }
 
   function emitChange(nextKeys: SourceFilterKey[]) {
-    const normalized = normalizeSelection(nextKeys, sourceOptions, selectionMode);
+    const normalized = normalizeSelection(nextKeys, sourceOptions);
     if (isSameSelection(normalized, normalizedSelectedKeys)) return;
 
     selectedKeys = normalized;
@@ -127,19 +107,12 @@
     dispatch('change', {
       selectedKeys: normalized,
       selectedSources,
-      selectionMode,
-      active: computeActiveState(normalized, sourceOptions, selectionMode),
+      active: computeActiveState(normalized, sourceOptions),
     });
   }
 
   function toggleSource(key: SourceFilterKey) {
     if (disabled) return;
-
-    if (selectionMode === 'single') {
-      emitChange([key]);
-      closeDropdown();
-      return;
-    }
 
     const isSelected = selectedSet.has(key);
     if (isSelected && normalizedSelectedKeys.length === 1) {
@@ -185,12 +158,12 @@
     icon: getSourceIcon(source),
   }));
 
-  $: normalizedSelectedKeys = normalizeSelection(selectedKeys, sourceOptions, selectionMode);
+  $: normalizedSelectedKeys = normalizeSelection(selectedKeys, sourceOptions);
   $: selectedSet = new Set(normalizedSelectedKeys);
   $: useMobileMode = responsive && isMobile;
-  $: useDropdown = dropdownOnly || useMobileMode || sourceOptions.length >= pillsThreshold;
+  $: useDropdown = dropdownOnly || useMobileMode || sourceOptions.length >= PILLS_THRESHOLD;
   $: shouldRender = sourceOptions.length > 0 && (!hideWhenSingle || sourceOptions.length > 1);
-  $: computedActive = computeActiveState(normalizedSelectedKeys, sourceOptions, selectionMode);
+  $: computedActive = computeActiveState(normalizedSelectedKeys, sourceOptions);
   $: resolvedActive = active ?? computedActive;
   $: countLabel = `${normalizedSelectedKeys.length}/${sourceOptions.length}`;
 </script>
@@ -245,18 +218,16 @@
           minWidth="14rem"
           {triggerEl}
         >
-          {#if selectionMode === 'multi'}
-            <DropdownItem
-              role="menuitemcheckbox"
-              icon={Filter}
-              label="All sources"
-              selected={normalizedSelectedKeys.length === sourceOptions.length}
-              on:click={selectAllSources}
-            />
-          {/if}
+          <DropdownItem
+            role="menuitemcheckbox"
+            icon={Filter}
+            label="All sources"
+            selected={normalizedSelectedKeys.length === sourceOptions.length}
+            on:click={selectAllSources}
+          />
           {#each sourceOptions as option (option.key)}
             <DropdownItem
-              role={selectionMode === 'multi' ? 'menuitemcheckbox' : 'menuitemradio'}
+              role="menuitemcheckbox"
               icon={option.icon}
               label={option.source.name}
               selected={selectedSet.has(option.key)}

@@ -15,10 +15,8 @@
   export let minWidth: string = '8rem';
   export let position: 'left' | 'right' | 'middle' = 'left';
   export let mobilePosition: 'left' | 'right' | 'middle' | null = null;
-  // Separate compact controls - compact is shorthand for both
+  // Compact button and dropdown
   export let compact: boolean = false;
-  export let compactButton: boolean | undefined = undefined;
-  export let compactDropdown: boolean | undefined = undefined;
   // Auto-compact dropdown when options exceed this threshold (0 = disabled)
   export let compactDropdownThreshold: number = 0;
   // Responsive: auto-compact button on smaller screens (< 1280px)
@@ -86,13 +84,8 @@
   $: matchedOption = options.find((o) => o.value === value);
   $: currentLabel = matchedOption?.label || placeholder;
   $: isPlaceholder = !matchedOption;
-  $: isCompactButton = compactButton ?? (responsiveButton ? isSmallScreen : compact);
-  $: isCompactDropdown =
-    compactDropdown !== undefined
-      ? compactDropdown
-      : compactDropdownThreshold > 0 && options.length >= compactDropdownThreshold
-        ? true
-        : compact;
+  $: isCompactButton = responsiveButton ? isSmallScreen : compact;
+  $: isCompactDropdown = (compactDropdownThreshold > 0 && options.length >= compactDropdownThreshold) || compact;
   $: resolvedButtonSize = buttonSize ?? ((isCompactButton ? 'xs' : 'sm') as 'xs' | 'sm');
   $: resolvedJustify = justify ?? (fullWidth || width ? 'between' : 'center');
   $: labelClasses = isCompactButton
