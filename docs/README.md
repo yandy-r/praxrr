@@ -49,9 +49,9 @@ delete a top-level doc or folder.
 
 ### Internal and historical
 
-- `internal/`: design notes and plans for in-progress or recent work.
+- `internal/`: design notes, plans and investigation write-ups for in-progress
+  or recent work.
 - [internal/archive/](internal/archive/README.md): plans for shipped features,
   kept for history and not maintained.
-- `internal-docs/`: investigation write-ups and design notes.
 - `ideas/`: early ideas that are not planned yet, such as
   [Adaptive Backoff](ideas/adaptive-backoff.md).

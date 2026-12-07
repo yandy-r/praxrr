@@ -117,7 +117,7 @@ precedent is the **completed Cross-Arr Parity Map plan** (`docs/prps/plans/compl
   there is no `docs/architecture` or `docs/internal-docs` page describing cache build stats,
   value-guard evaluation, or the registry (`pcd/database/registry.ts`) lifecycle in prose. The spec's
   riskiest primitive (`buildReadOnly`) has to be understood entirely from source, not docs.
-- **`docs/internal-docs/` is nearly empty** (one unrelated bug-fix doc:
+- **`docs/internal/` is nearly empty** (one unrelated bug-fix doc:
   `duplicate-regex-on-restart-bug.md`) — despite CLAUDE.md's `docs(internal): …` commit-type carve-out
   implying this directory is a going concern, there's no PCD-ops/cache/sync architecture note here;
   this research file itself is the first substantial addition.

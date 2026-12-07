@@ -110,7 +110,7 @@ constraints; do not rewrite its historical scope.
 _must_ read these before any preview-apply response change and keep generated
 artifacts in lockstep.
 
-**`docs/internal-docs/quality-goals/design.md`**: You _must_ read this before
+**`docs/internal/quality-goals/design.md`**: You _must_ read this before
 logging or changing GoalReason wording so the exact applied plan remains
 authoritative.
 

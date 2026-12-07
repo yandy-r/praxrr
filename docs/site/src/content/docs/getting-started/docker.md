@@ -116,9 +116,8 @@ for unattended (headless) Tailscale authentication. Otherwise, authenticate
 interactively through the TSDProxy dashboard.
 
 Dev compose labels set `tsdproxy.proxyprovider: praxrr`. That pin is required when another
-TSDProxy (for example rfmedia-apps `tsdproxy-rfapps`) is also watching the same Docker socket;
-without it both daemons register the same hostname and Tailscale creates `git-1` / `plex-1`
-duplicates.
+TSDProxy instance is also watching the same Docker socket; without it both daemons register
+the same hostname and Tailscale creates `-1` suffixed duplicates.
 
 #### Tailscale hostnames
 

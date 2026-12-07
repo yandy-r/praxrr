@@ -95,8 +95,24 @@ Praxrr can store or use instance credentials:
 | `ARR_CREDENTIAL_MASTER_KEY_VERSION` | Active key version label           |
 | `ARR_CREDENTIAL_PREVIOUS_KEYS`      | Optional JSON map for key rotation |
 
+`ARR_CREDENTIAL_MASTER_KEYS` is a legacy name for
+`ARR_CREDENTIAL_PREVIOUS_KEYS`. It is read only when
+`ARR_CREDENTIAL_PREVIOUS_KEYS` is unset.
+
 Treat the master key like any other secret. Load it from a secret manager or
 `.env` file excluded from version control.
+
+## Passkeys (WebAuthn)
+
+By default the passkey relying party is derived from each request, so it
+works behind a reverse proxy without extra setup. Set these only to pin it:
+
+| Variable                         | Default        | Description                                                                                                      |
+| -------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `WEBAUTHN_RP_ID`                 | request host   | Relying-party ID (a hostname, no port). Pin it when the browser-facing host differs from the `Host` Praxrr sees. |
+| `WEBAUTHN_ORIGIN`                | request origin | Comma-separated allowed origins, for example `https://praxrr.example.com,http://192.168.1.10:6868`.              |
+| `WEBAUTHN_RP_NAME`               | `Praxrr`       | Name shown in the browser's passkey prompt.                                                                      |
+| `WEBAUTHN_CHALLENGE_TTL_SECONDS` | `300`          | How long a registration or sign-in challenge stays valid. Invalid or non-positive values fall back to `300`.     |
 
 ## Observability
 

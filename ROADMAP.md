@@ -296,7 +296,7 @@ WASM Plugin System status: Phase-1 foundation #35 shipped in
 worker timeout and denied Extism HTTP/WASI paths worked, but the JavaScript SDK has no active
 cancel/fuel API and its `maxPages` setting does not cap guest-owned linear memory. No executor or
 runtime dependency was added; `UnavailablePluginExecutor` remains the only production executor and
-`PLUGINS_ENABLED` remains default OFF. Runtime delivery is blocked on a separately approved backend
+plugins remain default OFF (the DB-backed **Enable plugins** control; legacy `PLUGINS_ENABLED` is seed-only). Runtime delivery is blocked on a separately approved backend
 that proves cancellation, deterministic fuel, total guest-memory bounds, denied I/O, cleanup, and
 the supported compiled-artifact matrix. The Sync observe wiring (#263) is now implemented behind the
 flag ([#269](https://github.com/yandy-r/praxrr/pull/269)) — the two observe points fire from their real

@@ -100,7 +100,7 @@ source assertions rather than editing that shared test concurrently.
 
 11. **T11 Documentation — Parallel-safe after behavior passes**
     - Files: `ROADMAP.md`,
-      `docs/internal-docs/automation-transparency-audit.md`.
+      `docs/internal/automation-transparency-audit.md`.
     - Mark #239 implemented and close the audit gap only after focused tests
       pass.
 
