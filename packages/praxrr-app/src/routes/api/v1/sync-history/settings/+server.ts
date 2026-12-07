@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { syncHistorySettingsQueries, type UpdateSyncHistorySettingsInput } from '$db/queries/syncHistorySettings.ts';
-import { scheduleSyncHistoryCleanup } from '$jobs/init.ts';
-import { toSyncHistorySettingsResponse } from '$sync/syncHistory/responses.ts';
-import { logger } from '$logger/logger.ts';
+import { syncHistorySettingsQueries, type UpdateSyncHistorySettingsInput } from '#db/queries/syncHistorySettings.ts';
+import { scheduleSyncHistoryCleanup } from '#jobs/init.ts';
+import { toSyncHistorySettingsResponse } from '#sync/syncHistory/responses.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 

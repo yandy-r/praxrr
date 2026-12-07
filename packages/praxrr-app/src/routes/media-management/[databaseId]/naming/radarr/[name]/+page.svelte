@@ -1,8 +1,8 @@
 <script lang="ts">
-  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
+  import EntityBundleActions from '#ui/bundles/EntityBundleActions.svelte';
   import RadarrNamingForm from '../../components/RadarrNamingForm.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
   import type { PageData } from './$types';
 
   export let data: PageData;

@@ -2,14 +2,14 @@ import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
 import { executeSyncJob } from './arrSync.ts';
 import { classifyJobFailure, FAILURE_COPY } from '../evidence.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { runPool } from '$utils/concurrency/runPool.ts';
-import { notifyCanaryFailed, notifyCanaryPromoted } from '$sync/canary/notify.ts';
-import type { CanaryInstanceResult, CanaryTarget } from '$sync/canary/types.ts';
-import type { SectionType } from '$sync/types.ts';
-import { logger } from '$logger/logger.ts';
-import { publishCanaryUpdated } from '$lib/server/events/publish.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { runPool } from '#utils/concurrency/runPool.ts';
+import { notifyCanaryFailed, notifyCanaryPromoted } from '#sync/canary/notify.ts';
+import type { CanaryInstanceResult, CanaryTarget } from '#sync/canary/types.ts';
+import type { SectionType } from '#sync/types.ts';
+import { logger } from '#logger/logger.ts';
+import { publishCanaryUpdated } from '#lib/server/events/publish.ts';
 
 /**
  * Canary rollout handler (issue #19).

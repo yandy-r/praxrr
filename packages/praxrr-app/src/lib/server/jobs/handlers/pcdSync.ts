@@ -1,11 +1,11 @@
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdManager } from '$pcd/index.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdManager } from '#pcd/index.ts';
 import { calculateNextRunFromMinutes } from '../scheduleUtils.ts';
-import { logger } from '$logger/logger.ts';
-import { isGitFetchError, type GitFetchFailureKind } from '$utils/git/errors.ts';
-import { isPcdValidationError } from '$pcd/core/errors.ts';
+import { logger } from '#logger/logger.ts';
+import { isGitFetchError, type GitFetchFailureKind } from '#utils/git/errors.ts';
+import { isPcdValidationError } from '#pcd/core/errors.ts';
 
 /** Pre-authored recovery for a fetch rejected by the remote (revoked/expired token). */
 export const PCD_TOKEN_RECOVERY =

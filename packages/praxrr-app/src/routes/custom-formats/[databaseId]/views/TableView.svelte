@@ -1,17 +1,17 @@
 <script lang="ts">
   import { ClipboardCopy, DatabaseZap } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import Table from '$ui/table/Table.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import SourceBadge from '$ui/badge/SourceBadge.svelte';
-  import type { Column } from '$ui/table/types';
-  import type { CustomFormatTableRow } from '$shared/pcd/display.ts';
-  import type { SourceRef } from '$shared/sources/types.ts';
-  import { getArrAppMetadata, type ArrAppType, type ArrConditionTargetType } from '$shared/arr/capabilities.ts';
+  import Table from '#ui/table/Table.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import SourceBadge from '#ui/badge/SourceBadge.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { CustomFormatTableRow } from '#shared/pcd/display.ts';
+  import type { SourceRef } from '#shared/sources/types.ts';
+  import { getArrAppMetadata, type ArrAppType, type ArrConditionTargetType } from '#shared/arr/capabilities.ts';
   import { Tag, FileText, Layers, FlaskConical, Copy, Download, Database } from 'lucide-svelte';
-  import { parseMarkdownInline } from '$shared/markdown/markdown.ts';
-  import { sortConditions } from '$shared/pcd/conditions';
-  import { locallyModifiedBadgeHtml } from '$ui/badge/locallyModified.ts';
+  import { parseMarkdownInline } from '#shared/markdown/markdown.ts';
+  import { sortConditions } from '#shared/pcd/conditions.ts';
+  import { locallyModifiedBadgeHtml } from '#ui/badge/locallyModified.ts';
 
   export let formats: CustomFormatTableRow[];
   export let sources: SourceRef[] = [];

@@ -11,17 +11,17 @@
  *    newly `conflicted`. Otherwise restore the snapshot and fail closed with a 409.
  */
 
-import { withOpCreationRecorder, type CreatedOpRecord } from '$db/opCreationRecorder.ts';
+import { withOpCreationRecorder, type CreatedOpRecord } from '#db/opCreationRecorder.ts';
 import {
   databaseInstancesQueries,
   disableDatabaseInstance,
   type DatabaseInstance,
-} from '$db/queries/databaseInstances.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { logger } from '$logger/logger.ts';
-import { uuid } from '$shared/utils/uuid.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
+} from '#db/queries/databaseInstances.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { logger } from '#logger/logger.ts';
+import { uuid } from '#shared/utils/uuid.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
 import { dropOp } from '../conflicts/overrideUtils.ts';
 import { compile, invalidate, withAutoOverrideSuppressed } from '../database/compiler.ts';
 import { getCache } from '../database/registry.ts';
@@ -147,7 +147,7 @@ function requireReadyDatabase(databaseId: number): DatabaseInstance {
 }
 
 /**
- * Dynamic import is required: `conflicts/override.ts` imports `$pcd/index.ts`, which re-exports this
+ * Dynamic import is required: `conflicts/override.ts` imports `#pcd/index.ts`, which re-exports this
  * module, so a static import would create a load-order cycle (same pattern as `database/compiler.ts`).
  */
 async function withLock<T>(databaseId: number, fn: () => Promise<T>): Promise<T> {

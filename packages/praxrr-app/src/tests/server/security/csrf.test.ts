@@ -6,8 +6,8 @@
  */
 
 import { assertEquals } from '@std/assert';
-import { csrfGuard, isCrossOriginMutation, resolveExpectedOrigins } from '$lib/server/security/csrf.ts';
-import { normalizeOrigin, parseTrustedOrigins } from '$lib/shared/security/origin.ts';
+import { csrfGuard, isCrossOriginMutation, resolveExpectedOrigins } from '#lib/server/security/csrf.ts';
+import { normalizeOrigin, parseTrustedOrigins } from '#lib/shared/security/origin.ts';
 
 const LISTENER = 'http://praxrr:6868';
 const PUBLIC = 'https://praxrr.example.com';

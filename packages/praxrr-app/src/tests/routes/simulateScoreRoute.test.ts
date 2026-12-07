@@ -6,8 +6,8 @@ import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
 
 Deno.env.set('PARSER_HOST', '127.0.0.1');
 
@@ -15,16 +15,16 @@ const PCD_SCHEMA_SQL_PATH = new URL('../../../../praxrr-schema/ops/0.schema.sql'
 const PCD_SCHEMA_SQL = Deno.readTextFileSync(PCD_SCHEMA_SQL_PATH);
 const PARSER_PORT = 57129;
 Deno.env.set('PARSER_PORT', PARSER_PORT.toString());
-const { deleteCache, setCache } = await import('$pcd/database/registry.ts');
-const { parsedReleaseCacheQueries } = await import('$db/queries/parsedReleaseCache.ts');
-const { patternMatchCacheQueries } = await import('$db/queries/patternMatchCache.ts');
-const { trashGuideManager } = await import('$lib/server/trashguide/manager.ts');
-const { trashGuideEntityCacheQueries } = await import('$db/queries/trashGuideEntityCache.ts');
-const { trashGuideSourcesQueries } = await import('$db/queries/trashGuideSources.ts');
-const { trashIdMappingsQueries } = await import('$db/queries/trashIdMappings.ts');
+const { deleteCache, setCache } = await import('#pcd/database/registry.ts');
+const { parsedReleaseCacheQueries } = await import('#db/queries/parsedReleaseCache.ts');
+const { patternMatchCacheQueries } = await import('#db/queries/patternMatchCache.ts');
+const { trashGuideManager } = await import('#lib/server/trashguide/manager.ts');
+const { trashGuideEntityCacheQueries } = await import('#db/queries/trashGuideEntityCache.ts');
+const { trashGuideSourcesQueries } = await import('#db/queries/trashGuideSources.ts');
+const { trashIdMappingsQueries } = await import('#db/queries/trashIdMappings.ts');
 
 const scoreRouteModule = await import('../../routes/api/v1/simulate/score/+server.ts');
-const parserClientModule = await import('$lib/server/utils/arr/parser/client.ts');
+const parserClientModule = await import('#lib/server/utils/arr/parser/client.ts');
 const parserParserState = await createParserStub(PARSER_PORT);
 
 interface InMemoryResponseCacheFixture {

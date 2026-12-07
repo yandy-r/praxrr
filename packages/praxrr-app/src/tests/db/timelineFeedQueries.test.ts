@@ -1,12 +1,12 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { timelineFeedQueries } from '$db/queries/timelineFeed.ts';
-import { timelineAnnotationQueries } from '$db/queries/timelineAnnotations.ts';
-import type { TimelineFilters } from '$server/timeline/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { timelineFeedQueries } from '#db/queries/timelineFeed.ts';
+import { timelineAnnotationQueries } from '#db/queries/timelineAnnotations.ts';
+import type { TimelineFilters } from '#server/timeline/types.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file, run the full migration chain (so every source

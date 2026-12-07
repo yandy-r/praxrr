@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { ARR_CONDITION_TARGET_OPTIONS } from '$shared/arr/capabilities.ts';
-  import type { ArrType } from '$shared/pcd/types.ts';
-  import type { NavShell } from '$shared/navigation/types.ts';
-  import { navScope } from '$stores/navScope.ts';
+  import { ARR_CONDITION_TARGET_OPTIONS } from '#shared/arr/capabilities.ts';
+  import type { ArrType } from '#shared/pcd/types.ts';
+  import type { NavShell } from '#shared/navigation/types.ts';
+  import { navScope } from '#stores/navScope.ts';
 
   export let navShell: NavShell | undefined = undefined;
 

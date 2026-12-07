@@ -4,7 +4,7 @@
  * Event payloads are serialized with `JSON.stringify`, which escapes newlines inside values, so a
  * payload can never terminate its own `data:` line and inject an extra frame.
  */
-import type { LiveEvent } from '$shared/events/types.ts';
+import type { LiveEvent } from '#shared/events/types.ts';
 
 const encoder = new TextEncoder();
 

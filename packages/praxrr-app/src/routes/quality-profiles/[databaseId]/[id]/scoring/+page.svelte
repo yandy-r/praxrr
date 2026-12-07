@@ -1,14 +1,14 @@
 <script lang="ts">
   import { Info, Save, Loader2 } from 'lucide-svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import { getPersistentSearchStore, type SearchStore } from '$lib/client/stores/search';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import { getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import { onMount, tick } from 'svelte';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { enhance } from '$app/forms';
-  import { current, isDirty, initEdit, update } from '$lib/client/stores/dirty';
-  import { alertStore } from '$alerts/store';
-  import type { CustomFormatScoring } from '$shared/pcd/display.ts';
+  import { current, isDirty, initEdit, update } from '#lib/client/stores/dirty.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import type { CustomFormatScoring } from '#shared/pcd/display.ts';
   import type { PageData } from './$types';
   import SimulateButton from './components/SimulateButton.svelte';
   import ScoringDisplay from './components/ScoringDisplay.svelte';

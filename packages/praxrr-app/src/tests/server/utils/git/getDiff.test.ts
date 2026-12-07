@@ -1,5 +1,5 @@
 import { assertEquals, assertStringIncludes } from '@std/assert';
-import { getDiff } from '$utils/git/read.ts';
+import { getDiff } from '#utils/git/read.ts';
 
 async function withRepo(fn: (repo: string, git: (...args: string[]) => Promise<void>) => Promise<void>) {
   const repo = await Deno.makeTempDir();

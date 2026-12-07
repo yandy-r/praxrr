@@ -1,10 +1,10 @@
 import { db } from '../db.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import {
   decryptArrInstanceApiKey,
   deriveArrInstanceApiKeyFingerprint,
   encryptArrInstanceApiKey,
-} from '$server/utils/encryption/arr-credentials.ts';
+} from '#server/utils/encryption/arr-credentials.ts';
 import type { Migration } from '../migrations.ts';
 
 /**

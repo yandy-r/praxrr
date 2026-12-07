@@ -1,7 +1,7 @@
 import { assert, assertEquals } from '@std/assert';
 import { parse } from '@std/yaml';
-import type { components } from '$api/v1.d.ts';
-import { JOB_TYPES } from '$jobs/queueTypes.ts';
+import type { components } from '#api/v1.d.ts';
+import { JOB_TYPES } from '#jobs/queueTypes.ts';
 import {
   LIVE_EVENT_TYPES,
   type LiveCanaryUpdatedEvent,
@@ -14,7 +14,7 @@ import {
   type LiveResyncEvent,
   type LiveSessionExpiredEvent,
   type LiveSyncRecordedEvent,
-} from '$shared/events/types.ts';
+} from '#shared/events/types.ts';
 
 type Schemas = components['schemas'];
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;

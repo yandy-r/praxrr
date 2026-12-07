@@ -2,16 +2,16 @@
 /// <reference path="../../app.d.ts" />
 
 import { assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import type { ArrSyncSection, JobType } from '$jobs/queueTypes.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import type { ArrSyncSection, JobType } from '#jobs/queueTypes.ts';
 import { load } from '../../routes/arr/[id]/sync/+page.server.ts';
 
 type LoadEvent = Parameters<typeof load>[0];

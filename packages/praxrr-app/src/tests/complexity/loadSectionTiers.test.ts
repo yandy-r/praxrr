@@ -1,8 +1,8 @@
 import { assertEquals } from '@std/assert';
-import { userComplexityTiersQueries, type UserComplexityTier } from '$db/queries/user_complexity_tiers.ts';
-import { loadSectionTiers } from '$lib/server/complexity/loadSectionTiers.ts';
-import { CF_CONDITIONS, CF_SCORING, type SectionKey } from '$shared/disclosure/sectionKeys.ts';
-import type { ComplexityTier } from '$shared/complexity/tiers.ts';
+import { userComplexityTiersQueries, type UserComplexityTier } from '#db/queries/user_complexity_tiers.ts';
+import { loadSectionTiers } from '#lib/server/complexity/loadSectionTiers.ts';
+import { CF_CONDITIONS, CF_SCORING, type SectionKey } from '#shared/disclosure/sectionKeys.ts';
+import type { ComplexityTier } from '#shared/complexity/tiers.ts';
 
 type Restore = () => void;
 type TierListQuery = (userId: number) => UserComplexityTier[];

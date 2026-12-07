@@ -1,7 +1,7 @@
-import { withOpCreationRecorder, type CreatedOpRecord } from '$db/opCreationRecorder.ts';
-import { databaseInstancesQueries, disableDatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { logger } from '$logger/logger.ts';
+import { withOpCreationRecorder, type CreatedOpRecord } from '#db/opCreationRecorder.ts';
+import { databaseInstancesQueries, disableDatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { logger } from '#logger/logger.ts';
 import { withDatabaseOverrideLock } from '../conflicts/override.ts';
 import { compile, invalidate, withAutoOverrideSuppressed } from '../database/compiler.ts';
 import { isFailedWriteResult } from './importEntityWrite.ts';

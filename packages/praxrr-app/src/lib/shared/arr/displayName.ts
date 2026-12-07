@@ -1,5 +1,5 @@
-import { isArrAppType, getArrAppMetadata } from '$shared/arr/capabilities.ts';
-import type { SourceKind } from '$shared/sources/types.ts';
+import { isArrAppType, getArrAppMetadata } from '#shared/arr/capabilities.ts';
+import type { SourceKind } from '#shared/sources/types.ts';
 
 /**
  * Capitalize the first letter of a string.

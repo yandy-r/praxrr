@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { validatePortableData } from '$pcd/entities/validate.ts';
+import { validatePortableData } from '#pcd/entities/validate.ts';
 
 Deno.test('validatePortableData: accepts valid lidarr_naming payload', () => {
   const result = validatePortableData('lidarr_naming', {

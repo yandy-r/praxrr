@@ -2,7 +2,7 @@
  * Export preview and form action result types for the database changes page.
  */
 
-import type { GitStatus } from '$utils/git/types';
+import type { GitStatus } from '#utils/git/types.ts';
 
 export type ExportPreflightChecks = {
   repoExists: boolean;

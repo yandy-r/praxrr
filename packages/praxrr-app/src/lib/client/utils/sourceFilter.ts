@@ -1,5 +1,5 @@
 import { browser } from '$app/env';
-import type { SourceRef, SourceKind } from '$shared/sources/types.ts';
+import type { SourceRef, SourceKind } from '#shared/sources/types.ts';
 
 type SourceFilterKey = `${SourceRef['type']}:${number}`;
 export type SourceFilterSelection = SourceFilterKey[];

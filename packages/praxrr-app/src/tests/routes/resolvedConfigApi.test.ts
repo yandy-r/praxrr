@@ -6,9 +6,9 @@ import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 // Value import (not `import type`) -- Task 3.1's layer=base/user fixtures patch
 // `PCDCache.prototype.buildReadOnly`, which needs the class itself, not just its type.
-import { PCDCache, COMPARE_MAX_INSTANCES } from '$pcd/index.ts';
-import type { CompareAcrossInstancesInput } from '$pcd/index.ts';
-import { setCache, deleteCache } from '$pcd/database/registry.ts';
+import { PCDCache, COMPARE_MAX_INSTANCES } from '#pcd/index.ts';
+import type { CompareAcrossInstancesInput } from '#pcd/index.ts';
+import { setCache, deleteCache } from '#pcd/database/registry.ts';
 import { GET as GET_LIST } from '../../routes/api/v1/pcd/[databaseId]/resolved/[entityType]/+server.ts';
 import { GET as GET_NAMED } from '../../routes/api/v1/pcd/[databaseId]/resolved/[entityType]/[name]/+server.ts';
 import {
@@ -19,24 +19,24 @@ import {
   _compareDependencies,
   GET as GET_COMPARE,
 } from '../../routes/api/v1/pcd/[databaseId]/resolved/[entityType]/[name]/compare/+server.ts';
-import type { components } from '$api/v1.d.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import type { PcdOp, UpdatePcdOpInput } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { CreatePcdOpHistoryInput, PcdOpHistory, PcdOpHistoryWithOp } from '$db/queries/pcdOpHistory.ts';
+import type { components } from '#api/v1.d.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import type { PcdOp, UpdatePcdOpInput } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { CreatePcdOpHistoryInput, PcdOpHistory, PcdOpHistoryWithOp } from '#db/queries/pcdOpHistory.ts';
 import {
   PREVIEW_CREATE_RATE_LIMIT_MAX_REQUESTS,
   registerPreviewCreateAttempt,
   resetPreviewCreateRateLimitForTests,
-} from '$sync/preview/limits.ts';
-import { DEFAULT_RATE_LIMIT_MAX_REQUESTS, resetRateLimitForTests } from '$utils/rateLimit.ts';
-import { logger } from '$logger/logger.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
+} from '#sync/preview/limits.ts';
+import { DEFAULT_RATE_LIMIT_MAX_REQUESTS, resetRateLimitForTests } from '#utils/rateLimit.ts';
+import { logger } from '#logger/logger.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
 import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 type ListGetEvent = Parameters<typeof GET_LIST>[0];

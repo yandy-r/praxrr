@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import { parseTrashGuideSourceArrType, type TrashGuideSourceArrType } from '$lib/server/trashguide/types.ts';
+import { parseTrashGuideSourceArrType, type TrashGuideSourceArrType } from '#lib/server/trashguide/types.ts';
 
 const DEFAULT_BRANCH = 'master';
 const DEFAULT_SCORE_PROFILE = 'default';

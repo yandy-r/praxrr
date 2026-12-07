@@ -1,16 +1,16 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
-  import { MP_TYPE_SELECTION } from '$shared/disclosure/sectionKeys';
-  import { alertStore } from '$alerts/store';
-  import { current, isDirty, initCreate, initEdit, update, markClean } from '$lib/client/stores/dirty';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Card from '#ui/card/Card.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
+  import { MP_TYPE_SELECTION } from '#shared/disclosure/sectionKeys.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { current, isDirty, initCreate, initEdit, update, markClean } from '#lib/client/stores/dirty.ts';
   import { Save, Trash2, Loader2 } from 'lucide-svelte';
 
   interface MetadataProfileTypeToggle {

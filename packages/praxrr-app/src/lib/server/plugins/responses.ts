@@ -6,9 +6,9 @@
  * cannot cross the HTTP or MCP boundary by structural spread.
  */
 
-import type { components } from '$api/v1.d.ts';
-import { pluginRegistryQueries, type PluginRegistryRecord } from '$db/queries/pluginRegistry.ts';
-import type { PluginManifest } from '$shared/plugins/index.ts';
+import type { components } from '#api/v1.d.ts';
+import { pluginRegistryQueries, type PluginRegistryRecord } from '#db/queries/pluginRegistry.ts';
+import type { PluginManifest } from '#shared/plugins/index.ts';
 import { isPluginsEnabled, persistPluginsEnabled } from './featureFlag.ts';
 import { pluginHost } from './host.ts';
 

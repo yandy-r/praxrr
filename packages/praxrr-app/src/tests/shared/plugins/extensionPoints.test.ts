@@ -20,7 +20,7 @@ import {
   listExtensionPoints,
   PLUGIN_API_VERSION,
   wiredObservePoints,
-} from '$shared/plugins/index.ts';
+} from '#shared/plugins/index.ts';
 
 const WIRED_POINT_IDS = ['config.profileCompiled.observe', 'sync.previewComputed.observe'];
 

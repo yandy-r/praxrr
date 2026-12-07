@@ -1,7 +1,7 @@
 import type { Cookies } from '@sveltejs/kit';
-import { config } from '$config';
-import type { SessionRequestContext } from '$shared/security/types.ts';
-import { resolveCookieSecure, resolveSessionTransport } from '$lib/server/security/sessionTransport.ts';
+import { config } from '#config';
+import type { SessionRequestContext } from '#shared/security/types.ts';
+import { resolveCookieSecure, resolveSessionTransport } from '#lib/server/security/sessionTransport.ts';
 
 export const SESSION_COOKIE_HTTPONLY = true;
 export const SESSION_COOKIE_SAMESITE = 'lax' as const;

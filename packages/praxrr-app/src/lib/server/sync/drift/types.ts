@@ -4,12 +4,12 @@
  * Drift detection is a scheduled/on-demand consumer of the sync preview engine
  * (`generatePreview`) that persists the resulting `EntityChange[]` as a latest-state,
  * one-row-per-instance drift record. These types describe the drift service surface;
- * the persisted DB row shapes live co-located in `$db/queries/driftStatus.ts`.
+ * the persisted DB row shapes live co-located in `#db/queries/driftStatus.ts`.
  *
  * See docs/internal/archive/plans/drift-detection/design.md.
  */
 
-import type { FieldChange, SyncPreviewArrType, SyncPreviewSection } from '$sync/preview/types.ts';
+import type { FieldChange, SyncPreviewArrType, SyncPreviewSection } from '#sync/preview/types.ts';
 
 /**
  * Stored per-instance drift status. `never-checked` is a summary-only synthesized value

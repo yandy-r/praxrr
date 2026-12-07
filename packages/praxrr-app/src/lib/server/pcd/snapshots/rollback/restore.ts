@@ -11,14 +11,14 @@
  * reversible.
  */
 
-import { db } from '$db/db.ts';
-import { pcdSnapshotQueries } from '$db/queries/pcdSnapshots.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { rollbackQueries } from '$db/queries/pcdRollbacks.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { logger } from '$logger/logger.ts';
-import { uuid } from '$shared/utils/uuid.ts';
+import { db } from '#db/db.ts';
+import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { rollbackQueries } from '#db/queries/pcdRollbacks.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { logger } from '#logger/logger.ts';
+import { uuid } from '#shared/utils/uuid.ts';
 import { compile } from '../../database/compiler.ts';
 import { computeOpsMetadata, computePublishedOpIds, computeStateHash } from '../fingerprint.ts';
 import { snapshotPublishedOpIds, verifySnapshot } from '../reconstruct.ts';

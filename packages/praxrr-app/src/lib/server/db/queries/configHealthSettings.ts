@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import { CRITERION_IDS, DEFAULT_CRITERIA, type CriterionConfig, type CriterionId } from '$shared/health/index.ts';
+import { CRITERION_IDS, DEFAULT_CRITERIA, type CriterionConfig, type CriterionId } from '#shared/health/index.ts';
 
 /**
  * Raw row shape for config_health_settings (singleton, id = 1). `criteria` is a JSON string on disk.

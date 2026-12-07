@@ -1,11 +1,11 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import type { LidarrClient } from '$utils/arr/clients/lidarr.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import type { RadarrClient } from '$utils/arr/clients/radarr.ts';
-import type { SonarrClient } from '$utils/arr/clients/sonarr.ts';
+import type { components } from '#api/v1.d.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import type { LidarrClient } from '#utils/arr/clients/lidarr.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import type { RadarrClient } from '#utils/arr/clients/radarr.ts';
+import type { SonarrClient } from '#utils/arr/clients/sonarr.ts';
 import {
   decodeSonarrFlags,
   groupRadarrReleases,
@@ -13,9 +13,9 @@ import {
   sanitizeIndexerName,
   titleSimilarity,
   type GroupedRelease,
-} from '$utils/arr/releaseImport.ts';
-import type { ArrType, LidarrRelease } from '$utils/arr/types.ts';
-import { logger } from '$logger/logger.ts';
+} from '#utils/arr/releaseImport.ts';
+import type { ArrType, LidarrRelease } from '#utils/arr/types.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 

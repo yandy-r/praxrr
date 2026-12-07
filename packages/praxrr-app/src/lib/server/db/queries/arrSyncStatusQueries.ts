@@ -4,8 +4,8 @@
  */
 
 import { db } from '../db.ts';
-import { GENERIC_SYNC_ERROR_TEXT, toSafeSyncErrorText } from '$sync/syncHistoryFailure.ts';
-import type { ArrType } from '$shared/pcd/types.ts';
+import { GENERIC_SYNC_ERROR_TEXT, toSafeSyncErrorText } from '#sync/syncHistoryFailure.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
 import { type SyncTrigger, normalizeTrigger, type SyncConfigStatus, type ReviewedSyncClaim } from './arrSyncTypes.ts';
 import {
   reviewedSyncClaimRows,

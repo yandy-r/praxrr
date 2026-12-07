@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Check, CircleAlert } from 'lucide-svelte';
-  import Score from '$ui/arr/Score.svelte';
-  import CustomFormatBadge from '$ui/arr/CustomFormatBadge.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { RadarrLibraryItem } from '$utils/arr/types.ts';
-  import type { Column } from '$ui/table/types';
+  import Score from '#ui/arr/Score.svelte';
+  import CustomFormatBadge from '#ui/arr/CustomFormatBadge.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { RadarrLibraryItem } from '#utils/arr/types.ts';
+  import type { Column } from '#ui/table/types.ts';
 
   export let row: RadarrLibraryItem;
   export let column: Column<RadarrLibraryItem>;

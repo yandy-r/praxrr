@@ -1,10 +1,10 @@
 import { assert, assertEquals } from '@std/assert';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { jobQueueQueries, type CreateJobQueueInput } from '$db/queries/jobQueue.ts';
-import { jobRunHistoryQueries } from '$db/queries/jobRunHistory.ts';
-import { trashGuideSourcesQueries, type TrashGuideSource } from '$db/queries/trashGuideSources.ts';
-import type { JobQueueRecord, TrashGuideSyncJobPayload, TrashGuideSyncRunEvidence } from '$jobs/queueTypes.ts';
-import { enqueueManualTrashGuideSourceSync, getTrashGuideSyncStatus } from '$jobs/helpers/trashGuideSyncQueue.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { jobQueueQueries, type CreateJobQueueInput } from '#db/queries/jobQueue.ts';
+import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
+import { trashGuideSourcesQueries, type TrashGuideSource } from '#db/queries/trashGuideSources.ts';
+import type { JobQueueRecord, TrashGuideSyncJobPayload, TrashGuideSyncRunEvidence } from '#jobs/queueTypes.ts';
+import { enqueueManualTrashGuideSourceSync, getTrashGuideSyncStatus } from '#jobs/helpers/trashGuideSyncQueue.ts';
 
 type Restore = () => void;
 

@@ -1,18 +1,18 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import type { JobQueueRecord } from '$jobs/queueTypes.ts';
-import { EventBus, eventBus, randomBootId, type LiveEventEnvelope } from '$lib/server/events/bus.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import type { JobQueueRecord } from '#jobs/queueTypes.ts';
+import { EventBus, eventBus, randomBootId, type LiveEventEnvelope } from '#lib/server/events/bus.ts';
 import {
   _jobBase,
   publishCanaryUpdated,
   publishJobFinished,
   publishJobQueued,
   publishJobRunning,
-} from '$lib/server/events/publish.ts';
-import type { LiveDomainEvent } from '$shared/events/types.ts';
+} from '#lib/server/events/publish.ts';
+import type { LiveDomainEvent } from '#shared/events/types.ts';
 
 const FORBIDDEN_KEYS = ['error', 'payload', 'stateToken', 'nextToken', 'canaryError', 'url', 'apiKey'] as const;
 

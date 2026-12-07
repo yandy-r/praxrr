@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import {
   buildPendingConflictIndex,
   computeUserOverrides,
@@ -9,9 +9,9 @@ import {
   readEntityOrNull,
   readResolvedEntity,
   withBaseOnlyCache,
-} from '$pcd/index.ts';
-import { isArrAppType } from '$shared/arr/capabilities.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
+} from '#pcd/index.ts';
+import { isArrAppType } from '#shared/arr/capabilities.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
 import {
   isKnownResolvedEntityType,
   mapResolvedErrorToResponse,

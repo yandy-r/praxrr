@@ -1,8 +1,8 @@
 import { db } from '../db.ts';
-import { isArrAppType } from '$shared/arr/capabilities.ts';
-import type { JobRunStatus } from '$jobs/queueTypes.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
-import type { StartupPullRunStatus } from '$lib/server/pull/startup/types.ts';
+import { isArrAppType } from '#shared/arr/capabilities.ts';
+import type { JobRunStatus } from '#jobs/queueTypes.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
+import type { StartupPullRunStatus } from '#lib/server/pull/startup/types.ts';
 
 interface StartupPullRunRow {
   id: string;

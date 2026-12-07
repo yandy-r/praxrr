@@ -3,13 +3,13 @@
  * Transforms PCD quality profile data to arr API format
  */
 
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import type {
   ArrLanguage,
   ArrQualityProfileItem,
   ArrQualityProfilePayload,
   QualityProfileFormatItem,
-} from '$arr/types.ts';
+} from '#arr/types.ts';
 import {
   getAllQualities,
   getLanguageForProfile,

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { alertStore } from '$alerts/store';
-  import { current } from '$lib/client/stores/dirty';
+  import { alertStore } from '#alerts/store.ts';
+  import { current } from '#lib/client/stores/dirty.ts';
   import InstanceForm from '../../arr/components/InstanceForm.svelte';
-  import Button from '$ui/button/Button.svelte';
+  import Button from '#ui/button/Button.svelte';
   import { ArrowRight, Wifi, Loader2, CheckCircle2 } from 'lucide-svelte';
   import type { ActionData, PageData } from './$types';
 

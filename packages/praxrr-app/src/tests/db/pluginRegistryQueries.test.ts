@@ -1,9 +1,9 @@
 import { assert, assertEquals, assertExists, assertRejects, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { PLUGIN_REGISTRY_TOMBSTONE_LIMIT, pluginRegistryQueries } from '$db/queries/pluginRegistry.ts';
-import type { PluginManifest } from '$shared/plugins/index.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { PLUGIN_REGISTRY_TOMBSTONE_LIMIT, pluginRegistryQueries } from '#db/queries/pluginRegistry.ts';
+import type { PluginManifest } from '#shared/plugins/index.ts';
 
 /** Run each assertion against a fresh database after the complete registered migration chain. */
 function migratedTest(name: string, fn: () => Promise<void> | void): void {

@@ -1,17 +1,17 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import InfoModal from '$ui/modal/InfoModal.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import { alertStore } from '$alerts/store';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import InfoModal from '#ui/modal/InfoModal.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import { alertStore } from '#alerts/store.ts';
   import { Save, Trash2, Info } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
-  import type { LidarrNamingRow } from '$shared/pcd/display.ts';
-  import { SONARR_COLON_REPLACEMENT_OPTIONS } from '$shared/pcd/mediaManagement.ts';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
+  import type { LidarrNamingRow } from '#shared/pcd/display.ts';
+  import { SONARR_COLON_REPLACEMENT_OPTIONS } from '#shared/pcd/mediaManagement.ts';
 
   interface LidarrNamingFormData {
     name: string;

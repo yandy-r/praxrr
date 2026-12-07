@@ -1,6 +1,6 @@
 import { assertEquals, assertExists } from '@std/assert';
-import type { PCDCache } from '$pcd/index.ts';
-import { getLidarrDefaults, getRadarrDefaults, getSonarrDefaults } from '$pcd/entities/mediaManagement/naming/read.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { getLidarrDefaults, getRadarrDefaults, getSonarrDefaults } from '#pcd/entities/mediaManagement/naming/read.ts';
 import { type CacheFixture, createCacheFixture as createPcdCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 type NamingArrType = 'radarr' | 'sonarr' | 'lidarr';

@@ -5,12 +5,12 @@
  * entity already reflects the exported change, so their SQL is replayed again and the
  * local cache stops silently reverting published changes.
  */
-import { pcdOpsQueries, EXPORT_BATCH_METADATA_KEY, type PcdOp } from '$db/queries/pcdOps.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { logger } from '$logger/logger.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { formatDeterministicYaml } from '$pcd/migration/yamlFormatter.ts';
-import { serializeEntityPortable } from '$pcd/migration/converter.ts';
+import { pcdOpsQueries, EXPORT_BATCH_METADATA_KEY, type PcdOp } from '#db/queries/pcdOps.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { logger } from '#logger/logger.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { formatDeterministicYaml } from '#pcd/migration/yamlFormatter.ts';
+import { serializeEntityPortable } from '#pcd/migration/converter.ts';
 import { buildExportSnapshotCache, parseOpMetadata } from './exportSnapshot.ts';
 import { parseOpLabelLabels, type EntityRef } from './snapshotEntityFiles.ts';
 

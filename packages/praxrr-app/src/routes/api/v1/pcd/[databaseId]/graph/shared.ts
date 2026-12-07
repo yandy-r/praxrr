@@ -3,20 +3,20 @@
  *
  * Shared helpers for the two `graph/**` route handlers (full graph, per-node impact):
  * the 4-value graph arrType guard, the bigint-sanitizing `json()` wrapper (re-exported
- * from the shared `$http` util), and a single typed error-to-response mapper. Not a route
+ * from the shared `#http` util), and a single typed error-to-response mapper. Not a route
  * module itself (no `+server.ts`/`load` export), so SvelteKit does not treat it as a
  * route -- safe to colocate under `graph/`.
  */
 
 import { json } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { isGraphDatabaseNotFoundError, isGraphNodeNotFoundError, isGraphValidationError } from '$pcd/index.ts';
-import type { GraphArrType } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
+import { isGraphDatabaseNotFoundError, isGraphNodeNotFoundError, isGraphValidationError } from '#pcd/index.ts';
+import type { GraphArrType } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
 
 // The dependency-graph routes return cache-derived (int64) payloads, same as
 // resolved-config -- share the single bigint-sanitizing wrapper.
-export { sanitizeBigInts } from '$http/sanitizeBigInts.ts';
+export { sanitizeBigInts } from '#http/sanitizeBigInts.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 

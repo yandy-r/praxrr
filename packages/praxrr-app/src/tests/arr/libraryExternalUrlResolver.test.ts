@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { resolveInstanceBrowserUrl } from '$shared/arr/instanceUrl.ts';
+import { resolveInstanceBrowserUrl } from '#shared/arr/instanceUrl.ts';
 
 const resolveLibraryBaseUrl = (instance: { url: string; external_url: string | null }): string => {
   return resolveInstanceBrowserUrl(instance).replace(/\/$/, '');

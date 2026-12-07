@@ -1,27 +1,27 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries, type ReviewedSyncClaim } from '$db/queries/arrSync.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import type { ArrInstanceCredentialIdentity } from '$arr/arrInstanceClients.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import { executeReviewedSyncJob, type ReviewedSyncExecutionDependencies } from '$jobs/handlers/arrSync.ts';
-import { driftSignature } from '$sync/drift/check.ts';
-import type { DriftEntityChange } from '$sync/drift/types.ts';
-import type { GeneratePreviewResult, GeneratePreviewWithReviewContextResult } from '$sync/preview/orchestrator.ts';
-import type { SyncPreviewCreateDependencies } from '$sync/preview/create.ts';
-import { resetPreviewCreateRateLimitForTests } from '$sync/preview/limits.ts';
-import { previewStore } from '$sync/preview/store.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries, type ReviewedSyncClaim } from '#db/queries/arrSync.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import type { ArrInstanceCredentialIdentity } from '#arr/arrInstanceClients.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import { executeReviewedSyncJob, type ReviewedSyncExecutionDependencies } from '#jobs/handlers/arrSync.ts';
+import { driftSignature } from '#sync/drift/check.ts';
+import type { DriftEntityChange } from '#sync/drift/types.ts';
+import type { GeneratePreviewResult, GeneratePreviewWithReviewContextResult } from '#sync/preview/orchestrator.ts';
+import type { SyncPreviewCreateDependencies } from '#sync/preview/create.ts';
+import { resetPreviewCreateRateLimitForTests } from '#sync/preview/limits.ts';
+import { previewStore } from '#sync/preview/store.ts';
 import type {
   SyncPreviewPreparedExecutionContext,
   SyncPreviewResult,
   SyncPreviewSection,
   SyncPreviewSectionMaterializedEvidence,
-} from '$sync/preview/types.ts';
-import type { SectionHandler, SectionType } from '$sync/types.ts';
+} from '#sync/preview/types.ts';
+import type { SectionHandler, SectionType } from '#sync/types.ts';
 import { _handleDriftReconcileRequest } from '../../../routes/api/v1/drift/[instanceId]/reconcile/+server.ts';
 import { _handleSyncPreviewCreateRequest } from '../../../routes/api/v1/sync/preview/+server.ts';
 import { _handleSyncPreviewApplyRequest } from '../../../routes/api/v1/sync/preview/[previewId]/apply/+server.ts';

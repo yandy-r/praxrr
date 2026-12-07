@@ -1,9 +1,9 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import { clickOutside } from '$lib/client/utils/clickOutside';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import type { TokenCategory } from '$shared/pcd/namingTokens.ts';
+  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import type { TokenCategory } from '#shared/pcd/namingTokens.ts';
 
   export let label: string;
   export let name: string;

@@ -1,7 +1,7 @@
 import { assertEquals, assertExists, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { arrSyncQueries, InvalidProfileSelectionError, type ProfileSelection } from '$db/queries/arrSync.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { arrSyncQueries, InvalidProfileSelectionError, type ProfileSelection } from '#db/queries/arrSync.ts';
 
 const DB_A = 1;
 const DB_B = 2;

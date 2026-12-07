@@ -1,11 +1,11 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { buildLocallyModifiedLookup, listLocallyModifiedEntities, listOverrides } from '$pcd/overrides/index.ts';
-import * as delayProfiles from '$pcd/entities/delayProfiles/index.ts';
-import * as regularExpressions from '$pcd/entities/regularExpressions/index.ts';
-import * as customFormats from '$pcd/entities/customFormats/index.ts';
-import { createTest } from '$pcd/entities/customFormats/tests/create.ts';
-import { resolveUserOpEntities } from '$pcd/overrides/identity.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
+import { buildLocallyModifiedLookup, listLocallyModifiedEntities, listOverrides } from '#pcd/overrides/index.ts';
+import * as delayProfiles from '#pcd/entities/delayProfiles/index.ts';
+import * as regularExpressions from '#pcd/entities/regularExpressions/index.ts';
+import * as customFormats from '#pcd/entities/customFormats/index.ts';
+import { createTest } from '#pcd/entities/customFormats/tests/create.ts';
+import { resolveUserOpEntities } from '#pcd/overrides/identity.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import {
   BASE_CUSTOM_FORMAT_NAME,
   BASE_DELAY_PROFILE_NAME,

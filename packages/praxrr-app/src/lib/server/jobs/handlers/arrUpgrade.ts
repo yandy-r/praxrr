@@ -1,13 +1,13 @@
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
-import { upgradeConfigsQueries } from '$db/queries/upgradeConfigs.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import type { FilterConfig } from '$shared/upgrades/filters.ts';
-import { processUpgradeConfig } from '$lib/server/upgrades/processor.ts';
+import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import type { FilterConfig } from '#shared/upgrades/filters.ts';
+import { processUpgradeConfig } from '#lib/server/upgrades/processor.ts';
 import { calculateCooldownUntil, calculateNextRunFromMinutes } from '../scheduleUtils.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import { classifyJobFailure } from '../evidence.ts';
-import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '$shared/arr/capabilities.ts';
+import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '#shared/arr/capabilities.ts';
 
 const upgradeRunHandler: JobHandler = async (job) => {
   const instanceId = Number(job.payload.instanceId);

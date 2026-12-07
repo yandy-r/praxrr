@@ -1,10 +1,10 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { enhance } from '$app/forms';
-  import { alertStore } from '$alerts/store';
-  import Button from '$ui/button/Button.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import AdvancedSection from '$ui/form/AdvancedSection.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import Button from '#ui/button/Button.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import AdvancedSection from '#ui/form/AdvancedSection.svelte';
   import { ArrowRight, Database, CheckCircle2 } from 'lucide-svelte';
   import type { ActionData, PageData } from './$types';
 

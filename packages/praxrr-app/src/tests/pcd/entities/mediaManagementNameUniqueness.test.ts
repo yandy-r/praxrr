@@ -5,21 +5,21 @@
  */
 
 import { assertEquals, assertExists, assertRejects } from '@std/assert';
-import type { PCDCache, WriteOptions, WriteResult } from '$pcd/index.ts';
-import { withWriterScope } from '$pcd/bundles/writerRedirect.ts';
-import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
-import { createLidarrNaming, createRadarrNaming } from '$pcd/entities/mediaManagement/naming/create.ts';
-import { getRadarrByName as readRadarrNaming } from '$pcd/entities/mediaManagement/naming/read.ts';
-import { updateRadarrNaming } from '$pcd/entities/mediaManagement/naming/update.ts';
+import type { PCDCache, WriteOptions, WriteResult } from '#pcd/index.ts';
+import { withWriterScope } from '#pcd/bundles/writerRedirect.ts';
+import { findNameConflict } from '#pcd/entities/nameUniqueness.ts';
+import { createLidarrNaming, createRadarrNaming } from '#pcd/entities/mediaManagement/naming/create.ts';
+import { getRadarrByName as readRadarrNaming } from '#pcd/entities/mediaManagement/naming/read.ts';
+import { updateRadarrNaming } from '#pcd/entities/mediaManagement/naming/update.ts';
 import {
   createLidarrMediaSettings,
   createRadarrMediaSettings,
-} from '$pcd/entities/mediaManagement/media-settings/create.ts';
-import { getRadarrByName as readRadarrMediaSettings } from '$pcd/entities/mediaManagement/media-settings/read.ts';
-import { updateRadarrMediaSettings } from '$pcd/entities/mediaManagement/media-settings/update.ts';
-import { createRadarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/create.ts';
-import { getRadarrByName as readRadarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
-import { updateRadarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/update.ts';
+} from '#pcd/entities/mediaManagement/media-settings/create.ts';
+import { getRadarrByName as readRadarrMediaSettings } from '#pcd/entities/mediaManagement/media-settings/read.ts';
+import { updateRadarrMediaSettings } from '#pcd/entities/mediaManagement/media-settings/update.ts';
+import { createRadarrQualityDefinitions } from '#pcd/entities/mediaManagement/quality-definitions/create.ts';
+import { getRadarrByName as readRadarrQualityDefinitions } from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
+import { updateRadarrQualityDefinitions } from '#pcd/entities/mediaManagement/quality-definitions/update.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 import { withNoopLogger } from '../../helpers/noopLogger.ts';
 

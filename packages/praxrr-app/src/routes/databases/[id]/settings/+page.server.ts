@@ -1,17 +1,17 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import type { ConflictStrategy } from '$db/queries/databaseInstances.ts';
-import { databaseInstanceCredentialsQueries } from '$db/queries/databaseInstanceCredentials.ts';
-import { pcdManager, ReenableError } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
-import { schedulePcdSyncForDatabase } from '$lib/server/jobs/init.ts';
-import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '$jobs/scheduleUtils.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import type { ConflictStrategy } from '#db/queries/databaseInstances.ts';
+import { databaseInstanceCredentialsQueries } from '#db/queries/databaseInstanceCredentials.ts';
+import { pcdManager, ReenableError } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
+import { schedulePcdSyncForDatabase } from '#lib/server/jobs/init.ts';
+import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '#jobs/scheduleUtils.ts';
 import {
   decryptDatabasePersonalAccessToken,
   encryptDatabasePersonalAccessToken,
-} from '$server/utils/encryption/database-credentials.ts';
-import { maskApiKey } from '$shared/utils/masking.ts';
+} from '#server/utils/encryption/database-credentials.ts';
+import { maskApiKey } from '#shared/utils/masking.ts';
 
 function getDatabaseCredentialProcessingErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);

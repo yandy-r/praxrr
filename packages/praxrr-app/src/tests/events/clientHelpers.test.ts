@@ -6,12 +6,12 @@ import {
   nextBackoffMs,
   parseLiveEvent,
   retryAfterMs,
-} from '$lib/client/events/reconnect.ts';
-import { coalesceKey, decideJobToast, SeenSet, ToastCoalescer } from '$lib/client/events/toastPolicy.ts';
-import { DebounceScheduler, type DebounceTimers } from '$lib/client/events/debounce.ts';
-import { dataUrlPagePath, isLiveDataRequest } from '$lib/client/events/liveFetch.ts';
-import { pushAlert } from '$lib/client/alerts/stack.ts';
-import type { LiveHelloEvent, LiveJobFinishedEvent } from '$shared/events/types.ts';
+} from '#lib/client/events/reconnect.ts';
+import { coalesceKey, decideJobToast, SeenSet, ToastCoalescer } from '#lib/client/events/toastPolicy.ts';
+import { DebounceScheduler, type DebounceTimers } from '#lib/client/events/debounce.ts';
+import { dataUrlPagePath, isLiveDataRequest } from '#lib/client/events/liveFetch.ts';
+import { pushAlert } from '#lib/client/alerts/stack.ts';
+import type { LiveHelloEvent, LiveJobFinishedEvent } from '#shared/events/types.ts';
 
 function finished(overrides: Partial<LiveJobFinishedEvent> = {}): LiveJobFinishedEvent {
   return {

@@ -2,7 +2,7 @@
  * Public arr sync config types, trigger normalization and profile selection validation.
  */
 
-import type { SectionType } from '$lib/server/sync/types.ts';
+import type { SectionType } from '#lib/server/sync/types.ts';
 
 // Types
 export type SyncTrigger = 'manual' | 'on_pull' | 'on_change' | 'schedule';

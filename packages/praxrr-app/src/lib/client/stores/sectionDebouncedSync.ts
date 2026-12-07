@@ -1,7 +1,7 @@
 import { browser } from '$app/env';
-import { alertStore } from '$alerts/store';
+import { alertStore } from '#alerts/store.ts';
 import { get, writable, type Writable } from 'svelte/store';
-import { SECTION_KEY_MAX_LENGTH, SECTION_KEY_PATTERN, type SectionKey } from '$shared/disclosure/sectionKeys.ts';
+import { SECTION_KEY_MAX_LENGTH, SECTION_KEY_PATTERN, type SectionKey } from '#shared/disclosure/sectionKeys.ts';
 
 const DEBOUNCE_MS = 300;
 const RETRY_DELAYS_MS = [300, 600, 1200];

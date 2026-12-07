@@ -2,8 +2,8 @@ import { assert, assertEquals } from '@std/assert';
 import type { RequestEvent } from '@sveltejs/kit';
 import { GET as exportGet } from '../../../routes/api/v1/pcd/export/+server.ts';
 import { POST as importPost } from '../../../routes/api/v1/pcd/import/+server.ts';
-import { _bundleImportDependencies } from '$pcd/bundles/index.ts';
-import { BUNDLE_MAX_ENTITIES } from '$shared/pcd/bundle.ts';
+import { _bundleImportDependencies } from '#pcd/bundles/index.ts';
+import { BUNDLE_MAX_ENTITIES } from '#shared/pcd/bundle.ts';
 import {
   bundleOf,
   bundleTest,

@@ -1,10 +1,10 @@
 <script lang="ts">
   // Lidarr album row cell (and its loading skeleton) for the library table.
   import { CircleAlert, Check } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
   import { formatDate, formatSize, getLidarrProgressPercent } from '../libraryColumns';
-  import type { Column } from '$ui/table/types';
-  import type { LidarrLibraryItem } from '$utils/arr/types.ts';
+  import type { Column } from '#ui/table/types.ts';
+  import type { LidarrLibraryItem } from '#utils/arr/types.ts';
 
   export let row: LidarrLibraryItem;
   export let column: Column<LidarrLibraryItem>;

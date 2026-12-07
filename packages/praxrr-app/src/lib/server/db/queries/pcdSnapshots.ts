@@ -6,7 +6,7 @@ import type {
   PcdSnapshotListOptions,
   SnapshotType,
   SnapshotTrigger,
-} from '$pcd/snapshots/types.ts';
+} from '#pcd/snapshots/types.ts';
 
 type CreateManualSnapshotInsertInput = {
   databaseId: number;

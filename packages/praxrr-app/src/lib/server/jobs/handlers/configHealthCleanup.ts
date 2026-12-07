@@ -1,9 +1,9 @@
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
-import { configHealthSnapshotsQueries } from '$db/queries/configHealthSnapshots.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
+import { configHealthSnapshotsQueries } from '#db/queries/configHealthSnapshots.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
 import { calculateNextRunFromSchedule } from '../scheduleUtils.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Config health snapshot retention handler. Prunes the append-only `config_health_snapshots` table

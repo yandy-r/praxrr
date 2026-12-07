@@ -1,11 +1,11 @@
-import { logger } from '$logger/logger.ts';
-import { type TrashGuideSourceResponse, trashGuideManager } from '$lib/server/trashguide/manager.ts';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import type { CustomFormatTableRow } from '$shared/pcd/display.ts';
+import { logger } from '#logger/logger.ts';
+import { type TrashGuideSourceResponse, trashGuideManager } from '#lib/server/trashguide/manager.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import type { CustomFormatTableRow } from '#shared/pcd/display.ts';
 import type { ServerLoad } from '@sveltejs/kit';
-import { toSourcedCustomFormatRow, type TrashGuideSourceRef } from '$lib/server/trashguide/displayTransform.ts';
-import { isTrashGuideSupportedArrType } from '$lib/server/trashguide/types.ts';
-import { buildSourceContext, listTrashSourcesSafely, sortRowsByNameAndSource } from '$server/utils/sourceContext.ts';
+import { toSourcedCustomFormatRow, type TrashGuideSourceRef } from '#lib/server/trashguide/displayTransform.ts';
+import { isTrashGuideSupportedArrType } from '#lib/server/trashguide/types.ts';
+import { buildSourceContext, listTrashSourcesSafely, sortRowsByNameAndSource } from '#server/utils/sourceContext.ts';
 
 export const load: ServerLoad = async ({ parent }) => {
   const { source } = await parent();

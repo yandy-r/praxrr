@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { computeShield } from '$lib/server/security/service.ts';
-import { toSummaryResponse, type SecurityPostureSummaryResponse } from '$lib/server/security/responses.ts';
-import { logger } from '$logger/logger.ts';
+import { computeShield } from '#lib/server/security/service.ts';
+import { toSummaryResponse, type SecurityPostureSummaryResponse } from '#lib/server/security/responses.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;

@@ -1,5 +1,5 @@
 import { assertEquals, assertStringIncludes, assertThrows } from '@std/assert';
-import { formatDeterministicYaml } from '$pcd/migration/yamlFormatter.ts';
+import { formatDeterministicYaml } from '#pcd/migration/yamlFormatter.ts';
 
 Deno.test('yamlFormatter: rejects payloads with reserved top-level migration key', () => {
   assertThrows(

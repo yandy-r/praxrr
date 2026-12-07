@@ -1,16 +1,16 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { db } from '$db/db.ts';
-import { migrationRunner } from '$db/migrations.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { backupSettingsQueries } from '$db/queries/backupSettings.ts';
-import { appInfoQueries } from '$db/queries/appInfo.ts';
-import { getCache } from '$pcd/index.ts';
-import { config } from '$config';
-import { logger } from '$logger/logger.ts';
-import { checkArrInstances, checkParser, checkPlugins } from '$server/health/dependencies.ts';
+import type { components } from '#api/v1.d.ts';
+import { db } from '#db/db.ts';
+import { migrationRunner } from '#db/migrations.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { backupSettingsQueries } from '#db/queries/backupSettings.ts';
+import { appInfoQueries } from '#db/queries/appInfo.ts';
+import { getCache } from '#pcd/index.ts';
+import { config } from '#config';
+import { logger } from '#logger/logger.ts';
+import { checkArrInstances, checkParser, checkPlugins } from '#server/health/dependencies.ts';
 
 type ComponentStatus = components['schemas']['HealthResponse']['status'];
 type HealthResponse = components['schemas']['HealthResponse'];

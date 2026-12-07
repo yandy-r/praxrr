@@ -14,21 +14,21 @@
  * value-guarded so a stale caller cannot double-proceed.
  */
 
-import { FAILURE_COPY } from '$jobs/evidence.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { canarySettingsQueries } from '$db/queries/canarySettings.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { executeSyncJob } from '$jobs/handlers/arrSync.ts';
-import { enqueueJob } from '$jobs/queueService.ts';
-import type { JobRunStatus } from '$jobs/queueTypes.ts';
-import { logger } from '$logger/logger.ts';
-import { publishCanaryUpdated } from '$lib/server/events/publish.ts';
-import { sanitizeLogMeta } from '$logger/sanitizer.ts';
-import { buildPreviewFailure, classifyPreviewFailure } from '$sync/preview/failureReason.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import { generateInstancePreviews } from '$sync/processor.ts';
-import type { SectionType } from '$sync/types.ts';
+import { FAILURE_COPY } from '#jobs/evidence.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { executeSyncJob } from '#jobs/handlers/arrSync.ts';
+import { enqueueJob } from '#jobs/queueService.ts';
+import type { JobRunStatus } from '#jobs/queueTypes.ts';
+import { logger } from '#logger/logger.ts';
+import { publishCanaryUpdated } from '#lib/server/events/publish.ts';
+import { sanitizeLogMeta } from '#logger/sanitizer.ts';
+import { buildPreviewFailure, classifyPreviewFailure } from '#sync/preview/failureReason.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import { generateInstancePreviews } from '#sync/processor.ts';
+import type { SectionType } from '#sync/types.ts';
 import {
   CanaryNotFoundError,
   CanaryPreviewUnavailableError,

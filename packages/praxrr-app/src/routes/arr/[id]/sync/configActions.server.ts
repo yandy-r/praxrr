@@ -1,10 +1,10 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries, InvalidProfileSelectionError, type SyncTrigger } from '$db/queries/arrSync.ts';
-import { logger } from '$logger/logger.ts';
-import { calculateNextRun } from '$lib/server/sync/utils.ts';
-import { scheduleArrSyncForInstance } from '$lib/server/jobs/init.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries, InvalidProfileSelectionError, type SyncTrigger } from '#db/queries/arrSync.ts';
+import { logger } from '#logger/logger.ts';
+import { calculateNextRun } from '#lib/server/sync/utils.ts';
+import { scheduleArrSyncForInstance } from '#lib/server/jobs/init.ts';
 import { METADATA_PROFILE_UNSUPPORTED_ERROR, supportsMetadataProfiles } from './syncSectionStatus.server.ts';
 
 const SAVE_METADATA_PROFILES_FAILED_ERROR =

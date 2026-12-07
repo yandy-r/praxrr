@@ -4,14 +4,14 @@
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
   import { browser } from '$app/env';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { Film, Tv, Link, Shield, Play, Eraser, AlertTriangle } from 'lucide-svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
-  import { alertStore } from '$lib/client/alerts/store';
-  import { current, initEdit, update, clear } from '$lib/client/stores/dirty';
+  import Button from '#ui/button/Button.svelte';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
+  import { alertStore } from '#lib/client/alerts/store.ts';
+  import { current, initEdit, update, clear } from '#lib/client/stores/dirty.ts';
   import ProposedChangesEditor from './components/ProposedChangesEditor.svelte';
   import ImpactResults from './components/ImpactResults.svelte';
   import ConfigDiffPanel from './components/ConfigDiffPanel.svelte';
@@ -20,7 +20,7 @@
   import { parseReleaseTitles, type ImpactArrType, type ImpactProfileOption } from './helpers.ts';
   import { copyShareLink, parseUrlState, type ImpactUrlState, type ShareLinkMode } from './urlState.ts';
   import type { PageData } from './$types';
-  import type { components } from '$api/v1.d.ts';
+  import type { components } from '#api/v1.d.ts';
 
   type SimulateImpactResponse = components['schemas']['SimulateImpactResponse'];
   type ProposedChange = components['schemas']['ProposedChange'];

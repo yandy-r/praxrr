@@ -1,6 +1,6 @@
 <script lang="ts">
   import { AlertTriangle } from 'lucide-svelte';
-  import type { GitFetchFailure } from '$utils/git/errors';
+  import type { GitFetchFailure } from '#utils/git/errors.ts';
 
   /** Fetch failure reported by the changes/commits API, or null when the fetch succeeded. */
   export let fetchError: GitFetchFailure | null;

@@ -1,5 +1,5 @@
-import type { PCDCache } from '$pcd/database/cache.ts';
-import type { EntityType } from '$shared/pcd/portable.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
 import {
   serializeCustomFormat,
   serializeDelayProfile,
@@ -15,7 +15,7 @@ import {
   serializeSonarrMediaSettings,
   serializeSonarrNaming,
   serializeSonarrQualityDefinitions,
-} from '$pcd/entities/serialize.ts';
+} from '#pcd/entities/serialize.ts';
 
 type SerializableRecord = Readonly<Record<string, unknown>>;
 

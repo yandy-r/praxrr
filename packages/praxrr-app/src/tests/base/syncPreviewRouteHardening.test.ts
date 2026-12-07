@@ -9,9 +9,9 @@ import {
   POST as applyPreviewPost,
   type SyncPreviewApplyDependencies,
 } from '../../routes/api/v1/sync/preview/[previewId]/apply/+server.ts';
-import type { ApiTokenScope } from '$shared/auth/apiTokenScopes.ts';
-import type { AuthPrincipal } from '$auth/principal.ts';
-import type { components } from '$api/v1.d.ts';
+import type { ApiTokenScope } from '#shared/auth/apiTokenScopes.ts';
+import type { AuthPrincipal } from '#auth/principal.ts';
+import type { components } from '#api/v1.d.ts';
 import { type ArrInstance, arrInstancesQueries } from '../../lib/server/db/queries/arrInstances.ts';
 import {
   PREVIEW_STATUS_GENERATING,
@@ -36,7 +36,7 @@ import { classifyPreviewFailure } from '../../lib/server/sync/preview/failureRea
 import type { SyncPreviewFailureReason, SyncPreviewResult } from '../../lib/server/sync/preview/types.ts';
 import type { BaseArrClient } from '../../lib/server/utils/arr/base.ts';
 import { HttpError } from '../../lib/server/utils/http/types.ts';
-import type { JobFailureCode } from '$shared/jobs/evidence.ts';
+import type { JobFailureCode } from '#shared/jobs/evidence.ts';
 
 const INSTANCE_ID = 7001;
 const now = '2026-02-21T00:00:00.000Z';

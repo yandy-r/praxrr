@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { clone, refreshLocalRepositoryClone } from '$utils/git/write.ts';
-import { fetchRemoteBranch, getAheadBehind } from '$pcd/ops/exporter.ts';
+import { clone, refreshLocalRepositoryClone } from '#utils/git/write.ts';
+import { fetchRemoteBranch, getAheadBehind } from '#pcd/ops/exporter.ts';
 
 function tempPath(name: string): string {
   return `/tmp/praxrr-tests/${name}-${crypto.randomUUID()}`;

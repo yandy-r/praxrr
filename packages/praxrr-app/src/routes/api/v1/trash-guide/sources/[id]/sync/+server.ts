@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { trashGuideManager } from '$lib/server/trashguide/manager.ts';
+import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
 import { logTrashGuideRouteError, mapReadErrorStatus, parseSourceId, toErrorBody } from '../../_helpers.ts';
-import { enqueueManualTrashGuideSourceSync, getTrashGuideSyncStatus } from '$jobs/helpers/trashGuideSyncQueue.ts';
+import { enqueueManualTrashGuideSourceSync, getTrashGuideSyncStatus } from '#jobs/helpers/trashGuideSyncQueue.ts';
 
 function statusUrlFor(sourceId: number): string {
   return `/api/v1/trash-guide/sources/${sourceId}/sync`;

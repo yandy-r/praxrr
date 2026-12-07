@@ -1,10 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import type { LidarrNamingRow, RadarrNamingRow, SonarrNamingRow } from '$shared/pcd/display.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import type { LidarrNamingRow, RadarrNamingRow, SonarrNamingRow } from '#shared/pcd/display.ts';
 import {
   createLidarrNaming,
   createRadarrNaming,
@@ -12,10 +12,10 @@ import {
   getRadarrDefaults,
   getSonarrDefaults,
   getLidarrDefaults,
-} from '$pcd/entities/mediaManagement/naming/index.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
-import { validateNamingFormat } from '$shared/pcd/namingTokens.ts';
-import { logger } from '$logger/logger.ts';
+} from '#pcd/entities/mediaManagement/naming/index.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
+import { validateNamingFormat } from '#shared/pcd/namingTokens.ts';
+import { logger } from '#logger/logger.ts';
 
 const SUPPORTED_NAMING_ARR_TYPES = ['radarr', 'sonarr', 'lidarr'] as const;
 

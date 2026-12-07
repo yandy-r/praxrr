@@ -1,18 +1,18 @@
 <script lang="ts">
   import { AlertTriangle, X, Search, Calendar, Filter, CircleDot, Check } from 'lucide-svelte';
-  import type { UpgradeJobLog } from '$lib/server/upgrades/types.ts';
-  import { createSearchStore, getPersistentSearchStore, type SearchStore } from '$lib/client/stores/search';
+  import type { UpgradeJobLog } from '#lib/server/upgrades/types.ts';
+  import { createSearchStore, getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import type { Readable } from 'svelte/store';
-  import { page } from '$stores/page';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import Score from '$ui/arr/Score.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { Column } from '$ui/table/types';
+  import { page } from '#stores/page.ts';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import Score from '#ui/arr/Score.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { Column } from '#ui/table/types.ts';
 
   let searchStore: SearchStore = createSearchStore();
   let debouncedQuery: Readable<string> = searchStore.debouncedQuery;

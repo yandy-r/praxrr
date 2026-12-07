@@ -1,5 +1,5 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
+import { pcdManager } from '#pcd/index.ts';
 
 /**
  * Bare `/dependency-graph` landing load -- mirrors resolved-config's bare-route pattern.

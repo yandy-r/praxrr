@@ -1,5 +1,5 @@
 import { assertEquals, assertInstanceOf, assertThrows } from '@std/assert';
-import { ConfigHealthTrendQueryError, parseConfigHealthTrendFilters } from '$lib/server/health/trendFilters.ts';
+import { ConfigHealthTrendQueryError, parseConfigHealthTrendFilters } from '#lib/server/health/trendFilters.ts';
 
 const NOW = '2026-07-10T12:34:56.789Z';
 

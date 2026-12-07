@@ -1,6 +1,6 @@
-import { userComplexityTiersQueries } from '$db/queries/user_complexity_tiers.ts';
-import { logger } from '$logger/logger.ts';
-import type { ComplexityTier, SectionKey } from '$shared/complexity/tiers.ts';
+import { userComplexityTiersQueries } from '#db/queries/user_complexity_tiers.ts';
+import { logger } from '#logger/logger.ts';
+import type { ComplexityTier, SectionKey } from '#shared/complexity/tiers.ts';
 
 /**
  * Load persisted complexity tiers for a set of disclosure keys.

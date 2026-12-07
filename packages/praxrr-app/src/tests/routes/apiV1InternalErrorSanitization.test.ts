@@ -7,25 +7,25 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { userInterfacePreferencesQueries } from '$db/queries/user_interface_preferences.ts';
-import { pcdManager, snapshotService } from '$pcd/index.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import type { PcdSnapshotDetail } from '$pcd/snapshots/types.ts';
-import { RollbackPostVerifyError, RollbackStaleError } from '$pcd/snapshots/rollback/types.ts';
-import { previewStore } from '$sync/preview/store.ts';
-import { db } from '$db/db.ts';
-import { appInfoQueries } from '$db/queries/appInfo.ts';
-import { internalErrorResponse } from '$http/internalError.ts';
-import { logger } from '$logger/logger.ts';
-import type { LogOptions } from '$logger/types.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
-import { CF_SCORING } from '$shared/disclosure/sectionKeys.ts';
+import { userInterfacePreferencesQueries } from '#db/queries/user_interface_preferences.ts';
+import { pcdManager, snapshotService } from '#pcd/index.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import type { PcdSnapshotDetail } from '#pcd/snapshots/types.ts';
+import { RollbackPostVerifyError, RollbackStaleError } from '#pcd/snapshots/rollback/types.ts';
+import { previewStore } from '#sync/preview/store.ts';
+import { db } from '#db/db.ts';
+import { appInfoQueries } from '#db/queries/appInfo.ts';
+import { internalErrorResponse } from '#http/internalError.ts';
+import { logger } from '#logger/logger.ts';
+import type { LogOptions } from '#logger/types.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
+import { CF_SCORING } from '#shared/disclosure/sectionKeys.ts';
 import { GET as getUiPreference, PATCH as patchUiPreference } from '../../routes/api/v1/ui-preferences/+server.ts';
 import { POST as executeRollback } from '../../routes/api/v1/pcd/[databaseId]/snapshots/[snapshotId]/rollback/+server.ts';
 import { DELETE as deletePreview, GET as getPreview } from '../../routes/api/v1/sync/preview/[previewId]/+server.ts';
 import { GET as getHealth } from '../../routes/api/v1/health/+server.ts';
 import { toErrorBody } from '../../routes/api/v1/trash-guide/sources/_helpers.ts';
-import { TrashGuideSourceNotFoundError } from '$lib/server/trashguide/manager.ts';
+import { TrashGuideSourceNotFoundError } from '#lib/server/trashguide/manager.ts';
 
 type Restore = () => void;
 

@@ -3,16 +3,16 @@
 
 import { assert, assertEquals } from '@std/assert';
 import type { Action } from '@sveltejs/kit';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries, type ArrInstanceSource } from '$db/queries/arrInstances.ts';
-import { cache, getArrLibraryCachePrefix } from '$cache/cache.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { eventBus } from '$lib/server/events/bus.ts';
-import type { LiveEventEnvelope } from '$lib/server/events/bus.ts';
-import { logger } from '$logger/logger.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries, type ArrInstanceSource } from '#db/queries/arrInstances.ts';
+import { cache, getArrLibraryCachePrefix } from '#cache/cache.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { eventBus } from '#lib/server/events/bus.ts';
+import type { LiveEventEnvelope } from '#lib/server/events/bus.ts';
+import { logger } from '#logger/logger.ts';
 import { actions as listActions } from '../../routes/arr/+page.server.ts';
 import { actions as settingsActions } from '../../routes/arr/[id]/settings/+page.server.ts';
 

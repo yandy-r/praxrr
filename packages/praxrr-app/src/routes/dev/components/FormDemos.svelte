@@ -1,13 +1,13 @@
 <script lang="ts">
-  import FormInput from '$ui/form/FormInput.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import TagInput from '$ui/form/TagInput.svelte';
-  import SearchDropdown from '$ui/form/SearchDropdown.svelte';
-  import MarkdownInput from '$ui/form/MarkdownInput.svelte';
-  import RangeScale from '$ui/form/RangeScale.svelte';
-  import type { Marker } from '$ui/form/RangeScale.svelte';
-  import KeyValueList from '$ui/form/KeyValueList.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
+  import TagInput from '#ui/form/TagInput.svelte';
+  import SearchDropdown from '#ui/form/SearchDropdown.svelte';
+  import MarkdownInput from '#ui/form/MarkdownInput.svelte';
+  import RangeScale from '#ui/form/RangeScale.svelte';
+  import type { Marker } from '#ui/form/RangeScale.svelte';
+  import KeyValueList from '#ui/form/KeyValueList.svelte';
   import ComponentCard from './ComponentCard.svelte';
   import { Check, Star } from 'lucide-svelte';
 

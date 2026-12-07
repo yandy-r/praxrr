@@ -1,5 +1,5 @@
 import { assertEquals, assertExists } from '@std/assert';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
 import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const BASE_SCHEMA_SQL = `

@@ -1,20 +1,20 @@
 import { assertEquals, assertExists } from '@std/assert';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobQueueRecord, JobSource } from '$jobs/queueTypes.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobQueueRecord, JobSource } from '#jobs/queueTypes.ts';
 import {
   isSyncSectionSupported,
   getUnsupportedSyncSectionReason,
   SYNC_SECTION_ORDER,
   type SyncArrType,
-} from '$lib/server/sync/mappings.ts';
-import type { SectionType } from '$lib/server/sync/types.ts';
+} from '#lib/server/sync/mappings.ts';
+import type { SectionType } from '#lib/server/sync/types.ts';
 
-import '$jobs/handlers/arrSync.ts';
-import '$sync/metadataProfiles/handler.ts';
+import '#jobs/handlers/arrSync.ts';
+import '#sync/metadataProfiles/handler.ts';
 import { createInstance } from '../helpers/jobFixtures.ts';
 
 function createSyncJob(instanceId: number, source: JobSource, section?: SectionType): JobQueueRecord {

@@ -9,8 +9,8 @@
  * preserved verbatim (never trimmed/normalized).
  */
 
-import { sha256Hex } from '$pcd/snapshots/fingerprint.ts';
-import type { GoalPlan } from '$shared/goals/index.ts';
+import { sha256Hex } from '#pcd/snapshots/fingerprint.ts';
+import type { GoalPlan } from '#shared/goals/index.ts';
 
 /** Compute the SHA-256 hex fingerprint of a plan's absolute terminal intent. */
 export async function computeIntentFingerprint(plan: GoalPlan): Promise<string> {

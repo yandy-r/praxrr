@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { deleteAnnotation, updateAnnotation, type AnnotationAuthContext } from '$lib/server/timeline/annotations.ts';
-import { TimelineHttpError } from '$lib/server/timeline/errors.ts';
-import { logger } from '$logger/logger.ts';
+import { deleteAnnotation, updateAnnotation, type AnnotationAuthContext } from '#lib/server/timeline/annotations.ts';
+import { TimelineHttpError } from '#lib/server/timeline/errors.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 

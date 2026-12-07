@@ -1,13 +1,13 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { page as pageStore } from '$stores/page';
+  import { page as pageStore } from '#stores/page.ts';
   import { browser } from '$app/env';
   import type { PageData } from './$types';
-  import type { RadarrLibraryItem, SonarrLibraryItem, SonarrEpisodeItem, LidarrLibraryItem } from '$utils/arr/types.ts';
-  import { getPersistentSearchStore, type SearchStore } from '$stores/search';
-  import { libraryCache } from '$stores/libraryCache';
-  import { isArrAppType, supportsArrWorkflow } from '$shared/arr/capabilities.ts';
-  import { resolveInstanceBrowserUrl } from '$shared/arr/instanceUrl.ts';
+  import type { RadarrLibraryItem, SonarrLibraryItem, SonarrEpisodeItem, LidarrLibraryItem } from '#utils/arr/types.ts';
+  import { getPersistentSearchStore, type SearchStore } from '#stores/search.ts';
+  import { libraryCache } from '#stores/libraryCache.ts';
+  import { isArrAppType, supportsArrWorkflow } from '#shared/arr/capabilities.ts';
+  import { resolveInstanceBrowserUrl } from '#shared/arr/instanceUrl.ts';
   import {
     buildLibraryUrl,
     DEFAULT_LIBRARY_PAGE,

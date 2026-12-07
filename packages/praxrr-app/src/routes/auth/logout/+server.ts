@@ -1,9 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { sessionsQueries } from '$db/queries/sessions.ts';
-import { usersQueries } from '$db/queries/users.ts';
-import { clearSessionCookie } from '$auth/sessionCookie.ts';
-import { logger } from '$logger/logger.ts';
+import { sessionsQueries } from '#db/queries/sessions.ts';
+import { usersQueries } from '#db/queries/users.ts';
+import { clearSessionCookie } from '#auth/sessionCookie.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * GET /auth/logout

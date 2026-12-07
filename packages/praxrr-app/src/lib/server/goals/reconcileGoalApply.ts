@@ -1,24 +1,24 @@
 import { json, error } from '@sveltejs/kit';
-import { GOALS_ENGINE_VERSION } from '$shared/goals/index.ts';
-import { buildGoalPlan, type GoalRequest } from '$lib/server/goals/planRequest.ts';
-import { persistGoalApply } from '$lib/server/goals/persistGoalApply.ts';
-import { computeGoalConfigDiff } from '$lib/server/goals/computeConfigDiff.ts';
-import { computeIntentFingerprint } from '$lib/server/goals/fingerprint.ts';
+import { GOALS_ENGINE_VERSION } from '#shared/goals/index.ts';
+import { buildGoalPlan, type GoalRequest } from '#lib/server/goals/planRequest.ts';
+import { persistGoalApply } from '#lib/server/goals/persistGoalApply.ts';
+import { computeGoalConfigDiff } from '#lib/server/goals/computeConfigDiff.ts';
+import { computeIntentFingerprint } from '#lib/server/goals/fingerprint.ts';
 import {
   buildApplyStatus,
   buildApplyFailure,
   GOAL_APPLY_FAILED_CODE,
   logGoalApplyInternalFailure,
-} from '$lib/server/goals/applyStatus.ts';
-import { toWirePlan, toWireBinding } from '$lib/server/goals/responses.ts';
-import { buildGoalDecisionLogMetadata } from '$lib/server/goals/decisionLog.ts';
-import { qualityGoalBindingQueries } from '$db/queries/qualityGoalBindings.ts';
-import { qualityGoalApplyJournalQueries } from '$db/queries/qualityGoalApplyJournal.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { compile } from '$pcd/database/compiler.ts';
-import { logger } from '$logger/logger.ts';
-import type { GoalWeights } from '$shared/goals/index.ts';
-import type { components } from '$api/v1.d.ts';
+} from '#lib/server/goals/applyStatus.ts';
+import { toWirePlan, toWireBinding } from '#lib/server/goals/responses.ts';
+import { buildGoalDecisionLogMetadata } from '#lib/server/goals/decisionLog.ts';
+import { qualityGoalBindingQueries } from '#db/queries/qualityGoalBindings.ts';
+import { qualityGoalApplyJournalQueries } from '#db/queries/qualityGoalApplyJournal.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { compile } from '#pcd/database/compiler.ts';
+import { logger } from '#logger/logger.ts';
+import type { GoalWeights } from '#shared/goals/index.ts';
+import type { components } from '#api/v1.d.ts';
 
 type GoalReconcileResponse = components['schemas']['GoalReconcileResponse'];
 

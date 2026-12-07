@@ -2,8 +2,8 @@
   import { onDestroy, tick } from 'svelte';
   import { fade } from 'svelte/transition';
   import type { ComponentType } from 'svelte';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import { getTabbable } from '$lib/client/utils/focusTrap';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import { getTabbable } from '#lib/client/utils/focusTrap.ts';
 
   export let icon: ComponentType | undefined = undefined;
   export let iconClass: string = '';

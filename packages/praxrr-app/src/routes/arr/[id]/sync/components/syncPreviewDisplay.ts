@@ -1,5 +1,5 @@
-import type { components } from '$api/v1.d.ts';
-import type { EntityChange, SyncPreviewResult, SyncPreviewSection, SyncPreviewSummary } from '$sync/preview/types.ts';
+import type { components } from '#api/v1.d.ts';
+import type { EntityChange, SyncPreviewResult, SyncPreviewSection, SyncPreviewSummary } from '#sync/preview/types.ts';
 
 type SyncPreviewTriggerStatus = 'idle' | 'generating' | 'error' | 'ready';
 export type SyncPreviewApplyInvalidationCode = components['schemas']['SyncPreviewApplyInvalidationCode'];

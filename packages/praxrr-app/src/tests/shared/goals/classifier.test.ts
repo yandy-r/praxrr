@@ -1,7 +1,7 @@
 import { assertEquals } from '@std/assert';
 
-import { classifyCustomFormat, detectResolutionLevel } from '$shared/goals/classifier.ts';
-import type { CfFacts } from '$shared/goals/types.ts';
+import { classifyCustomFormat, detectResolutionLevel } from '#shared/goals/classifier.ts';
+import type { CfFacts } from '#shared/goals/types.ts';
 
 function cf(name: string, tags: string[], description: string | null = null): CfFacts {
   return { name, tags, description };

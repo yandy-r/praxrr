@@ -10,10 +10,10 @@
  * than blocking, so the atomic-409 contract holds only for `override`/`ask`.)
  */
 
-import { writeOperationsFromSql } from '$pcd/ops/writer.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import type { OperationLayer, WriteResult } from '$pcd/core/types.ts';
-import type { GoalPlan } from '$shared/goals/index.ts';
+import { writeOperationsFromSql } from '#pcd/ops/writer.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { OperationLayer, WriteResult } from '#pcd/core/types.ts';
+import type { GoalPlan } from '#shared/goals/index.ts';
 import { buildGoalApplyOps } from './buildGoalApplyOps.ts';
 
 interface PersistGoalApplyOptions {

@@ -1,13 +1,13 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { migration as addDriftRemediationMigration } from '$db/migrations/20261103_add_drift_remediation.ts';
-import { migrationRunner, runMigrations } from '$db/migrations.ts';
-import { driftSettingsQueries } from '$db/queries/driftSettings.ts';
-import { driftStatusQueries, type UpsertDriftStatusInput } from '$db/queries/driftStatus.ts';
-import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import type { DriftEntityChange } from '$sync/drift/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { migration as addDriftRemediationMigration } from '#db/migrations/20261103_add_drift_remediation.ts';
+import { migrationRunner, runMigrations } from '#db/migrations.ts';
+import { driftSettingsQueries } from '#db/queries/driftSettings.ts';
+import { driftStatusQueries, type UpsertDriftStatusInput } from '#db/queries/driftStatus.ts';
+import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import type { DriftEntityChange } from '#sync/drift/types.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path,

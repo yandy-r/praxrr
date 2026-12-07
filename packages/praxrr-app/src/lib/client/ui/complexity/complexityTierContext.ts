@@ -1,8 +1,8 @@
 import { getContext, setContext } from 'svelte';
 import type { Readable, Writable } from 'svelte/store';
-import { tierToDefaultMode, type ComplexityTier } from '$shared/complexity/tiers.ts';
-import type { UiPreferenceMode } from '$shared/disclosure/sectionKeys.ts';
-import type { UserComplexityTierSectionStore } from '$stores/userComplexityTiers';
+import { tierToDefaultMode, type ComplexityTier } from '#shared/complexity/tiers.ts';
+import type { UiPreferenceMode } from '#shared/disclosure/sectionKeys.ts';
+import type { UserComplexityTierSectionStore } from '#stores/userComplexityTiers.ts';
 
 const COMPLEXITY_TIER_CONTEXT = Symbol('complexity-tier-context');
 

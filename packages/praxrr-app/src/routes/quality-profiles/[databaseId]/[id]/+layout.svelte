@@ -1,8 +1,8 @@
 <script lang="ts">
-  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
-  import { page } from '$stores/page';
+  import EntityBundleActions from '#ui/bundles/EntityBundleActions.svelte';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
+  import { page } from '#stores/page.ts';
   import { FileText, Scale, Layers } from 'lucide-svelte';
 
   $: databaseId = $page.params.databaseId;

@@ -17,13 +17,13 @@
  */
 
 import type { Database } from '@jsr/db__sqlite';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { logger } from '$logger/logger.ts';
-import type { ConflictStrategy } from '$pcd/conflicts/autoAlign/types.ts';
-import { canOverrideConflict } from '$pcd/conflicts/override.ts';
-import { parseJson, type StoredOpMetadata } from '$pcd/conflicts/overrideUtils.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { logger } from '#logger/logger.ts';
+import type { ConflictStrategy } from '#pcd/conflicts/autoAlign/types.ts';
+import { canOverrideConflict } from '#pcd/conflicts/override.ts';
+import { parseJson, type StoredOpMetadata } from '#pcd/conflicts/overrideUtils.ts';
 import type { PCDCache } from '../database/cache.ts';
 import { loadPublishedUserOperations } from '../ops/loadOps.ts';
 import type { Operation } from '../core/types.ts';

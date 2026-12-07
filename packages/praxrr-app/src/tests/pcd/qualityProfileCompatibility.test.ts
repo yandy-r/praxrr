@@ -7,12 +7,12 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import type { ArrAppType } from '$shared/arr/capabilities.ts';
+import type { ArrAppType } from '#shared/arr/capabilities.ts';
 import {
   computeCompatibleProfileNames,
   computeProfileCompatibility,
-} from '$pcd/entities/qualityProfiles/compatibility.ts';
-import { list } from '$pcd/entities/qualityProfiles/list.ts';
+} from '#pcd/entities/qualityProfiles/compatibility.ts';
+import { list } from '#pcd/entities/qualityProfiles/list.ts';
 import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 // Fixture profiles cover the two compatibility bases in computeCompatibleProfileNames:

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { SearchStore } from '$stores/search';
-  import type { LidarrLibraryItem, RadarrLibraryItem, SonarrEpisodeItem, SonarrLibraryItem } from '$utils/arr/types.ts';
+  import type { SearchStore } from '#stores/search.ts';
+  import type { LidarrLibraryItem, RadarrLibraryItem, SonarrEpisodeItem, SonarrLibraryItem } from '#utils/arr/types.ts';
   import type { ActiveFilter, FilterField, FilterOperator } from '../libraryApi';
   import { AlertTriangle, Film, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
   import LibraryActionBar from './LibraryActionBar.svelte';
   import MovieRow from './MovieRow.svelte';
   import MovieRowSkeleton from './MovieRowSkeleton.svelte';

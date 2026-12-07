@@ -1,4 +1,4 @@
-import { AUTO_ALIGN_ENTITIES } from '$pcd/entities/registry.ts';
+import { AUTO_ALIGN_ENTITIES } from '#pcd/entities/registry.ts';
 import { isFromTo, resolveCurrentRow, valuesEqual } from '../shared.ts';
 import type { UpdateRule } from '../types.ts';
 

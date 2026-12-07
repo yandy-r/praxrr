@@ -1,30 +1,30 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { History, Download, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
-  import EmptyState from '$ui/state/EmptyState.svelte';
-  import type { Column } from '$ui/table/types';
-  import type { SyncHistorySummary } from '$db/queries/syncHistory.ts';
+  import Card from '#ui/card/Card.svelte';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { SyncHistorySummary } from '#db/queries/syncHistory.ts';
   import type {
     SyncOperationStatus,
     SyncPreviewArrType,
     SyncPreviewSection,
     SyncTrigger,
-  } from '$sync/syncHistory/types.ts';
+  } from '#sync/syncHistory/types.ts';
   import {
     SYNC_HISTORY_STATUS_LABEL,
     syncHistoryStatusVariant,
     type SyncHistoryBadgeVariant,
-  } from '$ui/sync-history/syncHistoryStatus.ts';
+  } from '#ui/sync-history/syncHistoryStatus.ts';
   import type { PageData } from './$types';
-  import { subscribeLive } from '$lib/client/events/liveInvalidate';
-  import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+  import { subscribeLive } from '#lib/client/events/liveInvalidate.ts';
+  import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 
   export let data: PageData;
 

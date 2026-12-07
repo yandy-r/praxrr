@@ -6,11 +6,11 @@
 import { assert, assertEquals, assertMatch } from '@std/assert';
 import { createHmac } from 'node:crypto';
 import { parse } from '@std/yaml';
-import { deliveryTiming } from '$notifications/base/delivery.ts';
-import { buildWebhookPayload, WEBHOOK_PAYLOAD_VERSION } from '$notifications/notifiers/webhook/payload.ts';
-import { webhookProvider } from '$notifications/notifiers/webhook/provider.ts';
-import { parseCustomHeaders, signWebhookBody } from '$notifications/notifiers/webhook/signature.ts';
-import type { Notification } from '$notifications/types.ts';
+import { deliveryTiming } from '#notifications/base/delivery.ts';
+import { buildWebhookPayload, WEBHOOK_PAYLOAD_VERSION } from '#notifications/notifiers/webhook/payload.ts';
+import { webhookProvider } from '#notifications/notifiers/webhook/provider.ts';
+import { parseCustomHeaders, signWebhookBody } from '#notifications/notifiers/webhook/signature.ts';
+import type { Notification } from '#notifications/types.ts';
 
 interface PropertySchema {
   type: string | string[];

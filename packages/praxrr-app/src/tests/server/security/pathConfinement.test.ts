@@ -1,7 +1,7 @@
 import { assertEquals, assertMatch } from '@std/assert';
-import { config } from '$config';
-import { validateExportFilePaths } from '$pcd/ops/exporter.ts';
-import { readLogsFromFile } from '$logger/reader.ts';
+import { config } from '#config';
+import { validateExportFilePaths } from '#pcd/ops/exporter.ts';
+import { readLogsFromFile } from '#logger/reader.ts';
 
 const status = (modified: string[], untracked: string[] = []) => ({ modified, untracked });
 
@@ -74,7 +74,7 @@ Deno.test('log reader: only opens files listed in the logs directory', async () 
 });
 
 Deno.test('git status: unquoted unicode names and files inside untracked dirs are exportable', async () => {
-  const { getStatus } = await import('$utils/git/read.ts');
+  const { getStatus } = await import('#utils/git/read.ts');
   const repo = await Deno.makeTempDir();
   const git = (...args: string[]) => new Deno.Command('git', { args, cwd: repo }).output();
   try {

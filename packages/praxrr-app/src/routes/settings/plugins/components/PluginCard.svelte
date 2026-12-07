@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
   import {
     capabilityPresentations,
     discoveryPresentation,

@@ -1,13 +1,13 @@
 /**
  * Tests for the plugin-system config surface: the lazy `config.paths.plugins` directory getter.
  *
- * Runtime enablement is DB-backed via `$server/plugins/featureFlag.ts` (not env). `paths.plugins`
+ * Runtime enablement is DB-backed via `#server/plugins/featureFlag.ts` (not env). `paths.plugins`
  * still reads `PLUGINS_DIR` lazily on every access, so env mutation after import is observable
  * (mirrors `parserUrl.test.ts`). No directory is created here — the host stats-and-degrades instead.
  */
 
 import { assertEquals } from '@std/assert';
-import { config } from '$config';
+import { config } from '#config';
 
 const PLUGINS_DIR_ENV = 'PLUGINS_DIR';
 

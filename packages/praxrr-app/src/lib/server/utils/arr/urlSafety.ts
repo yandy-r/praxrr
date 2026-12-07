@@ -6,7 +6,7 @@
  * localhost) are intentionally allowed — self-hosted Arr instances commonly
  * live on the LAN or the same host as Praxrr.
  *
- * Narrow deny-list only. See `$auth/network.ts` for the broader
+ * Narrow deny-list only. See `#auth/network.ts` for the broader
  * local-address detection used by AUTH=local (opposite intent: that allows
  * only local addresses, this blocks only metadata/link-local ones).
  */

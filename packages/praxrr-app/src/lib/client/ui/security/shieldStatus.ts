@@ -1,4 +1,4 @@
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 
 type SecuritySchemas = components['schemas'];
 type CheckStatus = SecuritySchemas['SecurityCheckStatus'];
@@ -10,7 +10,7 @@ type TransportTier = SecuritySchemas['SecurityTransportTier'];
 /**
  * Shared presentation mapping for the security-posture surface — the single source of truth for band,
  * check-status, and transport-tier labels, `Badge` variants, and score text colours used by the
- * `/security-posture` dashboard. Mirrors `$ui/health/healthStatus.ts`. Colour is never the only signal
+ * `/security-posture` dashboard. Mirrors `#ui/health/healthStatus.ts`. Colour is never the only signal
  * (every badge carries a label), keeping the surface colourblind-safe.
  */
 export type ShieldBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral' | 'info';

@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import SyncHistoryDiff from '$ui/sync-history/SyncHistoryDiff.svelte';
-  import SyncOutcomeList from '$ui/sync-history/SyncOutcomeList.svelte';
-  import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '$ui/sync-history/syncHistoryStatus.ts';
-  import { DRIFT_REMEDIATION_TRIGGER_LABEL } from '$ui/drift/driftStatus.ts';
-  import type { SyncHistoryDetail } from '$db/queries/syncHistory.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import SyncHistoryDiff from '#ui/sync-history/SyncHistoryDiff.svelte';
+  import SyncOutcomeList from '#ui/sync-history/SyncOutcomeList.svelte';
+  import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '#ui/sync-history/syncHistoryStatus.ts';
+  import { DRIFT_REMEDIATION_TRIGGER_LABEL } from '#ui/drift/driftStatus.ts';
+  import type { SyncHistoryDetail } from '#db/queries/syncHistory.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

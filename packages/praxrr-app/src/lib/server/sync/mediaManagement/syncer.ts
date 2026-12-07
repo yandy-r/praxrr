@@ -16,7 +16,7 @@
 import type { SyncResult } from '../base.ts';
 import type { SyncEntityOutcome, SyncOutcomeEntityType } from '../types.ts';
 import { sanitizeArrWriteError } from '../sanitizeArrWriteError.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import type { MediaManagementPreview } from '../preview/types.ts';
 import { getUnsupportedSyncSectionReason, isSyncSectionSupported } from '../mappings.ts';
 import {

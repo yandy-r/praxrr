@@ -5,7 +5,7 @@ import {
   sortScoreContributionsByMagnitude,
   type ScoreThresholdState,
 } from '../../routes/score-simulator/[databaseId]/helpers.ts';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 
 type SimulateScoreResponse = components['schemas']['SimulateScoreResponse'];
 type SimulateProfileScore = components['schemas']['SimulateProfileScore'];

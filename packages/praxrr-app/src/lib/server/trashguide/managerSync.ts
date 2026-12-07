@@ -1,14 +1,14 @@
-import { logger } from '$logger/logger.ts';
-import { type TrashGuideSource, trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
-import { triggerSyncs } from '$sync/processor.ts';
+import { logger } from '#logger/logger.ts';
+import { type TrashGuideSource, trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
+import { triggerSyncs } from '#sync/processor.ts';
 import {
   checkForUpdates as checkGitForUpdates,
   isLocalRepositorySource,
   resetToCommit,
   type UpdateInfo,
-} from '$utils/git/index.ts';
+} from '#utils/git/index.ts';
 import { fetchTrashGuideSource } from './fetcher.ts';
 import { parseTrashGuideEntities } from './parser.ts';
 import { TrashGuideManagerCache } from './managerCache.ts';

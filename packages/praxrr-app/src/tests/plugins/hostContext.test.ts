@@ -1,7 +1,7 @@
 /**
  * Plugin boundary projection + secret-scrub tests (issue #35, Phase-1).
  *
- * Pins the sole domain-data projection path (`$server/plugins/hostContext.ts`): the least-privilege
+ * Pins the sole domain-data projection path (`#server/plugins/hostContext.ts`): the least-privilege
  * allow-list projection is the PRIMARY guarantee (only allow-listed top-level fields cross the seam)
  * and `redactSecrets` is defense-in-depth at the boundary. Covers the design testPlan cases: only
  * allow-listed fields projected, planted secret-shaped keys scrubbed to `[REDACTED]`, no grantable
@@ -11,8 +11,8 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { buildCapabilityInput, scrubPluginBoundary } from '$server/plugins/hostContext.ts';
-import type { PluginJsonValue } from '$shared/plugins/index.ts';
+import { buildCapabilityInput, scrubPluginBoundary } from '#server/plugins/hostContext.ts';
+import type { PluginJsonValue } from '#shared/plugins/index.ts';
 
 /** Narrow a {@link PluginJsonValue} to a JSON object so keyed access type-checks. */
 function isJsonRecord(value: PluginJsonValue): value is { readonly [key: string]: PluginJsonValue } {

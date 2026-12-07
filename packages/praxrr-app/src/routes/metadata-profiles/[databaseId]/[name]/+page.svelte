@@ -1,7 +1,7 @@
 <script lang="ts">
-  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
+  import EntityBundleActions from '#ui/bundles/EntityBundleActions.svelte';
   import MetadataProfileForm from '../components/MetadataProfileForm.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
   import { goto } from '$app/navigation';
   import type { PageData } from './$types';
 

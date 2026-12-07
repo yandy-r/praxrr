@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BundleImportPanel from '$ui/bundles/BundleImportPanel.svelte';
+  import BundleImportPanel from '#ui/bundles/BundleImportPanel.svelte';
   import type { PageData } from './$types';
   export let data: PageData;
 </script>

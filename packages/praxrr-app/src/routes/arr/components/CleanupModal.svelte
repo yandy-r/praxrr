@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Loader2, AlertTriangle, Check } from 'lucide-svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
 
   export let open = false;
   export let instanceId: number;

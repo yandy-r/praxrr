@@ -4,7 +4,7 @@
  * Over the per-principal cap the caller rejects with 429 (decision 7); existing streams are never
  * evicted. Over the global cap the caller rejects with 503.
  */
-import { LIVE_MAX_STREAMS_GLOBAL, LIVE_MAX_STREAMS_PER_PRINCIPAL } from '$shared/events/types.ts';
+import { LIVE_MAX_STREAMS_GLOBAL, LIVE_MAX_STREAMS_PER_PRINCIPAL } from '#shared/events/types.ts';
 
 type AcquireResult = { ok: true; release: () => void } | { ok: false; status: 429 | 503 };
 type CheckResult = { ok: true } | { ok: false; status: 429 | 503 };

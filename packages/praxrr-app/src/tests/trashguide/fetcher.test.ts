@@ -1,7 +1,7 @@
 import { assertEquals, assertInstanceOf, assertRejects, assertStringIncludes } from '@std/assert';
-import { discoverTrashGuideFiles, fetchTrashGuideSource } from '$trashguide/fetcher.ts';
-import type { TrashGuideSupportedArrType } from '$trashguide/types.ts';
-import { TrashGuideFetcherError } from '$trashguide/types.ts';
+import { discoverTrashGuideFiles, fetchTrashGuideSource } from '#trashguide/fetcher.ts';
+import type { TrashGuideSupportedArrType } from '#trashguide/types.ts';
+import { TrashGuideFetcherError } from '#trashguide/types.ts';
 
 type Restore = () => void;
 

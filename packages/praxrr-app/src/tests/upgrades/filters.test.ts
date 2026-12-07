@@ -5,7 +5,7 @@
 
 import { BaseTest } from '../base/BaseTest.ts';
 import { assertEquals } from '@std/assert';
-import { evaluateRule, evaluateGroup, type FilterRule, type FilterGroup } from '$shared/upgrades/filters.ts';
+import { evaluateRule, evaluateGroup, type FilterRule, type FilterGroup } from '#shared/upgrades/filters.ts';
 
 class FilterEvaluationTest extends BaseTest {
   runTests(): void {

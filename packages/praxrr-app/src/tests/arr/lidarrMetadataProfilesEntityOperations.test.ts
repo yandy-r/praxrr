@@ -1,15 +1,15 @@
 import { assertEquals, assertExists, assertMatch, assertRejects } from '@std/assert';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { PCDCache as RuntimePCDCache } from '$pcd/database/cache.ts';
-import { deleteCache, getCache, setCache } from '$pcd/database/registry.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { create as createLidarrMetadataProfile } from '$pcd/entities/metadataProfiles/create.ts';
-import { get, list, type LidarrMetadataProfile } from '$pcd/entities/metadataProfiles/read.ts';
-import { update as updateLidarrMetadataProfile } from '$pcd/entities/metadataProfiles/update.ts';
-import { remove as removeLidarrMetadataProfile } from '$pcd/entities/metadataProfiles/delete.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { PCDCache as RuntimePCDCache } from '#pcd/database/cache.ts';
+import { deleteCache, getCache, setCache } from '#pcd/database/registry.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { create as createLidarrMetadataProfile } from '#pcd/entities/metadataProfiles/create.ts';
+import { get, list, type LidarrMetadataProfile } from '#pcd/entities/metadataProfiles/read.ts';
+import { update as updateLidarrMetadataProfile } from '#pcd/entities/metadataProfiles/update.ts';
+import { remove as removeLidarrMetadataProfile } from '#pcd/entities/metadataProfiles/delete.ts';
 import {
   GET as listMetadataProfilesGet,
   POST as createMetadataProfilesPost,

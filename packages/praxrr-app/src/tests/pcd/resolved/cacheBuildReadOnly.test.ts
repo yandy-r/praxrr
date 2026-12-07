@@ -10,12 +10,12 @@
 // `pcdOpsQueries.update` and `pcdOpHistoryQueries.create` are spied on to assert zero writes.
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { PCDCache } from '$pcd/index.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import type { ListPcdOpsOptions, PcdOp, PcdOpOrigin, UpdatePcdOpInput } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { CreatePcdOpHistoryInput } from '$db/queries/pcdOpHistory.ts';
-import { logger } from '$logger/logger.ts';
+import { PCDCache } from '#pcd/index.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import type { ListPcdOpsOptions, PcdOp, PcdOpOrigin, UpdatePcdOpInput } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { CreatePcdOpHistoryInput } from '#db/queries/pcdOpHistory.ts';
+import { logger } from '#logger/logger.ts';
 
 type Restore = () => void;
 type Restores = Restore[];

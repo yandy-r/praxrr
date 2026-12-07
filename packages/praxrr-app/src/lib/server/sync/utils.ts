@@ -4,8 +4,8 @@
  */
 
 import { Cron } from 'croner';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { logger } from '$logger/logger.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Calculate the next run time from a cron expression

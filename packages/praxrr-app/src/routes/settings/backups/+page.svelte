@@ -1,18 +1,18 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import { Download, Trash2, RotateCcw, Upload, FolderArchive, BrushCleaning } from 'lucide-svelte';
-  import Modal from '$ui/modal/Modal.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
   import type { PageData } from './$types';
-  import type { Column } from '$lib/client/ui/table/types';
-  import Table from '$lib/client/ui/table/Table.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Badge from '$lib/client/ui/badge/Badge.svelte';
-  import ActionsBar from '$lib/client/ui/actions/ActionsBar.svelte';
-  import ActionButton from '$lib/client/ui/actions/ActionButton.svelte';
-  import SearchAction from '$lib/client/ui/actions/SearchAction.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import { getPersistentSearchStore } from '$lib/client/stores/search';
+  import type { Column } from '#lib/client/ui/table/types.ts';
+  import Table from '#lib/client/ui/table/Table.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Badge from '#lib/client/ui/badge/Badge.svelte';
+  import ActionsBar from '#lib/client/ui/actions/ActionsBar.svelte';
+  import ActionButton from '#lib/client/ui/actions/ActionButton.svelte';
+  import SearchAction from '#lib/client/ui/actions/SearchAction.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import { getPersistentSearchStore } from '#lib/client/stores/search.ts';
 
   export let data: PageData;
 

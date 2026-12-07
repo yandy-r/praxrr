@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import type { PcdSnapshotDetail } from '$pcd/snapshots/types.ts';
+import type { PcdSnapshotDetail } from '#pcd/snapshots/types.ts';
 
 /**
  * Snapshots list load.

@@ -1,21 +1,21 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { canaryRolloutQueries, type InsertCanaryRolloutInput } from '$db/queries/canaryRollouts.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobHandler, JobQueueRecord, JobSource } from '$jobs/queueTypes.ts';
-import { getSection } from '$sync/registry.ts';
-import type { BaseSyncer, SectionType } from '$sync/types.ts';
-import { BaseArrClient } from '$arr/base.ts';
-import type { CanaryInstanceResult, CanaryTarget } from '$sync/canary/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { canaryRolloutQueries, type InsertCanaryRolloutInput } from '#db/queries/canaryRollouts.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobHandler, JobQueueRecord, JobSource } from '#jobs/queueTypes.ts';
+import { getSection } from '#sync/registry.ts';
+import type { BaseSyncer, SectionType } from '#sync/types.ts';
+import { BaseArrClient } from '#arr/base.ts';
+import type { CanaryInstanceResult, CanaryTarget } from '#sync/canary/types.ts';
 
 // Side-effect import registers the 'sync.canary.rollout' handler (and, transitively,
 // arrSyncHandler + every section handler the rollout drives through executeSyncJob).
-import '$jobs/handlers/canaryRollout.ts';
+import '#jobs/handlers/canaryRollout.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path,

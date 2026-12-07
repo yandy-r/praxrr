@@ -1,27 +1,27 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import type { BaseArrClient } from '$arr/base.ts';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import type { ReviewedSyncClaim } from '$db/queries/arrSync.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { HttpError } from '$http/types.ts';
-import { executeReviewedSyncJob, type ReviewedSyncExecutionDependencies } from '$jobs/handlers/arrSync.ts';
-import { sanitizeArrWriteError } from '$sync/sanitizeArrWriteError.ts';
-import { deriveSyncHistoryStatus } from '$sync/syncHistory/record.ts';
-import { QualityProfileSyncer } from '$sync/qualityProfiles/syncer.ts';
-import { syncCustomFormats } from '$sync/customFormats/syncer.ts';
-import type { PcdCustomFormat } from '$sync/customFormats/transformer.ts';
-import type { PcdQualityProfile } from '$sync/qualityProfiles/transformer.ts';
-import { buildSyncPreviewReviewBinding } from '$sync/preview/reviewBinding.ts';
-import type { SyncEntityOutcome } from '$sync/types.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import type { ReviewedSyncClaim } from '#db/queries/arrSync.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { HttpError } from '#http/types.ts';
+import { executeReviewedSyncJob, type ReviewedSyncExecutionDependencies } from '#jobs/handlers/arrSync.ts';
+import { sanitizeArrWriteError } from '#sync/sanitizeArrWriteError.ts';
+import { deriveSyncHistoryStatus } from '#sync/syncHistory/record.ts';
+import { QualityProfileSyncer } from '#sync/qualityProfiles/syncer.ts';
+import { syncCustomFormats } from '#sync/customFormats/syncer.ts';
+import type { PcdCustomFormat } from '#sync/customFormats/transformer.ts';
+import type { PcdQualityProfile } from '#sync/qualityProfiles/transformer.ts';
+import { buildSyncPreviewReviewBinding } from '#sync/preview/reviewBinding.ts';
+import type { SyncEntityOutcome } from '#sync/types.ts';
 import type {
   SyncEntityChange,
   SyncHistoryInput,
   SyncPreviewArrType,
   SyncSectionResult,
-} from '$sync/syncHistory/types.ts';
+} from '#sync/syncHistory/types.ts';
 
 Deno.test('sanitizeArrWriteError classifies HTTP status without leaking the raw message', () => {
   const rawBody = 'SECRET: apiKey=abcd1234 rejected value "movieFormat"';

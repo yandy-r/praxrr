@@ -6,11 +6,11 @@ import {
   userComplexityTiersQueries,
   type UserComplexityTier,
   type UserComplexityTierInput,
-} from '$db/queries/user_complexity_tiers.ts';
+} from '#db/queries/user_complexity_tiers.ts';
 import { GET, PATCH } from '../../routes/api/v1/complexity-tiers/+server.ts';
-import type { ComplexityTier } from '$shared/complexity/tiers.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
-import type { SectionKey } from '$shared/disclosure/sectionKeys.ts';
+import type { ComplexityTier } from '#shared/complexity/tiers.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
+import type { SectionKey } from '#shared/disclosure/sectionKeys.ts';
 
 type Restore = () => void;
 // Kit 3 marks RequestEvent fields readonly; these tests build and adjust fake events.

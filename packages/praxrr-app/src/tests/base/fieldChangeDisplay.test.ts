@@ -4,7 +4,7 @@ import {
   formatFieldValue,
   isMissingFieldChangeSide,
   MISSING_FIELD_VALUE,
-} from '$ui/resolved/fieldChangeDisplay.ts';
+} from '#ui/resolved/fieldChangeDisplay.ts';
 
 // Keyed-array added/removed rows carry an explicit `null` on the missing side (per
 // the OpenAPI contract), while older stored sync-history/canary rows omit the key entirely.

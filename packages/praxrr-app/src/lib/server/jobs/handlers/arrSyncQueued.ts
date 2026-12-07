@@ -1,23 +1,23 @@
 import type { JobQueueRecord, JobRunStatus } from '../queueTypes.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import { detectAndRecordArrVersion } from '$arr/instanceCompatibility.ts';
-import type { ArrType } from '$arr/types.ts';
-import { calculateNextRun } from '$lib/server/sync/utils.ts';
-import { getSection } from '$lib/server/sync/registry.ts';
-import { getUnsupportedSyncSectionReason, resolveSyncSectionAvailability } from '$lib/server/sync/mappings.ts';
-import { logger } from '$logger/logger.ts';
-import { snapshotService } from '$pcd/snapshots/service.ts';
-import { capturePreSyncChanges, deriveSyncHistoryStatus, recordSyncHistory } from '$sync/syncHistory/record.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import { detectAndRecordArrVersion } from '#arr/instanceCompatibility.ts';
+import type { ArrType } from '#arr/types.ts';
+import { calculateNextRun } from '#lib/server/sync/utils.ts';
+import { getSection } from '#lib/server/sync/registry.ts';
+import { getUnsupportedSyncSectionReason, resolveSyncSectionAvailability } from '#lib/server/sync/mappings.ts';
+import { logger } from '#logger/logger.ts';
+import { snapshotService } from '#pcd/snapshots/service.ts';
+import { capturePreSyncChanges, deriveSyncHistoryStatus, recordSyncHistory } from '#sync/syncHistory/record.ts';
 import type {
   SyncEntityChange,
   SyncOperationStatus,
   SyncPreviewSection,
   SyncSectionResult,
-} from '$sync/syncHistory/types.ts';
-import { classifySyncFailure, GENERIC_SYNC_ERROR_TEXT } from '$sync/syncHistoryFailure.ts';
-import type { SyncEntityOutcome } from '$sync/types.ts';
+} from '#sync/syncHistory/types.ts';
+import { classifySyncFailure, GENERIC_SYNC_ERROR_TEXT } from '#sync/syncHistoryFailure.ts';
+import type { SyncEntityOutcome } from '#sync/types.ts';
 import { resolveSections, toSyncArrType } from './arrSyncSections.ts';
 import { collectSnapshotDatabaseIds } from './arrSyncSnapshots.ts';
 import type { SyncJobResult } from './arrSyncReviewDependencies.ts';

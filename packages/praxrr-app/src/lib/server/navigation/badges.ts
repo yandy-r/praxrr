@@ -5,18 +5,18 @@
  * every layout load stays cheap. Any failure yields no badges: badges must never break the layout.
  */
 
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { driftNeedsAttention } from '$lib/server/dashboard/attention.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { driftNeedsAttention } from '#lib/server/dashboard/attention.ts';
 import {
   getConflictCountsByDatabase,
   invalidateConflictCounts,
   onConflictCountsInvalidated,
-} from '$pcd/conflicts/counts.ts';
-import { resolveDriftSuppression } from '$sync/drift/suppression.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import type { NavBadge, NavShell } from '$shared/navigation/types.ts';
+} from '#pcd/conflicts/counts.ts';
+import { resolveDriftSuppression } from '#sync/drift/suppression.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import type { NavBadge, NavShell } from '#shared/navigation/types.ts';
 
 const NAV_BADGE_CACHE_TTL_MS = 3_000;
 

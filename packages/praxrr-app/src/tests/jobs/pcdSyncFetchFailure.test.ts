@@ -4,17 +4,17 @@
  * durable evidence never contains the token or the git output.
  */
 import { assert, assertEquals, assertExists, assertFalse } from '@std/assert';
-import { type DatabaseInstance, databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import { buildSafeJobEvidence, classifyJobFailure } from '$jobs/evidence.ts';
-import type { JobHandler, JobQueueRecord, JobSource } from '$jobs/queueTypes.ts';
-import { logger } from '$logger/logger.ts';
-import { pcdManager } from '$pcd/index.ts';
-import { GitFetchError } from '$utils/git/errors.ts';
+import { type DatabaseInstance, databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import { buildSafeJobEvidence, classifyJobFailure } from '#jobs/evidence.ts';
+import type { JobHandler, JobQueueRecord, JobSource } from '#jobs/queueTypes.ts';
+import { logger } from '#logger/logger.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { GitFetchError } from '#utils/git/errors.ts';
 
-import { DependencyError, ManifestValidationError } from '$pcd/core/errors.ts';
+import { DependencyError, ManifestValidationError } from '#pcd/core/errors.ts';
 
-import { PCD_TOKEN_RECOVERY, pcdSyncFailure } from '$jobs/handlers/pcdSync.ts';
+import { PCD_TOKEN_RECOVERY, pcdSyncFailure } from '#jobs/handlers/pcdSync.ts';
 
 const TOKEN = 'ghp_PcdSyncFetchFailureToken0987654321';
 

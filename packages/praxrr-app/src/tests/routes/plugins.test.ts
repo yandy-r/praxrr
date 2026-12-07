@@ -2,11 +2,11 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import { isPublicPath } from '$auth/middleware.ts';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { pluginRegistryQueries, type PluginRegistryRecord } from '$db/queries/pluginRegistry.ts';
+import { isPublicPath } from '#auth/middleware.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { pluginRegistryQueries, type PluginRegistryRecord } from '#db/queries/pluginRegistry.ts';
 import {
   pluginHost,
   resetPluginsEnabledCacheForTests,
@@ -14,8 +14,8 @@ import {
   withPluginsFeature,
   type PluginExecutionRequest,
   type PluginExecutor,
-} from '$server/plugins/index.ts';
-import type { PluginJsonValue, PluginManifest } from '$shared/plugins/index.ts';
+} from '#server/plugins/index.ts';
+import type { PluginJsonValue, PluginManifest } from '#shared/plugins/index.ts';
 import { GET as GET_LIST } from '../../routes/api/v1/plugins/+server.ts';
 import { GET as GET_DETAIL } from '../../routes/api/v1/plugins/[apiVersion]/[id]/+server.ts';
 import { POST as POST_ENABLE } from '../../routes/api/v1/plugins/[apiVersion]/[id]/enable/+server.ts';

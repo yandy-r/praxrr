@@ -1,10 +1,10 @@
-import type { DriftSummaryStatus } from '$sync/drift/responses.ts';
+import type { DriftSummaryStatus } from '#sync/drift/responses.ts';
 import type {
   DriftRemediationMode,
   DriftRemediationStatus,
   DriftRemediationTrigger,
   DriftSuppressionState,
-} from '$sync/drift/types.ts';
+} from '#sync/drift/types.ts';
 
 /**
  * Shared presentation mapping for a drift instance status — the single source of truth for

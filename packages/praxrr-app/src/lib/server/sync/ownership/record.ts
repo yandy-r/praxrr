@@ -5,8 +5,8 @@
  * already-recorded row, so a same-name foreign entity that Praxrr updated is never adopted.
  */
 
-import { logger } from '$logger/logger.ts';
-import { arrManagedEntitiesQueries, type ManagedEntityType } from '$db/queries/arrManagedEntities.ts';
+import { logger } from '#logger/logger.ts';
+import { arrManagedEntitiesQueries, type ManagedEntityType } from '#db/queries/arrManagedEntities.ts';
 import type { SyncEntityOutcome } from '../types.ts';
 
 interface ManagedWriteProvenance {

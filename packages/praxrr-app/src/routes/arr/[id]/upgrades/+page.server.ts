@@ -1,26 +1,26 @@
 import { error, fail } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { upgradeConfigsQueries } from '$db/queries/upgradeConfigs.ts';
-import { upgradeRunsQueries } from '$db/queries/upgradeRuns.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { logger } from '$logger/logger.ts';
-import type { FilterConfig, FilterMode } from '$shared/upgrades/filters.ts';
-import { clearDryRunExclusions } from '$lib/server/upgrades/processor.ts';
-import { logDryRunCacheCleared } from '$lib/server/upgrades/logger.ts';
-import { scheduleUpgradeForInstance } from '$lib/server/jobs/init.ts';
-import { upsertScheduledJob } from '$lib/server/jobs/queueService.ts';
-import { publishJobsCancelled } from '$lib/server/events/publish.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
+import { upgradeRunsQueries } from '#db/queries/upgradeRuns.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { logger } from '#logger/logger.ts';
+import type { FilterConfig, FilterMode } from '#shared/upgrades/filters.ts';
+import { clearDryRunExclusions } from '#lib/server/upgrades/processor.ts';
+import { logDryRunCacheCleared } from '#lib/server/upgrades/logger.ts';
+import { scheduleUpgradeForInstance } from '#lib/server/jobs/init.ts';
+import { upsertScheduledJob } from '#lib/server/jobs/queueService.ts';
+import { publishJobsCancelled } from '#lib/server/events/publish.ts';
 import {
   ARR_WORKFLOW_SCHEDULE_RANGE_ERROR,
   calculateCooldownUntil,
   parseArrWorkflowScheduleMinutes,
-} from '$lib/server/jobs/scheduleUtils.ts';
-import { buildJobDisplayName } from '$lib/server/jobs/display.ts';
-import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '$shared/arr/capabilities.ts';
-import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
-import { ARR_UPGRADES_FILTER } from '$shared/disclosure/sectionKeys.ts';
-import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+} from '#lib/server/jobs/scheduleUtils.ts';
+import { buildJobDisplayName } from '#lib/server/jobs/display.ts';
+import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '#shared/arr/capabilities.ts';
+import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
+import { ARR_UPGRADES_FILTER } from '#shared/disclosure/sectionKeys.ts';
+import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 
 function getUpgradeUnsupportedError(instanceType: string): string | null {
   if (!isArrAppType(instanceType)) {

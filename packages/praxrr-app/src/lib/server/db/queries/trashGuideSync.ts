@@ -1,7 +1,7 @@
 import { db } from '../db.ts';
-import type { ArrType } from '$shared/pcd/types.ts';
-import { parseTrashGuideSourceArrType, type TrashGuideSourceArrType } from '$lib/server/trashguide/types.ts';
-import { GENERIC_SYNC_ERROR_TEXT, toSafeSyncErrorText } from '$sync/syncHistoryFailure.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
+import { parseTrashGuideSourceArrType, type TrashGuideSourceArrType } from '#lib/server/trashguide/types.ts';
+import { GENERIC_SYNC_ERROR_TEXT, toSafeSyncErrorText } from '#sync/syncHistoryFailure.ts';
 
 export type TrashGuideSyncTrigger = 'none' | 'manual' | 'on_pull' | 'on_change' | 'schedule';
 type TrashGuideSyncStatus = 'idle' | 'pending' | 'in_progress' | 'failed';

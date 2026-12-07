@@ -3,8 +3,8 @@
  * Shared contracts for preview lifecycle and diff payloads
  */
 
-import type { ArrType } from '$arr/types.ts';
-import type { DriftRemediationLink } from '$sync/drift/types.ts';
+import type { ArrType } from '#arr/types.ts';
+import type { DriftRemediationLink } from '#sync/drift/types.ts';
 
 export type SyncPreviewStatus = 'generating' | 'ready' | 'applying' | 'applied' | 'failed' | 'expired';
 

@@ -1,5 +1,5 @@
 import { expect, type Page, type Route, test } from '@playwright/test';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import { ensureAuthenticated } from '../helpers/auth';
 
 const INSTANCE_ID = 424_242;

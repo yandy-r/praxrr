@@ -1,6 +1,6 @@
 import { db } from '../db.ts';
-import type { JobRunHistoryRecord, JobRunStatus, JobType } from '$jobs/queueTypes.ts';
-import { parseSafeJobEvidence, type SafeJobEvidence } from '$shared/jobs/evidence.ts';
+import type { JobRunHistoryRecord, JobRunStatus, JobType } from '#jobs/queueTypes.ts';
+import { parseSafeJobEvidence, type SafeJobEvidence } from '#shared/jobs/evidence.ts';
 
 interface JobRunHistoryRow {
   id: number;

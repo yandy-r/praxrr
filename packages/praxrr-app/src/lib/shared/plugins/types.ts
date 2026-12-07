@@ -4,7 +4,7 @@
  * The single home of {@link PLUGIN_API_VERSION} and every closed union the plugin subsystem speaks:
  * extension-point ids, capability ids, runtime, and lifecycle states, plus the structured-clone-safe
  * {@link PluginJsonValue} and the readonly manifest / validation-result shapes. Type-only, zero I/O,
- * zero `Deno.env` — safe to import from client and server alike, mirroring `$shared/security/types.ts`.
+ * zero `Deno.env` — safe to import from client and server alike, mirroring `#shared/security/types.ts`.
  *
  * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */

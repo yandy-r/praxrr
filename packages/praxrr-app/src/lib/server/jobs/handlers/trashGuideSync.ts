@@ -1,12 +1,12 @@
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { logger } from '$logger/logger.ts';
-import { isLocalRepositorySource } from '$utils/git/index.ts';
-import { trashGuideManager, type TrashGuideSyncResult } from '$trashguide/index.ts';
-import { coerceTrashGuideSourceArrType, type TrashGuideSupportedArrType } from '$shared/trashguide/types.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { logger } from '#logger/logger.ts';
+import { isLocalRepositorySource } from '#utils/git/index.ts';
+import { trashGuideManager, type TrashGuideSyncResult } from '#trashguide/index.ts';
+import { coerceTrashGuideSourceArrType, type TrashGuideSupportedArrType } from '#shared/trashguide/types.ts';
 import { calculateNextRunFromMinutes } from '../scheduleUtils.ts';
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import { buildTrashGuideSyncFailure, isRetryableFailureCode } from '../trashguide/syncFailure.ts';
-import type { JobFailureCode } from '$shared/jobs/evidence.ts';
+import type { JobFailureCode } from '#shared/jobs/evidence.ts';
 import type {
   JobHandler,
   JobHandlerResult,

@@ -1,4 +1,4 @@
-import type { JobRunStatus, ArrPullStartupRunResult } from '$jobs/queueTypes.ts';
+import type { JobRunStatus, ArrPullStartupRunResult } from '#jobs/queueTypes.ts';
 import type {
   StartupPullCounters,
   StartupPullInstanceResult,

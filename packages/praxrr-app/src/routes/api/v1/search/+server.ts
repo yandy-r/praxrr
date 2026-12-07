@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { parseSearchParams, SearchHttpError } from '$lib/server/search/params.ts';
-import { search } from '$lib/server/search/service.ts';
-import { logger } from '$logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
+import { parseSearchParams, SearchHttpError } from '#lib/server/search/params.ts';
+import { search } from '#lib/server/search/service.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 type SearchResponse = components['schemas']['SearchResponse'];

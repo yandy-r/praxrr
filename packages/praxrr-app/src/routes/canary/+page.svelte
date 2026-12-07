@@ -2,32 +2,32 @@
   import { onMount } from 'svelte';
   import { goto, invalidateAll } from '$app/navigation';
   import { FlaskConical, Play, Shield } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
-  import EmptyState from '$ui/state/EmptyState.svelte';
-  import { alertStore } from '$alerts/store';
-  import type { Column } from '$ui/table/types';
+  import Card from '#ui/card/Card.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import type { Column } from '#ui/table/types.ts';
   import type {
     CanaryArrType,
     CanaryOutcomeStatus,
     CanaryRolloutStatus,
     CanaryRolloutSummary,
     CanaryStartResult,
-  } from '$sync/canary/types.ts';
+  } from '#sync/canary/types.ts';
   import {
     CANARY_OUTCOME_STATUS_LABEL,
     CANARY_ROLLOUT_STATUS_LABEL,
     canaryOutcomeStatusVariant,
     canaryRolloutStatusVariant,
     type CanaryBadgeVariant,
-  } from '$ui/canary/canaryStatus.ts';
+  } from '#ui/canary/canaryStatus.ts';
   import type { PageData } from './$types';
-  import { subscribeLive } from '$lib/client/events/liveInvalidate';
-  import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+  import { subscribeLive } from '#lib/client/events/liveInvalidate.ts';
+  import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 
   export let data: PageData;
 

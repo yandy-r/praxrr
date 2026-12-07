@@ -2,11 +2,11 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { backupSettingsQueries } from '$db/queries/backupSettings.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { backupSettingsQueries } from '#db/queries/backupSettings.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
 import { actions } from '../../routes/settings/general/+page.server.ts';
 
 type ActionEvent = Parameters<NonNullable<(typeof actions)['updateBackups']>>[0];

@@ -1,7 +1,7 @@
 /**
  * Pure helpers for the timeline page's source filter.
  */
-import type { TimelineListResponse, TimelineSource } from '$server/timeline/types.ts';
+import type { TimelineListResponse, TimelineSource } from '#server/timeline/types.ts';
 
 export const TIMELINE_SOURCE_KEYS: TimelineSource[] = ['sync', 'canary', 'snapshot', 'rollback'];
 

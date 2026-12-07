@@ -1,10 +1,10 @@
 import { type RequestHandler } from '@sveltejs/kit';
-import { readJsonObjectBody } from '$lib/server/goals/planRequest.ts';
+import { readJsonObjectBody } from '#lib/server/goals/planRequest.ts';
 import {
   reconcileGoalApply,
   DEFAULT_RECONCILE_DEPENDENCIES,
   type GoalReconcileDependencies,
-} from '$lib/server/goals/reconcileGoalApply.ts';
+} from '#lib/server/goals/reconcileGoalApply.ts';
 
 /**
  * POST /api/v1/goals/reconcile — recover a partial or pending Quality Goals apply by re-driving the

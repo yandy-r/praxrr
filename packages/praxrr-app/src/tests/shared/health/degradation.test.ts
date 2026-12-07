@@ -13,7 +13,7 @@ import {
   type HealthDegradationCriterionSnapshot,
   type HealthDegradationSnapshot,
   type HealthDegradedEvent,
-} from '$lib/server/health/degradation.ts';
+} from '#lib/server/health/degradation.ts';
 
 function criterion(
   id: string,

@@ -6,7 +6,7 @@
  */
 
 import { assertEquals } from '@std/assert';
-import { firstForwardedValue } from '$http/forwardedHeader.ts';
+import { firstForwardedValue } from '#http/forwardedHeader.ts';
 
 Deno.test('firstForwardedValue: null / empty input returns null', () => {
   assertEquals(firstForwardedValue(null), null);

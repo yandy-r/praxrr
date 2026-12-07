@@ -1,13 +1,13 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions } from '@sveltejs/kit';
-import { trashGuideManager } from '$lib/server/trashguide/index.ts';
+import { trashGuideManager } from '#lib/server/trashguide/index.ts';
 import {
   TrashGuideSourceConflictError,
   TrashGuideSourceNotFoundError,
   TrashGuideSourceValidationError,
-} from '$lib/server/trashguide/manager.ts';
-import { logger } from '$logger/logger.ts';
-import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '$jobs/scheduleUtils.ts';
+} from '#lib/server/trashguide/manager.ts';
+import { logger } from '#logger/logger.ts';
+import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '#jobs/scheduleUtils.ts';
 
 export const actions = {
   update: async ({ params, request }) => {

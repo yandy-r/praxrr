@@ -11,7 +11,7 @@
  * `null` at profile scope so it is never double-counted into a profile's health.
  */
 
-import { NARRATION_TEMPLATE_VERSION, type NarrationLine, type NarrationTone } from '$shared/narration/index.ts';
+import { NARRATION_TEMPLATE_VERSION, type NarrationLine, type NarrationTone } from '#shared/narration/index.ts';
 import { clamp0100 } from './policy.ts';
 import type {
   Criterion,

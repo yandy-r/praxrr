@@ -1,11 +1,11 @@
 <script lang="ts">
   import { createEventDispatcher, onDestroy, tick } from 'svelte';
   import { AlertTriangle, BookOpen, ChevronDown, Clapperboard, Loader2, Film, Tv } from 'lucide-svelte';
-  import { clickOutside } from '$lib/client/utils/clickOutside';
-  import { focusOutside } from '$lib/client/utils/focusOutside';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
+  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
+  import { focusOutside } from '#lib/client/utils/focusOutside.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
   import type { PresetCategory, SimulatorProfileOption } from '../helpers.ts';
 
   interface ReleaseInputEvents {

@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { setupStateQueries } from '$db/queries/setupState.ts';
-import { getSetupProgress, resolveResumeStep } from '$server/setup/progress.ts';
+import { setupStateQueries } from '#db/queries/setupState.ts';
+import { getSetupProgress, resolveResumeStep } from '#server/setup/progress.ts';
 
 /**
  * POST /api/v1/setup/resume

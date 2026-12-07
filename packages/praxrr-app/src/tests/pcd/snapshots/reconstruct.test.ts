@@ -1,9 +1,9 @@
 import { assert, assertEquals } from '@std/assert';
-import { db } from '$db/db.ts';
-import { pcdSnapshotQueries } from '$db/queries/pcdSnapshots.ts';
-import { computePublishedOpIds, computeStateHash } from '$pcd/snapshots/fingerprint.ts';
-import { snapshotPublishedOpIds, verifySnapshot } from '$pcd/snapshots/reconstruct.ts';
-import type { PcdSnapshotDetail } from '$pcd/snapshots/types.ts';
+import { db } from '#db/db.ts';
+import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
+import { computePublishedOpIds, computeStateHash } from '#pcd/snapshots/fingerprint.ts';
+import { snapshotPublishedOpIds, verifySnapshot } from '#pcd/snapshots/reconstruct.ts';
+import type { PcdSnapshotDetail } from '#pcd/snapshots/types.ts';
 import { createTestDatabase, insertOp, migratedTest } from './rollbackTestHelpers.ts';
 
 /** Capture a manifest-backed manual snapshot of the current published state. */

@@ -3,11 +3,11 @@
  * Handles cloning and managing PCD dependencies using git refs (tags or branches)
  */
 
-import { checkout, clone, fetch, fetchTags, getBranch } from '$utils/git/index.ts';
-import { execGit, execGitSafe } from '$utils/git/exec.ts';
+import { checkout, clone, fetch, fetchTags, getBranch } from '#utils/git/index.ts';
+import { execGit, execGitSafe } from '#utils/git/exec.ts';
 import { getDependencyDirName, loadManifest, resolveSchemaDependencyUrl } from '../manifest/manifest.ts';
 import { DependencyError } from '../core/errors.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 const SCHEMA_REF_OVERRIDE_ENV = 'PRAXRR_SCHEMA_REF';
 const SCHEMA_PATH_OVERRIDE_ENV = 'PRAXRR_SCHEMA_LOCAL_PATH';

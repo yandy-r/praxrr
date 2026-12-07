@@ -1,26 +1,26 @@
 <script lang="ts">
-  import CopyToDatabaseModal from '$ui/bundles/CopyToDatabaseModal.svelte';
-  import { downloadBundle } from '$lib/client/bundles/api.ts';
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ViewToggle from '$ui/actions/ViewToggle.svelte';
-  import InfoModal from '$ui/modal/InfoModal.svelte';
-  import CloneModal from '$ui/modal/CloneModal.svelte';
+  import CopyToDatabaseModal from '#ui/bundles/CopyToDatabaseModal.svelte';
+  import { downloadBundle } from '#lib/client/bundles/api.ts';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ViewToggle from '#ui/actions/ViewToggle.svelte';
+  import InfoModal from '#ui/modal/InfoModal.svelte';
+  import CloneModal from '#ui/modal/CloneModal.svelte';
   import TableView from './views/TableView.svelte';
   import CardView from './views/CardView.svelte';
-  import LocalOnlyFilterAction from '$ui/actions/LocalOnlyFilterAction.svelte';
+  import LocalOnlyFilterAction from '#ui/actions/LocalOnlyFilterAction.svelte';
   import {
     countLocallyModified,
     filterLocallyModified,
     loadLocalOnly,
     saveLocalOnly,
-  } from '$lib/client/utils/locallyModified.ts';
-  import { createDataPageStore } from '$lib/client/stores/dataPage';
+  } from '#lib/client/utils/locallyModified.ts';
+  import { createDataPageStore } from '#lib/client/stores/dataPage.ts';
   import { browser } from '$app/env';
   import { goto } from '$app/navigation';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import { Info, Plus } from 'lucide-svelte';
   import type { PageData } from './$types';
 

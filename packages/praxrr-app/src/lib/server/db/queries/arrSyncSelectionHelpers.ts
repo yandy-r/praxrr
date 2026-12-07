@@ -4,7 +4,7 @@
  */
 
 import { db } from '../db.ts';
-import type { ArrType } from '$shared/pcd/types.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
 import type { MediaManagementSyncData } from './arrSyncTypes.ts';
 
 // Row types

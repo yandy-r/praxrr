@@ -3,13 +3,13 @@
   import { get } from 'svelte/store';
   import { invalidateAll } from '$app/navigation';
   import { BellOff, Check, Clock, Loader2, RefreshCw, Save, Wrench, X } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
-  import DriftFieldDiff from '$ui/drift/DriftFieldDiff.svelte';
-  import NarrationBlock from '$ui/narration/NarrationBlock.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
+  import DriftFieldDiff from '#ui/drift/DriftFieldDiff.svelte';
+  import NarrationBlock from '#ui/narration/NarrationBlock.svelte';
   import SyncPreviewPanel from '../../arr/[id]/sync/components/SyncPreviewPanel.svelte';
   import { rememberSyncPreviewRequest } from '../../arr/[id]/sync/components/SyncPreviewTrigger.svelte';
   import {
@@ -22,17 +22,17 @@
     driftRemediationStatusVariant,
     driftStatusVariant,
     driftSuppressionVariant,
-  } from '$ui/drift/driftStatus.ts';
-  import { alertStore } from '$alerts/store';
-  import { eventsStore } from '$stores/events';
-  import { clear, current, initEdit, isDirty, resetFromServer, update } from '$stores/dirty';
-  import { supportsFeature, type ArrSyncSurface } from '$shared/arr/capabilities.ts';
-  import { narrateDriftReason, narrateDriftCounts, narrateDriftEntity } from '$shared/narration/index.ts';
-  import { resolveSyncSectionLabel } from '$shared/narration/templates.ts';
-  import type { NarrationLevel } from '$shared/narration/index.ts';
-  import type { DriftDetailResponse, DriftEntityChangeResponse } from '$sync/drift/responses.ts';
-  import type { DriftRemediationMode, DriftRemediationPolicy } from '$sync/drift/types.ts';
-  import type { SyncPreviewResult, SyncPreviewSection, SyncPreviewSummary } from '$sync/preview/types.ts';
+  } from '#ui/drift/driftStatus.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { eventsStore } from '#stores/events.ts';
+  import { clear, current, initEdit, isDirty, resetFromServer, update } from '#stores/dirty.ts';
+  import { supportsFeature, type ArrSyncSurface } from '#shared/arr/capabilities.ts';
+  import { narrateDriftReason, narrateDriftCounts, narrateDriftEntity } from '#shared/narration/index.ts';
+  import { resolveSyncSectionLabel } from '#shared/narration/templates.ts';
+  import type { NarrationLevel } from '#shared/narration/index.ts';
+  import type { DriftDetailResponse, DriftEntityChangeResponse } from '#sync/drift/responses.ts';
+  import type { DriftRemediationMode, DriftRemediationPolicy } from '#sync/drift/types.ts';
+  import type { SyncPreviewResult, SyncPreviewSection, SyncPreviewSummary } from '#sync/preview/types.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

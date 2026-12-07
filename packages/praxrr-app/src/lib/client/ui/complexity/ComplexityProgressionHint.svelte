@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { getComplexityTierContext } from './complexityTierContext';
-  import type { ComplexityTier } from '$shared/complexity/tiers.ts';
+  import type { ComplexityTier } from '#shared/complexity/tiers.ts';
 
   const ADVANCED_TOGGLES_BEFORE_SUGGEST = 5;
 

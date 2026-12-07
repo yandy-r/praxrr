@@ -2,14 +2,14 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { timelineAnnotationQueries } from '$db/queries/timelineAnnotations.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import type { TimelineAnnotation, TimelineListResponse } from '$server/timeline/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { timelineAnnotationQueries } from '#db/queries/timelineAnnotations.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import type { TimelineAnnotation, TimelineListResponse } from '#server/timeline/types.ts';
 import { GET as GET_LIST } from '../../routes/api/v1/timeline/+server.ts';
 import { GET as GET_EXPORT } from '../../routes/api/v1/timeline/export/+server.ts';
 import { GET as GET_NOTES, POST as POST_NOTE } from '../../routes/api/v1/timeline/annotations/+server.ts';

@@ -1,5 +1,5 @@
-import type { components } from '$api/v1.d.ts';
-import { createReleaseId } from '$lib/client/utils/uniqueId.ts';
+import type { components } from '#api/v1.d.ts';
+import { createReleaseId } from '#lib/client/utils/uniqueId.ts';
 
 type SimulateScoreResponse = components['schemas']['SimulateScoreResponse'];
 type SimulateScoreContribution = components['schemas']['SimulateScoreContribution'];

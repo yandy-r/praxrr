@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { pcdManager } from '$pcd/index.ts';
-import { computeProfileCompatibility } from '$pcd/entities/qualityProfiles/compatibility.ts';
-import { PARITY_ENTITIES } from '$shared/arr/parity.ts';
-import { ARR_APP_TYPES } from '$shared/arr/capabilities.ts';
-import { ARR_SEMANTIC_DIFFERENCES } from '$shared/arr/semanticDifferences.ts';
-import { buildParityRows } from '$shared/arr/parityRows.ts';
-import { logger } from '$logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { computeProfileCompatibility } from '#pcd/entities/qualityProfiles/compatibility.ts';
+import { PARITY_ENTITIES } from '#shared/arr/parity.ts';
+import { ARR_APP_TYPES } from '#shared/arr/capabilities.ts';
+import { ARR_SEMANTIC_DIFFERENCES } from '#shared/arr/semanticDifferences.ts';
+import { buildParityRows } from '#shared/arr/parityRows.ts';
+import { logger } from '#logger/logger.ts';
 
 type ParityMapResponse = components['schemas']['ParityMapResponse'];
 type ErrorResponse = components['schemas']['ErrorResponse'];

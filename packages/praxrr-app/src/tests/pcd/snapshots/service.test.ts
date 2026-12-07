@@ -1,9 +1,9 @@
 import { assertEquals, assertThrows } from '@std/assert';
-import { db } from '$db/db.ts';
-import { pcdSnapshotQueries } from '$db/queries/pcdSnapshots.ts';
-import { __testOnly, snapshotService } from '$pcd/snapshots/service.ts';
-import type { PcdSnapshotDetail } from '$pcd/snapshots/types.ts';
-import { logger } from '$logger/logger.ts';
+import { db } from '#db/db.ts';
+import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
+import { __testOnly, snapshotService } from '#pcd/snapshots/service.ts';
+import type { PcdSnapshotDetail } from '#pcd/snapshots/types.ts';
+import { logger } from '#logger/logger.ts';
 
 type Restore = () => void;
 type Restores = Restore[];

@@ -2,18 +2,18 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { usersQueries } from '$db/queries/users.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { usersQueries } from '#db/queries/users.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
 import {
   COMMAND_PALETTE_RECENTS_MAX,
   isSafeRelativeHref,
   sanitizeCommandPaletteRecents,
   validateCommandPaletteRecents,
   type CommandPaletteRecent,
-} from '$shared/search/recents.ts';
+} from '#shared/search/recents.ts';
 import { GET, PUT } from '../../routes/api/v1/ui-preferences/command-palette-recents/+server.ts';
 
 type RecentsGetEvent = Parameters<typeof GET>[0];

@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import {
   isPluginListResponse,
   isPluginMutationResponse,

@@ -1,10 +1,10 @@
-import { config } from '$config';
-import { logger } from '$logger/logger.ts';
-import { startupPullQueries } from '$db/queries/startupPull.ts';
+import { config } from '#config';
+import { logger } from '#logger/logger.ts';
+import { startupPullQueries } from '#db/queries/startupPull.ts';
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
 import { classifyJobFailure } from '../evidence.ts';
-import { runStartupPull, toArrPullStartupRunResult, toJobRunStatus } from '$lib/server/pull/startup/index.ts';
+import { runStartupPull, toArrPullStartupRunResult, toJobRunStatus } from '#lib/server/pull/startup/index.ts';
 
 const arrPullStartupHandler: JobHandler = async (_job) => {
   if (!config.pullOnStart) {

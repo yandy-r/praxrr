@@ -1,8 +1,8 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { readJsonObjectBody, parseGoalRequest, buildGoalPlan } from '$lib/server/goals/planRequest.ts';
-import { computeGoalConfigDiff } from '$lib/server/goals/computeConfigDiff.ts';
-import { toWirePlan } from '$lib/server/goals/responses.ts';
-import type { components } from '$api/v1.d.ts';
+import { readJsonObjectBody, parseGoalRequest, buildGoalPlan } from '#lib/server/goals/planRequest.ts';
+import { computeGoalConfigDiff } from '#lib/server/goals/computeConfigDiff.ts';
+import { toWirePlan } from '#lib/server/goals/responses.ts';
+import type { components } from '#api/v1.d.ts';
 
 type GoalPreviewResponse = components['schemas']['GoalPreviewResponse'];
 

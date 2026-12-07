@@ -1,24 +1,24 @@
 import { assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { canarySettingsQueries } from '$db/queries/canarySettings.ts';
-import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import type { CanaryArrType } from '$sync/canary/types.ts';
-import { driftSignature } from '$sync/drift/check.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
+import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import type { CanaryArrType } from '#sync/canary/types.ts';
+import { driftSignature } from '#sync/drift/check.ts';
 import {
   type AutoRemediationCanaryContext,
   decideAutoRemediation,
   queueAutoRemediationIfEligible,
-} from '$sync/drift/remediation.ts';
-import { checkAndPersistInstance } from '$sync/drift/persist.ts';
-import type { DriftEntityChange } from '$sync/drift/types.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import type { EntityChange, SyncPreviewArrType, SyncPreviewSection } from '$sync/preview/types.ts';
+} from '#sync/drift/remediation.ts';
+import { checkAndPersistInstance } from '#sync/drift/persist.ts';
+import type { DriftEntityChange } from '#sync/drift/types.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import type { EntityChange, SyncPreviewArrType, SyncPreviewSection } from '#sync/preview/types.ts';
 
 /**
  * Auto-remediation decision + enqueue shell (plan §8 "Auto off by default", "Canary path")

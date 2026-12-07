@@ -1,5 +1,5 @@
-import { arrSyncQueries, normalizeProfileSelections, type ProfileSelection } from '$db/queries/arrSync.ts';
-import { logger } from '$logger/logger.ts';
+import { arrSyncQueries, normalizeProfileSelections, type ProfileSelection } from '#db/queries/arrSync.ts';
+import { logger } from '#logger/logger.ts';
 import type {
   StartupPullArrType,
   StartupPullMatchedResult,

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { AlertTriangle, Info } from 'lucide-svelte';
-  import type { ArrCompatibilityResult, ArrSupportTier } from '$shared/arr/compatibility.ts';
+  import type { ArrCompatibilityResult, ArrSupportTier } from '#shared/arr/compatibility.ts';
 
   export let compatibility: ArrCompatibilityResult | undefined = undefined;
 

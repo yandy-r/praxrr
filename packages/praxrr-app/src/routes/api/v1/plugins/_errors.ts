@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { logger } from '$logger/logger.ts';
-import { toPluginErrorResponse } from '$server/plugins/index.ts';
+import { logger } from '#logger/logger.ts';
+import { toPluginErrorResponse } from '#server/plugins/index.ts';
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;
 

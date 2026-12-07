@@ -3,7 +3,7 @@
  * Utilities for loading and managing SQL operations from PCD layers
  */
 
-import { config } from '$config';
+import { config } from '#config';
 import type { Operation } from '../core/types.ts';
 
 /**

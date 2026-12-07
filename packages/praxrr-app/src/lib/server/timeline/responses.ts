@@ -5,8 +5,8 @@
  * attached from a batch-hydrated map keyed `${source}:${eventId}`.
  */
 
-import { annotationKey } from '$db/queries/timelineAnnotations.ts';
-import type { TimelineFeedRow } from '$db/queries/timelineFeed.ts';
+import { annotationKey } from '#db/queries/timelineAnnotations.ts';
+import type { TimelineFeedRow } from '#db/queries/timelineFeed.ts';
 import { statusBadge } from './status.ts';
 import { sqliteUtcToIso } from './time.ts';
 import type {

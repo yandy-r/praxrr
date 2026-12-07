@@ -19,12 +19,12 @@ import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 
-import { PCDCache } from '$pcd/index.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import { setCache, getCache, deleteCache } from '$pcd/database/registry.ts';
-import { databaseInstancesQueries, type DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { withSandboxCache, type ProfileEdit } from '$pcd/sandbox/withSandboxCache.ts';
-import type { components } from '$api/v1.d.ts';
+import { PCDCache } from '#pcd/index.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import { setCache, getCache, deleteCache } from '#pcd/database/registry.ts';
+import { databaseInstancesQueries, type DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { withSandboxCache, type ProfileEdit } from '#pcd/sandbox/withSandboxCache.ts';
+import type { components } from '#api/v1.d.ts';
 
 type ProposedChange = components['schemas']['ProposedChange'];
 

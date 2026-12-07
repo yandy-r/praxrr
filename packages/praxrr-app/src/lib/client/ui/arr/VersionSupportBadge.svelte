@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { ArrSupportTier } from '$shared/arr/compatibility.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { ArrSupportTier } from '#shared/arr/compatibility.ts';
   import { describeSupportTier } from './supportTier.ts';
 
   export let version: string | null;

@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { uuid } from '$shared/utils/uuid.ts';
+import { uuid } from '#shared/utils/uuid.ts';
 
 const userOpActionStorage = new AsyncLocalStorage<{ actionId: string }>();
 

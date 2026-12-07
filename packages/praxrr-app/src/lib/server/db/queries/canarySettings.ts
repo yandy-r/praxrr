@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import type { CanaryPartialPolicy, CanarySettings, CanarySettingsRow } from '$lib/server/sync/canary/types.ts';
+import type { CanaryPartialPolicy, CanarySettings, CanarySettingsRow } from '#lib/server/sync/canary/types.ts';
 
 /**
  * Patch shape for the canary_settings singleton. All fields optional; camelCase

@@ -5,8 +5,8 @@
  * and use `replaySince(Last-Event-ID)` to recover events missed during a reconnect. Event ids
  * are `${bootId}-${seq}` so a restarted process is detected as a `resync 'boot'`.
  */
-import { logger } from '$logger/logger.ts';
-import { LIVE_REPLAY_BUFFER, type LiveDomainEvent } from '$shared/events/types.ts';
+import { logger } from '#logger/logger.ts';
+import { LIVE_REPLAY_BUFFER, type LiveDomainEvent } from '#shared/events/types.ts';
 
 export interface LiveEventEnvelope {
   id: string;

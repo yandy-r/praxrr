@@ -11,17 +11,17 @@
  */
 
 import { assert, assertEquals, assertNotEquals } from '@std/assert';
-import { aggregateDrift, driftSignature } from '$sync/drift/check.ts';
-import type { DriftEntityChange } from '$sync/drift/types.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
+import { aggregateDrift, driftSignature } from '#sync/drift/check.ts';
+import type { DriftEntityChange } from '#sync/drift/types.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
 import type {
   EntityChange,
   QualityProfilesPreview,
   SyncPreviewAction,
   SyncPreviewSection,
   SyncPreviewSectionOutcome,
-} from '$sync/preview/types.ts';
-import { getNamespaceSuffix, hasNamespaceSuffix, stripNamespaceSuffix } from '$sync/namespace.ts';
+} from '#sync/preview/types.ts';
+import { getNamespaceSuffix, hasNamespaceSuffix, stripNamespaceSuffix } from '#sync/namespace.ts';
 
 const QP_SECTIONS = new Set<SyncPreviewSection>(['qualityProfiles']);
 

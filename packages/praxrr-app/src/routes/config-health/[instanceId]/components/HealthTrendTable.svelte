@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { components } from '$api/v1.d.ts';
+  import type { components } from '#api/v1.d.ts';
 
   type TrendResult = components['schemas']['ConfigHealthTrendsResponse'];
   type TrendPoint = components['schemas']['ConfigHealthTrendPoint'];

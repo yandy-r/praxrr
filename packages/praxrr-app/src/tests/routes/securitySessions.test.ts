@@ -2,12 +2,12 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertFalse, assertNotEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { usersQueries, isOidcUser, type User } from '$db/queries/users.ts';
-import { sessionsQueries, hashSessionToken, type Session } from '$db/queries/sessions.ts';
-import { hashPassword, verifyPassword } from '$auth/password.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { usersQueries, isOidcUser, type User } from '#db/queries/users.ts';
+import { sessionsQueries, hashSessionToken, type Session } from '#db/queries/sessions.ts';
+import { hashPassword, verifyPassword } from '#auth/password.ts';
 import { actions, load } from '../../routes/settings/security/+page.server.ts';
 
 type ActionFailure = { status: number; data?: { sessionError?: string; passwordError?: string } };

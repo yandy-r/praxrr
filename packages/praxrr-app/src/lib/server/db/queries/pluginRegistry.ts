@@ -1,4 +1,4 @@
-import { type PluginLifecycleState, type PluginManifest, validatePluginManifest } from '$shared/plugins/index.ts';
+import { type PluginLifecycleState, type PluginManifest, validatePluginManifest } from '#shared/plugins/index.ts';
 import { db } from '../db.ts';
 
 /** Raw SQLite row for `plugin_registry`. INTEGER flags are mapped at the repository boundary. */

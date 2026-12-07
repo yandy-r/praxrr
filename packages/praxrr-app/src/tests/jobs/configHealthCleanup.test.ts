@@ -1,21 +1,21 @@
 import { assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { configHealthSnapshotsQueries } from '$db/queries/configHealthSnapshots.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobHandler, JobQueueRecord } from '$jobs/queueTypes.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { configHealthSnapshotsQueries } from '#db/queries/configHealthSnapshots.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobHandler, JobQueueRecord } from '#jobs/queueTypes.ts';
 import {
   CONFIG_HEALTH_ENGINE_VERSION,
   type HealthArrType,
   type HealthBand,
   type HealthReport,
-} from '$shared/health/index.ts';
+} from '#shared/health/index.ts';
 
 // Side-effect import registers the 'config-health.cleanup' handler.
-import '$jobs/handlers/configHealthCleanup.ts';
+import '#jobs/handlers/configHealthCleanup.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path and run the full

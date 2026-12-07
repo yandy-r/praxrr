@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import type { ServerLoad } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import type { ArrType } from '$arr/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import type { ArrType } from '#arr/types.ts';
 
 export const load: ServerLoad = async ({ params, url }) => {
   const id = parseInt(params.id || '', 10);

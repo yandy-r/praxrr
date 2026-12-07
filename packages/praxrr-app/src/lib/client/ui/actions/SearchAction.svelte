@@ -3,8 +3,8 @@
   import { createEventDispatcher } from 'svelte';
   import { fade, fly } from 'svelte/transition';
   import { Search, X } from 'lucide-svelte';
-  import type { SearchStore } from '$lib/client/stores/search';
-  import Badge from '$ui/badge/Badge.svelte';
+  import type { SearchStore } from '#lib/client/stores/search.ts';
+  import Badge from '#ui/badge/Badge.svelte';
 
   export let searchStore: SearchStore;
   export let placeholder: string = 'Search...';

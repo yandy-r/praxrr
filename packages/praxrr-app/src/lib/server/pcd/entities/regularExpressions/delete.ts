@@ -2,10 +2,10 @@
  * Delete a regular expression operation
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { getRegularExpressionDependentConditions, writeOperation, type OperationLayer } from '$pcd/index.ts';
-import type { RegularExpressionWithTags } from '$shared/pcd/display.ts';
-import { uuid } from '$shared/utils/uuid.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { getRegularExpressionDependentConditions, writeOperation, type OperationLayer } from '#pcd/index.ts';
+import type { RegularExpressionWithTags } from '#shared/pcd/display.ts';
+import { uuid } from '#shared/utils/uuid.ts';
 
 interface DeleteRegularExpressionOptions {
   databaseId: number;

@@ -2,14 +2,14 @@
  * Media settings read operations (list and get)
  */
 
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import type {
   LidarrMediaSettingsRow,
   RadarrMediaSettingsRow,
   SonarrMediaSettingsRow,
   MediaSettingsListItem,
-} from '$shared/pcd/display.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
+} from '#shared/pcd/display.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
 export async function list(cache: PCDCache): Promise<MediaSettingsListItem[]> {
   const db = cache.kb;
 

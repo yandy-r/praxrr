@@ -11,7 +11,7 @@
  */
 
 import type { Database } from '@jsr/db__sqlite';
-import { AUTO_ALIGN_ENTITIES } from '$pcd/entities/registry.ts';
+import { AUTO_ALIGN_ENTITIES } from '#pcd/entities/registry.ts';
 import type { ParsedOpMetadata } from './autoAlign/types.ts';
 import { fetchRow, isFromTo, resolveCurrentRow, valuesEqual } from './autoAlign/shared.ts';
 

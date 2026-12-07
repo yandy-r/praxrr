@@ -1,9 +1,9 @@
 <script lang="ts">
   import { goto, invalidateAll } from '$app/navigation';
-  import { alertStore } from '$alerts/store';
-  import Button from '$ui/button/Button.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import Button from '#ui/button/Button.svelte';
   import { CheckCircle2, Circle, ListChecks, Play, X } from 'lucide-svelte';
-  import type { SetupChecklist } from '$server/setup/progress.ts';
+  import type { SetupChecklist } from '#server/setup/progress.ts';
 
   export let checklist: SetupChecklist;
 

@@ -1,7 +1,7 @@
-import { migrationRunner } from '$db/migrations.ts';
-import { config } from '$config';
+import { migrationRunner } from '#db/migrations.ts';
+import { config } from '#config';
 const appVersion: string = __APP_VERSION__;
-import { getCachedReleases, type GitHubRelease } from '$lib/server/utils/github/cache.ts';
+import { getCachedReleases, type GitHubRelease } from '#lib/server/utils/github/cache.ts';
 
 type VersionStatus = 'up-to-date' | 'out-of-date' | 'dev-build';
 

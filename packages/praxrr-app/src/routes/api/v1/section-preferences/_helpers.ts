@@ -1,4 +1,4 @@
-import { SECTION_KEY_MAX_LENGTH, SECTION_KEY_PATTERN, type SectionKey } from '$shared/disclosure/sectionKeys.ts';
+import { SECTION_KEY_MAX_LENGTH, SECTION_KEY_PATTERN, type SectionKey } from '#shared/disclosure/sectionKeys.ts';
 
 const STRICT_TRUE = 'true';
 const STRICT_FALSE = 'false';

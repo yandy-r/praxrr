@@ -2,9 +2,9 @@
  * Delete a custom format operation
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { getCustomFormatDependentScores, writeOperation, type OperationLayer } from '$pcd/index.ts';
-import { uuid } from '$shared/utils/uuid.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { getCustomFormatDependentScores, writeOperation, type OperationLayer } from '#pcd/index.ts';
+import { uuid } from '#shared/utils/uuid.ts';
 
 interface DeleteCustomFormatOptions {
   databaseId: number;

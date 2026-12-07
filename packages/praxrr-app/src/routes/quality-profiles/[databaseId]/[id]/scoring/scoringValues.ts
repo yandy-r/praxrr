@@ -1,5 +1,5 @@
-import { getArrAppMetadata, isArrAppType, type ArrAppType } from '$shared/arr/capabilities.ts';
-import type { CustomFormatScoring } from '$shared/pcd/display.ts';
+import { getArrAppMetadata, isArrAppType, type ArrAppType } from '#shared/arr/capabilities.ts';
+import type { CustomFormatScoring } from '#shared/pcd/display.ts';
 import type { PageData } from './$types';
 
 // Scoring data shape

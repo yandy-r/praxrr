@@ -2,17 +2,17 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { compile, invalidate } from '$pcd/database/compiler.ts';
-import { getCache } from '$pcd/database/registry.ts';
-import type { SearchResponse, SearchResult } from '$shared/search/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { compile, invalidate } from '#pcd/database/compiler.ts';
+import { getCache } from '#pcd/database/registry.ts';
+import type { SearchResponse, SearchResult } from '#shared/search/types.ts';
 import { GET } from '../../routes/api/v1/search/+server.ts';
 
 type SearchGetEvent = Parameters<typeof GET>[0];

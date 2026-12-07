@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { toSyncHistoryDetail } from '$sync/syncHistory/responses.ts';
-import { logger } from '$logger/logger.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { toSyncHistoryDetail } from '#sync/syncHistory/responses.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 

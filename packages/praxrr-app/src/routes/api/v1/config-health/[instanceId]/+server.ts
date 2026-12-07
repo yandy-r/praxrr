@@ -1,12 +1,12 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { scoreInstance } from '$lib/server/health/service.ts';
-import { toDetailResponse } from '$lib/server/health/responses.ts';
-import { parseConfigHealthInstanceId } from '$lib/server/health/pathParams.ts';
-import { logger } from '$logger/logger.ts';
-import type { components } from '$api/v1.d.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { scoreInstance } from '#lib/server/health/service.ts';
+import { toDetailResponse } from '#lib/server/health/responses.ts';
+import { parseConfigHealthInstanceId } from '#lib/server/health/pathParams.ts';
+import { logger } from '#logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
 
 type ErrorResponse = { error: string };
 type DetailResponse = components['schemas']['ConfigHealthDetailResponse'];

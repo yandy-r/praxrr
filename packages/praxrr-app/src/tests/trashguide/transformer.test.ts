@@ -1,17 +1,17 @@
 import { assertEquals, assertExists, assertThrows } from '@std/assert';
-import type { TrashIdMapping } from '$db/queries/trashIdMappings.ts';
+import type { TrashIdMapping } from '#db/queries/trashIdMappings.ts';
 import type {
   PortableCustomFormat,
   PortableQualityProfile,
   PortableRadarrNaming,
   PortableSonarrNaming,
-} from '$shared/pcd/portable.ts';
+} from '#shared/pcd/portable.ts';
 import {
   transformTrashGuideEntities,
   TrashGuideTransformError,
   type TrashGuideTransformResult,
-} from '$trashguide/transformer.ts';
-import { toPortableNaming, type TrashGuideNamingTransformResult } from '$trashguide/transformers/mediaManagement.ts';
+} from '#trashguide/transformer.ts';
+import { toPortableNaming, type TrashGuideNamingTransformResult } from '#trashguide/transformers/mediaManagement.ts';
 import type {
   TrashGuideCfGroupEntity,
   TrashGuideCustomFormatEntity,
@@ -21,8 +21,8 @@ import type {
   TrashGuideQualityProfileEntity,
   TrashGuideQualitySizeEntity,
   TrashGuideSupportedArrType,
-} from '$trashguide/types.ts';
-import { asTrashGuideId, toTrashGuideId } from '$trashguide/types.ts';
+} from '#trashguide/types.ts';
+import { asTrashGuideId, toTrashGuideId } from '#trashguide/types.ts';
 
 const ALPHA_CF_ID = toTrashGuideId('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
 const ZULU_CF_ID = toTrashGuideId('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');

@@ -2,17 +2,17 @@
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
   import { Film, Tv, Star, Loader2, Clapperboard, Check, X, ArrowDownAZ, ArrowUpAZ } from 'lucide-svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import { getPersistentSearchStore, type SearchStore } from '$stores/search';
-  import { alertStore } from '$alerts/store';
-  import { page } from '$stores/page';
+  import Modal from '#ui/modal/Modal.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
+  import { getPersistentSearchStore, type SearchStore } from '#stores/search.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { page } from '#stores/page.ts';
 
   export let open = false;
   export let actionUrl: string = '?/addEntities';

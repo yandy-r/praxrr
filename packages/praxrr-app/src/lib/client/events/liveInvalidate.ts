@@ -4,10 +4,10 @@
  * the tab is hidden, and tagged `x-praxrr-live: 1` so background refreshes do not extend the session.
  */
 import { invalidate } from '$app/navigation';
-import { DebounceScheduler } from '$lib/client/events/debounce.ts';
-import { runLiveRefresh } from '$lib/client/events/liveFetch.ts';
-import { eventsStore } from '$stores/events';
-import type { LiveEvent, LiveEventType } from '$shared/events/types.ts';
+import { DebounceScheduler } from '#lib/client/events/debounce.ts';
+import { runLiveRefresh } from '#lib/client/events/liveFetch.ts';
+import { eventsStore } from '#stores/events.ts';
+import type { LiveEvent, LiveEventType } from '#shared/events/types.ts';
 
 interface LiveSubscriptionSpec {
   /** Dependency key passed to `depends()` in the page load, e.g. `LIVE_DEPENDENCY_KEYS.jobs`. */

@@ -1,5 +1,5 @@
 import { get, writable } from 'svelte/store';
-import { uuid } from '$shared/utils/uuid';
+import { uuid } from '#shared/utils/uuid.ts';
 import { alertSettingsStore } from './settings';
 import { pushAlert } from './stack';
 

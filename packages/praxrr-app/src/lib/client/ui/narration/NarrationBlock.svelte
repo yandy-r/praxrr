@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { NarrationLine, NarrationTone } from '$shared/narration/index.ts';
+  import type { NarrationLine, NarrationTone } from '#shared/narration/index.ts';
 
   /**
    * Dumb presentational renderer for a single {@link NarrationLine}. The headline always shows;

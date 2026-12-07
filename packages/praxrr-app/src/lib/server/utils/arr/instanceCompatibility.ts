@@ -7,9 +7,9 @@
  * back is pure: `resolveInstanceCompatibility` derives the tier and feature
  * availability from the persisted raw facts with no network I/O.
  */
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { resolveArrCompatibility, type ArrCompatibilityResult } from '$shared/arr/compatibility.ts';
-import { logger } from '$logger/logger.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { resolveArrCompatibility, type ArrCompatibilityResult } from '#shared/arr/compatibility.ts';
+import { logger } from '#logger/logger.ts';
 import { getArrInstanceClient } from './arrInstanceClients.ts';
 import type { ArrType } from './types.ts';
 import type { BaseArrClient } from './base.ts';

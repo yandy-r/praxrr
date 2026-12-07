@@ -2,24 +2,24 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { resolveRootLayoutData } from '$lib/server/navigation/layoutData.ts';
-import { invalidateNavBadges, resetNavBadgeCacheForTest } from '$lib/server/navigation/badges.ts';
-import { invalidateConflictCounts } from '$pcd/conflicts/counts.ts';
-import { resetParserCacheForTest } from '$lib/server/dashboard/parser.ts';
-import { cachedShield } from '$lib/server/security/shieldCache.ts';
-import { createDnsTransportResolver, overrideDnsTransportResolverForTest } from '$lib/server/security/dnsTransport.ts';
-import { overrideShieldComputeForTest, resetShieldCacheForTest } from '$lib/server/security/shieldCache.ts';
-import type { HomeDashboardData } from '$shared/dashboard/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { resolveRootLayoutData } from '#lib/server/navigation/layoutData.ts';
+import { invalidateNavBadges, resetNavBadgeCacheForTest } from '#lib/server/navigation/badges.ts';
+import { invalidateConflictCounts } from '#pcd/conflicts/counts.ts';
+import { resetParserCacheForTest } from '#lib/server/dashboard/parser.ts';
+import { cachedShield } from '#lib/server/security/shieldCache.ts';
+import { createDnsTransportResolver, overrideDnsTransportResolverForTest } from '#lib/server/security/dnsTransport.ts';
+import { overrideShieldComputeForTest, resetShieldCacheForTest } from '#lib/server/security/shieldCache.ts';
+import type { HomeDashboardData } from '#shared/dashboard/types.ts';
 import { load } from '../../routes/+page.server.ts';
 
 type LoadEvent = Parameters<typeof load>[0];

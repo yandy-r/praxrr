@@ -16,22 +16,22 @@
  * logs and returns `{ kind: 'error' }`; an in-flight instance returns `{ kind: 'in_flight' }`.
  */
 
-import { logger } from '$logger/logger.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
+import { logger } from '#logger/logger.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
 import {
   driftStatusQueries,
   type DriftInstanceStatusDetail,
   type UpsertDriftStatusInput,
-} from '$db/queries/driftStatus.ts';
-import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
-import { publishDriftUpdated } from '$lib/server/events/publish.ts';
-import { notify, createEmbed, Colors, getInstanceIcon, type EmbedBuilder } from '$notifications/builder.ts';
-import { resolveSyncSectionLabel } from '$shared/narration/templates.ts';
+} from '#db/queries/driftStatus.ts';
+import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
+import { publishDriftUpdated } from '#lib/server/events/publish.ts';
+import { notify, createEmbed, Colors, getInstanceIcon, type EmbedBuilder } from '#notifications/builder.ts';
+import { resolveSyncSectionLabel } from '#shared/narration/templates.ts';
 import { checkInstanceDrift, driftEntityKey, type DriftCheckDeps } from './check.ts';
 import { queueAutoRemediationIfEligible, suggestedReconcileSections } from './remediation.ts';
 import { alertingKeys, driftContentSignature, entityAcksFor, resolveDriftSuppression } from './suppression.ts';
 import type { DriftSuppression, InstanceDriftResult } from './types.ts';
-import type { SyncPreviewSection } from '$sync/preview/types.ts';
+import type { SyncPreviewSection } from '#sync/preview/types.ts';
 
 const SOURCE = 'DriftPersist';
 const MAX_EMBED_CHANGE_LINES = 10;

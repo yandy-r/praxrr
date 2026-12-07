@@ -5,10 +5,10 @@
  * per-instance sync primitive `executeSyncJob` behind a verification gate.
  */
 
-import type { JobHandlerResult, JobRunStatus } from '$jobs/queueTypes.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import type { SyncPreviewArrType, SyncPreviewFailureReason } from '$sync/preview/types.ts';
-import type { SectionType } from '$sync/types.ts';
+import type { JobHandlerResult, JobRunStatus } from '#jobs/queueTypes.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import type { SyncPreviewArrType, SyncPreviewFailureReason } from '#sync/preview/types.ts';
+import type { SectionType } from '#sync/types.ts';
 
 /** Arr types a canary rollout can target — mirrors sync-preview eligibility. */
 export type CanaryArrType = SyncPreviewArrType; // 'radarr' | 'sonarr' | 'lidarr'

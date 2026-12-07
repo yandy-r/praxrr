@@ -1,6 +1,6 @@
 import { assert, assertEquals } from '@std/assert';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { trashGuideManager } from '$lib/server/trashguide/manager.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
 import { GET as sourceEntityByTrashIdGet } from '../../routes/api/v1/trash-guide/sources/[id]/entities/[trashId]/+server.ts';
 
 type Restore = () => void;

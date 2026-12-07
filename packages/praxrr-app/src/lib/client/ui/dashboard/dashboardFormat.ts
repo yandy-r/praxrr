@@ -1,4 +1,4 @@
-import type { DashboardSource, HomeDashboardData } from '$shared/dashboard/types.ts';
+import type { DashboardSource, HomeDashboardData } from '#shared/dashboard/types.ts';
 
 /** Short relative time ("5 min ago") with a stable fallback for missing or invalid input. */
 export function formatRelativeTime(iso: string | null | undefined, now: number = Date.now()): string {

@@ -1,10 +1,10 @@
 // T4: GET /api/v1/pcd/{databaseId}/incoming/preview
 
 import { assertEquals } from '@std/assert';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
 import { GET } from '../../../routes/api/v1/pcd/[databaseId]/incoming/preview/+server.ts';
-import type { IncomingPreview } from '$pcd/incoming/types.ts';
+import type { IncomingPreview } from '#pcd/incoming/types.ts';
 import { migratedTest } from '../snapshots/rollbackTestHelpers.ts';
 import { git, silenceLogger } from './incomingTestHelpers.ts';
 

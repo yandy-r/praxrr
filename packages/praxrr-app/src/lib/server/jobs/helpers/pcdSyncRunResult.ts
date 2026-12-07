@@ -3,8 +3,8 @@
  * queued pull failed (YAN-1688). Only the pre-authored evidence copy is returned; raw error text
  * never leaves the server.
  */
-import { jobRunHistoryQueries } from '$db/queries/jobRunHistory.ts';
-import type { JobRunHistoryRecord, JobRunStatus } from '$jobs/queueTypes.ts';
+import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
+import type { JobRunHistoryRecord, JobRunStatus } from '#jobs/queueTypes.ts';
 
 export interface PcdSyncRunResult {
   status: JobRunStatus;

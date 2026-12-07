@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { LayoutData } from './$types';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { goto, afterNavigate } from '$app/navigation';
-  import { alertStore } from '$alerts/store';
-  import Button from '$ui/button/Button.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import Button from '#ui/button/Button.svelte';
   import { X } from 'lucide-svelte';
-  import logo from '$assets/logo.svg';
-  import type { WizardStep } from '$db/queries/setupState.ts';
+  import logo from '#assets/logo.svg';
+  import type { WizardStep } from '#db/queries/setupState.ts';
 
   export let data: LayoutData;
 

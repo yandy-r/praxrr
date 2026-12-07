@@ -2,20 +2,20 @@ import { assert, assertEquals, assertExists, assertRejects } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { PCDCache as RuntimePCDCache } from '$pcd/database/cache.ts';
-import { deleteCache, getCache, setCache } from '$pcd/database/registry.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { type PcdOp, pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { createLidarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/create.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { PCDCache as RuntimePCDCache } from '#pcd/database/cache.ts';
+import { deleteCache, getCache, setCache } from '#pcd/database/registry.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { type PcdOp, pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { createLidarrQualityDefinitions } from '#pcd/entities/mediaManagement/quality-definitions/create.ts';
 import {
   getLidarrByName,
   getSonarrByName,
   list as listQualityDefinitions,
-} from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
-import { updateLidarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/update.ts';
+} from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
+import { updateLidarrQualityDefinitions } from '#pcd/entities/mediaManagement/quality-definitions/update.ts';
 import { type CacheFixture, createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const DATABASE_ID = 2203;

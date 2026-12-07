@@ -3,11 +3,11 @@
  * (and therefore never in backup archives). The token is supplied per git command only.
  */
 import { assert, assertEquals, assertFalse, assertStringIncludes, assertThrows } from '@std/assert';
-import { buildGitEnv, GITHUB_CREDENTIAL_SCOPE } from '$utils/git/exec.ts';
-import { clone, scrubRemoteCredentials, stripUrlCredentials } from '$utils/git/write.ts';
-import { scrubStoredGitCredentials } from '$pcd/git/credentialScrub.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
+import { buildGitEnv, GITHUB_CREDENTIAL_SCOPE } from '#utils/git/exec.ts';
+import { clone, scrubRemoteCredentials, stripUrlCredentials } from '#utils/git/write.ts';
+import { scrubStoredGitCredentials } from '#pcd/git/credentialScrub.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
 
 const TOKEN = 'ghp_TestOnlyToken1234567890abcdef';
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { AlertTriangle } from 'lucide-svelte';
   import { DASHBOARD_SOURCE_LABEL } from './dashboardFormat.ts';
-  import type { DashboardSource } from '$shared/dashboard/types.ts';
+  import type { DashboardSource } from '#shared/dashboard/types.ts';
 
   export let sources: DashboardSource[];
 

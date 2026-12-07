@@ -12,10 +12,10 @@ import {
   evaluateAutoAlign,
   parseDesiredState,
   parseOpMetadata,
-} from '$pcd/conflicts/autoAlign/index.ts';
-import { checkFullListConflict } from '$pcd/conflicts/fullListCheck.ts';
-import { checkScalarGuardConflict } from '$pcd/conflicts/scalarGuardCheck.ts';
-import type { PcdOpHistoryStatus } from '$db/queries/pcdOpHistory.ts';
+} from '#pcd/conflicts/autoAlign/index.ts';
+import { checkFullListConflict } from '#pcd/conflicts/fullListCheck.ts';
+import { checkScalarGuardConflict } from '#pcd/conflicts/scalarGuardCheck.ts';
+import type { PcdOpHistoryStatus } from '#db/queries/pcdOpHistory.ts';
 import type { OperationType } from '../core/types.ts';
 
 type ValueGuardApplyDecision =

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Table from '$ui/table/Table.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { Column } from '$ui/table/types';
+  import Table from '#ui/table/Table.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { Column } from '#ui/table/types.ts';
   import type { QualityDefinitionEntry, OperationType } from './types';
 
   export let beforeEntries: QualityDefinitionEntry[] = [];

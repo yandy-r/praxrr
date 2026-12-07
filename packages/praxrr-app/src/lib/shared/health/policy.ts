@@ -2,7 +2,7 @@
  * Config Health scoring policy (issue #22).
  *
  * The health-specific tunable math: the band thresholds and the band derivation. The clamp and the
- * weighted rollup now live in the shared `$shared/scoring/rollup.ts` primitive (extracted for #28 so
+ * weighted rollup now live in the shared `#shared/scoring/rollup.ts` primitive (extracted for #28 so
  * config-health and security-posture share one implementation); they are re-exported here so this
  * module's public surface — and every existing importer — is unchanged. All arithmetic stays integer
  * (`Math.round`); the per-criterion contributions sum EXACTLY to the total (residual assigned to the
@@ -14,7 +14,7 @@ import {
   rollUp,
   type RollupResult as ScoringRollupResult,
   type WeightedScore as ScoringWeightedScore,
-} from '$shared/scoring/rollup.ts';
+} from '#shared/scoring/rollup.ts';
 import type { CriterionId, HealthBand } from './types.ts';
 
 /** Re-exported from the shared scoring primitive so the health policy surface is unchanged. */

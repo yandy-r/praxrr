@@ -1,6 +1,6 @@
 <script lang="ts">
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
   import { ExternalLink } from 'lucide-svelte';
 
   export let name: string;

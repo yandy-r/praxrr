@@ -3,7 +3,7 @@ import {
   databaseInstanceCredentialsQueries,
   type DatabaseInstanceCredentialWriteInput,
 } from './databaseInstanceCredentials.ts';
-import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '$jobs/scheduleUtils.ts';
+import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '#jobs/scheduleUtils.ts';
 
 export type ConflictStrategy = 'override' | 'align' | 'ask';
 

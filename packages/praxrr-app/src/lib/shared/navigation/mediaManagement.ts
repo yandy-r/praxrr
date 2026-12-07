@@ -1,4 +1,4 @@
-import { ARR_APP_TYPES } from '$shared/pcd/types.ts';
+import { ARR_APP_TYPES } from '#shared/pcd/types.ts';
 
 const MEDIA_MANAGEMENT_SEGMENT = 'media-management';
 

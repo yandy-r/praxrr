@@ -4,7 +4,7 @@ import {
   computeStateFingerprint,
   sha256Hex,
   type FingerprintOpRow,
-} from '$pcd/snapshots/fingerprint.ts';
+} from '#pcd/snapshots/fingerprint.ts';
 
 function row(overrides: Partial<FingerprintOpRow> & { id: number }): FingerprintOpRow {
   return {

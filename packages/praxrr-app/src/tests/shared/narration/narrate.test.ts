@@ -4,7 +4,7 @@ import type {
   SyncPreviewArrType,
   SyncPreviewFailureReason,
   SyncPreviewSectionOutcome,
-} from '$sync/preview/types.ts';
+} from '#sync/preview/types.ts';
 
 // A typed, safe section failure — narration renders its own closed copy, not this object's fields.
 const SAMPLE_SECTION_FAILURE: SyncPreviewFailureReason = {
@@ -12,8 +12,8 @@ const SAMPLE_SECTION_FAILURE: SyncPreviewFailureReason = {
   message: 'An unexpected error occurred while processing the preview.',
   recoveryAction: 'Try again; if the problem persists, check the server logs for details.',
 };
-import type { DriftEntityChange, DriftReason } from '$sync/drift/types.ts';
-import type { DriftSummaryStatus } from '$sync/drift/responses.ts';
+import type { DriftEntityChange, DriftReason } from '#sync/drift/types.ts';
+import type { DriftSummaryStatus } from '#sync/drift/responses.ts';
 import {
   NARRATION_TEMPLATE_VERSION,
   narrateDriftCounts,

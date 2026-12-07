@@ -1,19 +1,19 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries, type InsertCanaryRolloutInput } from '$db/queries/canaryRollouts.ts';
-import { canarySettingsQueries } from '$db/queries/canarySettings.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries, type InsertCanaryRolloutInput } from '#db/queries/canaryRollouts.ts';
+import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
 import type {
   CanaryInstanceResult,
   CanaryRemainingPreviewEvidence,
   CanaryRolloutDetail,
   CanaryTarget,
-} from '$sync/canary/types.ts';
-import { buildPreviewFailure } from '$sync/preview/failureReason.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import type { SectionType } from '$sync/types.ts';
+} from '#sync/canary/types.ts';
+import { buildPreviewFailure } from '#sync/preview/failureReason.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import type { SectionType } from '#sync/types.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path,

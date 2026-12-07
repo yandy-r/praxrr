@@ -2,12 +2,12 @@
  * Quality profiles section handler
  */
 
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
 import { QualityProfileSyncer } from './syncer.ts';
 import type { SyncArrType } from '../mappings.ts';
 import { registerSection, type SectionHandler } from '../registry.ts';

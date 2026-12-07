@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import type { SyncPreviewArrType } from '$sync/preview/types.ts';
+import type { SyncPreviewArrType } from '#sync/preview/types.ts';
 import type {
   DriftCounts,
   DriftEntityAck,
@@ -9,7 +9,7 @@ import type {
   DriftRemediationStatus,
   DriftRemediationTrigger,
   DriftStatus,
-} from '$sync/drift/types.ts';
+} from '#sync/drift/types.ts';
 
 /**
  * Row shape for drift_instance_status (byte-aligned to the migration columns).

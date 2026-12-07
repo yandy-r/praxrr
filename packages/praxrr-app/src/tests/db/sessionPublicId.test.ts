@@ -1,8 +1,8 @@
 import { assert, assertEquals, assertNotEquals, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { loadMigrations, runMigrations } from '$db/migrations.ts';
-import { sessionsQueries, hashSessionToken } from '$db/queries/sessions.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { loadMigrations, runMigrations } from '#db/migrations.ts';
+import { sessionsQueries, hashSessionToken } from '#db/queries/sessions.ts';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const TARGET_VERSION = 20261006;

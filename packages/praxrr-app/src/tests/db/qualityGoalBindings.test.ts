@@ -1,9 +1,9 @@
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { qualityGoalBindingQueries } from '$db/queries/qualityGoalBindings.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { qualityGoalBindingQueries } from '#db/queries/qualityGoalBindings.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file, run the full migration chain (so migration

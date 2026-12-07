@@ -4,7 +4,7 @@
  * The timeline is a read/visual layer that merges four existing event sources into one
  * chronological feed; these types describe the normalized envelope the API returns and the
  * filter model the query layer consumes. They intentionally carry no DB or SvelteKit
- * dependency so both the query modules (`$db/queries/timelineFeed.ts`) and the route layer can
+ * dependency so both the query modules (`#db/queries/timelineFeed.ts`) and the route layer can
  * import them without a cycle.
  */
 

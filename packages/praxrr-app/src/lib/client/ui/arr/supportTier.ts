@@ -7,7 +7,7 @@
  */
 import type { ComponentType } from 'svelte';
 import { AlertTriangle, CheckCircle2, HelpCircle, XCircle } from 'lucide-svelte';
-import type { ArrSupportTier } from '$shared/arr/compatibility.ts';
+import type { ArrSupportTier } from '#shared/arr/compatibility.ts';
 
 /** Subset of Badge.svelte `variant` values used for support tiers. */
 type SupportTierBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral';

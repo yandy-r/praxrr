@@ -1,18 +1,18 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Label from '$ui/label/Label.svelte';
-  import LocallyModifiedBadge from '$ui/badge/LocallyModifiedBadge.svelte';
-  import Button from '$ui/button/Button.svelte';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Card from '#ui/card/Card.svelte';
+  import Label from '#ui/label/Label.svelte';
+  import LocallyModifiedBadge from '#ui/badge/LocallyModifiedBadge.svelte';
+  import Button from '#ui/button/Button.svelte';
   import { Copy, Download, DatabaseZap, ClipboardCopy } from 'lucide-svelte';
-  import type { MediaSettingsListItem } from '$shared/pcd/display.ts';
-  import type { ArrAppType } from '$shared/arr/capabilities.ts';
-  import { getMediaManagementDisplayName, getMediaManagementRouteName } from '$shared/arr/displayName.ts';
-  import radarrLogo from '$lib/client/assets/Radarr.svg';
-  import sonarrLogo from '$lib/client/assets/Sonarr.svg';
-  import lidarrLogo from '$lib/client/assets/Lidarr.png';
+  import type { MediaSettingsListItem } from '#shared/pcd/display.ts';
+  import type { ArrAppType } from '#shared/arr/capabilities.ts';
+  import { getMediaManagementDisplayName, getMediaManagementRouteName } from '#shared/arr/displayName.ts';
+  import radarrLogo from '#lib/client/assets/Radarr.svg';
+  import sonarrLogo from '#lib/client/assets/Sonarr.svg';
+  import lidarrLogo from '#lib/client/assets/Lidarr.png';
 
   export let configs: MediaSettingsListItem[];
   export let databaseId: number;

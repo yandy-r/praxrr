@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 
 export const load: LayoutServerLoad = ({ params }) => {
   const id = parseInt(params.id || '', 10);

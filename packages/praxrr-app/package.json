@@ -1,6 +1,29 @@
 {
   "name": "@yandy-r/praxrr-app-build",
   "private": true,
-  "description": "Build-time manifest only: @sveltejs/adapter-node reads package.json from the Vite root and externalizes its dependencies. Keep dependencies empty so the server is fully bundled for deno compile. Real dependencies live in the repo-root package.json.",
-  "type": "module"
+  "description": "Build-time manifest only. @sveltejs/adapter-node reads package.json from the Vite root and externalizes its dependencies, so keep dependencies empty and the server stays fully bundled for deno compile (real dependencies live in the repo-root package.json). `imports` holds the app's #-prefixed subpath import aliases, which Vite, TypeScript and Deno resolve natively; keep it in sync with the `imports` maps in the repo-root and package deno.json.",
+  "type": "module",
+  "imports": {
+    "#config": "./src/lib/server/utils/config/config.ts",
+    "#lib/*": "./src/lib/*",
+    "#api/*": "./src/lib/api/*",
+    "#logger/*": "./src/lib/server/utils/logger/*",
+    "#trashguide/*": "./src/lib/server/trashguide/*",
+    "#shared/*": "./src/lib/shared/*",
+    "#stores/*": "./src/lib/client/stores/*",
+    "#ui/*": "./src/lib/client/ui/*",
+    "#assets/*": "./src/lib/client/assets/*",
+    "#alerts/*": "./src/lib/client/alerts/*",
+    "#server/*": "./src/lib/server/*",
+    "#db/*": "./src/lib/server/db/*",
+    "#jobs/*": "./src/lib/server/jobs/*",
+    "#pcd/*": "./src/lib/server/pcd/*",
+    "#arr/*": "./src/lib/server/utils/arr/*",
+    "#http/*": "./src/lib/server/utils/http/*",
+    "#utils/*": "./src/lib/server/utils/*",
+    "#notifications/*": "./src/lib/server/notifications/*",
+    "#cache/*": "./src/lib/server/utils/cache/*",
+    "#sync/*": "./src/lib/server/sync/*",
+    "#auth/*": "./src/lib/server/utils/auth/*"
+  }
 }

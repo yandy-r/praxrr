@@ -6,13 +6,13 @@ import {
   type BundleCollisionOptions,
   type PcdBundle,
   type PcdBundleMissingRef,
-} from '$shared/pcd/bundle.ts';
+} from '#shared/pcd/bundle.ts';
 import type {
   EntityType,
   PortableCustomFormat,
   PortableEntityData,
   PortableQualityProfile,
-} from '$shared/pcd/portable.ts';
+} from '#shared/pcd/portable.ts';
 import { sortBundleEntries } from './closure.ts';
 
 export interface ImportedBundleEntity {

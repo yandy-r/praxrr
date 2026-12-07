@@ -1,12 +1,12 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { syncHistoryQueries, type SyncHistoryFilters } from '$db/queries/syncHistory.ts';
-import { buildSyncHistoryListResponse } from '$sync/syncHistory/responses.ts';
-import { parseDateBound } from '$sync/syncHistory/filters.ts';
-import type { SyncOperationStatus, SyncTrigger } from '$sync/syncHistory/types.ts';
-import { isSyncPreviewArrType, type SyncPreviewArrType, type SyncPreviewSection } from '$sync/preview/types.ts';
-import { logger } from '$logger/logger.ts';
-import { parsePositiveInt } from '$http/params.ts';
+import { syncHistoryQueries, type SyncHistoryFilters } from '#db/queries/syncHistory.ts';
+import { buildSyncHistoryListResponse } from '#sync/syncHistory/responses.ts';
+import { parseDateBound } from '#sync/syncHistory/filters.ts';
+import type { SyncOperationStatus, SyncTrigger } from '#sync/syncHistory/types.ts';
+import { isSyncPreviewArrType, type SyncPreviewArrType, type SyncPreviewSection } from '#sync/preview/types.ts';
+import { logger } from '#logger/logger.ts';
+import { parsePositiveInt } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
 

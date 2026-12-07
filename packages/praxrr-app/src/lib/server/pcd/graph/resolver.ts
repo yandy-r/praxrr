@@ -7,8 +7,8 @@
  * depth- and visit-capped and flag `truncated` when a cap is hit.
  */
 
-import type { PCDCache } from '$pcd/database/cache.ts';
-import type { ArrAppType } from '$shared/arr/capabilities.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
+import type { ArrAppType } from '#shared/arr/capabilities.ts';
 import { getAllEdges, getIncomingEdges, getOutgoingEdges } from './edges.ts';
 import { getQualityCompatibility, getQualityProfileCompatibility } from './compat.ts';
 import {

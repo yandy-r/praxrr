@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertRejects, assertStrictEquals } from '@std/assert';
-import { BUNDLE_MAX_ENTITIES } from '$shared/pcd/bundle.ts';
-import { collectBundleClosure } from '$pcd/bundles/index.ts';
-import type { PCDCache } from '$pcd/index.ts';
+import { BUNDLE_MAX_ENTITIES } from '#shared/pcd/bundle.ts';
+import { collectBundleClosure } from '#pcd/bundles/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import {
   bundleTest,
   createPcd,

@@ -47,7 +47,7 @@ export const ARR_SEMANTIC_DIFFERENCES: ArrSemanticDifference[] = [
       'The quality_modifier condition type (e.g. REMUX, HYBRID) has no equivalent in the Sonarr or Lidarr APIs; ' +
       'it is unsupported for those apps and skipped during sync rather than translated.',
     suggestion: 'Scope quality_modifier conditions to Radarr; do not expect them to carry over to Sonarr/Lidarr.',
-    sourceRefs: ['$sync/customFormats/transformer.ts', '$sync/mappings.ts'],
+    sourceRefs: ['#sync/customFormats/transformer.ts', '#sync/mappings.ts'],
   },
   {
     scope: 'custom_formats',
@@ -57,7 +57,7 @@ export const ARR_SEMANTIC_DIFFERENCES: ArrSemanticDifference[] = [
       'release_type (e.g. season-pack detection) is a Sonarr-specific condition type with no Radarr or Lidarr ' +
       'counterpart; other apps ignore or reject it during sync.',
     suggestion: 'Scope release_type conditions to Sonarr; do not expect them to apply on Radarr/Lidarr.',
-    sourceRefs: ['$sync/customFormats/transformer.ts', '$sync/mappings.ts'],
+    sourceRefs: ['#sync/customFormats/transformer.ts', '#sync/mappings.ts'],
   },
   {
     scope: 'custom_formats',
@@ -91,7 +91,7 @@ export const ARR_SEMANTIC_DIFFERENCES: ArrSemanticDifference[] = [
       'Radarr and Sonarr have no metadata-profile concept at all (capabilities.ts sync.metadata_profiles is ' +
       'false for both); only Lidarr owns lidarr_metadata_profiles. A metadata-profile PCD entity has no possible ' +
       'target on Radarr/Sonarr - it is unsupported by schema, not merely by value.',
-    sourceRefs: ['$shared/arr/capabilities.ts (LIDARR_CAPABILITIES.sync.metadata_profiles)', '$db/queries/arrSync.ts'],
+    sourceRefs: ['$shared/arr/capabilities.ts (LIDARR_CAPABILITIES.sync.metadata_profiles)', '#db/queries/arrSync.ts'],
   },
   {
     scope: 'upgrades',
@@ -102,7 +102,7 @@ export const ARR_SEMANTIC_DIFFERENCES: ArrSemanticDifference[] = [
       'Lidarr both have upgrades: false and never receive automated upgrade-search jobs, regardless of PCD ' +
       'scoring configuration.',
     suggestion: 'Do not schedule or expect automated upgrade searches for Sonarr- or Lidarr-scoped databases.',
-    sourceRefs: ['$shared/arr/capabilities.ts (workflows.upgrades)', '$lib/server/upgrades/processor.ts'],
+    sourceRefs: ['$shared/arr/capabilities.ts (workflows.upgrades)', '#lib/server/upgrades/processor.ts'],
   },
   {
     scope: 'rename',
@@ -112,6 +112,6 @@ export const ARR_SEMANTIC_DIFFERENCES: ArrSemanticDifference[] = [
       'capabilities.ts marks workflows.rename true for Radarr and Sonarr but false for Lidarr; the rename ' +
       'processor has no Lidarr code path. This entry lists the apps that DO support rename - Lidarr is the ' +
       'outlier lacking it.',
-    sourceRefs: ['$shared/arr/capabilities.ts (workflows.rename)', '$lib/server/rename/'],
+    sourceRefs: ['$shared/arr/capabilities.ts (workflows.rename)', '#lib/server/rename/'],
   },
 ];

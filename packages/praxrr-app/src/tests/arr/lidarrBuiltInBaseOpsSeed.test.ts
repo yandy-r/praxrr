@@ -1,7 +1,7 @@
 import { assertEquals } from '@std/assert';
 import { BaseTest } from '../base/BaseTest.ts';
-import { logger } from '$logger/logger.ts';
-import { seedBuiltInBaseOps } from '$pcd/ops/seedBuiltInBaseOps.ts';
+import { logger } from '#logger/logger.ts';
+import { seedBuiltInBaseOps } from '#pcd/ops/seedBuiltInBaseOps.ts';
 
 type Restore = () => void;
 

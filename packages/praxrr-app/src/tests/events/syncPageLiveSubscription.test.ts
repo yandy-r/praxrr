@@ -4,7 +4,7 @@
  * state, child save baselines and dirty store must be rebuilt for the new instance.
  */
 import { assertEquals, assertMatch, assertNotMatch } from '@std/assert';
-import { createInstanceFollower } from '$lib/client/events/instanceFollower.ts';
+import { createInstanceFollower } from '#lib/client/events/instanceFollower.ts';
 
 const SYNC_ROUTE = new URL('../../routes/arr/[id]/sync/', import.meta.url);
 

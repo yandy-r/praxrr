@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from '@std/assert';
-import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
+import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredentials.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
 
 /**
  * Task 1.5 (W1): getArrInstanceClient() must call assertSafeArrUrl(url) before

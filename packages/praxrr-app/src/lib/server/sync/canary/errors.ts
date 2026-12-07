@@ -7,7 +7,7 @@
  * than ad-hoc `Error` instances.
  */
 
-import type { SyncPreviewFailureReason } from '$sync/preview/types.ts';
+import type { SyncPreviewFailureReason } from '#sync/preview/types.ts';
 
 /** No canary is resolvable, or the requested scope is not a supported `arr_type` (-> 422). */
 export class CanaryUnresolvedError extends Error {

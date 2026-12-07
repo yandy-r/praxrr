@@ -1,6 +1,6 @@
-import { decryptArrInstanceApiKey } from '$server/utils/encryption/arr-credentials.ts';
-import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
+import { decryptArrInstanceApiKey } from '#server/utils/encryption/arr-credentials.ts';
+import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredentials.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
 import type { ArrClientOptions } from './base.ts';
 import { createArrClient } from './factory.ts';
 import type { BaseArrClient } from './base.ts';

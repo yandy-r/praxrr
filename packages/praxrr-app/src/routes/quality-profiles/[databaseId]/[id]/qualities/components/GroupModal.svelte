@@ -1,9 +1,9 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import { Check } from 'lucide-svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import IconCheckbox from '$lib/client/ui/form/IconCheckbox.svelte';
-  import FormInput from '$lib/client/ui/form/FormInput.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import IconCheckbox from '#lib/client/ui/form/IconCheckbox.svelte';
+  import FormInput from '#lib/client/ui/form/FormInput.svelte';
 
   type GroupModalItem = {
     name: string;

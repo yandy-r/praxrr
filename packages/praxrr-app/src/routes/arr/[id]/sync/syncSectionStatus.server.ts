@@ -1,11 +1,11 @@
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { isSyncSectionSupported } from '$lib/server/sync/mappings.ts';
-import { isArrAppType, supportsArrSyncSurface, type ArrSyncSurface } from '$shared/arr/capabilities.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import type { ArrSyncSection, JobQueueRecord, JobType } from '$jobs/queueTypes.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { isSyncSectionSupported } from '#lib/server/sync/mappings.ts';
+import { isArrAppType, supportsArrSyncSurface, type ArrSyncSurface } from '#shared/arr/capabilities.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import type { ArrSyncSection, JobQueueRecord, JobType } from '#jobs/queueTypes.ts';
 
 const METADATA_PROFILES_SURFACE: ArrSyncSurface = 'metadata_profiles';
 const METADATA_PROFILES_SECTION = 'metadataProfiles';

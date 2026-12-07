@@ -1,4 +1,4 @@
-import { pcdManager, type PCDCache } from '$pcd/index.ts';
+import { pcdManager, type PCDCache } from '#pcd/index.ts';
 
 export function validateDatabaseExists(databaseId: number): { exists: true } | { error: string; status: number } {
   const database = pcdManager.getById(databaseId);

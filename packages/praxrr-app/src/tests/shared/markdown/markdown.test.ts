@@ -1,6 +1,6 @@
 /** Pure tests for the shared sanitized markdown renderer: the full 22-row corpus. No DB, no mocks. */
 import { assert, assertEquals } from '@std/assert';
-import { parseMarkdown, parseMarkdownInline, sanitizeHtml } from '$shared/markdown/markdown.ts';
+import { parseMarkdown, parseMarkdownInline, sanitizeHtml } from '#shared/markdown/markdown.ts';
 
 function attrs(html: string): string[] {
   return [...html.matchAll(/<[a-zA-Z][^>]*>/g)].flatMap((m) =>

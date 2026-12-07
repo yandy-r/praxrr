@@ -1,14 +1,14 @@
 import { assert, assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { type DatabaseInstance, databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobHandler, JobQueueRecord, JobSource } from '$jobs/queueTypes.ts';
-import { logger } from '$logger/logger.ts';
-import { pcdManager } from '$pcd/index.ts';
-import type { SyncResult } from '$pcd/core/types.ts';
-import type { UpdateInfo } from '$utils/git/index.ts';
+import { type DatabaseInstance, databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobHandler, JobQueueRecord, JobSource } from '#jobs/queueTypes.ts';
+import { logger } from '#logger/logger.ts';
+import { pcdManager } from '#pcd/index.ts';
+import type { SyncResult } from '#pcd/core/types.ts';
+import type { UpdateInfo } from '#utils/git/index.ts';
 
 // Side-effect import registers the 'pcd.sync' handler in the queue registry.
-import '$jobs/handlers/pcdSync.ts';
+import '#jobs/handlers/pcdSync.ts';
 
 // Safe durable evidence for pcd.sync (issue #237, AC #5).
 //

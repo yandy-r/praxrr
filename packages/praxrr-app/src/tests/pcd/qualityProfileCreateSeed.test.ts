@@ -6,11 +6,11 @@
  */
 
 import { assert, assertEquals, assertExists, assertRejects } from '@std/assert';
-import type { ArrAppType } from '$shared/arr/capabilities.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import * as qualityProfiles from '$pcd/entities/qualityProfiles/index.ts';
-import { getSupportedQualityNames } from '$pcd/entities/qualityProfiles/compatibility.ts';
-import { buildSeedItems, VIDEO_SEED_LADDER } from '$pcd/entities/qualityProfiles/createSeed.ts';
+import type { ArrAppType } from '#shared/arr/capabilities.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import * as qualityProfiles from '#pcd/entities/qualityProfiles/index.ts';
+import { getSupportedQualityNames } from '#pcd/entities/qualityProfiles/compatibility.ts';
+import { buildSeedItems, VIDEO_SEED_LADDER } from '#pcd/entities/qualityProfiles/createSeed.ts';
 import { actions as newProfileActions } from '../../routes/quality-profiles/[databaseId]/new/+page.server.ts';
 import { overridesTest, type PcdFixture } from './overrides/overridesTestHelpers.ts';
 

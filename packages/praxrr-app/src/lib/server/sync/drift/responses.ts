@@ -5,18 +5,18 @@
  * here at response time (the stored drift `status` is never rewritten).
  */
 
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { DriftCheckSettings } from '$db/queries/driftSettings.ts';
-import type { DriftInstanceStatusDetail } from '$db/queries/driftStatus.ts';
-import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
-import type { SyncPreviewArrType, SyncPreviewSection } from '$sync/preview/types.ts';
-import { SYNC_SECTION_ORDER, resolveSyncSectionAvailability, type SyncArrType } from '$sync/mappings.ts';
-import { hasConfiguredSection } from '$sync/registry.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { DriftCheckSettings } from '#db/queries/driftSettings.ts';
+import type { DriftInstanceStatusDetail } from '#db/queries/driftStatus.ts';
+import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
+import type { SyncPreviewArrType, SyncPreviewSection } from '#sync/preview/types.ts';
+import { SYNC_SECTION_ORDER, resolveSyncSectionAvailability, type SyncArrType } from '#sync/mappings.ts';
+import { hasConfiguredSection } from '#sync/registry.ts';
 // Section handlers register on import; `hasConfiguredSection` throws for an unregistered section.
-import '$sync/qualityProfiles/handler.ts';
-import '$sync/delayProfiles/handler.ts';
-import '$sync/mediaManagement/handler.ts';
-import '$sync/metadataProfiles/handler.ts';
+import '#sync/qualityProfiles/handler.ts';
+import '#sync/delayProfiles/handler.ts';
+import '#sync/mediaManagement/handler.ts';
+import '#sync/metadataProfiles/handler.ts';
 import { driftEntityKey } from './check.ts';
 import { remediableSections, resolveDriftSuppression } from './suppression.ts';
 import type {

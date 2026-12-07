@@ -2,7 +2,7 @@
  * Boundary validation for POST /api/v1/arr/cleanup request bodies.
  */
 
-import { isRecord } from '$lib/server/trashguide/utils.ts';
+import { isRecord } from '#lib/server/trashguide/utils.ts';
 import type { CleanupScanResult, StaleItem } from './cleanup.ts';
 
 type CleanupRequest =

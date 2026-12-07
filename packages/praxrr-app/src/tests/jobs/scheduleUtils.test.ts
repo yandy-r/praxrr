@@ -6,7 +6,7 @@ import {
   isValidBackupSchedule,
   MAX_SCHEDULE_INTERVAL_MINUTES,
   VALID_BACKUP_SCHEDULES,
-} from '$jobs/scheduleUtils.ts';
+} from '#jobs/scheduleUtils.ts';
 
 const BASE = '2026-01-01T00:00:00.000Z';
 const BASE_PLUS_MAX = new Date(Date.parse(BASE) + MAX_SCHEDULE_INTERVAL_MINUTES * 60_000).toISOString();

@@ -13,9 +13,9 @@
  * ⇒ delete, both-but-changed ⇒ update, else unchanged.
  */
 
-import type { ArrAppType } from '$shared/pcd/types.ts';
-import { diffToFieldChanges } from '$sync/preview/diff.ts';
-import type { EntityChange, SyncPreviewAction } from '$sync/preview/types.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
+import { diffToFieldChanges } from '#sync/preview/diff.ts';
+import type { EntityChange, SyncPreviewAction } from '#sync/preview/types.ts';
 import type { PCDCache } from '../../database/cache.ts';
 import { PORTABLE_ARRAY_KEY_STRATEGIES, readEntityOrNull } from '../../resolved/layerDiff.ts';
 import { listResolvedEntityNames, PER_ARR_READERS } from '../../resolved/readers.ts';
@@ -62,7 +62,7 @@ let cachedTargets: readonly RollbackEntityTarget[] | null = null;
  * is emitted only for lidarr.
  *
  * Computed lazily (not at module load) to avoid a circular-import temporal-dead-zone: this
- * module is reachable from `$pcd/index.ts` → `snapshots/service.ts`, and touching
+ * module is reachable from `#pcd/index.ts` → `snapshots/service.ts`, and touching
  * `PER_ARR_READERS` during module init can race `resolved/readers.ts`'s own initialization.
  */
 export function rollbackEntityTargets(): readonly RollbackEntityTarget[] {

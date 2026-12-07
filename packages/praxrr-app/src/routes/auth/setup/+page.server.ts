@@ -1,14 +1,14 @@
 import type { Actions, ServerLoad } from '@sveltejs/kit';
 import { fail, redirect } from '@sveltejs/kit';
-import { usersQueries, isReservedLocalUsername } from '$db/queries/users.ts';
-import { sessionsQueries } from '$db/queries/sessions.ts';
-import { authSettingsQueries } from '$db/queries/authSettings.ts';
-import { hashPassword } from '$auth/password.ts';
-import { sessionCookieOptions } from '$auth/sessionCookie.ts';
-import { getClientIp } from '$auth/network.ts';
-import { parseUserAgent } from '$auth/userAgent.ts';
-import { logger } from '$logger/logger.ts';
-import { config } from '$config';
+import { usersQueries, isReservedLocalUsername } from '#db/queries/users.ts';
+import { sessionsQueries } from '#db/queries/sessions.ts';
+import { authSettingsQueries } from '#db/queries/authSettings.ts';
+import { hashPassword } from '#auth/password.ts';
+import { sessionCookieOptions } from '#auth/sessionCookie.ts';
+import { getClientIp } from '#auth/network.ts';
+import { parseUserAgent } from '#auth/userAgent.ts';
+import { logger } from '#logger/logger.ts';
+import { config } from '#config';
 
 export const load: ServerLoad = () => {
   // Setup creates a password account; it has no meaning under SSO

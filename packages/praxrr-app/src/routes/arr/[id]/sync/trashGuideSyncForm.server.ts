@@ -1,5 +1,5 @@
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import type { TrashGuideSyncSelectionInput } from '$db/queries/trashGuideSync.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import type { TrashGuideSyncSelectionInput } from '#db/queries/trashGuideSync.ts';
 
 export function buildTrashGuideAvailableSelections(sourceId: number, selectedQualityProfiles: string[]): string[] {
   const names = new Set<string>();

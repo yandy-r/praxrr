@@ -7,7 +7,7 @@ import {
   SEARCH_RESULT_TYPES,
   type SearchArrType,
   type SearchResultType,
-} from '$shared/search/types.ts';
+} from '#shared/search/types.ts';
 
 /** Typed HTTP error for search parameter validation; carries the status the route returns. */
 export class SearchHttpError extends Error {

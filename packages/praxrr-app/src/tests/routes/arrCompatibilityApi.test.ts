@@ -3,8 +3,8 @@
 
 import { assert, assertEquals } from '@std/assert';
 import { GET } from '../../routes/api/v1/compatibility/versions/+server.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
-import type { components } from '$api/v1.d.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
+import type { components } from '#api/v1.d.ts';
 
 type GetEvent = Parameters<typeof GET>[0];
 type VersionCompatibilityMatrix = components['schemas']['VersionCompatibilityMatrix'];

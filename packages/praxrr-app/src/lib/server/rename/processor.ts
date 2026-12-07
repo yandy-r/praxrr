@@ -3,16 +3,16 @@
  * Coordinates fetching, filtering, and renaming files/folders
  */
 
-import type { RadarrClient } from '$lib/server/utils/arr/clients/radarr.ts';
-import type { SonarrClient } from '$lib/server/utils/arr/clients/sonarr.ts';
-import type { ArrInstance } from '$lib/server/db/queries/arrInstances.ts';
-import type { RenameSettings } from '$lib/server/db/queries/arrRenameSettings.ts';
+import type { RadarrClient } from '#lib/server/utils/arr/clients/radarr.ts';
+import type { SonarrClient } from '#lib/server/utils/arr/clients/sonarr.ts';
+import type { ArrInstance } from '#lib/server/db/queries/arrInstances.ts';
+import type { RenameSettings } from '#lib/server/db/queries/arrRenameSettings.ts';
 import type { RenameJobLog, RenameItem } from './types.ts';
 import { logRenameRun, logRenameStart, logRenameError, logRenameSkipped } from './logger.ts';
 import { renameFoldersByParent } from './folderGroups.ts';
-import { notifications } from '$lib/server/notifications/definitions/index.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import { logger } from '$logger/logger.ts';
+import { notifications } from '#lib/server/notifications/definitions/index.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Create an empty/skipped job log

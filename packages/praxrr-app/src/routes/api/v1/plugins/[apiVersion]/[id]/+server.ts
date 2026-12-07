@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { getPlugin, toPluginErrorResponse } from '$server/plugins/index.ts';
+import { getPlugin, toPluginErrorResponse } from '#server/plugins/index.ts';
 import { pluginInternalError } from '../../_errors.ts';
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;

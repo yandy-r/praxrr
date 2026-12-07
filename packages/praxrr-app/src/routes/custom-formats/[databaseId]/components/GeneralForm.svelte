@@ -1,31 +1,31 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { tick } from 'svelte';
   import { Save, Loader2, Trash2 } from 'lucide-svelte';
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import MarkdownInput from '$ui/form/MarkdownInput.svelte';
-  import TagInput from '$ui/form/TagInput.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import ComplexityProgressionHint from '$ui/complexity/ComplexityProgressionHint.svelte';
-  import ComplexityTierProvider from '$ui/complexity/ComplexityTierProvider.svelte';
-  import ComplexityTierSelector from '$ui/complexity/ComplexityTierSelector.svelte';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import MarkdownInput from '#ui/form/MarkdownInput.svelte';
+  import TagInput from '#ui/form/TagInput.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import ComplexityProgressionHint from '#ui/complexity/ComplexityProgressionHint.svelte';
+  import ComplexityTierProvider from '#ui/complexity/ComplexityTierProvider.svelte';
+  import ComplexityTierSelector from '#ui/complexity/ComplexityTierSelector.svelte';
   import {
     CF_CONDITIONS,
     CF_SCORING,
     CF_NEGATION_AND_GROUPS,
     type SectionModeMap,
-  } from '$shared/disclosure/sectionKeys.ts';
-  import type { SectionTierMap } from '$shared/complexity/tiers.ts';
-  import type { components } from '$api/v1.d.ts';
-  import { alertStore } from '$alerts/store';
-  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
-  import DependencyImpact from '$ui/graph/DependencyImpact.svelte';
-  import { formatCascadeSummary } from '$ui/graph/cascadeSummary.ts';
+  } from '#shared/disclosure/sectionKeys.ts';
+  import type { SectionTierMap } from '#shared/complexity/tiers.ts';
+  import type { components } from '#api/v1.d.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
+  import DependencyImpact from '#ui/graph/DependencyImpact.svelte';
+  import { formatCascadeSummary } from '#ui/graph/cascadeSummary.ts';
 
   // Form data shape
   interface GeneralFormData {

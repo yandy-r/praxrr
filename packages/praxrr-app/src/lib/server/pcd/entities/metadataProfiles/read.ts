@@ -2,7 +2,7 @@
  * Metadata profile read operations
  */
 
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 
 export interface MetadataProfileAlbumTypeToggle {
   typeId: number;

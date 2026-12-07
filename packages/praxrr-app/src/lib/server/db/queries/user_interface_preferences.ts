@@ -4,7 +4,7 @@ import {
   SECTION_KEY_PATTERN,
   type SectionKey,
   type UiPreferenceMode,
-} from '$shared/disclosure/sectionKeys.ts';
+} from '#shared/disclosure/sectionKeys.ts';
 
 export interface UserInterfacePreference {
   userId: number;

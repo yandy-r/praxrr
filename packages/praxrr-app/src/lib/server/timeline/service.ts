@@ -4,11 +4,11 @@
  * the normalized envelope. Pure read layer — it never writes to any source table.
  */
 
-import { timelineFeedQueries } from '$db/queries/timelineFeed.ts';
-import { timelineAnnotationQueries } from '$db/queries/timelineAnnotations.ts';
+import { timelineFeedQueries } from '#db/queries/timelineFeed.ts';
+import { timelineAnnotationQueries } from '#db/queries/timelineAnnotations.ts';
 import { buildTimelineListResponse, toTimelineEvents } from './responses.ts';
 import type { TimelineEvent, TimelineFilters, TimelineListResponse } from './types.ts';
-import type { TimelineFeedRow } from '$db/queries/timelineFeed.ts';
+import type { TimelineFeedRow } from '#db/queries/timelineFeed.ts';
 
 function annotationRefs(rows: TimelineFeedRow[]): { source: TimelineFeedRow['source']; eventId: number }[] {
   return rows.map((r) => ({ source: r.source, eventId: r.source_id }));

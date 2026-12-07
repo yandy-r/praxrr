@@ -13,10 +13,10 @@ import {
   type GitStatus,
   pull,
   type UpdateInfo,
-} from '$utils/git/index.ts';
-import { DatabaseInstanceValidationError, databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '$jobs/scheduleUtils.ts';
+} from '#utils/git/index.ts';
+import { DatabaseInstanceValidationError, databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '#jobs/scheduleUtils.ts';
 import { loadManifest, type Manifest } from '../manifest/manifest.ts';
 import { getPCDPath } from '../utils/operations.ts';
 import { processDependencies, syncDependencies, validateDependencies } from '../git/dependencies.ts';
@@ -24,18 +24,18 @@ import { scrubStoredGitCredentials } from '../git/credentialScrub.ts';
 import { clearPostPullPending, hasPostPullPending, markPostPullPending } from '../git/postPullMarker.ts';
 import { compile, invalidate } from '../database/compiler.ts';
 import { getCache } from '../database/registry.ts';
-import { logger } from '$logger/logger.ts';
-import { triggerSyncs } from '$sync/processor.ts';
+import { logger } from '#logger/logger.ts';
+import { triggerSyncs } from '#sync/processor.ts';
 import type { CacheBuildStats, LinkOptions, SyncResult } from './types.ts';
 import { isPcdValidationError } from './errors.ts';
 import { importBaseOps } from '../ops/importBaseOps.ts';
 import { seedBuiltInBaseOps } from '../ops/seedBuiltInBaseOps.ts';
 import { reenableDatabase, type ReenableResult } from './reenable.ts';
-import { cleanupJobsForDatabase } from '$lib/server/jobs/cleanup.ts';
+import { cleanupJobsForDatabase } from '#lib/server/jobs/cleanup.ts';
 import {
   encryptDatabasePersonalAccessToken,
   getDecryptedDatabasePersonalAccessToken,
-} from '$server/utils/encryption/database-credentials.ts';
+} from '#server/utils/encryption/database-credentials.ts';
 import { snapshotService } from '../snapshots/service.ts';
 
 /**

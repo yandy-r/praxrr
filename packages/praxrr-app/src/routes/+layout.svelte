@@ -1,18 +1,18 @@
 <script lang="ts">
   import '../app.css';
-  import logo from '$assets/logo.svg';
-  import Navbar from '$ui/navigation/navbar/navbar.svelte';
-  import PageNav from '$ui/navigation/pageNav/pageNav.svelte';
-  import BottomNav from '$ui/navigation/bottomNav/BottomNav.svelte';
-  import AlertContainer from '$alerts/AlertContainer.svelte';
-  import AlertLiveRegion from '$alerts/AlertLiveRegion.svelte';
-  import SetupChecklist from '$ui/setup/SetupChecklist.svelte';
-  import CommandPalette from '$ui/command-palette/CommandPalette.svelte';
+  import logo from '#assets/logo.svg';
+  import Navbar from '#ui/navigation/navbar/navbar.svelte';
+  import PageNav from '#ui/navigation/pageNav/pageNav.svelte';
+  import BottomNav from '#ui/navigation/bottomNav/BottomNav.svelte';
+  import AlertContainer from '#alerts/AlertContainer.svelte';
+  import AlertLiveRegion from '#alerts/AlertLiveRegion.svelte';
+  import SetupChecklist from '#ui/setup/SetupChecklist.svelte';
+  import CommandPalette from '#ui/command-palette/CommandPalette.svelte';
   import { onMount } from 'svelte';
   import { browser } from '$app/env';
-  import { page } from '$stores/page';
-  import { eventsStore } from '$stores/events';
-  import { startJobToasts } from '$lib/client/events/jobToasts';
+  import { page } from '#stores/page.ts';
+  import { eventsStore } from '#stores/events.ts';
+  import { startJobToasts } from '#lib/client/events/jobToasts.ts';
 
   export let data;
 

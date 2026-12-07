@@ -6,11 +6,11 @@
  * call; the resolved side comes from the registered cache.
  */
 
-import type { PcdOp } from '$db/queries/pcdOps.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries, type PcdOpHistoryStatus } from '$db/queries/pcdOpHistory.ts';
-import { sqliteUtcToIso } from '$lib/server/timeline/time.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
+import type { PcdOp } from '#db/queries/pcdOps.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries, type PcdOpHistoryStatus } from '#db/queries/pcdOpHistory.ts';
+import { sqliteUtcToIso } from '#lib/server/timeline/time.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
 import { getCache } from '../database/registry.ts';
 import { buildPendingConflictIndex, computeUserOverrides, readEntityOrNull } from '../resolved/layerDiff.ts';
 import { withBaseOnlyCache } from '../resolved/layers.ts';

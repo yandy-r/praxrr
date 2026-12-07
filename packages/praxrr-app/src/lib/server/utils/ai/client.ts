@@ -2,8 +2,8 @@
  * AI client for OpenAI-compatible APIs
  */
 
-import { aiSettingsQueries } from '$db/queries/aiSettings.ts';
-import { logger } from '$logger/logger.ts';
+import { aiSettingsQueries } from '#db/queries/aiSettings.ts';
+import { logger } from '#logger/logger.ts';
 import { BaseHttpClient } from '../http/client.ts';
 
 interface ChatMessage {

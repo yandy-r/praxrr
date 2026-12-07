@@ -16,8 +16,8 @@ import type {
   SyncPreviewSection,
   SyncPreviewSectionEvidenceHash,
 } from './types.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { ArrInstanceCredentialIdentity } from '$arr/arrInstanceClients.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { ArrInstanceCredentialIdentity } from '#arr/arrInstanceClients.ts';
 
 // Delete rows can now execute; bindings reviewed under the non-executable contract are invalid.
 export const SYNC_PREVIEW_REVIEW_BINDING_VERSION = 2 as const;

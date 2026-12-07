@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ExternalLink, Unlink, Lock, Code, AlertTriangle, Power } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { parseUTC } from '$shared/utils/dates';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { parseUTC } from '#shared/utils/dates.ts';
   import { createEventDispatcher } from 'svelte';
   import DatabaseAvatar from '../components/DatabaseAvatar.svelte';
   import type { UnifiedDatabaseItem } from '../types';

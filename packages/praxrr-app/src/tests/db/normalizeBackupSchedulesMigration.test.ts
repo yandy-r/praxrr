@@ -1,8 +1,8 @@
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { migration as normalizeBackupSchedulesMigration } from '$db/migrations/20261029_normalize_backup_schedules.ts';
-import { loadMigrations, migrationRunner, runMigrations } from '$db/migrations.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { migration as normalizeBackupSchedulesMigration } from '#db/migrations/20261029_normalize_backup_schedules.ts';
+import { loadMigrations, migrationRunner, runMigrations } from '#db/migrations.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path, run the full

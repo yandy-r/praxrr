@@ -1,10 +1,10 @@
 import { assert, assertEquals, assertThrows } from '@std/assert';
 
-import { computeGoalPlan, diffGoalPlans } from '$shared/goals/engine.ts';
-import { resolvePreset } from '$shared/goals/presets.ts';
-import { scoreCategory } from '$shared/goals/policy.ts';
-import { GOALS_ENGINE_VERSION } from '$shared/goals/types.ts';
-import type { CfFacts, GoalPresetId, GoalWeights } from '$shared/goals/types.ts';
+import { computeGoalPlan, diffGoalPlans } from '#shared/goals/engine.ts';
+import { resolvePreset } from '#shared/goals/presets.ts';
+import { scoreCategory } from '#shared/goals/policy.ts';
+import { GOALS_ENGINE_VERSION } from '#shared/goals/types.ts';
+import type { CfFacts, GoalPresetId, GoalWeights } from '#shared/goals/types.ts';
 
 function cf(name: string, tags: string[]): CfFacts {
   return { name, tags, description: null };

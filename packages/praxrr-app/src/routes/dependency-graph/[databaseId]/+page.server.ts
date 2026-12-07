@@ -1,5 +1,5 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
+import { pcdManager } from '#pcd/index.ts';
 
 /**
  * Dependency Graph route load.

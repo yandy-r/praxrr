@@ -1,18 +1,18 @@
 import { error } from '@sveltejs/kit';
 import type { ServerLoad } from '@sveltejs/kit';
-import { buildLocallyModifiedLookup, canWriteToBase, pcdManager } from '$pcd/index.ts';
-import * as customFormatQueries from '$pcd/entities/customFormats/index.ts';
-import { trashGuideManager } from '$lib/server/trashguide/manager.ts';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import type { CustomFormatTableRow } from '$shared/pcd/display.ts';
-import { toSourcedCustomFormatRow, type TrashGuideSourceRef } from '$lib/server/trashguide/displayTransform.ts';
-import { isTrashGuideSupportedArrType } from '$lib/server/trashguide/types.ts';
+import { buildLocallyModifiedLookup, canWriteToBase, pcdManager } from '#pcd/index.ts';
+import * as customFormatQueries from '#pcd/entities/customFormats/index.ts';
+import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import type { CustomFormatTableRow } from '#shared/pcd/display.ts';
+import { toSourcedCustomFormatRow, type TrashGuideSourceRef } from '#lib/server/trashguide/displayTransform.ts';
+import { isTrashGuideSupportedArrType } from '#lib/server/trashguide/types.ts';
 import {
   buildSourceContext,
   isTrashSource,
   sortRowsByNameAndSource,
   withPcdSource,
-} from '$server/utils/sourceContext.ts';
+} from '#server/utils/sourceContext.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId } = params;

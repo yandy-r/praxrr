@@ -12,9 +12,9 @@
  */
 
 import { error } from '@sveltejs/kit';
-import type { PCDCache } from '$pcd/index.ts';
-import type { GoalArrType, GoalQualityFact } from '$shared/goals/index.ts';
-import { QUALITIES } from '$sync/mappings.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { GoalArrType, GoalQualityFact } from '#shared/goals/index.ts';
+import { QUALITIES } from '#sync/mappings.ts';
 
 export async function materializeQualityFacts(cache: PCDCache, arrType: GoalArrType): Promise<GoalQualityFact[]> {
   const rows = await cache.kb

@@ -1,17 +1,17 @@
 <script lang="ts">
   import { tick, onMount, onDestroy } from 'svelte';
   import { X, Check, ArrowUp, Info, Save, Loader2, Layers, ChevronUp, ChevronDown, Pencil } from 'lucide-svelte';
-  import IconCheckbox from '$lib/client/ui/form/IconCheckbox.svelte';
-  import InfoModal from '$ui/modal/InfoModal.svelte';
+  import IconCheckbox from '#lib/client/ui/form/IconCheckbox.svelte';
+  import InfoModal from '#ui/modal/InfoModal.svelte';
   import GroupModal from './components/GroupModal.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { alertStore } from '$lib/client/alerts/store';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { alertStore } from '#lib/client/alerts/store.ts';
   import { enhance } from '$app/forms';
-  import { current, isDirty, initEdit, update } from '$lib/client/stores/dirty';
+  import { current, isDirty, initEdit, update } from '#lib/client/stores/dirty.ts';
   import type { PageData } from './$types';
-  import { buildAppScopeLabels, buildQualitiesFormData } from '$shared/pcd/qualities/merge.ts';
+  import { buildAppScopeLabels, buildQualitiesFormData } from '#shared/pcd/qualities/merge.ts';
 
   export let data: PageData;
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { parseMarkdown, parseMarkdownInline } from '$shared/markdown/markdown.ts';
+  import { parseMarkdown, parseMarkdownInline } from '#shared/markdown/markdown.ts';
 
   export let content: string | null = null;
   export let inline: boolean = true;

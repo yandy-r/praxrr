@@ -1,5 +1,5 @@
 import { deserialize } from '$app/forms';
-import { alertStore } from '$alerts/store';
+import { alertStore } from '#alerts/store.ts';
 import type { ActionResult } from './exportTypes';
 
 export async function parseActionResult(response: Response): Promise<ActionResult | null> {

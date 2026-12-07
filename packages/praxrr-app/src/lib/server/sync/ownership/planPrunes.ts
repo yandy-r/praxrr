@@ -11,7 +11,7 @@
  * desired-name sets, so "expected" and "desired" collapse into one check here.
  */
 
-import type { ArrManagedEntity, ManagedEntityType, ManagedSourceKind } from '$db/queries/arrManagedEntities.ts';
+import type { ArrManagedEntity, ManagedEntityType, ManagedSourceKind } from '#db/queries/arrManagedEntities.ts';
 import type { BlockedPrune } from '../preview/types.ts';
 
 /** One ledger-owned entity scheduled for deletion on reviewed apply. */

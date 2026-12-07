@@ -1,9 +1,9 @@
 <script lang="ts">
   // Incoming pull preview (snapshot diff and predicted conflicts) for the database changes page.
-  import Badge from '$ui/badge/Badge.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
   import { Loader2 } from 'lucide-svelte';
-  import type { components } from '$api/v1.d.ts';
-  import SnapshotDiff from '$ui/snapshots/SnapshotDiff.svelte';
+  import type { components } from '#api/v1.d.ts';
+  import SnapshotDiff from '#ui/snapshots/SnapshotDiff.svelte';
   import { getConflictOutcome } from './changesHelpers';
 
   export let previewLoading: boolean;

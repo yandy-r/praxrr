@@ -1,11 +1,11 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { cache } from '$cache/cache.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import type { SonarrClient } from '$utils/arr/clients/sonarr.ts';
-import { logger } from '$logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { cache } from '#cache/cache.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import type { SonarrClient } from '#utils/arr/clients/sonarr.ts';
+import { logger } from '#logger/logger.ts';
 
 type EpisodesResponse = components['schemas']['EpisodesResponse'];
 type ErrorResponse = components['schemas']['ErrorResponse'];

@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { importEntityWithRollback, type BundleImportReport } from '$pcd/bundles/index.ts';
+import { importEntityWithRollback, type BundleImportReport } from '#pcd/bundles/index.ts';
 import {
   BundleImportFailedError,
   BundleInvalidError,
@@ -13,7 +13,7 @@ import {
   type PCDCache,
   type OperationLayer,
   type WriteResult,
-} from '$pcd/index.ts';
+} from '#pcd/index.ts';
 import {
   ENTITY_TYPES,
   getLidarrMediaManagementPortableEntry,
@@ -31,12 +31,12 @@ import {
   type PortableSonarrNaming,
   type PortableLidarrMetadataProfile,
   validatePortableMigrationMetadata,
-} from '$shared/pcd/portable.ts';
-import { BUNDLE_MAX_JSON_BYTES, validateBundle, validateCollisionOptions } from '$shared/pcd/bundle.ts';
-import * as deserialize from '$pcd/entities/deserialize.ts';
-import { createLidarrNaming } from '$pcd/entities/mediaManagement/naming/create.ts';
-import { validatePortableData } from '$pcd/entities/validate.ts';
-import { logger } from '$logger/logger.ts';
+} from '#shared/pcd/portable.ts';
+import { BUNDLE_MAX_JSON_BYTES, validateBundle, validateCollisionOptions } from '#shared/pcd/bundle.ts';
+import * as deserialize from '#pcd/entities/deserialize.ts';
+import { createLidarrNaming } from '#pcd/entities/mediaManagement/naming/create.ts';
+import { validatePortableData } from '#pcd/entities/validate.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Mapping of portable entity deserializers used during import.

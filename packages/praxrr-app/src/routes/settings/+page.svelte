@@ -1,5 +1,5 @@
 <script lang="ts">
-  import PageTitle from '$ui/meta/PageTitle.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
   import { Sliders, ShieldCheck, Bell, Clock, FileText, Archive, Info, Bird, Package } from 'lucide-svelte';
 
   const settingsItems = [

@@ -5,7 +5,7 @@ description: 'User-feedback components: alerts, mobile-nav alert, empty states, 
 
 This category covers the reusable feedback and state components that surface transient
 messages, empty collections, hover hints, and progressive-complexity nudges. They live
-under `$ui/` (and the sibling alerts folder) in
+under `#ui/` (and the sibling alerts folder) in
 `packages/praxrr-app/src/lib/client/ui/` and are wired to Svelte stores rather than
 one-off local state.
 
@@ -19,7 +19,7 @@ Import:
 
 ```svelte
 <script>
-  import Alert from '$lib/client/alerts/Alert.svelte';
+  import Alert from '#lib/client/alerts/Alert.svelte';
 </script>
 ```
 
@@ -35,7 +35,7 @@ Usage:
 
 ```svelte
 <script>
-  import Alert from '$lib/client/alerts/Alert.svelte';
+  import Alert from '#lib/client/alerts/Alert.svelte';
 </script>
 
 <Alert id="abc-123" type="success" message="Profile saved" />
@@ -64,7 +64,7 @@ Import:
 
 ```svelte
 <script>
-  import AlertContainer from '$lib/client/alerts/AlertContainer.svelte';
+  import AlertContainer from '#lib/client/alerts/AlertContainer.svelte';
 </script>
 ```
 
@@ -78,7 +78,7 @@ Usage:
 
 ```svelte
 <script>
-  import AlertContainer from '$lib/client/alerts/AlertContainer.svelte';
+  import AlertContainer from '#lib/client/alerts/AlertContainer.svelte';
 </script>
 
 <AlertContainer />
@@ -94,7 +94,7 @@ Variants and notes:
   auth pages it renders without those offsets.
 - Uses a `pointer-events-none` wrapper with `pointer-events-auto` per alert so clicks pass
   through empty areas. Keyed `each` block over `$alertStore` by `alert.id`. `AlertPosition`
-  is imported from `./settings`; `page` from `$stores/page` is used to detect `/auth/` pathnames.
+  is imported from `./settings`; `page` from `#stores/page` is used to detect `/auth/` pathnames.
 
 ## MobileNavAlert
 
@@ -105,7 +105,7 @@ Import:
 
 ```svelte
 <script>
-  import MobileNavAlert from '$lib/client/alerts/MobileNavAlert.svelte';
+  import MobileNavAlert from '#lib/client/alerts/MobileNavAlert.svelte';
 </script>
 ```
 
@@ -121,7 +121,7 @@ Usage:
 
 ```svelte
 <script>
-  import MobileNavAlert from '$lib/client/alerts/MobileNavAlert.svelte';
+  import MobileNavAlert from '#lib/client/alerts/MobileNavAlert.svelte';
 </script>
 
 <MobileNavAlert id="abc-123" type="info" message="Syncing…" />
@@ -147,7 +147,7 @@ Import:
 
 ```svelte
 <script>
-  import EmptyState from '$ui/state/EmptyState.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
 </script>
 ```
 
@@ -166,7 +166,7 @@ Usage:
 
 ```svelte
 <script>
-  import EmptyState from '$ui/state/EmptyState.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
   import { Database, Plus } from 'lucide-svelte';
 </script>
 
@@ -200,7 +200,7 @@ Import:
 
 ```svelte
 <script>
-  import Tooltip from '$ui/tooltip/Tooltip.svelte';
+  import Tooltip from '#ui/tooltip/Tooltip.svelte';
 </script>
 ```
 
@@ -215,7 +215,7 @@ Usage:
 
 ```svelte
 <script>
-  import Tooltip from '$ui/tooltip/Tooltip.svelte';
+  import Tooltip from '#ui/tooltip/Tooltip.svelte';
 </script>
 
 <Tooltip text="Delete profile" position="top">
@@ -257,7 +257,7 @@ Import:
 
 ```svelte
 <script>
-  import ComplexityProgressionHint from '$ui/complexity/ComplexityProgressionHint.svelte';
+  import ComplexityProgressionHint from '#ui/complexity/ComplexityProgressionHint.svelte';
 </script>
 ```
 
@@ -271,7 +271,7 @@ Usage:
 
 ```svelte
 <script>
-  import ComplexityProgressionHint from '$ui/complexity/ComplexityProgressionHint.svelte';
+  import ComplexityProgressionHint from '#ui/complexity/ComplexityProgressionHint.svelte';
   // Requires an ancestor to have called setComplexityTierContext(...)
 </script>
 
@@ -293,4 +293,4 @@ Variants and notes:
   `suggestionDismissedAt`) and unsubscribes `onDestroy`. Threshold constant
   `ADVANCED_TOGGLES_BEFORE_SUGGEST = 5`. `suggestedTier` is derived: beginner →
   intermediate, intermediate → advanced, advanced → null (no hint at the top tier).
-  `ComplexityTier` type comes from `$shared/complexity/tiers.ts`.
+  `ComplexityTier` type comes from `#shared/complexity/tiers.ts`.

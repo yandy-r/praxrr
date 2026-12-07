@@ -1,4 +1,4 @@
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
 
 type Target = Pick<ArrInstance, 'id' | 'type' | 'url'>;
 const contacts = new Map<number, Map<string, string>>();

@@ -2,7 +2,7 @@
  * Quality profile list queries
  */
 
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import type {
   CustomFormatCounts,
   CustomFormatCountsByArrType,
@@ -11,9 +11,9 @@ import type {
   QualityProfileOption,
   QualityProfileTableRow,
   Tag,
-} from '$shared/pcd/display.ts';
-import { ARR_APP_TYPES, type ArrAppType, isArrAppType } from '$shared/arr/capabilities.ts';
-import { parseMarkdown } from '$utils/markdown/markdown.ts';
+} from '#shared/pcd/display.ts';
+import { ARR_APP_TYPES, type ArrAppType, isArrAppType } from '#shared/arr/capabilities.ts';
+import { parseMarkdown } from '#utils/markdown/markdown.ts';
 import { computeCompatibleProfileNames } from './compatibility.ts';
 
 function createEmptyArrTypeCounts(): CustomFormatCountsByArrType {

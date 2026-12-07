@@ -1,12 +1,12 @@
 import { assert, assertEquals, assertThrows } from '@std/assert';
 
-import { buildCeilingLadder, GoalLadderMappingError } from '$shared/goals/ladder.ts';
-import type { GoalQualityFact } from '$shared/goals/ladder.ts';
-import type { GoalResolutionCeiling } from '$shared/goals/types.ts';
-import type { OrderedItem } from '$shared/pcd/display.ts';
+import { buildCeilingLadder, GoalLadderMappingError } from '#shared/goals/ladder.ts';
+import type { GoalQualityFact } from '#shared/goals/ladder.ts';
+import type { GoalResolutionCeiling } from '#shared/goals/types.ts';
+import type { OrderedItem } from '#shared/pcd/display.ts';
 
 /**
- * Per-arr PCD-name → resolution maps, derived from `$sync/mappings.ts` QUALITIES but keyed by the
+ * Per-arr PCD-name → resolution maps, derived from `#sync/mappings.ts` QUALITIES but keyed by the
  * PCD canonical `quality_name` (what `materializeQualityFacts` emits). Sonarr omits the pre-release
  * ladder + DVD-R and renames remuxes at the API layer (their PCD names stay `Remux-*`).
  */

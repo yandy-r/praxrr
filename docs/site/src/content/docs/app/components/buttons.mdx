@@ -5,14 +5,14 @@ description: 'Reusable button and action-bar components for the Praxrr UI: varia
 
 import ButtonDemo from '../../../../components/demos/ButtonDemo.svelte';
 
-This category covers the reusable button and action-bar controls used across the Praxrr UI. All components live under `$ui/` (source: `packages/praxrr-app/src/lib/client/ui/`) and use Svelte 4 `export let` prop declarations with forwarded `on:click` handlers. They compose into connected control strips for list pages, toolbars, and dropdown triggers.
+This category covers the reusable button and action-bar controls used across the Praxrr UI. All components live under `#ui/` (source: `packages/praxrr-app/src/lib/client/ui/`) and use Svelte 4 `export let` prop declarations with forwarded `on:click` handlers. They compose into connected control strips for list pages, toolbars, and dropdown triggers.
 
 ## Button
 
 Multi-variant button (primary/secondary/danger/ghost) with optional icon, responsive sizing, tooltip, and anchor mode. Renders a `<button>` normally, or an `<a>` when `href` is set. The element is wrapped in a `Tooltip`.
 
 ```svelte
-import Button from '$ui/button/Button.svelte';
+import Button from '#ui/button/Button.svelte';
 ```
 
 | Prop               | Type                                              | Default       | Required | Description                                                                                                   |
@@ -41,7 +41,7 @@ import Button from '$ui/button/Button.svelte';
 
 ```svelte
 <script>
-  import Button from '$ui/button/Button.svelte';
+  import Button from '#ui/button/Button.svelte';
   import { Plus, Filter } from 'lucide-svelte';
 
   function handleAdd() {
@@ -68,7 +68,7 @@ The interactive island below reproduces the `variant` and `size` API against sta
 
 - Variants: `primary`, `secondary`, `danger`, `ghost`. Sizes: `xs`, `sm`, `md`.
 - Icon-only mode auto-triggers when `icon` is set and `text` is empty (uses square `iconOnlySizeClasses`).
-- Svelte 4-style `export let` props with a forwarded `on:click`; wrapped in `$ui/tooltip/Tooltip.svelte`.
+- Svelte 4-style `export let` props with a forwarded `on:click`; wrapped in `#ui/tooltip/Tooltip.svelte`.
 - Responsive mode registers a `(max-width: 767px)` `matchMedia` listener on mount and cleans it up on destroy.
 - `iconSize` is derived from the effective size.
 
@@ -77,7 +77,7 @@ The interactive island below reproduces the `variant` and `size` API against sta
 Bordered icon button sized for action bars, with an optional dropdown region. Fixed 40px height; square by default. Hovering previews the dropdown; a click, Enter, or Space pins it open.
 
 ```svelte
-import ActionButton from '$ui/actions/ActionButton.svelte';
+import ActionButton from '#ui/actions/ActionButton.svelte';
 ```
 
 | Prop               | Type                              | Default     | Required | Description                                                                                                                                    |
@@ -97,9 +97,9 @@ import ActionButton from '$ui/actions/ActionButton.svelte';
 
 ```svelte
 <script>
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
   import { Plus, Filter, FileText } from 'lucide-svelte';
 
   function add() {
@@ -151,7 +151,7 @@ import ActionButton from '$ui/actions/ActionButton.svelte';
 Layout wrapper that groups action items (`SearchAction`, `ActionButton`, `ViewToggle`, etc.) into a single connected control strip with collapsed borders and auto-rounded outer edges.
 
 ```svelte
-import ActionsBar from '$ui/actions/ActionsBar.svelte';
+import ActionsBar from '#ui/actions/ActionsBar.svelte';
 ```
 
 | Prop        | Type     | Default | Required | Description                                                                                  |
@@ -162,10 +162,10 @@ import ActionsBar from '$ui/actions/ActionsBar.svelte';
 
 ```svelte
 <script>
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import ViewToggle from '$ui/actions/ViewToggle.svelte';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import ViewToggle from '#ui/actions/ViewToggle.svelte';
   import { Plus } from 'lucide-svelte';
 
   let view = 'table';
@@ -192,7 +192,7 @@ import ActionsBar from '$ui/actions/ActionsBar.svelte';
 Action-bar control that toggles a data page between `'cards'` and `'table'` view via an `ActionButton` dropdown of the two options. The dropdown opens on click, Enter, or Space (hover only previews it); see [ActionButton keyboard behavior](#keyboard--aria).
 
 ```svelte
-import ViewToggle from '$ui/actions/ViewToggle.svelte';
+import ViewToggle from '#ui/actions/ViewToggle.svelte';
 ```
 
 | Prop       | Type                              | Default   | Required | Description                                                                                            |
@@ -204,8 +204,8 @@ import ViewToggle from '$ui/actions/ViewToggle.svelte';
 
 ```svelte
 <script>
-  import ViewToggle from '$ui/actions/ViewToggle.svelte';
-  import type { ViewMode } from '$lib/client/stores/dataPage';
+  import ViewToggle from '#ui/actions/ViewToggle.svelte';
+  import type { ViewMode } from '#lib/client/stores/dataPage';
 
   let view: ViewMode = 'table';
 </script>
@@ -229,7 +229,7 @@ import ViewToggle from '$ui/actions/ViewToggle.svelte';
 Search input designed for action bars, backed by a `SearchStore`. Desktop shows an inline bordered input; in responsive mode on mobile it collapses to a trigger button that opens a full-screen search modal. Supports an active-query badge.
 
 ```svelte
-import SearchAction from '$ui/actions/SearchAction.svelte';
+import SearchAction from '#ui/actions/SearchAction.svelte';
 ```
 
 | Prop          | Type          | Default       | Required | Description                                                                                       |
@@ -243,8 +243,8 @@ import SearchAction from '$ui/actions/SearchAction.svelte';
 
 ```svelte
 <script>
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import { createSearchStore } from '$lib/client/stores/search';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import { createSearchStore } from '#lib/client/stores/search';
 
   const search = createSearchStore();
 
@@ -279,14 +279,14 @@ import SearchAction from '$ui/actions/SearchAction.svelte';
 - `createEventDispatcher` is typed as `{ submit: string; clearQuery: void }`.
 - Registers a `(max-width: 767px)` `matchMedia` listener when responsive; closes the modal automatically when leaving mobile width.
 - Keydown handling: Enter submits, Backspace on empty clears `activeQuery`, Escape closes the modal.
-- Uses `Badge` (`$ui/badge/Badge.svelte`) for the active query chip.
+- Uses `Badge` (`#ui/badge/Badge.svelte`) for the active query chip.
 
 ## SourceFilterAction
 
 Action-bar filter for selecting one or more PCD sources. Renders as inline segmented pill buttons for small source counts, or a labeled dropdown (with active count badge) when there are many sources, on mobile, or when forced. Multi-select only, with an "All sources" option.
 
 ```svelte
-import SourceFilterAction from '$ui/actions/SourceFilterAction.svelte';
+import SourceFilterAction from '#ui/actions/SourceFilterAction.svelte';
 ```
 
 | Prop             | Type                            | Default              | Required | Description                                                                                                           |
@@ -306,7 +306,7 @@ import SourceFilterAction from '$ui/actions/SourceFilterAction.svelte';
 
 ```svelte
 <script>
-  import SourceFilterAction from '$ui/actions/SourceFilterAction.svelte';
+  import SourceFilterAction from '#ui/actions/SourceFilterAction.svelte';
 
   let selectedKeys = [];
 

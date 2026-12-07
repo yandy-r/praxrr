@@ -7,14 +7,14 @@
  * standalone. Uses the shared graph edge catalog so there is exactly one definition of each edge.
  */
 
-import type { PCDCache } from '$pcd/database/cache.ts';
-import { getOutgoingEdges } from '$pcd/graph/edges.ts';
-import type { NodeKind, NodeRef } from '$pcd/graph/types.ts';
-import * as serialize from '$pcd/entities/serialize.ts';
-import { isReaderNotFoundMessage } from '$pcd/resolved/readers.ts';
-import type { PcdBundleEntry, PcdBundleMissingRef } from '$shared/pcd/bundle.ts';
-import { BUNDLE_MAX_ENTITIES, bundleEntityKey } from '$shared/pcd/bundle.ts';
-import type { EntityType, PortableEntityData } from '$shared/pcd/portable.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
+import { getOutgoingEdges } from '#pcd/graph/edges.ts';
+import type { NodeKind, NodeRef } from '#pcd/graph/types.ts';
+import * as serialize from '#pcd/entities/serialize.ts';
+import { isReaderNotFoundMessage } from '#pcd/resolved/readers.ts';
+import type { PcdBundleEntry, PcdBundleMissingRef } from '#shared/pcd/bundle.ts';
+import { BUNDLE_MAX_ENTITIES, bundleEntityKey } from '#shared/pcd/bundle.ts';
+import type { EntityType, PortableEntityData } from '#shared/pcd/portable.ts';
 
 export interface BundleRoot {
   entityType: EntityType;

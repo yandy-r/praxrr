@@ -3,11 +3,11 @@
  */
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { logger } from '$logger/logger.ts';
-import { importBaseOps } from '$pcd/ops/importBaseOps.ts';
-import type { EntityType, PortableCustomFormat, PortableEntityData } from '$shared/pcd/portable.ts';
-import type { ConditionData } from '$shared/pcd/display.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { logger } from '#logger/logger.ts';
+import { importBaseOps } from '#pcd/ops/importBaseOps.ts';
+import type { EntityType, PortableCustomFormat, PortableEntityData } from '#shared/pcd/portable.ts';
+import type { ConditionData } from '#shared/pcd/display.ts';
 import {
   bundleTest,
   createPcd,

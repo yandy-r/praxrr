@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import { isApiTokenScope, type ApiTokenScope, type ApiTokenSummary } from '$shared/auth/apiTokenScopes.ts';
+import { isApiTokenScope, type ApiTokenScope, type ApiTokenSummary } from '#shared/auth/apiTokenScopes.ts';
 
 /**
  * Raw api_tokens row. `token_hash` never leaves this module: every public query maps to the

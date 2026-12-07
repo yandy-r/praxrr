@@ -1,11 +1,11 @@
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '$ui/sync-history/syncHistoryStatus.ts';
-  import { CANARY_ROLLOUT_STATUS_LABEL, canaryRolloutStatusVariant } from '$ui/canary/canaryStatus.ts';
-  import { SHIELD_BAND_LABEL, SHIELD_BAND_TEXT_CLASS, bandVariant } from '$ui/security/shieldStatus.ts';
-  import type { HomeDashboardData } from '$shared/dashboard/types.ts';
+  import Card from '#ui/card/Card.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '#ui/sync-history/syncHistoryStatus.ts';
+  import { CANARY_ROLLOUT_STATUS_LABEL, canaryRolloutStatusVariant } from '#ui/canary/canaryStatus.ts';
+  import { SHIELD_BAND_LABEL, SHIELD_BAND_TEXT_CLASS, bandVariant } from '#ui/security/shieldStatus.ts';
+  import type { HomeDashboardData } from '#shared/dashboard/types.ts';
   import { formatAbsoluteTime, formatRelativeTime, isDegraded } from './dashboardFormat.ts';
 
   export let data: HomeDashboardData;

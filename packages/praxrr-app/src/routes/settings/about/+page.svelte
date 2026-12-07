@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { PageData } from './$types';
   import { Info, FolderOpen, Database, HelpCircle, Heart, Package, Users } from 'lucide-svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
   import VersionBadge from './components/VersionBadge.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { Column } from '$ui/table/types';
+  import Table from '#ui/table/Table.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { Column } from '#ui/table/types.ts';
 
   export let data: PageData;
 

@@ -5,7 +5,7 @@ import {
   isWithinBounds,
   resolveBlurValue,
   resolveTypedValue,
-} from '$ui/form/numberInputLogic.ts';
+} from '#ui/form/numberInputLogic.ts';
 
 // YAN-500: typing must not clamp a prefix that is below `min`, or "2020" with min 1900
 // would become 1900 after "2" and then 2100 after "19000".

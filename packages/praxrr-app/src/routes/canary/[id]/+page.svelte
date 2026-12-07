@@ -1,21 +1,21 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { invalidate, invalidateAll } from '$app/navigation';
-  import { alertStore } from '$alerts/store';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '$ui/sync-history/syncHistoryStatus.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '#ui/sync-history/syncHistoryStatus.ts';
   import {
     MISSING_FIELD_VALUE,
     isMissingFieldChangeSide,
     type FieldChangeSide,
-  } from '$ui/resolved/fieldChangeDisplay.ts';
-  import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-  import type { EntityChange, SyncPreviewSummary } from '$sync/preview/types.ts';
-  import type { CanaryRolloutStatus } from '$sync/canary/types.ts';
+  } from '#ui/resolved/fieldChangeDisplay.ts';
+  import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+  import type { EntityChange, SyncPreviewSummary } from '#sync/preview/types.ts';
+  import type { CanaryRolloutStatus } from '#sync/canary/types.ts';
   import type { PageData } from './$types';
-  import { eventsStore } from '$stores/events';
-  import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+  import { eventsStore } from '#stores/events.ts';
+  import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 
   export let data: PageData;
 

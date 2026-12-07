@@ -1,10 +1,10 @@
-import { db } from '$db/db.ts';
-import { userInterfacePreferencesQueries } from '$db/queries/user_interface_preferences.ts';
+import { db } from '#db/db.ts';
+import { userInterfacePreferencesQueries } from '#db/queries/user_interface_preferences.ts';
 import { json } from '@sveltejs/kit';
-import { internalErrorResponse } from '$http/internalError.ts';
+import { internalErrorResponse } from '#http/internalError.ts';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { UserInterfacePreference } from '$db/queries/user_interface_preferences.ts';
-import { type SectionKey, type UiPreferenceMode } from '$shared/disclosure/sectionKeys.ts';
+import type { UserInterfacePreference } from '#db/queries/user_interface_preferences.ts';
+import { type SectionKey, type UiPreferenceMode } from '#shared/disclosure/sectionKeys.ts';
 import {
   checkWriteRateLimit,
   detectConcurrencyConflict,

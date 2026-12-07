@@ -2,7 +2,7 @@
  * Core notification types and interfaces
  */
 
-import type { NotificationProviderType } from '$shared/notifications/providers.ts';
+import type { NotificationProviderType } from '#shared/notifications/providers.ts';
 import type { DiscordEmbed } from './notifiers/discord/embed.ts';
 import type { WebhookConfig } from './notifiers/webhook/provider.ts';
 import type { NtfyConfig } from './notifiers/ntfy/provider.ts';

@@ -13,14 +13,14 @@
 /// <reference path="../../../../app.d.ts" />
 
 import { assert, assertEquals, assertFalse } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { loadMigrations, runMigrations } from '$db/migrations.ts';
-import { sessionsQueries, hashSessionToken, type Session } from '$db/queries/sessions.ts';
-import { invalidateLegacySessions } from '$db/migrations/20261026_hash_session_ids.ts';
-import { maybeExtendSession } from '$auth/middleware.ts';
-import { SESSION_COOKIE_HTTPONLY, SESSION_COOKIE_SAMESITE, sessionCookieOptions } from '$auth/sessionCookie.ts';
-import { buildRevalidator } from '$lib/server/events/streamAuth.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { loadMigrations, runMigrations } from '#db/migrations.ts';
+import { sessionsQueries, hashSessionToken, type Session } from '#db/queries/sessions.ts';
+import { invalidateLegacySessions } from '#db/migrations/20261026_hash_session_ids.ts';
+import { maybeExtendSession } from '#auth/middleware.ts';
+import { SESSION_COOKIE_HTTPONLY, SESSION_COOKIE_SAMESITE, sessionCookieOptions } from '#auth/sessionCookie.ts';
+import { buildRevalidator } from '#lib/server/events/streamAuth.ts';
 import type { RequestEvent } from '@sveltejs/kit';
 
 const HASH_TARGET = 20261026;

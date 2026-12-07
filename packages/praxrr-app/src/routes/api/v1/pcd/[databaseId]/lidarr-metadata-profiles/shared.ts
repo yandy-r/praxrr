@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { internalErrorResponse } from '$http/internalError.ts';
+import { internalErrorResponse } from '#http/internalError.ts';
 
 const METADATA_PROFILE_FAILED_MESSAGE = 'Metadata profile request failed. Check the server logs for details.';
 

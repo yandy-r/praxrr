@@ -3,15 +3,15 @@
 
 import { assert, assertEquals } from '@std/assert';
 import { POST } from '../../routes/api/v1/arr/cleanup/+server.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
-import { logger } from '$logger/logger.ts';
-import type { LogOptions } from '$logger/types.ts';
-import { MAX_CLEANUP_ITEMS, parseCleanupRequest } from '$lib/server/sync/cleanupRequest.ts';
-import { HttpError } from '$http/types.ts';
-import { RadarrClient } from '$utils/arr/clients/radarr.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredentials.ts';
+import { logger } from '#logger/logger.ts';
+import type { LogOptions } from '#logger/types.ts';
+import { MAX_CLEANUP_ITEMS, parseCleanupRequest } from '#lib/server/sync/cleanupRequest.ts';
+import { HttpError } from '#http/types.ts';
+import { RadarrClient } from '#utils/arr/clients/radarr.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
 
 type PostEvent = Parameters<typeof POST>[0];
 

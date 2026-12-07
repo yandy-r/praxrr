@@ -1,4 +1,4 @@
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import { NODE_META } from './nodeStyles.ts';
 
 /**

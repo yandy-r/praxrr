@@ -1,13 +1,13 @@
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
-import { arrRenameSettingsQueries } from '$db/queries/arrRenameSettings.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
+import { arrRenameSettingsQueries } from '#db/queries/arrRenameSettings.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
 import { cancelQueuedRenameJobs } from '../renameHelpers.ts';
-import { processRenameConfig } from '$lib/server/rename/processor.ts';
+import { processRenameConfig } from '#lib/server/rename/processor.ts';
 import { calculateNextRunFromMinutes } from '../scheduleUtils.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import { classifyJobFailure } from '../evidence.ts';
-import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '$shared/arr/capabilities.ts';
+import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '#shared/arr/capabilities.ts';
 
 const renameRunHandler: JobHandler = async (job) => {
   const instanceId = Number(job.payload.instanceId);

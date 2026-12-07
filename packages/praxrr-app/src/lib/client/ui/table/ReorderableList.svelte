@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
   import { tick } from 'svelte';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
   import { moveItem } from './reorder';
   export let items: T[];
   export let onReorder: (items: T[]) => void;

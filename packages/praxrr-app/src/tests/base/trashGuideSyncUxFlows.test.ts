@@ -5,25 +5,25 @@ import { pcdManager } from '../../lib/server/pcd/index.ts';
 import { trashGuideManager, type TrashGuideSourceResponse } from '../../lib/server/trashguide/manager.ts';
 import type { DatabaseInstance } from '../../lib/server/db/queries/databaseInstances.ts';
 import type { SourceRef } from '../../lib/shared/sources/types.ts';
-import { jobQueueQueries, type CreateJobQueueInput } from '$db/queries/jobQueue.ts';
-import { jobRunHistoryQueries } from '$db/queries/jobRunHistory.ts';
-import { trashGuideSourcesQueries, type TrashGuideSource } from '$db/queries/trashGuideSources.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { logger } from '$logger/logger.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import '$jobs/handlers/trashGuideSync.ts';
+import { jobQueueQueries, type CreateJobQueueInput } from '#db/queries/jobQueue.ts';
+import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
+import { trashGuideSourcesQueries, type TrashGuideSource } from '#db/queries/trashGuideSources.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { logger } from '#logger/logger.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import '#jobs/handlers/trashGuideSync.ts';
 import {
   enqueueManualTrashGuideSourceSync,
   getTrashGuideSyncDedupeKey,
   getTrashGuideSyncStatus,
   parseTrashGuideSyncRunEvidence,
-} from '$jobs/helpers/trashGuideSyncQueue.ts';
+} from '#jobs/helpers/trashGuideSyncQueue.ts';
 import type {
   JobQueueRecord,
   JobRunHistoryRecord,
   TrashGuideSyncJobPayload,
   TrashGuideSyncRunEvidence,
-} from '$jobs/queueTypes.ts';
+} from '#jobs/queueTypes.ts';
 
 type Restore = () => void;
 

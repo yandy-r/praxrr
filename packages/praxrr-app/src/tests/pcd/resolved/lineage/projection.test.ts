@@ -5,11 +5,11 @@
 // no cache needed.
 
 import { assert } from '@std/assert';
-import { computeUserOverrides } from '$pcd/index.ts';
-import { collectEntityLeaves } from '$pcd/resolved/lineage/projection.ts';
-import { LINEAGE_TABLE_KEYS } from '$pcd/resolved/lineage/tableKeys.ts';
-import type { ArrAppType } from '$shared/arr/capabilities.ts';
-import type { ResolvedEntityPayload, ResolvedEntityType } from '$pcd/resolved/types.ts';
+import { computeUserOverrides } from '#pcd/index.ts';
+import { collectEntityLeaves } from '#pcd/resolved/lineage/projection.ts';
+import { LINEAGE_TABLE_KEYS } from '#pcd/resolved/lineage/tableKeys.ts';
+import type { ArrAppType } from '#shared/arr/capabilities.ts';
+import type { ResolvedEntityPayload, ResolvedEntityType } from '#pcd/resolved/types.ts';
 
 function assertCoversDiff(
   label: string,

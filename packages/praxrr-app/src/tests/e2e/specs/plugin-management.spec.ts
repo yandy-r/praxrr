@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, type Route, test } from '@playwright/test';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import { ensureAuthenticated as ensureSessionAuthenticated } from '../helpers/auth';
 
 const NOW = '2026-07-12T00:00:00.000Z';

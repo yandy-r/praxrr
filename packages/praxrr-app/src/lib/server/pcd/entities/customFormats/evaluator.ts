@@ -3,21 +3,21 @@
  * Evaluates conditions against parsed release titles
  */
 
-import type { ParseResult } from '$lib/server/utils/arr/parser/types.ts';
+import type { ParseResult } from '#lib/server/utils/arr/parser/types.ts';
 import {
   Language,
   QualityModifier,
   QualitySource,
   ReleaseType,
   Resolution,
-} from '$lib/server/utils/arr/parser/types.ts';
+} from '#lib/server/utils/arr/parser/types.ts';
 import type {
   ConditionData,
   ConditionResult,
   CustomFormatWithConditions,
   EvaluationResult,
   ParsedInfo,
-} from '$shared/pcd/display.ts';
+} from '#shared/pcd/display.ts';
 
 const warnedRegexPatterns = new Set<string>();
 

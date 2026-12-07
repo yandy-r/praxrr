@@ -1,7 +1,7 @@
 import { assertEquals } from '@std/assert';
-import { __testOnly as arrSyncTestOnly } from '$jobs/handlers/arrSync.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { logger } from '$logger/logger.ts';
+import { __testOnly as arrSyncTestOnly } from '#jobs/handlers/arrSync.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { logger } from '#logger/logger.ts';
 
 type Restore = () => void;
 type Restores = Restore[];

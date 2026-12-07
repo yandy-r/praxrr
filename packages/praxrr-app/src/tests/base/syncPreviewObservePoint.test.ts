@@ -57,8 +57,8 @@ import {
   UnavailablePluginExecutor,
   type PluginExecutionRequest,
   type PluginExecutor,
-} from '$server/plugins/index.ts';
-import { PLUGIN_API_VERSION, type PluginJsonValue, type PluginManifest } from '$shared/plugins/index.ts';
+} from '#server/plugins/index.ts';
+import { PLUGIN_API_VERSION, type PluginJsonValue, type PluginManifest } from '#shared/plugins/index.ts';
 
 /** The finalized top-level keys `read:sync-preview` projects from a `GeneratePreviewResult`, sorted. */
 const EXPECTED_SNAPSHOT_KEYS = ['arrType', 'instanceId', 'sections', 'summary'] as const;

@@ -3,7 +3,7 @@
  * Transforms PCD custom format data to arr API format
  */
 
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import {
   type SyncArrType,
   getSource,
@@ -13,7 +13,7 @@ import {
   getReleaseType,
   getLanguage,
 } from '../mappings.ts';
-import { sortConditions } from '$shared/pcd/conditions.ts';
+import { sortConditions } from '#shared/pcd/conditions.ts';
 
 interface ArrCustomFormatSpecification {
   name: string;

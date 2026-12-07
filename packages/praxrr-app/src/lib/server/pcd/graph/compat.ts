@@ -9,9 +9,9 @@
  * quality.
  */
 
-import type { PCDCache } from '$pcd/database/cache.ts';
-import { computeProfileCompatibility } from '$pcd/entities/qualityProfiles/compatibility.ts';
-import { ARR_APP_TYPES, type ArrAppType } from '$shared/arr/capabilities.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
+import { computeProfileCompatibility } from '#pcd/entities/qualityProfiles/compatibility.ts';
+import { ARR_APP_TYPES, type ArrAppType } from '#shared/arr/capabilities.ts';
 
 /** `quality_profile` name -> the Arr apps it is compatible with. */
 export async function getQualityProfileCompatibility(cache: PCDCache): Promise<Map<string, ArrAppType[]>> {

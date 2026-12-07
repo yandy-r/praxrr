@@ -6,9 +6,9 @@
  * extends a session. The locals type is structural so this module does not depend on the ambient
  * `App.Locals` augmentation in `src/app.d.ts`; a real `RequestEvent['locals']` satisfies it.
  */
-import { apiTokensQueries } from '$db/queries/apiTokens.ts';
-import { sessionsQueries } from '$db/queries/sessions.ts';
-import type { AuthPrincipal } from '$auth/principal.ts';
+import { apiTokensQueries } from '#db/queries/apiTokens.ts';
+import { sessionsQueries } from '#db/queries/sessions.ts';
+import type { AuthPrincipal } from '#auth/principal.ts';
 
 export interface EventStreamLocals {
   session: { id: string } | null;

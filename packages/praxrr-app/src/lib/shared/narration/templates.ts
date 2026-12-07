@@ -13,9 +13,9 @@ import type {
   SyncPreviewArrType,
   SyncPreviewSection,
   SyncPreviewSectionOutcome,
-} from '$sync/preview/types.ts';
-import type { DriftCategory, DriftReason } from '$sync/drift/types.ts';
-import type { DriftSummaryStatus } from '$sync/drift/responses.ts';
+} from '#sync/preview/types.ts';
+import type { DriftCategory, DriftReason } from '#sync/drift/types.ts';
+import type { DriftSummaryStatus } from '#sync/drift/responses.ts';
 
 const SYNC_SECTION_LABELS: Readonly<Record<SyncPreviewSection, string>> = {
   qualityProfiles: 'Quality Profiles',

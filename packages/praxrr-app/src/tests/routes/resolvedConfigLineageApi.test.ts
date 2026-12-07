@@ -8,16 +8,16 @@
 
 import { assert, assertEquals } from '@std/assert';
 import { GET as GET_NAMED } from '../../routes/api/v1/pcd/[databaseId]/resolved/[entityType]/[name]/+server.ts';
-import { PCDCache } from '$pcd/index.ts';
-import { setCache, deleteCache } from '$pcd/database/registry.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import type { ListPcdOpsOptions, PcdOp, PcdOpOrigin } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { clearSchemaDefaultsCache } from '$pcd/resolved/lineage/schemaDefaults.ts';
-import type { components } from '$api/v1.d.ts';
-import { logger } from '$logger/logger.ts';
+import { PCDCache } from '#pcd/index.ts';
+import { setCache, deleteCache } from '#pcd/database/registry.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import type { ListPcdOpsOptions, PcdOp, PcdOpOrigin } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { clearSchemaDefaultsCache } from '#pcd/resolved/lineage/schemaDefaults.ts';
+import type { components } from '#api/v1.d.ts';
+import { logger } from '#logger/logger.ts';
 
 type ResolvedEntityState = components['schemas']['ResolvedEntityState'];
 type NamedGetEvent = Parameters<typeof GET_NAMED>[0];

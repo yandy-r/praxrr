@@ -2,11 +2,11 @@
  * Quality profile preview layer: section preview and empty-selection prune preview.
  */
 
-import type { BaseArrClient } from '$arr/base.ts';
-import { logger } from '$logger/logger.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import { logger } from '#logger/logger.ts';
 import { blockedPrunesField, markManagedDeletes, planPreviewPrunes } from '../ownership/previewPrunes.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { type ArrManagedEntity, arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { type ArrManagedEntity, arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
 import { getAllQualities } from '../mappings.ts';
 import type { QualityProfilesPreview, SyncPreviewSectionResult } from '../preview/types.ts';
 import {
@@ -17,7 +17,7 @@ import {
 import { previewCustomFormats } from '../customFormats/syncer.ts';
 import { normalizeCustomFormatForPreview } from '../customFormats/transformer.ts';
 import { normalizeQualityProfileForPreview, type QualityProfileComparableInput } from './transformer.ts';
-import type { ArrCustomFormat, ArrQualityProfilePayload } from '$arr/types.ts';
+import type { ArrCustomFormat, ArrQualityProfilePayload } from '#arr/types.ts';
 import {
   type QualityProfilesPreviewConfig,
   type PreviewComparableCustomFormat,

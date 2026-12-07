@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { clock } from '$stores/clock';
-  import { filterModes, type FilterMode } from '$shared/upgrades/filters';
-  import { parseUTC } from '$shared/utils/dates';
-  import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
+  import { clock } from '#stores/clock.ts';
+  import { filterModes, type FilterMode } from '#shared/upgrades/filters.ts';
+  import { parseUTC } from '#shared/utils/dates.ts';
+  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
 
   export let enabled: boolean = true;
   export let dryRun: boolean = false;

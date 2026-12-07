@@ -3,8 +3,8 @@
  * relative-time components share one clock instead of running their own `setInterval`.
  */
 import { assert, assertEquals, assertMatch, assertNotMatch } from '@std/assert';
-import { isInstanceRunFinished } from '$lib/client/events/instanceRunFilter.ts';
-import { LIVE_DEPENDENCY_KEYS, type LiveEvent, type LiveJobFinishedEvent } from '$shared/events/types.ts';
+import { isInstanceRunFinished } from '#lib/client/events/instanceRunFilter.ts';
+import { LIVE_DEPENDENCY_KEYS, type LiveEvent, type LiveJobFinishedEvent } from '#shared/events/types.ts';
 
 const ROUTES = new URL('../../routes/arr/[id]/', import.meta.url);
 
@@ -86,7 +86,7 @@ Deno.test('relative-time components use the shared clock instead of their own se
   ]) {
     const text = await source(path);
     assertNotMatch(text, /setInterval/, `${path} should not run its own interval`);
-    assertMatch(text, /import \{ clock \} from '\$stores\/clock(\.ts)?';/, `${path} should import the shared clock`);
+    assertMatch(text, /import \{ clock \} from '#stores\/clock(\.ts)?';/, `${path} should import the shared clock`);
     assertMatch(text, /\$clock\b/, `${path} should read the shared clock`);
   }
 });

@@ -1,17 +1,17 @@
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { logger } from '$logger/logger.ts';
-import { compile } from '$pcd/index.ts';
-import { listDraftEntityChanges } from '$pcd/ops/draftChanges.ts';
-import { exportDraftOps, previewDraftOps } from '$pcd/ops/exporter.ts';
-import { repairExportBatchOps } from '$pcd/ops/repairExportBatches.ts';
-import { enqueueManualPcdSync } from '$jobs/helpers/pcdSyncQueue.ts';
-import { getPcdSyncRunResult } from '$jobs/helpers/pcdSyncRunResult.ts';
-import { uuid } from '$shared/utils/uuid.ts';
-import { isAIEnabled } from '$utils/ai/client.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { logger } from '#logger/logger.ts';
+import { compile } from '#pcd/index.ts';
+import { listDraftEntityChanges } from '#pcd/ops/draftChanges.ts';
+import { exportDraftOps, previewDraftOps } from '#pcd/ops/exporter.ts';
+import { repairExportBatchOps } from '#pcd/ops/repairExportBatches.ts';
+import { enqueueManualPcdSync } from '#jobs/helpers/pcdSyncQueue.ts';
+import { getPcdSyncRunResult } from '#jobs/helpers/pcdSyncRunResult.ts';
+import { uuid } from '#shared/utils/uuid.ts';
+import { isAIEnabled } from '#utils/ai/client.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
   const { database } = await parent();

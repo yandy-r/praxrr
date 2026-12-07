@@ -2,16 +2,16 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { CHECK_IDS, SECURITY_POSTURE_ENGINE_VERSION } from '$shared/security/index.ts';
-import { buildPostureInputs } from '$lib/server/security/gather.ts';
-import { clearDiscoveryCache, getDiscoveryDocument } from '$auth/oidc.ts';
-import { createDnsTransportResolver, overrideDnsTransportResolverForTest } from '$lib/server/security/dnsTransport.ts';
-import type { DnsRecordType, DnsTransportResolver, ResolveDns } from '$lib/server/security/dnsTransport.ts';
-import type { OidcEndpointKind } from '$shared/security/types.ts';
-import type { SecurityPostureSummaryResponse } from '$lib/server/security/responses.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { CHECK_IDS, SECURITY_POSTURE_ENGINE_VERSION } from '#shared/security/index.ts';
+import { buildPostureInputs } from '#lib/server/security/gather.ts';
+import { clearDiscoveryCache, getDiscoveryDocument } from '#auth/oidc.ts';
+import { createDnsTransportResolver, overrideDnsTransportResolverForTest } from '#lib/server/security/dnsTransport.ts';
+import type { DnsRecordType, DnsTransportResolver, ResolveDns } from '#lib/server/security/dnsTransport.ts';
+import type { OidcEndpointKind } from '#shared/security/types.ts';
+import type { SecurityPostureSummaryResponse } from '#lib/server/security/responses.ts';
 import { GET as GET_SUMMARY } from '../../routes/api/v1/security-posture/summary/+server.ts';
 
 type SummaryGetEvent = Parameters<typeof GET_SUMMARY>[0];

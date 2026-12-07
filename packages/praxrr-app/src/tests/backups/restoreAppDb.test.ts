@@ -1,14 +1,14 @@
 /**
- * Backup/restore behavior against the real app database manager (`$db`):
+ * Backup/restore behavior against the real app database manager (`#db`):
  * - the backup handler's `VACUUM INTO ?` statement snapshots the open WAL database
  * - startup skips applying a staged restore while the database is already open (Vite HMR)
  */
 
 import { assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { stageRestore, RESTORE_MANIFEST_FILENAME, RESTORE_STAGING_DIRNAME } from '$server/backups/restore.ts';
-import { applyPendingRestoreAtStartup } from '$server/backups/applyRestore.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { stageRestore, RESTORE_MANIFEST_FILENAME, RESTORE_STAGING_DIRNAME } from '#server/backups/restore.ts';
+import { applyPendingRestoreAtStartup } from '#server/backups/applyRestore.ts';
 import { buildValidArchive, exists, readMarker } from './restoreTestHelpers.ts';
 
 function appDbTest(name: string, fn: (basePath: string) => Promise<void>): void {

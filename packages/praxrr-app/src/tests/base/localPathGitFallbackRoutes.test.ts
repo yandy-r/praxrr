@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { type DatabaseInstance, databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
+import { type DatabaseInstance, databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { GET as getChangesRoute } from '../../routes/api/databases/[id]/changes/+server.ts';
 import { GET as getCommitsRoute } from '../../routes/api/databases/[id]/commits/+server.ts';
 import { parseCommitLimit } from '../../routes/api/databases/[id]/commits/commitLimit.ts';

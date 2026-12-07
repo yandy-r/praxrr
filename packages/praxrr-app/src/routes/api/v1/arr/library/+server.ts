@@ -1,21 +1,21 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import type {
   ArrType,
   RadarrLibraryItem as RuntimeRadarrLibraryItem,
   SonarrLibraryItem as RuntimeSonarrLibraryItem,
   LidarrLibraryItem as RuntimeLidarrLibraryItem,
-} from '$utils/arr/types.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { pcdManager } from '$pcd/index.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-import { cache, buildArrLibraryCacheKey, getArrLibraryCachePrefix } from '$cache/cache.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import type { LidarrClient } from '$utils/arr/clients/lidarr.ts';
-import type { RadarrClient } from '$utils/arr/clients/radarr.ts';
-import type { SonarrClient } from '$utils/arr/clients/sonarr.ts';
-import { logger } from '$logger/logger.ts';
+} from '#utils/arr/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { pcdManager } from '#pcd/index.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
+import { cache, buildArrLibraryCacheKey, getArrLibraryCachePrefix } from '#cache/cache.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import type { LidarrClient } from '#utils/arr/clients/lidarr.ts';
+import type { RadarrClient } from '#utils/arr/clients/radarr.ts';
+import type { SonarrClient } from '#utils/arr/clients/sonarr.ts';
+import { logger } from '#logger/logger.ts';
 
 type LibraryResponse = components['schemas']['LibraryResponse'];
 type ProfileByDatabase = components['schemas']['ProfileByDatabase'];

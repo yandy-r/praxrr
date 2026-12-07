@@ -6,10 +6,10 @@
  * reports and never persists (the snapshot job owns writes). Never lets one instance abort a fleet.
  */
 
-import { logger } from '$logger/logger.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { computeHealthReport, type HealthReport } from '$shared/health/index.ts';
+import { logger } from '#logger/logger.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { computeHealthReport, type HealthReport } from '#shared/health/index.ts';
 import { buildHealthInputs } from './gather.ts';
 
 const SOURCE = 'ConfigHealthService';

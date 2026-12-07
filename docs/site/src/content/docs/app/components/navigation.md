@@ -4,7 +4,7 @@ description: Dropdown menus, select dropdowns, custom group managers, and tab na
 ---
 
 This category covers the floating menu and tab navigation primitives used across the app. All of these are
-reusable components under `$ui/` (source: `packages/praxrr-app/src/lib/client/ui/`). They follow the repo's
+reusable components under `#ui/` (source: `packages/praxrr-app/src/lib/client/ui/`). They follow the repo's
 Svelte 5 convention: plain props with `onclick`/`on:click` handlers and legacy slots, never runes.
 
 ## Dropdown
@@ -16,7 +16,7 @@ compact spacing, an ARIA `role` for the panel, and arrow-key navigation between 
 Import:
 
 ```svelte
-import Dropdown from '$ui/dropdown/Dropdown.svelte';
+import Dropdown from '#ui/dropdown/Dropdown.svelte';
 ```
 
 | Prop             | Type                                         | Default     | Required | Description                                                                                                                                                                                                                                                            |
@@ -37,9 +37,9 @@ Usage:
 ```svelte
 <script>
   import { tick } from 'svelte';
-  import { clickOutside } from '$lib/client/utils/clickOutside';
-  import { focusOutside } from '$lib/client/utils/focusOutside';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import { clickOutside } from '#lib/client/utils/clickOutside';
+  import { focusOutside } from '#lib/client/utils/focusOutside';
+  import { uniqueId } from '#lib/client/utils/uniqueId';
 
   let open = false;
   let triggerEl;
@@ -132,7 +132,7 @@ compact sizing.
 Import:
 
 ```svelte
-import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
+import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
 ```
 
 | Prop       | Type                                                              | Default      | Required | Description                                                                                                                       |
@@ -187,7 +187,7 @@ fixed positioning, and a disabled state.
 Import:
 
 ```svelte
-import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
+import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
 ```
 
 | Prop                       | Type                                                       | Default       | Required | Description                                                                                                           |
@@ -251,7 +251,7 @@ It delegates all state mutation to callback props.
 Import:
 
 ```svelte
-import CustomGroupManager from '$ui/dropdown/CustomGroupManager.svelte';
+import CustomGroupManager from '#ui/dropdown/CustomGroupManager.svelte';
 ```
 
 | Prop             | Type                                                                    | Default | Required | Description                                                                                                                                                                                             |
@@ -297,7 +297,7 @@ Navigation happens via SvelteKit `goto`/anchor links.
 Import:
 
 ```svelte
-import Tabs from '$ui/navigation/tabs/Tabs.svelte';
+import Tabs from '#ui/navigation/tabs/Tabs.svelte';
 ```
 
 | Prop             | Type                                                                                       | Default     | Required | Description                                                                                                                         |

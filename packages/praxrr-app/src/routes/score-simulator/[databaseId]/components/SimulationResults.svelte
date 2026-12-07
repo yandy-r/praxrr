@@ -15,12 +15,12 @@
     ChevronRight,
   } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import type { Column } from '$ui/table/types';
-  import CustomFormatBadge from '$ui/arr/CustomFormatBadge.svelte';
-  import Score from '$ui/arr/Score.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { components } from '$api/v1.d.ts';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import CustomFormatBadge from '#ui/arr/CustomFormatBadge.svelte';
+  import Score from '#ui/arr/Score.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { components } from '#api/v1.d.ts';
 
   type SimulateScoreResponse = components['schemas']['SimulateScoreResponse'];
   type SimulateReleaseResult = components['schemas']['SimulateReleaseResult'];

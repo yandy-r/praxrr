@@ -6,7 +6,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { apiTokensQueries } from '$db/queries/apiTokens.ts';
+import { apiTokensQueries } from '#db/queries/apiTokens.ts';
 import {
   API_TOKEN_EXPIRY_OPTIONS,
   API_TOKEN_NAME_MAX_LENGTH,
@@ -14,7 +14,7 @@ import {
   type ApiTokenExpiryOption,
   type ApiTokenScope,
   type ApiTokenSummary,
-} from '$shared/auth/apiTokenScopes.ts';
+} from '#shared/auth/apiTokenScopes.ts';
 
 export const API_TOKEN_SECRET_PREFIX = 'prx_';
 

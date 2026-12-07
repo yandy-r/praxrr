@@ -4,16 +4,16 @@
 // plus a real importBaseOps round-trip into a fresh database.
 
 import { assert, assertEquals } from '@std/assert';
-import { db } from '$db/db.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { databaseInstanceCredentialsQueries } from '$db/queries/databaseInstanceCredentials.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { config } from '$utils/config/config.ts';
-import { encryptDatabasePersonalAccessToken } from '$utils/encryption/database-credentials.ts';
-import { __resetArrCredentialKeyRingForTest } from '$utils/encryption/keys.ts';
-import { exportDraftOps } from '$pcd/ops/exporter.ts';
-import { importBaseOps } from '$pcd/ops/importBaseOps.ts';
-import { getCache, deleteCache } from '$pcd/database/registry.ts';
+import { db } from '#db/db.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { databaseInstanceCredentialsQueries } from '#db/queries/databaseInstanceCredentials.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { config } from '#utils/config/config.ts';
+import { encryptDatabasePersonalAccessToken } from '#utils/encryption/database-credentials.ts';
+import { __resetArrCredentialKeyRingForTest } from '#utils/encryption/keys.ts';
+import { exportDraftOps } from '#pcd/ops/exporter.ts';
+import { importBaseOps } from '#pcd/ops/importBaseOps.ts';
+import { getCache, deleteCache } from '#pcd/database/registry.ts';
 import { migratedTest } from '../snapshots/rollbackTestHelpers.ts';
 
 const SCHEMA_SQL = Deno.readTextFileSync(new URL('../../../../../praxrr-schema/ops/0.schema.sql', import.meta.url));

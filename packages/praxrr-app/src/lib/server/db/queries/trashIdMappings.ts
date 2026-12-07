@@ -4,8 +4,8 @@ import {
   parseTrashGuideSourceArrType,
   type TrashGuideEntityType,
   type TrashGuideSourceArrType,
-} from '$lib/server/trashguide/types.ts';
-import { normalizeTrashId } from '$trashguide/ids.ts';
+} from '#lib/server/trashguide/types.ts';
+import { normalizeTrashId } from '#trashguide/ids.ts';
 
 export type TrashIdMappingEntityType = TrashGuideEntityType;
 

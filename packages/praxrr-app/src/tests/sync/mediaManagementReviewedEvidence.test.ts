@@ -5,11 +5,11 @@ import type {
   SyncPreviewEvidenceRecorder,
   SyncPreviewPreparedExecutionContext,
 } from '../../lib/server/sync/preview/types.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import type { ArrQualityDefinition } from '$arr/types.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { clearAllCaches, setCache } from '$pcd/database/registry.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { ArrQualityDefinition } from '#arr/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { clearAllCaches, setCache } from '#pcd/database/registry.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
 
 type Row = Record<string, unknown>;
 

@@ -4,25 +4,25 @@
  */
 
 import { BaseSyncer } from '../base.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
-import type { PCDCache } from '$pcd/index.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import {
   getLidarrByName as getLidarrMediaSettings,
   getRadarrByName as getRadarrMediaSettings,
   getSonarrByName as getSonarrMediaSettings,
-} from '$pcd/entities/mediaManagement/media-settings/read.ts';
+} from '#pcd/entities/mediaManagement/media-settings/read.ts';
 import {
   getLidarrByName as getLidarrNaming,
   getRadarrByName as getRadarrNaming,
   getSonarrByName as getSonarrNaming,
-} from '$pcd/entities/mediaManagement/naming/read.ts';
+} from '#pcd/entities/mediaManagement/naming/read.ts';
 import {
   getLidarrByName as getLidarrQualityDefs,
   getQualityApiMappings,
   getRadarrByName as getRadarrQualityDefs,
   getSonarrByName as getSonarrQualityDefs,
-} from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
+} from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
 import type {
   LidarrMediaSettingsRow,
   LidarrNamingRow,
@@ -31,9 +31,9 @@ import type {
   RadarrNamingRow,
   SonarrMediaSettingsRow,
   SonarrNamingRow,
-} from '$shared/pcd/display.ts';
-import { colonReplacementToDb, multiEpisodeStyleToDb } from '$shared/pcd/mediaManagement.ts';
-import type { ArrPropersAndRepacks, ArrType } from '$arr/types.ts';
+} from '#shared/pcd/display.ts';
+import { colonReplacementToDb, multiEpisodeStyleToDb } from '#shared/pcd/mediaManagement.ts';
+import type { ArrPropersAndRepacks, ArrType } from '#arr/types.ts';
 import {
   type MediaManagementPreviewConfig as MediaManagementSyncConfig,
   parseMediaManagementPreviewConfig,

@@ -1,10 +1,10 @@
-import type { CanaryOutcomeStatus, CanaryRolloutStatus } from '$sync/canary/types.ts';
+import type { CanaryOutcomeStatus, CanaryRolloutStatus } from '#sync/canary/types.ts';
 
 /**
  * Shared presentation mapping for canary rollout / outcome statuses — the single
  * source of truth for the status label and `Badge` variant used by both the
  * `/canary` list and the `/canary/[id]` detail view. Mirrors
- * `$ui/sync-history/syncHistoryStatus.ts`.
+ * `#ui/sync-history/syncHistoryStatus.ts`.
  */
 export type CanaryBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral';
 

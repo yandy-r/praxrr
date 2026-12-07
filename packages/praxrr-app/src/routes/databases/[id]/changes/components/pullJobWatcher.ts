@@ -5,7 +5,7 @@
  * run that finishes before the form action responds is buffered instead of lost. Once the queued
  * job ID is known, `track` delivers the matching run exactly once and stops listening.
  */
-import type { LiveJobFinishedEvent } from '$shared/events/types.ts';
+import type { LiveJobFinishedEvent } from '#shared/events/types.ts';
 
 /** Subscribes to live `job.finished` events and returns an unsubscribe function. */
 export type PullJobEventSource = (fn: (e: LiveJobFinishedEvent) => void) => () => void;

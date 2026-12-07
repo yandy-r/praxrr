@@ -2,16 +2,16 @@
  * Quality definitions read operations
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
-import type { ArrType } from '$shared/pcd/types.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import { QUALITIES } from '$sync/mappings.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import { QUALITIES } from '#sync/mappings.ts';
 import type {
   QualityDefinitionEntry,
   QualityDefinitionListItem,
   QualityDefinitionsConfig,
-} from '$shared/pcd/display.ts';
+} from '#shared/pcd/display.ts';
 
 type QualityDefinitionConfigRow = {
   name: string;

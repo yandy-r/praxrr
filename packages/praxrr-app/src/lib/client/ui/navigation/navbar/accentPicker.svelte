@@ -1,9 +1,9 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import { focusOutside } from '$lib/client/utils/focusOutside';
-  import { accentStore, accentColors, type AccentColor } from '$stores/accent';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import { focusOutside } from '#lib/client/utils/focusOutside.ts';
+  import { accentStore, accentColors, type AccentColor } from '#stores/accent.ts';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
   import { Check } from 'lucide-svelte';
 
   let open = false;

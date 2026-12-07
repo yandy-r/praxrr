@@ -1,6 +1,6 @@
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { logger } from '$logger/logger.ts';
-import { recoverInterruptedSyncs } from '$lib/server/sync/utils.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { logger } from '#logger/logger.ts';
+import { recoverInterruptedSyncs } from '#lib/server/sync/utils.ts';
 import { jobDispatcher } from './dispatcher.ts';
 import { scheduleAllJobs } from './schedule.ts';
 

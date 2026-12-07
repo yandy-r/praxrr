@@ -6,8 +6,8 @@
  * equivalents, so they live here rather than being duplicated.
  */
 
-import { pcdManager } from '$pcd/core/manager.ts';
-import { ARR_AGNOSTIC_READERS, PER_ARR_READERS, type ResolvedEntityType } from '$pcd/index.ts';
+import { pcdManager } from '#pcd/core/manager.ts';
+import { ARR_AGNOSTIC_READERS, PER_ARR_READERS, type ResolvedEntityType } from '#pcd/index.ts';
 
 /** The compiled per-database cache. Derived from the manager to avoid a direct cache-type import. */
 export type PcdCache = NonNullable<ReturnType<typeof pcdManager.getCache>>;

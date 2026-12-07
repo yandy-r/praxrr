@@ -1,7 +1,7 @@
 import { assertEquals } from '@std/assert';
-import { pcdManager, snapshotService } from '$pcd/index.ts';
-import type { PcdSnapshotDetail, PcdSnapshotFullDetail } from '$pcd/snapshots/types.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
+import { pcdManager, snapshotService } from '#pcd/index.ts';
+import type { PcdSnapshotDetail, PcdSnapshotFullDetail } from '#pcd/snapshots/types.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
 import {
   GET as listSnapshotsRoute,
   POST as createSnapshotRoute,

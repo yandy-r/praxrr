@@ -9,7 +9,7 @@
  */
 
 import { assertEquals } from '@std/assert';
-import type { OidcAllowlistPolicy } from '$auth/oidcAllowlist.ts';
+import type { OidcAllowlistPolicy } from '#auth/oidcAllowlist.ts';
 
 type EnvRestore = Record<string, string | undefined>;
 

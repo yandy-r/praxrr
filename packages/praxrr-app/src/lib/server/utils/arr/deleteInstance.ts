@@ -1,11 +1,11 @@
-import { db } from '$db/db.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { cache, getArrLibraryCachePrefix } from '$cache/cache.ts';
-import { deleteJobsForArrInstance } from '$lib/server/jobs/cleanup.ts';
-import { publishJobsCancelled } from '$lib/server/events/publish.ts';
-import type { JobQueueRecord } from '$lib/server/jobs/queueTypes.ts';
-import { isEnvInstanceDeclared } from '$arr/envInstances.ts';
-import { forgetInstanceContacts } from '$arr/instanceContacts.ts';
+import { db } from '#db/db.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { cache, getArrLibraryCachePrefix } from '#cache/cache.ts';
+import { deleteJobsForArrInstance } from '#lib/server/jobs/cleanup.ts';
+import { publishJobsCancelled } from '#lib/server/events/publish.ts';
+import type { JobQueueRecord } from '#lib/server/jobs/queueTypes.ts';
+import { isEnvInstanceDeclared } from '#arr/envInstances.ts';
+import { forgetInstanceContacts } from '#arr/instanceContacts.ts';
 
 export const ENV_MANAGED_DELETE_ERROR =
   'This instance is managed by environment variables. Remove its variables and restart, then delete it.';

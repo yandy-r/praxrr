@@ -2,12 +2,12 @@
  * Update custom format general information
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { getCustomFormatDependentScores, writeOperation, type OperationLayer, type WriteResult } from '$pcd/index.ts';
-import type { CustomFormatGeneral } from '$shared/pcd/display.ts';
-import { uuid } from '$shared/utils/uuid.ts';
-import { logger } from '$logger/logger.ts';
-import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { getCustomFormatDependentScores, writeOperation, type OperationLayer, type WriteResult } from '#pcd/index.ts';
+import type { CustomFormatGeneral } from '#shared/pcd/display.ts';
+import { uuid } from '#shared/utils/uuid.ts';
+import { logger } from '#logger/logger.ts';
+import { findNameConflict } from '#pcd/entities/nameUniqueness.ts';
 import type { CompiledQuery } from 'kysely';
 
 interface UpdateGeneralInput {

@@ -10,8 +10,8 @@
  * `'all'`) is carried verbatim on every edge and never collapsed or sibling-substituted.
  */
 
-import type { ArrType } from '$shared/pcd/types.ts';
-import type { ArrAppType } from '$shared/arr/capabilities.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
+import type { ArrAppType } from '#shared/arr/capabilities.ts';
 
 /** Entity families a graph node can represent. `quality`/`quality_definition` are leaves (no editor route). */
 export type NodeKind = 'custom_format' | 'regular_expression' | 'quality_profile' | 'quality' | 'quality_definition';

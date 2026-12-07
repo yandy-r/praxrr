@@ -12,10 +12,10 @@ const SECRET_PATTERN = '(?<password>regex-secret-3d2a1e)';
 Deno.env.set('PARSER_HOST', '127.0.0.1');
 Deno.env.set('PARSER_PORT', String(PARSER_PORT));
 
-const { logger } = await import('$logger/logger.ts');
-const { parsedReleaseCacheQueries } = await import('$db/queries/parsedReleaseCache.ts');
-const { getPatternMatchCacheNamespace, patternMatchCacheQueries } = await import('$db/queries/patternMatchCache.ts');
-const parserClient = await import('$lib/server/utils/arr/parser/client.ts');
+const { logger } = await import('#logger/logger.ts');
+const { parsedReleaseCacheQueries } = await import('#db/queries/parsedReleaseCache.ts');
+const { getPatternMatchCacheNamespace, patternMatchCacheQueries } = await import('#db/queries/patternMatchCache.ts');
+const parserClient = await import('#lib/server/utils/arr/parser/client.ts');
 
 interface ParserStubState {
   version: string;

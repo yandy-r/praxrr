@@ -2,12 +2,12 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertFalse } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { apiTokensQueries } from '$db/queries/apiTokens.ts';
-import type { AuthPrincipal } from '$auth/principal.ts';
-import { API_TOKEN_SCOPES, type ApiTokenSummary } from '$shared/auth/apiTokenScopes.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { apiTokensQueries } from '#db/queries/apiTokens.ts';
+import type { AuthPrincipal } from '#auth/principal.ts';
+import { API_TOKEN_SCOPES, type ApiTokenSummary } from '#shared/auth/apiTokenScopes.ts';
 import { actions, load } from '../../routes/settings/security/+page.server.ts';
 
 type ActionFailure = { status: number; data?: { apiTokenError?: string } };

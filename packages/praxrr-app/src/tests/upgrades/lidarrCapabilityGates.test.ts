@@ -1,11 +1,11 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import type { RenameSettings } from '$db/queries/arrRenameSettings.ts';
-import { arrRenameSettingsQueries } from '$db/queries/arrRenameSettings.ts';
-import { upgradeConfigsQueries } from '$db/queries/upgradeConfigs.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { UpgradeConfig } from '$shared/upgrades/filters.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import type { RenameSettings } from '#db/queries/arrRenameSettings.ts';
+import { arrRenameSettingsQueries } from '#db/queries/arrRenameSettings.ts';
+import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { UpgradeConfig } from '#shared/upgrades/filters.ts';
 import {
   supportsArrWorkflow,
   supportsArrSyncSurface,
@@ -13,11 +13,11 @@ import {
   isArrAppType,
   ARR_APPS,
   type ArrAppType,
-} from '$shared/arr/capabilities.ts';
-import { getUnsupportedSyncSectionReason } from '$lib/server/sync/mappings.ts';
+} from '#shared/arr/capabilities.ts';
+import { getUnsupportedSyncSectionReason } from '#lib/server/sync/mappings.ts';
 
-import '$jobs/handlers/arrRename.ts';
-import '$jobs/handlers/arrUpgrade.ts';
+import '#jobs/handlers/arrRename.ts';
+import '#jobs/handlers/arrUpgrade.ts';
 import { createInstance, createJob } from '../helpers/jobFixtures.ts';
 
 function createRenameSettings(instanceId: number, enabled: boolean): RenameSettings {

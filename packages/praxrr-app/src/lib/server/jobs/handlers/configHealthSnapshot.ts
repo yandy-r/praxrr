@@ -1,21 +1,21 @@
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { configHealthNotificationStateQueries } from '$db/queries/configHealthNotificationState.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
-import { configHealthSnapshotsQueries } from '$db/queries/configHealthSnapshots.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { configHealthNotificationStateQueries } from '#db/queries/configHealthNotificationState.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
+import { configHealthSnapshotsQueries } from '#db/queries/configHealthSnapshots.ts';
 import {
   assessHealthDegradation as assessHealthDegradationDefault,
   buildHealthDegradedNotification,
   type HealthDegradationAssessment,
   type HealthDegradationSnapshot,
   type HealthDegradedEvent,
-} from '$lib/server/health/degradation.ts';
-import { scoreInstance as scoreInstanceDefault } from '$lib/server/health/service.ts';
-import { logger } from '$logger/logger.ts';
-import { notify } from '$notifications/builder.ts';
-import { NotificationTypes } from '$notifications/types.ts';
-import type { HealthReport } from '$shared/health/types.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { runPool } from '$utils/concurrency/runPool.ts';
+} from '#lib/server/health/degradation.ts';
+import { scoreInstance as scoreInstanceDefault } from '#lib/server/health/service.ts';
+import { logger } from '#logger/logger.ts';
+import { notify } from '#notifications/builder.ts';
+import { NotificationTypes } from '#notifications/types.ts';
+import type { HealthReport } from '#shared/health/types.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { runPool } from '#utils/concurrency/runPool.ts';
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
 import { calculateNextRunFromMinutes } from '../scheduleUtils.ts';

@@ -1,28 +1,28 @@
 import { assert, assertEquals, assertMatch, assertStringIncludes } from '@std/assert';
-import { type CreateJobQueueInput, jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { jobRunHistoryQueries } from '$db/queries/jobRunHistory.ts';
+import { type CreateJobQueueInput, jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
 import {
   trashGuideEntityCacheQueries,
   type TrashGuideEntityCacheWithSource,
-} from '$db/queries/trashGuideEntityCache.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { logger } from '$logger/logger.ts';
+} from '#db/queries/trashGuideEntityCache.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { logger } from '#logger/logger.ts';
 import {
   trashGuideManager,
   TrashGuideSourceConflictError,
   TrashGuideSourceNotFoundError,
   TrashGuideSourceValidationError,
   type TrashGuideSourceUpdateInput,
-} from '$lib/server/trashguide/manager.ts';
-import { TrashGuideFetcherError } from '$lib/server/trashguide/types.ts';
-import { TrashGuideTransformError } from '$lib/server/trashguide/transformer.ts';
-import { type TrashGuideSource, trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
+} from '#lib/server/trashguide/manager.ts';
+import { TrashGuideFetcherError } from '#lib/server/trashguide/types.ts';
+import { TrashGuideTransformError } from '#lib/server/trashguide/transformer.ts';
+import { type TrashGuideSource, trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
 import type {
   JobQueueRecord,
   JobRunHistoryRecord,
   TrashGuideSyncRunEvidence,
   TrashGuideSyncStatusView,
-} from '$jobs/queueTypes.ts';
+} from '#jobs/queueTypes.ts';
 import { POST as sourcesPost } from '../../routes/api/v1/trash-guide/sources/+server.ts';
 import {
   DELETE as sourceByIdDelete,

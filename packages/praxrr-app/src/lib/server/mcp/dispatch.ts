@@ -10,7 +10,7 @@
  * folded into `isError: true` results by `callTool`, never reaching here as throws.
  */
 
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import { ERROR_CODES, asRecord, makeError, makeResult } from './jsonrpc.ts';
 import { JsonRpcError } from './errors.ts';
 import { buildInitializeResult } from './protocol.ts';

@@ -6,7 +6,7 @@ import {
   foldPendingConflict,
   type EffectiveCell,
   type FieldLineage,
-} from '$shared/pcd/fieldLineage.ts';
+} from '#shared/pcd/fieldLineage.ts';
 
 const baseCell: EffectiveCell = { sourceLayer: 'base', opId: 7, opRef: null, ambiguous: false };
 const fileCell: EffectiveCell = {

@@ -5,8 +5,8 @@
  * Used by clone (serialize → rename → deserialize) and import.
  */
 
-import type { PCDCache, WriteResult } from '$pcd/index.ts';
-import { getCache, ValidationError, type OperationLayer } from '$pcd/index.ts';
+import type { PCDCache, WriteResult } from '#pcd/index.ts';
+import { getCache, ValidationError, type OperationLayer } from '#pcd/index.ts';
 import type {
   PortableDelayProfile,
   PortableRegularExpression,
@@ -20,7 +20,7 @@ import type {
   PortableMediaSettings,
   PortableQualityDefinitions,
   PortableLidarrQualityDefinitions,
-} from '$shared/pcd/portable.ts';
+} from '#shared/pcd/portable.ts';
 import * as delayProfileQueries from './delayProfiles/index.ts';
 import * as regexQueries from './regularExpressions/index.ts';
 import * as cfQueries from './customFormats/index.ts';
@@ -30,9 +30,9 @@ import * as mediaSettingsQueries from './mediaManagement/media-settings/index.ts
 import * as qualityDefsQueries from './mediaManagement/quality-definitions/index.ts';
 import * as metadataProfilesQueries from './metadataProfiles/index.ts';
 import { createLidarrNaming } from './mediaManagement/naming/create.ts';
-import type { EntityType } from '$shared/pcd/portable.ts';
-import type { ConditionData } from '$shared/pcd/display.ts';
-import { logger } from '$logger/logger.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
+import type { ConditionData } from '#shared/pcd/display.ts';
+import { logger } from '#logger/logger.ts';
 import {
   normalizeLidarrMetadataProfileReleaseStatusRows,
   normalizeLidarrMetadataProfileTypeRows,

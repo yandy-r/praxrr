@@ -1,13 +1,13 @@
 <script lang="ts">
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import CronInput from '$ui/cron/CronInput.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import CronInput from '#ui/cron/CronInput.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
   import { RefreshCw, Save, Loader2, AlertTriangle } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
   import SyncPreviewTrigger from './SyncPreviewTrigger.svelte';
-  import type { SyncPreviewSummary } from '$sync/preview/types.ts';
-  import type { SectionType } from '$sync/types.ts';
+  import type { SyncPreviewSummary } from '#sync/preview/types.ts';
+  import type { SectionType } from '#sync/types.ts';
   import type { SectionLiveStatus } from '../liveSync.ts';
 
   export let syncTrigger: 'manual' | 'on_pull' | 'on_change' | 'schedule' = 'manual';

@@ -15,8 +15,8 @@ import {
   type InstanceFact,
   type PostureInputs,
   type SecurityCheckId,
-} from '$shared/security/index.ts';
-import { tierVariant, TRANSPORT_TIER_LABEL } from '$ui/security/shieldStatus.ts';
+} from '#shared/security/index.ts';
+import { tierVariant, TRANSPORT_TIER_LABEL } from '#ui/security/shieldStatus.ts';
 
 function makeInputs(overrides: Partial<PostureInputs> = {}): PostureInputs {
   return {

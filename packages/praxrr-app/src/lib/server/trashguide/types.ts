@@ -2,7 +2,7 @@
  * TRaSH Guide domain types
  */
 
-import type { ArrAppType } from '$shared/pcd/types.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
 import { normalizeTrashId } from './ids.ts';
 import {
   isTrashGuideEntityType,
@@ -21,7 +21,7 @@ import {
   type TrashGuideSyncSourceHydration,
   type TrashGuideSyncStatus,
   type TrashGuideSyncTrigger,
-} from '$shared/trashguide/types.ts';
+} from '#shared/trashguide/types.ts';
 
 export {
   isTrashGuideEntityType,

@@ -1,16 +1,16 @@
 import { assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { syncHistorySettingsQueries } from '$db/queries/syncHistorySettings.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobHandler, JobQueueRecord } from '$jobs/queueTypes.ts';
-import type { SyncPreviewArrType } from '$sync/syncHistory/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { syncHistorySettingsQueries } from '#db/queries/syncHistorySettings.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobHandler, JobQueueRecord } from '#jobs/queueTypes.ts';
+import type { SyncPreviewArrType } from '#sync/syncHistory/types.ts';
 
 // Side-effect import registers the 'sync.history.cleanup' handler.
-import '$jobs/handlers/syncHistoryCleanup.ts';
+import '#jobs/handlers/syncHistoryCleanup.ts';
 
 // DB bootstrap: point the db singleton at a scratch SQLite file under a fresh
 // temp base path and run the full migration chain (so sync_history /

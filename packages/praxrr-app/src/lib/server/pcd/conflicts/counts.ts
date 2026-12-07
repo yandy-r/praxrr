@@ -6,7 +6,7 @@
  * override) call {@link invalidateConflictCounts} so the UI reflects them immediately.
  */
 
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
 
 const CONFLICT_COUNTS_TTL_MS = 5_000;
 

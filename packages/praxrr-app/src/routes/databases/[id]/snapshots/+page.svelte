@@ -1,16 +1,16 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { Camera, Plus, Trash2 } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import { alertStore } from '$alerts/store';
-  import type { Column } from '$ui/table/types';
-  import type { PcdSnapshotDetail, SnapshotTrigger, SnapshotType } from '$pcd/snapshots/types.ts';
+  import Card from '#ui/card/Card.svelte';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import type { Column } from '#ui/table/types.ts';
+  import type { PcdSnapshotDetail, SnapshotTrigger, SnapshotType } from '#pcd/snapshots/types.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

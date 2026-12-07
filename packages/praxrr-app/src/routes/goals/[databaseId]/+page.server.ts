@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import type { ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-import { computeProfileCompatibility } from '$pcd/entities/qualityProfiles/compatibility.ts';
+import { pcdManager } from '#pcd/index.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
+import { computeProfileCompatibility } from '#pcd/entities/qualityProfiles/compatibility.ts';
 
 /**
  * Editor load for `/goals/[databaseId]`. Goals apply to PCD quality profiles only (they generate

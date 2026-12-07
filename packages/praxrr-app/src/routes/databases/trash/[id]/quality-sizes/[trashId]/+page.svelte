@@ -2,10 +2,10 @@
   import DetailHeader from '../../components/DetailHeader.svelte';
   import DetailCard from '../../components/DetailCard.svelte';
   import DetailField from '../../components/DetailField.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import type { Column } from '$ui/table/types.ts';
-  import type { TrashGuideQualitySizeEntry } from '$lib/server/trashguide/types.ts';
-  import { page } from '$stores/page';
+  import Table from '#ui/table/Table.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { TrashGuideQualitySizeEntry } from '#lib/server/trashguide/types.ts';
+  import { page } from '#stores/page.ts';
 
   $: source = $page.data.source;
   $: entity = $page.data.entity;

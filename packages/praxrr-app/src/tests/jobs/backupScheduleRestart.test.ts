@@ -1,11 +1,11 @@
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { backupSettingsQueries } from '$db/queries/backupSettings.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { scheduleBackupJobs } from '$jobs/schedule.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { backupSettingsQueries } from '#db/queries/backupSettings.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { scheduleBackupJobs } from '#jobs/schedule.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
 
 /**
  * Real scratch SQLite DB per test with the full migration chain (backup_settings is seeded),

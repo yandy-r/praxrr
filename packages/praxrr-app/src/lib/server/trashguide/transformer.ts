@@ -1,17 +1,17 @@
-import type { ConditionData } from '$shared/pcd/display.ts';
+import type { ConditionData } from '#shared/pcd/display.ts';
 import type {
   PortableCustomFormat,
   PortableQualityDefinitions,
   PortableQualityProfile,
   PortableRadarrNaming,
   PortableSonarrNaming,
-} from '$shared/pcd/portable.ts';
+} from '#shared/pcd/portable.ts';
 import type {
   TrashIdMapping,
   TrashIdMappingEntityType,
   TrashIdMappingInput,
   TrashIdMappingRename,
-} from '$db/queries/trashIdMappings.ts';
+} from '#db/queries/trashIdMappings.ts';
 import type {
   TrashGuideCustomFormatEntity,
   TrashGuideCustomFormatSpecification,

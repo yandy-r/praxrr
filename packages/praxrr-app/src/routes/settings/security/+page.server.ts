@@ -1,15 +1,15 @@
 import type { Actions, ServerLoad } from '@sveltejs/kit';
 import { fail } from '@sveltejs/kit';
-import { usersQueries, isOidcUser } from '$db/queries/users.ts';
-import { sessionsQueries } from '$db/queries/sessions.ts';
-import { apiTokensQueries } from '$db/queries/apiTokens.ts';
-import { ApiTokenValidationError, createApiToken } from '$auth/apiTokens.ts';
-import type { ApiTokenSummary } from '$shared/auth/apiTokenScopes.ts';
-import { hashPassword, verifyPassword } from '$auth/password.ts';
-import { logger } from '$logger/logger.ts';
-import { config } from '$config';
-import { webauthnCredentialsQueries } from '$db/queries/webauthnCredentials.ts';
-import { toCredentialSummary } from '$lib/server/webauthn/ceremonies.ts';
+import { usersQueries, isOidcUser } from '#db/queries/users.ts';
+import { sessionsQueries } from '#db/queries/sessions.ts';
+import { apiTokensQueries } from '#db/queries/apiTokens.ts';
+import { ApiTokenValidationError, createApiToken } from '#auth/apiTokens.ts';
+import type { ApiTokenSummary } from '#shared/auth/apiTokenScopes.ts';
+import { hashPassword, verifyPassword } from '#auth/password.ts';
+import { logger } from '#logger/logger.ts';
+import { config } from '#config';
+import { webauthnCredentialsQueries } from '#db/queries/webauthnCredentials.ts';
+import { toCredentialSummary } from '#lib/server/webauthn/ceremonies.ts';
 
 const PUBLIC_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

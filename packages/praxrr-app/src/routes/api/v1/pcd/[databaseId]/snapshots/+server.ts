@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { snapshotService } from '$pcd/index.ts';
-import type { SnapshotType } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
-import { parsePositiveInteger } from '$http/params.ts';
+import { snapshotService } from '#pcd/index.ts';
+import type { SnapshotType } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import { validateDatabaseExists } from '../shared.ts';
 
 const VALID_SNAPSHOT_TYPES: SnapshotType[] = ['auto', 'manual'];

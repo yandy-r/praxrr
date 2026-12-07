@@ -1,7 +1,7 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { isSyncPreviewArrType, type SyncPreviewArrType } from '$sync/preview/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { isSyncPreviewArrType, type SyncPreviewArrType } from '#sync/preview/types.ts';
 
 /** Eligible Arr-instance scope option (id/name/type only — never credentials). */
 interface TimelineInstanceOption {

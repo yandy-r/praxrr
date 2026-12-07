@@ -1,6 +1,6 @@
 import { Cron } from 'croner';
-import { parseUTC } from '$shared/utils/dates.ts';
-import { logger } from '$logger/logger.ts';
+import { parseUTC } from '#shared/utils/dates.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Upper bound (1 year) for every minute-based schedule interval. Route validators and table

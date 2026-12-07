@@ -9,8 +9,8 @@ import {
   listTreeEntries,
   resolveCommit,
   verifyExtractedTree,
-} from '$pcd/incoming/extract.ts';
-import { IncomingPreviewError } from '$pcd/incoming/types.ts';
+} from '#pcd/incoming/extract.ts';
+import { IncomingPreviewError } from '#pcd/incoming/types.ts';
 import { git } from './incomingTestHelpers.ts';
 
 async function makeRepo(): Promise<{ root: string; repo: string; remote: string }> {

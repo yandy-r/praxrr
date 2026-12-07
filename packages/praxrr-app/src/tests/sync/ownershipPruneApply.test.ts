@@ -1,16 +1,16 @@
 import { assert, assertEquals, assertNotEquals, assertStringIncludes } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
-import { syncHistorySettingsQueries } from '$db/queries/syncHistorySettings.ts';
-import { logger } from '$logger/logger.ts';
-import type { LogOptions } from '$logger/types.ts';
-import { GENERIC_SYNC_ERROR_TEXT } from '$sync/syncHistoryFailure.ts';
-import { RadarrClient } from '$arr/clients/radarr.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import type { ArrCustomFormat } from '$arr/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
+import { syncHistorySettingsQueries } from '#db/queries/syncHistorySettings.ts';
+import { logger } from '#logger/logger.ts';
+import type { LogOptions } from '#logger/types.ts';
+import { GENERIC_SYNC_ERROR_TEXT } from '#sync/syncHistoryFailure.ts';
+import { RadarrClient } from '#arr/clients/radarr.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { ArrCustomFormat } from '#arr/types.ts';
 import type {
   EntityChange,
   QualityProfilesPreview,
@@ -18,12 +18,12 @@ import type {
   SyncPreviewPreparedExecutionContext,
   SyncPreviewSection,
   SyncPreviewEvidenceClass,
-} from '$sync/preview/types.ts';
-import { qualityProfilesHandler } from '$sync/qualityProfiles/handler.ts';
-import { QualityProfileSyncer } from '$sync/qualityProfiles/syncer.ts';
-import type { PcdQualityProfile } from '$sync/qualityProfiles/transformer.ts';
-import type { PcdCondition, PcdCustomFormat } from '$sync/customFormats/transformer.ts';
-import { buildSyncPreviewReviewBinding } from '$sync/preview/reviewBinding.ts';
+} from '#sync/preview/types.ts';
+import { qualityProfilesHandler } from '#sync/qualityProfiles/handler.ts';
+import { QualityProfileSyncer } from '#sync/qualityProfiles/syncer.ts';
+import type { PcdQualityProfile } from '#sync/qualityProfiles/transformer.ts';
+import type { PcdCondition, PcdCustomFormat } from '#sync/customFormats/transformer.ts';
+import { buildSyncPreviewReviewBinding } from '#sync/preview/reviewBinding.ts';
 
 const SUFFIX = '\u200B';
 const OLD_CF = { id: 10, name: `Old CF${SUFFIX}`, specifications: [] } as ArrCustomFormat;

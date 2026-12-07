@@ -17,7 +17,7 @@
  * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
-import type { PluginManifestIssue } from '$shared/plugins/index.ts';
+import type { PluginManifestIssue } from '#shared/plugins/index.ts';
 
 /**
  * A manifest was malformed or failed validation. Carries every accumulated {@link PluginManifestIssue}

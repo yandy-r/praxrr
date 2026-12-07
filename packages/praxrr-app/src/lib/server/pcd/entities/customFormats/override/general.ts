@@ -1,10 +1,10 @@
-import { getCache } from '$pcd/index.ts';
-import type { WriteResult } from '$pcd/index.ts';
+import { getCache } from '#pcd/index.ts';
+import type { WriteResult } from '#pcd/index.ts';
 import { general as readCustomFormatGeneral } from '../general/read.ts';
 import { updateGeneral } from '../general/update.ts';
 import { create as createCustomFormat } from '../create.ts';
-import type { StoredOpMetadata, StoredDesiredState } from '$pcd/conflicts/overrideUtils.ts';
-import { getDesiredTo, resolveTags, normalizeText, tagsEqual } from '$pcd/conflicts/overrideUtils.ts';
+import type { StoredOpMetadata, StoredDesiredState } from '#pcd/conflicts/overrideUtils.ts';
+import { getDesiredTo, resolveTags, normalizeText, tagsEqual } from '#pcd/conflicts/overrideUtils.ts';
 import { resolveFormatName } from './resolve.ts';
 
 function resolveBoolean(value: unknown, fallback: boolean): boolean {

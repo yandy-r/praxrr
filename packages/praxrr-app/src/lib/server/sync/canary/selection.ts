@@ -7,9 +7,9 @@
  * seeded in-memory DB.
  */
 
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { getConfiguredSections } from '$sync/registry.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { getConfiguredSections } from '#sync/registry.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import type { CanaryArrType, CanaryResolution, CanarySettings, CanaryStartInput, CanaryTarget } from './types.ts';
 
 /** Fail-closed outcome of `resolveCanary` when no canary is resolvable. */

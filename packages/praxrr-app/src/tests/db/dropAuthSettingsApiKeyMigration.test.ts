@@ -1,12 +1,12 @@
 import { assert, assertEquals, assertFalse } from '@std/assert';
 import { createHash } from 'node:crypto';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { loadMigrations, migrationRunner, runMigrations } from '$db/migrations.ts';
-import { migration as dropAuthSettingsApiKeyMigration } from '$db/migrations/20261205_drop_auth_settings_api_key.ts';
-import { authSettingsQueries } from '$db/queries/authSettings.ts';
-import { usersQueries } from '$db/queries/users.ts';
-import { resolveApiToken } from '$auth/apiTokens.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { loadMigrations, migrationRunner, runMigrations } from '#db/migrations.ts';
+import { migration as dropAuthSettingsApiKeyMigration } from '#db/migrations/20261205_drop_auth_settings_api_key.ts';
+import { authSettingsQueries } from '#db/queries/authSettings.ts';
+import { usersQueries } from '#db/queries/users.ts';
+import { resolveApiToken } from '#auth/apiTokens.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path, invoke the test

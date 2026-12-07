@@ -6,7 +6,7 @@
  */
 
 import { assertEquals, assertNotEquals } from '@std/assert';
-import { driftEntityFingerprint, driftEntityKey, driftSignature, signatureOfKeys } from '$sync/drift/check.ts';
+import { driftEntityFingerprint, driftEntityKey, driftSignature, signatureOfKeys } from '#sync/drift/check.ts';
 import {
   alertingKeys,
   DRIFT_SNOOZE_MAX_MS,
@@ -15,8 +15,8 @@ import {
   type DriftSuppressionRow,
   remediableSections,
   resolveDriftSuppression,
-} from '$sync/drift/suppression.ts';
-import type { DriftEntityChange } from '$sync/drift/types.ts';
+} from '#sync/drift/suppression.ts';
+import type { DriftEntityChange } from '#sync/drift/types.ts';
 
 const NOW_MS = Date.parse('2026-11-03T12:00:00.000Z');
 

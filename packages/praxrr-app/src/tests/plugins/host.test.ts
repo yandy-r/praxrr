@@ -2,7 +2,7 @@
  * PluginHost integration tests — the key Phase-1 behavioral surface (issue #35).
  *
  * Exercises the optional-subsystem orchestrator end-to-end against the shared `pluginRegistry`
- * singleton and the `$shared/plugins` contract:
+ * singleton and the `#shared/plugins/index.ts` contract:
  *
  * - `initialize()` is a hard NO-OP when the plugin ecosystem flag is off (and never stats `PLUGINS_DIR`),
  *   warns + degrades to an empty registry when the dir is missing, and registers valid manifests
@@ -18,10 +18,10 @@
  */
 
 import { assert, assertEquals, assertExists, assertRejects, assertStrictEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { pluginRegistryQueries, type ReconcilePluginInput } from '$db/queries/pluginRegistry.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { pluginRegistryQueries, type ReconcilePluginInput } from '#db/queries/pluginRegistry.ts';
 import {
   PluginHost,
   pluginHost,
@@ -30,8 +30,8 @@ import {
   withPluginsFeature,
   type PluginExecutionRequest,
   type PluginExecutor,
-} from '$server/plugins/index.ts';
-import { PLUGIN_API_VERSION, type PluginJsonValue, type PluginManifest } from '$shared/plugins/index.ts';
+} from '#server/plugins/index.ts';
+import { PLUGIN_API_VERSION, type PluginJsonValue, type PluginManifest } from '#shared/plugins/index.ts';
 
 /** Run `fn` with the plugin ecosystem feature flag forced to `enabled`. */
 async function withPluginsEnabled(enabled: boolean, fn: () => Promise<void>): Promise<void> {

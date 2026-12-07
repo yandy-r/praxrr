@@ -1,10 +1,10 @@
 import { assert, assertEquals } from '@std/assert';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { logger } from '$logger/logger.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import type { EntityChange } from '$sync/preview/types.ts';
-import { computeLiveDiff } from '$pcd/resolved/liveDiff.ts';
-import type { LiveDiffDeps } from '$pcd/resolved/liveDiff.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { logger } from '#logger/logger.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import type { EntityChange } from '#sync/preview/types.ts';
+import { computeLiveDiff } from '#pcd/resolved/liveDiff.ts';
+import type { LiveDiffDeps } from '#pcd/resolved/liveDiff.ts';
 
 // `generatePreview` is a bare named function export, not a property of an exported
 // const object -- it cannot be monkey-patched the way `logger.error`/`db.query` are in

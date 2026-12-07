@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { WireFix } from '$lib/server/security/responses.ts';
+  import type { WireFix } from '#lib/server/security/responses.ts';
 
   /**
    * Renders a single {@link WireFix} — the concrete "here's how to fix it" affordance attached to a

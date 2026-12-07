@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import type { BaseArrClient } from '$utils/arr/base.ts';
-import { executeCleanup, scanForStaleItems } from '$lib/server/sync/cleanup.ts';
-import { parseCleanupRequest } from '$lib/server/sync/cleanupRequest.ts';
-import type { ArrType } from '$utils/arr/types.ts';
-import { logger } from '$logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import type { BaseArrClient } from '#utils/arr/base.ts';
+import { executeCleanup, scanForStaleItems } from '#lib/server/sync/cleanup.ts';
+import { parseCleanupRequest } from '#lib/server/sync/cleanupRequest.ts';
+import type { ArrType } from '#utils/arr/types.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 

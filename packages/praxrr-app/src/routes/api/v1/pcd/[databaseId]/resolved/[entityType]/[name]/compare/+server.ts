@@ -1,17 +1,17 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import {
   compareAcrossInstances,
   COMPARE_MAX_INSTANCES,
   isInstanceCountWithinCap,
   pcdManager,
   registerCompareAttempt,
-} from '$pcd/index.ts';
-import type { CompareAcrossInstancesResult, CompareInstanceResult } from '$pcd/index.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { EntityChange } from '$sync/preview/types.ts';
+} from '#pcd/index.ts';
+import type { CompareAcrossInstancesResult, CompareInstanceResult } from '#pcd/index.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { EntityChange } from '#sync/preview/types.ts';
 import { isKnownResolvedEntityType, mapResolvedErrorToResponse, sanitizeBigInts } from '../../../shared.ts';
 
 type CrossInstanceComparisonResponse = components['schemas']['CrossInstanceComparisonResponse'];
@@ -31,7 +31,7 @@ export const _compareDependencies = {
 };
 
 /**
- * `EntityChange.fields[].current`/`.desired` (`$sync/preview/types.ts`) are internally
+ * `EntityChange.fields[].current`/`.desired` (`#sync/preview/types.ts`) are internally
  * typed `unknown`, while the generated `EntityChange` OpenAPI schema types them as a
  * closed JSON-value union. Same wire-boundary narrowing as the sibling diff endpoint's
  * `toWireChange` -- the two shapes are identical once serialized to JSON.

@@ -2,8 +2,8 @@
 /// <reference path="../../app.d.ts" />
 
 import { assertEquals } from '@std/assert';
-import { arrInstancesQueries, type ArrInstance, type ArrInstanceSource } from '$db/queries/arrInstances.ts';
-import { deriveArrInstanceApiKeyFingerprint } from '$server/utils/encryption/arr-credentials.ts';
+import { arrInstancesQueries, type ArrInstance, type ArrInstanceSource } from '#db/queries/arrInstances.ts';
+import { deriveArrInstanceApiKeyFingerprint } from '#server/utils/encryption/arr-credentials.ts';
 import { load } from '../../routes/arr/+page.server.ts';
 
 type LoadEvent = Parameters<typeof load>[0];

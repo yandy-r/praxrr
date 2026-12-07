@@ -2,14 +2,14 @@
  * Quality profile scoring queries
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { ARR_APP_TYPES } from '$shared/arr/capabilities.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { ARR_APP_TYPES } from '#shared/arr/capabilities.ts';
 import type {
   AllCfScoresResult,
   CustomFormatScoresByArrType,
   ProfileCfScores,
   QualityProfileScoring,
-} from '$shared/pcd/display.ts';
+} from '#shared/pcd/display.ts';
 
 export class QualityProfileScoringNotFoundError extends Error {
   readonly profileName: string;

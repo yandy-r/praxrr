@@ -11,16 +11,16 @@
  * fact to its inert/`null` state so one bad read can never 500 the summary route.
  */
 
-import { config } from '$config';
-import { logger } from '$logger/logger.ts';
-import { sanitizeLogMeta } from '$logger/sanitizer.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
-import { apiTokensQueries } from '$db/queries/apiTokens.ts';
-import { getActiveArrCredentialKeyVersion, getAllArrCredentialKeyVersions } from '$utils/encryption/keys.ts';
-import { getDiscoveryDocument, getLastDiscoveryEndpoints } from '$auth/oidc.ts';
-import { isSecureOidcEndpoint } from '$shared/security/oidcEndpoint.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
+import { config } from '#config';
+import { logger } from '#logger/logger.ts';
+import { sanitizeLogMeta } from '#logger/sanitizer.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredentials.ts';
+import { apiTokensQueries } from '#db/queries/apiTokens.ts';
+import { getActiveArrCredentialKeyVersion, getAllArrCredentialKeyVersions } from '#utils/encryption/keys.ts';
+import { getDiscoveryDocument, getLastDiscoveryEndpoints } from '#auth/oidc.ts';
+import { isSecureOidcEndpoint } from '#shared/security/oidcEndpoint.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import { resolveCookieSecure, resolveSessionTransport } from './sessionTransport.ts';
 import { getDnsTransportResolver, type DnsTransportResolver } from './dnsTransport.ts';
 import {
@@ -34,7 +34,7 @@ import {
   type RotationFacts,
   type SessionRequestContext,
   type ShieldArrType,
-} from '$shared/security/index.ts';
+} from '#shared/security/index.ts';
 
 const SOURCE = 'SecurityPostureGather';
 const DNS_REPORT_DEADLINE_MS = 2_000;

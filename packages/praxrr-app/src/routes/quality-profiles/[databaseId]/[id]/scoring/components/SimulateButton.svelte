@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import Button from '$ui/button/Button.svelte';
+  import Button from '#ui/button/Button.svelte';
   import { FlaskConical } from 'lucide-svelte';
 
   export let databaseId: number;

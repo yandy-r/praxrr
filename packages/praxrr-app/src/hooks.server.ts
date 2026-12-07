@@ -1,24 +1,24 @@
 // Auto-spawn parser binary for standalone builds (must run before config import)
-await import('$lib/server/utils/parser/spawn.ts');
+await import('#lib/server/utils/parser/spawn.ts');
 
 import type { Handle } from '@sveltejs/kit/hooks';
 import { redirect } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
-import { csrfGuard } from '$server/security/csrf.ts';
-import { config } from '$config';
-import { printBanner, getServerInfo, logContainerConfig } from '$logger/startup.ts';
-import { logSettings } from '$logger/settings.ts';
-import { logger } from '$logger/logger.ts';
-import { getActiveArrCredentialKeyVersion } from '$server/utils/encryption/keys.ts';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { reconcileEnvInstances } from '$arr/envInstances.ts';
-import { initializeJobs } from '$jobs/init.ts';
-import { upsertScheduledJob } from '$jobs/queueService.ts';
-import { pcdManager } from '$pcd/index.ts';
-import { withUserOpAction } from '$pcd/ops/actionContext.ts';
-import { trashGuideManager } from '$trashguide/index.ts';
-import { isPluginsEnabled, loadPluginsFeatureFlag, pluginHost } from '$server/plugins/index.ts';
+import { csrfGuard } from '#server/security/csrf.ts';
+import { config } from '#config';
+import { printBanner, getServerInfo, logContainerConfig } from '#logger/startup.ts';
+import { logSettings } from '#logger/settings.ts';
+import { logger } from '#logger/logger.ts';
+import { getActiveArrCredentialKeyVersion } from '#server/utils/encryption/keys.ts';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { reconcileEnvInstances } from '#arr/envInstances.ts';
+import { initializeJobs } from '#jobs/init.ts';
+import { upsertScheduledJob } from '#jobs/queueService.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { withUserOpAction } from '#pcd/ops/actionContext.ts';
+import { trashGuideManager } from '#trashguide/index.ts';
+import { isPluginsEnabled, loadPluginsFeatureFlag, pluginHost } from '#server/plugins/index.ts';
 import {
   getAuthState,
   isPublicPath,
@@ -26,18 +26,18 @@ import {
   cleanupExpiredSessions,
   cleanupModeMismatchedSessions,
   shouldClearSessionCookie,
-} from '$auth/middleware.ts';
-import { clearSessionCookie, clearSessionCookieOptions } from '$auth/sessionCookie.ts';
-import { getClientIp } from '$auth/network.ts';
-import { LIVE_EVENTS_PATH } from '$shared/events/types.ts';
-import { enforceTokenScope } from '$auth/scopePolicy.ts';
-import { setupStateQueries } from '$db/queries/setupState.ts';
-import { appInfoQueries } from '$db/queries/appInfo.ts';
-import { resolveWizardRedirect } from '$server/setup/progress.ts';
-import { resolveDefaultDatabaseConfig } from '$server/setup/defaultDatabase.ts';
-import { revokeOidcSessionsOnAllowlistChange } from '$auth/oidcAllowlistSessionRevocation.ts';
-import { applyPendingRestoreAtStartup } from '$server/backups/applyRestore.ts';
-import { isHealthProbe } from '$server/health/probes.ts';
+} from '#auth/middleware.ts';
+import { clearSessionCookie, clearSessionCookieOptions } from '#auth/sessionCookie.ts';
+import { getClientIp } from '#auth/network.ts';
+import { LIVE_EVENTS_PATH } from '#shared/events/types.ts';
+import { enforceTokenScope } from '#auth/scopePolicy.ts';
+import { setupStateQueries } from '#db/queries/setupState.ts';
+import { appInfoQueries } from '#db/queries/appInfo.ts';
+import { resolveWizardRedirect } from '#server/setup/progress.ts';
+import { resolveDefaultDatabaseConfig } from '#server/setup/defaultDatabase.ts';
+import { revokeOidcSessionsOnAllowlistChange } from '#auth/oidcAllowlistSessionRevocation.ts';
+import { applyPendingRestoreAtStartup } from '#server/backups/applyRestore.ts';
+import { isHealthProbe } from '#server/health/probes.ts';
 
 // Initialize configuration on server startup
 await config.init();

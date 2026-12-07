@@ -24,26 +24,26 @@
 
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler, JobHandlerResult, JobQueueRecord } from '../queueTypes.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { publishDriftRowUpdated } from '$lib/server/events/publish.ts';
-import { logger } from '$logger/logger.ts';
-import { sectionsIncludeManagedDelete } from '$shared/sync/managedDeletes.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { aggregateDrift, driftSignature, signatureOfKeys } from '$sync/drift/check.ts';
-import { checkAndPersistInstance } from '$sync/drift/persist.ts';
-import { evaluateAutoRemediation, notifyDriftRemediation } from '$sync/drift/remediation.ts';
-import { alertingKeys } from '$sync/drift/suppression.ts';
-import type { DriftEntityChange, DriftRemediationLink, DriftRemediationStatus } from '$sync/drift/types.ts';
-import { applyReviewedPreview } from '$sync/preview/apply.ts';
-import { createReviewedPreview } from '$sync/preview/create.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { publishDriftRowUpdated } from '#lib/server/events/publish.ts';
+import { logger } from '#logger/logger.ts';
+import { sectionsIncludeManagedDelete } from '#shared/sync/managedDeletes.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { aggregateDrift, driftSignature, signatureOfKeys } from '#sync/drift/check.ts';
+import { checkAndPersistInstance } from '#sync/drift/persist.ts';
+import { evaluateAutoRemediation, notifyDriftRemediation } from '#sync/drift/remediation.ts';
+import { alertingKeys } from '#sync/drift/suppression.ts';
+import type { DriftEntityChange, DriftRemediationLink, DriftRemediationStatus } from '#sync/drift/types.ts';
+import { applyReviewedPreview } from '#sync/preview/apply.ts';
+import { createReviewedPreview } from '#sync/preview/create.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
 import {
   isSyncPreviewArrType,
   type SyncPreviewArrType,
   type SyncPreviewResult,
   type SyncPreviewSection,
-} from '$sync/preview/types.ts';
+} from '#sync/preview/types.ts';
 
 const SOURCE = 'DriftRemediateJob';
 

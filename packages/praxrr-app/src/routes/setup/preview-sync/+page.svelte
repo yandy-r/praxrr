@@ -2,11 +2,11 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { ArrowLeft, ArrowRight, Loader2, RefreshCw } from 'lucide-svelte';
-  import Button from '$ui/button/Button.svelte';
+  import Button from '#ui/button/Button.svelte';
   import SyncPreviewPanel from '../../arr/[id]/sync/components/SyncPreviewPanel.svelte';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import type { PageData } from './$types';
-  import type { SyncPreviewSummary } from '$sync/preview/types.ts';
+  import type { SyncPreviewSummary } from '#sync/preview/types.ts';
 
   export let data: PageData;
 

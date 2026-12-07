@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
-  import { page } from '$stores/page';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
+  import { page } from '#stores/page.ts';
   import { FileText, Filter } from 'lucide-svelte';
 
   $: sourceId = $page.params.id;

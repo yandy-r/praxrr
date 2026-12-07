@@ -2,13 +2,13 @@
   import { enhance } from '$app/forms';
   import { Film, Tv, Trash2, Import } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
   import ReleaseTable from './ReleaseTable.svelte';
-  import { alertStore } from '$lib/client/alerts/store';
-  import type { Column } from '$ui/table/types';
-  import type { TestEntity, TestRelease } from '$shared/pcd/display.ts';
-  import type { components } from '$api/v1.d.ts';
+  import { alertStore } from '#lib/client/alerts/store.ts';
+  import type { Column } from '#ui/table/types.ts';
+  import type { TestEntity, TestRelease } from '#shared/pcd/display.ts';
+  import type { components } from '#api/v1.d.ts';
 
   type ReleaseEvaluation = components['schemas']['ReleaseEvaluation'];
 

@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { RotateCcw } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import SnapshotDiff from '$ui/snapshots/SnapshotDiff.svelte';
-  import { alertStore } from '$alerts/store';
-  import type { PcdSnapshotFullDetail, SnapshotTrigger, SnapshotType } from '$pcd/snapshots/types.ts';
-  import type { RollbackPreview, RollbackResult } from '$pcd/snapshots/rollback/types.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import SnapshotDiff from '#ui/snapshots/SnapshotDiff.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import type { PcdSnapshotFullDetail, SnapshotTrigger, SnapshotType } from '#pcd/snapshots/types.ts';
+  import type { RollbackPreview, RollbackResult } from '#pcd/snapshots/rollback/types.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

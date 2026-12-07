@@ -1,10 +1,10 @@
-import { getCache } from '$pcd/index.ts';
-import type { PCDCache, WriteResult } from '$pcd/index.ts';
-import type { LidarrNamingRow, RadarrNamingRow, SonarrNamingRow } from '$shared/pcd/display.ts';
+import { getCache } from '#pcd/index.ts';
+import type { PCDCache, WriteResult } from '#pcd/index.ts';
+import type { LidarrNamingRow, RadarrNamingRow, SonarrNamingRow } from '#shared/pcd/display.ts';
 import { getLidarrByName, getRadarrByName, getSonarrByName } from './read.ts';
 import { updateLidarrNaming, updateRadarrNaming, updateSonarrNaming } from './update.ts';
-import type { StoredDesiredState, StoredOpMetadata } from '$pcd/conflicts/overrideUtils.ts';
-import { followRenameChain, getDesiredTo, resolveDesiredBoolean, valuesEqual } from '$pcd/conflicts/overrideUtils.ts';
+import type { StoredDesiredState, StoredOpMetadata } from '#pcd/conflicts/overrideUtils.ts';
+import { followRenameChain, getDesiredTo, resolveDesiredBoolean, valuesEqual } from '#pcd/conflicts/overrideUtils.ts';
 
 type NamingTable = 'radarr_naming' | 'sonarr_naming' | 'lidarr_naming';
 

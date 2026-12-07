@@ -5,7 +5,7 @@
  * the route policy in `scopePolicy.ts` and by MCP tool declarations.
  */
 
-import type { ApiTokenScope } from '$shared/auth/apiTokenScopes.ts';
+import type { ApiTokenScope } from '#shared/auth/apiTokenScopes.ts';
 
 export type AuthPrincipal =
   | { kind: 'session'; scopes: readonly ApiTokenScope[] }

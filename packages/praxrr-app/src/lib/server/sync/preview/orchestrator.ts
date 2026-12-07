@@ -4,16 +4,16 @@
  * and partial-failure accumulation.
  */
 
-import { createArrInstanceClientCache, getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import { logger } from '$logger/logger.ts';
+import { createArrInstanceClientCache, getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import { logger } from '#logger/logger.ts';
 import { SYNC_SECTION_ORDER, type SyncArrType } from '../mappings.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
 import { getSection } from '../registry.ts';
 import { PREVIEW_STATUS_READY } from './store.ts';
 import { classifyPreviewFailure } from './failureReason.ts';
 import { SyncPreviewSectionSkipped } from './sectionSkip.ts';
 import type { BaseSyncer, SectionType } from '../types.ts';
-import type { BaseArrClient } from '$arr/base.ts';
+import type { BaseArrClient } from '#arr/base.ts';
 import type {
   DelayProfilesPreview,
   EntityChange,

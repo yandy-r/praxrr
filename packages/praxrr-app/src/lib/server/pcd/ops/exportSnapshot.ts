@@ -1,7 +1,7 @@
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { ENTITY_TYPES, type EntityType } from '$shared/pcd/portable.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { ENTITY_TYPES, type EntityType } from '#shared/pcd/portable.ts';
 import { PCDCache } from '../database/cache.ts';
-import type { PCDCache as PCDCacheType } from '$pcd/index.ts';
+import type { PCDCache as PCDCacheType } from '#pcd/index.ts';
 
 /**
  * Build an ephemeral read-only cache replaying schema + published base ops + exactly the

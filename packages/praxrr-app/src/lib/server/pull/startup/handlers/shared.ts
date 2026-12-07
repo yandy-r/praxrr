@@ -1,11 +1,11 @@
-import { HttpError } from '$http/types.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { ArrInstanceClientCache } from '$arr/arrInstanceClients.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import type { ArrClientOptions } from '$arr/base.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import type { ArrDelayProfile } from '$arr/types.ts';
-import { isArrAppType } from '$shared/arr/capabilities.ts';
+import { HttpError } from '#http/types.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { ArrInstanceClientCache } from '#arr/arrInstanceClients.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import type { ArrClientOptions } from '#arr/base.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { ArrDelayProfile } from '#arr/types.ts';
+import { isArrAppType } from '#shared/arr/capabilities.ts';
 import {
   isSyncSectionSupported,
   getUnsupportedSyncSectionReason,
@@ -13,8 +13,8 @@ import {
   getUnsupportedMediaManagementSubsectionReason,
   type MediaManagementSubsection,
   type SyncArrType,
-} from '$sync/mappings.ts';
-import { type JobRunStatus } from '$jobs/queueTypes.ts';
+} from '#sync/mappings.ts';
+import { type JobRunStatus } from '#jobs/queueTypes.ts';
 import type {
   StartupPullArrType,
   StartupPullSection,
@@ -23,7 +23,7 @@ import type {
   StartupPullCounters,
   StartupPullInstanceResult,
   StartupPullMatchResult,
-} from '$lib/server/pull/startup/types.ts';
+} from '#lib/server/pull/startup/types.ts';
 import { makeStartupMatchNoMatchResult } from '../matching.ts';
 
 /**

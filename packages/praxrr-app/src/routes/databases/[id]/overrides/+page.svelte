@@ -1,21 +1,21 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { Undo2, RotateCcw, AlertTriangle } from 'lucide-svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import { alertStore } from '$alerts/store';
-  import { getPersistentSearchStore, type SearchStore } from '$lib/client/stores/search';
-  import { FIELD_META, formatFieldChangeValue } from '$ui/resolved/fieldChangeDisplay.ts';
-  import { parseUTC } from '$shared/utils/dates';
-  import type { components } from '$api/v1.d.ts';
-  import type { Column } from '$ui/table/types';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import { getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
+  import { FIELD_META, formatFieldChangeValue } from '#ui/resolved/fieldChangeDisplay.ts';
+  import { parseUTC } from '#shared/utils/dates.ts';
+  import type { components } from '#api/v1.d.ts';
+  import type { Column } from '#ui/table/types.ts';
   import type { PageData } from './$types';
 
   type OverrideEntity = PageData['entities'][number];

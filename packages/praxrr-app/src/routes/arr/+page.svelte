@@ -2,19 +2,19 @@
   import { Server, Plus, Info } from 'lucide-svelte';
   import { goto } from '$app/navigation';
   import { enhance } from '$app/forms';
-  import EmptyState from '$ui/state/EmptyState.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import InfoModal from '$ui/modal/InfoModal.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ViewToggle from '$ui/actions/ViewToggle.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import InfoModal from '#ui/modal/InfoModal.svelte';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ViewToggle from '#ui/actions/ViewToggle.svelte';
   import TableView from './views/TableView.svelte';
   import CardView from './views/CardView.svelte';
-  import { createDataPageStore } from '$lib/client/stores/dataPage';
-  import { alertStore } from '$alerts/store';
+  import { createDataPageStore } from '#lib/client/stores/dataPage.ts';
+  import { alertStore } from '#alerts/store.ts';
   import type { PageData } from './$types';
-  import type { ArrInstance } from '$db/queries/arrInstances.ts';
+  import type { ArrInstance } from '#db/queries/arrInstances.ts';
 
   export let data: PageData;
 

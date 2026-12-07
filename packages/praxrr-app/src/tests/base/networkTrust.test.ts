@@ -9,8 +9,8 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { getClientIp, isLocalAddress } from '$auth/network.ts';
-import { parseTrustedProxy } from '$shared/security/index.ts';
+import { getClientIp, isLocalAddress } from '#auth/network.ts';
+import { parseTrustedProxy } from '#shared/security/index.ts';
 
 type StubEvent = { getClientAddress: () => string; request: Request };
 

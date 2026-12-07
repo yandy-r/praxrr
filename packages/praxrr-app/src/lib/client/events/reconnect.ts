@@ -2,7 +2,7 @@
  * Pure helpers for the live-events client: reconnect backoff, probe classification and
  * defensive parsing of SSE `data:` payloads. No `$app/*` or `svelte` imports so Deno tests can load it.
  */
-import { LIVE_EVENT_TYPES, type LiveEvent, type LiveHelloEvent } from '$shared/events/types.ts';
+import { LIVE_EVENT_TYPES, type LiveEvent, type LiveHelloEvent } from '#shared/events/types.ts';
 
 const BACKOFF_BASE_MS = 1_000;
 const BACKOFF_MAX_MS = 30_000;

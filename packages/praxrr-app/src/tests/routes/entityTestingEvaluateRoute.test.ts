@@ -6,8 +6,8 @@ import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
 
 // Fixed ports that parser tests bind concurrently under `--parallel`: the Go parsers in the
 // route tests (58129-58131), plus the fixed-port stubs in simulateScoreRoute (57129) and the
@@ -29,18 +29,18 @@ async function createUnreservedParserStub(): ReturnType<typeof createParserStub>
 // shared and racy across files; pin this worker's own `config.parserUrl` instead of writing
 // PARSER_HOST/PARSER_PORT. Must run before the parser client singleton is first used.
 const parserState = await createUnreservedParserStub();
-const { config } = await import('$config');
+const { config } = await import('#config');
 const parserStubUrl = `http://127.0.0.1:${parserState.port}`;
 Object.defineProperty(config, 'parserUrl', { get: () => parserStubUrl, configurable: true });
 
 const PCD_SCHEMA_SQL_PATH = new URL('../../../../praxrr-schema/ops/0.schema.sql', import.meta.url);
 const PCD_SCHEMA_SQL = Deno.readTextFileSync(PCD_SCHEMA_SQL_PATH);
 
-const { deleteCache, setCache } = await import('$pcd/database/registry.ts');
-const { parsedReleaseCacheQueries } = await import('$db/queries/parsedReleaseCache.ts');
-const { patternMatchCacheQueries } = await import('$db/queries/patternMatchCache.ts');
+const { deleteCache, setCache } = await import('#pcd/database/registry.ts');
+const { parsedReleaseCacheQueries } = await import('#db/queries/parsedReleaseCache.ts');
+const { patternMatchCacheQueries } = await import('#db/queries/patternMatchCache.ts');
 const evaluateRouteModule = await import('../../routes/api/v1/entity-testing/evaluate/+server.ts');
-const parserClientModule = await import('$lib/server/utils/arr/parser/client.ts');
+const parserClientModule = await import('#lib/server/utils/arr/parser/client.ts');
 
 interface InMemoryResponseCacheFixture {
   cache: PCDCache;

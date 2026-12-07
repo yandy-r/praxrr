@@ -1,5 +1,5 @@
 import { browser } from '$app/env';
-import type { LocallyModifiable } from '$shared/pcd/display/common.ts';
+import type { LocallyModifiable } from '#shared/pcd/display/common.ts';
 
 export function filterLocallyModified<T extends LocallyModifiable>(rows: T[], onlyLocal: boolean): T[] {
   return onlyLocal ? rows.filter((row) => row.locallyModified === true) : rows;

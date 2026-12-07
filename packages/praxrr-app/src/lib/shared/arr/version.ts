@@ -3,7 +3,7 @@
  *
  * Arr apps report a `major.minor.patch.build` version string (e.g. Radarr
  * `"5.14.0.9383"`). This module parses that grammar and compares two versions
- * numerically. It imports nothing outside `$shared` so it is safe in both the
+ * numerically. It imports nothing outside `#shared` so it is safe in both the
  * server and the client (svelte) bundles.
  *
  * Parsing is fail-soft: malformed / empty / undefined input yields `null` and

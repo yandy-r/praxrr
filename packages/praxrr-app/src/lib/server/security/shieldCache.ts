@@ -11,7 +11,7 @@
  * cooldown (SHIELD_FAILURE_COOLDOWN_MS) during which callers fail fast without recomputing.
  */
 
-import type { SessionRequestContext, SessionTransport } from '$shared/security/index.ts';
+import type { SessionRequestContext, SessionTransport } from '#shared/security/index.ts';
 import { computeShield } from './service.ts';
 import { resolveSessionTransport } from './sessionTransport.ts';
 

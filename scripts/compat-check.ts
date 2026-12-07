@@ -7,19 +7,19 @@
 
 import { Database } from '@jsr/db__sqlite';
 import path from 'node:path';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import type { CreatePcdOpHistoryInput, PcdOpHistory } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { PcdOp, PcdOpSource, PcdOpState } from '$db/queries/pcdOps.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { compile } from '$pcd/database/compiler.ts';
-import { deleteCache, setCache } from '$pcd/database/registry.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { PCDCache as PCDCacheClass } from '$pcd/database/cache.ts';
-import { readMigrationEntitySources } from '$pcd/migration/reader.ts';
-import { ENTITY_TYPES } from '$shared/pcd/portable.ts';
-import { importBaseOps } from '$pcd/ops/importBaseOps.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import type { CreatePcdOpHistoryInput, PcdOpHistory } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { PcdOp, PcdOpSource, PcdOpState } from '#db/queries/pcdOps.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { compile } from '#pcd/database/compiler.ts';
+import { deleteCache, setCache } from '#pcd/database/registry.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { PCDCache as PCDCacheClass } from '#pcd/database/cache.ts';
+import { readMigrationEntitySources } from '#pcd/migration/reader.ts';
+import { ENTITY_TYPES } from '#shared/pcd/portable.ts';
+import { importBaseOps } from '#pcd/ops/importBaseOps.ts';
 
 type CompatibilityError = {
   stage: FailureStage;

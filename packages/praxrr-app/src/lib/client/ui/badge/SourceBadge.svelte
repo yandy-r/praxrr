@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Database, Trash2 } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
   import type { ComponentType } from 'svelte';
 
   type SourceType = 'pcd' | 'trash';

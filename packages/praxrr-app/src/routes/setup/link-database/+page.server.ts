@@ -1,12 +1,12 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { pcdManager } from '$pcd/index.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { setupStateQueries } from '$db/queries/setupState.ts';
-import { logger } from '$logger/logger.ts';
-import { schedulePcdSyncForDatabase } from '$lib/server/jobs/init.ts';
-import { validateHttpsGitRepositoryUrl, type GitRepositoryUrlError } from '$utils/validation/url.ts';
-import { resolveDefaultDatabaseConfig } from '$server/setup/defaultDatabase.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { setupStateQueries } from '#db/queries/setupState.ts';
+import { logger } from '#logger/logger.ts';
+import { schedulePcdSyncForDatabase } from '#lib/server/jobs/init.ts';
+import { validateHttpsGitRepositoryUrl, type GitRepositoryUrlError } from '#utils/validation/url.ts';
+import { resolveDefaultDatabaseConfig } from '#server/setup/defaultDatabase.ts';
 
 type LinkMode = 'default' | 'custom';
 

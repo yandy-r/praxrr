@@ -1,4 +1,4 @@
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /** Silence the app logger's warn/info/error/debug/errorWithTrace; call the returned function to restore it. */
 export function withNoopLogger(): () => void {

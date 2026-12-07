@@ -7,10 +7,10 @@
  * the 60s shield cache.
  */
 
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { cachedShield } from '$lib/server/security/shieldCache.ts';
-import type { SessionRequestContext } from '$shared/security/index.ts';
-import type { DashboardCanaryRollout, DashboardSource, HomeDashboardData } from '$shared/dashboard/types.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { cachedShield } from '#lib/server/security/shieldCache.ts';
+import type { SessionRequestContext } from '#shared/security/index.ts';
+import type { DashboardCanaryRollout, DashboardSource, HomeDashboardData } from '#shared/dashboard/types.ts';
 import { computeAttention } from './attention.ts';
 import { getParserAvailable } from './parser.ts';
 import { summarizeConflicts, type ConflictSummary } from './conflicts.ts';

@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { validateNamingFormat } from '$shared/pcd/namingTokens.ts';
+import { validateNamingFormat } from '#shared/pcd/namingTokens.ts';
 
 Deno.test('validateNamingFormat: accepts canonical MediaInfo tokens for Sonarr', () => {
   const result = validateNamingFormat('{Series Title} - {MediaInfo AudioCodec} {MediaInfo AudioChannels}', 'sonarr');

@@ -3,12 +3,12 @@
  * Type-only imports keep this module importable from Deno tests and the browser.
  * Mirrors `docs/api/v1/schemas/events.yaml`.
  */
-import type { JobRunStatus, JobSource, JobStatus, JobType } from '$jobs/queueTypes.ts';
-import type { JobFailureCode } from '$shared/jobs/evidence.ts';
-import type { SyncOperationStatus, SyncTrigger } from '$sync/syncHistory/types.ts';
-import type { CanaryOutcomeStatus, CanaryRolloutStatus } from '$sync/canary/types.ts';
-import type { DriftStatus } from '$sync/drift/types.ts';
-import type { SyncPreviewArrType } from '$sync/preview/types.ts';
+import type { JobRunStatus, JobSource, JobStatus, JobType } from '#jobs/queueTypes.ts';
+import type { JobFailureCode } from '#shared/jobs/evidence.ts';
+import type { SyncOperationStatus, SyncTrigger } from '#sync/syncHistory/types.ts';
+import type { CanaryOutcomeStatus, CanaryRolloutStatus } from '#sync/canary/types.ts';
+import type { DriftStatus } from '#sync/drift/types.ts';
+import type { SyncPreviewArrType } from '#sync/preview/types.ts';
 
 type LiveArrType = SyncPreviewArrType;
 

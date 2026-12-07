@@ -3,7 +3,7 @@ import { jobQueueRegistry } from '../../lib/server/jobs/queueRegistry.ts';
 import { trashGuideSourcesQueries } from '../../lib/server/db/queries/trashGuideSources.ts';
 import { logger } from '../../lib/server/utils/logger/logger.ts';
 import { trashGuideManager } from '../../lib/server/trashguide/index.ts';
-import { buildTrashGuideSyncFailure } from '$jobs/trashguide/syncFailure.ts';
+import { buildTrashGuideSyncFailure } from '#jobs/trashguide/syncFailure.ts';
 import type { JobHandlerResult, JobQueueRecord, TrashGuideSyncRunEvidence } from '../../lib/server/jobs/queueTypes.ts';
 
 // Register TRaSH sync handler for this test run.

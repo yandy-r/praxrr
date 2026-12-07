@@ -1,12 +1,12 @@
 import type { Actions, RequestEvent } from '@sveltejs/kit';
 import { fail } from '@sveltejs/kit';
-import { logger } from '$logger/logger.ts';
-import { notificationServicesQueries } from '$db/queries/notificationServices.ts';
-import { notificationHistoryQueries } from '$db/queries/notificationHistory.ts';
-import { parseUTC } from '$shared/utils/dates.ts';
-import { notificationManager } from '$notifications/NotificationManager.ts';
-import { notifications } from '$notifications/definitions/index.ts';
-import type { Notification, NotificationContext, NotificationSeverity } from '$notifications/types.ts';
+import { logger } from '#logger/logger.ts';
+import { notificationServicesQueries } from '#db/queries/notificationServices.ts';
+import { notificationHistoryQueries } from '#db/queries/notificationHistory.ts';
+import { parseUTC } from '#shared/utils/dates.ts';
+import { notificationManager } from '#notifications/NotificationManager.ts';
+import { notifications } from '#notifications/definitions/index.ts';
+import type { Notification, NotificationContext, NotificationSeverity } from '#notifications/types.ts';
 
 /** Browser-safe service summary: `config` holds secrets and never leaves the server. */
 interface NotificationServiceSummary {

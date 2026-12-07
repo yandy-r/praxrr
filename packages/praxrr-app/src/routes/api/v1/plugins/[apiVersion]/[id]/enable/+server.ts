@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { setPluginEnabled, toPluginErrorResponse } from '$server/plugins/index.ts';
+import { setPluginEnabled, toPluginErrorResponse } from '#server/plugins/index.ts';
 import { pluginInternalError } from '../../../_errors.ts';
 import { rejectCrossOriginPluginMutation } from '../../../_origin.ts';
 

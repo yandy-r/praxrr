@@ -8,21 +8,21 @@
  * Arr instances are projected to id/name/type so URLs and API keys never cross this boundary.
  */
 
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { pcdManager } from '$pcd/index.ts';
-import { computeCompatibleProfileNames } from '$pcd/entities/qualityProfiles/compatibility.ts';
-import { logger } from '$logger/logger.ts';
-import { isArrAppType, supportsFeature } from '$shared/arr/capabilities.ts';
-import { isTrashGuideSupportedArrType, type TrashGuideEntityType } from '$shared/trashguide/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { computeCompatibleProfileNames } from '#pcd/entities/qualityProfiles/compatibility.ts';
+import { logger } from '#logger/logger.ts';
+import { isArrAppType, supportsFeature } from '#shared/arr/capabilities.ts';
+import { isTrashGuideSupportedArrType, type TrashGuideEntityType } from '#shared/trashguide/types.ts';
 import {
   SEARCH_RESULT_TYPES,
   type SearchResponse,
   type SearchResult,
   type SearchResultType,
-} from '$shared/search/types.ts';
+} from '#shared/search/types.ts';
 import type { SearchParams } from './params.ts';
 import { compareNames, rankName, SECONDARY_FIELD_RANK, type MatchRank } from './ranking.ts';
 

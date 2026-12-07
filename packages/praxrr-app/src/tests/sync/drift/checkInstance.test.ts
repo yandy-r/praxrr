@@ -1,8 +1,8 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { checkInstanceDrift, type DriftCheckDeps } from '$sync/drift/check.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { GeneratePreviewInput, GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import type { EntityChange, SyncPreviewSection } from '$sync/preview/types.ts';
+import { checkInstanceDrift, type DriftCheckDeps } from '#sync/drift/check.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { GeneratePreviewInput, GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import type { EntityChange, SyncPreviewSection } from '#sync/preview/types.ts';
 
 // Fixtures — everything with I/O is injected; no network, no DB, no real timers
 // (except the budget branch, which deliberately exercises real setTimeout).

@@ -3,14 +3,14 @@
   import { tick } from 'svelte';
   import { Plus, Save, Loader2 } from 'lucide-svelte';
   import ConditionCard from './components/ConditionCard.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import { alertStore } from '$alerts/store';
-  import { sortConditions } from '$shared/pcd/conditions';
-  import { current, isDirty, initEdit, update } from '$lib/client/stores/dirty';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import { sortConditions } from '#shared/pcd/conditions.ts';
+  import { current, isDirty, initEdit, update } from '#lib/client/stores/dirty.ts';
   import type { PageData } from './$types';
-  import type { ConditionData } from '$shared/pcd/display.ts';
+  import type { ConditionData } from '#shared/pcd/display.ts';
 
   // Extended type with stable key for Svelte keying
   type KeyedCondition = ConditionData & { _key: string };

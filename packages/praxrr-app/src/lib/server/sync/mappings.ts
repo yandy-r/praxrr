@@ -4,9 +4,9 @@
  * Based on Radarr/Sonarr/Lidarr API specifications
  */
 
-import type { ArrType } from '$shared/pcd/types.ts';
-import type { ArrSyncSurface } from '$shared/arr/capabilities.ts';
-import { type ArrFeatureAvailability, resolveArrCapability } from '$shared/arr/compatibility.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
+import type { ArrSyncSurface } from '#shared/arr/capabilities.ts';
+import { type ArrFeatureAvailability, resolveArrCapability } from '#shared/arr/compatibility.ts';
 import type { SectionType } from './types.ts';
 
 // Sync runtime supports all concrete Arr instance types.

@@ -1,19 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { RefreshCw, Activity } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import EmptyState from '$ui/state/EmptyState.svelte';
-  import { alertStore } from '$alerts/store';
-  import { eventsStore } from '$stores/events';
+  import Card from '#ui/card/Card.svelte';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import { eventsStore } from '#stores/events.ts';
   import {
     DRIFT_STATUS_LABEL,
     DRIFT_SUPPRESSION_LABEL,
     driftStatusVariant,
     driftSuppressionVariant,
-  } from '$ui/drift/driftStatus.ts';
-  import type { DriftInstanceSummary, DriftSettingsResponse } from '$sync/drift/responses.ts';
+  } from '#ui/drift/driftStatus.ts';
+  import type { DriftInstanceSummary, DriftSettingsResponse } from '#sync/drift/responses.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

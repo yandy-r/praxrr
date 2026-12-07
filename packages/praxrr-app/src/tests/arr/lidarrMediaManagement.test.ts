@@ -18,14 +18,14 @@ import { actions as mediaSettingsLidarrEditActions } from '../../routes/media-ma
 import { load as qualityDefinitionsListLoad } from '../../routes/media-management/[databaseId]/quality-definitions/+page.server.ts';
 import { actions as qualityDefinitionsNewActions } from '../../routes/media-management/[databaseId]/quality-definitions/new/+page.server.ts';
 import { actions as qualityDefinitionsLidarrEditActions } from '../../routes/media-management/[databaseId]/quality-definitions/lidarr/[name]/+page.server.ts';
-import { PCDCache } from '$pcd/database/cache.ts';
-import { deleteCache, getCache, setCache } from '$pcd/database/registry.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { databaseInstancesQueries, type DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdManager } from '$pcd/index.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
+import { PCDCache } from '#pcd/database/cache.ts';
+import { deleteCache, getCache, setCache } from '#pcd/database/registry.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { databaseInstancesQueries, type DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdManager } from '#pcd/index.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
 
 interface ActionFailure {
   status: number;

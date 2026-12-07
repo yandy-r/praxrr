@@ -5,7 +5,7 @@
  * and no delta is computed: a published user op counts regardless of its net effect.
  */
 
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { entityKeyOf, resolveUserOpEntities } from './identity.ts';
 import type { EntityRef, LocallyModifiedLookup } from './types.ts';
 

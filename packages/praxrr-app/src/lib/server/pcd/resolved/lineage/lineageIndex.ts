@@ -17,7 +17,7 @@
 
 import type { Database } from '@jsr/db__sqlite';
 import type { Operation } from '../../core/types.ts';
-import type { LineageOpRef, LineageSourceLayer } from '$shared/pcd/fieldLineage.ts';
+import type { LineageOpRef, LineageSourceLayer } from '#shared/pcd/fieldLineage.ts';
 import { analyzeOpWriteSets, type WriteSet } from './opWriteSet.ts';
 import { buildRowKey, KEY_DELIMITER, LINEAGE_TABLE_KEYS, type RowKey } from './tableKeys.ts';
 

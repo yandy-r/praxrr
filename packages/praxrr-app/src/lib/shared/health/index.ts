@@ -1,7 +1,7 @@
 /**
  * Public surface of the Config Health engine (issue #22). Consumers import contracts, the engine,
  * criteria registry, policy helpers, and {@link CONFIG_HEALTH_ENGINE_VERSION} from here. Pure — safe
- * to import from client and server alike, mirroring the `$shared/goals` / `$shared/narration` barrels.
+ * to import from client and server alike, mirroring the `#shared/goals/index.ts` / `#shared/narration/index.ts` barrels.
  */
 
 export * from './types.ts';

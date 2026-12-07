@@ -1,7 +1,7 @@
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { publishJobsCancelled } from '$lib/server/events/publish.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { parseUTC } from '$shared/utils/dates.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { publishJobsCancelled } from '#lib/server/events/publish.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { parseUTC } from '#shared/utils/dates.ts';
 import { calculateNextRunFromMinutes } from '../scheduleUtils.ts';
 import { enqueueTrashGuideSourceSync, getTrashGuideSyncDedupeKey } from './trashGuideSyncQueue.ts';
 

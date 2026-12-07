@@ -1,11 +1,11 @@
 import type { Actions } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { jobRunHistoryQueries } from '$db/queries/jobRunHistory.ts';
-import { buildJobDisplayName } from '$lib/server/jobs/display.ts';
-import type { JobQueueRecord } from '$jobs/queueTypes.ts';
-import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
+import { buildJobDisplayName } from '#lib/server/jobs/display.ts';
+import type { JobQueueRecord } from '#jobs/queueTypes.ts';
+import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 
 export const load = ({ depends }: { depends: (...deps: string[]) => void }) => {
   depends(LIVE_DEPENDENCY_KEYS.jobs);

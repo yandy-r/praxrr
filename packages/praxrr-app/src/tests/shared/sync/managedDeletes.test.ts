@@ -1,6 +1,6 @@
 import { assertEquals } from '@std/assert';
-import { countManagedDeletes, isBlockedPruneRow, sectionsIncludeManagedDelete } from '$shared/sync/managedDeletes.ts';
-import type { EntityChange, SyncPreviewResult } from '$sync/preview/types.ts';
+import { countManagedDeletes, isBlockedPruneRow, sectionsIncludeManagedDelete } from '#shared/sync/managedDeletes.ts';
+import type { EntityChange, SyncPreviewResult } from '#sync/preview/types.ts';
 
 type PreviewSections = Pick<
   SyncPreviewResult,

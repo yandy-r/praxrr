@@ -1,7 +1,7 @@
 <script lang="ts">
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import { createSearchStore } from '$lib/client/stores/search';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import { createSearchStore } from '#lib/client/stores/search.ts';
   import LayoutDemos from './LayoutDemos.svelte';
   import FormDemos from './FormDemos.svelte';
   import DisplayDemos from './DisplayDemos.svelte';

@@ -3,7 +3,7 @@
  * requests (see `matchBatchPlanner.ts`) and merges the results per text.
  */
 
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import { HttpError } from '../../http/types.ts';
 import { planMatchBatches } from './matchBatchPlanner.ts';
 

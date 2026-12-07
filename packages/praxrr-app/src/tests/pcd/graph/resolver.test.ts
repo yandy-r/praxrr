@@ -1,8 +1,8 @@
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import type { PCDCache } from '$pcd/index.ts';
-import { buildDependencyGraph, getImpact } from '$pcd/graph/resolver.ts';
-import { GraphNodeNotFoundError, IMPACT_MAX_DEPTH } from '$pcd/graph/types.ts';
-import type { DependencyGraph, GraphNode, NodeKind } from '$pcd/graph/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { buildDependencyGraph, getImpact } from '#pcd/graph/resolver.ts';
+import { GraphNodeNotFoundError, IMPACT_MAX_DEPTH } from '#pcd/graph/types.ts';
+import type { DependencyGraph, GraphNode, NodeKind } from '#pcd/graph/types.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Resolver behaviour guard for the read-only dependency graph. The fixture is a single

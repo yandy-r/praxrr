@@ -1,7 +1,7 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { isArrAppType, type ArrAppType } from '$shared/arr/capabilities.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { isArrAppType, type ArrAppType } from '#shared/arr/capabilities.ts';
 
 interface ResolvedConfigInstanceOption {
   id: number;

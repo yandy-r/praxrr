@@ -14,7 +14,7 @@ import {
   type HealthInputs,
   type ProfileFacts,
   type ScoredUnit,
-} from '$shared/health/index.ts';
+} from '#shared/health/index.ts';
 
 function makeProfile(overrides: Partial<ProfileFacts> = {}): ProfileFacts {
   return {

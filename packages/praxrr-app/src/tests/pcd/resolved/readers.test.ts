@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import {
   isReaderNotFoundMessage,
   isResolvedConfigValidationError,
@@ -9,7 +9,7 @@ import {
   readResolvedEntity,
   ResolvedConfigValidationError,
   ResolvedEntityNotFoundError,
-} from '$pcd/resolved/readers.ts';
+} from '#pcd/resolved/readers.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Mirrors parityMapApi.test.ts's fixture recipe: an in-memory PCDCache built from

@@ -16,23 +16,23 @@
     Trash2,
     Pencil,
   } from 'lucide-svelte';
-  import { parseUTC } from '$shared/utils/dates';
-  import Button from '$ui/button/Button.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import CollapsibleCard from '$ui/card/CollapsibleCard.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
-  import { alertStore } from '$alerts/store';
-  import { SETTINGS_SECURITY_SESSIONS } from '$shared/disclosure/sectionKeys';
-  import type { Column } from '$ui/table/types';
+  import { parseUTC } from '#shared/utils/dates.ts';
+  import Button from '#ui/button/Button.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import CollapsibleCard from '#ui/card/CollapsibleCard.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import { SETTINGS_SECURITY_SESSIONS } from '#shared/disclosure/sectionKeys.ts';
+  import type { Column } from '#ui/table/types.ts';
   import ApiTokensCard from './components/ApiTokensCard.svelte';
   import {
     supportsWebAuthn,
     registerPasskey as doRegisterPasskey,
     WebAuthnError,
     type WebAuthnCredentialSummary,
-  } from '$lib/client/utils/webauthn.ts';
+  } from '#lib/client/utils/webauthn.ts';
 
   export let data: PageData;
   export let form: ActionData;

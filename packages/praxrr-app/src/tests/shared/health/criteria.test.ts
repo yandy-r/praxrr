@@ -14,12 +14,12 @@ import {
   type HealthInputs,
   type HealthScope,
   type ProfileFacts,
-} from '$shared/health/index.ts';
-import type { DriftInstanceStatusDetail } from '$db/queries/driftStatus.ts';
-import { toDriftFacts } from '$lib/server/health/gather.ts';
-import { driftEntityKey } from '$sync/drift/check.ts';
-import { driftContentSignature, entityAcksFor } from '$sync/drift/suppression.ts';
-import type { DriftEntityChange } from '$sync/drift/types.ts';
+} from '#shared/health/index.ts';
+import type { DriftInstanceStatusDetail } from '#db/queries/driftStatus.ts';
+import { toDriftFacts } from '#lib/server/health/gather.ts';
+import { driftEntityKey } from '#sync/drift/check.ts';
+import { driftContentSignature, entityAcksFor } from '#sync/drift/suppression.ts';
+import type { DriftEntityChange } from '#sync/drift/types.ts';
 
 const CONFIG: CriterionConfig = { id: 'completeness', enabled: true, weight: 100 };
 

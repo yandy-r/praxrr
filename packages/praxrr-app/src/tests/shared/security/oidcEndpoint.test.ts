@@ -4,7 +4,7 @@
  */
 
 import { assertEquals } from '@std/assert';
-import { isSecureOidcEndpoint } from '$shared/security/oidcEndpoint.ts';
+import { isSecureOidcEndpoint } from '#shared/security/oidcEndpoint.ts';
 
 Deno.test('isSecureOidcEndpoint: https endpoints are accepted', () => {
   assertEquals(isSecureOidcEndpoint('https://idp.example.com/.well-known/openid-configuration'), true);

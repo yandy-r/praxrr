@@ -1,14 +1,14 @@
 <script lang="ts">
-  import NarrationBlock from '$ui/narration/NarrationBlock.svelte';
-  import { formatFieldChangeValue } from '$ui/resolved/fieldChangeDisplay.ts';
-  import { narrateEntityChange } from '$shared/narration/index.ts';
-  import type { NarrationLevel } from '$shared/narration/index.ts';
+  import NarrationBlock from '#ui/narration/NarrationBlock.svelte';
+  import { formatFieldChangeValue } from '#ui/resolved/fieldChangeDisplay.ts';
+  import { narrateEntityChange } from '#shared/narration/index.ts';
+  import type { NarrationLevel } from '#shared/narration/index.ts';
   import type {
     EntityChange,
     SyncPreviewArrType,
     SyncPreviewFieldChangeType,
     SyncPreviewSection,
-  } from '$sync/preview/types.ts';
+  } from '#sync/preview/types.ts';
 
   export let entity: EntityChange;
   export let arrType: SyncPreviewArrType;

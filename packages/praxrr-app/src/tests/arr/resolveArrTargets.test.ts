@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { resolveArrTargets, ARR_TARGET_ORDER, type ArrConditionTargetType } from '$shared/arr/capabilities.ts';
+import { resolveArrTargets, ARR_TARGET_ORDER, type ArrConditionTargetType } from '#shared/arr/capabilities.ts';
 
 Deno.test('resolveArrTargets: empty or undefined returns all', () => {
   assertEquals(resolveArrTargets(undefined), ['all']);

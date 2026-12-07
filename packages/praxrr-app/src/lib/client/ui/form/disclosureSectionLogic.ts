@@ -1,5 +1,5 @@
-import type { ComplexityTier } from '$shared/complexity/tiers.ts';
-import type { UiPreferenceMode } from '$shared/disclosure/sectionKeys.ts';
+import type { ComplexityTier } from '#shared/complexity/tiers.ts';
+import type { UiPreferenceMode } from '#shared/disclosure/sectionKeys.ts';
 
 export function resolveDisclosureInitialMode(
   initialMode: UiPreferenceMode | undefined,

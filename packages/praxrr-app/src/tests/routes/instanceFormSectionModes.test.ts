@@ -2,9 +2,9 @@ import { assertEquals } from '@std/assert';
 import {
   userInterfacePreferencesQueries,
   type UserInterfacePreference,
-} from '$db/queries/user_interface_preferences.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { ARR_CONNECTION_DETAILS, type SectionKey } from '$shared/disclosure/sectionKeys.ts';
+} from '#db/queries/user_interface_preferences.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { ARR_CONNECTION_DETAILS, type SectionKey } from '#shared/disclosure/sectionKeys.ts';
 import { load as arrNewLoad } from '../../routes/arr/new/+page.server.ts';
 import { load as connectArrLoad } from '../../routes/setup/connect-arr/+page.server.ts';
 

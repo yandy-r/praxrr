@@ -11,7 +11,7 @@ import {
   type DnsTransportDependencies,
   type DnsTransportPolicy,
   type ResolveDns,
-} from '$lib/server/security/dnsTransport.ts';
+} from '#lib/server/security/dnsTransport.ts';
 
 type TimerHandle = ReturnType<typeof setTimeout>;
 

@@ -10,8 +10,8 @@
  * Future: Advanced mode with adaptive backoff per scratchpad.md
  */
 
-import type { RadarrTag, RadarrMovie } from '$lib/server/utils/arr/types.ts';
-import type { RadarrClient } from '$lib/server/utils/arr/clients/radarr.ts';
+import type { RadarrTag, RadarrMovie } from '#lib/server/utils/arr/types.ts';
+import type { RadarrClient } from '#lib/server/utils/arr/clients/radarr.ts';
 
 const FILTER_TAG_PREFIX = 'praxrr-';
 

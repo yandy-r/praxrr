@@ -6,8 +6,8 @@
  * validation, the exact cap sentinel, and current retention context.
  */
 
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { configHealthSettingsQueries, type ConfigHealthSettings } from '$db/queries/configHealthSettings.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { configHealthSettingsQueries, type ConfigHealthSettings } from '#db/queries/configHealthSettings.ts';
 import {
   CONFIG_HEALTH_TREND_EVIDENCE_BUDGET,
   ConfigHealthTrendEvidenceLimitError,
@@ -15,14 +15,14 @@ import {
   type ConfigHealthTrendProfileNameOptions,
   type ConfigHealthTrendSearchOptions,
   type ConfigHealthTrendSnapshotDetail,
-} from '$db/queries/configHealthSnapshots.ts';
+} from '#db/queries/configHealthSnapshots.ts';
 import {
   CONFIG_HEALTH_ENGINE_VERSION,
   type CriterionResult,
   type HealthArrType,
   type HealthBand,
-} from '$shared/health/index.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
+} from '#shared/health/index.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import type { ConfigHealthTrendFilters } from './trendFilters.ts';
 
 export const MAX_CONFIG_HEALTH_TREND_POINTS = 10_000;

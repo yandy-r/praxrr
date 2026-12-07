@@ -4,12 +4,12 @@
  * Answers "what did user overrides change on top of base?" and "what does this entity
  * look like at layer X?" by composing the readers dispatch table (`readers.ts`), the
  * ephemeral base-only cache builder (`layers.ts`), and the sync-preview diff engine
- * (`$sync/preview/diff.ts`) verbatim -- no `diffEntityCollection`/`diffSingletonEntity`,
+ * (`#sync/preview/diff.ts`) verbatim -- no `diffEntityCollection`/`diffSingletonEntity`,
  * since those add create/update/delete action semantics that don't apply to a
  * same-entity, same-name layer comparison; a direct `diffToFieldChanges` call is enough.
  *
  * IMPORTANT: the `*_ARRAY_KEY_STRATEGIES` constants exported by
- * `$sync/preview/sectionDiffs.ts` target **live-Arr-API field names** (e.g.
+ * `#sync/preview/sectionDiffs.ts` target **live-Arr-API field names** (e.g.
  * `primaryAlbumTypes`), not `Portable*` field names (e.g.
  * `PortableLidarrMetadataProfile.primaryTypes`). `PORTABLE_ARRAY_KEY_STRATEGIES` below
  * is a net-new, Portable-field-named strategy set built specifically for diffing
@@ -18,10 +18,10 @@
  * false-positive N-adds + N-removes.
  */
 
-import type { ArrAppType } from '$shared/pcd/types.ts';
-import { diffToFieldChanges, type PreviewArrayKeyStrategy } from '$sync/preview/diff.ts';
-import type { FieldChange } from '$sync/preview/types.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
+import { diffToFieldChanges, type PreviewArrayKeyStrategy } from '#sync/preview/diff.ts';
+import type { FieldChange } from '#sync/preview/types.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
 import { getCache } from '../database/registry.ts';
 import { withBaseOnlyCache } from './layers.ts';
 import { isResolvedEntityNotFoundError, ResolvedEntityNotFoundError, readResolvedEntity } from './readers.ts';
@@ -41,7 +41,7 @@ import type { ResolvedEntityPayload, ResolvedEntityType, ResolvedLayer } from '.
  * distinct composed path per parent key (`orderedItems["Bluray-1080p"].members`), which
  * no single fixed strategy path can match. Reordering a group's `members` list can
  * still read as spurious index-based changes; this is a pre-existing limitation of the
- * shared diff engine (`$sync/preview/diff.ts`), not something introduced here.
+ * shared diff engine (`#sync/preview/diff.ts`), not something introduced here.
  */
 export const PORTABLE_ARRAY_KEY_STRATEGIES: readonly PreviewArrayKeyStrategy[] = [
   // PortableCustomFormat.conditions: ConditionData[] -- each condition is uniquely

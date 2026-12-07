@@ -12,21 +12,21 @@
  * rollouts are all scoped to the instance's own app, so a Sonarr rollout never gates Radarr.
  */
 
-import { logger } from '$logger/logger.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { canarySettingsQueries } from '$db/queries/canarySettings.ts';
-import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
-import { driftStatusQueries, type DriftInstanceStatusDetail } from '$db/queries/driftStatus.ts';
-import { publishDriftRowUpdated } from '$lib/server/events/publish.ts';
-import { getSectionsInProgress } from '$jobs/handlers/arrSync.ts';
-import { upsertScheduledJob } from '$jobs/queueService.ts';
-import { notify, createEmbed, Colors, getInstanceIcon } from '$notifications/builder.ts';
-import type { NotificationSeverity } from '$notifications/types.ts';
-import { isCanaryResolutionError, resolveCanary, resolveSyncArrType } from '$sync/canary/selection.ts';
-import { resolveSyncSectionAvailability, SYNC_SECTION_ORDER } from '$sync/mappings.ts';
-import { isSyncPreviewArrType, type SyncPreviewArrType, type SyncPreviewSection } from '$sync/preview/types.ts';
-import type { SectionType } from '$sync/types.ts';
+import { logger } from '#logger/logger.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
+import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
+import { driftStatusQueries, type DriftInstanceStatusDetail } from '#db/queries/driftStatus.ts';
+import { publishDriftRowUpdated } from '#lib/server/events/publish.ts';
+import { getSectionsInProgress } from '#jobs/handlers/arrSync.ts';
+import { upsertScheduledJob } from '#jobs/queueService.ts';
+import { notify, createEmbed, Colors, getInstanceIcon } from '#notifications/builder.ts';
+import type { NotificationSeverity } from '#notifications/types.ts';
+import { isCanaryResolutionError, resolveCanary, resolveSyncArrType } from '#sync/canary/selection.ts';
+import { resolveSyncSectionAvailability, SYNC_SECTION_ORDER } from '#sync/mappings.ts';
+import { isSyncPreviewArrType, type SyncPreviewArrType, type SyncPreviewSection } from '#sync/preview/types.ts';
+import type { SectionType } from '#sync/types.ts';
 import { remediableSections, resolveDriftSuppression } from './suppression.ts';
 import type { DriftRemediationLink, DriftRemediationPolicy } from './types.ts';
 

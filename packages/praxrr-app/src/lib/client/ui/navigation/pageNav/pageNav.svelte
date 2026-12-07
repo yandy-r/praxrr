@@ -1,22 +1,22 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { focusTrap } from '$lib/client/utils/focusTrap';
+  import { focusTrap } from '#lib/client/utils/focusTrap.ts';
   import Group from './group.svelte';
   import GroupItem from './groupItem.svelte';
   import Version from './version.svelte';
   import { X } from 'lucide-svelte';
-  import { resolveNavIcon } from '$lib/client/navigation/iconMap';
+  import { resolveNavIcon } from '#lib/client/navigation/iconMap.ts';
   import NavScopeSelector from './navScopeSelector.svelte';
-  import { navIconStore } from '$stores/navIcons';
-  import { mobileNavOpen } from '$stores/mobileNav';
-  import { navScope } from '$stores/navScope.ts';
-  import { ARR_CONDITION_TARGET_OPTIONS, supportsFeature, type ArrFeature } from '$shared/arr/capabilities.ts';
-  import { NAV_GROUP_ID } from '$shared/navigation/constants.ts';
-  import { page } from '$stores/page';
-  import { type ArrType } from '$shared/pcd/types.ts';
-  import type { NavGroupId, NavShell, ResolvedNavItem } from '$shared/navigation/types.ts';
+  import { navIconStore } from '#stores/navIcons.ts';
+  import { mobileNavOpen } from '#stores/mobileNav.ts';
+  import { navScope } from '#stores/navScope.ts';
+  import { ARR_CONDITION_TARGET_OPTIONS, supportsFeature, type ArrFeature } from '#shared/arr/capabilities.ts';
+  import { NAV_GROUP_ID } from '#shared/navigation/constants.ts';
+  import { page } from '#stores/page.ts';
+  import { type ArrType } from '#shared/pcd/types.ts';
+  import type { NavGroupId, NavShell, ResolvedNavItem } from '#shared/navigation/types.ts';
   import SectionHeader from './sectionHeader.svelte';
-  import logo from '$assets/logo.svg';
+  import logo from '#assets/logo.svg';
 
   export let version: string = '';
   export let navShell: NavShell | undefined = undefined;

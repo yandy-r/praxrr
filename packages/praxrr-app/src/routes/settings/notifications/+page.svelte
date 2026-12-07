@@ -1,16 +1,16 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import { Plus, Trash2, Bell, BellOff, Send, Loader2, Pencil } from 'lucide-svelte';
-  import Modal from '$ui/modal/Modal.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
   import NotificationHistory from './components/NotificationHistory.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { Column } from '$ui/table/types';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { Column } from '#ui/table/types.ts';
   import { getProviderIcon } from './components/providerIcons';
-  import { getProviderDescriptor } from '$shared/notifications/providers';
-  import Button from '$ui/button/Button.svelte';
+  import { getProviderDescriptor } from '#shared/notifications/providers.ts';
+  import Button from '#ui/button/Button.svelte';
   import type { PageData } from './$types';
 
   export let data: PageData;

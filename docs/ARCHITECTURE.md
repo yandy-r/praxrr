@@ -1254,7 +1254,7 @@ Arr integration is an object‑oriented stack:
 ### 21.6 Markdown
 
 `utils/markdown/markdown.ts` re-exports the shared renderer in
-`$shared/markdown/markdown.ts` (`parseMarkdown`, `parseMarkdownInline`,
+`#shared/markdown/markdown.ts` (`parseMarkdown`, `parseMarkdownInline`,
 `sanitizeHtml`): marked plus an allowlist `xss` sanitizer used by both server and
 client. It is the only module that imports `marked`.
 

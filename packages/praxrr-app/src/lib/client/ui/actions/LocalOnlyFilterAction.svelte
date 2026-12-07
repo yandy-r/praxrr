@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Pencil } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
 
   export let active: boolean = false;
   export let count: number = 0;

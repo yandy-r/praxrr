@@ -1,20 +1,20 @@
 <script lang="ts">
   import { ClipboardCopy, DatabaseZap } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import Table from '$ui/table/Table.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import SourceBadge from '$ui/badge/SourceBadge.svelte';
-  import LocallyModifiedBadge from '$ui/badge/LocallyModifiedBadge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import type { Column } from '$ui/table/types';
+  import Table from '#ui/table/Table.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import SourceBadge from '#ui/badge/SourceBadge.svelte';
+  import LocallyModifiedBadge from '#ui/badge/LocallyModifiedBadge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import type { Column } from '#ui/table/types.ts';
   import { Tag, ToggleRight, Copy, Download, Database } from 'lucide-svelte';
-  import type { SourcedNamingListItem } from '$shared/pcd/display.ts';
-  import type { SourceRef } from '$shared/sources/types.ts';
-  import { getArrAppMetadata, isArrAppType, type ArrAppType } from '$shared/arr/capabilities.ts';
-  import radarrLogo from '$lib/client/assets/Radarr.svg';
-  import sonarrLogo from '$lib/client/assets/Sonarr.svg';
-  import lidarrLogo from '$lib/client/assets/Lidarr.png';
-  import { getMediaManagementDisplayName, getMediaManagementRouteName } from '$shared/arr/displayName.ts';
+  import type { SourcedNamingListItem } from '#shared/pcd/display.ts';
+  import type { SourceRef } from '#shared/sources/types.ts';
+  import { getArrAppMetadata, isArrAppType, type ArrAppType } from '#shared/arr/capabilities.ts';
+  import radarrLogo from '#lib/client/assets/Radarr.svg';
+  import sonarrLogo from '#lib/client/assets/Sonarr.svg';
+  import lidarrLogo from '#lib/client/assets/Lidarr.png';
+  import { getMediaManagementDisplayName, getMediaManagementRouteName } from '#shared/arr/displayName.ts';
 
   export let configs: SourcedNamingListItem[];
   export let databaseId: number;

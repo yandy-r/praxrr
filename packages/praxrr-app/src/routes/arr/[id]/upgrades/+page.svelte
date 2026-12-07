@@ -1,21 +1,21 @@
 <script lang="ts">
   import type { PageData, ActionData } from './$types';
-  import type { FilterConfig, FilterMode } from '$shared/upgrades/filters';
+  import type { FilterConfig, FilterMode } from '#shared/upgrades/filters.ts';
   import { enhance } from '$app/forms';
   import { onDestroy, onMount } from 'svelte';
-  import { createInstanceRunsSubscription } from '$lib/client/events/liveInstanceRuns';
-  import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types';
-  import { alertStore } from '$lib/client/alerts/store';
-  import { isDirty, initEdit, update, current, clear } from '$lib/client/stores/dirty';
+  import { createInstanceRunsSubscription } from '#lib/client/events/liveInstanceRuns.ts';
+  import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
+  import { alertStore } from '#lib/client/alerts/store.ts';
+  import { isDirty, initEdit, update, current, clear } from '#lib/client/stores/dirty.ts';
   import { Info, Save, Play, RotateCcw, Settings, History } from 'lucide-svelte';
   import CoreSettings from './components/CoreSettings.svelte';
   import FilterSettings from './components/FilterSettings.svelte';
   import RunHistory from './components/RunHistory.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import CollapsibleCard from '$ui/card/CollapsibleCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import { ARR_UPGRADES_FILTER } from '$shared/disclosure/sectionKeys';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import CollapsibleCard from '#ui/card/CollapsibleCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import { ARR_UPGRADES_FILTER } from '#shared/disclosure/sectionKeys.ts';
 
   export let data: PageData;
   export let form: ActionData;

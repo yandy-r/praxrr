@@ -6,8 +6,8 @@
  * rows as `managed`. Nothing here writes the ledger or touches Arr state.
  */
 
-import type { BaseArrClient } from '$arr/base.ts';
-import type { ArrManagedEntity, ManagedEntityType } from '$db/queries/arrManagedEntities.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { ArrManagedEntity, ManagedEntityType } from '#db/queries/arrManagedEntities.ts';
 import type { SyncArrType } from '../mappings.ts';
 import type { BlockedPrune, EntityChange } from '../preview/types.ts';
 import { resolveExpectedArrConfig } from './expectedConfig.ts';

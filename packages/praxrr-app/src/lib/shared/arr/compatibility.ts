@@ -13,7 +13,7 @@
  * every current Arr app still serves `/api/v3/`, so the adapter seam is the
  * existing `arr_type` client factory plus this data table.
  *
- * Imports only `$shared` modules so it is safe in server and client bundles.
+ * Imports only `#shared` modules so it is safe in server and client bundles.
  */
 import {
   ARR_SYNC_SURFACES,

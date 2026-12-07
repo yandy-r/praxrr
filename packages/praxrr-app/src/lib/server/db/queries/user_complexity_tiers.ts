@@ -4,7 +4,7 @@ import {
   SECTION_KEY_PATTERN,
   type ComplexityTier,
   type SectionKey,
-} from '$shared/complexity/tiers.ts';
+} from '#shared/complexity/tiers.ts';
 
 export const MAX_COMPLEXITY_ACTIVITY_COUNT = 1_000_000;
 

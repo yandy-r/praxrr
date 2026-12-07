@@ -1,17 +1,17 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
 import {
   getRadarrByName,
   updateRadarrMediaSettings,
   removeRadarrMediaSettings,
-} from '$pcd/entities/mediaManagement/media-settings/index.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import type { PropersRepacks } from '$shared/pcd/mediaManagement.ts';
-import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
-import { MEDIA_SETTINGS_KEYS } from '$shared/disclosure/sectionKeys.ts';
+} from '#pcd/entities/mediaManagement/media-settings/index.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import type { PropersRepacks } from '#shared/pcd/mediaManagement.ts';
+import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
+import { MEDIA_SETTINGS_KEYS } from '#shared/disclosure/sectionKeys.ts';
 
 export const load: PageServerLoad = async ({ params, parent, locals }) => {
   const { databaseId, name } = params;

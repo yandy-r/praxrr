@@ -1,11 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { setupStateQueries } from '$db/queries/setupState.ts';
-import { createArrInstanceFromForm } from '$arr/createInstanceAction.ts';
-import type { User } from '$db/queries/users.ts';
-import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
-import { ARR_CONNECTION_DETAILS, type SectionModeMap } from '$shared/disclosure/sectionKeys.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { setupStateQueries } from '#db/queries/setupState.ts';
+import { createArrInstanceFromForm } from '#arr/createInstanceAction.ts';
+import type { User } from '#db/queries/users.ts';
+import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
+import { ARR_CONNECTION_DETAILS, type SectionModeMap } from '#shared/disclosure/sectionKeys.ts';
 
 export interface ConnectArrPageData {
   instances: ArrInstance[];

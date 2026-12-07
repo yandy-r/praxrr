@@ -7,11 +7,11 @@
  * out of backup archives.
  */
 
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { scrubRemoteCredentials } from '$utils/git/index.ts';
-import { logger } from '$logger/logger.ts';
-import { config } from '$config';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { scrubRemoteCredentials } from '#utils/git/index.ts';
+import { logger } from '#logger/logger.ts';
+import { config } from '#config';
 
 async function isGitClone(path: string): Promise<boolean> {
   const stat = await Deno.stat(`${path}/.git`).catch(() => null);

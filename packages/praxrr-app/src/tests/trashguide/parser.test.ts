@@ -1,5 +1,5 @@
 import { assertEquals, assertExists, assertRejects, assertStringIncludes } from '@std/assert';
-import { parseTrashGuideEntities } from '$trashguide/parser.ts';
+import { parseTrashGuideEntities } from '#trashguide/parser.ts';
 import {
   asTrashGuideId,
   type TrashGuideDiscoveryResult,
@@ -8,7 +8,7 @@ import {
   TrashGuideParserError,
   type TrashGuideSourceFile,
   type TrashGuideSupportedArrType,
-} from '$trashguide/types.ts';
+} from '#trashguide/types.ts';
 
 type Restore = () => void;
 

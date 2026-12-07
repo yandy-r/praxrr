@@ -6,14 +6,14 @@
  * as success (already gone); skips and failures keep ownership for the next run.
  */
 
-import { HttpError } from '$http/types.ts';
-import { arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
+import { HttpError } from '#http/types.ts';
+import { arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
 import { sanitizeArrWriteError } from '../sanitizeArrWriteError.ts';
 import type { PruneLiveEntity, PrunePlanItem } from './planPrunes.ts';
 import type { SyncPreviewArrType } from '../preview/types.ts';
 import type { SyncEntityOutcome } from '../types.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import { logger } from '$logger/logger.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import { logger } from '#logger/logger.ts';
 
 interface ExecutePruneGuards {
   readonly customFormats: readonly PruneLiveEntity[];

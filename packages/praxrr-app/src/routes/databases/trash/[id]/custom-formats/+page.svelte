@@ -1,14 +1,14 @@
 <script lang="ts">
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import SourceFilterAction from '$ui/actions/SourceFilterAction.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import { createSearchStore } from '$lib/client/stores/search.ts';
-  import type { Column, SortState } from '$ui/table/types.ts';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import SourceFilterAction from '#ui/actions/SourceFilterAction.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import { createSearchStore } from '#lib/client/stores/search.ts';
+  import type { Column, SortState } from '#ui/table/types.ts';
   import { browser } from '$app/env';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import type { PageData } from './$types';
-  import type { CustomFormatTableRow } from '$shared/pcd/display.ts';
+  import type { CustomFormatTableRow } from '#shared/pcd/display.ts';
   import {
     allSourceKeys,
     filterBySourceSelection,
@@ -18,7 +18,7 @@
     sameSelection,
     toSourceFilterKey,
     type SourceFilterSelection,
-  } from '$lib/client/utils/sourceFilter.ts';
+  } from '#lib/client/utils/sourceFilter.ts';
 
   export let data: PageData;
 

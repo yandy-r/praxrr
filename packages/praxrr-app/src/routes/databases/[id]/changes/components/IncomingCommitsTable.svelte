@@ -1,9 +1,9 @@
 <script lang="ts">
   // Incoming commits table for the database changes page.
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
   import { ExternalLink, FileText } from 'lucide-svelte';
-  import type { Commit } from '$utils/git/types';
-  import type { Column } from '$ui/table/types';
+  import type { Commit } from '#utils/git/types.ts';
+  import type { Column } from '#ui/table/types.ts';
   import { getDateSortValue, formatDate } from './changesHelpers';
 
   export let commits: Commit[];

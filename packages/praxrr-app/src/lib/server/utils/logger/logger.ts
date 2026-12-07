@@ -4,7 +4,7 @@
  * Can run independently with provided config or use system defaults
  */
 
-import { config } from '$config';
+import { config } from '#config';
 import { colors } from './colors.ts';
 import { logSettings } from './settings.ts';
 import { sanitizeLogMeta } from './sanitizer.ts';

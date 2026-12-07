@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { SyncEntityChange, SyncPreviewSection } from '$sync/syncHistory/types.ts';
-  import type { SyncPreviewAction } from '$sync/preview/types.ts';
-  import { FIELD_META, formatFieldChangeValue } from '$ui/resolved/fieldChangeDisplay.ts';
+  import type { SyncEntityChange, SyncPreviewSection } from '#sync/syncHistory/types.ts';
+  import type { SyncPreviewAction } from '#sync/preview/types.ts';
+  import { FIELD_META, formatFieldChangeValue } from '#ui/resolved/fieldChangeDisplay.ts';
 
   /**
    * Dumb (presentational) sync-history diff renderer. Given the flat list of
@@ -11,7 +11,7 @@
    *
    * It self-fetches nothing and never inverts the field direction: `current` is always
    * the LIVE (old) Arr value and `desired` is always the PCD (new) value, exactly as
-   * persisted. Mirrors `$ui/drift/DriftFieldDiff.svelte`. Renders nothing when empty;
+   * persisted. Mirrors `#ui/drift/DriftFieldDiff.svelte`. Renders nothing when empty;
    * the detail page handles the empty/degrade case.
    */
   export let changes: SyncEntityChange[];

@@ -1,11 +1,11 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { type PcdOp, pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { overrideConflict } from '$pcd/conflicts/override.ts';
-import { defaultFieldGuardRule } from '$pcd/conflicts/autoAlign/rules/defaultFieldGuard.ts';
-import { AUTO_ALIGN_ENTITIES } from '$pcd/entities/registry.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { type PcdOp, pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { overrideConflict } from '#pcd/conflicts/override.ts';
+import { defaultFieldGuardRule } from '#pcd/conflicts/autoAlign/rules/defaultFieldGuard.ts';
+import { AUTO_ALIGN_ENTITIES } from '#pcd/entities/registry.ts';
 
 function createPublishedUserOp(entity: string): PcdOp {
   const now = new Date().toISOString();

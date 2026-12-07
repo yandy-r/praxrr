@@ -1,4 +1,4 @@
-import { NARRATION_TEMPLATE_VERSION, type NarrationLine, type NarrationTone } from '$shared/narration/index.ts';
+import { NARRATION_TEMPLATE_VERSION, type NarrationLine, type NarrationTone } from '#shared/narration/index.ts';
 import type {
   CheckResult,
   CheckStatus,

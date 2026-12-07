@@ -8,8 +8,8 @@
  */
 
 import { assert, assertEquals, assertThrows } from '@std/assert';
-import { PluginRegistry, pluginRegistry, type RegisteredPlugin } from '$server/plugins/index.ts';
-import type { PluginManifest } from '$shared/plugins/index.ts';
+import { PluginRegistry, pluginRegistry, type RegisteredPlugin } from '#server/plugins/index.ts';
+import type { PluginManifest } from '#shared/plugins/index.ts';
 
 /** Build a well-shaped `PluginManifest`; `overrides` tailor the fields a given case cares about. */
 function makeManifest(overrides: Partial<PluginManifest> = {}): PluginManifest {

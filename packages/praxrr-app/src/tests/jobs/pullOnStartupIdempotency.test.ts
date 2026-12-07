@@ -15,18 +15,18 @@
  */
 
 import { assertEquals } from '@std/assert';
-import { arrSyncQueries, type ProfileSelection } from '$db/queries/arrSync.ts';
-import { applyStartupSelections } from '$lib/server/pull/startup/applySelections.ts';
+import { arrSyncQueries, type ProfileSelection } from '#db/queries/arrSync.ts';
+import { applyStartupSelections } from '#lib/server/pull/startup/applySelections.ts';
 import {
   aggregateCounters,
   classifyRunStatus,
   buildRunSummary as buildRunSummaryFromResults,
-} from '$lib/server/pull/startup/results.ts';
+} from '#lib/server/pull/startup/results.ts';
 import type {
   StartupPullCounters,
   StartupPullInstanceResult,
   StartupPullMatchResult,
-} from '$lib/server/pull/startup/types.ts';
+} from '#lib/server/pull/startup/types.ts';
 import {
   buildMatchedExactNameResult,
   buildNoMatchResult,

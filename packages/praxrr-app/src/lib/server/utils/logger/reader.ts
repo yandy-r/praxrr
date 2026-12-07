@@ -4,7 +4,7 @@
  * Supports reading from multiple files (for daily rotation)
  */
 
-import { config } from '$config';
+import { config } from '#config';
 import type { LogEntry } from './types.ts';
 
 /**

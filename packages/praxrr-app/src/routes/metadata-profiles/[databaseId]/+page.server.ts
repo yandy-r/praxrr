@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import type { ServerLoad } from '@sveltejs/kit';
-import { buildLocallyModifiedLookup, canWriteToBase, pcdManager } from '$pcd/index.ts';
-import * as metadataProfileQueries from '$pcd/entities/metadataProfiles/index.ts';
-import type { LidarrMetadataProfileListItem } from '$shared/pcd/display.ts';
+import { buildLocallyModifiedLookup, canWriteToBase, pcdManager } from '#pcd/index.ts';
+import * as metadataProfileQueries from '#pcd/entities/metadataProfiles/index.ts';
+import type { LidarrMetadataProfileListItem } from '#shared/pcd/display.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId } = params;

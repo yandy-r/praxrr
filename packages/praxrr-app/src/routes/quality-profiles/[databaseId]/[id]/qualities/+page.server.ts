@@ -1,10 +1,10 @@
 import { error, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import type { QualitiesEditorData } from '$shared/pcd/display.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import type { QualitiesEditorData } from '#shared/pcd/display.ts';
 
 export const load: PageServerLoad = async ({ params }) => {
   const { databaseId, id } = params;

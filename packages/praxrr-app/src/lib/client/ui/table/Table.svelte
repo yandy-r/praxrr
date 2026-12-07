@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends object">
   import { onMount, onDestroy } from 'svelte';
   import type { Column, SortDirection, SortState } from './types';
-  import { createProgressiveList } from '$lib/client/utils/progressiveList';
+  import { createProgressiveList } from '#lib/client/utils/progressiveList.ts';
   import { nextSortState } from './sort.ts';
 
   /**

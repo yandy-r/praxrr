@@ -2,11 +2,11 @@
 /// <reference path="../../app.d.ts" />
 
 import { assertEquals } from '@std/assert';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { patternMatchCacheQueries } from '$db/queries/patternMatchCache.ts';
-import { clearParserVersionCache } from '$lib/server/utils/arr/parser/client.ts';
-import { getClient } from '$lib/server/utils/arr/parser/transport.ts';
-import { withScopedCache } from '$pcd/database/registry.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { patternMatchCacheQueries } from '#db/queries/patternMatchCache.ts';
+import { clearParserVersionCache } from '#lib/server/utils/arr/parser/client.ts';
+import { getClient } from '#lib/server/utils/arr/parser/transport.ts';
+import { withScopedCache } from '#pcd/database/registry.ts';
 import { load, type TestWithResult } from '../../routes/custom-formats/[databaseId]/[id]/testing/+page.server.ts';
 import { withNoopLogger } from '../helpers/noopLogger.ts';
 import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';

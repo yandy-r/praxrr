@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { snapshotService } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
-import { parsePositiveInteger } from '$http/params.ts';
+import { snapshotService } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import { validateDatabaseExists } from '../../../../shared.ts';
 
 /**

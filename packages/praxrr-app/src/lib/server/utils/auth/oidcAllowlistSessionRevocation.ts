@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { oidcAllowlistStateQueries } from '$db/queries/oidcAllowlistState.ts';
-import { OIDC_USER_SQL, OIDC_USER_SQL_PARAMS } from '$db/queries/users.ts';
-import { logger } from '$logger/logger.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { oidcAllowlistStateQueries } from '#db/queries/oidcAllowlistState.ts';
+import { OIDC_USER_SQL, OIDC_USER_SQL_PARAMS } from '#db/queries/users.ts';
+import { logger } from '#logger/logger.ts';
 import type { OidcAllowlistPolicy } from './oidcAllowlist.ts';
 
 export interface OidcAllowlistRevocationResult {

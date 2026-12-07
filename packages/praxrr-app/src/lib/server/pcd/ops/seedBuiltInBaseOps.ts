@@ -1,4 +1,4 @@
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 interface SeedBuiltInBaseOpsResult {
   created: number;

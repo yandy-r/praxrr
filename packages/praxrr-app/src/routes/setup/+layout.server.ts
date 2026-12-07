@@ -1,7 +1,7 @@
 import type { LayoutServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import { setupStateQueries } from '$db/queries/setupState.ts';
-import { getSetupProgress } from '$server/setup/progress.ts';
+import { setupStateQueries } from '#db/queries/setupState.ts';
+import { getSetupProgress } from '#server/setup/progress.ts';
 
 /**
  * Reverse gate for the wizard: once setup is completed or dismissed, `/setup/*`

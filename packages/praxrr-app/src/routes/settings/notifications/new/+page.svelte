@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ArrowLeft } from 'lucide-svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
   import NotificationServiceForm from '../components/NotificationServiceForm.svelte';
 </script>
 

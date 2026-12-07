@@ -1,6 +1,6 @@
-import type { SourceRef } from '$shared/sources/types.ts';
-import type { ArrAppType } from '$shared/arr/capabilities.ts';
-import { DatabaseNotInitializedError } from '$db/db.ts';
+import type { SourceRef } from '#shared/sources/types.ts';
+import type { ArrAppType } from '#shared/arr/capabilities.ts';
+import { DatabaseNotInitializedError } from '#db/db.ts';
 
 type SourceContext = {
   availableSources: SourceRef[];

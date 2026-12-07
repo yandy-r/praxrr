@@ -4,13 +4,13 @@ import {
   type TrashGuideEntityCache,
   type TrashGuideEntityCacheWithSource,
   trashGuideEntityCacheQueries,
-} from '$db/queries/trashGuideEntityCache.ts';
-import { trashGuideManager } from '$lib/server/trashguide/manager.ts';
+} from '#db/queries/trashGuideEntityCache.ts';
+import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
 import {
   isTrashGuideEntityType,
   isTrashGuideSupportedArrType,
   type TrashGuideEntityType,
-} from '$lib/server/trashguide/types.ts';
+} from '#lib/server/trashguide/types.ts';
 import { logTrashGuideRouteError, mapReadErrorStatus, parseSourceId, toErrorBody } from '../../_helpers.ts';
 
 const DEFAULT_LIMIT = 50;

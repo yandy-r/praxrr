@@ -1,25 +1,25 @@
 import { assert, assertAlmostEquals, assertEquals, assertExists, assertFalse } from '@std/assert';
-import { type CreateJobQueueInput, jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { jobRunHistoryQueries } from '$db/queries/jobRunHistory.ts';
-import { type TrashGuideSource, trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { scheduleTrashGuideSyncJobs } from '$jobs/schedule.ts';
-import { scheduleTrashGuideSyncSources } from '$jobs/helpers/trashGuideSchedule.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import { calculateNextRunFromMinutes } from '$jobs/scheduleUtils.ts';
-import type { JobQueueRecord, JobSource, TrashGuideSyncRunEvidence } from '$jobs/queueTypes.ts';
-import { buildTrashGuideSyncFailure } from '$jobs/trashguide/syncFailure.ts';
-import { logger } from '$logger/logger.ts';
+import { type CreateJobQueueInput, jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
+import { type TrashGuideSource, trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { scheduleTrashGuideSyncJobs } from '#jobs/schedule.ts';
+import { scheduleTrashGuideSyncSources } from '#jobs/helpers/trashGuideSchedule.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import { calculateNextRunFromMinutes } from '#jobs/scheduleUtils.ts';
+import type { JobQueueRecord, JobSource, TrashGuideSyncRunEvidence } from '#jobs/queueTypes.ts';
+import { buildTrashGuideSyncFailure } from '#jobs/trashguide/syncFailure.ts';
+import { logger } from '#logger/logger.ts';
 import {
   trashGuideManager,
   type TrashGuideSyncFailure,
   type TrashGuideSyncResult,
   type TrashGuideSyncSuccess,
-} from '$trashguide/index.ts';
-import type { UpdateInfo } from '$utils/git/index.ts';
+} from '#trashguide/index.ts';
+import type { UpdateInfo } from '#utils/git/index.ts';
 
 // Register the TRaSH sync handler as an import side effect so jobQueueRegistry.get('trashguide.sync') resolves it.
-import '$jobs/handlers/trashGuideSync.ts';
+import '#jobs/handlers/trashGuideSync.ts';
 
 type Restore = () => void;
 type TrashGuideSyncJobInput = CreateJobQueueInput<'trashguide.sync'>;

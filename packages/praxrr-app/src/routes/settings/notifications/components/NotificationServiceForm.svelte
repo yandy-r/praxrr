@@ -1,14 +1,14 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import ProviderConfiguration from './ProviderConfiguration.svelte';
   import { getProviderIcon } from './providerIcons';
-  import { getProviderDescriptor, notificationProviders } from '$shared/notifications/providers';
-  import { groupNotificationTypesByCategory } from '$shared/notifications/types';
+  import { getProviderDescriptor, notificationProviders } from '#shared/notifications/providers.ts';
+  import { groupNotificationTypesByCategory } from '#shared/notifications/types.ts';
   import { Plus, Save, Check } from 'lucide-svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
-  import { SETTINGS_NOTIFICATION_EVENTS } from '$shared/disclosure/sectionKeys';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
+  import { SETTINGS_NOTIFICATION_EVENTS } from '#shared/disclosure/sectionKeys.ts';
 
   export let mode: 'create' | 'edit' = 'create';
   export let initialData: {

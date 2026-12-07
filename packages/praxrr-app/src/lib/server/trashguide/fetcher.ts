@@ -1,4 +1,4 @@
-import { clone, isLocalRepositorySource, refreshLocalRepositoryClone, resetToRemoteBranch } from '$utils/git/index.ts';
+import { clone, isLocalRepositorySource, refreshLocalRepositoryClone, resetToRemoteBranch } from '#utils/git/index.ts';
 import {
   TRASHGUIDE_ENTITY_TYPES,
   TRASHGUIDE_METADATA_ENTITY_PATH_KEYS,

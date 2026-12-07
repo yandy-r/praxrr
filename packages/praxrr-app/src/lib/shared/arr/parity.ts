@@ -1,5 +1,5 @@
-import { type ArrAppType, type ArrSyncSurface, supportsArrSyncSurface } from '$shared/arr/capabilities.ts';
-import { ARR_APP_TYPES } from '$shared/pcd/types.ts';
+import { type ArrAppType, type ArrSyncSurface, supportsArrSyncSurface } from '#shared/arr/capabilities.ts';
+import { ARR_APP_TYPES } from '#shared/pcd/types.ts';
 
 /**
  * The five PCD config entities the Cross-Arr Parity Map tracks. `quality_definitions`

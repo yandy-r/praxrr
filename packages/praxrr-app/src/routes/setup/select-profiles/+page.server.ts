@@ -1,12 +1,12 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { arrSyncQueries, InvalidProfileSelectionError, type ProfileSelection } from '$db/queries/arrSync.ts';
-import { setupStateQueries } from '$db/queries/setupState.ts';
-import { pcdManager } from '$pcd/index.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-import { getArrAppMetadata, isArrAppType } from '$shared/arr/capabilities.ts';
-import { logger } from '$logger/logger.ts';
-import { resolvePrimaryInstance } from '$server/setup/progress.ts';
+import { arrSyncQueries, InvalidProfileSelectionError, type ProfileSelection } from '#db/queries/arrSync.ts';
+import { setupStateQueries } from '#db/queries/setupState.ts';
+import { pcdManager } from '#pcd/index.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
+import { getArrAppMetadata, isArrAppType } from '#shared/arr/capabilities.ts';
+import { logger } from '#logger/logger.ts';
+import { resolvePrimaryInstance } from '#server/setup/progress.ts';
 
 export const load: PageServerLoad = async () => {
   const instance = resolvePrimaryInstance();

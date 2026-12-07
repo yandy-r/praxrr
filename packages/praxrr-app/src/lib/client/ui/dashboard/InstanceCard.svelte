@@ -1,11 +1,11 @@
 <script lang="ts">
   import { Activity, GitCompare, HeartPulse, History, RefreshCw } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { DRIFT_STATUS_LABEL, driftStatusVariant } from '$ui/drift/driftStatus.ts';
-  import { HEALTH_BAND_LABEL, HEALTH_BAND_TEXT_CLASS, bandVariant } from '$ui/health/healthStatus.ts';
-  import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '$ui/sync-history/syncHistoryStatus.ts';
-  import type { DashboardInstanceCard, DashboardSource } from '$shared/dashboard/types.ts';
+  import Card from '#ui/card/Card.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { DRIFT_STATUS_LABEL, driftStatusVariant } from '#ui/drift/driftStatus.ts';
+  import { HEALTH_BAND_LABEL, HEALTH_BAND_TEXT_CLASS, bandVariant } from '#ui/health/healthStatus.ts';
+  import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '#ui/sync-history/syncHistoryStatus.ts';
+  import type { DashboardInstanceCard, DashboardSource } from '#shared/dashboard/types.ts';
   import { formatAbsoluteTime, formatRelativeTime } from './dashboardFormat.ts';
 
   export let instance: DashboardInstanceCard;

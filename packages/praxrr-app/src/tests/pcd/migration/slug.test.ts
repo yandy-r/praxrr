@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { entityNameToSlug, resolveEntitySlug } from '$pcd/migration/slug.ts';
+import { entityNameToSlug, resolveEntitySlug } from '#pcd/migration/slug.ts';
 
 Deno.test('slug: resolves empty and whitespace names to the fallback', () => {
   assertEquals(entityNameToSlug(''), 'export-batch');

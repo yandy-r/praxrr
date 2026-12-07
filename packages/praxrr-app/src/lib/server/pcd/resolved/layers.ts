@@ -14,8 +14,8 @@
  */
 
 import { PCDCache } from '../database/cache.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { logger } from '$logger/logger.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { logger } from '#logger/logger.ts';
 import { createLineageIndex, createLineageObserver, type LineageIndex } from './lineage/lineageIndex.ts';
 
 const SOURCE = 'ResolvedConfigLayers';

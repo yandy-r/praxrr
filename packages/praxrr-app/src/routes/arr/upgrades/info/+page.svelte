@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { filterFields, filterModes } from '$shared/upgrades/filters';
-  import { selectors } from '$shared/upgrades/selectors';
+  import { filterFields, filterModes } from '#shared/upgrades/filters.ts';
+  import { selectors } from '#shared/upgrades/selectors.ts';
   import { ArrowLeft } from 'lucide-svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import type { Column } from '$ui/table/types';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import type { Column } from '#ui/table/types.ts';
 
   // Filter fields with type labels
   const typeLabels: Record<string, string> = {

@@ -1,6 +1,6 @@
 import { assertEquals } from '@std/assert';
-import { trashGuideSourcesQueries, type TrashGuideSource } from '$db/queries/trashGuideSources.ts';
-import { buildJobDisplayName, formatJobTypeLabel } from '$jobs/display.ts';
+import { trashGuideSourcesQueries, type TrashGuideSource } from '#db/queries/trashGuideSources.ts';
+import { buildJobDisplayName, formatJobTypeLabel } from '#jobs/display.ts';
 
 type Restore = () => void;
 

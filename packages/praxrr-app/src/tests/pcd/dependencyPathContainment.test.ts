@@ -1,8 +1,8 @@
 import { assertEquals, assertRejects, assertThrows } from '@std/assert';
-import { processDependencies, syncDependencies, validateDependencies } from '$pcd/git/dependencies.ts';
-import { getDependencyDirName, validateManifest } from '$pcd/manifest/manifest.ts';
-import { DependencyError, ManifestValidationError } from '$pcd/core/errors.ts';
-import { logger } from '$logger/logger.ts';
+import { processDependencies, syncDependencies, validateDependencies } from '#pcd/git/dependencies.ts';
+import { getDependencyDirName, validateManifest } from '#pcd/manifest/manifest.ts';
+import { DependencyError, ManifestValidationError } from '#pcd/core/errors.ts';
+import { logger } from '#logger/logger.ts';
 
 const SCHEMA_DEPENDENCY_URL = 'https://github.com/yandy-r/praxrr-schema';
 const SCHEMA_PATH_OVERRIDE_ENV = 'PRAXRR_SCHEMA_LOCAL_PATH';

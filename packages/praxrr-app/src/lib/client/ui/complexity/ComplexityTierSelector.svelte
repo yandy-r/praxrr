@@ -1,8 +1,8 @@
 <script lang="ts">
   import { RotateCcw } from 'lucide-svelte';
   import { onDestroy } from 'svelte';
-  import { getComplexityTierContext } from '$ui/complexity/complexityTierContext';
-  import { COMPLEXITY_TIERS, type ComplexityTier } from '$shared/complexity/tiers.ts';
+  import { getComplexityTierContext } from '#ui/complexity/complexityTierContext.ts';
+  import { COMPLEXITY_TIERS, type ComplexityTier } from '#shared/complexity/tiers.ts';
 
   const context = getComplexityTierContext();
   const unsubscribers: Array<() => void> = [];

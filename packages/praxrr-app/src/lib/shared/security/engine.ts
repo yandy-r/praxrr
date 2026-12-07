@@ -8,7 +8,7 @@
  * no `Date`, no `Math.random`; instance-order-invariant — identical input yields deep-equal output.
  */
 
-import { TONE_SEVERITY } from '$shared/narration/index.ts';
+import { TONE_SEVERITY } from '#shared/narration/index.ts';
 import { ALL_CHECKS, buildTransportRows, isLoopbackBindHost } from './checks.ts';
 import { capBand, rollUp, shieldBandFor } from './policy.ts';
 import {

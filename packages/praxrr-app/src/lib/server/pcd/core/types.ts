@@ -4,7 +4,7 @@
  */
 
 import type { CompiledQuery } from 'kysely';
-import type { GitFetchFailureKind } from '$utils/git/errors.ts';
+import type { GitFetchFailureKind } from '#utils/git/errors.ts';
 
 /**
  * Which layer an operation belongs to

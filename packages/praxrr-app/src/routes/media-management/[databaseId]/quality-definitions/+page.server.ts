@@ -1,16 +1,16 @@
 import { error, type ServerLoad } from '@sveltejs/kit';
-import { buildLocallyModifiedLookup, pcdManager } from '$pcd/index.ts';
-import { list } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
-import { trashGuideManager } from '$lib/server/trashguide/manager.ts';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import type { SourcedQualityDefinitionListItem } from '$shared/pcd/display.ts';
+import { buildLocallyModifiedLookup, pcdManager } from '#pcd/index.ts';
+import { list } from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
+import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import type { SourcedQualityDefinitionListItem } from '#shared/pcd/display.ts';
 import {
   toSourcedQualityDefinitionListItem,
   type TrashGuideSourceRef,
-} from '$lib/server/trashguide/displayTransform.ts';
-import { isTrashGuideSupportedArrType } from '$lib/server/trashguide/types.ts';
-import { getTrashSourceDisplayName } from '$shared/arr/displayName.ts';
-import { logger } from '$logger/logger.ts';
+} from '#lib/server/trashguide/displayTransform.ts';
+import { isTrashGuideSupportedArrType } from '#lib/server/trashguide/types.ts';
+import { getTrashSourceDisplayName } from '#shared/arr/displayName.ts';
+import { logger } from '#logger/logger.ts';
 import {
   buildSourceContext,
   isTrashSource,
@@ -18,7 +18,7 @@ import {
   resolveDatabases,
   sortRowsByNameAndSource,
   withPcdSource,
-} from '$server/utils/sourceContext.ts';
+} from '#server/utils/sourceContext.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId } = params;

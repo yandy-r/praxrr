@@ -1,9 +1,9 @@
-import { MAX_COMPLEXITY_ACTIVITY_COUNT, userComplexityTiersQueries } from '$db/queries/user_complexity_tiers.ts';
-import { logger } from '$logger/logger.ts';
+import { MAX_COMPLEXITY_ACTIVITY_COUNT, userComplexityTiersQueries } from '#db/queries/user_complexity_tiers.ts';
+import { logger } from '#logger/logger.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { UserComplexityTier } from '$db/queries/user_complexity_tiers.ts';
-import { COMPLEXITY_TIERS, type ComplexityTier, type SectionKey } from '$shared/complexity/tiers.ts';
+import type { UserComplexityTier } from '#db/queries/user_complexity_tiers.ts';
+import { COMPLEXITY_TIERS, type ComplexityTier, type SectionKey } from '#shared/complexity/tiers.ts';
 import {
   checkWriteRateLimit,
   detectConcurrencyConflict,

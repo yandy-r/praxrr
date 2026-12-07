@@ -1,26 +1,26 @@
 /**
  * Safe durable job evidence — server-side classification, copy, and builder (issue #237).
  *
- * Mirrors the Sync Preview typed-closed-reason precedent (`$sync/preview/failureReason.ts`):
+ * Mirrors the Sync Preview typed-closed-reason precedent (`#sync/preview/failureReason.ts`):
  * a total `FAILURE_COPY` map of pre-authored safe copy, a `classifyJobFailure` that is
  * anchored on error TYPE/status only, and a builder that produces the durable
  * {@link SafeJobEvidence} at the dispatcher boundary. Raw exception text is never read into
  * the evidence — callers log it through the sanitized logger instead.
  */
 
-import { HttpError } from '$http/types.ts';
-import { GitFetchError, NotGitRepositoryError } from '$utils/git/errors.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
+import { HttpError } from '#http/types.ts';
+import { GitFetchError, NotGitRepositoryError } from '#utils/git/errors.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
 import {
   boundString,
   JOB_EVIDENCE_BOUNDS,
   JOB_EVIDENCE_SCHEMA_VERSION,
   type JobFailureCode,
   type SafeJobEvidence,
-} from '$shared/jobs/evidence.ts';
+} from '#shared/jobs/evidence.ts';
 import type { AnyJobPayload, JobHandlerResult, JobPayloadByType, JobQueueRecord, JobType } from './queueTypes.ts';
 
 /**

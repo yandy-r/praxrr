@@ -1,15 +1,15 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import type { ArrType } from '$shared/pcd/types.ts';
-import type { PropersRepacks } from '$shared/pcd/mediaManagement.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
+import type { PropersRepacks } from '#shared/pcd/mediaManagement.ts';
 import {
   createLidarrMediaSettings,
   createRadarrMediaSettings,
   createSonarrMediaSettings,
-} from '$pcd/entities/mediaManagement/media-settings/create.ts';
+} from '#pcd/entities/mediaManagement/media-settings/create.ts';
 
 export const load: ServerLoad = async ({ parent }) => {
   const parentData = await parent();

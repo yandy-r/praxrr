@@ -2,8 +2,8 @@
  * GitHub API caching utilities
  */
 
-import { githubCacheQueries, type GitHubCacheType } from '$db/queries/githubCache.ts';
-import { logger } from '$logger/logger.ts';
+import { githubCacheQueries, type GitHubCacheType } from '#db/queries/githubCache.ts';
+import { logger } from '#logger/logger.ts';
 import type { RepoInfo } from '../git/types.ts';
 
 /**

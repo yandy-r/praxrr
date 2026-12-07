@@ -1,11 +1,11 @@
 <script lang="ts">
   import { browser } from '$app/env';
   import { AlertTriangle } from 'lucide-svelte';
-  import type { components } from '$api/v1.d.ts';
-  import JsonView from '$ui/meta/JsonView.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { FIELD_META, formatFieldChangeValue, formatLineage } from '$ui/resolved/fieldChangeDisplay.ts';
-  import { explainResolvedProvenance, type ResolvedProvenanceKind } from '$shared/pcd/resolvedProvenance.ts';
+  import type { components } from '#api/v1.d.ts';
+  import JsonView from '#ui/meta/JsonView.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { FIELD_META, formatFieldChangeValue, formatLineage } from '#ui/resolved/fieldChangeDisplay.ts';
+  import { explainResolvedProvenance, type ResolvedProvenanceKind } from '#shared/pcd/resolvedProvenance.ts';
 
   type ResolvedEntityType = components['schemas']['ResolvedEntityState']['entityType'];
   type ArrAppType = components['schemas']['ResolvedInstanceState']['arrType'];

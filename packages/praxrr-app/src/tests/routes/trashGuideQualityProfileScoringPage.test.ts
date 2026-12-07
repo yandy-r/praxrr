@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
 import { load as scoringLoad } from '../../routes/databases/trash/[id]/quality-profiles/[trashId]/scoring/+page.server.ts';
 
 type Restore = () => void;

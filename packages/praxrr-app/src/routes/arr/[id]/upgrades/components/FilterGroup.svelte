@@ -10,11 +10,11 @@
     isGroup,
     type FilterGroup,
     type FilterRule,
-  } from '$shared/upgrades/filters';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
+  } from '#shared/upgrades/filters.ts';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
 
   export let group: FilterGroup;
   export let onRemove: (() => void) | null = null;

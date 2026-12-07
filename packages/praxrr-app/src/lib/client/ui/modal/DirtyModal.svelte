@@ -1,7 +1,7 @@
 <script lang="ts">
   import { beforeNavigate, goto } from '$app/navigation';
   import Modal from './Modal.svelte';
-  import { isDirty, showModal, confirmNavigation, confirmDiscard, cancelDiscard } from '$lib/client/stores/dirty';
+  import { isDirty, showModal, confirmNavigation, confirmDiscard, cancelDiscard } from '#lib/client/stores/dirty.ts';
 
   let pendingNavigationUrl: string | null = null;
 

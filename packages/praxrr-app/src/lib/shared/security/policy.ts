@@ -3,11 +3,11 @@
  *
  * The shield-specific tunable math: band thresholds, band derivation, and the critical band-cap that
  * prevents strong sub-scores from averaging a wide-open front door into a green band. The 0–100 clamp
- * and the weighted rollup come from the shared `$shared/scoring/rollup.ts` primitive (also used by
+ * and the weighted rollup come from the shared `#shared/scoring/rollup.ts` primitive (also used by
  * config-health) — re-exported here so this module is the single import surface for the engine.
  */
 
-import { clamp0100, rollUp } from '$shared/scoring/rollup.ts';
+import { clamp0100, rollUp } from '#shared/scoring/rollup.ts';
 import type { CheckResult, SecurityCheckId, ShieldBand } from './types.ts';
 
 export { clamp0100, rollUp };

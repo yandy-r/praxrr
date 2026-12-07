@@ -1,16 +1,16 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { recomputeAndPersistInstance } from '$lib/server/health/recompute.ts';
-import { toDetailResponse } from '$lib/server/health/responses.ts';
-import { parseConfigHealthInstanceId } from '$lib/server/health/pathParams.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { recomputeAndPersistInstance } from '#lib/server/health/recompute.ts';
+import { toDetailResponse } from '#lib/server/health/responses.ts';
+import { parseConfigHealthInstanceId } from '#lib/server/health/pathParams.ts';
 import {
   CONFIG_HEALTH_RECOMPUTE_RATE_LIMIT_WINDOW_MS,
   registerConfigHealthRecomputeAttempt,
-} from '$lib/server/health/recomputeLimits.ts';
-import { logger } from '$logger/logger.ts';
-import type { components } from '$api/v1.d.ts';
+} from '#lib/server/health/recomputeLimits.ts';
+import { logger } from '#logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
 
 type ErrorResponse = { error: string };
 type DetailResponse = components['schemas']['ConfigHealthDetailResponse'];

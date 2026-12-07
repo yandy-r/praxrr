@@ -8,7 +8,7 @@
  * a generated `components['schemas'][…]`) to avoid a noisy, non-CI-gated `v1.d.ts` regen.
  */
 
-import type { NarrationTone } from '$shared/narration/index.ts';
+import type { NarrationTone } from '#shared/narration/index.ts';
 import type {
   Advisory,
   Assurance,
@@ -27,7 +27,7 @@ import type {
   TopAction,
   TransportRow,
   TransportTier,
-} from '$shared/security/index.ts';
+} from '#shared/security/index.ts';
 
 // --- wire shapes (mutable; mirror the OpenAPI schemas) ----------------------------------------
 

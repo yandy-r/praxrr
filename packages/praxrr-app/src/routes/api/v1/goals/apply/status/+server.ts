@@ -1,7 +1,7 @@
 import { json, error, type RequestHandler } from '@sveltejs/kit';
-import { qualityGoalApplyJournalQueries } from '$db/queries/qualityGoalApplyJournal.ts';
-import { mapJournalRowToApplyStatus } from '$lib/server/goals/applyStatus.ts';
-import type { components } from '$api/v1.d.ts';
+import { qualityGoalApplyJournalQueries } from '#db/queries/qualityGoalApplyJournal.ts';
+import { mapJournalRowToApplyStatus } from '#lib/server/goals/applyStatus.ts';
+import type { components } from '#api/v1.d.ts';
 
 type GoalApplyStatus = components['schemas']['GoalApplyStatus'];
 

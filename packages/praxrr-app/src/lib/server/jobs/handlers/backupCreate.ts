@@ -1,12 +1,12 @@
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
-import { backupSettingsQueries } from '$db/queries/backupSettings.ts';
-import { config } from '$config';
+import { backupSettingsQueries } from '#db/queries/backupSettings.ts';
+import { config } from '#config';
 import { createBackup } from '../logic/createBackup.ts';
 import { calculateNextRunFromSchedule } from '../scheduleUtils.ts';
-import { logger } from '$logger/logger.ts';
-import { db } from '$db/db.ts';
-import { scrubStoredGitCredentials } from '$pcd/git/credentialScrub.ts';
+import { logger } from '#logger/logger.ts';
+import { db } from '#db/db.ts';
+import { scrubStoredGitCredentials } from '#pcd/git/credentialScrub.ts';
 
 const backupCreateHandler: JobHandler = async (job) => {
   const settings = backupSettingsQueries.get();

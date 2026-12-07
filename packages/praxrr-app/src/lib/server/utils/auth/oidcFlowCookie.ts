@@ -1,5 +1,5 @@
-import { sessionCookieOptions } from '$auth/sessionCookie.ts';
-import type { SessionRequestContext } from '$shared/security/types.ts';
+import { sessionCookieOptions } from '#auth/sessionCookie.ts';
+import type { SessionRequestContext } from '#shared/security/types.ts';
 
 /**
  * Options for the short-lived OIDC flow cookies (state, nonce, PKCE verifier). Secure follows the

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import { invalidateAll } from '$app/navigation';
-  import { alertStore } from '$alerts/store';
-  import Button from '$ui/button/Button.svelte';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import { alertStore } from '#alerts/store.ts';
+  import Button from '#ui/button/Button.svelte';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
   import {
     importBundle,
     parseBundle,
@@ -12,7 +12,7 @@
     type PcdBundle,
     type BundleReport,
     type CollisionPolicy,
-  } from '$lib/client/bundles/api.ts';
+  } from '#lib/client/bundles/api.ts';
 
   export let databaseId: number;
   export let canWriteToBase = false;

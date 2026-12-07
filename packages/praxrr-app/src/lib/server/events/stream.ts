@@ -9,8 +9,8 @@
  * failure, heartbeat failure) funnels through one idempotent `close()` that unsubscribes, clears
  * timers, releases the connection slot exactly once and closes the controller.
  */
-import { logger } from '$logger/logger.ts';
-import { LIVE_HEARTBEAT_MS, LIVE_MAX_STREAM_MS, LIVE_RETRY_MS, LIVE_STREAM_QUEUE_HWM } from '$shared/events/types.ts';
+import { logger } from '#logger/logger.ts';
+import { LIVE_HEARTBEAT_MS, LIVE_MAX_STREAM_MS, LIVE_RETRY_MS, LIVE_STREAM_QUEUE_HWM } from '#shared/events/types.ts';
 import { type EventBus, eventBus } from './bus.ts';
 import { encodeComment, encodeEvent, encodeRetry } from './sse.ts';
 

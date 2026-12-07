@@ -1,11 +1,11 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { syncHistoryQueries, type SyncHistoryFilters } from '$db/queries/syncHistory.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { GENERIC_SYNC_ERROR_TEXT } from '$sync/syncHistoryFailure.ts';
-import type { SyncEntityChange, SyncHistoryInput, SyncSectionResult } from '$sync/syncHistory/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { syncHistoryQueries, type SyncHistoryFilters } from '#db/queries/syncHistory.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { GENERIC_SYNC_ERROR_TEXT } from '#sync/syncHistoryFailure.ts';
+import type { SyncEntityChange, SyncHistoryInput, SyncSectionResult } from '#sync/syncHistory/types.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path,

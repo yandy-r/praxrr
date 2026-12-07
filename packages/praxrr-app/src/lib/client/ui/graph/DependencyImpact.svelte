@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { components } from '$api/v1.d.ts';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
+  import type { components } from '#api/v1.d.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
   import { Network } from 'lucide-svelte';
   import { NODE_META, focusParam } from './nodeStyles.ts';
   import { formatImpactSummary } from './cascadeSummary.ts';

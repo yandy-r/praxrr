@@ -1,23 +1,23 @@
 <script lang="ts">
-  import CopyToDatabaseModal from '$ui/bundles/CopyToDatabaseModal.svelte';
-  import { downloadBundle } from '$lib/client/bundles/api.ts';
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import LocalOnlyFilterAction from '$ui/actions/LocalOnlyFilterAction.svelte';
-  import SourceFilterAction from '$ui/actions/SourceFilterAction.svelte';
-  import ViewToggle from '$ui/actions/ViewToggle.svelte';
-  import InfoModal from '$ui/modal/InfoModal.svelte';
-  import CloneModal from '$ui/modal/CloneModal.svelte';
+  import CopyToDatabaseModal from '#ui/bundles/CopyToDatabaseModal.svelte';
+  import { downloadBundle } from '#lib/client/bundles/api.ts';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import LocalOnlyFilterAction from '#ui/actions/LocalOnlyFilterAction.svelte';
+  import SourceFilterAction from '#ui/actions/SourceFilterAction.svelte';
+  import ViewToggle from '#ui/actions/ViewToggle.svelte';
+  import InfoModal from '#ui/modal/InfoModal.svelte';
+  import CloneModal from '#ui/modal/CloneModal.svelte';
   import TableView from './views/TableView.svelte';
   import CardView from './views/CardView.svelte';
   import SearchFilterAction from './components/SearchFilterAction.svelte';
-  import { createDataPageStore } from '$lib/client/stores/dataPage';
+  import { createDataPageStore } from '#lib/client/stores/dataPage.ts';
   import { browser } from '$app/env';
   import { Info, Plus } from 'lucide-svelte';
   import { goto } from '$app/navigation';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import {
     allSourceKeys,
     filterBySourceSelection,
@@ -28,14 +28,14 @@
     sameSelection,
     toSourceFilterKey,
     type SourceFilterSelection,
-  } from '$lib/client/utils/sourceFilter.ts';
+  } from '#lib/client/utils/sourceFilter.ts';
   import {
     countLocallyModified,
     filterLocallyModified,
     loadLocalOnly,
     saveLocalOnly,
-  } from '$lib/client/utils/locallyModified.ts';
-  import type { CustomFormatTableRow } from '$shared/pcd/display.ts';
+  } from '#lib/client/utils/locallyModified.ts';
+  import type { CustomFormatTableRow } from '#shared/pcd/display.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

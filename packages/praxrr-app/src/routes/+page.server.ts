@@ -1,5 +1,5 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { buildHomeDashboard } from '$lib/server/dashboard/index.ts';
+import { buildHomeDashboard } from '#lib/server/dashboard/index.ts';
 
 /**
  * Home dashboard. `buildHomeDashboard` isolates each data source and never throws, so

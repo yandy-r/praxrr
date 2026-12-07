@@ -1,9 +1,9 @@
 <script lang="ts">
   import { RefreshCw, ExternalLink } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import { alertStore } from '$alerts/store';
-  import { page } from '$stores/page';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import { page } from '#stores/page.ts';
 
   // Minimal client-safe mirror of the server `TrashGuideSyncStatusView` / evidence contract (#238).
   interface RunCounts {

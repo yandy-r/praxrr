@@ -1,8 +1,8 @@
 <script lang="ts">
   import { CheckCircle2, RefreshCw, XCircle } from 'lucide-svelte';
-  import type { components } from '$api/v1.d.ts';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { FIELD_META, formatFieldChangeValue } from '$ui/resolved/fieldChangeDisplay.ts';
+  import type { components } from '#api/v1.d.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { FIELD_META, formatFieldChangeValue } from '#ui/resolved/fieldChangeDisplay.ts';
 
   type ResolvedEntityType = components['schemas']['ResolvedEntityState']['entityType'];
   type ArrAppType = components['schemas']['ResolvedInstanceState']['arrType'];

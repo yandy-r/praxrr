@@ -2,19 +2,19 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import type { components } from '$api/v1.d.ts';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import { forgetInstanceContacts } from '$arr/instanceContacts.ts';
-import { PCDCache } from '$pcd/database/cache.ts';
-import { clearAllCaches, setCache } from '$pcd/database/registry.ts';
-import { isHealthProbe } from '$server/health/probes.ts';
-import { pluginHost, withPluginsFeature } from '$server/plugins/index.ts';
-import { encryptArrInstanceApiKey } from '$server/utils/encryption/arr-credentials.ts';
+import type { components } from '#api/v1.d.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import { forgetInstanceContacts } from '#arr/instanceContacts.ts';
+import { PCDCache } from '#pcd/database/cache.ts';
+import { clearAllCaches, setCache } from '#pcd/database/registry.ts';
+import { isHealthProbe } from '#server/health/probes.ts';
+import { pluginHost, withPluginsFeature } from '#server/plugins/index.ts';
+import { encryptArrInstanceApiKey } from '#server/utils/encryption/arr-credentials.ts';
 import { GET as getHealth } from '../../routes/api/v1/health/+server.ts';
 import { GET as getLive } from '../../routes/api/v1/health/live/+server.ts';
 import { GET as getReady } from '../../routes/api/v1/health/ready/+server.ts';

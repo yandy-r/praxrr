@@ -2,7 +2,7 @@ import {
   type ArrType,
   type ArrAppType as SharedArrAppType,
   ARR_APP_TYPES as SHARED_ARR_APP_TYPES,
-} from '$shared/pcd/types.ts';
+} from '#shared/pcd/types.ts';
 
 export type ArrAppType = SharedArrAppType;
 

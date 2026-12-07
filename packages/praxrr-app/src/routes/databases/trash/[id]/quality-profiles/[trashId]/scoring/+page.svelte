@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Table from '$ui/table/Table.svelte';
-  import type { Column } from '$ui/table/types.ts';
-  import { escapeHtml } from '$lib/client/utils/escapeHtml.ts';
-  import { page } from '$stores/page';
+  import Table from '#ui/table/Table.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
+  import { page } from '#stores/page.ts';
 
   $: entity = $page.data.entity;
   $: scoringRows = ($page.data.scoringItems ?? []) as ScoringTableRow[];

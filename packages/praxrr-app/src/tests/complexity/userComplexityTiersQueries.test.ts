@@ -1,7 +1,7 @@
 import { assertEquals } from '@std/assert';
-import { db } from '$db/db.ts';
-import { userComplexityTiersQueries, type UserComplexityTier } from '$db/queries/user_complexity_tiers.ts';
-import { CF_CONDITIONS, CF_SCORING } from '$shared/disclosure/sectionKeys.ts';
+import { db } from '#db/db.ts';
+import { userComplexityTiersQueries, type UserComplexityTier } from '#db/queries/user_complexity_tiers.ts';
+import { CF_CONDITIONS, CF_SCORING } from '#shared/disclosure/sectionKeys.ts';
 
 type Restore = () => void;
 

@@ -1,8 +1,8 @@
 import { assertEquals, assertRejects } from '@std/assert';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { __testOnly_importBaseOpsDeps as deps, importBaseOps } from '$pcd/ops/importBaseOps.ts';
-import type { MigrationEntityCandidate, MigrationEntityStableIdentity } from '$pcd/migration/reader.ts';
-import type { PCDCache } from '$pcd/database/cache.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { __testOnly_importBaseOpsDeps as deps, importBaseOps } from '#pcd/ops/importBaseOps.ts';
+import type { MigrationEntityCandidate, MigrationEntityStableIdentity } from '#pcd/migration/reader.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
 
 type Restore = () => void;
 

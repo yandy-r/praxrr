@@ -1,8 +1,8 @@
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { isArrAppType } from '$shared/arr/capabilities.ts';
-import { logger } from '$logger/logger.ts';
-import type { BaseArrClient } from '$arr/base.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { isArrAppType } from '#shared/arr/capabilities.ts';
+import { logger } from '#logger/logger.ts';
+import type { BaseArrClient } from '#arr/base.ts';
 import {
   resolveStartupArrType,
   loadStartupInstanceAndClient,
@@ -14,8 +14,8 @@ import { sonarrStartupAdapter } from './handlers/sonarr.ts';
 import { lidarrStartupAdapter } from './handlers/lidarr.ts';
 import { applyStartupSelections } from './applySelections.ts';
 import { buildRunSummary } from './results.ts';
-import { runPool } from '$utils/concurrency/runPool.ts';
-import { markInstanceStartupPullActive, markInstanceStartupPullComplete } from '$sync/processor.ts';
+import { runPool } from '#utils/concurrency/runPool.ts';
+import { markInstanceStartupPullActive, markInstanceStartupPullComplete } from '#sync/processor.ts';
 import type {
   StartupPullArrType,
   StartupPullInstanceInput,

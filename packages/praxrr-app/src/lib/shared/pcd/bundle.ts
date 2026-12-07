@@ -2,7 +2,7 @@
  * PCD entity bundles: shared types, caps, structural validation and collision helpers.
  *
  * Used by the server (export/import) and the client (import UI). Contains no server
- * imports; per-entity payload validation stays in `$pcd/entities/validate.ts`, which the
+ * imports; per-entity payload validation stays in `#pcd/entities/validate.ts`, which the
  * server runs on every entry before any write.
  */
 

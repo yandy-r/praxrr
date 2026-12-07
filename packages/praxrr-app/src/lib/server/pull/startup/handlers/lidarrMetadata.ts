@@ -1,15 +1,15 @@
-import type { PCDCache } from '$pcd/index.ts';
-import { createStartupMetadataFingerprint } from '$lib/server/pull/startup/fingerprints.ts';
-import { shouldSkipStartupDefault } from '$lib/server/pull/startup/defaultFilters.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { createStartupMetadataFingerprint } from '#lib/server/pull/startup/fingerprints.ts';
+import { shouldSkipStartupDefault } from '#lib/server/pull/startup/defaultFilters.ts';
 import type {
   StartupPullEntityDescriptor,
   StartupPullMatchRequest,
   StartupPullMatchResult,
-} from '$lib/server/pull/startup/types.ts';
-import { makeStartupMatchNoMatchResult } from '$lib/server/pull/startup/matching.ts';
-import type { LidarrMetadataProfile as ArrLidarrMetadataProfile } from '$arr/types.ts';
-import type { LidarrMetadataProfile as LocalLidarrMetadataProfile } from '$pcd/entities/metadataProfiles/read.ts';
-import * as metadataProfilesQueries from '$pcd/entities/metadataProfiles/read.ts';
+} from '#lib/server/pull/startup/types.ts';
+import { makeStartupMatchNoMatchResult } from '#lib/server/pull/startup/matching.ts';
+import type { LidarrMetadataProfile as ArrLidarrMetadataProfile } from '#arr/types.ts';
+import type { LidarrMetadataProfile as LocalLidarrMetadataProfile } from '#pcd/entities/metadataProfiles/read.ts';
+import * as metadataProfilesQueries from '#pcd/entities/metadataProfiles/read.ts';
 import { matchManagedStartupProfileByNamespace } from '../profileMatching.ts';
 
 interface LidarrMetadataProfileToggle {

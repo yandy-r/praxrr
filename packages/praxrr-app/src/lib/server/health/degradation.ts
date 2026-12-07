@@ -5,7 +5,7 @@
  * adjacent persisted snapshots; the result is a complete, validated event or a fail-closed outcome.
  */
 
-import { CRITERION_IDS, type CriterionId, type HealthArrType, type HealthBand } from '$shared/health/types.ts';
+import { CRITERION_IDS, type CriterionId, type HealthArrType, type HealthBand } from '#shared/health/types.ts';
 import { Colors, type DiscordEmbed, type EmbedField } from '../notifications/notifiers/discord/embed.ts';
 
 export const HEALTH_DEGRADATION_MIN_SCORE_DROP = 5;

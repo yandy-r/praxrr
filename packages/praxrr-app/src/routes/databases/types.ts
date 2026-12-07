@@ -1,6 +1,6 @@
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import type { TrashGuideSourceResponse } from '$lib/server/trashguide/manager.ts';
-import type { TrashGuideSupportedArrType } from '$lib/server/trashguide/types.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import type { TrashGuideSourceResponse } from '#lib/server/trashguide/manager.ts';
+import type { TrashGuideSupportedArrType } from '#lib/server/trashguide/types.ts';
 
 type DatabaseWithCache = DatabaseInstance & { cacheAvailable: boolean };
 

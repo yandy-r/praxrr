@@ -1,8 +1,8 @@
 <script lang="ts">
   import { CircleAlert } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { SonarrLibraryItem } from '$utils/arr/types.ts';
-  import type { Column } from '$ui/table/types';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { SonarrLibraryItem } from '#utils/arr/types.ts';
+  import type { Column } from '#ui/table/types.ts';
 
   export let row: SonarrLibraryItem;
   export let column: Column<SonarrLibraryItem>;

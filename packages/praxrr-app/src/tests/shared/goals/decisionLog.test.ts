@@ -6,9 +6,9 @@ import {
   GOAL_DECISION_LOG_MAX_DECISIONS,
   GOAL_DECISION_LOG_MAX_IDENTIFIER_LENGTH,
   type GoalDecisionLogMetadata,
-} from '$server/goals/decisionLog.ts';
-import { sanitizeLogMeta } from '$logger/sanitizer.ts';
-import type { GoalCfDecision, GoalPlan } from '$shared/goals/types.ts';
+} from '#server/goals/decisionLog.ts';
+import { sanitizeLogMeta } from '#logger/sanitizer.ts';
+import type { GoalCfDecision, GoalPlan } from '#shared/goals/types.ts';
 
 function decision(name: string, score = 1400): GoalCfDecision {
   return {

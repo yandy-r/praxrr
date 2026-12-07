@@ -3,9 +3,9 @@
  */
 
 import type { SyncEntityOutcome } from '../types.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import type { LidarrNamingRow, RadarrNamingRow, SonarrNamingRow } from '$shared/pcd/display.ts';
-import type { ArrQualityDefinition } from '$arr/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { LidarrNamingRow, RadarrNamingRow, SonarrNamingRow } from '#shared/pcd/display.ts';
+import type { ArrQualityDefinition } from '#arr/types.ts';
 import type { MediaManagementPreviewConfig as MediaManagementSyncConfig } from '../preview/sectionConfigs.ts';
 import type { SyncPreviewPreparedExecutionContext } from '../preview/types.ts';
 import type { SyncArrType } from '../mappings.ts';

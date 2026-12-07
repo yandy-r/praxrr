@@ -3,10 +3,10 @@
  *
  * The single place that maps a stored `service_type` to its validation, notifier factory and
  * secret listing. Field descriptors (form shape, which keys are secret) come from the client-safe
- * `$shared/notifications/providers.ts`.
+ * `#shared/notifications/providers.ts`.
  */
 
-import { getProviderDescriptor, type NotificationProviderType } from '$shared/notifications/providers.ts';
+import { getProviderDescriptor, type NotificationProviderType } from '#shared/notifications/providers.ts';
 import type { Notifier } from './base/Notifier.ts';
 import { discordProvider } from './notifiers/discord/provider.ts';
 import { webhookProvider } from './notifiers/webhook/provider.ts';

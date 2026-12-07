@@ -1,28 +1,28 @@
 import { error, fail } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
 import {
   trashGuideSyncQueries,
   TrashGuideSyncScopeError,
   TrashGuideSyncValidationError,
   type TrashGuideSyncTrigger,
-} from '$db/queries/trashGuideSync.ts';
-import { pcdManager } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-import * as delayProfileQueries from '$pcd/entities/delayProfiles/index.ts';
-import * as metadataProfileQueries from '$pcd/entities/metadataProfiles/index.ts';
-import * as namingQueries from '$pcd/entities/mediaManagement/naming/index.ts';
-import * as qualityDefinitionsQueries from '$pcd/entities/mediaManagement/quality-definitions/index.ts';
-import * as mediaSettingsQueries from '$pcd/entities/mediaManagement/media-settings/index.ts';
-import { calculateNextRun } from '$lib/server/sync/utils.ts';
-import { isArrAppType } from '$shared/arr/capabilities.ts';
-import { isTrashGuideSupportedArrType } from '$lib/server/trashguide/types.ts';
-import { TrashGuideSourceNotFoundError } from '$lib/server/trashguide/manager.ts';
-import { enqueueManualTrashGuideSourceSync } from '$jobs/helpers/trashGuideSyncQueue.ts';
+} from '#db/queries/trashGuideSync.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
+import * as delayProfileQueries from '#pcd/entities/delayProfiles/index.ts';
+import * as metadataProfileQueries from '#pcd/entities/metadataProfiles/index.ts';
+import * as namingQueries from '#pcd/entities/mediaManagement/naming/index.ts';
+import * as qualityDefinitionsQueries from '#pcd/entities/mediaManagement/quality-definitions/index.ts';
+import * as mediaSettingsQueries from '#pcd/entities/mediaManagement/media-settings/index.ts';
+import { calculateNextRun } from '#lib/server/sync/utils.ts';
+import { isArrAppType } from '#shared/arr/capabilities.ts';
+import { isTrashGuideSupportedArrType } from '#lib/server/trashguide/types.ts';
+import { TrashGuideSourceNotFoundError } from '#lib/server/trashguide/manager.ts';
+import { enqueueManualTrashGuideSourceSync } from '#jobs/helpers/trashGuideSyncQueue.ts';
 import {
   previewStore,
   PREVIEW_STATUS_APPLYING,
@@ -31,9 +31,9 @@ import {
   PREVIEW_STATUS_FAILED,
   PREVIEW_STATUS_GENERATING,
   PREVIEW_STATUS_READY,
-} from '$sync/preview/store.ts';
-import type { SyncPreviewSummary } from '$sync/preview/types.ts';
-import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+} from '#sync/preview/store.ts';
+import type { SyncPreviewSummary } from '#sync/preview/types.ts';
+import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 import { configActions } from './configActions.server.ts';
 import { enqueueActions } from './enqueueActions.server.ts';
 import { deriveSectionStatus, supportsMetadataProfiles } from './syncSectionStatus.server.ts';

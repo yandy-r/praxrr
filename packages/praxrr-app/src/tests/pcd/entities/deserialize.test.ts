@@ -1,16 +1,16 @@
 import { assertEquals } from '@std/assert';
-import * as deserialize from '$pcd/entities/deserialize.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { deleteCache, getCache, setCache } from '$pcd/database/registry.ts';
+import * as deserialize from '#pcd/entities/deserialize.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { deleteCache, getCache, setCache } from '#pcd/database/registry.ts';
 import { Database } from '@jsr/db__sqlite';
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { PcdOp } from '$db/queries/pcdOps.ts';
-import { logger } from '$logger/logger.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import type { PcdOp } from '#db/queries/pcdOps.ts';
+import { logger } from '#logger/logger.ts';
 
 const DATABASE_ID = 9320;
 const PCD_SCHEMA_SQL_PATH = new URL('../../../../../praxrr-schema/ops/0.schema.sql', import.meta.url);

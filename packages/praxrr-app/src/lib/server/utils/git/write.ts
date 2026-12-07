@@ -6,7 +6,7 @@ import { buildGitEnv, execGit, execGitSafe, redactGitOutput, type GitExecOptions
 import { GitFetchError, NotGitRepositoryError, classifyGitFetchFailure, isNotGitRepositoryError } from './errors.ts';
 import type { RepoInfo } from './types.ts';
 import { getCachedRepoInfo } from '../github/cache.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 type GitHubApiError = {
   message: string;

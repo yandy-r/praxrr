@@ -1,13 +1,13 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import type { DelayProfileListItem } from '$shared/pcd/display.ts';
-  import { page } from '$stores/page';
+  import type { DelayProfileListItem } from '#shared/pcd/display.ts';
+  import { page } from '#stores/page.ts';
   import { Clock, Zap, Shield, Copy, Download, DatabaseZap, ClipboardCopy } from 'lucide-svelte';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import { createProgressiveList } from '$lib/client/utils/progressiveList';
-  import LocallyModifiedBadge from '$ui/badge/LocallyModifiedBadge.svelte';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Card from '#ui/card/Card.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import { createProgressiveList } from '#lib/client/utils/progressiveList.ts';
+  import LocallyModifiedBadge from '#ui/badge/LocallyModifiedBadge.svelte';
 
   export let profiles: DelayProfileListItem[];
 

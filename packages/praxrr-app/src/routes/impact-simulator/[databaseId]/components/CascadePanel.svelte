@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Network } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { components } from '$api/v1.d.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { components } from '#api/v1.d.ts';
 
   type CascadeWarning = components['schemas']['CascadeWarning'];
 

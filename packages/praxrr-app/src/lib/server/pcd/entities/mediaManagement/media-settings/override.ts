@@ -1,10 +1,10 @@
-import { getCache } from '$pcd/index.ts';
-import type { PCDCache, WriteResult } from '$pcd/index.ts';
-import type { LidarrMediaSettingsRow, RadarrMediaSettingsRow, SonarrMediaSettingsRow } from '$shared/pcd/display.ts';
+import { getCache } from '#pcd/index.ts';
+import type { PCDCache, WriteResult } from '#pcd/index.ts';
+import type { LidarrMediaSettingsRow, RadarrMediaSettingsRow, SonarrMediaSettingsRow } from '#shared/pcd/display.ts';
 import { getLidarrByName, getRadarrByName, getSonarrByName } from './read.ts';
 import { updateLidarrMediaSettings, updateRadarrMediaSettings, updateSonarrMediaSettings } from './update.ts';
-import type { StoredDesiredState, StoredOpMetadata } from '$pcd/conflicts/overrideUtils.ts';
-import { followRenameChain, getDesiredTo, resolveDesiredBoolean, valuesEqual } from '$pcd/conflicts/overrideUtils.ts';
+import type { StoredDesiredState, StoredOpMetadata } from '#pcd/conflicts/overrideUtils.ts';
+import { followRenameChain, getDesiredTo, resolveDesiredBoolean, valuesEqual } from '#pcd/conflicts/overrideUtils.ts';
 
 type SettingsTable = 'radarr_media_settings' | 'sonarr_media_settings' | 'lidarr_media_settings';
 

@@ -17,7 +17,7 @@ import {
   type SessionPosture,
   type SessionTransport,
   type ShieldFix,
-} from '$shared/security/index.ts';
+} from '#shared/security/index.ts';
 
 const NO_TOKENS = { activeCount: 0, legacyActive: false };
 

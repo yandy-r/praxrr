@@ -11,7 +11,7 @@
 import { getCache } from '../../database/registry.ts';
 import type { PCDCache } from '../../database/cache.ts';
 import { withCurrentCache, withSnapshotCache } from '../../resolved/layers.ts';
-import { pcdSnapshotQueries } from '$db/queries/pcdSnapshots.ts';
+import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
 import { computeOpsWrittenSince, computeStateHash } from '../fingerprint.ts';
 import { snapshotPublishedOpIds, verifySnapshot } from '../reconstruct.ts';
 import { diffEntityFamily, rollbackEntityTargets, summarizeSections } from './entities.ts';

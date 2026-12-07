@@ -6,8 +6,8 @@
  * https://github.com/Sonarr/Sonarr/blob/develop/src/NzbDrone.Common/Extensions/IpAddressExtensions.cs
  */
 
-import { config } from '$config';
-import { isTrustedProxyPeer, type TrustedProxyConfig } from '$shared/security/index.ts';
+import { config } from '#config';
+import { isTrustedProxyPeer, type TrustedProxyConfig } from '#shared/security/index.ts';
 
 /**
  * Check if an IP address is a local/private network address

@@ -2,14 +2,14 @@
   import { onDestroy } from 'svelte';
   import { get } from 'svelte/store';
   import { afterNavigate } from '$app/navigation';
-  import { alertStore } from '$alerts/store';
-  import { eventsStore } from '$stores/events';
-  import type { LiveJobFinishedEvent } from '$shared/events/types';
+  import { alertStore } from '#alerts/store.ts';
+  import { eventsStore } from '#stores/events.ts';
+  import type { LiveJobFinishedEvent } from '#shared/events/types.ts';
   import type { PageData } from './$types';
-  import type { GitStatus, RepoInfo, IncomingChanges } from '$utils/git/types';
+  import type { GitStatus, RepoInfo, IncomingChanges } from '#utils/git/types.ts';
   import type { DraftEntityChange } from './components/types';
-  import type { components } from '$api/v1.d.ts';
-  import type { GitFetchFailure } from '$utils/git/errors';
+  import type { components } from '#api/v1.d.ts';
+  import type { GitFetchFailure } from '#utils/git/errors.ts';
   import {
     buildChangeSelectionKey,
     buildGroupMap,

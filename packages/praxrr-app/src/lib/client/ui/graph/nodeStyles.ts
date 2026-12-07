@@ -1,15 +1,15 @@
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 
 /**
  * Dependency-graph node presentation — the single source of truth for a node kind's label,
- * Badge variant, and editor-route builder. Mirrors `$ui/resolved/fieldChangeDisplay.ts`
+ * Badge variant, and editor-route builder. Mirrors `#ui/resolved/fieldChangeDisplay.ts`
  * (a plain `.ts` legend `Record` + pure helpers) and is reused by the graph page's
  * AdjacencyTable and the editors' DependencyImpact panel.
  */
 
 type NodeKind = components['schemas']['GraphNodeKind'];
 
-/** Subset of `$ui/badge/Badge.svelte`'s `variant` prop used for node kinds. */
+/** Subset of `#ui/badge/Badge.svelte`'s `variant` prop used for node kinds. */
 type NodeBadgeVariant = 'info' | 'warning' | 'success' | 'neutral' | 'accent';
 
 interface NodeMeta {

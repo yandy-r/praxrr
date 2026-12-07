@@ -13,18 +13,18 @@
  * avoids the extra preview traffic.
  */
 
-import { logger } from '$logger/logger.ts';
-import { publishSyncRecorded } from '$lib/server/events/publish.ts';
-import { notify, createEmbed, Colors, getInstanceIcon } from '$notifications/builder.ts';
-import { NotificationTypes } from '$notifications/types.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { syncHistorySettingsQueries } from '$db/queries/syncHistorySettings.ts';
-import { generatePreview } from '$sync/preview/orchestrator.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { SectionType } from '$sync/types.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import type { EntityChange } from '$sync/preview/types.ts';
-import type { SyncEntityOutcome } from '$sync/types.ts';
+import { logger } from '#logger/logger.ts';
+import { publishSyncRecorded } from '#lib/server/events/publish.ts';
+import { notify, createEmbed, Colors, getInstanceIcon } from '#notifications/builder.ts';
+import { NotificationTypes } from '#notifications/types.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { syncHistorySettingsQueries } from '#db/queries/syncHistorySettings.ts';
+import { generatePreview } from '#sync/preview/orchestrator.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { SectionType } from '#sync/types.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import type { EntityChange } from '#sync/preview/types.ts';
+import type { SyncEntityOutcome } from '#sync/types.ts';
 import type { SyncEntityChange, SyncHistoryInput, SyncOperationStatus, SyncSectionResult } from './types.ts';
 import { sanitizeSyncHistoryInput } from '../syncHistoryFailure.ts';
 

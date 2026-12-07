@@ -2,9 +2,9 @@
  * Application configuration singleton
  */
 
-import { parseTrustedOrigins, parseTrustedProxy, type TrustedProxyConfig } from '$shared/security/index.ts';
-import { parseOidcAllowlist, type OidcAllowlistPolicy } from '$auth/oidcAllowlist.ts';
-import type { CookieSecureMode } from '$shared/security/types.ts';
+import { parseTrustedOrigins, parseTrustedProxy, type TrustedProxyConfig } from '#shared/security/index.ts';
+import { parseOidcAllowlist, type OidcAllowlistPolicy } from '#auth/oidcAllowlist.ts';
+import type { CookieSecureMode } from '#shared/security/types.ts';
 
 export type AuthMode = 'on' | 'local' | 'off' | 'oidc';
 

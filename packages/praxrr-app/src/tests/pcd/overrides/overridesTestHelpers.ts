@@ -6,12 +6,12 @@
  * `writeUserEdit` to drive the real entity modules at `layer: 'user'`.
  */
 
-import type { PCDCache } from '$pcd/database/cache.ts';
-import { compile, invalidate } from '$pcd/database/compiler.ts';
-import { getCache } from '$pcd/database/registry.ts';
-import { withUserOpAction } from '$pcd/ops/actionContext.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { logger } from '$logger/logger.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
+import { compile, invalidate } from '#pcd/database/compiler.ts';
+import { getCache } from '#pcd/database/registry.ts';
+import { withUserOpAction } from '#pcd/ops/actionContext.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { logger } from '#logger/logger.ts';
 import { createTestDatabase, migratedTest } from '../snapshots/rollbackTestHelpers.ts';
 
 const SCHEMA_FILES = ['0.schema.sql', '1.languages.sql', '2.qualities.sql'] as const;

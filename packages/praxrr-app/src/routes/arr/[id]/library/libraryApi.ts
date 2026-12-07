@@ -3,8 +3,8 @@
  * for the Arr library page.
  */
 
-import type { RadarrLibraryItem, SonarrLibraryItem, LidarrLibraryItem } from '$utils/arr/types.ts';
-import { getArrAppMetadata, isArrAppType } from '$shared/arr/capabilities.ts';
+import type { RadarrLibraryItem, SonarrLibraryItem, LidarrLibraryItem } from '#utils/arr/types.ts';
+import { getArrAppMetadata, isArrAppType } from '#shared/arr/capabilities.ts';
 
 export const DEFAULT_LIBRARY_PAGE = 1;
 

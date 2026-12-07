@@ -1,14 +1,14 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { ExternalLink, Trash2 } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { ArrInstance } from '$db/queries/arrInstances.ts';
-  import type { ArrIconKey } from '$shared/arr/capabilities.ts';
-  import { ARR_APP_TYPES, getArrAppMetadata, isArrAppType } from '$shared/arr/capabilities.ts';
-  import { resolveInstanceBrowserUrl } from '$shared/arr/instanceUrl.ts';
-  import radarrLogo from '$lib/client/assets/Radarr.svg';
-  import sonarrLogo from '$lib/client/assets/Sonarr.svg';
-  import lidarrLogo from '$lib/client/assets/Lidarr.png';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { ArrInstance } from '#db/queries/arrInstances.ts';
+  import type { ArrIconKey } from '#shared/arr/capabilities.ts';
+  import { ARR_APP_TYPES, getArrAppMetadata, isArrAppType } from '#shared/arr/capabilities.ts';
+  import { resolveInstanceBrowserUrl } from '#shared/arr/instanceUrl.ts';
+  import radarrLogo from '#lib/client/assets/Radarr.svg';
+  import sonarrLogo from '#lib/client/assets/Sonarr.svg';
+  import lidarrLogo from '#lib/client/assets/Lidarr.png';
   import { createEventDispatcher } from 'svelte';
 
   export let instances: Array<ArrInstance & { canDelete: boolean }>;

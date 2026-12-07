@@ -1,10 +1,10 @@
 import { assertEquals } from '@std/assert';
-import type { PCDCache } from '$pcd/index.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { logger } from '$logger/logger.ts';
-import type { EntityChange } from '$sync/preview/types.ts';
-import type { LiveDiffResult } from '$pcd/resolved/liveDiff.ts';
-import { compareAcrossInstances, type CompareDeps } from '$pcd/resolved/compare.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { logger } from '#logger/logger.ts';
+import type { EntityChange } from '#sync/preview/types.ts';
+import type { LiveDiffResult } from '#pcd/resolved/liveDiff.ts';
+import { compareAcrossInstances, type CompareDeps } from '#pcd/resolved/compare.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Mirrors readers.test.ts's fixture recipe: an in-memory PCDCache built from

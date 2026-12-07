@@ -5,7 +5,7 @@
  * runs in JS with full Unicode case folding instead of in SQL.
  */
 
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 
 /** Entity tables whose `name` column must be unique case-insensitively. */
 export type UniquelyNamedTable =

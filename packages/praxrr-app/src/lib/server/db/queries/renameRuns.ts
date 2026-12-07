@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import type { RenameJobLog } from '$lib/server/rename/types.ts';
+import type { RenameJobLog } from '#lib/server/rename/types.ts';
 
 /**
  * Database row type for rename_runs table

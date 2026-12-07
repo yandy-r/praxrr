@@ -1,6 +1,6 @@
 <script lang="ts">
   import { RotateCcw } from 'lucide-svelte';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import { onMount } from 'svelte';
   import type { PageData } from './$types';
 

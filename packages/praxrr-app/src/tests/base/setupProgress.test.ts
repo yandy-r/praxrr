@@ -1,20 +1,20 @@
 import { assertEquals, assertExists, assertThrows } from '@std/assert';
 import type { RequestEvent } from '@sveltejs/kit';
 import { BaseTest, type TestContext } from './BaseTest.ts';
-import { assertSafeArrUrl } from '$arr/urlSafety.ts';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { setupStateQueries, type WizardStep } from '$db/queries/setupState.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries, type DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { arrSyncQueries, type QualityProfilesSyncData } from '$db/queries/arrSync.ts';
+import { assertSafeArrUrl } from '#arr/urlSafety.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { setupStateQueries, type WizardStep } from '#db/queries/setupState.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries, type DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { arrSyncQueries, type QualityProfilesSyncData } from '#db/queries/arrSync.ts';
 import {
   assertSetupInProgress,
   getSetupProgress,
   resolveResumeStep,
   resolveSetupChecklist,
   resolveWizardRedirect,
-} from '$server/setup/progress.ts';
+} from '#server/setup/progress.ts';
 
 type Restore = () => void;
 

@@ -19,10 +19,10 @@ import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import type { components } from '$api/v1.d.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import type { components } from '#api/v1.d.ts';
 
 // Fixed ports that parser tests bind concurrently under `--parallel`: the Go parsers in the
 // route tests (58129-58131), plus the fixed-port stubs in simulateScoreRoute (57129) and the
@@ -44,7 +44,7 @@ async function createUnreservedParserStub(): ReturnType<typeof createParserStub>
 // shared and racy across files; pin this worker's own `config.parserUrl` instead of writing
 // PARSER_HOST/PARSER_PORT. Must run before the parser client singleton is first used.
 const parserState = await createUnreservedParserStub();
-const { config } = await import('$config');
+const { config } = await import('#config');
 const parserStubUrl = `http://127.0.0.1:${parserState.port}`;
 Object.defineProperty(config, 'parserUrl', { get: () => parserStubUrl, configurable: true });
 
@@ -56,13 +56,13 @@ const PCD_SCHEMA_SQL = Deno.readTextFileSync(PCD_SCHEMA_SQL_PATH);
 
 // --- dynamic imports (after config.parserUrl is pinned to this file's parser stub) ---
 const impactRouteModule = await import('../../routes/api/v1/simulate/impact/+server.ts');
-const parserClientModule = await import('$lib/server/utils/arr/parser/client.ts');
-const { setCache, deleteCache } = await import('$pcd/database/registry.ts');
-const { databaseInstancesQueries } = await import('$db/queries/databaseInstances.ts');
-const { parsedReleaseCacheQueries } = await import('$db/queries/parsedReleaseCache.ts');
-const { patternMatchCacheQueries } = await import('$db/queries/patternMatchCache.ts');
+const parserClientModule = await import('#lib/server/utils/arr/parser/client.ts');
+const { setCache, deleteCache } = await import('#pcd/database/registry.ts');
+const { databaseInstancesQueries } = await import('#db/queries/databaseInstances.ts');
+const { parsedReleaseCacheQueries } = await import('#db/queries/parsedReleaseCache.ts');
+const { patternMatchCacheQueries } = await import('#db/queries/patternMatchCache.ts');
 // Value import needed to patch the prototype (mirrors resolvedConfigApi.test.ts).
-const { PCDCache: PCDCacheClass } = await import('$pcd/index.ts');
+const { PCDCache: PCDCacheClass } = await import('#pcd/index.ts');
 
 interface ParseStubResponse {
   title: string;

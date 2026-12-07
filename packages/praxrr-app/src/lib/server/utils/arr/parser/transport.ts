@@ -6,7 +6,7 @@
  * ceiling. Busy `503` retries honor `Retry-After`.
  */
 
-import { config } from '$config';
+import { config } from '#config';
 import { BaseHttpClient } from '../../http/client.ts';
 import type { HttpError } from '../../http/types.ts';
 import {

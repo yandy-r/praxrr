@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { buildDependencyGraph, isNodeKind, pcdManager } from '$pcd/index.ts';
-import type { GraphArrType, NodeKind } from '$pcd/index.ts';
+import type { components } from '#api/v1.d.ts';
+import { buildDependencyGraph, isNodeKind, pcdManager } from '#pcd/index.ts';
+import type { GraphArrType, NodeKind } from '#pcd/index.ts';
 import { isGraphArrType, mapGraphErrorToResponse, sanitizeBigInts } from './shared.ts';
 
 type DependencyGraphResponse = components['schemas']['DependencyGraphResponse'];

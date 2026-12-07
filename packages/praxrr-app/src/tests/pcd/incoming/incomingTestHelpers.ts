@@ -8,16 +8,16 @@
  * `PRAXRR_SCHEMA_LOCAL_PATH`, exactly as a real pull's `syncDependencies` would resolve it.
  */
 
-import { db } from '$db/db.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import type { ConflictStrategy } from '$pcd/conflicts/autoAlign/types.ts';
-import { logger } from '$logger/logger.ts';
-import { getCache, deleteCache } from '$pcd/database/registry.ts';
-import * as customFormats from '$pcd/entities/customFormats/index.ts';
-import { processDependencies } from '$pcd/git/dependencies.ts';
-import { withUserOpAction } from '$pcd/ops/actionContext.ts';
-import { importBaseOps } from '$pcd/ops/importBaseOps.ts';
-import { compile } from '$pcd/database/compiler.ts';
+import { db } from '#db/db.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import type { ConflictStrategy } from '#pcd/conflicts/autoAlign/types.ts';
+import { logger } from '#logger/logger.ts';
+import { getCache, deleteCache } from '#pcd/database/registry.ts';
+import * as customFormats from '#pcd/entities/customFormats/index.ts';
+import { processDependencies } from '#pcd/git/dependencies.ts';
+import { withUserOpAction } from '#pcd/ops/actionContext.ts';
+import { importBaseOps } from '#pcd/ops/importBaseOps.ts';
+import { compile } from '#pcd/database/compiler.ts';
 
 const SCHEMA_ENV = 'PRAXRR_SCHEMA_LOCAL_PATH';
 const SCHEMA_PACKAGE_PATH = new URL('../../../../../praxrr-schema', import.meta.url).pathname;

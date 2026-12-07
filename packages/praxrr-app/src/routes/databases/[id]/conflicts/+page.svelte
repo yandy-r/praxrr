@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { page } from '$stores/page';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import Button from '$ui/button/Button.svelte';
+  import { page } from '#stores/page.ts';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import Button from '#ui/button/Button.svelte';
   import { enhance } from '$app/forms';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import { Fingerprint, AlertTriangle, Check, HeartHandshake, HandMetal } from 'lucide-svelte';
-  import Table from '$ui/table/Table.svelte';
-  import type { Column } from '$ui/table/types';
-  import { getPersistentSearchStore, type SearchStore } from '$lib/client/stores/search';
+  import Table from '#ui/table/Table.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import { getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

@@ -1,16 +1,16 @@
 // T5: edge cases of the incoming preview service.
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import * as customFormats from '$pcd/entities/customFormats/index.ts';
-import { previewIncoming } from '$pcd/incoming/preview.ts';
-import { IncomingPreviewError } from '$pcd/incoming/types.ts';
-import { withUserOpAction } from '$pcd/ops/actionContext.ts';
-import { getCache } from '$pcd/database/registry.ts';
-import { pcdManager } from '$pcd/index.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import * as customFormats from '#pcd/entities/customFormats/index.ts';
+import { previewIncoming } from '#pcd/incoming/preview.ts';
+import { IncomingPreviewError } from '#pcd/incoming/types.ts';
+import { withUserOpAction } from '#pcd/ops/actionContext.ts';
+import { getCache } from '#pcd/database/registry.ts';
+import { pcdManager } from '#pcd/index.ts';
 import { migratedTest } from '../snapshots/rollbackTestHelpers.ts';
 import {
   cfYaml,

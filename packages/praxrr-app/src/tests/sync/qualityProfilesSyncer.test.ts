@@ -1,7 +1,7 @@
 import { assert, assertEquals } from '@std/assert';
-import { HttpError } from '$http/types.ts';
-import { QualityProfileSyncer } from '$sync/qualityProfiles/syncer.ts';
-import type { PcdQualityProfile } from '$sync/qualityProfiles/transformer.ts';
+import { HttpError } from '#http/types.ts';
+import { QualityProfileSyncer } from '#sync/qualityProfiles/syncer.ts';
+import type { PcdQualityProfile } from '#sync/qualityProfiles/transformer.ts';
 
 function createProfile(name: string): PcdQualityProfile {
   return {

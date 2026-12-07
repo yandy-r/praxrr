@@ -1,5 +1,5 @@
-import type { CookieSecureMode, SessionRequestContext, SessionTransport } from '$shared/security/types.ts';
-import { firstForwardedValue } from '$http/forwardedHeader.ts';
+import type { CookieSecureMode, SessionRequestContext, SessionTransport } from '#shared/security/types.ts';
+import { firstForwardedValue } from '#http/forwardedHeader.ts';
 
 /** Request-derived signals needed to classify transport without a live event (unit-testable). */
 export interface SessionTransportInfo {

@@ -6,8 +6,8 @@
  */
 
 import { assertEquals, assertThrows } from '@std/assert';
-import { evaluateOidcAllowlist, parseOidcAllowlist } from '$auth/oidcAllowlist.ts';
-import { decodeIdToken, verifyIdToken } from '$auth/oidc.ts';
+import { evaluateOidcAllowlist, parseOidcAllowlist } from '#auth/oidcAllowlist.ts';
+import { decodeIdToken, verifyIdToken } from '#auth/oidc.ts';
 
 // --- parse -------------------------------------------------------------------------------------
 

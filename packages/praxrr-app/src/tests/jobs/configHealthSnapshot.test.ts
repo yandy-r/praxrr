@@ -1,28 +1,28 @@
 import { assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { configHealthNotificationStateQueries } from '$db/queries/configHealthNotificationState.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
-import { configHealthSnapshotsQueries } from '$db/queries/configHealthSnapshots.ts';
-import { notificationHistoryQueries } from '$db/queries/notificationHistory.ts';
-import { notificationServicesQueries } from '$db/queries/notificationServices.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { configHealthNotificationStateQueries } from '#db/queries/configHealthNotificationState.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
+import { configHealthSnapshotsQueries } from '#db/queries/configHealthSnapshots.ts';
+import { notificationHistoryQueries } from '#db/queries/notificationHistory.ts';
+import { notificationServicesQueries } from '#db/queries/notificationServices.ts';
 // Side-effect import registers the 'config-health.snapshot' handler.
-import { configHealthSnapshotHandlerDeps, snapshotInstance } from '$jobs/handlers/configHealthSnapshot.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobHandler, JobQueueRecord } from '$jobs/queueTypes.ts';
-import { assessHealthDegradation, type HealthDegradedEvent } from '$lib/server/health/degradation.ts';
-import { notificationManager } from '$lib/server/notifications/NotificationManager.ts';
-import { DiscordNotifier } from '$lib/server/notifications/notifiers/discord/DiscordNotifier.ts';
-import { NotificationTypes } from '$lib/server/notifications/types.ts';
+import { configHealthSnapshotHandlerDeps, snapshotInstance } from '#jobs/handlers/configHealthSnapshot.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobHandler, JobQueueRecord } from '#jobs/queueTypes.ts';
+import { assessHealthDegradation, type HealthDegradedEvent } from '#lib/server/health/degradation.ts';
+import { notificationManager } from '#lib/server/notifications/NotificationManager.ts';
+import { DiscordNotifier } from '#lib/server/notifications/notifiers/discord/DiscordNotifier.ts';
+import { NotificationTypes } from '#lib/server/notifications/types.ts';
 import {
   CONFIG_HEALTH_ENGINE_VERSION,
   type CriterionResult,
   type HealthArrType,
   type HealthBand,
   type HealthReport,
-} from '$shared/health/index.ts';
+} from '#shared/health/index.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path and run the full

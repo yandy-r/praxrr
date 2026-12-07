@@ -15,7 +15,7 @@
  *  - `graph/edges.ts` (E1/E2 reverse)     -> both
  */
 
-import type { PCDCache } from '$pcd/database/cache.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
 
 /** Orderable columns for the custom-format dependent-scores enumeration. */
 export type CustomFormatDependentScoreOrderColumn = 'quality_profile_name' | 'custom_format_name' | 'arr_type';

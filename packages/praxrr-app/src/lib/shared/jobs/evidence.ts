@@ -7,7 +7,7 @@
  *
  * Safety model: {@link SafeJobEvidence} is safe BY CONSTRUCTION. `failure.message`
  * and `recovery` are pre-authored copy looked up by a closed {@link JobFailureCode}
- * (see `$jobs/evidence.ts` `FAILURE_COPY`); raw exception text, Arr/HTTP response
+ * (see `#jobs/evidence.ts` `FAILURE_COPY`); raw exception text, Arr/HTTP response
  * bodies, credentials, hostnames, and stack traces never enter this record — they
  * are logged through the sanitized logger boundary only.
  */

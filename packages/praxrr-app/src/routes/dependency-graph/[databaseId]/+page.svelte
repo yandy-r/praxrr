@@ -2,10 +2,10 @@
   import { onMount } from 'svelte';
   import { browser } from '$app/env';
   import { goto } from '$app/navigation';
-  import { page } from '$stores/page';
-  import type { components } from '$api/v1.d.ts';
-  import { alertStore } from '$alerts/store';
-  import { NODE_META } from '$ui/graph/nodeStyles.ts';
+  import { page } from '#stores/page.ts';
+  import type { components } from '#api/v1.d.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { NODE_META } from '#ui/graph/nodeStyles.ts';
   import AdjacencyTable from './AdjacencyTable.svelte';
   import type { PageData } from './$types';
 

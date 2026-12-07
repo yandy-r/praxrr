@@ -5,16 +5,16 @@
 
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { parseWithCacheBatch, isParserHealthy, matchPatternsBatch } from '$lib/server/utils/arr/parser/index.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { parseWithCacheBatch, isParserHealthy, matchPatternsBatch } from '#lib/server/utils/arr/parser/index.ts';
 import {
   getAllConditionsForEvaluation,
   evaluateCustomFormat,
   evaluateCustomFormatWithoutParse,
   getParsedInfo,
   extractAllPatterns,
-} from '$pcd/entities/customFormats/index.ts';
-import type { components } from '$api/v1.d.ts';
+} from '#pcd/entities/customFormats/index.ts';
+import type { components } from '#api/v1.d.ts';
 
 type EvaluateRequest = components['schemas']['EvaluateRequest'];
 type EvaluateResponse = components['schemas']['EvaluateResponse'];

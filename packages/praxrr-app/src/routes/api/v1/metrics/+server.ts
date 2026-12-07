@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { config } from '$config';
-import { collectMetrics } from '$lib/server/metrics/collect.ts';
+import { config } from '#config';
+import { collectMetrics } from '#lib/server/metrics/collect.ts';
 
 /**
  * GET /api/v1/metrics — Prometheus text exposition (format version 0.0.4).

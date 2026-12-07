@@ -15,20 +15,20 @@
  * See docs/internal/archive/plans/drift-detection/design.md §4.
  */
 
-import { logger } from '$logger/logger.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { getCache } from '$pcd/database/registry.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
-import type { ArrType } from '$arr/types.ts';
-import { generatePreview } from '$sync/preview/orchestrator.ts';
-import type { GeneratePreviewInput, GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import { registerPreviewCreateAttempt } from '$sync/preview/limits.ts';
-import { SYNC_SECTION_ORDER, resolveSyncSectionAvailability, type SyncArrType } from '$sync/mappings.ts';
-import type { SectionType } from '$sync/types.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import type { EntityChange, SyncPreviewArrType, SyncPreviewSection } from '$sync/preview/types.ts';
+import { logger } from '#logger/logger.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { getCache } from '#pcd/database/registry.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import type { ArrType } from '#arr/types.ts';
+import { generatePreview } from '#sync/preview/orchestrator.ts';
+import type { GeneratePreviewInput, GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import { registerPreviewCreateAttempt } from '#sync/preview/limits.ts';
+import { SYNC_SECTION_ORDER, resolveSyncSectionAvailability, type SyncArrType } from '#sync/mappings.ts';
+import type { SectionType } from '#sync/types.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import type { EntityChange, SyncPreviewArrType, SyncPreviewSection } from '#sync/preview/types.ts';
 import type { DriftCategory, DriftEntityChange, HeartbeatResult, InstanceDriftResult } from './types.ts';
 
 const SOURCE = 'DriftCheck';

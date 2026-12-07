@@ -3,14 +3,14 @@ title: Tables & Lists
 description: 'Data table and list components: sortable tables, expandable rows, reorderable lists, and per-row action buttons.'
 ---
 
-This category covers the reusable data-display components for tabular and list content: sortable tables, expandable detail rows, drag-and-drop reordering, and compact per-row action buttons. All components live under `$ui/` (source: `packages/praxrr-app/src/lib/client/ui/`).
+This category covers the reusable data-display components for tabular and list content: sortable tables, expandable detail rows, drag-and-drop reordering, and compact per-row action buttons. All components live under `#ui/` (source: `packages/praxrr-app/src/lib/client/ui/`).
 
 ## Column, SortState & SortDirection (types)
 
 Shared TypeScript type module that defines the column contract and sort state consumed by `Table` and `ExpandableTable`. Import these types to build strongly-typed column definitions.
 
 ```svelte
-import type {(Column, SortState, SortDirection)} from '$ui/table/types';
+import type {(Column, SortState, SortDirection)} from '#ui/table/types';
 ```
 
 | Prop                          | Type                                                                   | Default              | Required | Description                                                                                     |
@@ -33,7 +33,7 @@ import type {(Column, SortState, SortDirection)} from '$ui/table/types';
 ### Usage
 
 ```ts
-import type { Column, SortState } from '$ui/table/types';
+import type { Column, SortState } from '#ui/table/types';
 
 const columns: Column<Row>[] = [
   { key: 'name', header: 'Name', sortable: true },
@@ -52,7 +52,7 @@ const initialSort: SortState = { key: 'name', direction: 'asc' };
 A generic, sortable data table (Svelte 5, generic over `T extends object`) with per-column custom cell rendering, click-to-sort headers, row click / row href navigation, progressive lazy loading, and an optional responsive mobile card layout.
 
 ```svelte
-import Table from '$ui/table/Table.svelte';
+import Table from '#ui/table/Table.svelte';
 ```
 
 | Prop            | Type                                                     | Default               | Required | Description                                                                                                                      |
@@ -75,8 +75,8 @@ import Table from '$ui/table/Table.svelte';
 
 ```svelte
 <script>
-  import Table from '$ui/table/Table.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
   import { Trash2 } from 'lucide-svelte';
 </script>
 
@@ -106,7 +106,7 @@ import Table from '$ui/table/Table.svelte';
 A sortable data table (generic over `T extends object`) that adds expandable detail rows toggled by a chevron button or row click, with per-row expand disabling, configurable chevron position, and a responsive mobile card layout. Requires a stable row id.
 
 ```svelte
-import ExpandableTable from '$ui/table/ExpandableTable.svelte';
+import ExpandableTable from '#ui/table/ExpandableTable.svelte';
 ```
 
 | Prop                | Type                            | Default               | Required | Description                                                                                                          |
@@ -131,7 +131,7 @@ import ExpandableTable from '$ui/table/ExpandableTable.svelte';
 
 ```svelte
 <script>
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
 </script>
 
 <ExpandableTable
@@ -156,7 +156,7 @@ import ExpandableTable from '$ui/table/ExpandableTable.svelte';
 ### Variants & Notes
 
 - Desktop table vs mobile card layout; `chevronPosition` left/right; `compact`; `flushExpanded` layout modifier; expandable vs per-row-disabled expansion.
-- Uses `lucide-svelte` icons (`ChevronUp`/`ChevronDown` for the expand toggle; `ArrowUp`/`ArrowDown`/`ArrowUpDown` for sort indicators) and the shared `$ui/button/Button` component for the chevron toggle (`size='xs'`).
+- Uses `lucide-svelte` icons (`ChevronUp`/`ChevronDown` for the expand toggle; `ArrowUp`/`ArrowDown`/`ArrowUpDown` for sort indicators) and the shared `#ui/button/Button` component for the chevron toggle (`size='xs'`).
 - Unlike `Table`, cells are rendered exclusively through the `cell` slot — `Column.cell` functions are not invoked here.
 - Sort supports `sortComparator` / `sortAccessor` / key-path with case-insensitive string, numeric, boolean, and Date-aware comparison. Sort cycles asc → desc → cleared.
 - Columns with `hideOnMobile` are dropped from the mobile card view.
@@ -166,7 +166,7 @@ import ExpandableTable from '$ui/table/ExpandableTable.svelte';
 A drag-and-drop reorderable vertical list (generic over `T`) that renders each item via a default slot and emits the reordered array live during dragging, with a sensitivity dead-zone to reduce flicker. Focused rows can also be moved with Alt+ArrowUp and Alt+ArrowDown.
 
 ```svelte
-import ReorderableList from '$ui/table/ReorderableList.svelte';
+import ReorderableList from '#ui/table/ReorderableList.svelte';
 ```
 
 | Prop          | Type                            | Default | Required | Description                                                                                                                 |
@@ -180,7 +180,7 @@ import ReorderableList from '$ui/table/ReorderableList.svelte';
 
 ```svelte
 <script>
-  import ReorderableList from '$ui/table/ReorderableList.svelte';
+  import ReorderableList from '#ui/table/ReorderableList.svelte';
 
   let demoReorderItems = [
     { id: 1, label: 'First' },
@@ -225,14 +225,14 @@ import ReorderableList from '$ui/table/ReorderableList.svelte';
 - Gap widens from `space-y-4` to `space-y-6` during drag; the dragged item is styled with `scale-95 opacity-50`.
 - Each item wrapper is draggable with a `cursor-move` handle over the whole row.
 - Dragging near the top/bottom 50px of the container jumps the item to the first/last position.
-- Reordering happens continuously during `dragover` (not only on drop), so `onReorder` can fire multiple times per drag. Drag and keyboard moves share `moveItem` from `$ui/table/reorder.ts`, which returns the original array (and skips `onReorder`) for out-of-range or no-op moves.
+- Reordering happens continuously during `dragover` (not only on drop), so `onReorder` can fire multiple times per drag. Drag and keyboard moves share `moveItem` from `#ui/table/reorder.ts`, which returns the original array (and skips `onReorder`) for out-of-range or no-op moves.
 
 ## TableActionButton
 
 A compact square icon-only button intended for table row actions, with neutral/danger/accent hover styling, two sizes, and optional click-propagation stopping.
 
 ```svelte
-import TableActionButton from '$ui/table/TableActionButton.svelte';
+import TableActionButton from '#ui/table/TableActionButton.svelte';
 ```
 
 | Prop              | Type                                | Default     | Required | Description                                                                                                |
@@ -249,7 +249,7 @@ import TableActionButton from '$ui/table/TableActionButton.svelte';
 
 ```svelte
 <script>
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
   import { Trash2 } from 'lucide-svelte';
 
   function handleDelete() {

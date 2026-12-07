@@ -1,8 +1,8 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import { clickOutside } from '$lib/client/utils/clickOutside';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import FormInput from '$ui/form/FormInput.svelte';
+  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import FormInput from '#ui/form/FormInput.svelte';
 
   type Option = {
     value: string;

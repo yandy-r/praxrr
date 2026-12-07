@@ -1,10 +1,10 @@
 import type { Actions, RequestEvent } from '@sveltejs/kit';
 import { fail } from '@sveltejs/kit';
-import { config } from '$config';
-import { logger } from '$logger/logger.ts';
-import { enqueueJob } from '$lib/server/jobs/queueService.ts';
-import { buildJobDisplayName } from '$lib/server/jobs/display.ts';
-import { BackupRestoreError, isValidBackupFilename, stageRestore } from '$server/backups/restore.ts';
+import { config } from '#config';
+import { logger } from '#logger/logger.ts';
+import { enqueueJob } from '#lib/server/jobs/queueService.ts';
+import { buildJobDisplayName } from '#lib/server/jobs/display.ts';
+import { BackupRestoreError, isValidBackupFilename, stageRestore } from '#server/backups/restore.ts';
 
 interface BackupFile {
   filename: string;

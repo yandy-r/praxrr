@@ -1,13 +1,13 @@
 import { fail } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
-import { logger } from '$logger/logger.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredentials.ts';
+import { logger } from '#logger/logger.ts';
 import {
   encryptArrInstanceApiKey,
   deriveArrInstanceApiKeyFingerprint,
-} from '$server/utils/encryption/arr-credentials.ts';
-import { getAllArrCredentialKeyVersions } from '$server/utils/encryption/keys.ts';
-import { parseOptionalAbsoluteHttpUrl } from '$utils/validation/url.ts';
+} from '#server/utils/encryption/arr-credentials.ts';
+import { getAllArrCredentialKeyVersions } from '#server/utils/encryption/keys.ts';
+import { parseOptionalAbsoluteHttpUrl } from '#utils/validation/url.ts';
 import { assertSafeArrUrl } from './urlSafety.ts';
 import { detectArrVersionBestEffort } from './instanceCompatibility.ts';
 

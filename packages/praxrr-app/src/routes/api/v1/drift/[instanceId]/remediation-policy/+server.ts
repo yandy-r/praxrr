@@ -1,14 +1,14 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
-import { publishDriftRowUpdated } from '$lib/server/events/publish.ts';
-import { logger } from '$logger/logger.ts';
-import type { DriftRemediationMode, DriftRemediationPolicy } from '$sync/drift/types.ts';
-import { getUnsupportedSyncSectionReason } from '$sync/mappings.ts';
-import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '$sync/preview/limits.ts';
-import { isSyncPreviewArrType, type SyncPreviewArrType, type SyncPreviewSection } from '$sync/preview/types.ts';
+import type { components } from '#api/v1.d.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
+import { publishDriftRowUpdated } from '#lib/server/events/publish.ts';
+import { logger } from '#logger/logger.ts';
+import type { DriftRemediationMode, DriftRemediationPolicy } from '#sync/drift/types.ts';
+import { getUnsupportedSyncSectionReason } from '#sync/mappings.ts';
+import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '#sync/preview/limits.ts';
+import { isSyncPreviewArrType, type SyncPreviewArrType, type SyncPreviewSection } from '#sync/preview/types.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 type DriftRemediationPolicyResponse = components['schemas']['DriftRemediationPolicy'];

@@ -1,16 +1,16 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import type { AuthPrincipal } from '$auth/principal.ts';
-import type { SectionType } from '$lib/server/sync/types.ts';
-import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '$lib/server/sync/preview/limits.ts';
+import type { components } from '#api/v1.d.ts';
+import type { AuthPrincipal } from '#auth/principal.ts';
+import type { SectionType } from '#lib/server/sync/types.ts';
+import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '#lib/server/sync/preview/limits.ts';
 import {
   applyReviewedPreview,
   type ApplyReviewedPreviewOutcome,
   checkApplyPreviewSnapshot,
   DEFAULT_SYNC_PREVIEW_APPLY_DEPENDENCIES,
   type SyncPreviewApplyDependencies,
-} from '$lib/server/sync/preview/apply.ts';
+} from '#lib/server/sync/preview/apply.ts';
 
 export type { SyncPreviewApplyDependencies };
 

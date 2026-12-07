@@ -1,5 +1,5 @@
 import { error, type RequestHandler } from '@sveltejs/kit';
-import { config } from '$config';
+import { config } from '#config';
 
 /**
  * GET /api/backups/download/{filename}

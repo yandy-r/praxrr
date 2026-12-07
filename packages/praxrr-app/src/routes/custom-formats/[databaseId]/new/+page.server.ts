@@ -1,9 +1,9 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import * as customFormatQueries from '$pcd/entities/customFormats/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import * as customFormatQueries from '#pcd/entities/customFormats/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
 
 export const load: ServerLoad = ({ params }) => {
   const { databaseId } = params;

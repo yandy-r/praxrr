@@ -1,11 +1,11 @@
 import { assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { compile, invalidate } from '$pcd/database/compiler.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { overrideConflict } from '$pcd/conflicts/override.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { compile, invalidate } from '#pcd/database/compiler.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { overrideConflict } from '#pcd/conflicts/override.ts';
 
 /**
  * A failed conflict override used to leave the user op `dropped` (and the conflict

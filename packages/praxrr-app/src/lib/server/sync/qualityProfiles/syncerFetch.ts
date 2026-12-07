@@ -3,12 +3,12 @@
  */
 
 import type { SyncEntityOutcome } from '../types.ts';
-import type { ProfileSelection } from '$db/queries/arrSync.ts';
-import { arrNamespaceQueries } from '$db/queries/arrNamespaces.ts';
-import { type TrashGuideSyncQualityProfileSourceHydration, trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
-import { getCache, getCachedDatabaseIds } from '$pcd/index.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { logger } from '$logger/logger.ts';
+import type { ProfileSelection } from '#db/queries/arrSync.ts';
+import { arrNamespaceQueries } from '#db/queries/arrNamespaces.ts';
+import { type TrashGuideSyncQualityProfileSourceHydration, trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
+import { getCache, getCachedDatabaseIds } from '#pcd/index.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { logger } from '#logger/logger.ts';
 import { getNamespaceSuffix, getTrashGuideNamespaceSuffix } from '../namespace.ts';
 import { planTrashNamespaces, resolveTrashSourceProfiles, type TrashSourceResolution } from '../trashSourceProfiles.ts';
 import { fetchCustomFormatFromPcd } from '../customFormats/transformer.ts';

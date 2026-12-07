@@ -3,22 +3,22 @@
   import { enhance } from '$app/forms';
   import { Save, Wifi, Trash2, Eraser, Loader2, Eye, EyeOff, Copy } from 'lucide-svelte';
   import CleanupModal from './CleanupModal.svelte';
-  import { alertStore } from '$alerts/store';
-  import { isDirty, initEdit, update, current, clear, markClean } from '$lib/client/stores/dirty';
-  import { isValidExternalUrl } from '$lib/client/validation/arrUrls.ts';
-  import type { ArrInstance } from '$db/queries/arrInstances.ts';
-  import { page } from '$stores/page';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
-  import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
-  import TagInput from '$ui/form/TagInput.svelte';
-  import { ARR_CONNECTION_DETAILS } from '$shared/disclosure/sectionKeys.ts';
-  import type { SectionModeMap } from '$shared/disclosure/sectionKeys.ts';
-  import Modal from '$ui/modal/Modal.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import { isDirty, initEdit, update, current, clear, markClean } from '#lib/client/stores/dirty.ts';
+  import { isValidExternalUrl } from '#lib/client/validation/arrUrls.ts';
+  import type { ArrInstance } from '#db/queries/arrInstances.ts';
+  import { page } from '#stores/page.ts';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
+  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
+  import TagInput from '#ui/form/TagInput.svelte';
+  import { ARR_CONNECTION_DETAILS } from '#shared/disclosure/sectionKeys.ts';
+  import type { SectionModeMap } from '#shared/disclosure/sectionKeys.ts';
+  import Modal from '#ui/modal/Modal.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
   import {
     ARR_APP_OPTIONS,
     isArrAppType,
@@ -27,7 +27,7 @@
     type ArrAppType,
     type ArrSyncSurface,
     type ArrWorkflowSurface,
-  } from '$shared/arr/capabilities.ts';
+  } from '#shared/arr/capabilities.ts';
 
   // Props
   export let mode: 'create' | 'edit';

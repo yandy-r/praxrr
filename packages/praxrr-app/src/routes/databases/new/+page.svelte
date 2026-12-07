@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Database, Sparkles } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Card from '$ui/card/Card.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Card from '#ui/card/Card.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
 </script>
 
 <svelte:head>

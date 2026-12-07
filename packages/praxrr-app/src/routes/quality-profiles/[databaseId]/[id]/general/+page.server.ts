@@ -1,12 +1,12 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-import { getRadarrLanguages } from '$lib/server/sync/mappings.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { logger } from '$logger/logger.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
+import { getRadarrLanguages } from '#lib/server/sync/mappings.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { logger } from '#logger/logger.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId, id } = params;

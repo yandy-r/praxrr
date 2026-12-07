@@ -4,8 +4,8 @@
  */
 
 import { db } from '../db.ts';
-import { GENERIC_SYNC_ERROR_TEXT, toSafeSyncErrorText } from '$sync/syncHistoryFailure.ts';
-import type { SectionType } from '$lib/server/sync/types.ts';
+import { GENERIC_SYNC_ERROR_TEXT, toSafeSyncErrorText } from '#sync/syncHistoryFailure.ts';
+import type { SectionType } from '#lib/server/sync/types.ts';
 import type { ReviewedSyncClaim } from './arrSyncTypes.ts';
 
 export type SyncStatus = 'idle' | 'pending' | 'in_progress' | 'failed';
