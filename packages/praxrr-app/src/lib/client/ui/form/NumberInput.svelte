@@ -21,7 +21,6 @@
   export let responsive: boolean = false;
   export let onchange: ((value: number) => void) | undefined = undefined;
   export let onMinBlocked: (() => void) | undefined = undefined;
-  export let onMaxBlocked: (() => void) | undefined = undefined;
   // Humanized field name for the icon-only spinner buttons' accessible names.
   $: labelOrName = name
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -88,10 +87,7 @@
   // Increment/decrement handlers
   function increment() {
     const currentValue = value ?? min ?? 0;
-    if (max !== undefined && currentValue >= max) {
-      onMaxBlocked?.();
-      return;
-    }
+    if (max !== undefined && currentValue >= max) return;
     updateValue(clampToBounds(currentValue + step, min, max));
   }
 

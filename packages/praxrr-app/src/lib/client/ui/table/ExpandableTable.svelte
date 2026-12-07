@@ -13,7 +13,6 @@
   export let emptyMessage: string = 'No data available';
   export let defaultSort: SortState | null = null;
   export let flushExpanded: boolean = false;
-  export let flushBottom: boolean = false;
   export let expandedRows: Set<string | number> = new Set();
   export let chevronPosition: 'left' | 'right' = 'right';
   export let expandOnRowClick: boolean = true;
@@ -246,11 +245,7 @@
   </div>
 {:else}
   <!-- Desktop Table Layout -->
-  <div
-    class="overflow-x-auto rounded-xl border border-neutral-300 dark:border-neutral-700/60 {flushBottom
-      ? 'rounded-b-none border-b-0'
-      : ''}"
-  >
+  <div class="overflow-x-auto rounded-xl border border-neutral-300 dark:border-neutral-700/60">
     <table class="w-full">
       <thead class="border-b border-neutral-300 bg-neutral-50 dark:border-neutral-700/60 dark:bg-neutral-800/50">
         <tr>
