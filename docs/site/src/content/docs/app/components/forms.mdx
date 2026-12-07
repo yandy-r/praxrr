@@ -570,6 +570,7 @@ import MaskedApiKey from '$ui/form/MaskedApiKey.svelte';
 
 - With/without value (a `noValueLabel` state); reveal auto-hide vs. manual (`revealTimeoutMs=0`).
 - Copy uses `navigator.clipboard.writeText`; it fails gracefully with an error status if unavailable or the value is empty. Timers are cleared on destroy, and it auto-hides if it becomes non-interactive while revealed.
+- Status messages clear on fixed timers: 2,000 ms for a successful copy or a clipboard write error, and 1,500 ms for reveal/hide notices and missing-value errors.
 - Button label text is hardcoded (`Reveal`/`Hide`/`Copy`) in the markup; `revealLabel`/`hideLabel`/`copyLabel` drive the `aria-label`/`title` only.
 
 ## CronInput
