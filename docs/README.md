@@ -11,52 +11,47 @@ Welcome to the praxrr documentation for Arr-family workflows and implementation 
 
 ## Documentation Map
 
-- **api/**
+A hand-maintained index of the `docs/` tree. Update it when you add, move or
+delete a top-level doc or folder.
+
+### Start here
+
+- [Praxrr Architecture](ARCHITECTURE.md): high-level system overview.
+- [Development](DEVELOPMENT.md): local setup, tasks and tooling.
+- [Contributing to Praxrr](CONTRIBUTING.md): workflow and conventions.
+
+### Reference
+
+- [api/](api/README.md): API v1 docs.
   - [Authentication](api/authentication.md)
   - [Endpoint Reference (`/api/v1`)](api/endpoints.md)
   - [Error Semantics](api/errors.md)
-  - [API Documentation](api/README.md)
-  - **v1/**
-    - **paths/**
-    - **schemas/**
-- **architecture/**
-  - [Architecture Components](architecture/components.md)
-  - [Architecture Data Flow](architecture/data-flow.md)
-  - [Architecture Overview](architecture/overview.md)
-  - [Plugin System Architecture](architecture/plugins.md)
-- [Praxrr Architecture](ARCHITECTURE.md)
-- [Contributing to Praxrr](CONTRIBUTING.md)
-- [Development](DEVELOPMENT.md)
-- **features/**
+  - `api/v1/`: OpenAPI source (`openapi.yaml`, `paths/`, `schemas/`).
+- [architecture/](architecture/overview.md): system design.
+  - [Overview](architecture/overview.md)
+  - [Components](architecture/components.md)
+  - [Data Flow](architecture/data-flow.md)
+  - [Plugin System](architecture/plugins.md)
+- [features/](features/README.md): feature guides.
+  - [Command Palette](features/command-palette.md)
   - [Entity Testing](features/entity-testing.md)
   - [Link, Bridge, Sync](features/link-bridge-sync.md)
+  - [Local Overrides](features/local-overrides.md)
   - [Plugin Management](features/plugin-management.md)
   - [Portable Import/Export](features/portable-import-export.md)
+  - [Progressive Disclosure](features/progressive-disclosure.md)
   - [TRaSH Guide Sync](features/trash-guide-sync.md)
-  - [Feature Guides](features/README.md)
-- **ideas/**
-  - [Adaptive Backoff](ideas/adaptive-backoff.md)
-- **internal/archive/plans/**
-  - [Archived planning docs](internal/archive/plans/) (shipped-feature plans, kept for history)
-- [praxrr Documentation](README.md)
-- **todo/**
-  - [Serialize / Deserialize Layer + Clone](todo/clone-and-portable-entities.md)
-  - [Component Check](todo/component-check.md)
-  - [Conflict Resolution Testing](todo/conflict-testing.md)
-  - [Op Splitting Checklist](todo/op-splitting-checklist.md)
 
-## Recently Updated
+### Docs site
 
-- [Link, Bridge, Sync](features/link-bridge-sync.md) - _2026-10-19_
-- [Endpoint Reference (`/api/v1`)](api/endpoints.md) - _2026-10-19_
-- [praxrr Documentation](README.md) - _2026-10-19_
-- [Plugin Management](features/plugin-management.md) - _2026-07-12_
-- [Plugin System Architecture](architecture/plugins.md) - _2026-07-12_
-- [TRaSH Guide Sync](features/trash-guide-sync.md) - _2026-02-27_
-- [Portable Import/Export](features/portable-import-export.md) - _2026-02-20_
-- [Entity Testing](features/entity-testing.md) - _2026-02-20_
-- [Error Semantics](api/errors.md) - _2026-02-20_
-- [Feature Guides](features/README.md) - _2026-02-20_
-- [Authentication](api/authentication.md) - _2026-02-20_
-- [Architecture Data Flow](architecture/data-flow.md) - _2026-02-20_
-- [API Documentation](api/README.md) - _2026-02-20_
+- `site/`: source for the published documentation site (Astro). User-facing
+  pages live in `site/src/content/docs/`.
+
+### Internal and historical
+
+- `internal/`: design notes and plans for in-progress or recent work.
+- [internal/archive/](internal/archive/README.md): plans for shipped features,
+  kept for history and not maintained.
+- `internal-docs/`: investigation write-ups and design notes.
+- `ideas/`: early ideas that are not planned yet, such as
+  [Adaptive Backoff](ideas/adaptive-backoff.md).
