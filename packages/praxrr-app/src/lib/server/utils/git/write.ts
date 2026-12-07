@@ -533,13 +533,15 @@ const COMMIT_ID_PATTERN = /^[0-9a-f]{40}([0-9a-f]{24})?$/i;
 /**
  * Hard-reset the working tree and current branch to a specific commit (discards local changes).
  * Only full object ids are accepted so a stored value can never be interpreted as an option or ref.
+ * The trailing `--` marks `commit` as a revision, not a path. `--end-of-options` is not used here:
+ * git 2.43 (Ubuntu 24.04) rejects it after `--hard` in `git reset`.
  */
 export async function resetToCommit(repoPath: string, commit: string): Promise<void> {
   if (!COMMIT_ID_PATTERN.test(commit)) {
     throw new Error('Refusing to reset: not a full commit id');
   }
   await assertGitRepositoryRoot(repoPath);
-  await execGit(['reset', '--hard', '--end-of-options', commit], repoPath);
+  await execGit(['reset', '--hard', commit, '--'], repoPath);
   await execGit(['clean', '-fdx'], repoPath);
 }
 
