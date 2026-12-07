@@ -118,7 +118,6 @@ import ExpandableTable from '$ui/table/ExpandableTable.svelte';
 | `emptyMessage`      | `string`                        | `'No data available'` | No       | Message shown when data is empty.                                                                                    |
 | `defaultSort`       | `SortState \| null`             | `null`                | No       | Initial sort key/direction.                                                                                          |
 | `flushExpanded`     | `boolean`                       | `false`               | No       | Render expanded content with no padding/indent (removes `px`/`py` and the `ml-6` indent).                            |
-| `flushBottom`       | `boolean`                       | `false`               | No       | Remove bottom rounding and bottom border of the table container (for stacking under another element).                |
 | `expandedRows`      | `Set<string \| number>`         | `new Set()`           | No       | The set of currently expanded row ids (bindable to control/observe expansion externally).                            |
 | `chevronPosition`   | `'left' \| 'right'`             | `'right'`             | No       | Which side the expand chevron column appears on (desktop).                                                           |
 | `expandOnRowClick`  | `boolean`                       | `true`                | No       | Toggle expansion when a row is clicked (in addition to the chevron button).                                          |
@@ -156,7 +155,7 @@ import ExpandableTable from '$ui/table/ExpandableTable.svelte';
 
 ### Variants & Notes
 
-- Desktop table vs mobile card layout; `chevronPosition` left/right; `compact`; `flushExpanded` / `flushBottom` layout modifiers; expandable vs per-row-disabled expansion.
+- Desktop table vs mobile card layout; `chevronPosition` left/right; `compact`; `flushExpanded` layout modifier; expandable vs per-row-disabled expansion.
 - Uses `lucide-svelte` icons (`ChevronUp`/`ChevronDown` for the expand toggle; `ArrowUp`/`ArrowDown`/`ArrowUpDown` for sort indicators) and the shared `$ui/button/Button` component for the chevron toggle (`size='xs'`).
 - Unlike `Table`, cells are rendered exclusively through the `cell` slot — `Column.cell` functions are not invoked here.
 - Sort supports `sortComparator` / `sortAccessor` / key-path with case-insensitive string, numeric, boolean, and Date-aware comparison. Sort cycles asc → desc → cleared.
@@ -170,14 +169,12 @@ A drag-and-drop reorderable vertical list (generic over `T`) that renders each i
 import ReorderableList from '$ui/table/ReorderableList.svelte';
 ```
 
-| Prop          | Type                            | Default       | Required | Description                                                                                                                 |
-| ------------- | ------------------------------- | ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `items`       | `T[]`                           | —             | Yes      | The list items to render and reorder. Reassigned to a new array on each move; parent should bind or update via `onReorder`. |
-| `onReorder`   | `(items: T[]) => void`          | —             | Yes      | Callback fired with the new item order whenever an item moves position during dragging or a keyboard move.                  |
-| `getKey`      | `(item: T) => string \| number` | —             | Yes      | Returns a stable unique key per item for the keyed `#each` block.                                                           |
-| `dragGap`     | `string`                        | `'space-y-6'` | No       | Tailwind spacing class applied to the container while a drag is in progress.                                                |
-| `normalGap`   | `string`                        | `'space-y-4'` | No       | Tailwind spacing class applied to the container when not dragging.                                                          |
-| `sensitivity` | `number`                        | `0.3`         | No       | Fraction (0-1) of an item's height the pointer must cross before swapping position; larger values widen the dead zone.      |
+| Prop          | Type                            | Default | Required | Description                                                                                                                 |
+| ------------- | ------------------------------- | ------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `items`       | `T[]`                           | —       | Yes      | The list items to render and reorder. Reassigned to a new array on each move; parent should bind or update via `onReorder`. |
+| `onReorder`   | `(items: T[]) => void`          | —       | Yes      | Callback fired with the new item order whenever an item moves position during dragging or a keyboard move.                  |
+| `getKey`      | `(item: T) => string \| number` | —       | Yes      | Returns a stable unique key per item for the keyed `#each` block.                                                           |
+| `sensitivity` | `number`                        | `0.3`   | No       | Fraction (0-1) of an item's height the pointer must cross before swapping position; larger values widen the dead zone.      |
 
 ### Usage
 
@@ -225,7 +222,7 @@ import ReorderableList from '$ui/table/ReorderableList.svelte';
 
 ### Variants & Notes
 
-- Gap tightens/loosens between `dragGap` and `normalGap` during drag; the dragged item is styled with `scale-95 opacity-50`.
+- Gap widens from `space-y-4` to `space-y-6` during drag; the dragged item is styled with `scale-95 opacity-50`.
 - Each item wrapper is draggable with a `cursor-move` handle over the whole row.
 - Dragging near the top/bottom 50px of the container jumps the item to the first/last position.
 - Reordering happens continuously during `dragover` (not only on drop), so `onReorder` can fire multiple times per drag. Drag and keyboard moves share `moveItem` from `$ui/table/reorder.ts`, which returns the original array (and skips `onReorder`) for out-of-range or no-op moves.

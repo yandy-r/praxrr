@@ -190,26 +190,24 @@ Import:
 import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
 ```
 
-| Prop                       | Type                                                       | Default       | Required | Description                                                                                                                     |
-| -------------------------- | ---------------------------------------------------------- | ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `label`                    | `string \| undefined`                                      | `undefined`   | No       | Optional inline label shown to the left of the trigger button.                                                                  |
-| `value`                    | `string`                                                   | `—`           | Yes      | The currently selected option value (typically two-way bound with bind:value).                                                  |
-| `options`                  | `{ value: string; label: string; description?: string }[]` | `—`           | Yes      | Options to render. `label` is shown; `description` is accepted in the type but not rendered by this component.                  |
-| `placeholder`              | `string`                                                   | `'Select...'` | No       | Button text shown when `value` matches no option; also triggers placeholder text color.                                         |
-| `minWidth`                 | `string`                                                   | `'8rem'`      | No       | Passed to the inner Dropdown's min-width.                                                                                       |
-| `position`                 | `'left' \| 'right' \| 'middle'`                            | `'left'`      | No       | Dropdown horizontal alignment (forwarded to Dropdown).                                                                          |
-| `mobilePosition`           | `'left' \| 'right' \| 'middle' \| null`                    | `null`        | No       | Responsive dropdown position below md (forwarded to Dropdown).                                                                  |
-| `compact`                  | `boolean`                                                  | `false`       | No       | Shorthand that compacts both the button and the dropdown menu unless overridden by the more specific compact props.             |
-| `compactButton`            | `boolean \| undefined`                                     | `undefined`   | No       | Explicit override for button compaction. When undefined, resolves from `responsiveButton ? isSmallScreen : compact`.            |
-| `compactDropdown`          | `boolean \| undefined`                                     | `undefined`   | No       | Explicit override for dropdown-menu compaction. When undefined, resolves from `compactDropdownThreshold` logic, else `compact`. |
-| `compactDropdownThreshold` | `number`                                                   | `0`           | No       | Auto-compact the menu when options.length >= this value (0 disables). Only consulted when `compactDropdown` is undefined.       |
-| `responsiveButton`         | `boolean`                                                  | `false`       | No       | Auto-compact the button on screens < 1280px via a matchMedia('(max-width: 1279px)') listener.                                   |
-| `fullWidth`                | `boolean`                                                  | `false`       | No       | Stretch the control to full width; the trigger wrapper gets flex-1 and default justify becomes 'between'.                       |
-| `fixed`                    | `boolean`                                                  | `false`       | No       | Forward fixed positioning to the Dropdown to escape overflow containers (e.g. tables).                                          |
-| `width`                    | `string \| undefined`                                      | `undefined`   | No       | Custom width class applied to the outer container; overrides `fullWidth` width behavior and forces 'between' justify.           |
-| `justify`                  | `'center' \| 'between' \| null`                            | `null`        | No       | Override button content justification. When null, resolves to 'between' if fullWidth/width else 'center'.                       |
-| `disabled`                 | `boolean`                                                  | `false`       | No       | Disables the trigger button and prevents opening the menu.                                                                      |
-| `buttonSize`               | `'xs' \| 'sm' \| 'md' \| null`                             | `null`        | No       | Explicit button size override. When null, resolves to 'xs' when the button is compact else 'sm'.                                |
+| Prop                       | Type                                                       | Default       | Required | Description                                                                                                           |
+| -------------------------- | ---------------------------------------------------------- | ------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `label`                    | `string \| undefined`                                      | `undefined`   | No       | Optional inline label shown to the left of the trigger button.                                                        |
+| `value`                    | `string`                                                   | `—`           | Yes      | The currently selected option value (typically two-way bound with bind:value).                                        |
+| `options`                  | `{ value: string; label: string; description?: string }[]` | `—`           | Yes      | Options to render. `label` is shown; `description` is accepted in the type but not rendered by this component.        |
+| `placeholder`              | `string`                                                   | `'Select...'` | No       | Button text shown when `value` matches no option; also triggers placeholder text color.                               |
+| `minWidth`                 | `string`                                                   | `'8rem'`      | No       | Passed to the inner Dropdown's min-width.                                                                             |
+| `position`                 | `'left' \| 'right' \| 'middle'`                            | `'left'`      | No       | Dropdown horizontal alignment (forwarded to Dropdown).                                                                |
+| `mobilePosition`           | `'left' \| 'right' \| 'middle' \| null`                    | `null`        | No       | Responsive dropdown position below md (forwarded to Dropdown).                                                        |
+| `compact`                  | `boolean`                                                  | `false`       | No       | Compacts both the button and the dropdown menu.                                                                       |
+| `compactDropdownThreshold` | `number`                                                   | `0`           | No       | Auto-compact the menu when options.length >= this value (0 disables).                                                 |
+| `responsiveButton`         | `boolean`                                                  | `false`       | No       | Auto-compact the button on screens < 1280px via a matchMedia('(max-width: 1279px)') listener.                         |
+| `fullWidth`                | `boolean`                                                  | `false`       | No       | Stretch the control to full width; the trigger wrapper gets flex-1 and default justify becomes 'between'.             |
+| `fixed`                    | `boolean`                                                  | `false`       | No       | Forward fixed positioning to the Dropdown to escape overflow containers (e.g. tables).                                |
+| `width`                    | `string \| undefined`                                      | `undefined`   | No       | Custom width class applied to the outer container; overrides `fullWidth` width behavior and forces 'between' justify. |
+| `justify`                  | `'center' \| 'between' \| null`                            | `null`        | No       | Override button content justification. When null, resolves to 'between' if fullWidth/width else 'center'.             |
+| `disabled`                 | `boolean`                                                  | `false`       | No       | Disables the trigger button and prevents opening the menu.                                                            |
+| `buttonSize`               | `'xs' \| 'sm' \| 'md' \| null`                             | `null`        | No       | Explicit button size override. When null, resolves to 'xs' when the button is compact else 'sm'.                      |
 
 Usage:
 
@@ -231,7 +229,7 @@ Notes:
 - `on:change` dispatches a `CustomEvent<string>` with the selected option value when an item is chosen (the
   menu then closes). With bind:value the component does NOT self-update `value`; the parent must apply the
   change (bind or `on:change` handler).
-- Variants: compaction (compact, compactButton, compactDropdown, compactDropdownThreshold, responsiveButton);
+- Variants: compaction (compact, compactDropdownThreshold, responsiveButton);
   layout (fullWidth, custom width, justify center/between); positioning (left/right/middle, mobilePosition,
   fixed); states (disabled, placeholder when no match).
 - Wraps in a `.relative` element with `use:clickOutside` and `use:focusOutside` to close. The trigger is a
@@ -302,14 +300,13 @@ Import:
 import Tabs from '$ui/navigation/tabs/Tabs.svelte';
 ```
 
-| Prop                | Type                                                                                       | Default     | Required | Description                                                                                                                         |
-| ------------------- | ------------------------------------------------------------------------------------------ | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `tabs`              | `Tab[]` — `{ label: string; href: string; active?: boolean; icon?: ComponentType }`        | `[]`        | No       | The tab entries. `active` marks the current tab (defaults to first tab when none active); optional `icon` renders before the label. |
-| `backButton`        | `BackButton \| undefined` — `{ label: string }`                                            | `undefined` | No       | When set (and no breadcrumb), shows a trailing back button with an ArrowLeft icon that calls history.back().                        |
-| `breadcrumb`        | `Breadcrumb \| undefined` — `{ parent: { label: string; href: string }; current: string }` | `undefined` | No       | When set, shows a trailing parent-link > current breadcrumb (takes precedence over backButton).                                     |
-| `responsive`        | `boolean`                                                                                  | `false`     | No       | Enable mobile mode: below 768px (matchMedia '(max-width: 767px)') the tab bar collapses to a Dropdown select of tabs.               |
-| `hideWhenSingle`    | `boolean`                                                                                  | `true`      | No       | When true and there is <=1 tab with no backButton/breadcrumb, render only a spacer instead of the bar.                              |
-| `hiddenSpacerClass` | `string`                                                                                   | `'h-1'`     | No       | Class for the spacer div rendered when the bar is hidden via hideWhenSingle.                                                        |
+| Prop             | Type                                                                                       | Default     | Required | Description                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------ | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `tabs`           | `Tab[]` — `{ label: string; href: string; active?: boolean; icon?: ComponentType }`        | `[]`        | No       | The tab entries. `active` marks the current tab (defaults to first tab when none active); optional `icon` renders before the label. |
+| `backButton`     | `BackButton \| undefined` — `{ label: string }`                                            | `undefined` | No       | When set (and no breadcrumb), shows a trailing back button with an ArrowLeft icon that calls history.back().                        |
+| `breadcrumb`     | `Breadcrumb \| undefined` — `{ parent: { label: string; href: string }; current: string }` | `undefined` | No       | When set, shows a trailing parent-link > current breadcrumb (takes precedence over backButton).                                     |
+| `responsive`     | `boolean`                                                                                  | `false`     | No       | Enable mobile mode: below 768px (matchMedia '(max-width: 767px)') the tab bar collapses to a Dropdown select of tabs.               |
+| `hideWhenSingle` | `boolean`                                                                                  | `true`      | No       | When true and there is <=1 tab with no backButton/breadcrumb, render only an `h-1` spacer instead of the bar.                       |
 
 Usage:
 

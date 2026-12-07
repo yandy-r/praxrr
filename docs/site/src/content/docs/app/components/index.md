@@ -34,7 +34,7 @@ message)`. See [Store Patterns](/app/components/patterns/).
 | `ActionsBar`         | Layout wrapper that groups action items into a single connected control strip with collapsed inner borders and auto-rounded outer edges, centered/full-width on mobile.                                                                           |
 | `ViewToggle`         | Action-bar control that toggles a data page between cards and table view via an ActionButton dropdown of two `menuitemradio` options (opened by click, Enter/Space, or hover preview); bind:value to observe changes.                             |
 | `SearchAction`       | Action-bar search input backed by a SearchStore: inline bordered field on desktop, collapsing to a trigger button plus full-screen modal in responsive mobile mode, with an active-query badge.                                                   |
-| `SourceFilterAction` | Action-bar PCD source filter rendering inline segmented pills for small counts or a labeled dropdown with active-count badge otherwise, supporting single- and multi-select modes.                                                                |
+| `SourceFilterAction` | Action-bar PCD source filter rendering inline segmented pills for small counts or a labeled dropdown with active-count badge otherwise, with multi-select and an "All sources" option.                                                            |
 
 ### [Form Inputs](/app/components/forms/)
 
