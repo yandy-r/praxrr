@@ -8,6 +8,5 @@ declare module '@std/yaml' {
   }
 
   export function parse(source: string, options?: YamlParseOptions): unknown;
-  export function parseAll(source: string, options?: YamlParseOptions): unknown[];
   export function stringify(value: unknown, options?: YamlStringifyOptions): string;
 }
