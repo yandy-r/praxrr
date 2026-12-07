@@ -103,13 +103,13 @@
         url.searchParams.set(key, String(value));
       }
     }
-    goto(url.toString(), { invalidateAll: true });
+    goto(url.toString(), { refreshAll: true });
   }
 
   // Refresh logs
   async function refreshLogs() {
     isRefreshing = true;
-    await goto($page.url.toString(), { invalidateAll: true });
+    await goto($page.url.toString(), { refreshAll: true });
     isRefreshing = false;
   }
 
