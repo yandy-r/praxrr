@@ -181,7 +181,7 @@ Notes:
 
 A select widget composing `Button` + `Dropdown` + `DropdownItem` into a labeled value picker. It renders the
 current option's label on a trigger button and a `listbox` of options, then emits `change` with the chosen
-value. It supports independent compact controls for button and menu, responsive/auto compaction, full-width,
+value. It supports compact styling (`compact`), responsive button compaction, auto-compact menus, full-width,
 fixed positioning, and a disabled state.
 
 Import:
@@ -199,7 +199,7 @@ import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
 | `minWidth`                 | `string`                                                   | `'8rem'`      | No       | Passed to the inner Dropdown's min-width.                                                                             |
 | `position`                 | `'left' \| 'right' \| 'middle'`                            | `'left'`      | No       | Dropdown horizontal alignment (forwarded to Dropdown).                                                                |
 | `mobilePosition`           | `'left' \| 'right' \| 'middle' \| null`                    | `null`        | No       | Responsive dropdown position below md (forwarded to Dropdown).                                                        |
-| `compact`                  | `boolean`                                                  | `false`       | No       | Compacts both the button and the dropdown menu.                                                                       |
+| `compact`                  | `boolean`                                                  | `false`       | No       | Compacts the dropdown menu, and the button unless `responsiveButton` is set (then screen width decides).              |
 | `compactDropdownThreshold` | `number`                                                   | `0`           | No       | Auto-compact the menu when options.length >= this value (0 disables).                                                 |
 | `responsiveButton`         | `boolean`                                                  | `false`       | No       | Auto-compact the button on screens < 1280px via a matchMedia('(max-width: 1279px)') listener.                         |
 | `fullWidth`                | `boolean`                                                  | `false`       | No       | Stretch the control to full width; the trigger wrapper gets flex-1 and default justify becomes 'between'.             |
