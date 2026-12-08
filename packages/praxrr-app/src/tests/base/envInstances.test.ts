@@ -11,6 +11,7 @@ import { db } from '../../lib/server/db/db.ts';
 import { arrInstancesQueries } from '../../lib/server/db/queries/arrInstances.ts';
 import { BaseArrClient } from '../../lib/server/utils/arr/base.ts';
 import { config } from '../../lib/server/utils/config/config.ts';
+import { useTestArrCredentialKey } from '../helpers/arrCredentialKey.ts';
 
 const APP_INSTANCE_ENV_KEY_RE = /^([A-Z]+)_INSTANCE_(URL|API_KEY|NAME|EXTERNAL_URL|TAGS|ENABLED)_(\d+)$/;
 
@@ -19,48 +20,12 @@ const TEST_ARR_MASTER_KEY_VERSION = 'v-task-3-2';
 
 type Restore = () => void;
 
-type MutableConfig = {
-  arrCredentialMasterKey: string | null;
-  arrCredentialMasterKeyVersion: string | null;
-  arrCredentialPreviousKeys: string | null;
-};
-
 async function withArrCredentialConfig<T>(fn: () => T | Promise<T>): Promise<T> {
-  const mutableConfig = config as unknown as MutableConfig;
-  const originalConfig = {
-    masterKey: mutableConfig.arrCredentialMasterKey,
-    keyVersion: mutableConfig.arrCredentialMasterKeyVersion,
-    previousKeys: mutableConfig.arrCredentialPreviousKeys,
-  };
-
-  const originalEnvKey = Deno.env.get('ARR_CREDENTIAL_MASTER_KEY');
-  const originalEnvVersion = Deno.env.get('ARR_CREDENTIAL_MASTER_KEY_VERSION');
-
-  Deno.env.set('ARR_CREDENTIAL_MASTER_KEY', TEST_ARR_MASTER_KEY);
-  Deno.env.set('ARR_CREDENTIAL_MASTER_KEY_VERSION', TEST_ARR_MASTER_KEY_VERSION);
-
-  mutableConfig.arrCredentialMasterKey = TEST_ARR_MASTER_KEY;
-  mutableConfig.arrCredentialMasterKeyVersion = TEST_ARR_MASTER_KEY_VERSION;
-  mutableConfig.arrCredentialPreviousKeys = null;
-
+  const restore = useTestArrCredentialKey(TEST_ARR_MASTER_KEY, TEST_ARR_MASTER_KEY_VERSION);
   try {
     return await fn();
   } finally {
-    mutableConfig.arrCredentialMasterKey = originalConfig.masterKey;
-    mutableConfig.arrCredentialMasterKeyVersion = originalConfig.keyVersion;
-    mutableConfig.arrCredentialPreviousKeys = originalConfig.previousKeys;
-
-    if (originalEnvKey === undefined) {
-      Deno.env.delete('ARR_CREDENTIAL_MASTER_KEY');
-    } else {
-      Deno.env.set('ARR_CREDENTIAL_MASTER_KEY', originalEnvKey);
-    }
-
-    if (originalEnvVersion === undefined) {
-      Deno.env.delete('ARR_CREDENTIAL_MASTER_KEY_VERSION');
-    } else {
-      Deno.env.set('ARR_CREDENTIAL_MASTER_KEY_VERSION', originalEnvVersion);
-    }
+    restore();
   }
 }
 

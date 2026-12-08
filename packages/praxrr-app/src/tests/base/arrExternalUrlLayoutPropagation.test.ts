@@ -7,6 +7,7 @@ import { resolveRootLayoutData } from '../../lib/server/navigation/layoutData.ts
 import type { User } from '../../lib/server/db/queries/users.ts';
 import { logger } from '#logger/logger.ts';
 import { setupStateQueries } from '#db/queries/setupState.ts';
+import { useTestArrCredentialKey } from '../helpers/arrCredentialKey.ts';
 
 type Restore = () => void;
 type LayoutLoad = typeof arrLayoutLoad;
@@ -115,7 +116,8 @@ Deno.test('auth routes omit navShell while auth-bypass sessions keep navShell in
 });
 
 Deno.test('arr layout load reflects updated external_url after settings action rerun', async () => {
-  const restores: Restore[] = [];
+  // The settings action encrypts the API key, so a clean env needs a (throwaway) master key.
+  const restores: Restore[] = [useTestArrCredentialKey()];
   const instance: ArrInstance = {
     id: 44,
     name: 'Original',
