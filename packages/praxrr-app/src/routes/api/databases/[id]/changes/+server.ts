@@ -27,6 +27,7 @@ function emptyGitStatus(): GitStatus {
     behind: 0,
     untracked: [],
     modified: [],
+    deleted: [],
     staged: [],
   };
 }
