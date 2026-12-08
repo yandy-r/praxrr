@@ -80,7 +80,9 @@ mkdir -p /path/to/praxrr-plugins
 export PLUGINS_DIR=/path/to/praxrr-plugins
 ```
 
-`PLUGINS_ENABLED` accepts `1`, `true`, `yes`, or `on`. `PLUGINS_DIR` is
+The **Enable plugins** control (Apps → Plugins or Settings → Plugins) is the
+only on/off switch. The legacy `PLUGINS_ENABLED` variable only seeds that
+setting once, on upgrade. `PLUGINS_DIR` is
 never auto-created — you must `mkdir` it yourself. (When unset it defaults
 to `<APP_BASE_PATH>/plugins`, but the host still will not create it.)
 

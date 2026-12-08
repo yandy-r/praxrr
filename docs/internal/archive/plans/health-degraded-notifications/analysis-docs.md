@@ -101,7 +101,7 @@ scope/design change requiring explicit review.
 
 - `docs/site/src/content/docs/app/architecture.md`, `jobs.md`, `notifications.md`, and `testing.md`.
 - `packages/praxrr-app/src/lib/server/sync/drift/persist.ts` for a closely related event flow.
-- `docs/internal-docs/automation-transparency-audit.md` for job evidence and failure-transparency
+- `docs/internal/automation-transparency-audit.md` for job evidence and failure-transparency
   expectations.
 - `research-technical.md`, `research-ux.md`, `research-security.md`, and
   `research-recommendations.md` in this plan directory for detailed rationale and rejected scope.

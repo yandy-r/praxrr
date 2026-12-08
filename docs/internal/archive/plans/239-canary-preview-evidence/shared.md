@@ -131,7 +131,7 @@ this for the selected evidence contract, scope, UX states, and acceptance tests.
 **GitHub issue #239**: You _must_ read this for authoritative scope, exclusions,
 acceptance criteria, and minimum commands.
 
-**`docs/internal-docs/automation-transparency-audit.md`**: You _must_ read this
+**`docs/internal/automation-transparency-audit.md`**: You _must_ read this
 for the originating direct-canary evidence gap.
 
 **`docs/internal/archive/plans/canary-sync-blast-radius/design.md`**: You _must_ read this when

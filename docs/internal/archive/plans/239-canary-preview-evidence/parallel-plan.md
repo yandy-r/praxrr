@@ -43,7 +43,7 @@ generated artifacts and full verification.
 - `docs/api/v1/paths/canary.yaml`: Endpoint behavior source.
 - `packages/praxrr-app/src/tests/base/syncPreviewRouteHardening.test.ts`: Safe
   failure/non-leak patterns.
-- `docs/internal-docs/automation-transparency-audit.md`: Originating
+- `docs/internal/automation-transparency-audit.md`: Originating
   direct-canary evidence gap.
 - `docs/internal/archive/plans/canary-sync-blast-radius/design.md`: Original state/token/Abort
   architecture to preserve.
@@ -420,7 +420,7 @@ required command or acceptance assertion is failing.
 **READ THESE BEFORE TASK**
 
 - `ROADMAP.md`
-- `docs/internal-docs/automation-transparency-audit.md`
+- `docs/internal/automation-transparency-audit.md`
 - GitHub issue #239
 - `docs/internal/archive/plans/239-canary-preview-evidence/feature-spec.md`
 
@@ -433,7 +433,7 @@ Files to Create
 Files to Modify
 
 - `ROADMAP.md`
-- `docs/internal-docs/automation-transparency-audit.md`
+- `docs/internal/automation-transparency-audit.md`
 
 Only after Task 3.3 passes, update the transparent-automation/Canary entries to
 state that #239 is implemented by this feature branch, describe the explicit

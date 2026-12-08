@@ -73,7 +73,7 @@ OpenAPI source, generated types, route/client behavior, and tests together.
 - `docs/internal/archive/plans/transparent-automation-engine/research-practices.md`: identifies
   reusable modules, KISS boundaries, exhaustive audit pattern, test strategy,
   and build-versus-depend decisions.
-- `docs/internal-docs/quality-goals/design.md`: background for the existing
+- `docs/internal/quality-goals/design.md`: background for the existing
   reason schema and generated-config transparency; useful when verifying that
   server logging consumes the exact plan.
 - `docs/internal/archive/plans/resolved-config-viewer/feature-spec.md`: background for resolved
@@ -97,7 +97,7 @@ OpenAPI source, generated types, route/client behavior, and tests together.
 1. Sync Preview implementer: `docs/api/v1/paths/sync.yaml`, issue #7
    requirements, and issue #21 research on the apply granularity gap.
 2. Quality Goals implementer: goals path/schema docs and
-   `docs/internal-docs/quality-goals/design.md`.
+   `docs/internal/quality-goals/design.md`.
 3. Provenance implementer: resolved-config path/schema docs and resolved-config
    feature spec.
 4. Audit implementer: feature-spec audit rules, `JobType` inventory documented
@@ -128,7 +128,7 @@ OpenAPI source, generated types, route/client behavior, and tests together.
    covering every queued `JobType` and every material direct mutator. Each row
    must identify inputs, decisions, outputs, user-facing failure reason,
    evidence path/test, and disposition (`pass`, `not-applicable`, or linked
-   follow-up). Use the repository's established `docs/internal-docs/` convention
+   follow-up). Use the repository's established `docs/internal/` convention
    unless the plan explicitly standardizes a new `docs/internal/` directory.
 2. **ROADMAP completion record**: update the archive/history row with the
    completed sync-preview narration, Quality Goals server rationale, proven

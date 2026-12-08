@@ -7,7 +7,7 @@
 #   Full stack:
 #     docker compose -f compose.dev.yml --profile dev --profile arr up --build --watch
 
-# Pin hosts to Tailscale provider `praxrr` so rfmedia-apps tsdproxy-rfapps on the
+# Pin hosts to Tailscale provider `praxrr` so another TSDProxy instance watching the
 # same Docker socket does not register duplicate machines.
 x-tsdproxy-praxrr: &tsdproxy-praxrr
   tsdproxy.enable: 'true'

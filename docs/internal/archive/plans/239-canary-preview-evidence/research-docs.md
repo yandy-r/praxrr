@@ -20,7 +20,7 @@
 - `docs/internal/archive/plans/transparent-automation-engine/analysis-architecture.md` places
   Canary within the broader transparent-automation initiative and helps
   distinguish planned preview evidence from confirmed execution evidence.
-- `docs/internal-docs/automation-transparency-audit.md` is the most direct gap
+- `docs/internal/automation-transparency-audit.md` is the most direct gap
   analysis. Its `direct.canary.start` row identifies the exact defect:
   remaining-preview failure becomes empty evidence that API consumers can
   confuse with no changes. It links the gap to issue #239 and separately marks
@@ -103,7 +103,7 @@ migration/query coverage because persistence is the selected design.
    exact same-Arr targeting, and unreachable/unauthorized/partial tests.
 2. `docs/internal/archive/plans/239-canary-preview-evidence/feature-spec.md` for the agreed
    implementation contract and phasing.
-3. `docs/internal-docs/automation-transparency-audit.md` for the originating
+3. `docs/internal/automation-transparency-audit.md` for the originating
    evidence gap and confirmed/planned evidence distinction.
 4. `docs/internal/archive/plans/canary-sync-blast-radius/design.md` for the original state
    machine, target scope, token guard, and rollback boundary that must remain

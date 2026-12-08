@@ -189,7 +189,7 @@ until execution produces them.
   log-meta mapper.
 - `packages/praxrr-app/src/lib/server/jobs/transparencyAudit.ts`: exhaustive
   queued-workflow audit.
-- `docs/internal-docs/automation-transparency-audit.md`: verified matrix for
+- `docs/internal/automation-transparency-audit.md`: verified matrix for
   jobs and direct mutators.
 - Focused tests for decision metadata and audit completeness.
 

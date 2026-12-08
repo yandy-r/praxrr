@@ -4,8 +4,8 @@ Apply these labels to keep issues and pull requests consistently categorized. Pr
 customize for your project. `area:` labels are project-specific; add them yourself.
 
 > **Reconcile before applying:** the existing issue forms under `.github/ISSUE_TEMPLATE/`
-> currently apply the plain `bug` / `enhancement` labels, while `CLAUDE.md` and
-> `.github/copilot-instructions.md` reference the colon-prefixed `type:` / `area:` /
+> currently apply the plain `bug` / `enhancement` labels, while `CLAUDE.md` /
+> `AGENTS.md` reference the colon-prefixed `type:` / `area:` /
 > `priority:` / `status:` families below. Pick one taxonomy and update the issue forms to
 > match before running the commands.
 

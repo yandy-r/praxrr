@@ -139,7 +139,7 @@ only after their implementations exist.
 - `packages/praxrr-app/src/lib/shared/goals/types.ts`
 - `packages/praxrr-app/src/lib/server/goals/responses.ts`
 - `packages/praxrr-app/src/lib/server/utils/logger/sanitizer.ts`
-- `docs/internal-docs/quality-goals/design.md`
+- `docs/internal/quality-goals/design.md`
 
 **Instructions**
 
@@ -341,7 +341,7 @@ client-authored prose or request objects.
 
 Files to Create
 
-- `docs/internal-docs/automation-transparency-audit.md`
+- `docs/internal/automation-transparency-audit.md`
 
 Document every queued job and these minimum direct workflows: sync-preview
 create/apply, Quality Goals preview/apply, snapshot create/rollback,
@@ -362,13 +362,13 @@ list; Task 3.2 creates real issue URLs and finalizes every draft follow-up.
 **READ THESE BEFORE TASK**
 
 - `.github/ISSUE_TEMPLATE/engineering-task.yml`
-- `docs/internal-docs/automation-transparency-audit.md`
+- `docs/internal/automation-transparency-audit.md`
 
 **Instructions**
 
 Files to Modify
 
-- `docs/internal-docs/automation-transparency-audit.md`
+- `docs/internal/automation-transparency-audit.md`
 
 For every coherent audit gap not already owned by the two prerequisite issues,
 create a templated engineering issue. Each must name the missing transparency
@@ -382,7 +382,7 @@ not create a vague umbrella issue and do not invent labels.
 **READ THESE BEFORE TASK**
 
 - `ROADMAP.md`
-- `docs/internal-docs/automation-transparency-audit.md`
+- `docs/internal/automation-transparency-audit.md`
 - `.github/PULL_REQUEST_TEMPLATE.md`
 
 **Instructions**
@@ -450,7 +450,7 @@ manually edit it, and explicitly exclude it from staging/PR content. Rerun
 
 - `.github/PULL_REQUEST_TEMPLATE.md`
 - `ROADMAP.md`
-- `docs/internal-docs/automation-transparency-audit.md`
+- `docs/internal/automation-transparency-audit.md`
 
 **Instructions**
 
@@ -472,7 +472,7 @@ sections, closing linkage, and changed-file set.
 **READ THESE BEFORE TASK**
 
 - `docs/internal/archive/plans/transparent-automation-engine/feature-spec.md`
-- `docs/internal-docs/automation-transparency-audit.md`
+- `docs/internal/automation-transparency-audit.md`
 
 **Instructions**
 
@@ -533,7 +533,7 @@ threads; new actionable feedback must return to Task 5.3 before merge.
 
 **READ THESE BEFORE TASK**
 
-- `docs/internal-docs/automation-transparency-audit.md`
+- `docs/internal/automation-transparency-audit.md`
 - `ROADMAP.md`
 
 **Instructions**
