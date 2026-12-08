@@ -51,7 +51,7 @@ jobs:
           elif [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
             TARGET_BRANCH="main"
             TARGET_REF="refs/heads/main"
-            TARGET_AUX_REFS="refs/heads/develop"
+            TARGET_AUX_REFS=""
             IS_RELEASE_TAG="false"
           elif [[ "${GITHUB_REF}" == refs/tags/schema/* ]]; then
             TARGET_BRANCH=""
