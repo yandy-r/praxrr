@@ -1,0 +1,239 @@
+name: Publish Package Mirror
+
+# Reusable subtree-mirror publish for monorepo packages (called by publish-db.yml
+# and publish-schema.yml). Maps the caller's ref to a mirror ref:
+#   main push          -> refs/heads/main
+#   <tag_prefix>/vX.Y.Z -> refs/tags/vX.Y.Z (+ moving refs/tags/latest)
+#   dry run            -> refs/heads/dry-run/<tag_prefix>/<run_id>
+
+on:
+  workflow_call:
+    inputs:
+      package_dir:
+        description: Monorepo package directory to split (for example packages/praxrr-db).
+        required: true
+        type: string
+      mirror_repo:
+        description: Mirror repository (owner/name).
+        required: true
+        type: string
+      tag_prefix:
+        description: Monorepo tag prefix (db or schema); also names dry-run branches.
+        required: true
+        type: string
+      docs_event_type:
+        description: repository_dispatch event type sent to rebuild docs.
+        required: true
+        type: string
+      dry_run:
+        description: Publish to a temporary dry-run branch instead of main.
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      MIRROR_PAT:
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Determine publish target
+        id: target
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          TAG_PREFIX: ${{ inputs.tag_prefix }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            target_branch="dry-run/${TAG_PREFIX}/${GITHUB_RUN_ID}"
+            {
+              echo "dry_run=true"
+              echo "target_ref=refs/heads/${target_branch}"
+              echo "target_branch=${target_branch}"
+              echo "target_is_release_tag=false"
+            } >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
+            {
+              echo "dry_run=false"
+              echo "target_ref=refs/heads/main"
+              echo "target_branch=main"
+              echo "target_is_release_tag=false"
+            } >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_REF}" == "refs/tags/${TAG_PREFIX}/"* ]]; then
+            tag_name="${GITHUB_REF#refs/tags/"${TAG_PREFIX}"/}"
+            {
+              echo "dry_run=false"
+              echo "target_ref=refs/tags/${tag_name}"
+              echo "target_branch="
+              echo "target_is_release_tag=true"
+            } >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "::error::Unsupported tag ref for ${TAG_PREFIX} publish: ${GITHUB_REF}"
+            exit 1
+          else
+            echo "::error::Unsupported ref for publish: ${GITHUB_REF}"
+            exit 1
+          fi
+
+      - name: Split package subtree and mirror publish
+        env:
+          MIRROR_PAT: ${{ secrets.MIRROR_PAT }}
+          PACKAGE_DIR: ${{ inputs.package_dir }}
+          MIRROR_REPO: ${{ inputs.mirror_repo }}
+          TARGET_REF: ${{ steps.target.outputs.target_ref }}
+          TARGET_IS_RELEASE_TAG: ${{ steps.target.outputs.target_is_release_tag }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${MIRROR_PAT:-}" ]; then
+            echo "::error::MIRROR_PAT secret is required."
+            exit 1
+          fi
+
+          split_sha="$(git subtree split --prefix="${PACKAGE_DIR}" "${GITHUB_SHA}")"
+          if [ -z "${split_sha}" ]; then
+            echo "::error::Unable to split ${PACKAGE_DIR} subtree."
+            exit 1
+          fi
+          echo "Subtree commit: ${split_sha}"
+
+          remote_url="https://x-access-token:${MIRROR_PAT}@github.com/${MIRROR_REPO}.git"
+
+          attempt_push() {
+            local destination_ref="$1"
+            local max_attempts=3
+            local delay=5
+            local attempt=1
+            local log_file
+
+            while [ "${attempt}" -le "${max_attempts}" ]; do
+              log_file="$(mktemp)"
+              if git push --force "${remote_url}" "${split_sha}:${destination_ref}" >"${log_file}" 2>&1; then
+                rm -f "${log_file}"
+                echo "Published ${PACKAGE_DIR} to ${MIRROR_REPO} ${destination_ref} on attempt ${attempt}."
+                return 0
+              fi
+
+              echo "::warning::Push to ${destination_ref} failed on attempt ${attempt}/${max_attempts}."
+              cat "${log_file}"
+              rm -f "${log_file}"
+
+              if [ "${attempt}" -lt "${max_attempts}" ]; then
+                echo "Retrying in ${delay}s."
+                sleep "${delay}"
+                delay=$((delay * 2))
+              fi
+              attempt=$((attempt + 1))
+            done
+
+            echo "::error::Push to ${destination_ref} failed after ${max_attempts} attempts."
+            return 1
+          }
+
+          attempt_push "${TARGET_REF}"
+
+          if [[ "${TARGET_IS_RELEASE_TAG}" == "true" ]]; then
+            echo "Release tag publish; also updating refs/tags/latest."
+            attempt_push "refs/tags/latest"
+          fi
+
+      - name: Trigger docs rebuild
+        if: ${{ steps.target.outputs.dry_run == 'false' }}
+        env:
+          MIRROR_PAT: ${{ secrets.MIRROR_PAT }}
+          EVENT_TYPE: ${{ inputs.docs_event_type }}
+          SOURCE_REPO: ${{ inputs.mirror_repo }}
+          TARGET_BRANCH: ${{ steps.target.outputs.target_branch }}
+        run: |
+          set -euo pipefail
+
+          payload="$(
+            jq -n \
+              --arg event_type "${EVENT_TYPE}" \
+              --arg source_repo "${SOURCE_REPO}" \
+              --arg source_ref "${TARGET_BRANCH:-${GITHUB_REF_NAME}}" \
+              --arg source_sha "${GITHUB_SHA}" \
+              '{
+                event_type: $event_type,
+                client_payload: {
+                  source_repo: $source_repo,
+                  source_ref: $source_ref,
+                  source_sha: $source_sha
+                }
+              }'
+          )"
+
+          curl -fsSL \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${MIRROR_PAT}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/dispatches" \
+            -d "${payload}"
+
+      - name: Cleanup stale dry-run branches
+        if: always()
+        env:
+          MIRROR_PAT: ${{ secrets.MIRROR_PAT }}
+          MIRROR_REPO: ${{ inputs.mirror_repo }}
+          DRY_RUN_PREFIX: dry-run/${{ inputs.tag_prefix }}/
+          CURRENT_BRANCH: ${{ steps.target.outputs.target_branch }}
+        run: |
+          set +e
+
+          if [ -z "${MIRROR_PAT:-}" ]; then
+            echo "::warning::MIRROR_PAT is not set; skipping cleanup."
+            exit 0
+          fi
+
+          auth_header="Authorization: token ${MIRROR_PAT}"
+          cutoff_epoch="$(date -u -d '7 days ago' +%s)"
+          page=1
+
+          while true; do
+            branches_json="$(curl -fsSL -H "${auth_header}" "https://api.github.com/repos/${MIRROR_REPO}/branches?per_page=100&page=${page}")"
+            branch_count="$(echo "${branches_json}" | jq 'length')"
+
+            if [ -z "${branch_count}" ] || [ "${branch_count}" -eq 0 ]; then
+              break
+            fi
+
+            while IFS=$'\t' read -r branch_name branch_sha; do
+              if [ "${branch_name}" = "${CURRENT_BRANCH}" ]; then
+                continue
+              fi
+
+              commit_json="$(curl -fsSL -H "${auth_header}" "https://api.github.com/repos/${MIRROR_REPO}/commits/${branch_sha}")"
+              commit_date="$(echo "${commit_json}" | jq -r '.commit.author.date // .commit.committer.date // empty')"
+              if [ -z "${commit_date}" ]; then
+                echo "::warning::Unable to read commit date for ${branch_name}; skipping."
+                continue
+              fi
+
+              commit_epoch="$(date -u -d "${commit_date}" +%s)"
+              if [ "${commit_epoch}" -ge "${cutoff_epoch}" ]; then
+                continue
+              fi
+
+              encoded_branch="${branch_name//\//%2F}"
+              if curl -fsSL -X DELETE -H "${auth_header}" "https://api.github.com/repos/${MIRROR_REPO}/git/refs/heads/${encoded_branch}"; then
+                echo "Deleted stale dry-run branch ${branch_name}."
+              else
+                echo "::warning::Failed to delete stale dry-run branch ${branch_name}."
+              fi
+            done < <(echo "${branches_json}" | jq -r --arg prefix "${DRY_RUN_PREFIX}" '.[] | select(.name | startswith($prefix)) | .name + "\t" + .commit.sha')
+
+            if [ "${branch_count}" -lt 100 ]; then
+              break
+            fi
+            page=$((page + 1))
+          done
