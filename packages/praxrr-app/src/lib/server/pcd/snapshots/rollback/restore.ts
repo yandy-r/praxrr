@@ -1,5 +1,5 @@
 /**
- * Rollback execution — verified op-log rewind (issue #16).
+ * Rollback execution — verified op-log rewind.
  *
  * Restores PCD state to a snapshot by making the live `state='published'` op set equal the
  * snapshot's reconstructed published-op set `T`, then recompiling and re-verifying the

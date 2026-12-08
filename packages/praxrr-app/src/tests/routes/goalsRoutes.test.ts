@@ -70,7 +70,7 @@ const SEED_SQL = `
   INSERT INTO quality_profiles (id, name, minimum_custom_format_score, upgrade_until_score, upgrade_score_increment)
   VALUES (1, 'Movies', 0, 100, 1);
 
-  -- A profile WITH a quality ladder (issue #221). 'Movies' stays ladder-free so its preview test is
+  -- A profile WITH a quality ladder. 'Movies' stays ladder-free so its preview test is
   -- unaffected: with no Bluray-<ceiling> row present, its ladder is always a no-op (ladderInput null).
   INSERT INTO qualities (name) VALUES ('Bluray-2160p'), ('Bluray-1080p'), ('Bluray-720p'), ('DVD-R');
   INSERT INTO quality_api_mappings (quality_name, arr_type, api_name) VALUES

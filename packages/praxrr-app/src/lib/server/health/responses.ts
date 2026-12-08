@@ -1,5 +1,5 @@
 /**
- * Config Health wire mappers (issue #22).
+ * Config Health wire mappers.
  *
  * Translate internal engine/query types (which use `readonly` arrays) into plain, mutable wire
  * objects aligned with the generated OpenAPI schemas used at the route boundary.

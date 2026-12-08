@@ -1,5 +1,5 @@
 /**
- * Pure-engine tests for Config Health (issue #22): determinism/order-invariance, the exact
+ * Pure-engine tests for Config Health: determinism/order-invariance, the exact
  * contribution-sum invariant, null-exclusion (skipped != 0), band thresholds, version stamping,
  * disabled-criteria exclusion, and monotonicity. No DB, no mocks — the engine is pure.
  */

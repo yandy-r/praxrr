@@ -1,5 +1,5 @@
 /**
- * Single source of truth for the `GoalApplyStatus` operator surface (issue #236).
+ * Single source of truth for the `GoalApplyStatus` operator surface.
  *
  * Every wire surface — the apply/reconcile responses, `GET /goals/apply/status`, and the binding
  * response — builds its status through {@link buildApplyStatus} so the reported `scoringChanged`,

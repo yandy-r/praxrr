@@ -136,7 +136,7 @@ function parseStartBody(body: unknown): { value: CanaryStartInput } | { error: s
 /**
  * POST /api/v1/canary/rollouts
  *
- * Start a canary rollout (issue #19). Runs the canary sync inline, persists the rollout, and
+ * Start a canary rollout. Runs the canary sync inline, persists the rollout, and
  * returns the `CanaryStartResult` union: `{ skipped: true, result }` when a single eligible
  * target auto-skips to a plain sync, otherwise `{ skipped: false, rollout }` halted at the
  * verification gate. The rollout carries the durable remaining-preview evidence used by both

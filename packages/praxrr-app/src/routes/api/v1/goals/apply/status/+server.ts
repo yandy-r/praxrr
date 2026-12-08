@@ -7,7 +7,7 @@ type GoalApplyStatus = components['schemas']['GoalApplyStatus'];
 
 /**
  * GET /api/v1/goals/apply/status?databaseId=&profileName=&arrType= — the latest apply-journal outcome
- * for a profile target, or `{ applyStatus: null }` when none has ever been attempted (issue #236). This
+ * for a profile target, or `{ applyStatus: null }` when none has ever been attempted. This
  * out-of-band surface reports a failed or pending apply even when it never wrote a binding — which the
  * binding GET (which 404s with no binding row) cannot express.
  */

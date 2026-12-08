@@ -15,7 +15,7 @@ const MAX_BODY_BYTES = 8 * 1024;
 /**
  * POST /api/v1/canary/rollouts/{id}/proceed
  *
- * Confirm the verification gate (issue #19): transition the rollout from
+ * Confirm the verification gate: transition the rollout from
  * `awaiting_confirmation` to `rolling_out` and enqueue the resumable rollout job. The body
  * must carry the `stateToken` shown at the gate as a value-guard; a stale token (the gate
  * was refreshed or already actioned) is rejected 422 and the caller must refresh and retry.

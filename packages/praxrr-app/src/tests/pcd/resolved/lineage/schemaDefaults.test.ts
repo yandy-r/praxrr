@@ -1,4 +1,4 @@
-// Schema-default parser tests (issue #231). Covers literal ints/strings, CURRENT_TIMESTAMP
+// Schema-default parser tests. Covers literal ints/strings, CURRENT_TIMESTAMP
 // (non-comparable), `DEFAULT <lit> CHECK (...)` truncation, per-table column divergence, CHECK
 // IN-lists on the next physical line, NOT NULL detection, and no-default columns.
 

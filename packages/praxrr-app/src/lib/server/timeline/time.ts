@@ -1,5 +1,5 @@
 /**
- * Timestamp normalization for the timeline (issue #27).
+ * Timestamp normalization for the timeline.
  *
  * Event sort keys (strftime) and annotation bookkeeping columns (CURRENT_TIMESTAMP) are stored in
  * SQLite space-form UTC (`YYYY-MM-DD HH:MM:SS[.SSS]`, no `T`/`Z`). `new Date(...)` parses that form

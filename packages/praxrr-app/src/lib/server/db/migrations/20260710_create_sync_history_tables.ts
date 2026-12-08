@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260710: Create sync history / audit trail tables (issue #17).
+ * Migration 20260710: Create sync history / audit trail tables.
  *
  * - `sync_history`: append-only, one row per instance sync run. Unlike drift's
  *   latest-state upsert table, this GROWS over time and is retention-pruned. The

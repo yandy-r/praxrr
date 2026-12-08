@@ -56,7 +56,6 @@ export async function scoring(
     .select(['custom_format_tags.custom_format_name', 'tags.name as tag_name'])
     .execute();
 
-  // Build tags map for quick lookup
   const tagsMap = new Map<string, string[]>();
   for (const tag of customFormatTags) {
     if (!tagsMap.has(tag.custom_format_name)) {
@@ -126,13 +125,10 @@ export async function scoring(
 export async function allCfScores(cache: PCDCache): Promise<AllCfScoresResult> {
   const db = cache.kb;
 
-  // Get all custom formats
   const customFormats = await db.selectFrom('custom_formats').select(['name']).orderBy('name').execute();
 
-  // Get all quality profiles
   const profiles = await db.selectFrom('quality_profiles').select(['name']).execute();
 
-  // Get all CF scores for all profiles
   const allScores = await db
     .selectFrom('quality_profile_custom_formats')
     .select(['quality_profile_name', 'custom_format_name', 'arr_type', 'score'])
@@ -153,7 +149,6 @@ export async function allCfScores(cache: PCDCache): Promise<AllCfScoresResult> {
     profileScores.get(score.custom_format_name)!.set(score.arr_type, score.score);
   }
 
-  // Build result
   const profilesResult: ProfileCfScores[] = profiles.map((profile) => {
     const profileScores = scoresMap.get(profile.name);
     const scores: Record<string, CustomFormatScoresByArrType> = {};

@@ -411,7 +411,7 @@ export class DelayProfileSyncer extends BaseSyncer {
     if (!cache) {
       // Source data unavailable (no Arr write attempted) → skipped, not a write failure. Matches
       // the qualityProfiles cache-not-found classification so the same condition never yields a
-      // different run status across sections (issue #232 review).
+      // different run status across sections.
       await logger.warn(`PCD cache not found for database ${syncConfig.databaseId}`, {
         source: 'Sync:DelayProfile',
         meta: { instanceId: this.instanceId },

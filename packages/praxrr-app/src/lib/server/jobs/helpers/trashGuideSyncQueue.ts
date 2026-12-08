@@ -58,7 +58,7 @@ export function parseTrashGuideSyncRunEvidence(output: string | null): TrashGuid
 }
 
 /**
- * Build the single wire view of a source's current queue slot + latest terminal run (issue #238).
+ * Build the single wire view of a source's current queue slot + latest terminal run.
  *
  * This is the one place identity is resolved (live source -> queue-payload snapshot -> evidence
  * snapshot -> null) so the POST response and the GET status resolver can never drift.
@@ -119,7 +119,7 @@ function reusableQueuedRunToken(existing: JobQueueRecord | undefined): string | 
  * Enqueue (or coalesce onto) a TRaSH source sync — the shared path used by BOTH the manual route and
  * the scheduler.
  *
- * Correlation-token rules (issue #238):
+ * Correlation-token rules:
  * - existing slot is `running` -> dedupe onto it, returning that run's token (no new work).
  * - existing slot is `queued`  -> REUSE its token so re-clicks / a scheduler tick converge on one run,
  *                                  unless a finished run already recorded that token.

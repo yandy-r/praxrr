@@ -27,7 +27,6 @@ class DiscordBuilder {
   private embeds: DiscordEmbed[] = [];
 
   /**
-   * Add an embed
    * Accepts an EmbedBuilder instance or a raw DiscordEmbed object
    */
   embed(embed: EmbedBuilder | DiscordEmbed): this {
@@ -36,17 +35,11 @@ class DiscordBuilder {
     return this;
   }
 
-  /**
-   * Get the built embeds array
-   */
   build(): DiscordEmbed[] {
     return this.embeds;
   }
 }
 
-/**
- * Builder class for constructing notifications
- */
 class NotificationBuilder {
   private data: Notification;
 

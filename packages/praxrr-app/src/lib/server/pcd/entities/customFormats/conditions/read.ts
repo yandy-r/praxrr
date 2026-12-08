@@ -11,7 +11,6 @@ import type { ConditionData, ConditionListItem, CustomFormatWithConditions } fro
 export async function getConditionsForEvaluation(cache: PCDCache, formatName: string): Promise<ConditionData[]> {
   const db = cache.kb;
 
-  // Get base conditions
   const conditions = await db
     .selectFrom('custom_format_conditions')
     .select(['custom_format_name', 'name', 'type', 'arr_type', 'negate', 'required'])
@@ -22,7 +21,6 @@ export async function getConditionsForEvaluation(cache: PCDCache, formatName: st
 
   const conditionNames = conditions.map((c) => c.name);
 
-  // Get all related data in parallel
   const [patterns, languages, sources, resolutions, qualityModifiers, releaseTypes, indexerFlags, sizes, years] =
     await Promise.all([
       // Patterns with regex
@@ -176,7 +174,6 @@ export async function getConditionsForEvaluation(cache: PCDCache, formatName: st
     });
   }
 
-  // Build final result
   return conditions.map((c) => ({
     name: c.name,
     type: c.type,
@@ -202,12 +199,10 @@ export async function getConditionsForEvaluation(cache: PCDCache, formatName: st
 export async function getAllConditionsForEvaluation(cache: PCDCache): Promise<CustomFormatWithConditions[]> {
   const db = cache.kb;
 
-  // Get all custom formats
   const formats = await db.selectFrom('custom_formats').select(['id', 'name']).orderBy('name').execute();
 
   if (formats.length === 0) return [];
 
-  // Get all conditions for all formats
   const conditions = await db
     .selectFrom('custom_format_conditions')
     .select(['custom_format_name', 'name', 'type', 'arr_type', 'negate', 'required'])
@@ -217,7 +212,6 @@ export async function getAllConditionsForEvaluation(cache: PCDCache): Promise<Cu
     return formats.map((f) => ({ name: f.name, conditions: [] }));
   }
 
-  // Get all related data in parallel
   const [patterns, languages, sources, resolutions, qualityModifiers, releaseTypes, indexerFlags, sizes, years] =
     await Promise.all([
       // Patterns with regex
@@ -353,7 +347,6 @@ export async function getAllConditionsForEvaluation(cache: PCDCache): Promise<Cu
     });
   }
 
-  // Build conditions by format
   const conditionsByFormat = new Map<string, ConditionData[]>();
   for (const c of conditions) {
     if (!conditionsByFormat.has(c.custom_format_name)) {
@@ -378,7 +371,6 @@ export async function getAllConditionsForEvaluation(cache: PCDCache): Promise<Cu
     });
   }
 
-  // Build final result
   return formats.map((f) => ({
     name: f.name,
     conditions: conditionsByFormat.get(f.name) || [],

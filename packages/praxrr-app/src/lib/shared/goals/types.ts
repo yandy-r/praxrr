@@ -1,5 +1,5 @@
 /**
- * Quality Goals — intent-to-implementation bridge (issue #20).
+ * Quality Goals — intent-to-implementation bridge.
  *
  * Pure, versioned contracts for the goals translation engine. This module holds only types,
  * enumerations, and static metadata — no logic, no I/O, no runtime/DB imports (the sole exception

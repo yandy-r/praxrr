@@ -1,5 +1,5 @@
 // Route wiring tests for the `includeLineage` opt-in on the named resolved-config endpoint
-// (issue #231). Builds a real temp-dir PCD cache, registers it, and invokes the GET handler.
+// Builds a real temp-dir PCD cache, registers it, and invokes the GET handler.
 // The lineage engine itself is covered by tests/pcd/resolved/lineage/*; here we only assert the
 // route attaches `lineage` + `lineageStatus` when (and only when) requested, at layer=resolved.
 

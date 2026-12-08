@@ -3,7 +3,7 @@ import { canaryStatusCaseSql } from '$lib/server/timeline/status.ts';
 import type { TimelineFilters, TimelineSource } from '$lib/server/timeline/types.ts';
 
 /**
- * Read-only UNION-ALL feed over the four timeline event sources (issue #27).
+ * Read-only UNION-ALL feed over the four timeline event sources.
  *
  * The Sync Archaeology Timeline never materializes events; it merges sync_history,
  * canary_rollouts, pcd_snapshots and pcd_rollbacks at query time. Each source is one UNION-ALL

@@ -1,5 +1,5 @@
 /**
- * Maps raw UNION-ALL feed rows into the normalized {@link TimelineEvent} envelope (issue #27):
+ * Maps raw UNION-ALL feed rows into the normalized {@link TimelineEvent} envelope:
  * a uniform ISO-8601 timestamp, a source-specific `metrics` bag, the badge colour, a one-line
  * title, and a deep-link into the owning feature's existing detail surface. Annotations are
  * attached from a batch-hydrated map keyed `${source}:${eventId}`.

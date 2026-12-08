@@ -1,5 +1,5 @@
 /**
- * TRaSH sync failure classification (issue #238).
+ * TRaSH sync failure classification.
  *
  * Maps a known terminal outcome to a typed, closed, SAFE {@link TrashGuideSyncFailureReason}
  * (`{ code, message, recoveryAction }`). The copy is pre-authored — it never embeds raw exception

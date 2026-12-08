@@ -1,5 +1,5 @@
 /**
- * Rollback / Point-in-Time Restore DTOs and typed errors (issue #16).
+ * Rollback / Point-in-Time Restore DTOs and typed errors.
  *
  * The rollback preview is PCD-to-PCD and database-scoped: it never references an Arr
  * instance. Diff direction is `diffToFieldChanges(currentPCD, snapshotPCD)`, so a

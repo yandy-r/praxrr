@@ -1,5 +1,5 @@
 /**
- * Canary rollout notifications (issue #19).
+ * Canary rollout notifications.
  *
  * Fire-and-forget helpers that emit `CANARY_FAILED` / `CANARY_PROMOTED` via the
  * `notify()` builder. Both mirror the `record.ts` `fireNotification` idiom and are

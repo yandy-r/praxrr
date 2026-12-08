@@ -13,7 +13,7 @@ function statusUrlFor(sourceId: number): string {
  *
  * Enqueue a manual TRaSH source sync. The response carries the per-run correlation token and the
  * source-labeled status view so the initiating surface can link to exactly one current-or-terminal
- * run (issue #238). An already-running source dedupes onto the in-flight run instead of acking a new one.
+ * run. An already-running source dedupes onto the in-flight run instead of acking a new one.
  *
  * @param {{ params: { id?: string } }} event - Route event.
  * @returns {Promise<Response>} JSON response with queue/run correlation.
@@ -71,7 +71,7 @@ export const POST: RequestHandler = async ({ params }) => {
 /**
  * GET /api/v1/trash-guide/sources/[id]/sync
  *
- * Resolve the current queue slot + latest terminal run evidence for a source (issue #238). Used by the
+ * Resolve the current queue slot + latest terminal run evidence for a source. Used by the
  * initiating surface to poll a queued/running sync to its exact terminal run. Read-only and safe for a
  * since-deleted source: identity falls back to the durable snapshot, so it never 404s on that case.
  *

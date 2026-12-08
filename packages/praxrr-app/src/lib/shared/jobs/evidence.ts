@@ -1,5 +1,5 @@
 /**
- * Safe durable job evidence — shared, pure contract (issue #237).
+ * Safe durable job evidence — shared, pure contract.
  *
  * This module holds ONLY the typed vocabulary and pure helpers for the durable
  * evidence a queued job leaves in Job History. It has no server imports so the DB

@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260718: Widen `quality_goal_bindings.arr_type` to include `lidarr` (issue #222).
+ * Migration 20260718: Widen `quality_goal_bindings.arr_type` to include `lidarr`.
  *
  * The Lidarr native Quality Goals apply path persists an audio-domain goal binding, but the original
  * table (20260711) CHECK-constrained `arr_type` to `radarr`/`sonarr`. SQLite CHECK constraints are

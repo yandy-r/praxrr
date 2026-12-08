@@ -36,7 +36,7 @@ export abstract class QualityProfileFetchSyncer extends QualityProfileSyncerCore
       byDatabase.set(selection.databaseId, existing);
     }
 
-    // Emit one skipped outcome per selected profile that never reaches a write (issue #232, D5).
+    // Emit one skipped outcome per selected profile that never reaches a write (D5).
     const recordSkips = (selections: readonly ProfileSelection[], reason: string): void => {
       if (!skippedOutcomes) {
         return;
@@ -181,7 +181,7 @@ export abstract class QualityProfileFetchSyncer extends QualityProfileSyncerCore
     this.recordPreviewEvidence('qualityProfiles', 'pcd', 'trashSelections', sourceHydrations);
 
     // Emit one skipped outcome per user-selected TRaSH profile that never reaches a write
-    // (issue #232, D5) — mirrors the PCD path's recordSkips so a selected profile is never
+    // (D5) — mirrors the PCD path's recordSkips so a selected profile is never
     // silently absent from the confirmed outcomes.
     const recordTrashSkips = (names: readonly string[], reason: string): void => {
       if (!skippedOutcomes) {

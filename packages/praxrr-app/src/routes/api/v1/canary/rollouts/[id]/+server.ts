@@ -9,7 +9,7 @@ type ErrorResponse = { error: string };
 /**
  * GET /api/v1/canary/rollouts/{id}
  *
- * Full detail for a single canary rollout (issue #19): canary diagnostics, remaining targets,
+ * Full detail for a single canary rollout: canary diagnostics, remaining targets,
  * per-instance rollout results, and the current `stateToken` used to guard proceed/abort.
  * Returns 404 when the rollout does not exist; 400 on an invalid id; 500 only on internal error.
  */

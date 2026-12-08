@@ -19,7 +19,7 @@ const ROLLBACK_FAILED_MESSAGE = 'Failed to execute rollback. Check the server lo
 /**
  * POST /api/v1/pcd/{databaseId}/snapshots/{snapshotId}/rollback
  *
- * Execute a Point-in-Time Restore of PCD state to this snapshot (issue #16). The body must
+ * Execute a Point-in-Time Restore of PCD state to this snapshot. The body must
  * carry `expectedCurrentStateHash` (from the preview) as a from-state value-guard; if the
  * live PCD state changed since the preview the request is rejected (422) and the caller must
  * regenerate the preview.

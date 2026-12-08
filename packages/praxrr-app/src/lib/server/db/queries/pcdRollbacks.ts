@@ -1,7 +1,7 @@
 import { db } from '../db.ts';
 
 /**
- * Append-only audit log for executed Point-in-Time Restores (issue #16).
+ * Append-only audit log for executed Point-in-Time Restores.
  * One row per rollback; never updated except to flip status to 'failed' on a post-verify
  * failure. Mirrors the syncHistoryQueries/pcdSnapshotQueries raw-SQL query-module shape.
  */

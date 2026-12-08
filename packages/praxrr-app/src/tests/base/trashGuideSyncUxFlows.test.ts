@@ -106,7 +106,7 @@ async function readFixture(relativePath: string): Promise<string> {
 
 const TRASHGUIDE_SYNC_JOB_TYPE = 'trashguide.sync' as const;
 
-// In-memory stand-in for the per-source queue slot + its terminal run history (issue #238). Keeping
+// In-memory stand-in for the per-source queue slot + its terminal run history. Keeping
 // the queue/history/source lookups here lets every AC exercise the real correlation resolver with NO DB.
 interface SyncQueueStore {
   slot: JobQueueRecord | undefined;

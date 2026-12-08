@@ -49,7 +49,7 @@ Deno.test('resolved provenance preserves nested field override evidence', () => 
 
 // The entity-level explainer is deliberately coarse: it must NEVER attribute a value to a
 // schema/database default or an exact establishing op — that granular claim is owned by the
-// field-level lineage surface (issue #231). Absence of a user override is not evidence of a
+// field-level lineage surface. Absence of a user override is not evidence of a
 // default, so no branch may infer one.
 function assertNoDefaultOrExactOpClaim(text: string): void {
   const lower = text.toLowerCase();

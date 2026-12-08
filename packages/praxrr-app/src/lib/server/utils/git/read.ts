@@ -41,7 +41,6 @@ export async function getStatus(repoPath: string, options: GetStatusOptions = {}
     await fetch(repoPath, { personalAccessToken: options.personalAccessToken });
   }
 
-  // Get ahead/behind
   let ahead = 0;
   let behind = 0;
   const revOutput = await execGitSafe(['rev-list', '--left-right', '--count', `origin/${branch}...HEAD`], repoPath);
@@ -239,7 +238,6 @@ export async function getCommits(repoPath: string, limit: number = 50, ref?: str
 
     const [hash, shortHash, message, author, authorEmail, date] = line.split('|');
 
-    // Get files changed for this commit
     const statOutput = await execGitSafe(['diff-tree', '--no-commit-id', '--name-only', '-r', hash], repoPath);
     const files = statOutput ? statOutput.split('\n').filter((f) => f.trim()) : [];
 
@@ -281,7 +279,6 @@ export async function readIncomingChanges(repoPath: string, remoteRef?: string):
     return { hasUpdates: false, commitsBehind: 0, commits: [] };
   }
 
-  // Get commit details for incoming commits
   const format = '%H|%h|%s|%an|%ae|%cI';
   const output = await execGit(['log', `--format=${format}`, `HEAD..${remoteBranch}`], repoPath);
 
@@ -292,7 +289,6 @@ export async function readIncomingChanges(repoPath: string, remoteRef?: string):
 
     const [hash, shortHash, message, author, authorEmail, date] = line.split('|');
 
-    // Get files changed for this commit
     const filesOutput = await execGitSafe(['diff-tree', '--no-commit-id', '--name-only', '-r', hash], repoPath);
     const files = filesOutput ? filesOutput.split('\n').filter((f) => f.trim()) : [];
 

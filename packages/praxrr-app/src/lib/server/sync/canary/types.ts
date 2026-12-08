@@ -44,7 +44,7 @@ export interface CanaryInstanceResult {
 /**
  * `executeSyncJob`'s return contract. Aliased to the canonical {@link JobHandlerResult}
  * discriminated union so it can never drift from the primitive: a failure carries a typed
- * `failureCode` (no free-form `error`), matching the safe-evidence model (issue #237).
+ * `failureCode` (no free-form `error`), matching the safe-evidence model.
  */
 export type SyncRunResult = JobHandlerResult;
 

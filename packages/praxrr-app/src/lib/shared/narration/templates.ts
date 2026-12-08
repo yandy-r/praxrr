@@ -1,5 +1,5 @@
 /**
- * Versioned phrasing registry for the narration engine (issue #21).
+ * Versioned phrasing registry for the narration engine.
  *
  * This is the single place features register human-readable wording. Everything here is a
  * pure function or constant. Labels are keyed by explicit `arrType` with a literal/structural

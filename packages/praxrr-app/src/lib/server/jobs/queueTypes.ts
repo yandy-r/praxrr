@@ -43,7 +43,7 @@ interface ArrSyncJobPayload {
   instanceId: number;
   sections?: ArrSyncSection[];
   section?: ArrSyncSection;
-  /** Correlates the run's confirmed outcomes back to the reviewed sync preview (issue #232). */
+  /** Correlates the run's confirmed outcomes back to the reviewed sync preview. */
   previewId?: string;
 }
 
@@ -68,7 +68,7 @@ export interface TrashGuideSyncJobPayload {
   trigger: 'manual' | 'scheduled';
   requestedAt?: string;
   /**
-   * Correlation token minted at enqueue and preserved across dedupe-coalesced triggers (issue #238).
+   * Correlation token minted at enqueue and preserved across dedupe-coalesced triggers.
    * Exists during queued/running (in the queue payload) before any run-history row is created, so a
    * manual initiating surface can link to its run by id rather than by timestamp matching. It
    * correlates the initiating request(s) to their run; because a scheduled auto-reschedule reuses the
@@ -81,7 +81,7 @@ export interface TrashGuideSyncJobPayload {
   sourceArrType?: TrashGuideSupportedArrType;
 }
 
-/** Closed, safe vocabulary of manual/scheduled TRaSH sync failure reasons (issue #238). */
+/** Closed, safe vocabulary of manual/scheduled TRaSH sync failure reasons. */
 export type TrashGuideSyncFailureCode =
   'source_missing' | 'source_disabled' | 'network' | 'parser_failed' | 'sync_failed' | 'internal';
 
@@ -108,7 +108,7 @@ export interface TrashGuideSyncCounts {
 }
 
 /**
- * Versioned, structured terminal evidence for one TRaSH sync run (issue #238), serialized into
+ * Versioned, structured terminal evidence for one TRaSH sync run, serialized into
  * `job_run_history.output`. `job_run_history` has no FK to the source, so this snapshot survives a
  * source hard-delete. `status` reuses `JobRunStatus` to avoid a second spelling of terminal state.
  */
@@ -130,7 +130,7 @@ export interface TrashGuideSyncRunEvidence {
 
 /**
  * The single wire view of a source's current queue slot + latest terminal run, built once by
- * `getTrashGuideSyncStatus` and reused by the POST response and the GET status resolver (issue #238).
+ * `getTrashGuideSyncStatus` and reused by the POST response and the GET status resolver.
  */
 export interface TrashGuideSyncStatusView {
   sourceId: number;
@@ -270,7 +270,7 @@ export interface JobRunHistoryRecord {
   /** Safe, back-compat summary column (output/decision preview); prefer `evidence`. */
   output: string | null;
   /**
-   * Structured safe durable evidence (issue #237). `null` for legacy rows written before
+   * Structured safe durable evidence. `null` for legacy rows written before
    * the evidence contract existed — such rows must never be shown as validated evidence.
    */
   evidence: SafeJobEvidence | null;

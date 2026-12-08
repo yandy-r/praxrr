@@ -3,7 +3,7 @@ import { sqliteUtcToIso } from '$lib/server/timeline/time.ts';
 import type { TimelineAnnotation, TimelineSource } from '$lib/server/timeline/types.ts';
 
 /**
- * Query module for timeline_annotations (issue #27) — the only persisted timeline state.
+ * Query module for timeline_annotations — the only persisted timeline state.
  *
  * Annotations hold a SOFT (event_source, event_id) reference into one of the four source tables;
  * there is no cross-table FK, so a note is never cascaded away when its source event is

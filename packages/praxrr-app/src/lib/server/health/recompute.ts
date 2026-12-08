@@ -1,5 +1,5 @@
 /**
- * Config Health recompute-and-persist (issue #224).
+ * Config Health recompute-and-persist.
  *
  * Backs the on-demand `POST /api/v1/config-health/{instanceId}/recompute` route. It reuses the SAME
  * live scorer (`scoreInstance` → `computeHealthReport`) and the SAME persist query

@@ -1,5 +1,5 @@
 /**
- * Config Health engine (issue #22).
+ * Config Health engine.
  *
  * The pure composition: for each scope (whole instance + every quality profile), run the enabled
  * criteria, roll their weighted sub-scores up to 0–100, stamp each criterion's exact contribution,

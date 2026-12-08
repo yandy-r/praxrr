@@ -1,5 +1,5 @@
 /**
- * Shared contracts for the Sync Archaeology Timeline (issue #27).
+ * Shared contracts for the Sync Archaeology Timeline.
  *
  * The timeline is a read/visual layer that merges four existing event sources into one
  * chronological feed; these types describe the normalized envelope the API returns and the

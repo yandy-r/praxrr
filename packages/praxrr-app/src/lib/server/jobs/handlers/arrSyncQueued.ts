@@ -93,7 +93,7 @@ export const arrSyncHandler = async (job: JobQueueRecord): Promise<SyncJobResult
   }
 
   // Audit-trail recorder (never throws; self-gates on sync_history_settings.enabled). Returns the
-  // durable row id so callers can surface it (issue #232), or null when disabled/failed.
+  // durable row id so callers can surface it, or null when disabled/failed.
   const recordHistory = (
     status: SyncOperationStatus,
     opts: {
@@ -381,7 +381,7 @@ export const arrSyncHandler = async (job: JobQueueRecord): Promise<SyncJobResult
         // swallowed-then-surfaced custom format) so the aggregate never hides them. The section
         // rollup stays `success` (its own writes succeeded); the run status is pulled to `partial`
         // by the outcome-aware deriveSyncHistoryStatus below, and each failed entity is preserved
-        // in `allOutcomes` (issue #232, Gap 1 — never collapse to success).
+        // in `allOutcomes` (Gap 1 — never collapse to success).
         const failedEntities = result.outcomes.filter((outcome) => outcome.status === 'failed').length;
         results.push(
           failedEntities > 0

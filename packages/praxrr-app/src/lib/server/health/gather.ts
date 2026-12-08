@@ -1,5 +1,5 @@
 /**
- * Config Health input gatherer (issue #22).
+ * Config Health input gatherer.
  *
  * The ONLY DB/cache-touching health code on the read path. It materializes every fact the pure
  * engine needs — drift status (no recompute), per-profile completeness/coherence/compatibility
@@ -83,7 +83,7 @@ function gatherVersionSupported(arrType: HealthArrType, detectedVersion: string 
 }
 
 /**
- * Instance-level TRaSH reference set for the `trash_alignment` criterion (issue #225): DISTINCT
+ * Instance-level TRaSH reference set for the `trash_alignment` criterion: DISTINCT
  * (case-insensitive), original-case names of the instance's opted-in `customFormats` selections.
  * Local app-DB read only — `getSelectionsByInstance` is a synchronous SQLite query arr-matched via
  * `ai.type = s.arr_type`, so no source with a foreign arr_type can leak in (no remote fetch, no

@@ -1,5 +1,5 @@
 /**
- * Unit tests for the TRaSH reference-set resolver behind config-health `trash_alignment` (issue #225).
+ * Unit tests for the TRaSH reference-set resolver behind config-health `trash_alignment`.
  *
  * Stubs `trashGuideSyncQueries.getSelectionsByInstance` (patchTarget precedent from
  * `tests/base/trashGuideSyncSourceScope.test.ts`) so no DB/migration is required — the resolver's

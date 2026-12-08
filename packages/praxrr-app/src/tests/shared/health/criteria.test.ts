@@ -1,5 +1,5 @@
 /**
- * Per-criterion unit tests for Config Health (issue #22). Each criterion is exercised in isolation
+ * Per-criterion unit tests for Config Health. Each criterion is exercised in isolation
  * through the ALL_CRITERIA registry, at the relevant scope, asserting the raw-signal → 0–100 (or
  * null) mapping and the null-skip contract.
  */

@@ -1,5 +1,5 @@
 /**
- * Quality Goals classifier (issue #20).
+ * Quality Goals classifier.
  *
  * A pure, ordered, first-match rule set that places each custom format into one closed
  * {@link GoalCategory} using the reliable semantic signal on the format: its tags and its name.

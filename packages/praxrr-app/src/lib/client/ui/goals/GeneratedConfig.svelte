@@ -80,7 +80,7 @@
     </Card>
   </div>
 
-  <!-- Quality ladder & cutoff (issue #221) — always shown before persistence -->
+  <!-- Quality ladder & cutoff — always shown before persistence -->
   <Card>
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
       <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Quality ladder &amp; cutoff</h3>

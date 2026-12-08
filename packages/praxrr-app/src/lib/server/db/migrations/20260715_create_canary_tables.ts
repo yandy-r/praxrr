@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260715: Create canary sync / blast-radius tables (issue #19).
+ * Migration 20260715: Create canary sync / blast-radius tables.
  *
  * - `canary_rollouts`: one row per canary rollout. Drives the resumable batched
  *   rollout state machine (`canary_running` -> `awaiting_confirmation` ->

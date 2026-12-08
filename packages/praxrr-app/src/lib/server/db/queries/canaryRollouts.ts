@@ -30,7 +30,7 @@ import type { SectionType } from '$sync/types.ts';
 import { db } from '../db.ts';
 
 /**
- * Queries for `canary_rollouts` (issue #19). A rollout is scoped to exactly one
+ * Queries for `canary_rollouts`. A rollout is scoped to exactly one
  * `arr_type` (no sibling fallback) and moves through a guarded lifecycle:
  * `canary_running` -> (`awaiting_confirmation` | `aborted` | `failed`) ->
  * `rolling_out` -> (`completed` | `failed` | `aborted`).

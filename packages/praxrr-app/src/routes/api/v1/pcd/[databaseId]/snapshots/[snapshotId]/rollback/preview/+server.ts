@@ -9,7 +9,7 @@ import { validateDatabaseExists } from '../../../../shared.ts';
  * GET /api/v1/pcd/{databaseId}/snapshots/{snapshotId}/rollback/preview
  *
  * Read-only, PCD-to-PCD preview of exactly what restoring this snapshot would change in the
- * PCD desired state (issue #16). Does not contact any Arr instance. The returned
+ * PCD desired state. Does not contact any Arr instance. The returned
  * `currentStateHash` is the from-state value-guard that the execute endpoint requires.
  */
 export const GET: RequestHandler = async ({ params }) => {

@@ -1,7 +1,7 @@
 import type { SyncEntityAction, SyncEntityOutcomeStatus } from '$sync/types.ts';
 
 /**
- * Presentation vocabulary for a CONFIRMED per-entity apply outcome (issue #232).
+ * Presentation vocabulary for a CONFIRMED per-entity apply outcome.
  *
  * Deliberately separate from the planned-preview "Planned create/update" wording
  * (`SyncPreviewEntityDiff` / `SyncHistoryDiff` ACTION_META) so a confirmed result is

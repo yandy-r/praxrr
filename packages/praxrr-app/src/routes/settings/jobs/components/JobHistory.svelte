@@ -17,7 +17,7 @@
     durationMs: number;
     error: string | null;
     output: string | null;
-    // Structured safe evidence (issue #237); null for legacy rows written before the contract.
+    // Structured safe evidence; null for legacy rows written before the contract.
     evidence: SafeJobEvidence | null;
   };
 
