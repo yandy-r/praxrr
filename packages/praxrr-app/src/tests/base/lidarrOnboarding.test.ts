@@ -1,6 +1,7 @@
 import { assertEquals } from '@std/assert';
 import { isRedirect } from '@sveltejs/kit';
 import { BaseTest } from './BaseTest.ts';
+import { useTestArrCredentialKey } from '../helpers/arrCredentialKey.ts';
 import { actions } from '../../routes/arr/new/+page.server.ts';
 import { actions as settingsActions } from '../../routes/arr/[id]/settings/+page.server.ts';
 import { POST as testConnectionPost } from '../../routes/arr/test/+server.ts';
@@ -25,7 +26,8 @@ class LidarrOnboardingTest extends BaseTest {
   private restores: Restore[] = [];
 
   protected override beforeEach(): void {
-    this.restores = [];
+    // Create/update actions encrypt the API key, so a clean env needs a (throwaway) master key.
+    this.restores = [useTestArrCredentialKey()];
   }
 
   protected override afterEach(): void {
