@@ -9,6 +9,8 @@ export interface GitStatus {
   behind: number;
   untracked: string[];
   modified: string[];
+  /** Files deleted in the working tree. Kept apart from `modified` because export cannot copy them. */
+  deleted: string[];
   staged: string[];
 }
 

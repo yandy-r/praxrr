@@ -19,7 +19,7 @@ function paths(prefix: string, count: number): string[] {
 }
 
 function gitStatus(untracked: string[], modified: string[] = []): GitStatus {
-  return { branch: 'main', isDirty: true, ahead: 0, behind: 0, untracked, modified, staged: [] };
+  return { branch: 'main', isDirty: true, ahead: 0, behind: 0, untracked, modified, deleted: [], staged: [] };
 }
 
 Deno.test('buildWorkingTreeFileChanges lists every untracked file when under the cap', () => {

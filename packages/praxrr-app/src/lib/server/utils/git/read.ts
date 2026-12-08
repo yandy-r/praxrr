@@ -62,6 +62,7 @@ export async function getStatus(repoPath: string, options: GetStatusOptions = {}
   const statusOutput = new TextDecoder().decode(statusResult.stdout);
   const untracked: string[] = [];
   const modified: string[] = [];
+  const deleted: string[] = [];
   const staged: string[] = [];
 
   const entries = statusOutput.split('\0');
@@ -76,17 +77,19 @@ export async function getStatus(repoPath: string, options: GetStatusOptions = {}
 
     if (status.startsWith('??')) {
       untracked.push(file);
-    } else if (status[1] === 'M' || status[1] === 'D') {
+    } else if (status[1] === 'M') {
       modified.push(file);
+    } else if (status[1] === 'D') {
+      deleted.push(file);
     }
     if ('MADRC'.includes(status[0])) {
       staged.push(file);
     }
   }
 
-  const isDirty = untracked.length > 0 || modified.length > 0 || staged.length > 0;
+  const isDirty = untracked.length > 0 || modified.length > 0 || deleted.length > 0 || staged.length > 0;
 
-  return { branch, isDirty, ahead, behind, untracked, modified, staged };
+  return { branch, isDirty, ahead, behind, untracked, modified, deleted, staged };
 }
 
 /**
