@@ -1,5 +1,5 @@
 /**
- * Safe durable job evidence — server-side classification, copy, and builder.
+ * Safe durable job evidence — server-side classification, copy, and builder (issue #237).
  *
  * Mirrors the Sync Preview typed-closed-reason precedent (`$sync/preview/failureReason.ts`):
  * a total `FAILURE_COPY` map of pre-authored safe copy, a `classifyJobFailure` that is

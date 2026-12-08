@@ -133,7 +133,7 @@ Deno.test({
     try {
       const result = await handler(createStartupJobRecord());
       // No instances -> orchestrator returns skipped run -> handler maps to skipped. The durable
-      // output is a bounded safe count summary, not a raw JSON blob.
+      // output is a bounded safe count summary (issue #237), not a raw JSON blob.
       assertEquals(result.status, 'skipped');
       assertExists(result.output);
       assertStringIncludes(result.output!, 'across 0 instance(s)');
@@ -242,7 +242,7 @@ Deno.test({
       assertExists(result.output);
 
       // The durable output is a bounded, human-readable safe summary carrying the aggregate
-      // counters — never a raw JSON blob of per-instance rows. Full per-instance
+      // counters — never a raw JSON blob of per-instance rows (issue #237). Full per-instance
       // detail is persisted to startup_pull_runs and logged instead.
       assertStringIncludes(result.output!, 'Imported');
       assertStringIncludes(result.output!, 'conflicted');

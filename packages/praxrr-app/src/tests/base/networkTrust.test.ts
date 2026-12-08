@@ -1,5 +1,5 @@
 /**
- * Request-path trust tests for getClientIp.
+ * Request-path trust tests for getClientIp (issue #228).
  *
  * These are the regression guards for the AUTH=local X-Forwarded-For bypass: forwarded headers are
  * honored ONLY when the direct socket peer is an explicitly trusted proxy, and even then the
