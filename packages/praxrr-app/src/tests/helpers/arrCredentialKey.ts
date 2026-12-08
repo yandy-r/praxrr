@@ -48,8 +48,12 @@ export function useTestArrCredentialKey(
 }
 
 /** Run `fn` with the throwaway test key active, restoring the previous key afterwards. */
-export async function withTestArrCredentialKey<T>(fn: () => T | Promise<T>): Promise<T> {
-  const restore = useTestArrCredentialKey();
+export async function withTestArrCredentialKey<T>(
+  fn: () => T | Promise<T>,
+  key: string = TEST_ARR_MASTER_KEY,
+  keyVersion: string = TEST_ARR_MASTER_KEY_VERSION
+): Promise<T> {
+  const restore = useTestArrCredentialKey(key, keyVersion);
   try {
     return await fn();
   } finally {

@@ -11,7 +11,7 @@ import { db } from '../../lib/server/db/db.ts';
 import { arrInstancesQueries } from '../../lib/server/db/queries/arrInstances.ts';
 import { BaseArrClient } from '../../lib/server/utils/arr/base.ts';
 import { config } from '../../lib/server/utils/config/config.ts';
-import { useTestArrCredentialKey } from '../helpers/arrCredentialKey.ts';
+import { withTestArrCredentialKey } from '../helpers/arrCredentialKey.ts';
 
 const APP_INSTANCE_ENV_KEY_RE = /^([A-Z]+)_INSTANCE_(URL|API_KEY|NAME|EXTERNAL_URL|TAGS|ENABLED)_(\d+)$/;
 
@@ -20,13 +20,8 @@ const TEST_ARR_MASTER_KEY_VERSION = 'v-task-3-2';
 
 type Restore = () => void;
 
-async function withArrCredentialConfig<T>(fn: () => T | Promise<T>): Promise<T> {
-  const restore = useTestArrCredentialKey(TEST_ARR_MASTER_KEY, TEST_ARR_MASTER_KEY_VERSION);
-  try {
-    return await fn();
-  } finally {
-    restore();
-  }
+function withArrCredentialConfig<T>(fn: () => T | Promise<T>): Promise<T> {
+  return withTestArrCredentialKey(fn, TEST_ARR_MASTER_KEY, TEST_ARR_MASTER_KEY_VERSION);
 }
 
 function patchTarget<T extends object, K extends keyof T>(
