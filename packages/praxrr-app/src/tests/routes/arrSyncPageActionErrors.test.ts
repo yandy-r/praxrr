@@ -187,7 +187,14 @@ migratedTest('saveMetadataProfiles: 5xx returns fixed message without raw detail
   }
 });
 
-migratedTest('syncTrashGuideSource: 5xx returns fixed message without raw detail', async () => {
+/** Media Management merge form: exercises assertScope and the shared TRaSH action error mapping. */
+function setMergeForm(fd: FormData): void {
+  fd.set('sourceId', '1');
+  fd.set('mergeMediaManagementSelections', 'true');
+  fd.set('selections', '[]');
+}
+
+migratedTest('saveTrashGuideSource (merge): 5xx returns fixed message without raw detail', async () => {
   const instanceId = createInstance('radarr');
 
   const restoreLogger = withNoopLogger();
@@ -195,9 +202,7 @@ migratedTest('syncTrashGuideSource: 5xx returns fixed message without raw detail
     throw new Error(RAW_DB_ERROR);
   });
   try {
-    const result = (await actions.syncTrashGuideSource(
-      formEvent(String(instanceId), (fd) => fd.set('sourceId', '1'))
-    )) as ActionFailure;
+    const result = (await actions.saveTrashGuideSource(formEvent(String(instanceId), setMergeForm))) as ActionFailure;
     assertSanitizedFailure(result, TRASH_GUIDE_ACTION_FAILED);
   } finally {
     restoreAssertScope();
@@ -205,7 +210,7 @@ migratedTest('syncTrashGuideSource: 5xx returns fixed message without raw detail
   }
 });
 
-migratedTest('syncTrashGuideSource: specific 4xx domain errors are kept', async () => {
+migratedTest('saveTrashGuideSource (merge): specific 4xx domain errors are kept', async () => {
   const instanceId = createInstance('radarr');
 
   const restoreLogger = withNoopLogger();
@@ -215,9 +220,7 @@ migratedTest('syncTrashGuideSource: specific 4xx domain errors are kept', async 
       throw new TrashGuideSyncScopeError('scope_not_found', scopeMessage);
     });
     try {
-      const result = (await actions.syncTrashGuideSource(
-        formEvent(String(instanceId), (fd) => fd.set('sourceId', '1'))
-      )) as ActionFailure;
+      const result = (await actions.saveTrashGuideSource(formEvent(String(instanceId), setMergeForm))) as ActionFailure;
       assertEquals(result.status, 404);
       assertEquals(result.data?.error, scopeMessage);
     } finally {
@@ -229,9 +232,7 @@ migratedTest('syncTrashGuideSource: specific 4xx domain errors are kept', async 
       throw new TrashGuideSyncScopeError('arr_type_mismatch', mismatchMessage);
     });
     try {
-      const result = (await actions.syncTrashGuideSource(
-        formEvent(String(instanceId), (fd) => fd.set('sourceId', '1'))
-      )) as ActionFailure;
+      const result = (await actions.saveTrashGuideSource(formEvent(String(instanceId), setMergeForm))) as ActionFailure;
       assertEquals(result.status, 422);
       assertEquals(result.data?.error, mismatchMessage);
     } finally {
@@ -243,9 +244,7 @@ migratedTest('syncTrashGuideSource: specific 4xx domain errors are kept', async 
       throw new TrashGuideSyncValidationError(validationMessage);
     });
     try {
-      const result = (await actions.syncTrashGuideSource(
-        formEvent(String(instanceId), (fd) => fd.set('sourceId', '1'))
-      )) as ActionFailure;
+      const result = (await actions.saveTrashGuideSource(formEvent(String(instanceId), setMergeForm))) as ActionFailure;
       assertEquals(result.status, 400);
       assertEquals(result.data?.error, validationMessage);
     } finally {
@@ -256,9 +255,7 @@ migratedTest('syncTrashGuideSource: specific 4xx domain errors are kept', async 
       throw new TrashGuideSourceNotFoundError(1);
     });
     try {
-      const result = (await actions.syncTrashGuideSource(
-        formEvent(String(instanceId), (fd) => fd.set('sourceId', '1'))
-      )) as ActionFailure;
+      const result = (await actions.saveTrashGuideSource(formEvent(String(instanceId), setMergeForm))) as ActionFailure;
       assertEquals(result.status, 404);
       assertEquals(result.data?.error, 'TRaSH source 1 not found');
     } finally {
