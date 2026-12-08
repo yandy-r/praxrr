@@ -3,9 +3,9 @@
  * for this instance, and normalizes the per-section sync status returned by the load.
  */
 import { browser } from '$app/env';
-import { createInstanceFollower, type InstanceFollower } from '$lib/client/events/instanceFollower.ts';
-import { subscribeLive } from '$lib/client/events/liveInvalidate.ts';
-import { LIVE_DEPENDENCY_KEYS, SYNC_FAMILY_JOB_TYPES, type LiveEvent } from '$shared/events/types.ts';
+import { createInstanceFollower, type InstanceFollower } from '#lib/client/events/instanceFollower.ts';
+import { subscribeLive } from '#lib/client/events/liveInvalidate.ts';
+import { LIVE_DEPENDENCY_KEYS, SYNC_FAMILY_JOB_TYPES, type LiveEvent } from '#shared/events/types.ts';
 
 export type SectionLiveStatus = 'idle' | 'pending' | 'in_progress' | 'failed';
 

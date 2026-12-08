@@ -1,15 +1,15 @@
 <script lang="ts">
   import StatusCard from './StatusCard.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
   import { Check, ArrowDown, Loader2, Upload, Trash2, Wrench, Sparkles } from 'lucide-svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import type { GitStatus, RepoInfo, IncomingChanges } from '$utils/git/types';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
+  import type { GitStatus, RepoInfo, IncomingChanges } from '#utils/git/types.ts';
   import type { DraftEntityChange } from './types';
-  import type { components } from '$api/v1.d.ts';
+  import type { components } from '#api/v1.d.ts';
   import FetchErrorNotice from '../../FetchErrorNotice.svelte';
-  import type { GitFetchFailure } from '$utils/git/errors';
+  import type { GitFetchFailure } from '#utils/git/errors.ts';
   import type { ExportPreview } from './exportTypes';
   import type { PageData } from '../$types';
   import IncomingCommitsTable from './IncomingCommitsTable.svelte';

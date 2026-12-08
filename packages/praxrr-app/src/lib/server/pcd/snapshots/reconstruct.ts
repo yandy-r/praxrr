@@ -14,8 +14,8 @@
  * existed) are never restorable.
  */
 
-import { db } from '$db/db.ts';
-import { pcdSnapshotQueries } from '$db/queries/pcdSnapshots.ts';
+import { db } from '#db/db.ts';
+import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
 import type { PcdSnapshotDetail } from './types.ts';
 import { computeStateFingerprint, type FingerprintOpRow } from './fingerprint.ts';
 

@@ -4,14 +4,14 @@
  */
 
 import { BaseSyncer } from '../base.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { getCache } from '$pcd/index.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { getCache } from '#pcd/index.ts';
 import type { SyncArrType } from '../mappings.ts';
 import { getTrailingNamespaceSuffix, isTrashGuideNamespaceSuffix } from '../namespace.ts';
-import type { PortableCustomFormat, PortableQualityProfile } from '$shared/pcd/portable.ts';
+import type { PortableCustomFormat, PortableQualityProfile } from '#shared/pcd/portable.ts';
 import type { PcdCustomFormat } from '../customFormats/transformer.ts';
 import { getQualityApiMappings, type PcdQualityProfile, transformQualityProfileWithSuffix } from './transformer.ts';
-import type { ArrQualityProfilePayload } from '$arr/types.ts';
+import type { ArrQualityProfilePayload } from '#arr/types.ts';
 import {
   type ProfileSyncData,
   type QualityProfilesPreviewConfig,

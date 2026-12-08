@@ -9,13 +9,13 @@
  * scoring + ladder persist atomically (all-or-nothing).
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { OperationLayer, OperationMetadata } from '$pcd/core/types.ts';
-import { compiledQueryToSql } from '$pcd/utils/sql.ts';
-import { buildScoringOps } from '$pcd/entities/qualityProfiles/scoring/update.ts';
-import { buildQualityLadderOps } from '$pcd/entities/qualityProfiles/qualities/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { OperationLayer, OperationMetadata } from '#pcd/core/types.ts';
+import { compiledQueryToSql } from '#pcd/utils/sql.ts';
+import { buildScoringOps } from '#pcd/entities/qualityProfiles/scoring/update.ts';
+import { buildQualityLadderOps } from '#pcd/entities/qualityProfiles/qualities/index.ts';
 import type { CompiledQuery } from 'kysely';
-import type { GoalPlan } from '$shared/goals/index.ts';
+import type { GoalPlan } from '#shared/goals/index.ts';
 
 interface GoalApplyOperation {
   sql: string;

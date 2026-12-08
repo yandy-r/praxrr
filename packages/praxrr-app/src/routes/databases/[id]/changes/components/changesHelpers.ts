@@ -2,8 +2,8 @@
  * Pure selection, formatting and date helpers for the database changes page.
  */
 
-import { parseUTC } from '$shared/utils/dates.ts';
-import type { components } from '$api/v1.d.ts';
+import { parseUTC } from '#shared/utils/dates.ts';
+import type { components } from '#api/v1.d.ts';
 import type { DraftEntityChange } from './types.ts';
 
 type IncomingPreview = components['schemas']['IncomingPreview'];

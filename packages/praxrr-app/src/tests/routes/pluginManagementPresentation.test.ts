@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertFalse, assertMatch, assertThrows } from '@std/assert';
-import { CAPABILITY_CATALOG } from '$shared/plugins/capabilities.ts';
-import { EXTENSION_POINTS } from '$shared/plugins/extensionPoints.ts';
+import { CAPABILITY_CATALOG } from '#shared/plugins/capabilities.ts';
+import { EXTENSION_POINTS } from '#shared/plugins/extensionPoints.ts';
 import {
   capabilityPresentations,
   discoveryPresentation,

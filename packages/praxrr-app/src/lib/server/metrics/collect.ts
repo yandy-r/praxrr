@@ -6,13 +6,13 @@
  * Reads from the app DB only — never from Arr instances (no url/api_key labels).
  */
 
-import { db } from '$db/db.ts';
-import { appInfoQueries } from '$db/queries/appInfo.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { getCache, getCachedDatabaseIds } from '$pcd/index.ts';
-import { isParserHealthy } from '$lib/server/utils/arr/parser/index.ts';
-import { cachedShield, resetShieldCacheForTest } from '$lib/server/security/shieldCache.ts';
-import { logger } from '$logger/logger.ts';
+import { db } from '#db/db.ts';
+import { appInfoQueries } from '#db/queries/appInfo.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { getCache, getCachedDatabaseIds } from '#pcd/index.ts';
+import { isParserHealthy } from '#lib/server/utils/arr/parser/index.ts';
+import { cachedShield, resetShieldCacheForTest } from '#lib/server/security/shieldCache.ts';
+import { logger } from '#logger/logger.ts';
 import { header, sample } from './format.ts';
 
 const HISTOGRAM_BUCKETS = [0.1, 0.5, 1, 5, 15, 60, 300, 900] as const;

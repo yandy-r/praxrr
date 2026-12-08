@@ -3,7 +3,7 @@
  * into defaults (`|| 1` turned an increment of 0 into 1 and reported success).
  */
 import { assertEquals } from '@std/assert';
-import { pcdManager } from '$pcd/index.ts';
+import { pcdManager } from '#pcd/index.ts';
 import { actions } from '../../routes/quality-profiles/[databaseId]/[id]/scoring/+page.server.ts';
 
 type ActionResult = { status?: number; data?: { error?: string } };

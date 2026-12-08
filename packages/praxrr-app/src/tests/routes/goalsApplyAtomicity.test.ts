@@ -21,17 +21,17 @@
 
 import { assert, assertEquals, assertExists } from '@std/assert';
 
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { qualityGoalBindingQueries } from '$db/queries/qualityGoalBindings.ts';
-import { qualityGoalApplyJournalQueries } from '$db/queries/qualityGoalApplyJournal.ts';
-import { compile } from '$pcd/database/compiler.ts';
-import { getCache, deleteCache } from '$pcd/database/registry.ts';
-import { logger } from '$logger/logger.ts';
-import type { components } from '$api/v1.d.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { qualityGoalBindingQueries } from '#db/queries/qualityGoalBindings.ts';
+import { qualityGoalApplyJournalQueries } from '#db/queries/qualityGoalApplyJournal.ts';
+import { compile } from '#pcd/database/compiler.ts';
+import { getCache, deleteCache } from '#pcd/database/registry.ts';
+import { logger } from '#logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
 
 const applyRoute = await import('../../routes/api/v1/goals/apply/+server.ts');
 const reconcileRoute = await import('../../routes/api/v1/goals/reconcile/+server.ts');

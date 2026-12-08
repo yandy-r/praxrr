@@ -1,6 +1,6 @@
 import { Database } from '@jsr/db__sqlite';
 import { assertEquals } from '@std/assert';
-import { evaluateValueGuardApply } from '$pcd/migration/valueGuardGate.ts';
+import { evaluateValueGuardApply } from '#pcd/migration/valueGuardGate.ts';
 
 function createQualityProfileDb(profileName: string): Database {
   const db = new Database(':memory:', { int64: true });

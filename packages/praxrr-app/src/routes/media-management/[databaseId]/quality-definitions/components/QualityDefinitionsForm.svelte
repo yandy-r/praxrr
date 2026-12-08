@@ -1,24 +1,24 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
-  import { clickOutside } from '$lib/client/utils/clickOutside';
-  import { focusOutside } from '$lib/client/utils/focusOutside';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import RangeScale from '$ui/form/RangeScale.svelte';
-  import type { Marker } from '$ui/form/RangeScale.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import type { Column } from '$ui/table/types';
-  import { alertStore } from '$alerts/store';
+  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
+  import { focusOutside } from '#lib/client/utils/focusOutside.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import RangeScale from '#ui/form/RangeScale.svelte';
+  import type { Marker } from '#ui/form/RangeScale.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import { alertStore } from '#alerts/store.ts';
   import { Save, Trash2, ChevronDown } from 'lucide-svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
-  import { isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
-  import type { ArrType } from '$shared/pcd/types.ts';
-  import type { QualityDefinitionsConfig, QualityDefinitionEntry } from '$shared/pcd/display.ts';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
+  import { isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
+  import type { ArrType } from '#shared/pcd/types.ts';
+  import type { QualityDefinitionsConfig, QualityDefinitionEntry } from '#shared/pcd/display.ts';
 
   // Resolution grouping for quality definitions UI
   type ResolutionGroup = 'SD' | '720p' | '1080p' | '2160p' | 'Prereleases' | 'Other';

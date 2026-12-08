@@ -3,7 +3,7 @@
  * History groups authorization/not-found under rejected; preview codes retain actionable recovery distinctions.
  * Raw diagnostics belong only in protectedDetails for the sanitized server logger.
  */
-import { HttpError } from '$http/types.ts';
+import { HttpError } from '#http/types.ts';
 import type { SyncSectionResult } from './syncHistory/types.ts';
 import {
   describeHttpStatus,

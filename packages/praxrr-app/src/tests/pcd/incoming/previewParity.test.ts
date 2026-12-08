@@ -4,16 +4,16 @@
 //   AC3 the preview never changes pcd_ops / pcd_op_history / clone HEAD / worktree
 
 import { assert, assertEquals } from '@std/assert';
-import { db } from '$db/db.ts';
-import { pcdOpHistoryQueries, type PcdOpHistory } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import type { ConflictStrategy } from '$pcd/conflicts/autoAlign/types.ts';
-import { PCDCache } from '$pcd/database/cache.ts';
-import { previewIncoming } from '$pcd/incoming/preview.ts';
-import type { IncomingPreview, PredictedConflict } from '$pcd/incoming/types.ts';
-import { pcdManager } from '$pcd/index.ts';
-import { withBaseOnlyCache } from '$pcd/resolved/layers.ts';
-import { diffAllFamilies } from '$pcd/snapshots/rollback/preview.ts';
+import { db } from '#db/db.ts';
+import { pcdOpHistoryQueries, type PcdOpHistory } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import type { ConflictStrategy } from '#pcd/conflicts/autoAlign/types.ts';
+import { PCDCache } from '#pcd/database/cache.ts';
+import { previewIncoming } from '#pcd/incoming/preview.ts';
+import type { IncomingPreview, PredictedConflict } from '#pcd/incoming/types.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { withBaseOnlyCache } from '#pcd/resolved/layers.ts';
+import { diffAllFamilies } from '#pcd/snapshots/rollback/preview.ts';
 import { migratedTest } from '../snapshots/rollbackTestHelpers.ts';
 import {
   cfDescription,

@@ -1,8 +1,8 @@
-import { config } from '$config';
-import { logger } from '$logger/logger.ts';
-import { type TrashGuideSource, trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import type { TrashGuideEntityCacheInput } from '$db/queries/trashGuideEntityCache.ts';
-import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '$jobs/scheduleUtils.ts';
+import { config } from '#config';
+import { logger } from '#logger/logger.ts';
+import { type TrashGuideSource, trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import type { TrashGuideEntityCacheInput } from '#db/queries/trashGuideEntityCache.ts';
+import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '#jobs/scheduleUtils.ts';
 import { fetchTrashGuideSource } from './fetcher.ts';
 import { parseTrashGuideEntities } from './parser.ts';
 import type { TrashGuideParsedEntity, TrashGuideSupportedArrType } from './types.ts';

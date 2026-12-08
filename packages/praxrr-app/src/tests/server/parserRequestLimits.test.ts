@@ -2,9 +2,9 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertFalse } from '@std/assert';
-import * as limits from '$lib/server/utils/arr/parser/limits.ts';
-import { planMatchBatches } from '$lib/server/utils/arr/parser/matchBatchPlanner.ts';
-import { RequestLimiter } from '$lib/server/utils/arr/parser/requestLimiter.ts';
+import * as limits from '#lib/server/utils/arr/parser/limits.ts';
+import { planMatchBatches } from '#lib/server/utils/arr/parser/matchBatchPlanner.ts';
+import { RequestLimiter } from '#lib/server/utils/arr/parser/requestLimiter.ts';
 
 const PARSER_PORT = 57263;
 const PARSER_VERSION = '2.0.0-go.limits';
@@ -18,10 +18,10 @@ Deno.env.set('PARSER_PORT', String(PARSER_PORT));
 
 // Dynamic imports: config resolves PARSER_HOST/PARSER_PORT at module load, so these
 // must load after the env above is set (static imports would be hoisted before it).
-const { logger } = await import('$logger/logger.ts');
-const { parsedReleaseCacheQueries } = await import('$db/queries/parsedReleaseCache.ts');
-const { patternMatchCacheQueries } = await import('$db/queries/patternMatchCache.ts');
-const parserClient = await import('$lib/server/utils/arr/parser/client.ts');
+const { logger } = await import('#logger/logger.ts');
+const { parsedReleaseCacheQueries } = await import('#db/queries/parsedReleaseCache.ts');
+const { patternMatchCacheQueries } = await import('#db/queries/patternMatchCache.ts');
+const parserClient = await import('#lib/server/utils/arr/parser/client.ts');
 
 const repoRoot = new URL('../../../../../', import.meta.url);
 

@@ -1,8 +1,8 @@
 import { assertEquals, assertNotStrictEquals } from '@std/assert';
 import { get } from 'svelte/store';
-import type { OrderedItem, QualitiesEditorData } from '$shared/pcd/display.ts';
-import { buildAppScopeLabels, buildMergedOrderedItems, buildQualitiesFormData } from '$shared/pcd/qualities/merge.ts';
-import { clear, current, initEdit, isDirty, update } from '$lib/client/stores/dirty.ts';
+import type { OrderedItem, QualitiesEditorData } from '#shared/pcd/display.ts';
+import { buildAppScopeLabels, buildMergedOrderedItems, buildQualitiesFormData } from '#shared/pcd/qualities/merge.ts';
+import { clear, current, initEdit, isDirty, update } from '#lib/client/stores/dirty.ts';
 
 // Stored positions are deliberately sparse (as persisted rows can be) to prove they are not renumbered.
 const STORED: OrderedItem[] = [

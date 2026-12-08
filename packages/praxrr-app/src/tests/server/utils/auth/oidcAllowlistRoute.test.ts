@@ -10,12 +10,12 @@
 import { assert, assertEquals } from '@std/assert';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import type { RequestEvent } from '@sveltejs/kit';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { sessionsQueries } from '$db/queries/sessions.ts';
-import { usersQueries } from '$db/queries/users.ts';
-import { oidcFlowCookieOptions } from '$auth/oidcFlowCookie.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { sessionsQueries } from '#db/queries/sessions.ts';
+import { usersQueries } from '#db/queries/users.ts';
+import { oidcFlowCookieOptions } from '#auth/oidcFlowCookie.ts';
 import {
   TEST_CODE_VERIFIER,
   TEST_NONCE,

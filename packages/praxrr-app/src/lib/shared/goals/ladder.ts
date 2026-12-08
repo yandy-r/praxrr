@@ -4,7 +4,7 @@
  * Pure, versioned translation of a Quality Goal's resolution ceiling into an explicit
  * quality-ladder configuration: which `quality_profile_qualities` rows are enabled and which single
  * row carries the cutoff (`upgrade_until`). Like {@link ./policy.ts}, this module holds only logic
- * over injected data — no I/O, no DB, no `$sync` imports. The per-Arr resolution numbers arrive as
+ * over injected data — no I/O, no DB, no `#sync` imports. The per-Arr resolution numbers arrive as
  * {@link GoalQualityFact}[] materialized on the server from `quality_api_mappings` + `QUALITIES`, so
  * the engine stays arr-agnostic and the per-Arr behavior emerges from each profile's own quality set.
  *
@@ -20,7 +20,7 @@
  *   ceiling throws {@link GoalLadderMappingError}; everything else degrades to a no-op.
  */
 
-import type { OrderedItem } from '$shared/pcd/display.ts';
+import type { OrderedItem } from '#shared/pcd/display.ts';
 import type { GoalResolutionCeiling } from './types.ts';
 
 /**
@@ -70,7 +70,7 @@ export class GoalLadderMappingError extends Error {
 /**
  * PCD canonical quality names that are never auto-enabled by a ceiling, regardless of their raw
  * resolution number (pre-release/junk sources). These are canonical names, not per-arr API names, so
- * listing them here does not duplicate the per-arr vocabulary in `$sync/mappings.ts`.
+ * listing them here does not duplicate the per-arr vocabulary in `#sync/mappings.ts`.
  */
 export const JUNK_QUALITIES: ReadonlySet<string> = new Set([
   'Unknown',

@@ -1,9 +1,9 @@
 import { json, error, type RequestHandler } from '@sveltejs/kit';
-import { qualityGoalBindingQueries } from '$db/queries/qualityGoalBindings.ts';
-import { qualityGoalApplyJournalQueries } from '$db/queries/qualityGoalApplyJournal.ts';
-import { toWireBinding } from '$lib/server/goals/responses.ts';
-import { mapJournalRowToApplyStatus } from '$lib/server/goals/applyStatus.ts';
-import type { components } from '$api/v1.d.ts';
+import { qualityGoalBindingQueries } from '#db/queries/qualityGoalBindings.ts';
+import { qualityGoalApplyJournalQueries } from '#db/queries/qualityGoalApplyJournal.ts';
+import { toWireBinding } from '#lib/server/goals/responses.ts';
+import { mapJournalRowToApplyStatus } from '#lib/server/goals/applyStatus.ts';
+import type { components } from '#api/v1.d.ts';
 
 type GoalBindingResponse = components['schemas']['GoalBindingResponse'];
 

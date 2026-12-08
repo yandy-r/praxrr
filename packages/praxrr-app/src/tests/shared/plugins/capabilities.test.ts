@@ -17,7 +17,7 @@ import {
   EXTENSION_POINT_IDS,
   getCapability,
   getExtensionPoint,
-} from '$shared/plugins/index.ts';
+} from '#shared/plugins/index.ts';
 
 /**
  * Forbidden capability shapes. Anchored to segment boundaries (`^` or a `:._-` separator) so the

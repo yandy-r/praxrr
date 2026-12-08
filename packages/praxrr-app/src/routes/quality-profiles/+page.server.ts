@@ -1,7 +1,7 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { trashGuideManager } from '$lib/server/trashguide/manager.ts';
-import type { SourceRef } from '$shared/sources/types.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
+import type { SourceRef } from '#shared/sources/types.ts';
 
 function sourceKey(source: SourceRef): string {
   return `${source.type}:${source.id}`;

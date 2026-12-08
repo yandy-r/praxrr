@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Table from '$ui/table/Table.svelte';
-  import type { Column } from '$ui/table/types.ts';
-  import type { TrashGuideQualityProfileItem } from '$lib/server/trashguide/types.ts';
-  import { page } from '$stores/page';
+  import Table from '#ui/table/Table.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { TrashGuideQualityProfileItem } from '#lib/server/trashguide/types.ts';
+  import { page } from '#stores/page.ts';
 
   $: entity = $page.data.entity;
   $: items = entity?.items ? ([...entity.items] as TrashGuideQualityProfileItem[]) : [];

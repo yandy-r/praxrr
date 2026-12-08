@@ -1,8 +1,8 @@
 import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
 
 /** A stub PCD cache backed by an in-memory SQLite database. */
 export interface CacheFixture {

@@ -1,12 +1,12 @@
 import { Database } from '@jsr/db__sqlite';
 import { assertEquals, assertMatch } from '@std/assert';
-import { deleteCache, setCache } from '$pcd/database/registry.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { __testOnly } from '$pcd/ops/writer.ts';
-import type { OperationMetadata } from '$pcd/core/types.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { PCDCache } from '$pcd/database/cache.ts';
-import { buildContentHash, type PcdOp, pcdOpsQueries } from '$db/queries/pcdOps.ts';
+import { deleteCache, setCache } from '#pcd/database/registry.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { __testOnly } from '#pcd/ops/writer.ts';
+import type { OperationMetadata } from '#pcd/core/types.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
+import { buildContentHash, type PcdOp, pcdOpsQueries } from '#db/queries/pcdOps.ts';
 
 function patch<T extends object, K extends keyof T>(
   target: T,

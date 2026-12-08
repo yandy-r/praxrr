@@ -3,9 +3,9 @@
  * into a portable `PcdBundle`.
  */
 
-import { getCache } from '$pcd/database/registry.ts';
-import { BUNDLE_MAX_ENTITIES, BUNDLE_VERSION, bundleEntityKey, type PcdBundle } from '$shared/pcd/bundle.ts';
-import type { EntityType } from '$shared/pcd/portable.ts';
+import { getCache } from '#pcd/database/registry.ts';
+import { BUNDLE_MAX_ENTITIES, BUNDLE_VERSION, bundleEntityKey, type PcdBundle } from '#shared/pcd/bundle.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
 import { collectBundleClosure, serializeEntityByType, sortBundleEntries, type BundleClosure } from './closure.ts';
 
 export class BundleExportLimitError extends Error {

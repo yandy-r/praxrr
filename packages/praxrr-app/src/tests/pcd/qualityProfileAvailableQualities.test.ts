@@ -1,6 +1,6 @@
 import { assertEquals, assertFalse } from '@std/assert';
-import type { PCDCache } from '$pcd/index.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
 import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const SCHEMA_SQL = `

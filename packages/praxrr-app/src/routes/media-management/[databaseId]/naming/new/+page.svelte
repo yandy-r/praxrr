@@ -2,13 +2,13 @@
   import RadarrNamingForm from '../components/RadarrNamingForm.svelte';
   import LidarrNamingForm from '../components/LidarrNamingForm.svelte';
   import SonarrNamingForm from '../components/SonarrNamingForm.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import RadarrIcon from '$lib/client/assets/Radarr.svg';
-  import SonarrIcon from '$lib/client/assets/Sonarr.svg';
-  import LidarrIcon from '$lib/client/assets/Lidarr.png';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import RadarrIcon from '#lib/client/assets/Radarr.svg';
+  import SonarrIcon from '#lib/client/assets/Sonarr.svg';
+  import LidarrIcon from '#lib/client/assets/Lidarr.png';
   import { AlertTriangle } from 'lucide-svelte';
-  import type { ArrAppType } from '$shared/pcd/types.ts';
+  import type { ArrAppType } from '#shared/pcd/types.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

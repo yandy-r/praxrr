@@ -3,14 +3,14 @@ title: Display & Formatting
 description: 'Content-display components: code blocks, rendered Markdown, and formatted JSON view.'
 ---
 
-This category covers reusable content-display components for rendering code, Markdown, and structured data. All components live under `$ui/` (source: `packages/praxrr-app/src/lib/client/ui/`) and use Svelte 4 `export let` prop declarations.
+This category covers reusable content-display components for rendering code, Markdown, and structured data. All components live under `#ui/` (source: `packages/praxrr-app/src/lib/client/ui/`) and use Svelte 4 `export let` prop declarations.
 
 ## CodeBlock (display)
 
 Minimal preformatted code display that renders raw text as escaped content inside a styled `<pre><code>` block with word-wrapping, monospace font, and optional line clamping. No syntax highlighting.
 
 ```svelte
-import CodeBlock from '$ui/display/CodeBlock.svelte';
+import CodeBlock from '#ui/display/CodeBlock.svelte';
 ```
 
 | Prop       | Type                  | Default     | Required | Description                                                                                                                                                            |
@@ -22,7 +22,7 @@ import CodeBlock from '$ui/display/CodeBlock.svelte';
 
 ```svelte
 <script>
-  import CodeBlock from '$ui/display/CodeBlock.svelte';
+  import CodeBlock from '#ui/display/CodeBlock.svelte';
 </script>
 
 <CodeBlock code={rawSql} maxLines={5} />
@@ -32,7 +32,7 @@ import CodeBlock from '$ui/display/CodeBlock.svelte';
 
 - Line-clamped vs full: controlled by the presence of `maxLines`.
 - Light/dark theming is baked in via Tailwind `dark:` classes (`bg-neutral-100/800`, `text-neutral-900/100`).
-- Distinct from `$ui/meta/CodeBlock.svelte` (same file name, different directory and API). This display variant has no highlight.js, no `language`, and no label/icon slot; it renders escaped plain text only.
+- Distinct from `#ui/meta/CodeBlock.svelte` (same file name, different directory and API). This display variant has no highlight.js, no `language`, and no label/icon slot; it renders escaped plain text only.
 - Not referenced in the dev/components showcase route.
 
 ## Markdown
@@ -40,7 +40,7 @@ import CodeBlock from '$ui/display/CodeBlock.svelte';
 Renders a Markdown string to HTML using the `marked` library and injects it via `{@html}`. Supports inline (`parseInline`) or block (`parse`) rendering with small muted typography and optional line clamping. Renders nothing when content is empty or null.
 
 ```svelte
-import Markdown from '$ui/display/Markdown.svelte';
+import Markdown from '#ui/display/Markdown.svelte';
 ```
 
 | Prop       | Type                  | Default     | Required | Description                                                                                                                                        |
@@ -53,7 +53,7 @@ import Markdown from '$ui/display/Markdown.svelte';
 
 ```svelte
 <script>
-  import Markdown from '$ui/display/Markdown.svelte';
+  import Markdown from '#ui/display/Markdown.svelte';
 </script>
 
 <Markdown content={item.description} inline={false} maxLines={3} />
@@ -73,7 +73,7 @@ import Markdown from '$ui/display/Markdown.svelte';
 Syntax-highlighted code block using highlight.js (`json` and `sql` languages registered, plaintext fallback via `highlightAuto`). Renders inside a bordered/rounded panel with an optional uppercase label and an icon slot.
 
 ```svelte
-import CodeBlock from '$ui/meta/CodeBlock.svelte';
+import CodeBlock from '#ui/meta/CodeBlock.svelte';
 ```
 
 | Prop       | Type             | Default | Required | Description                                                                                                                                                              |
@@ -90,7 +90,7 @@ import CodeBlock from '$ui/meta/CodeBlock.svelte';
 
 ```svelte
 <script>
-  import CodeBlock from '$ui/meta/CodeBlock.svelte';
+  import CodeBlock from '#ui/meta/CodeBlock.svelte';
 </script>
 
 <CodeBlock
@@ -119,7 +119,7 @@ import CodeBlock from '$ui/meta/CodeBlock.svelte';
 Renders an arbitrary data object as syntax-highlighted JSON (via highlight.js). If the object has a `queries` array of SQL strings, those are stripped from the JSON view and rendered separately as a labeled list of individually SQL-highlighted blocks.
 
 ```svelte
-import JsonView from '$ui/meta/JsonView.svelte';
+import JsonView from '#ui/meta/JsonView.svelte';
 ```
 
 | Prop   | Type      | Default | Required | Description                                                                                                                                                                                                                                      |
@@ -130,7 +130,7 @@ import JsonView from '$ui/meta/JsonView.svelte';
 
 ```svelte
 <script>
-  import JsonView from '$ui/meta/JsonView.svelte';
+  import JsonView from '#ui/meta/JsonView.svelte';
 </script>
 
 <JsonView

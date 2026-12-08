@@ -2,9 +2,9 @@
  * Custom format list queries
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { Tag, CustomFormatTableRow, ConditionRef } from '$shared/pcd/display.ts';
-import { type ArrConditionTargetType, ARR_TARGET_ORDER, resolveArrTargets } from '$shared/arr/capabilities.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { Tag, CustomFormatTableRow, ConditionRef } from '#shared/pcd/display.ts';
+import { type ArrConditionTargetType, ARR_TARGET_ORDER, resolveArrTargets } from '#shared/arr/capabilities.ts';
 
 function isArrConditionTargetType(value: string): value is ArrConditionTargetType {
   return ARR_TARGET_ORDER.includes(value as ArrConditionTargetType);

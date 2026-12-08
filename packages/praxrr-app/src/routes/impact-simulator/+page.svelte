@@ -6,7 +6,7 @@
   import { browser } from '$app/env';
   import { resolve } from '$app/paths';
   import { Database, Plus } from 'lucide-svelte';
-  import EmptyState from '$ui/state/EmptyState.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
   import type { PageData } from './$types';
 
   export let data: PageData;

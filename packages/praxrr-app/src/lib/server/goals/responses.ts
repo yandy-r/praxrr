@@ -3,9 +3,9 @@
  * from the plan and map a stored binding row to its camelCase API shape.
  */
 
-import type { GoalPlan, GoalWeights } from '$shared/goals/index.ts';
-import type { QualityGoalBindingRow } from '$db/queries/qualityGoalBindings.ts';
-import type { components } from '$api/v1.d.ts';
+import type { GoalPlan, GoalWeights } from '#shared/goals/index.ts';
+import type { QualityGoalBindingRow } from '#db/queries/qualityGoalBindings.ts';
+import type { components } from '#api/v1.d.ts';
 
 type WireGoalPlan = components['schemas']['GoalPlan'];
 type WireGoalBinding = components['schemas']['GoalBinding'];

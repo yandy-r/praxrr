@@ -2,11 +2,11 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { setCache, deleteCache } from '$pcd/database/registry.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { setCache, deleteCache } from '#pcd/database/registry.ts';
 import { GET } from '../../routes/api/v1/compatibility/parity/+server.ts';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 type GetEvent = Parameters<typeof GET>[0];

@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { logger } from '$logger/logger.ts';
-import { parsePositiveInteger } from '$http/params.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
 

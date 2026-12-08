@@ -9,13 +9,13 @@
  * (`snapshot.driftRemediation`), never from caller input.
  */
 
-import type { components } from '$api/v1.d.ts';
-import type { AuthPrincipal } from '$auth/principal.ts';
-import { logger } from '$logger/logger.ts';
-import { executeReviewedSyncJob, getSectionsInProgress } from '$jobs/handlers/arrSync.ts';
-import { hasScope } from '$shared/auth/apiTokenScopes.ts';
-import { sectionsIncludeManagedDelete } from '$shared/sync/managedDeletes.ts';
-import type { SectionType } from '$sync/types.ts';
+import type { components } from '#api/v1.d.ts';
+import type { AuthPrincipal } from '#auth/principal.ts';
+import { logger } from '#logger/logger.ts';
+import { executeReviewedSyncJob, getSectionsInProgress } from '#jobs/handlers/arrSync.ts';
+import { hasScope } from '#shared/auth/apiTokenScopes.ts';
+import { sectionsIncludeManagedDelete } from '#shared/sync/managedDeletes.ts';
+import type { SectionType } from '#sync/types.ts';
 import { buildPreviewFailure, classifyPreviewFailure } from './failureReason.ts';
 import {
   evaluatePreviewStaleness,

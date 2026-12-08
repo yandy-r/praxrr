@@ -10,7 +10,7 @@
  * replaces the ad-hoc error detail extraction in individual syncers.
  */
 
-import { HttpError } from '$http/types.ts';
+import { HttpError } from '#http/types.ts';
 
 export type ArrWriteFailureCode = 'unreachable' | 'timeout' | 'rejected' | 'serverError' | 'internal';
 export const SYNC_WRITE_FAILED_REASON = 'Sync write failed.';

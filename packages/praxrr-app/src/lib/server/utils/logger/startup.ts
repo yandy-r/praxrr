@@ -2,8 +2,8 @@
  * Startup banner and logging
  */
 
-import { config } from '$config';
-import { appInfoQueries } from '$db/queries/appInfo.ts';
+import { config } from '#config';
+import { appInfoQueries } from '#db/queries/appInfo.ts';
 import { logger } from './logger.ts';
 
 const BANNER = String.raw`

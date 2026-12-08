@@ -1,7 +1,7 @@
 import { Database } from '@jsr/db__sqlite';
 import type { RestBindParameters } from '@jsr/db__sqlite';
-import { config } from '$config';
-import { logger } from '$logger/logger.ts';
+import { config } from '#config';
+import { logger } from '#logger/logger.ts';
 
 export class DatabaseNotInitializedError extends Error {
   constructor() {

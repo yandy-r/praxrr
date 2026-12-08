@@ -56,7 +56,7 @@ The parser is optional for custom-format testing.
 
 The parser is an independently bounded Go process under `packages/praxrr-parser/`.
 It exposes exactly four private routes: `GET /health`, `POST /parse`, `POST /match`,
-and `POST /match/batch`. The app client under `$arr/parser/` is the only normal
+and `POST /match/batch`. The app client under `#arr/parser/` is the only normal
 consumer. `GET /health` reports the parser behavior version; it is not the app's
 public `GET /api/v1/health` route and should not be published through a reverse
 proxy.
@@ -73,7 +73,7 @@ patterns, bodies, or engine errors. The app sizes its concurrency from the admis
 and regex limits advertised by `/health`, with at most four concurrent requests total.
 Older parsers that omit `limits` use a fallback of four requests total and one regex
 request. The app honors `Retry-After` and uses the envelope constants in
-`$arr/parser/limits.ts` to split batch matching into requests and skip oversized
+`#arr/parser/limits.ts` to split batch matching into requests and skip oversized
 titles and patterns.
 
 Parsed-release and pattern-match caches are namespaced by the last successfully
@@ -90,15 +90,15 @@ in `packages/praxrr-app/vite.config.ts`:
 
 | Alias             | Path                        | Responsibility                                      |
 | ----------------- | --------------------------- | --------------------------------------------------- |
-| `$db/`            | `lib/server/db/`            | App SQLite schema, migrations, queries              |
-| `$pcd/`           | `lib/server/pcd/`           | Ops compiler, cache, writer, entity CRUD            |
-| `$sync/`          | `lib/server/sync/`          | Preview, execution, section registry, Arr dispatch  |
-| `$jobs/`          | `lib/server/jobs/`          | Queue persistence, dispatcher, handlers, scheduling |
-| `$notifications/` | `lib/server/notifications/` | Notification manager and notifier plugins           |
-| `$arr/`           | `lib/server/utils/arr/`     | Arr HTTP clients and instance helpers               |
-| `$auth/`          | `lib/server/utils/auth/`    | Session middleware and auth modes                   |
+| `#db/`            | `lib/server/db/`            | App SQLite schema, migrations, queries              |
+| `#pcd/`           | `lib/server/pcd/`           | Ops compiler, cache, writer, entity CRUD            |
+| `#sync/`          | `lib/server/sync/`          | Preview, execution, section registry, Arr dispatch  |
+| `#jobs/`          | `lib/server/jobs/`          | Queue persistence, dispatcher, handlers, scheduling |
+| `#notifications/` | `lib/server/notifications/` | Notification manager and notifier plugins           |
+| `#arr/`           | `lib/server/utils/arr/`     | Arr HTTP clients and instance helpers               |
+| `#auth/`          | `lib/server/utils/auth/`    | Session middleware and auth modes                   |
 
-Client UI lives under `$ui/` and `$stores/`; shared types under `$shared/`.
+Client UI lives under `#ui/` and `#stores/`; shared types under `#shared/`.
 
 ## Data Flow Summary
 

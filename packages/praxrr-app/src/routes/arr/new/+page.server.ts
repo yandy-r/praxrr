@@ -1,8 +1,8 @@
 import { redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
-import { createArrInstanceFromForm } from '$arr/createInstanceAction.ts';
-import type { User } from '$db/queries/users.ts';
-import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
-import { ARR_CONNECTION_DETAILS, type SectionModeMap } from '$shared/disclosure/sectionKeys.ts';
+import { createArrInstanceFromForm } from '#arr/createInstanceAction.ts';
+import type { User } from '#db/queries/users.ts';
+import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
+import { ARR_CONNECTION_DETAILS, type SectionModeMap } from '#shared/disclosure/sectionKeys.ts';
 
 export interface ArrNewPageData {
   arrSettingsSectionModes: SectionModeMap;

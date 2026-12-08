@@ -1,11 +1,11 @@
 import { assert, assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobQueueRecord } from '$jobs/queueTypes.ts';
-import { config } from '$config';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
-import { toArrPullStartupRunResult, toJobRunStatus } from '$lib/server/pull/startup/index.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobQueueRecord } from '#jobs/queueTypes.ts';
+import { config } from '#config';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredentials.ts';
+import { toArrPullStartupRunResult, toJobRunStatus } from '#lib/server/pull/startup/index.ts';
 import {
   buildRunSummary,
   buildSuccessInstanceResult,
@@ -16,7 +16,7 @@ import {
 } from '../base/pullOnStartupFixtures.ts';
 
 // Side-effect import to register the handler
-import '$jobs/handlers/arrPullStartup.ts';
+import '#jobs/handlers/arrPullStartup.ts';
 
 type Restore = () => void;
 type StartupHandler = NonNullable<ReturnType<typeof jobQueueRegistry.get>>;

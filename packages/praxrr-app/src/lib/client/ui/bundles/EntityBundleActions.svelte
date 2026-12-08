@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { alertStore } from '$alerts/store';
-  import Button from '$ui/button/Button.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import Button from '#ui/button/Button.svelte';
   import CopyToDatabaseModal from './CopyToDatabaseModal.svelte';
-  import { downloadBundle } from '$lib/client/bundles/api.ts';
-  import { isDirty } from '$lib/client/stores/dirty';
-  import type { EntityType } from '$shared/pcd/portable.ts';
+  import { downloadBundle } from '#lib/client/bundles/api.ts';
+  import { isDirty } from '#lib/client/stores/dirty.ts';
+  import type { EntityType } from '#shared/pcd/portable.ts';
   import { Copy, Download } from 'lucide-svelte';
 
   /** Bundle export/copy actions for a single PCD entity edit page (same wiring as the list-row actions). */

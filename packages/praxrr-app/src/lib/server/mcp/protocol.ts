@@ -2,7 +2,7 @@
  * MCP handshake: protocol-version negotiation, capability advertisement, and the initialize result.
  */
 
-import { appInfoQueries } from '$db/queries/appInfo.ts';
+import { appInfoQueries } from '#db/queries/appInfo.ts';
 import {
   LATEST_PROTOCOL_VERSION,
   SERVER_NAME,

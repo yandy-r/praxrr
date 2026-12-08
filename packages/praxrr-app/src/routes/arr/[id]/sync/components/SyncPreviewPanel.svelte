@@ -1,14 +1,14 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
   import { createEventDispatcher, tick } from 'svelte';
-  import { alertStore } from '$alerts/store.ts';
-  import { clock } from '$stores/clock.ts';
-  import { narrateSyncPreviewSummary, narrateSyncSectionOutcome } from '$shared/narration/index.ts';
-  import type { NarrationLevel, NarrationLine } from '$shared/narration/index.ts';
-  import { countManagedDeletes } from '$shared/sync/managedDeletes.ts';
-  import type { SyncPreviewSection, SyncPreviewSummary, SyncPreviewResult } from '$sync/preview/types.ts';
-  import type { SectionType, SyncEntityOutcome } from '$sync/types.ts';
-  import type { components } from '$api/v1.d.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { clock } from '#stores/clock.ts';
+  import { narrateSyncPreviewSummary, narrateSyncSectionOutcome } from '#shared/narration/index.ts';
+  import type { NarrationLevel, NarrationLine } from '#shared/narration/index.ts';
+  import { countManagedDeletes } from '#shared/sync/managedDeletes.ts';
+  import type { SyncPreviewSection, SyncPreviewSummary, SyncPreviewResult } from '#sync/preview/types.ts';
+  import type { SectionType, SyncEntityOutcome } from '#sync/types.ts';
+  import type { components } from '#api/v1.d.ts';
   import { getRememberedSyncPreviewRequest, rememberSyncPreviewRequest } from './SyncPreviewTrigger.svelte';
   import SyncPreviewDisplay from './SyncPreviewDisplay.svelte';
   import {

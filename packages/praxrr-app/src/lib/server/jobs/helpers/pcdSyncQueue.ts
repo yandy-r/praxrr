@@ -1,6 +1,6 @@
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { publishJobQueued } from '$lib/server/events/publish.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { publishJobQueued } from '#lib/server/events/publish.ts';
 import { getPcdSyncDedupeKey } from './pcdSyncDedupeKey.ts';
 
 interface PcdSyncQueuedJob {

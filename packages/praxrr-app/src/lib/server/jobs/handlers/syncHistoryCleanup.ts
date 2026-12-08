@@ -1,9 +1,9 @@
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { syncHistorySettingsQueries } from '$db/queries/syncHistorySettings.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { syncHistorySettingsQueries } from '#db/queries/syncHistorySettings.ts';
 import { calculateNextRunFromSchedule } from '../scheduleUtils.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Sync history retention handler. Prunes the append-only `sync_history` table by

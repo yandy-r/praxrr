@@ -7,9 +7,9 @@
  * the control flow here without re-validating both callers.
  */
 
-import type { PCDCache } from '$pcd/database/cache.ts';
-import { ARR_APP_TYPES, type ArrAppType } from '$shared/arr/capabilities.ts';
-import { QUALITIES } from '$sync/mappings.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
+import { ARR_APP_TYPES, type ArrAppType } from '#shared/arr/capabilities.ts';
+import { QUALITIES } from '#sync/mappings.ts';
 
 /**
  * Lower-cased PCD quality names supported by `arrType`.

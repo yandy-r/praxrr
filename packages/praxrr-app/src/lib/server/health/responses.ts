@@ -5,8 +5,8 @@
  * objects aligned with the generated OpenAPI schemas used at the route boundary.
  */
 
-import type { components } from '$api/v1.d.ts';
-import type { NarrationLine, NarrationTone } from '$shared/narration/index.ts';
+import type { components } from '#api/v1.d.ts';
+import type { NarrationLine, NarrationTone } from '#shared/narration/index.ts';
 import type {
   CriterionConfig,
   CriterionMeta,
@@ -15,9 +15,9 @@ import type {
   HealthBand,
   HealthReport,
   ScoredUnit,
-} from '$shared/health/index.ts';
-import { CONFIG_HEALTH_ENGINE_VERSION, CRITERION_CATALOG } from '$shared/health/index.ts';
-import type { ConfigHealthSettings } from '$db/queries/configHealthSettings.ts';
+} from '#shared/health/index.ts';
+import { CONFIG_HEALTH_ENGINE_VERSION, CRITERION_CATALOG } from '#shared/health/index.ts';
+import type { ConfigHealthSettings } from '#db/queries/configHealthSettings.ts';
 import type { ConfigHealthTrendResult } from './trends.ts';
 
 // --- wire shapes (mutable; mirror the OpenAPI schemas) ----------------------------------------

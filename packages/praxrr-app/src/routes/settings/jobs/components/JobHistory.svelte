@@ -1,11 +1,11 @@
 <script lang="ts">
-  import type { Column } from '$lib/client/ui/table/types';
-  import ExpandableTable from '$lib/client/ui/table/ExpandableTable.svelte';
-  import Badge from '$lib/client/ui/badge/Badge.svelte';
-  import Toggle from '$lib/client/ui/toggle/Toggle.svelte';
+  import type { Column } from '#lib/client/ui/table/types.ts';
+  import ExpandableTable from '#lib/client/ui/table/ExpandableTable.svelte';
+  import Badge from '#lib/client/ui/badge/Badge.svelte';
+  import Toggle from '#lib/client/ui/toggle/Toggle.svelte';
   import { CheckCircle, XCircle, Clock, MinusCircle, AlertTriangle } from 'lucide-svelte';
-  import { parseUTC } from '$shared/utils/dates';
-  import type { SafeJobEvidence } from '$shared/jobs/evidence';
+  import { parseUTC } from '#shared/utils/dates.ts';
+  import type { SafeJobEvidence } from '#shared/jobs/evidence.ts';
 
   type JobRun = {
     id: number;

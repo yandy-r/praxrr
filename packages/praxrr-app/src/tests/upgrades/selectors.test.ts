@@ -5,7 +5,7 @@
 
 import { BaseTest } from '../base/BaseTest.ts';
 import { assertEquals, assert } from '@std/assert';
-import { selectors, getSelector } from '$shared/upgrades/selectors.ts';
+import { selectors, getSelector } from '#shared/upgrades/selectors.ts';
 
 interface MockItem {
   id: number;

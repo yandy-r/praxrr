@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { listOverrides, pcdManager } from '$pcd/index.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
-import type { ResolvedEntityType } from '$pcd/index.ts';
+import type { components } from '#api/v1.d.ts';
+import { listOverrides, pcdManager } from '#pcd/index.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
+import type { ResolvedEntityType } from '#pcd/index.ts';
 import {
   isKnownResolvedEntityType,
   mapOverridesErrorToResponse,

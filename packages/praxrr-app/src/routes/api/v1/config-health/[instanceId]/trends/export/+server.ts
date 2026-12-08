@@ -1,12 +1,12 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { ConfigHealthTrendQueryError, parseConfigHealthTrendFilters } from '$lib/server/health/trendFilters.ts';
-import { ConfigHealthTrendServiceError, readConfigHealthTrend } from '$lib/server/health/trends.ts';
-import { toConfigHealthTrendCsv } from '$lib/server/health/trendCsv.ts';
-import { toTrendsResponse } from '$lib/server/health/responses.ts';
-import { parseConfigHealthInstanceId } from '$lib/server/health/pathParams.ts';
-import { logger } from '$logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
+import { ConfigHealthTrendQueryError, parseConfigHealthTrendFilters } from '#lib/server/health/trendFilters.ts';
+import { ConfigHealthTrendServiceError, readConfigHealthTrend } from '#lib/server/health/trends.ts';
+import { toConfigHealthTrendCsv } from '#lib/server/health/trendCsv.ts';
+import { toTrendsResponse } from '#lib/server/health/responses.ts';
+import { parseConfigHealthInstanceId } from '#lib/server/health/pathParams.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 type TrendsResponse = components['schemas']['ConfigHealthTrendsResponse'];

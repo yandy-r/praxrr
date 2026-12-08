@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Check, RefreshCw, RotateCw } from 'lucide-svelte';
-  import { alertStore } from '$alerts/store';
-  import Button from '$ui/button/Button.svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import Button from '#ui/button/Button.svelte';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
   import PluginCard from './components/PluginCard.svelte';
   import {
     isPluginListResponse,

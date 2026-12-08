@@ -11,29 +11,29 @@
  * - any other throw propagates → `-32603`.
  */
 
-import { hasScope, type ApiTokenScope } from '$shared/auth/apiTokenScopes.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { syncHistoryQueries, type SyncHistoryFilters } from '$db/queries/syncHistory.ts';
-import { scoreFleet, scoreInstance } from '$lib/server/health/service.ts';
-import { toSummaryResponse as toHealthSummary } from '$lib/server/health/responses.ts';
-import { listPlugins } from '$lib/server/plugins/responses.ts';
-import { computeShield } from '$lib/server/security/service.ts';
-import { toSummaryResponse as toSecuritySummary } from '$lib/server/security/responses.ts';
-import { buildDriftSummary } from '$sync/drift/summary.ts';
-import { toInstanceSummary } from '$sync/drift/responses.ts';
-import { buildSyncHistoryListResponse } from '$sync/syncHistory/responses.ts';
-import { generatePreview } from '$sync/preview/orchestrator.ts';
-import { classifyPreviewFailure } from '$sync/preview/failureReason.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
+import { hasScope, type ApiTokenScope } from '#shared/auth/apiTokenScopes.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { syncHistoryQueries, type SyncHistoryFilters } from '#db/queries/syncHistory.ts';
+import { scoreFleet, scoreInstance } from '#lib/server/health/service.ts';
+import { toSummaryResponse as toHealthSummary } from '#lib/server/health/responses.ts';
+import { listPlugins } from '#lib/server/plugins/responses.ts';
+import { computeShield } from '#lib/server/security/service.ts';
+import { toSummaryResponse as toSecuritySummary } from '#lib/server/security/responses.ts';
+import { buildDriftSummary } from '#sync/drift/summary.ts';
+import { toInstanceSummary } from '#sync/drift/responses.ts';
+import { buildSyncHistoryListResponse } from '#sync/syncHistory/responses.ts';
+import { generatePreview } from '#sync/preview/orchestrator.ts';
+import { classifyPreviewFailure } from '#sync/preview/failureReason.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import {
   isResolvedConfigValidationError,
   isResolvedEntityNotFoundError,
   listResolvedEntityNames,
   readResolvedEntity,
-} from '$pcd/index.ts';
+} from '#pcd/index.ts';
 import { RESOLVED_ENTITY_TYPE_VALUES, isKnownResolvedEntityType, lookupDatabaseCache } from './pcd.ts';
 import { toMcpDatabase, toMcpInstance } from './mappers.ts';
 import { toToolError, toToolResult } from './serialize.ts';

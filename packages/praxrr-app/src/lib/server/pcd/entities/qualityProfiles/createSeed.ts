@@ -6,9 +6,9 @@
  * audio ladder for Lidarr; there is no cross-app fallback.
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { ARR_APP_TYPES, type ArrAppType } from '$shared/arr/capabilities.ts';
-import type { OrderedItem } from '$shared/pcd/display.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { ARR_APP_TYPES, type ArrAppType } from '#shared/arr/capabilities.ts';
+import type { OrderedItem } from '#shared/pcd/display.ts';
 import { getSupportedQualityNames } from './compatibility.ts';
 
 /** One ladder entry, highest preference first (position 1 = top of the profile). */

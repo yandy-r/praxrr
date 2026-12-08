@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
-import { internalErrorResponse } from '$http/internalError.ts';
+import { internalErrorResponse } from '#http/internalError.ts';
 import type { RequestHandler } from '@sveltejs/kit';
-import { logger } from '$logger/logger.ts';
-import { previewStore } from '$sync/preview/store.ts';
+import { logger } from '#logger/logger.ts';
+import { previewStore } from '#sync/preview/store.ts';
 
 type ErrorResponse = {
   error: string;

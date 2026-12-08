@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { pcdManager, undoLastAction } from '$pcd/index.ts';
+import type { components } from '#api/v1.d.ts';
+import { pcdManager, undoLastAction } from '#pcd/index.ts';
 import {
   mapOverridesErrorToResponse,
   parseDatabaseId,

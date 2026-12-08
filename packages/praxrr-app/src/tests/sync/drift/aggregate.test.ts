@@ -12,17 +12,17 @@
  */
 
 import { assert, assertEquals, assertNotEquals } from '@std/assert';
-import { aggregateDrift, driftSignature } from '$sync/drift/check.ts';
-import { shouldNotify } from '$sync/drift/persist.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
+import { aggregateDrift, driftSignature } from '#sync/drift/check.ts';
+import { shouldNotify } from '#sync/drift/persist.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
 import type {
   EntityChange,
   SyncPreviewAction,
   SyncPreviewSection,
   SyncPreviewSectionOutcome,
-} from '$sync/preview/types.ts';
-import type { DriftEntityChange, InstanceDriftResult } from '$sync/drift/types.ts';
-import type { DriftInstanceStatusDetail } from '$db/queries/driftStatus.ts';
+} from '#sync/preview/types.ts';
+import type { DriftEntityChange, InstanceDriftResult } from '#sync/drift/types.ts';
+import type { DriftInstanceStatusDetail } from '#db/queries/driftStatus.ts';
 
 function entity(action: SyncPreviewAction, overrides: Partial<EntityChange> = {}): EntityChange {
   return {

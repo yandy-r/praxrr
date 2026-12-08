@@ -1,13 +1,13 @@
-import { config } from '$config';
-import { createArrClient } from '$arr/factory.ts';
-import { logger } from '$logger/logger.ts';
-import { parseOptionalAbsoluteHttpUrl } from '$utils/validation/url.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { ARR_APP_TYPES, type ArrAppType } from '$shared/pcd/types.ts';
+import { config } from '#config';
+import { createArrClient } from '#arr/factory.ts';
+import { logger } from '#logger/logger.ts';
+import { parseOptionalAbsoluteHttpUrl } from '#utils/validation/url.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { ARR_APP_TYPES, type ArrAppType } from '#shared/pcd/types.ts';
 import {
   deriveArrInstanceApiKeyFingerprint,
   encryptArrInstanceApiKey,
-} from '$server/utils/encryption/arr-credentials.ts';
+} from '#server/utils/encryption/arr-credentials.ts';
 
 const APP_TYPE_KEYS = ARR_APP_TYPES;
 const APP_LABELS: Record<ArrAppType, string> = {

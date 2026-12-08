@@ -7,8 +7,8 @@
  * under AUTH=off carry a null author and are only editable/deletable in bypass mode.
  */
 
-import { timelineAnnotationQueries } from '$db/queries/timelineAnnotations.ts';
-import { timelineFeedQueries } from '$db/queries/timelineFeed.ts';
+import { timelineAnnotationQueries } from '#db/queries/timelineAnnotations.ts';
+import { timelineFeedQueries } from '#db/queries/timelineFeed.ts';
 import { TimelineHttpError } from './errors.ts';
 import type { TimelineAnnotation, TimelineSource } from './types.ts';
 

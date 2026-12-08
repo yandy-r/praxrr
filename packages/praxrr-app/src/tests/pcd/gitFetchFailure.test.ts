@@ -3,7 +3,7 @@
  * surfaced error must never carry the personal access token or its `http.extraHeader` value.
  */
 import { assert, assertEquals, assertFalse, assertInstanceOf, assertRejects, assertStringIncludes } from '@std/assert';
-import { redactGitOutput } from '$utils/git/exec.ts';
+import { redactGitOutput } from '#utils/git/exec.ts';
 import {
   checkForUpdates,
   classifyGitFetchFailure,
@@ -13,7 +13,7 @@ import {
   getStatus,
   GitFetchError,
   NotGitRepositoryError,
-} from '$utils/git/index.ts';
+} from '#utils/git/index.ts';
 
 const TOKEN = 'ghp_FetchFailureTestToken1234567890';
 const ENCODED_HEADER = btoa(`x-access-token:${TOKEN}`);

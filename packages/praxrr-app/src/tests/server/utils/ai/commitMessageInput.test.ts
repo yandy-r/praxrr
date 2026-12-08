@@ -4,7 +4,7 @@ import {
   describeSelectedChanges,
   InvalidCommitMessageRequestError,
   parseGenerateCommitMessageRequest,
-} from '$utils/ai/commitMessageInput.ts';
+} from '#utils/ai/commitMessageInput.ts';
 
 const change = (overrides: Partial<CommitMessageChange>): CommitMessageChange => ({
   entity: 'custom_format',

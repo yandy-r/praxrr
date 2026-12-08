@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { config } from '$config';
+import { config } from '#config';
 
 const PARSER_ENV_KEYS = ['PARSER_HOST', 'PARSER_PORT'] as const;
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import TrashGuideForm from '../../../components/TrashGuideForm.svelte';
   import type { ActionData } from './$types';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
 
   export let form: ActionData;
 

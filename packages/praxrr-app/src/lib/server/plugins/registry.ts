@@ -8,13 +8,13 @@
  * namespace. The registry remains a pure in-memory container; the host publishes complete snapshots
  * after durable reconciliation succeeds.
  *
- * Imports only the pure `$shared/plugins` contract — nothing from the executor or host — so it sits at
+ * Imports only the pure `#shared/plugins/index.ts` contract — nothing from the executor or host — so it sits at
  * the base of the server plugin layer with no runtime import cycle.
  *
  * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
-import type { ExtensionPointId, PluginLifecycleState, PluginManifest } from '$shared/plugins/index.ts';
+import type { ExtensionPointId, PluginLifecycleState, PluginManifest } from '#shared/plugins/index.ts';
 
 /**
  * A plugin that passed manifest validation and holds a slot in the registry. `registeredAt` is an ISO-8601

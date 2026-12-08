@@ -1,21 +1,21 @@
 import { assert, assertEquals, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
 import {
   CONFIG_HEALTH_TREND_EVIDENCE_BUDGET,
   ConfigHealthTrendEvidenceLimitError,
   configHealthSnapshotsQueries,
   type ConfigHealthTrendEvidenceBudget,
-} from '$db/queries/configHealthSnapshots.ts';
+} from '#db/queries/configHealthSnapshots.ts';
 import {
   CONFIG_HEALTH_ENGINE_VERSION,
   type CriterionResult,
   type HealthArrType,
   type HealthBand,
   type HealthReport,
-} from '$shared/health/index.ts';
+} from '#shared/health/index.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path, run the full

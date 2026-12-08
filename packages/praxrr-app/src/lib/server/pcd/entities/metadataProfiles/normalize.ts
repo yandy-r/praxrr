@@ -4,7 +4,7 @@
  * toggle rows use `typeId` (album types) / `statusId` (release statuses).
  */
 
-import type { PortableMetadataProfileType } from '$shared/pcd/portable.ts';
+import type { PortableMetadataProfileType } from '#shared/pcd/portable.ts';
 
 interface LidarrMetadataProfileTypeRow {
   id?: number;

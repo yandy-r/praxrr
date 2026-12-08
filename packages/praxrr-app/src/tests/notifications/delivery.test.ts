@@ -5,7 +5,7 @@ import {
   MAX_RETRY_AFTER_MS,
   NotificationDeliveryError,
   postJson,
-} from '$notifications/base/delivery.ts';
+} from '#notifications/base/delivery.ts';
 
 type Responder = (call: number) => Response | Promise<Response>;
 

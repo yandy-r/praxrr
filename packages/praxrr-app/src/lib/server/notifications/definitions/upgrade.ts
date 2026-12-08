@@ -12,7 +12,7 @@ import {
   getFieldCount,
 } from './embedUtils.ts';
 import { truncate } from '../content.ts';
-import type { UpgradeJobLog, UpgradeSelectionItem } from '$lib/server/upgrades/types.ts';
+import type { UpgradeJobLog, UpgradeSelectionItem } from '#lib/server/upgrades/types.ts';
 
 interface UpgradeNotificationParams {
   log: UpgradeJobLog;

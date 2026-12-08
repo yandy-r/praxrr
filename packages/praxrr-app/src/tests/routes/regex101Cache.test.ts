@@ -3,8 +3,8 @@
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
 import { isHttpError } from '@sveltejs/kit';
-import { regex101CacheQueries } from '$db/queries/regex101Cache.ts';
-import { getClient } from '$lib/server/utils/arr/parser/transport.ts';
+import { regex101CacheQueries } from '#db/queries/regex101Cache.ts';
+import { getClient } from '#lib/server/utils/arr/parser/transport.ts';
 import { GET, type Regex101Response, type Regex101UnitTest } from '../../routes/api/regex101/[id]/+server.ts';
 
 const id = 'example/2';

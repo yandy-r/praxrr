@@ -14,9 +14,9 @@ import type {
   SyncPreviewSection,
   SyncPreviewSectionOutcome,
   SyncPreviewSummary,
-} from '$sync/preview/types.ts';
-import type { DriftCategory, DriftCounts, DriftEntityChange, DriftReason } from '$sync/drift/types.ts';
-import type { DriftSummaryStatus } from '$sync/drift/responses.ts';
+} from '#sync/preview/types.ts';
+import type { DriftCategory, DriftCounts, DriftEntityChange, DriftReason } from '#sync/drift/types.ts';
+import type { DriftSummaryStatus } from '#sync/drift/responses.ts';
 import { NARRATION_TEMPLATE_VERSION } from './types.ts';
 import type { NarrationLevel, NarrationLine, NarrationTone } from './types.ts';
 import {

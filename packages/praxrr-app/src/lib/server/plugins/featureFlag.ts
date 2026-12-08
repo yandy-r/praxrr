@@ -8,7 +8,7 @@
  * Nav visibility must never depend on this flag — enablement only gates host/API/runtime.
  */
 
-import { generalSettingsQueries } from '$db/queries/generalSettings.ts';
+import { generalSettingsQueries } from '#db/queries/generalSettings.ts';
 
 let cached: boolean | null = null;
 

@@ -5,14 +5,14 @@
 import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import { loadAllOperations } from '../ops/loadOps.ts';
 import { validateOperations } from '../utils/operations.ts';
-import { databaseInstancesQueries, disableDatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
+import { databaseInstancesQueries, disableDatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { invalidateConflictCounts } from '../conflicts/counts.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
 import type { CacheBuildStats, Operation, ValidationResult } from '../core/types.ts';
 
 /**
@@ -28,7 +28,7 @@ interface BuildReadOnlyHooks {
     after(op: Operation, db: Database): void;
   };
 }
-import { uuid } from '$shared/utils/uuid.ts';
+import { uuid } from '#shared/utils/uuid.ts';
 import { evaluateValueGuardApply, evaluateValueGuardError } from '../migration/valueGuardGate.ts';
 
 /**

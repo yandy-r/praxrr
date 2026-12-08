@@ -6,7 +6,7 @@
  * claim is trusted. No external dependencies - just native fetch and crypto.
  */
 
-import { isSecureOidcEndpoint } from '$shared/security/oidcEndpoint.ts';
+import { isSecureOidcEndpoint } from '#shared/security/oidcEndpoint.ts';
 
 export interface DiscoveryDocument {
   issuer: string;

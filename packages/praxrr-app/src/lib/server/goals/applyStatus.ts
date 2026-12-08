@@ -7,9 +7,9 @@
  * non-succeeded outcome and `none` once terminal.
  */
 
-import type { components } from '$api/v1.d.ts';
-import type { QualityGoalApplyJournalRow } from '$db/queries/qualityGoalApplyJournal.ts';
-import { logger } from '$logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
+import type { QualityGoalApplyJournalRow } from '#db/queries/qualityGoalApplyJournal.ts';
+import { logger } from '#logger/logger.ts';
 
 type GoalApplyStatus = components['schemas']['GoalApplyStatus'];
 type GoalApplyFailure = components['schemas']['GoalApplyFailure'];

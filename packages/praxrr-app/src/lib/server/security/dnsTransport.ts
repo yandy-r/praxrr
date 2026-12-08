@@ -6,8 +6,8 @@
  * participate in Arr authorization, routing, sync, startup, save, or connection-test behavior.
  */
 
-import { classifyIpAddress, parseIpLiteral } from '$shared/security/ip.ts';
-import type { DnsEvidenceSource, DnsOutcome, DnsTransportEvidence, IpAddressClass } from '$shared/security/types.ts';
+import { classifyIpAddress, parseIpLiteral } from '#shared/security/ip.ts';
+import type { DnsEvidenceSource, DnsOutcome, DnsTransportEvidence, IpAddressClass } from '#shared/security/types.ts';
 
 export type DnsRecordType = 'A' | 'AAAA';
 export type ResolveDns = (

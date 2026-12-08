@@ -3,7 +3,7 @@
   import SectionHeader from './sectionHeader.svelte';
   import type { ComponentType } from 'svelte';
   import { slide } from 'svelte/transition';
-  import type { NavBadge } from '$shared/navigation/types.ts';
+  import type { NavBadge } from '#shared/navigation/types.ts';
 
   export let label: string;
   export let href: string;

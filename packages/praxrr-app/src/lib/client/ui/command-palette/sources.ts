@@ -2,17 +2,17 @@
  * Pure item sources for the global command palette: nav flattening, actions, query matching and
  * grouping. Kept free of Svelte/DOM imports so it can be unit tested under Deno.
  */
-import { supportsFeature, type ArrFeature } from '$shared/arr/capabilities.ts';
-import type { ArrType } from '$shared/pcd/types.ts';
-import type { NavShell, ResolvedNavItem } from '$shared/navigation/types.ts';
-import { isSafeRelativeHref, type CommandPaletteRecent } from '$shared/search/recents.ts';
+import { supportsFeature, type ArrFeature } from '#shared/arr/capabilities.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
+import type { NavShell, ResolvedNavItem } from '#shared/navigation/types.ts';
+import { isSafeRelativeHref, type CommandPaletteRecent } from '#shared/search/recents.ts';
 import {
   SEARCH_RESULT_TYPES,
   isSearchResultType,
   type SearchResult,
   type SearchResultSource,
   type SearchResultType,
-} from '$shared/search/types.ts';
+} from '#shared/search/types.ts';
 
 type PaletteGroupId = 'recent' | 'nav' | 'action' | SearchResultType;
 

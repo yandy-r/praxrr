@@ -4,7 +4,7 @@
  * Pure, versioned contracts for the shield-scoring engine. Types, enumerations, and the single
  * version constant only — no logic, no I/O, no runtime/DB imports (the sole exception is a type-only
  * import of {@link NarrationLine}, the shape recommendations render as). Safe to import from client
- * and server alike, mirroring the `$shared/health` precedent.
+ * and server alike, mirroring the `#shared/health/index.ts` precedent.
  *
  * The engine turns fully-materialized facts about ONE Praxrr deployment (auth mode, per-instance
  * connection transport, credential-at-rest posture) into a deterministic 0–100 {@link ShieldReport}.
@@ -12,7 +12,7 @@
  * a secret value — only presence booleans and host strings.
  */
 
-import type { NarrationLine } from '$shared/narration/index.ts';
+import type { NarrationLine } from '#shared/narration/index.ts';
 
 /**
  * Stamped onto every {@link ShieldReport}. Bump whenever the check set, the band thresholds, the

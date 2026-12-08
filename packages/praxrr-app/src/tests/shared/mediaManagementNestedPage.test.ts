@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { isMediaManagementNestedPage } from '$shared/navigation/mediaManagement.ts';
+import { isMediaManagementNestedPage } from '#shared/navigation/mediaManagement.ts';
 
 const SECTIONS = ['naming', 'media-settings', 'quality-definitions'] as const;
 const ARR_APPS = ['radarr', 'sonarr', 'lidarr'] as const;

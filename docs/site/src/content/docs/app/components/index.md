@@ -5,17 +5,17 @@ description: Catalog of the reusable Svelte 5 UI components, stores, and pattern
 
 This is the reference for the reusable UI components that make up the Praxrr
 application client. Every component lives under
-`packages/praxrr-app/src/lib/client/ui/` (imported via the `$ui/` alias), with
-client stores under `$stores/` and the alert system under
-`$lib/client/alerts/`. The catalog below covers **78 components, stores, and
+`packages/praxrr-app/src/lib/client/ui/` (imported via the `#ui/` alias), with
+client stores under `#stores/` and the alert system under
+`#lib/client/alerts/`. The catalog below covers **78 components, stores, and
 helper modules** across 12 category pages.
 
 ## Conventions
 
 - **Svelte 5, no runes.** Components use `export let` props and `onclick`
   handlers rather than `$state`/`$derived` runes.
-- **Import via aliases.** Use `$ui/…` for components, `$stores/…` for stores,
-  and `$lib/client/alerts/…` for the alert system.
+- **Import via aliases.** Use `#ui/…` for components, `#stores/…` for stores,
+  and `#lib/client/alerts/…` for the alert system.
 - **User feedback** flows through the alert store: `alertStore.add(type,
 message)`. See [Store Patterns](/app/components/patterns/).
 - **Dirty tracking** blocks saves and warns on navigation via the dirty store.

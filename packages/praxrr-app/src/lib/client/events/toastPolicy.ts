@@ -3,8 +3,8 @@
  * background failures, and run-level dedupe. Copy uses only the server-built `displayName` and fixed
  * words; server `failureCode` text is never interpolated.
  */
-import { SYNC_FAMILY_JOB_TYPES, type LiveJobFinishedEvent } from '$shared/events/types.ts';
-import type { SyncOperationStatus } from '$sync/syncHistory/types.ts';
+import { SYNC_FAMILY_JOB_TYPES, type LiveJobFinishedEvent } from '#shared/events/types.ts';
+import type { SyncOperationStatus } from '#sync/syncHistory/types.ts';
 
 type ToastDecision =
   | { kind: 'none' }

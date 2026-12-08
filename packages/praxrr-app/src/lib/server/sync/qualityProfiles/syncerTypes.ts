@@ -3,14 +3,14 @@
  */
 
 import type { SyncEntityOutcome } from '../types.ts';
-import type { ProfileSelection } from '$db/queries/arrSync.ts';
+import type { ProfileSelection } from '#db/queries/arrSync.ts';
 import type { PrunePlanItem } from '../ownership/planPrunes.ts';
 import type { SyncArrType } from '../mappings.ts';
 import type { TrashNamespaceAssignment } from '../trashSourceProfiles.ts';
 import type { SyncPreviewPreparedExecutionContext } from '../preview/types.ts';
 import type { PcdCustomFormat } from '../customFormats/transformer.ts';
 import type { PcdQualityProfile } from './transformer.ts';
-import type { ArrCustomFormat, ArrLanguage, ArrQualityProfilePayload } from '$arr/types.ts';
+import type { ArrCustomFormat, ArrLanguage, ArrQualityProfilePayload } from '#arr/types.ts';
 
 // Internal types for sync data
 export interface ProfileSyncData {

@@ -1,11 +1,11 @@
 import { error, redirect, fail, type Actions, type ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import { getLidarrByName, getAvailableQualities } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
-import { updateLidarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/update.ts';
-import { removeLidarrQualityDefinitions } from '$pcd/entities/mediaManagement/quality-definitions/delete.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import { getLidarrByName, getAvailableQualities } from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
+import { updateLidarrQualityDefinitions } from '#pcd/entities/mediaManagement/quality-definitions/update.ts';
+import { removeLidarrQualityDefinitions } from '#pcd/entities/mediaManagement/quality-definitions/delete.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { resolveByRouteName } from '../../../resolveByRouteName.ts';
 import { failWithDomainError } from '../../domainError.ts';
 

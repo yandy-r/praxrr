@@ -3,12 +3,12 @@
   import AccentPicker from './accentPicker.svelte';
   import ThemeToggle from './themeToggle.svelte';
   import { Menu, Search } from 'lucide-svelte';
-  import { mobileNavOpen } from '$stores/mobileNav';
-  import { commandPaletteOpen } from '$stores/commandPalette';
-  import logo from '$assets/logo.svg';
-  import { alertStore } from '$alerts/store';
-  import MobileNavAlert from '$alerts/MobileNavAlert.svelte';
-  import { isApplePlatform } from '$ui/command-palette/sources.ts';
+  import { mobileNavOpen } from '#stores/mobileNav.ts';
+  import { commandPaletteOpen } from '#stores/commandPalette.ts';
+  import logo from '#assets/logo.svg';
+  import { alertStore } from '#alerts/store.ts';
+  import MobileNavAlert from '#alerts/MobileNavAlert.svelte';
+  import { isApplePlatform } from '#ui/command-palette/sources.ts';
 
   /** Show the command palette trigger; the palette is only mounted for authenticated or bypass sessions. */
   export let showSearch = false;

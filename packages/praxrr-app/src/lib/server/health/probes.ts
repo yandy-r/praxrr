@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { db } from '$db/db.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { getRegisteredCache } from '$pcd/database/registry.ts';
+import type { components } from '#api/v1.d.ts';
+import { db } from '#db/db.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { getRegisteredCache } from '#pcd/database/registry.ts';
 
 export function isHealthProbe(method: string, pathname: string): boolean {
   return (

@@ -16,18 +16,18 @@ import type {
   PortableLidarrMetadataProfile,
   PortableQualityDefinitions,
   PortableQualityProfile,
-} from '$shared/pcd/portable.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { PcdOpHistoryWithOp } from '$db/queries/pcdOpHistory.ts';
-import { ResolvedConfigValidationError } from '$pcd/resolved/readers.ts';
+} from '#shared/pcd/portable.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { PcdOpHistoryWithOp } from '#db/queries/pcdOpHistory.ts';
+import { ResolvedConfigValidationError } from '#pcd/resolved/readers.ts';
 import {
   buildPendingConflictIndex,
   computeHasPendingConflict,
   computeUserOverrides,
   PORTABLE_ARRAY_KEY_STRATEGIES,
   readEntityOrNull,
-} from '$pcd/resolved/layerDiff.ts';
+} from '#pcd/resolved/layerDiff.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 function buildQualityProfile(overrides: Partial<PortableQualityProfile> = {}): PortableQualityProfile {

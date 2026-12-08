@@ -7,11 +7,11 @@
  * requests that stay inside the parser's measured envelope (see `limits.ts`).
  */
 
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import { fetchPatternMatchesChunked } from './patternMatchBatch.ts';
 import { getClient } from './transport.ts';
-import { parsedReleaseCacheQueries } from '$db/queries/parsedReleaseCache.ts';
-import { patternMatchCacheQueries, getPatternMatchCacheNamespace } from '$db/queries/patternMatchCache.ts';
+import { parsedReleaseCacheQueries } from '#db/queries/parsedReleaseCache.ts';
+import { patternMatchCacheQueries, getPatternMatchCacheNamespace } from '#db/queries/patternMatchCache.ts';
 import {
   QualitySource,
   QualityModifier,

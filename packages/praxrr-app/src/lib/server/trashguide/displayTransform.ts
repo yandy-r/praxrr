@@ -4,9 +4,9 @@ import type {
   QualityItem,
   SourcedNamingListItem,
   SourcedQualityDefinitionListItem,
-} from '$shared/pcd/display.ts';
-import type { ArrConditionTargetType } from '$shared/arr/capabilities.ts';
-import type { TrashGuideEntityCache } from '$db/queries/trashGuideEntityCache.ts';
+} from '#shared/pcd/display.ts';
+import type { ArrConditionTargetType } from '#shared/arr/capabilities.ts';
+import type { TrashGuideEntityCache } from '#db/queries/trashGuideEntityCache.ts';
 import type {
   TrashGuideCustomFormatEntity,
   TrashGuideParsedEntity,
@@ -17,8 +17,8 @@ import type {
   TrashGuideSupportedArrType,
 } from './types.ts';
 import { normalizeTrashId } from './ids.ts';
-import { parseMarkdown } from '$utils/markdown/markdown.ts';
-import { logger } from '$logger/logger.ts';
+import { parseMarkdown } from '#utils/markdown/markdown.ts';
+import { logger } from '#logger/logger.ts';
 import { isRecord } from './utils.ts';
 
 export interface TrashGuideSourceRef {

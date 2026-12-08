@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { eventsStore } from '$stores/events';
+  import { eventsStore } from '#stores/events.ts';
 
   const { status, downSince, stopReason } = eventsStore;
 

@@ -1,12 +1,12 @@
 <script lang="ts">
   import QualityDefinitionsForm from '../components/QualityDefinitionsForm.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import RadarrIcon from '$lib/client/assets/Radarr.svg';
-  import SonarrIcon from '$lib/client/assets/Sonarr.svg';
-  import LidarrIcon from '$lib/client/assets/Lidarr.png';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import RadarrIcon from '#lib/client/assets/Radarr.svg';
+  import SonarrIcon from '#lib/client/assets/Sonarr.svg';
+  import LidarrIcon from '#lib/client/assets/Lidarr.png';
   import type { PageData } from './$types';
-  import type { ArrType } from '$shared/pcd/types.ts';
+  import type { ArrType } from '#shared/pcd/types.ts';
 
   export let data: PageData;
 

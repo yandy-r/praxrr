@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { canarySettingsQueries } from '$db/queries/canarySettings.ts';
-import type { CanarySettingsUpdate } from '$db/queries/canarySettings.ts';
-import type { CanaryPartialPolicy } from '$sync/canary/types.ts';
-import { logger } from '$logger/logger.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
+import type { CanarySettingsUpdate } from '#db/queries/canarySettings.ts';
+import type { CanaryPartialPolicy } from '#sync/canary/types.ts';
+import { logger } from '#logger/logger.ts';
 
 const MAX_BODY_BYTES = 8 * 1024;
 const PARTIAL_POLICIES: readonly CanaryPartialPolicy[] = ['gate', 'abort'];

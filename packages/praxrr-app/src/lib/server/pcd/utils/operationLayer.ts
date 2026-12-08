@@ -1,4 +1,4 @@
-import type { OperationLayer } from '$pcd/core/types.ts';
+import type { OperationLayer } from '#pcd/core/types.ts';
 
 type OperationLayerParseResult = { value: OperationLayer } | { error: string };
 

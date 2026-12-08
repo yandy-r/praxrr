@@ -1,9 +1,9 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { syncHistoryQueries, type SyncHistoryFilters, type SyncHistorySummary } from '$db/queries/syncHistory.ts';
-import { isSyncPreviewArrType, type SyncPreviewArrType } from '$sync/preview/types.ts';
-import { parseDateBound } from '$sync/syncHistory/filters.ts';
-import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { syncHistoryQueries, type SyncHistoryFilters, type SyncHistorySummary } from '#db/queries/syncHistory.ts';
+import { isSyncPreviewArrType, type SyncPreviewArrType } from '#sync/preview/types.ts';
+import { parseDateBound } from '#sync/syncHistory/filters.ts';
+import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 
 /** Eligible instance picker option (id/name/type only — never credentials). */
 interface SyncHistoryInstanceOption {

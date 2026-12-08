@@ -3,9 +3,9 @@
   import { cubicIn, cubicOut } from 'svelte/easing';
   import { fade, scale } from 'svelte/transition';
   import { X, Check, Loader2 } from 'lucide-svelte';
-  import Button from '$ui/button/Button.svelte';
-  import { focusTrap } from '$lib/client/utils/focusTrap';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import Button from '#ui/button/Button.svelte';
+  import { focusTrap } from '#lib/client/utils/focusTrap.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
 
   // Props
   export let open = false;

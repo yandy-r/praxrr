@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { PageData } from './$types';
-  import { parseUTC } from '$shared/utils/dates';
-  import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types';
-  import { subscribeLive } from '$lib/client/events/liveInvalidate';
-  import type { Column } from '$lib/client/ui/table/types';
-  import ExpandableTable from '$lib/client/ui/table/ExpandableTable.svelte';
-  import Badge from '$lib/client/ui/badge/Badge.svelte';
+  import { parseUTC } from '#shared/utils/dates.ts';
+  import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
+  import { subscribeLive } from '#lib/client/events/liveInvalidate.ts';
+  import type { Column } from '#lib/client/ui/table/types.ts';
+  import ExpandableTable from '#lib/client/ui/table/ExpandableTable.svelte';
+  import Badge from '#lib/client/ui/badge/Badge.svelte';
   import ActiveJobs from './components/ActiveJobs.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
   import JobHistory from './components/JobHistory.svelte';
   import { CheckCircle, XCircle, AlertCircle, MinusCircle } from 'lucide-svelte';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { DriftEntityChange } from '$sync/drift/types.ts';
-  import { FIELD_META, formatFieldChangeValue } from '$ui/resolved/fieldChangeDisplay.ts';
+  import type { DriftEntityChange } from '#sync/drift/types.ts';
+  import { FIELD_META, formatFieldChangeValue } from '#ui/resolved/fieldChangeDisplay.ts';
 
   /**
    * Dumb (presentational) drift entity renderer. Given a single precomputed

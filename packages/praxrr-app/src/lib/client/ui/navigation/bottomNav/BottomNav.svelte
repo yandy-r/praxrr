@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { page } from '$stores/page';
-  import { resolveNavIcon } from '$lib/client/navigation/iconMap';
+  import { page } from '#stores/page.ts';
+  import { resolveNavIcon } from '#lib/client/navigation/iconMap.ts';
   import NavBadgePill from '../NavBadgePill.svelte';
-  import { navIconStore } from '$stores/navIcons';
-  import { navScope } from '$stores/navScope.ts';
-  import { supportsFeature, type ArrFeature } from '$shared/arr/capabilities.ts';
-  import type { ArrType } from '$shared/pcd/types.ts';
-  import type { NavShell, ResolvedNavItem } from '$shared/navigation/types.ts';
+  import { navIconStore } from '#stores/navIcons.ts';
+  import { navScope } from '#stores/navScope.ts';
+  import { supportsFeature, type ArrFeature } from '#shared/arr/capabilities.ts';
+  import type { ArrType } from '#shared/pcd/types.ts';
+  import type { NavShell, ResolvedNavItem } from '#shared/navigation/types.ts';
 
   type FlattenedNavItem = ResolvedNavItem & {
     sourceIndex: number;

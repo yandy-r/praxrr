@@ -1,6 +1,6 @@
 import { db } from '../db.ts';
-import { sqliteUtcToIso } from '$lib/server/timeline/time.ts';
-import type { TimelineAnnotation, TimelineSource } from '$lib/server/timeline/types.ts';
+import { sqliteUtcToIso } from '#lib/server/timeline/time.ts';
+import type { TimelineAnnotation, TimelineSource } from '#lib/server/timeline/types.ts';
 
 /**
  * Query module for timeline_annotations — the only persisted timeline state.

@@ -6,8 +6,8 @@
  * the inverse of `resolveOpMetadataEntity` (the op vocabulary -> resolved entity types).
  */
 
-import type { PcdOp } from '$db/queries/pcdOps.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
+import type { PcdOp } from '#db/queries/pcdOps.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
 import { inverseOpMetadataEntity } from '../resolved/layerDiff.ts';
 import type { ResolvedEntityType } from '../resolved/types.ts';
 import { type EntityGroup, type EntityRef, USER_OP_ACTION_ID_KEY } from './types.ts';

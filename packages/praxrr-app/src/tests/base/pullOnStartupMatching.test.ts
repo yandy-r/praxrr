@@ -14,8 +14,8 @@ import {
   matchStartupEntityBatch,
   normalizeStartupName,
   makeStartupMatchNoMatchResult,
-} from '$lib/server/pull/startup/matching.ts';
-import type { StartupPullMatchRequest, StartupPullEntityDescriptor } from '$lib/server/pull/startup/types.ts';
+} from '#lib/server/pull/startup/matching.ts';
+import type { StartupPullMatchRequest, StartupPullEntityDescriptor } from '#lib/server/pull/startup/types.ts';
 import {
   buildMatchRequest,
   buildEntityDescriptor,

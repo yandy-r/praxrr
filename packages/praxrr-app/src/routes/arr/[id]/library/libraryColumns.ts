@@ -4,8 +4,8 @@
  */
 
 import { browser } from '$app/env';
-import type { Column, SortState } from '$ui/table/types';
-import type { RadarrLibraryItem, SonarrLibraryItem, LidarrLibraryItem } from '$utils/arr/types.ts';
+import type { Column, SortState } from '#ui/table/types.ts';
+import type { RadarrLibraryItem, SonarrLibraryItem, LidarrLibraryItem } from '#utils/arr/types.ts';
 
 const RADARR_STORAGE_KEY = 'praxrr-library-columns';
 

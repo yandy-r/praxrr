@@ -1,5 +1,5 @@
 import { assert, assertEquals } from '@std/assert';
-import { compareArrVersions, parseArrVersion, type ArrVersion } from '$shared/arr/version.ts';
+import { compareArrVersions, parseArrVersion, type ArrVersion } from '#shared/arr/version.ts';
 
 /**
  * Parse and assert non-null in one step so `compareArrVersions` (which requires a

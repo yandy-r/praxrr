@@ -1,4 +1,4 @@
-import type { DashboardAttention, DashboardInstanceCard } from '$shared/dashboard/types.ts';
+import type { DashboardAttention, DashboardInstanceCard } from '#shared/dashboard/types.ts';
 
 const DEGRADED_DRIFT_STATUSES: ReadonlySet<string> = new Set(['drifted', 'unreachable', 'unauthorized', 'error']);
 

@@ -1,7 +1,7 @@
 import { db } from '../db.ts';
-import type { SyncPreviewArrType, SyncPreviewSection } from '$sync/preview/types.ts';
-import type { DriftRemediationMode, DriftRemediationPolicy } from '$sync/drift/types.ts';
-import { toUTC } from '$shared/utils/dates.ts';
+import type { SyncPreviewArrType, SyncPreviewSection } from '#sync/preview/types.ts';
+import type { DriftRemediationMode, DriftRemediationPolicy } from '#sync/drift/types.ts';
+import { toUTC } from '#shared/utils/dates.ts';
 
 /**
  * Row shape for drift_remediation_policy (byte-aligned to the migration columns).

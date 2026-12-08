@@ -1,24 +1,24 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { jobRunHistoryQueries } from '$db/queries/jobRunHistory.ts';
-import { logger } from '$logger/logger.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import { enqueueJob, upsertScheduledJob } from '$jobs/queueService.ts';
-import type { JobHandler, JobHandlerResult, JobType } from '$jobs/queueTypes.ts';
-import { eventBus } from '$lib/server/events/bus.ts';
-import type { LiveEvent, LiveEventOf } from '$shared/events/types.ts';
-import { driftSettingsQueries } from '$db/queries/driftSettings.ts';
-import { cleanupJobsForDatabase } from '$jobs/cleanup.ts';
-import { cancelQueuedRenameJobs } from '$jobs/renameHelpers.ts';
-import { scheduleDriftCheck } from '$jobs/schedule.ts';
-import { currentUserOpActionId, withUserOpAction } from '$pcd/ops/actionContext.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
+import { logger } from '#logger/logger.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import { enqueueJob, upsertScheduledJob } from '#jobs/queueService.ts';
+import type { JobHandler, JobHandlerResult, JobType } from '#jobs/queueTypes.ts';
+import { eventBus } from '#lib/server/events/bus.ts';
+import type { LiveEvent, LiveEventOf } from '#shared/events/types.ts';
+import { driftSettingsQueries } from '#db/queries/driftSettings.ts';
+import { cleanupJobsForDatabase } from '#jobs/cleanup.ts';
+import { cancelQueuedRenameJobs } from '#jobs/renameHelpers.ts';
+import { scheduleDriftCheck } from '#jobs/schedule.ts';
+import { currentUserOpActionId, withUserOpAction } from '#pcd/ops/actionContext.ts';
 
 // Register production handlers (side-effect only) so the override/restore below is meaningful.
-import '$jobs/handlers/index.ts';
+import '#jobs/handlers/index.ts';
 
 // DB BOOTSTRAP -- mirrors tests/routes/syncHistory.test.ts. The dispatcher is stopped in finally so
 // no wake timer (e.g. the +1h scheduled job in T-D5) leaks across tests.

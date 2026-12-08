@@ -1,13 +1,13 @@
 import type { Migration } from '../migrations.ts';
 import { db } from '../db.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Migration 20261026: Stop storing session bearers in `sessions.id`.
  *
  * Historically `sessions.id` was the raw `session` cookie value, so a leaked DB file was a leaked
  * bearer credential. From now on `sessions.id` stores the SHA-256 hex of the cookie value (see
- * `hashSessionToken` in `$db/queries/sessions.ts`); the cookie keeps the raw random token.
+ * `hashSessionToken` in `#db/queries/sessions.ts`); the cookie keeps the raw random token.
  *
  * Legacy rows are INVALIDATED, not rehashed: a rehashed row would still be a valid credential
  * in pre-upgrade backups, the WAL, and SQLite free pages. Existing users therefore log in once

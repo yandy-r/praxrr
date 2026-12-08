@@ -3,7 +3,7 @@ title: PCD System
 description: Base and user ops layers, compile into in-memory PCDCache, writer pipeline, value guards, conflict strategies, and cache invalidation.
 ---
 
-The **PCD system** (`$pcd/`) manages Praxrr Compliant Databases: Git-linked repositories
+The **PCD system** (`#pcd/`) manages Praxrr Compliant Databases: Git-linked repositories
 whose state is stored as append-only SQL **ops** in `pcd_ops` and replayed into an
 in-memory SQLite **PCDCache** on each compile. Portable table contracts are documented in
 [PCD schema structure](/schema/structure/).

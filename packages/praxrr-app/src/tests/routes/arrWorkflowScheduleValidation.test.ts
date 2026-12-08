@@ -2,18 +2,18 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrRenameSettingsQueries } from '$db/queries/arrRenameSettings.ts';
-import { upgradeConfigsQueries } from '$db/queries/upgradeConfigs.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrRenameSettingsQueries } from '#db/queries/arrRenameSettings.ts';
+import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
 import {
   ARR_WORKFLOW_SCHEDULE_RANGE_ERROR,
   MAX_SCHEDULE_INTERVAL_MINUTES,
   parseArrWorkflowScheduleMinutes,
-} from '$jobs/scheduleUtils.ts';
+} from '#jobs/scheduleUtils.ts';
 import { actions as renameActions } from '../../routes/arr/[id]/rename/+page.server.ts';
 import { actions as upgradeActions } from '../../routes/arr/[id]/upgrades/+page.server.ts';
 

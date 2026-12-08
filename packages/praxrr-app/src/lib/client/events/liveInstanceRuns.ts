@@ -4,10 +4,10 @@
  * history update without a reload.
  */
 import { browser } from '$app/env';
-import { createInstanceFollower, type InstanceFollower } from '$lib/client/events/instanceFollower.ts';
-import { isInstanceRunFinished } from '$lib/client/events/instanceRunFilter.ts';
-import { subscribeLive } from '$lib/client/events/liveInvalidate.ts';
-import type { JobType } from '$jobs/queueTypes.ts';
+import { createInstanceFollower, type InstanceFollower } from '#lib/client/events/instanceFollower.ts';
+import { isInstanceRunFinished } from '#lib/client/events/instanceRunFilter.ts';
+import { subscribeLive } from '#lib/client/events/liveInvalidate.ts';
+import type { JobType } from '#jobs/queueTypes.ts';
 
 export function subscribeInstanceRuns(key: string, jobType: JobType, instanceId: number): () => void {
   return subscribeLive({

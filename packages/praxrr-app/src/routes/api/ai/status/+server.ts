@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { isAIEnabled } from '$utils/ai/client.ts';
+import { isAIEnabled } from '#utils/ai/client.ts';
 
 /**
  * GET /api/ai/status

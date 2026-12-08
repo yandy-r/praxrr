@@ -7,7 +7,7 @@
  * order-invariant (output is sorted by CF name) — identical input yields deep-equal output.
  */
 
-import type { UpdateScoringInput } from '$pcd/entities/qualityProfiles/scoring/update.ts';
+import type { UpdateScoringInput } from '#pcd/entities/qualityProfiles/scoring/update.ts';
 import type {
   ComputeGoalPlanInput,
   GoalCfDecision,

@@ -1,17 +1,17 @@
 import { assert, assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import type { RenameSettings } from '$db/queries/arrRenameSettings.ts';
-import { arrRenameSettingsQueries } from '$db/queries/arrRenameSettings.ts';
-import { upgradeConfigsQueries } from '$db/queries/upgradeConfigs.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobHandler } from '$jobs/queueTypes.ts';
-import type { FilterConfig, UpgradeConfig } from '$shared/upgrades/filters.ts';
-import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
-import { logger } from '$logger/logger.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import type { RenameSettings } from '#db/queries/arrRenameSettings.ts';
+import { arrRenameSettingsQueries } from '#db/queries/arrRenameSettings.ts';
+import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobHandler } from '#jobs/queueTypes.ts';
+import type { FilterConfig, UpgradeConfig } from '#shared/upgrades/filters.ts';
+import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredentials.ts';
+import { logger } from '#logger/logger.ts';
 
 // Side-effect imports register the 'arr.rename' and 'arr.upgrade' handlers.
-import '$jobs/handlers/arrRename.ts';
-import '$jobs/handlers/arrUpgrade.ts';
+import '#jobs/handlers/arrRename.ts';
+import '#jobs/handlers/arrUpgrade.ts';
 import { createInstance, createJob } from '../helpers/jobFixtures.ts';
 
 // Evidence branches and recurring failure recovery for arr.rename / arr.upgrade.

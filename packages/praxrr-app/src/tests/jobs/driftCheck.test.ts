@@ -1,16 +1,16 @@
 import { assert, assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { driftSettingsQueries } from '$db/queries/driftSettings.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobHandler, JobQueueRecord } from '$jobs/queueTypes.ts';
-import { calculateNextRunFromMinutes } from '$jobs/scheduleUtils.ts';
-import { logger } from '$logger/logger.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { driftSettingsQueries } from '#db/queries/driftSettings.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobHandler, JobQueueRecord } from '#jobs/queueTypes.ts';
+import { calculateNextRunFromMinutes } from '#jobs/scheduleUtils.ts';
+import { logger } from '#logger/logger.ts';
 
 // Side-effect import registers the 'drift.check' handler.
-import '$jobs/handlers/driftCheck.ts';
+import '#jobs/handlers/driftCheck.ts';
 
 // DB bootstrap: point the db singleton at a scratch SQLite file under a fresh
 // temp base path and run the full migration chain (so drift_check_settings /

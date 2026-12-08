@@ -1,4 +1,4 @@
-import type { EntityType } from '$shared/pcd/portable.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
 
 export const PORTABLE_ENTITY_STABLE_KEY_BY_TYPE: Readonly<Record<EntityType, string>> = {
   delay_profile: 'delay_profile_name',

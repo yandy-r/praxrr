@@ -1,9 +1,9 @@
 import { assertEquals, assertRejects, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { DatabaseInstanceValidationError, databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdManager } from '$pcd/index.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { DatabaseInstanceValidationError, databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdManager } from '#pcd/index.ts';
 
 const RANGE_ERROR = 'syncStrategy must be an integer between 0 and 525600';
 

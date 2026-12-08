@@ -2,8 +2,8 @@
   import { applyAction, enhance } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
   import { AlertTriangle, Power } from 'lucide-svelte';
-  import { alertStore } from '$alerts/store';
-  import Button from '$ui/button/Button.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import Button from '#ui/button/Button.svelte';
   import InstanceForm from '../../components/InstanceForm.svelte';
   import type { ActionData, PageData } from './$types';
 

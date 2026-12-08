@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
 
   export let text: string = '';
   export let position: 'top' | 'bottom' = 'bottom';

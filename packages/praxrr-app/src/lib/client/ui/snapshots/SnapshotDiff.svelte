@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { RollbackSection, RollbackSummary } from '$pcd/snapshots/rollback/types.ts';
-  import type { EntityChange, SyncPreviewAction } from '$sync/preview/types.ts';
-  import { FIELD_META, formatFieldChangeValue } from '$ui/resolved/fieldChangeDisplay.ts';
+  import type { RollbackSection, RollbackSummary } from '#pcd/snapshots/rollback/types.ts';
+  import type { EntityChange, SyncPreviewAction } from '#sync/preview/types.ts';
+  import { FIELD_META, formatFieldChangeValue } from '#ui/resolved/fieldChangeDisplay.ts';
 
   /**
    * Dumb (presentational) rollback / point-in-time-restore diff renderer. Given the grouped
@@ -11,7 +11,7 @@
    *
    * Direction never inverts: `FieldChange.current` is the CURRENT PCD desired-state and
    * `FieldChange.desired` is the SNAPSHOT restore-target, so the columns read "Current" and
-   * "After restore" — never "Desired". Mirrors `$ui/sync-history/SyncHistoryDiff.svelte`.
+   * "After restore" — never "Desired". Mirrors `#ui/sync-history/SyncHistoryDiff.svelte`.
    *
    * The preview enumerates every config family and every entity (including unchanged ones);
    * this component focuses the view on actionable changes (create/update/delete) and reports

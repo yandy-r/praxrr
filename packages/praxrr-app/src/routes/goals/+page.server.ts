@@ -1,5 +1,5 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
+import { pcdManager } from '#pcd/index.ts';
 
 /**
  * Bare `/goals` landing — mirrors dependency-graph. The editor lives at `/goals/[databaseId]`, so

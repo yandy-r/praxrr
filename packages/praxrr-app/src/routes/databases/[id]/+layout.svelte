@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
   import {
     GitBranch,
     History,
@@ -11,7 +11,7 @@
     PencilLine,
     PackagePlus,
   } from 'lucide-svelte';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
 
   $: database = $page.data.database;
   $: currentPath = $page.url.pathname;

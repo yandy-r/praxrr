@@ -1,5 +1,5 @@
 import { assert, assertEquals } from '@std/assert';
-import { parseProviderForm, type ParseResult, toClientConfig } from '$notifications/registry.ts';
+import { parseProviderForm, type ParseResult, toClientConfig } from '#notifications/registry.ts';
 
 function formOf(entries: Record<string, string>): FormData {
   const form = new FormData();

@@ -5,16 +5,16 @@
  * live preview per instance). Without a cap that fan-out is unbounded per request, and
  * without a rate window a client can issue many such requests back-to-back — both amplify
  * load against every configured Arr instance. `COMPARE_MAX_INSTANCES` bounds the former;
- * `registerCompareAttempt` (built on the generic in-memory limiter in `$utils/rateLimit.ts`)
+ * `registerCompareAttempt` (built on the generic in-memory limiter in `#utils/rateLimit.ts`)
  * bounds the latter, keyed per user/session so one caller cannot starve another.
  */
 
-import { registerRateLimitAttempt } from '$utils/rateLimit.ts';
-import { COMPARE_MAX_INSTANCES } from '$shared/resolvedConfig.ts';
+import { registerRateLimitAttempt } from '#utils/rateLimit.ts';
+import { COMPARE_MAX_INSTANCES } from '#shared/resolvedConfig.ts';
 
 /**
  * Maximum number of Arr instances a single cross-instance comparison request may target.
- * Re-exported from `$shared/resolvedConfig.ts` (client-safe -- no server-only imports)
+ * Re-exported from `#shared/resolvedConfig.ts` (client-safe -- no server-only imports)
  * so client-side code (e.g. the viewer page) can import the same cap without pulling in
  * this server-only module; kept as a re-export here (not a redeclaration) so server and
  * client can never drift out of sync, and existing server-side imports of

@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from '@std/assert';
-import { ARR_COMMAND_POLL_INTERVAL_MS, BaseArrClient } from '$arr/base.ts';
-import type { ArrCommand } from '$arr/types.ts';
+import { ARR_COMMAND_POLL_INTERVAL_MS, BaseArrClient } from '#arr/base.ts';
+import type { ArrCommand } from '#arr/types.ts';
 
 /**
  * Test double that replays a fixed sequence of command statuses instead of

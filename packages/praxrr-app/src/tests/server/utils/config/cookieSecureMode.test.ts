@@ -5,7 +5,7 @@
  */
 
 import { assertEquals } from '@std/assert';
-import { parseCookieSecureMode } from '$config';
+import { parseCookieSecureMode } from '#config';
 
 Deno.test('parseCookieSecureMode: canonical values pass through', () => {
   assertEquals(parseCookieSecureMode('auto'), 'auto');

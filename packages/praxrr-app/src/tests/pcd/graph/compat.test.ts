@@ -1,6 +1,6 @@
 import { assert, assertEquals } from '@std/assert';
-import type { PCDCache } from '$pcd/index.ts';
-import { getQualityCompatibility, getQualityProfileCompatibility } from '$pcd/graph/compat.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { getQualityCompatibility, getQualityProfileCompatibility } from '#pcd/graph/compat.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Compatibility annotation guard for the dependency-graph node stamping. compat.ts must:

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { alertStore } from '$alerts/store';
-  import Button from '$ui/button/Button.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import Button from '#ui/button/Button.svelte';
   import { ArrowRight } from 'lucide-svelte';
 
   let advancing = false;

@@ -6,9 +6,9 @@
  * mutation is compiled from `scoringInput` by `buildScoringOps`, exactly as the impact simulator does.
  */
 
-import type { GoalPlan } from '$shared/goals/index.ts';
-import type { ProfileEdit } from '$pcd/sandbox/withSandboxCache.ts';
-import type { components } from '$api/v1.d.ts';
+import type { GoalPlan } from '#shared/goals/index.ts';
+import type { ProfileEdit } from '#pcd/sandbox/withSandboxCache.ts';
+import type { components } from '#api/v1.d.ts';
 
 type ProposedChange = components['schemas']['ProposedChange'];
 

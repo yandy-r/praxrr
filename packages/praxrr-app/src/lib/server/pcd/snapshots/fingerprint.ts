@@ -16,7 +16,7 @@
  *    `filename` (not in the fingerprint). Both hold in the current codebase.
  */
 
-import { db } from '$db/db.ts';
+import { db } from '#db/db.ts';
 
 /**
  * The columns the fingerprint canonicalizes over. Matches the `SELECT` in `computeStateHash`

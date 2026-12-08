@@ -1,18 +1,18 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { browser } from '$app/env';
-  import { page } from '$stores/page';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import { page } from '#stores/page.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
   import { ChevronDown, Film, Link, RotateCcw, Shield, Tv } from 'lucide-svelte';
-  import Button from '$ui/button/Button.svelte';
-  import { clickOutside } from '$lib/client/utils/clickOutside';
-  import { focusOutside } from '$lib/client/utils/focusOutside';
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
-  import { SS_ADVANCED_OPTIONS } from '$shared/disclosure/sectionKeys.ts';
-  import { alertStore } from '$lib/client/alerts/store';
+  import Button from '#ui/button/Button.svelte';
+  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
+  import { focusOutside } from '#lib/client/utils/focusOutside.ts';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
+  import { SS_ADVANCED_OPTIONS } from '#shared/disclosure/sectionKeys.ts';
+  import { alertStore } from '#lib/client/alerts/store.ts';
   import {
     getSelectedProfileScore,
     parseBatchTitles,
@@ -33,7 +33,7 @@
   import RankingTable from './components/RankingTable.svelte';
   import { getRandomPresetTitleForCategory } from './presets';
   import type { PageData } from './$types';
-  import type { components } from '$api/v1.d.ts';
+  import type { components } from '#api/v1.d.ts';
   import type { PresetCategory } from './helpers';
   import { copyShareLink, parseUrlState } from './urlState';
   import type { ShareLinkMode, SimulatorUrlState } from './urlState';

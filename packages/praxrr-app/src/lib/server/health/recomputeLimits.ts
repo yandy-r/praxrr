@@ -6,7 +6,7 @@
  * health scoring performs ZERO live Arr I/O (it reads the stored drift row + the in-memory PCD cache
  * + settings — see `gather.ts`), so there is no network cost to bound. The sole purpose of this
  * window is to throttle snapshot/trend WRITES so a burst of clicks cannot flood
- * `config_health_snapshots` with near-identical trend points. Mirrors `$sync/drift/limits.ts`.
+ * `config_health_snapshots` with near-identical trend points. Mirrors `#sync/drift/limits.ts`.
  */
 
 export const CONFIG_HEALTH_RECOMPUTE_RATE_LIMIT_WINDOW_MS = 60 * 1000;

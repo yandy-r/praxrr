@@ -1,17 +1,17 @@
 import { assertEquals, assertRejects, assertThrows } from '@std/assert';
-import { databaseInstancesQueries, type DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries, type ListPcdOpsOptions, type PcdOp } from '$db/queries/pcdOps.ts';
-import { recordCreatedOpId, type CreatedOpRecord } from '$db/opCreationRecorder.ts';
-import * as importBaseOpsModule from '$pcd/ops/importBaseOps.ts';
-import { PCDCache } from '$pcd/database/cache.ts';
-import { getCache, getRegisteredCache, setCache, deleteCache } from '$pcd/database/registry.ts';
+import { databaseInstancesQueries, type DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries, type ListPcdOpsOptions, type PcdOp } from '#db/queries/pcdOps.ts';
+import { recordCreatedOpId, type CreatedOpRecord } from '#db/opCreationRecorder.ts';
+import * as importBaseOpsModule from '#pcd/ops/importBaseOps.ts';
+import { PCDCache } from '#pcd/database/cache.ts';
+import { getCache, getRegisteredCache, setCache, deleteCache } from '#pcd/database/registry.ts';
 import type {
   MigrationEntityCandidate,
   MigrationReaderIssue,
   MigrationEntityStableIdentity,
-} from '$pcd/migration/reader.ts';
-import { loadAllOperations } from '$pcd/ops/loadOps.ts';
+} from '#pcd/migration/reader.ts';
+import { loadAllOperations } from '#pcd/ops/loadOps.ts';
 
 type Restore = () => void;
 

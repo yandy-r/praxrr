@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { config } from '$config';
-import { dispatch } from '$lib/server/mcp/dispatch.ts';
-import { ERROR_CODES, isNotification, makeError, parseJsonRpc } from '$lib/server/mcp/jsonrpc.ts';
-import { fromRequestEvent } from '$lib/server/mcp/context.ts';
-import { SUPPORTED_PROTOCOL_VERSIONS } from '$lib/server/mcp/types.ts';
+import { config } from '#config';
+import { dispatch } from '#lib/server/mcp/dispatch.ts';
+import { ERROR_CODES, isNotification, makeError, parseJsonRpc } from '#lib/server/mcp/jsonrpc.ts';
+import { fromRequestEvent } from '#lib/server/mcp/context.ts';
+import { SUPPORTED_PROTOCOL_VERSIONS } from '#lib/server/mcp/types.ts';
 
 /**
  * POST /api/v1/mcp — Model Context Protocol endpoint (Streamable HTTP, stateless).

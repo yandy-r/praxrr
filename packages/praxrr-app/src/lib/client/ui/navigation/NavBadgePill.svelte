@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { NavBadge } from '$shared/navigation/types.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { NavBadge } from '#shared/navigation/types.ts';
 
   export let badge: NavBadge;
   /** `dot` renders a compact overlay marker for the bottom nav. */

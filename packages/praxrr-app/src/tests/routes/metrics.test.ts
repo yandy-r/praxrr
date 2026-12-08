@@ -2,12 +2,12 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { isPublicPath } from '$lib/server/utils/auth/middleware.ts';
-import { collectMetrics, resetShieldCacheForTest } from '$lib/server/metrics/collect.ts';
-import { createDnsTransportResolver, overrideDnsTransportResolverForTest } from '$lib/server/security/dnsTransport.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { isPublicPath } from '#lib/server/utils/auth/middleware.ts';
+import { collectMetrics, resetShieldCacheForTest } from '#lib/server/metrics/collect.ts';
+import { createDnsTransportResolver, overrideDnsTransportResolverForTest } from '#lib/server/security/dnsTransport.ts';
 import { GET } from '../../routes/api/v1/metrics/+server.ts';
 
 type MetricsGetEvent = Parameters<typeof GET>[0];

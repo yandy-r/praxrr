@@ -1,21 +1,21 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
-  import TagInput from '$ui/form/TagInput.svelte';
-  import MarkdownInput from '$ui/form/MarkdownInput.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
+  import TagInput from '#ui/form/TagInput.svelte';
+  import MarkdownInput from '#ui/form/MarkdownInput.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
   import RegexPatternField from './RegexPatternField.svelte';
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
-  import { REGEX_METADATA } from '$shared/disclosure/sectionKeys';
-  import { alertStore } from '$alerts/store';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
+  import { REGEX_METADATA } from '#shared/disclosure/sectionKeys.ts';
+  import { alertStore } from '#alerts/store.ts';
   import { Save, Trash2, Loader2 } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
-  import DependencyImpact from '$ui/graph/DependencyImpact.svelte';
-  import { formatCascadeSummary } from '$ui/graph/cascadeSummary.ts';
-  import type { components } from '$api/v1.d.ts';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
+  import DependencyImpact from '#ui/graph/DependencyImpact.svelte';
+  import { formatCascadeSummary } from '#ui/graph/cascadeSummary.ts';
+  import type { components } from '#api/v1.d.ts';
 
   // Form data shape
   interface RegularExpressionFormData {

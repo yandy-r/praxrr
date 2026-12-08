@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HEALTH_BAND_LABEL } from '$lib/client/ui/health/healthStatus.ts';
+  import { HEALTH_BAND_LABEL } from '#lib/client/ui/health/healthStatus.ts';
   import {
     combineTrendChartSegmentPaths,
     MAX_VISIBLE_CHART_INDICATORS,

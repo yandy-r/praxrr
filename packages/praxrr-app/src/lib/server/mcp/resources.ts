@@ -8,22 +8,22 @@
  * percent-encoding) are invalid-params (`-32602`). Resources have no `isError` result channel.
  */
 
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { scoreFleet } from '$lib/server/health/service.ts';
-import { toSummaryResponse as toHealthSummary } from '$lib/server/health/responses.ts';
-import { computeShield } from '$lib/server/security/service.ts';
-import { toSummaryResponse as toSecuritySummary } from '$lib/server/security/responses.ts';
-import { buildDriftSummary } from '$sync/drift/summary.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { scoreFleet } from '#lib/server/health/service.ts';
+import { toSummaryResponse as toHealthSummary } from '#lib/server/health/responses.ts';
+import { computeShield } from '#lib/server/security/service.ts';
+import { toSummaryResponse as toSecuritySummary } from '#lib/server/security/responses.ts';
+import { buildDriftSummary } from '#sync/drift/summary.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import {
   isResolvedConfigValidationError,
   isResolvedEntityNotFoundError,
   listResolvedEntityNames,
   readResolvedEntity,
   type ResolvedEntityType,
-} from '$pcd/index.ts';
+} from '#pcd/index.ts';
 import { isKnownResolvedEntityType, lookupDatabaseCache, type PcdCache } from './pcd.ts';
 import { toMcpDatabase, toMcpInstance } from './mappers.ts';
 import { toResourceContents } from './serialize.ts';

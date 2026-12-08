@@ -2,9 +2,9 @@
  * Media management preview layer: PCD media settings and naming previews.
  */
 
-import { getCache } from '$pcd/index.ts';
-import type { ArrMediaManagementConfig, ArrNamingConfig } from '$arr/types.ts';
-import { logger } from '$logger/logger.ts';
+import { getCache } from '#pcd/index.ts';
+import type { ArrMediaManagementConfig, ArrNamingConfig } from '#arr/types.ts';
+import { logger } from '#logger/logger.ts';
 import { diffSingletonEntity } from '../preview/sectionDiffs.ts';
 import type { EntityChange } from '../preview/types.ts';
 import type { SyncArrType } from '../mappings.ts';

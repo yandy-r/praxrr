@@ -300,8 +300,8 @@ other type, a service receives one only after you select it. Each event carries
   and is retried on the next drift refresh. An attempt that is cancelled because the preview
   no longer matches the stored drift, or because every target section contains managed
   deletes, records `skipped` on the drift page and sends no notification.
-- The type IDs are registered in `$shared/notifications/types.ts`, the client-safe list
-  behind the subscription checkboxes, and in `$notifications/types.ts`.
+- The type IDs are registered in `#shared/notifications/types.ts`, the client-safe list
+  behind the subscription checkboxes, and in `#notifications/types.ts`.
 
 See [Drift Remediation](/app/sync-pipeline/#drift-remediation) for the reconcile,
 suppression, and policy rules.
@@ -342,7 +342,7 @@ per-provider `switch` statements in the manager, routes or processors.
 
 Adding a provider takes three pieces:
 
-1. **Descriptor** in `$shared/notifications/providers.ts` (client-safe): add the
+1. **Descriptor** in `#shared/notifications/providers.ts` (client-safe): add the
    type to `NotificationProviderType` and a `ProviderDescriptor` with its label,
    description and `fields` (`text`, `url`, `password`, `textarea`, `checkbox`,
    `number`; mark secrets with `secret: true`). The settings form renders from
@@ -399,7 +399,7 @@ and the webhook payload by a contract test against the OpenAPI schema.
 
 ## Related
 
-- [Architecture Overview](/app/architecture/) — `$notifications/` alias
+- [Architecture Overview](/app/architecture/) — `#notifications/` alias
 - [Job System](/app/jobs/) — upgrade/rename jobs may emit notifications
 - [Development Setup](/app/development/) — local testing without webhooks
 - [Configuration Guide](/guides/configuration/) — user-facing notification

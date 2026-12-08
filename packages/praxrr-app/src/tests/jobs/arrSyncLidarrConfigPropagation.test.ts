@@ -1,7 +1,7 @@
 import { assertEquals, assertExists, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { arrSyncQueries, type MediaManagementSyncData, type MetadataProfilesSyncData } from '$db/queries/arrSync.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { arrSyncQueries, type MediaManagementSyncData, type MetadataProfilesSyncData } from '#db/queries/arrSync.ts';
 
 type ArrSyncMediaManagementRow = {
   instance_id: number;

@@ -1,35 +1,35 @@
 <script lang="ts">
-  import CopyToDatabaseModal from '$ui/bundles/CopyToDatabaseModal.svelte';
-  import { downloadBundle } from '$lib/client/bundles/api.ts';
+  import CopyToDatabaseModal from '#ui/bundles/CopyToDatabaseModal.svelte';
+  import { downloadBundle } from '#lib/client/bundles/api.ts';
   import { goto } from '$app/navigation';
-  import { page } from '$stores/page';
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ViewToggle from '$ui/actions/ViewToggle.svelte';
-  import LocalOnlyFilterAction from '$ui/actions/LocalOnlyFilterAction.svelte';
+  import { page } from '#stores/page.ts';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ViewToggle from '#ui/actions/ViewToggle.svelte';
+  import LocalOnlyFilterAction from '#ui/actions/LocalOnlyFilterAction.svelte';
   import {
     countLocallyModified,
     filterLocallyModified,
     loadLocalOnly,
     saveLocalOnly,
-  } from '$lib/client/utils/locallyModified.ts';
-  import { createDataPageStore } from '$lib/client/stores/dataPage';
+  } from '#lib/client/utils/locallyModified.ts';
+  import { createDataPageStore } from '#lib/client/stores/dataPage.ts';
   import { browser } from '$app/env';
-  import Table from '$ui/table/Table.svelte';
-  import type { Column } from '$ui/table/types';
-  import type { LidarrMetadataProfileListItem } from '$shared/pcd/display.ts';
-  import { escapeHtml } from '$lib/client/utils/escapeHtml.ts';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Card from '$ui/card/Card.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { LidarrMetadataProfileListItem } from '#shared/pcd/display.ts';
+  import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Card from '#ui/card/Card.svelte';
   import { Tag, CheckCircle2, CalendarClock, Plus, Copy, Download, DatabaseZap, ClipboardCopy } from 'lucide-svelte';
   import type { PageData } from './$types';
-  import { alertStore } from '$alerts/store';
-  import Button from '$ui/button/Button.svelte';
-  import CloneModal from '$ui/modal/CloneModal.svelte';
-  import LocallyModifiedBadge from '$ui/badge/LocallyModifiedBadge.svelte';
-  import { locallyModifiedBadgeHtml } from '$ui/badge/locallyModified.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import Button from '#ui/button/Button.svelte';
+  import CloneModal from '#ui/modal/CloneModal.svelte';
+  import LocallyModifiedBadge from '#ui/badge/LocallyModifiedBadge.svelte';
+  import { locallyModifiedBadgeHtml } from '#ui/badge/locallyModified.ts';
 
   export let data: PageData;
 

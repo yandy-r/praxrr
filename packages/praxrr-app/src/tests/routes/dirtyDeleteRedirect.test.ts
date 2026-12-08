@@ -5,7 +5,7 @@
  */
 import { assert, assertEquals } from '@std/assert';
 import { get } from 'svelte/store';
-import { clear, current, initCreate, initEdit, isDirty, markClean, update } from '$lib/client/stores/dirty.ts';
+import { clear, current, initCreate, initEdit, isDirty, markClean, update } from '#lib/client/stores/dirty.ts';
 
 const ROUTES = new URL('../../routes/', import.meta.url);
 

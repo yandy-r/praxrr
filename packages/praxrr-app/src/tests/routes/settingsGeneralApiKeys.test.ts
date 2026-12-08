@@ -2,11 +2,11 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { aiSettingsQueries } from '$db/queries/aiSettings.ts';
-import { tmdbSettingsQueries } from '$db/queries/tmdbSettings.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { aiSettingsQueries } from '#db/queries/aiSettings.ts';
+import { tmdbSettingsQueries } from '#db/queries/tmdbSettings.ts';
 import { actions } from '../../routes/settings/general/+page.server.ts';
 
 type ActionEvent = Parameters<NonNullable<(typeof actions)['updateAI']>>[0];

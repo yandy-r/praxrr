@@ -1,12 +1,12 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import type { Column } from '$ui/table/types';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Score from '$ui/arr/Score.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Score from '#ui/arr/Score.svelte';
   import SimulationResults from './SimulationResults.svelte';
   import type { RankedRelease, ScoreOverrideMap, ScoreThresholdState } from '../helpers';
-  import type { components } from '$api/v1.d.ts';
+  import type { components } from '#api/v1.d.ts';
 
   type SimulateScoreResponse = components['schemas']['SimulateScoreResponse'];
 

@@ -1,6 +1,6 @@
 import { assertEquals } from '@std/assert';
 
-import { __testOnly, readMigrationEntitySources } from '$pcd/migration/reader.ts';
+import { __testOnly, readMigrationEntitySources } from '#pcd/migration/reader.ts';
 
 Deno.test('reader: resolveEntityType maps top-level directories and media subdirectories', () => {
   assertEquals(__testOnly.resolveEntityType('regular-expressions/file.json'), {

@@ -1,4 +1,4 @@
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 
 /**
  * Shared field-change display helpers for the Resolved Config Viewer panels

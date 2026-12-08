@@ -1,10 +1,10 @@
 import { assertEquals } from '@std/assert';
-import { tierToDefaultMode } from '$shared/complexity/tiers.ts';
+import { tierToDefaultMode } from '#shared/complexity/tiers.ts';
 import {
   resolveDisclosureInitialMode,
   resolveTierDrivenMode,
   shouldBlockTierUpdates,
-} from '$lib/client/ui/form/disclosureSectionLogic.ts';
+} from '#lib/client/ui/form/disclosureSectionLogic.ts';
 
 Deno.test('DisclosureSection precedence uses tier default when persisted=false', () => {
   const beginner = resolveDisclosureInitialMode(undefined, 'beginner', tierToDefaultMode);

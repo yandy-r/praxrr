@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { db } from '../db.ts';
-import type { AuthMode } from '$config';
+import type { AuthMode } from '#config';
 import { OIDC_USER_SQL, OIDC_USER_SQL_PARAMS } from './users.ts';
 
 /** Random bytes per session bearer token (cookie value): 32 bytes → 64 hex chars. */
@@ -8,7 +8,7 @@ const SESSION_TOKEN_BYTES = 32;
 
 /**
  * SHA-256 hex of a raw session cookie value. `sessions.id` stores exactly this — never a bearer
- * credential at rest (same style as `hashApiToken` in `$auth/apiTokens.ts`).
+ * credential at rest (same style as `hashApiToken` in `#auth/apiTokens.ts`).
  */
 export function hashSessionToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');

@@ -1,15 +1,15 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
-  import type { QualityProfileTableRow } from '$shared/pcd/display.ts';
-  import SourceBadge from '$ui/badge/SourceBadge.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
+  import type { QualityProfileTableRow } from '#shared/pcd/display.ts';
+  import SourceBadge from '#ui/badge/SourceBadge.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
   import SyncFooter from './SyncFooter.svelte';
-  import { alertStore } from '$lib/client/alerts/store.ts';
-  import type { TrashGuideSourceArrType } from '$shared/trashguide/types.ts';
-  import type { TrashGuideSyncTrigger } from '$shared/trashguide/types.ts';
-  import type { SectionType } from '$sync/types.ts';
+  import { alertStore } from '#lib/client/alerts/store.ts';
+  import type { TrashGuideSourceArrType } from '#shared/trashguide/types.ts';
+  import type { TrashGuideSyncTrigger } from '#shared/trashguide/types.ts';
+  import type { SectionType } from '#sync/types.ts';
   import type { SectionLiveStatus } from '../liveSync.ts';
-  import { submitFormAction } from '$lib/client/utils/submitFormAction.ts';
+  import { submitFormAction } from '#lib/client/utils/submitFormAction.ts';
 
   type UnifiedSourceType = 'pcd' | 'trash';
 

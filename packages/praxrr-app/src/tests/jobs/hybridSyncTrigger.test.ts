@@ -1,9 +1,9 @@
 import { assertEquals } from '@std/assert';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { jobQueueQueries, type CreateJobQueueInput } from '$db/queries/jobQueue.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { JobQueueRecord } from '$jobs/queueTypes.ts';
-import { markInstanceStartupPullActive, markInstanceStartupPullComplete, triggerSyncs } from '$sync/processor.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { jobQueueQueries, type CreateJobQueueInput } from '#db/queries/jobQueue.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { JobQueueRecord } from '#jobs/queueTypes.ts';
+import { markInstanceStartupPullActive, markInstanceStartupPullComplete, triggerSyncs } from '#sync/processor.ts';
 
 type Restore = () => void;
 

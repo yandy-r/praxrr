@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { resolveInstanceBrowserUrl } from '$shared/arr/instanceUrl.ts';
+import { resolveInstanceBrowserUrl } from '#shared/arr/instanceUrl.ts';
 
 Deno.test('arr list/table Open-in target falls back to canonical URL when external URL is missing', () => {
   const target = resolveInstanceBrowserUrl({

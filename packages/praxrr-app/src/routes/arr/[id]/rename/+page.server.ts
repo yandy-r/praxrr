@@ -1,17 +1,17 @@
 import { error, fail } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrRenameSettingsQueries } from '$db/queries/arrRenameSettings.ts';
-import { renameRunsQueries } from '$db/queries/renameRuns.ts';
-import { logger } from '$logger/logger.ts';
-import { scheduleRenameForInstance } from '$lib/server/jobs/init.ts';
-import { ARR_WORKFLOW_SCHEDULE_RANGE_ERROR, parseArrWorkflowScheduleMinutes } from '$lib/server/jobs/scheduleUtils.ts';
-import { enqueueJob } from '$lib/server/jobs/queueService.ts';
-import { cancelQueuedRenameJobs } from '$lib/server/jobs/renameHelpers.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { buildJobDisplayName } from '$lib/server/jobs/display.ts';
-import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '$shared/arr/capabilities.ts';
-import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrRenameSettingsQueries } from '#db/queries/arrRenameSettings.ts';
+import { renameRunsQueries } from '#db/queries/renameRuns.ts';
+import { logger } from '#logger/logger.ts';
+import { scheduleRenameForInstance } from '#lib/server/jobs/init.ts';
+import { ARR_WORKFLOW_SCHEDULE_RANGE_ERROR, parseArrWorkflowScheduleMinutes } from '#lib/server/jobs/scheduleUtils.ts';
+import { enqueueJob } from '#lib/server/jobs/queueService.ts';
+import { cancelQueuedRenameJobs } from '#lib/server/jobs/renameHelpers.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { buildJobDisplayName } from '#lib/server/jobs/display.ts';
+import { isArrAppType, supportsArrWorkflow, ARR_APPS } from '#shared/arr/capabilities.ts';
+import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 
 function getRenameUnsupportedError(instanceType: string): string | null {
   if (!isArrAppType(instanceType)) {

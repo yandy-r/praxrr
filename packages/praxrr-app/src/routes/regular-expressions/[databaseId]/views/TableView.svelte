@@ -1,14 +1,14 @@
 <script lang="ts">
   import { ClipboardCopy, DatabaseZap } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import Table from '$ui/table/Table.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import type { Column } from '$ui/table/types';
-  import type { RegularExpressionWithTags } from '$shared/pcd/display';
+  import Table from '#ui/table/Table.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { RegularExpressionWithTags } from '#shared/pcd/display.ts';
   import { Tag, Code, FileText, Link, Copy, Download } from 'lucide-svelte';
-  import { parseMarkdownInline } from '$shared/markdown/markdown.ts';
-  import { locallyModifiedBadgeHtml } from '$ui/badge/locallyModified.ts';
-  import { page } from '$stores/page';
+  import { parseMarkdownInline } from '#shared/markdown/markdown.ts';
+  import { locallyModifiedBadgeHtml } from '#ui/badge/locallyModified.ts';
+  import { page } from '#stores/page.ts';
 
   export let expressions: RegularExpressionWithTags[];
 

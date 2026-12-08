@@ -1,10 +1,10 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { canarySettingsQueries } from '$db/queries/canarySettings.ts';
-import { isSyncPreviewArrType, type SyncPreviewArrType } from '$sync/preview/types.ts';
-import type { CanaryRolloutSummary, CanarySettings } from '$sync/canary/types.ts';
-import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
+import { isSyncPreviewArrType, type SyncPreviewArrType } from '#sync/preview/types.ts';
+import type { CanaryRolloutSummary, CanarySettings } from '#sync/canary/types.ts';
+import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 
 /** Eligible canary-target option (id/name/type only — never credentials). */
 interface CanaryInstanceOption {

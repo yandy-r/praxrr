@@ -3,7 +3,7 @@ import {
   getMediaManagementDisplayName,
   getMediaManagementRouteName,
   getTrashSourceDisplayName,
-} from '$shared/arr/displayName.ts';
+} from '#shared/arr/displayName.ts';
 
 Deno.test('getTrashSourceDisplayName: returns friendly label for known arr types', () => {
   assertEquals(getTrashSourceDisplayName('radarr'), 'Radarr (TRaSH)');

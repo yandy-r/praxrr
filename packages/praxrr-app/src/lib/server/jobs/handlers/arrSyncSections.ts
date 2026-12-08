@@ -1,7 +1,7 @@
 import type { JobType } from '../queueTypes.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import type { SectionType } from '$lib/server/sync/types.ts';
-import { SYNC_SECTION_ORDER, type SyncArrType } from '$lib/server/sync/mappings.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import type { SectionType } from '#lib/server/sync/types.ts';
+import { SYNC_SECTION_ORDER, type SyncArrType } from '#lib/server/sync/mappings.ts';
 
 const jobTypeToSection = new Map<JobType, SectionType>([
   ['arr.sync.qualityProfiles', 'qualityProfiles'],

@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { buildVersionCompatibilityMatrix } from '$shared/arr/compatibility.ts';
-import { logger } from '$logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
+import { buildVersionCompatibilityMatrix } from '#shared/arr/compatibility.ts';
+import { logger } from '#logger/logger.ts';
 
 type VersionCompatibilityMatrix = components['schemas']['VersionCompatibilityMatrix'];
 type ErrorResponse = components['schemas']['ErrorResponse'];

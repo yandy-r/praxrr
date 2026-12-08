@@ -3,22 +3,22 @@ import {
   trashGuideManager,
   TrashGuideSourceConflictError,
   TrashGuideSourceValidationError,
-} from '$trashguide/manager.ts';
-import { type TrashGuideSource, trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { type TrashGuideEntityCache, trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { trashIdMappingsQueries } from '$db/queries/trashIdMappings.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { logger } from '$logger/logger.ts';
-import { config } from '$config';
-import { resetToCommit } from '$utils/git/index.ts';
+} from '#trashguide/manager.ts';
+import { type TrashGuideSource, trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { type TrashGuideEntityCache, trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { trashIdMappingsQueries } from '#db/queries/trashIdMappings.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { logger } from '#logger/logger.ts';
+import { config } from '#config';
+import { resetToCommit } from '#utils/git/index.ts';
 import {
   asTrashGuideId,
   type TrashGuideCustomFormatEntity,
   type TrashGuideParsedEntity,
   type TrashGuideParseResult,
-} from '$lib/server/trashguide/types.ts';
-import type { TrashGuideTransformResult } from '$lib/server/trashguide/transformer.ts';
+} from '#lib/server/trashguide/types.ts';
+import type { TrashGuideTransformResult } from '#lib/server/trashguide/transformer.ts';
 
 type Restore = () => void;
 

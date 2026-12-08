@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { parseTimelineFilters, parseTimelinePagination } from '$lib/server/timeline/filters.ts';
-import { TimelineHttpError } from '$lib/server/timeline/errors.ts';
-import { listTimeline } from '$lib/server/timeline/service.ts';
-import { logger } from '$logger/logger.ts';
+import { parseTimelineFilters, parseTimelinePagination } from '#lib/server/timeline/filters.ts';
+import { TimelineHttpError } from '#lib/server/timeline/errors.ts';
+import { listTimeline } from '#lib/server/timeline/service.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 

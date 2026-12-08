@@ -17,18 +17,18 @@
  */
 
 import { json } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import {
   ARR_AGNOSTIC_READERS,
   isResolvedConfigValidationError,
   isResolvedEntityNotFoundError,
   PER_ARR_READERS,
   ResolvedConfigDatabaseNotFoundError,
-} from '$pcd/index.ts';
-import type { ResolvedEntityPayload, ResolvedEntityType } from '$pcd/index.ts';
-import type { FieldChange } from '$sync/preview/types.ts';
-import type { FieldLineage } from '$shared/pcd/fieldLineage.ts';
-import { logger } from '$logger/logger.ts';
+} from '#pcd/index.ts';
+import type { ResolvedEntityPayload, ResolvedEntityType } from '#pcd/index.ts';
+import type { FieldChange } from '#sync/preview/types.ts';
+import type { FieldLineage } from '#shared/pcd/fieldLineage.ts';
+import { logger } from '#logger/logger.ts';
 
 type ResolvedEntityState = components['schemas']['ResolvedEntityState'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
@@ -57,7 +57,7 @@ export function toWirePayload(payload: ResolvedEntityPayload): ResolvedEntitySta
 }
 
 /**
- * `FieldChange.current`/`.desired` (`$sync/preview/types.ts`) are internally typed
+ * `FieldChange.current`/`.desired` (`#sync/preview/types.ts`) are internally typed
  * `unknown` -- a diff can carry any JSON-shaped value -- while the generated
  * `FieldChange` OpenAPI schema types them as a closed JSON-value union. Same
  * wire-boundary narrowing as `toWirePayload` above; the two shapes are identical once
@@ -69,7 +69,7 @@ export function toWireOverrides(overrides: readonly FieldChange[]): ResolvedEnti
 
 /**
  * Same wire-boundary narrowing for exact field lineage. The internal `FieldLineage`
- * (`$shared/pcd/fieldLineage.ts`) and the generated OpenAPI `FieldLineage` are identical
+ * (`#shared/pcd/fieldLineage.ts`) and the generated OpenAPI `FieldLineage` are identical
  * once serialized to JSON; this single-purpose cast keeps the rest of `ResolvedEntityState`
  * `satisfies`-checked.
  */
@@ -77,11 +77,11 @@ export function toWireLineage(lineage: readonly FieldLineage[]): ResolvedEntityS
   return lineage as unknown as ResolvedEntityState['lineage'];
 }
 
-// Re-exported from the shared `$http` boundary util so the four resolved route handlers
+// Re-exported from the shared `#http` boundary util so the four resolved route handlers
 // keep their existing `import { sanitizeBigInts } from '../shared.ts'` path while the
 // implementation lives in exactly one place (also consumed by the dependency-graph
-// routes). See `$http/sanitizeBigInts.ts`.
-export { sanitizeBigInts } from '$http/sanitizeBigInts.ts';
+// routes). See `#http/sanitizeBigInts.ts`.
+export { sanitizeBigInts } from '#http/sanitizeBigInts.ts';
 
 interface ResolvedErrorLogContext {
   /** `logger.error`'s `source` tag, e.g. `'pcd/resolved/[entityType]'`. */

@@ -5,13 +5,13 @@ import { POST as skipPost } from '../../routes/api/v1/setup/skip/+server.ts';
 import { POST as resumePost } from '../../routes/api/v1/setup/resume/+server.ts';
 import { POST as checklistDismissPost } from '../../routes/api/v1/setup/checklist/dismiss/+server.ts';
 import { POST as testConnectionPost } from '../../routes/api/v1/setup/test-connection/+server.ts';
-import { setupStateQueries, type WizardStep } from '$db/queries/setupState.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries, type DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { arrSyncQueries, type QualityProfilesSyncData } from '$db/queries/arrSync.ts';
-import type { SetupProgress } from '$server/setup/progress.ts';
-import { DEFAULT_RATE_LIMIT_MAX_REQUESTS, resetRateLimitForTests } from '$utils/rateLimit.ts';
-import { BaseArrClient } from '$arr/base.ts';
+import { setupStateQueries, type WizardStep } from '#db/queries/setupState.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries, type DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { arrSyncQueries, type QualityProfilesSyncData } from '#db/queries/arrSync.ts';
+import type { SetupProgress } from '#server/setup/progress.ts';
+import { DEFAULT_RATE_LIMIT_MAX_REQUESTS, resetRateLimitForTests } from '#utils/rateLimit.ts';
+import { BaseArrClient } from '#arr/base.ts';
 
 type Restore = () => void;
 

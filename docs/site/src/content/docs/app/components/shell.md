@@ -3,7 +3,7 @@ title: Navigation Shell
 description: App navigation shell — top navbar, mobile bottom nav, and the page-navigation sidebar with groups and scope selector.
 ---
 
-The navigation shell is the app chrome that frames every page — a fixed top navbar, a mobile-only bottom tab bar, and the page-navigation sidebar with collapsible groups and an Arr scope selector. These are reusable Svelte components under `$ui/` (source: `packages/praxrr-app/src/lib/client/ui/`). They follow the repo's Svelte convention of plain props and `onclick`/`on:click` handlers rather than runes.
+The navigation shell is the app chrome that frames every page — a fixed top navbar, a mobile-only bottom tab bar, and the page-navigation sidebar with collapsible groups and an Arr scope selector. These are reusable Svelte components under `#ui/` (source: `packages/praxrr-app/src/lib/client/ui/`). They follow the repo's Svelte convention of plain props and `onclick`/`on:click` handlers rather than runes.
 
 ## Navbar
 
@@ -12,7 +12,7 @@ Fixed top navigation bar (app chrome). On mobile it shows a hamburger that opens
 Import:
 
 ```svelte
-import Navbar from '$ui/navigation/navbar/navbar.svelte';
+import Navbar from '#ui/navigation/navbar/navbar.svelte';
 ```
 
 Props:
@@ -25,7 +25,7 @@ Usage:
 
 ```svelte
 <script>
-  import Navbar from '$ui/navigation/navbar/navbar.svelte';
+  import Navbar from '#ui/navigation/navbar/navbar.svelte';
   export let data;
 </script>
 
@@ -34,9 +34,9 @@ Usage:
 
 Notes:
 
-- The hamburger button calls `mobileNavOpen.open()` (from `$stores/mobileNav`) to open the mobile page nav. It sets `aria-expanded={$mobileNavOpen}` and `aria-controls="page-nav"`. There are no callback props.
-- The search trigger calls `commandPaletteOpen.open()` (from `$stores/commandPalette`). It has `aria-label="Open command palette"`, `aria-keyshortcuts` (`Control+K`, or `Meta+K` after mount on Apple platforms), `aria-haspopup="dialog"`, and `aria-expanded={$commandPaletteOpen}`. On `md+` it shows a `Ctrl K` hint, switched to `⌘K` after mount on Apple platforms (`isApplePlatform` from `$ui/command-palette/sources.ts`).
-- Depends on `$stores/mobileNav`, `$stores/commandPalette`, `$alerts/store` (`$alertStore`), `$assets/logo.svg`, and the child components `AccentPicker` and `ThemeToggle`.
+- The hamburger button calls `mobileNavOpen.open()` (from `#stores/mobileNav`) to open the mobile page nav. It sets `aria-expanded={$mobileNavOpen}` and `aria-controls="page-nav"`. There are no callback props.
+- The search trigger calls `commandPaletteOpen.open()` (from `#stores/commandPalette`). It has `aria-label="Open command palette"`, `aria-keyshortcuts` (`Control+K`, or `Meta+K` after mount on Apple platforms), `aria-haspopup="dialog"`, and `aria-expanded={$commandPaletteOpen}`. On `md+` it shows a `Ctrl K` hint, switched to `⌘K` after mount on Apple platforms (`isApplePlatform` from `#ui/command-palette/sources.ts`).
+- Depends on `#stores/mobileNav`, `#stores/commandPalette`, `#alerts/store` (`$alertStore`), `#assets/logo.svg`, and the child components `AccentPicker` and `ThemeToggle`.
 - Reactively derives `latestAlert` from the last item in `$alertStore`. Uses Svelte 4 style (`$:` and `on:click`).
 
 Variants:
@@ -51,7 +51,7 @@ Global search dialog opened with Ctrl/Cmd+K, `/` (outside editable fields), or t
 Import:
 
 ```svelte
-import CommandPalette from '$ui/command-palette/CommandPalette.svelte';
+import CommandPalette from '#ui/command-palette/CommandPalette.svelte';
 ```
 
 Props:
@@ -74,12 +74,12 @@ Usage (root layout; mount once, only when a session exists):
 
 Notes:
 
-- Open state lives in `$stores/commandPalette` (`commandPaletteOpen` with `open`, `close`, `toggle`, mirroring `mobileNav`). A `svelte:window` keydown handler toggles on `isPaletteShortcut` (Cmd+K on Apple platforms, Ctrl+K elsewhere, never with Shift/Alt; matches the typed `key` `k`, or `code === 'KeyK'` only when the typed key is not a Latin letter, so remapped Latin layouts such as Dvorak use their own `k` while non-Latin layouts use the physical K key) and opens on `/` unless the event target is an input, textarea, select, or contenteditable. Neither shortcut opens the palette over another `aria-modal` dialog. Panel keys are ignored during IME composition.
+- Open state lives in `#stores/commandPalette` (`commandPaletteOpen` with `open`, `close`, `toggle`, mirroring `mobileNav`). A `svelte:window` keydown handler toggles on `isPaletteShortcut` (Cmd+K on Apple platforms, Ctrl+K elsewhere, never with Shift/Alt; matches the typed `key` `k`, or `code === 'KeyK'` only when the typed key is not a Latin letter, so remapped Latin layouts such as Dvorak use their own `k` while non-Latin layouts use the physical K key) and opens on `/` unless the event target is an input, textarea, select, or contenteditable. Neither shortcut opens the palette over another `aria-modal` dialog. Panel keys are ignored during IME composition.
 - Dialog markup copies `Modal` (backdrop click closes, `role="dialog"`, `aria-modal`, `aria-labelledby` on a visually hidden title) but has no footer. `use:focusTrap` focuses the search input and restores focus on close. Escape is handled on the panel with `preventDefault` and `stopPropagation`.
 - The input is a `combobox` with `aria-controls`, `aria-autocomplete="list"`, `aria-expanded`, and `aria-activedescendant`. The listbox contains one `role="group"` per section labelled by its heading; options have ids that stay stable per item key (`createOptionIdMap`), `aria-selected`, and `data-href`. ArrowUp/ArrowDown wrap via `wrapIndex`; Enter activates the highlighted option (the first by default); the active option scrolls into view; hover highlights and click activates.
-- Group order: Recent, Pages, Actions, then Custom formats, Quality profiles, Regular expressions, Delay profiles, Metadata profiles, Arr instances, Databases. Pure helpers live in `$ui/command-palette/sources.ts` (`flattenNavItems` skips `/auth/logout` and applies the `$navScope` filter like `PageNav`; `buildPaletteGroups`; `parseSearchResults` validates API responses).
+- Group order: Recent, Pages, Actions, then Custom formats, Quality profiles, Regular expressions, Delay profiles, Metadata profiles, Arr instances, Databases. Pure helpers live in `#ui/command-palette/sources.ts` (`flattenNavItems` skips `/auth/logout` and applies the `$navScope` filter like `PageNav`; `buildPaletteGroups`; `parseSearchResults` validates API responses).
 - Entity search is debounced 150 ms, cancels stale requests with `AbortController`, ignores out-of-date responses, passes `arrType` when `$navScope` is not `all`, and re-runs when `$navScope` changes while open. Entity results are shown only while their query equals the current trimmed query (`currentResults`). Entity options show `SourceBadge` when `source` is set, or the Arr badge for Arr instances. Result count, "No results", and errors go to an always-mounted polite `role="status"` region ("Searching…" only after 500 ms); errors also render inline (no alert toasts).
-- Recents (`$ui/command-palette/recents.ts`, `createRecentsSync`): activation records `{ key, label, href, kind, usedAt }` (deduped, newest first, max 10; hrefs over 500 chars are not stored). The backend comes from root layout data `recentsBackend`: `api` (`GET`/`PUT /api/v1/ui-preferences/command-palette-recents`) for a real user, `local` (`localStorage` key `praxrr:command-palette:recents`) for auth-bypass sessions. Saves wait until the load succeeds (activations during loading merge and save once), a failed load retries on the next open, a `401` drops the write, `429`/5xx retry with bounded backoff (a change that gave up resumes on the next open), and teardown flushes with `keepalive` (component destroy, `pagehide`, or the tab becoming hidden; a flush requested during an in-flight save runs after it). API writes send the last `updatedAt` as `expectedUpdatedAt`; on `409` the palette re-reads, merges only its own unsaved activations first (dedupe, max 10), and resaves (bounded rounds). Entries the shared validator would reject are never recorded. Nav logout clears the `localStorage` key. Recent actions re-resolve their context-aware href. All reads pass through `sanitizeCommandPaletteRecents` from `$shared/search/recents.ts`, and navigation uses `goto` only for safe relative hrefs.
+- Recents (`#ui/command-palette/recents.ts`, `createRecentsSync`): activation records `{ key, label, href, kind, usedAt }` (deduped, newest first, max 10; hrefs over 500 chars are not stored). The backend comes from root layout data `recentsBackend`: `api` (`GET`/`PUT /api/v1/ui-preferences/command-palette-recents`) for a real user, `local` (`localStorage` key `praxrr:command-palette:recents`) for auth-bypass sessions. Saves wait until the load succeeds (activations during loading merge and save once), a failed load retries on the next open, a `401` drops the write, `429`/5xx retry with bounded backoff (a change that gave up resumes on the next open), and teardown flushes with `keepalive` (component destroy, `pagehide`, or the tab becoming hidden; a flush requested during an in-flight save runs after it). API writes send the last `updatedAt` as `expectedUpdatedAt`; on `409` the palette re-reads, merges only its own unsaved activations first (dedupe, max 10), and resaves (bounded rounds). Entries the shared validator would reject are never recorded. Nav logout clears the `localStorage` key. Recent actions re-resolve their context-aware href. All reads pass through `sanitizeCommandPaletteRecents` from `#shared/search/recents.ts`, and navigation uses `goto` only for safe relative hrefs.
 - Closes after any client navigation.
 
 Variants:
@@ -93,7 +93,7 @@ Icon button that toggles light/dark theme with an animated cross-fade/rotate tra
 Import:
 
 ```svelte
-import ThemeToggle from '$ui/navigation/navbar/themeToggle.svelte';
+import ThemeToggle from '#ui/navigation/navbar/themeToggle.svelte';
 ```
 
 This component takes no props.
@@ -102,7 +102,7 @@ Usage:
 
 ```svelte
 <script>
-  import ThemeToggle from '$ui/navigation/navbar/themeToggle.svelte';
+  import ThemeToggle from '#ui/navigation/navbar/themeToggle.svelte';
 </script>
 
 <ThemeToggle />
@@ -110,7 +110,7 @@ Usage:
 
 Notes:
 
-- `on:click` calls `themeStore.toggle()` (from `$stores/theme`). There are no callback props.
+- `on:click` calls `themeStore.toggle()` (from `#stores/theme`). There are no callback props.
 - Reads `$themeStore` (`isDark = $themeStore === 'dark'`) and `$navIconStore` (`useEmoji = $navIconStore === 'emoji'`). Has `aria-label="Toggle theme"`.
 
 Variants:
@@ -125,7 +125,7 @@ Accent color picker — a swatch button that opens a `Dropdown` of available acc
 Import:
 
 ```svelte
-import AccentPicker from '$ui/navigation/navbar/accentPicker.svelte';
+import AccentPicker from '#ui/navigation/navbar/accentPicker.svelte';
 ```
 
 This component takes no props.
@@ -134,7 +134,7 @@ Usage:
 
 ```svelte
 <script>
-  import AccentPicker from '$ui/navigation/navbar/accentPicker.svelte';
+  import AccentPicker from '#ui/navigation/navbar/accentPicker.svelte';
 </script>
 
 <AccentPicker />
@@ -144,7 +144,7 @@ Notes:
 
 - The trigger button (`on:click|stopPropagation`) toggles `open`. Each color button calls `accentStore.set(accent)` via `select()`, which closes the dropdown and refocuses the trigger. A `svelte:window` `on:click` closes the dropdown when clicking outside `.accent-picker`, and `use:focusOutside` closes it when focus leaves the wrapper. There are no callback props.
 - Keyboard and ARIA: the trigger (`aria-label="Select accent color"`) sets `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls`. Swatches are `role="menuitemradio"` buttons with `aria-checked` and the color name as `aria-label`. Enter/Space opens the menu and focuses the first swatch; ArrowUp/ArrowDown/Home/End move between swatches (from `Dropdown`); Escape closes the menu and returns focus to the trigger.
-- Imports `accentStore`, `accentColors`, and the `AccentColor` type from `$stores/accent`; uses `$ui/dropdown/Dropdown.svelte` and `Check` from `lucide-svelte`.
+- Imports `accentStore`, `accentColors`, and the `AccentColor` type from `#stores/accent`; uses `#ui/dropdown/Dropdown.svelte` and `Check` from `lucide-svelte`.
 - `currentColor = accentColors.find(c => c.value === $accentStore) ?? accentColors[0]`. Internal state: `open` (boolean) and `triggerEl` (`HTMLElement`, bound and passed to `Dropdown`).
 
 Variants:
@@ -159,20 +159,20 @@ Mobile-only fixed bottom tab bar. It flattens the nav shell's grouped items into
 Import:
 
 ```svelte
-import BottomNav from '$ui/navigation/bottomNav/BottomNav.svelte';
+import BottomNav from '#ui/navigation/bottomNav/BottomNav.svelte';
 ```
 
 Props:
 
 | Prop       | Type                    | Default     | Required | Description                                                                                                                                                   |
 | ---------- | ----------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navShell` | `NavShell \| undefined` | `undefined` | No       | The resolved navigation shell (from `$shared/navigation/types`). Its `groups[].items` are flattened into bottom-nav entries. When undefined, no items render. |
+| `navShell` | `NavShell \| undefined` | `undefined` | No       | The resolved navigation shell (from `#shared/navigation/types`). Its `groups[].items` are flattened into bottom-nav entries. When undefined, no items render. |
 
 Usage:
 
 ```svelte
 <script>
-  import BottomNav from '$ui/navigation/bottomNav/BottomNav.svelte';
+  import BottomNav from '#ui/navigation/bottomNav/BottomNav.svelte';
   export let navShell;
 </script>
 
@@ -199,7 +199,7 @@ The primary sidebar navigation shell. It renders the scope selector, collapsible
 Import:
 
 ```svelte
-import PageNav from '$ui/navigation/pageNav/pageNav.svelte';
+import PageNav from '#ui/navigation/pageNav/pageNav.svelte';
 ```
 
 Props:
@@ -213,7 +213,7 @@ Usage:
 
 ```svelte
 <script>
-  import PageNav from '$ui/navigation/pageNav/pageNav.svelte';
+  import PageNav from '#ui/navigation/pageNav/pageNav.svelte';
   export let navShell;
   export let version;
 </script>
@@ -243,7 +243,7 @@ A collapsible navigation group — it renders an optional `SectionHeader`, a `Gr
 Import:
 
 ```svelte
-import Group from '$ui/navigation/pageNav/group.svelte';
+import Group from '#ui/navigation/pageNav/group.svelte';
 ```
 
 Props:
@@ -290,7 +290,7 @@ The header row for a `Group` — a main navigation link (with optional icon) plu
 Import:
 
 ```svelte
-import GroupHeader from '$ui/navigation/pageNav/groupHeader.svelte';
+import GroupHeader from '#ui/navigation/pageNav/groupHeader.svelte';
 ```
 
 Props:
@@ -336,7 +336,7 @@ A leaf navigation link (child of a `Group`) with active-state highlighting. It s
 Import:
 
 ```svelte
-import GroupItem from '$ui/navigation/pageNav/groupItem.svelte';
+import GroupItem from '#ui/navigation/pageNav/groupItem.svelte';
 ```
 
 Props:
@@ -360,7 +360,7 @@ Usage:
 Notes:
 
 - `on:click` `handleClick` — for `href === '/auth/logout'` it calls `preventDefault`, then `userInterfacePreferencesStore.clearOnAuthChange()`, then `goto(href)`. There are no callback props.
-- Reads `$page.url.pathname` for active detection. Imports `goto` from `$app/navigation` and `userInterfacePreferencesStore` from `$stores/userInterfacePreferences`.
+- Reads `$page.url.pathname` for active detection. Imports `goto` from `$app/navigation` and `userInterfacePreferencesStore` from `#stores/userInterfacePreferences`.
 
 Variants:
 
@@ -373,7 +373,7 @@ A small uppercase section-divider label with hairline rules above and below it, 
 Import:
 
 ```svelte
-import SectionHeader from '$ui/navigation/pageNav/sectionHeader.svelte';
+import SectionHeader from '#ui/navigation/pageNav/sectionHeader.svelte';
 ```
 
 Props:
@@ -400,7 +400,7 @@ A labeled `<select>` that lets the user choose the active Arr scope ("Apps Scope
 Import:
 
 ```svelte
-import NavScopeSelector from '$ui/navigation/pageNav/navScopeSelector.svelte';
+import NavScopeSelector from '#ui/navigation/pageNav/navScopeSelector.svelte';
 ```
 
 Props:
@@ -418,7 +418,7 @@ Usage:
 Notes:
 
 - `on:change` (`onScopeChange`) reads the select value and calls `navScope.setScope(value as ArrType)`. It reactively calls `navScope.syncAvailableScopes(availableScopes)`. There are no callback props.
-- Binds the select value to `$navScope`. Imports `ARR_CONDITION_TARGET_OPTIONS` from `$shared/arr/capabilities`, the `ArrType` type from `$shared/pcd/types`, and `navScope` from `$stores/navScope`.
+- Binds the select value to `$navScope`. Imports `ARR_CONDITION_TARGET_OPTIONS` from `#shared/arr/capabilities`, the `ArrType` type from `#shared/pcd/types`, and `navScope` from `#stores/navScope`.
 - Reactively syncs available scopes into the store on every `navShell` change.
 
 Variants:
@@ -432,7 +432,7 @@ Footer card showing the praxrr logo, wordmark, and build metadata line (platform
 Import:
 
 ```svelte
-import Version from '$ui/navigation/pageNav/version.svelte';
+import Version from '#ui/navigation/pageNav/version.svelte';
 ```
 
 Props:
@@ -449,7 +449,7 @@ Usage:
 
 Notes:
 
-- Computes `platform = getPlatformLabel()`, `channel = getChannelLabel()`, and `showVersion = shouldShowVersion()` (all from `$shared/utils/version`) once at init. Uses `$assets/logo.svg`.
+- Computes `platform = getPlatformLabel()`, `channel = getChannelLabel()`, and `showVersion = shouldShowVersion()` (all from `#shared/utils/version`) once at init. Uses `#assets/logo.svg`.
 - Rendered by `pageNav` in both the mobile (scrolling) and desktop (pinned bottom) footer slots.
 
 Variants:
@@ -463,7 +463,7 @@ Sets the document `<title>` through `<svelte:head>`. Pass the parts from most to
 Import:
 
 ```svelte
-import PageTitle from '$ui/meta/PageTitle.svelte';
+import PageTitle from '#ui/meta/PageTitle.svelte';
 ```
 
 Props:

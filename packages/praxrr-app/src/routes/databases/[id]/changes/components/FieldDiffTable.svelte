@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Table from '$ui/table/Table.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { parseMarkdown } from '$shared/markdown/markdown.ts';
+  import Table from '#ui/table/Table.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { parseMarkdown } from '#shared/markdown/markdown.ts';
   import { ExternalLink } from 'lucide-svelte';
-  import { getColonReplacementLabel, getMultiEpisodeStyleLabel } from '$shared/pcd/mediaManagement.ts';
-  import type { Column } from '$ui/table/types';
+  import { getColonReplacementLabel, getMultiEpisodeStyleLabel } from '#shared/pcd/mediaManagement.ts';
+  import type { Column } from '#ui/table/types.ts';
   import type { FieldRow, OperationType } from './types';
 
   export let rows: FieldRow[] = [];

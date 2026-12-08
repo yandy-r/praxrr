@@ -1,9 +1,9 @@
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { configHealthSettingsQueries, normalizeCriteria } from '$db/queries/configHealthSettings.ts';
-import { CRITERION_IDS, DEFAULT_CRITERIA, type CriterionConfig } from '$shared/health/index.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { configHealthSettingsQueries, normalizeCriteria } from '#db/queries/configHealthSettings.ts';
+import { CRITERION_IDS, DEFAULT_CRITERIA, type CriterionConfig } from '#shared/health/index.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path, run the full

@@ -3,7 +3,7 @@
  *
  * One import surface for the pure, versioned plugin contract: types, the capability catalog +
  * least-privilege policy, the extension-point catalog, and the fail-fast manifest validator. PURE —
- * safe to import from client and server alike, mirroring the `$shared/security` barrel.
+ * safe to import from client and server alike, mirroring the `#shared/security/index.ts` barrel.
  */
 
 export * from './types.ts';

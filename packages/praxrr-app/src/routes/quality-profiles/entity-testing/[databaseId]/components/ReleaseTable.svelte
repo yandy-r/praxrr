@@ -2,15 +2,15 @@
   import { enhance } from '$app/forms';
   import { Plus, Trash2, Pencil, HardDrive, Tag, Users, Bookmark, Earth, Layers } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Score from '$ui/arr/Score.svelte';
-  import CustomFormatBadge from '$ui/arr/CustomFormatBadge.svelte';
-  import { alertStore } from '$lib/client/alerts/store';
-  import type { Column } from '$ui/table/types';
-  import type { TestRelease } from '$shared/pcd/display.ts';
-  import type { components } from '$api/v1.d.ts';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Score from '#ui/arr/Score.svelte';
+  import CustomFormatBadge from '#ui/arr/CustomFormatBadge.svelte';
+  import { alertStore } from '#lib/client/alerts/store.ts';
+  import type { Column } from '#ui/table/types.ts';
+  import type { TestRelease } from '#shared/pcd/display.ts';
+  import type { components } from '#api/v1.d.ts';
 
   type ReleaseEvaluation = components['schemas']['ReleaseEvaluation'];
 

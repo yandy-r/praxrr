@@ -1,35 +1,35 @@
 import { assert, assertEquals, assertExists, assertRejects, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { type ArrInstance, arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { canarySettingsQueries } from '$db/queries/canarySettings.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { type ArrInstance, arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
 import {
   type Pagination,
   type SyncHistoryFilters,
   type SyncHistorySummary,
   syncHistoryQueries,
-} from '$db/queries/syncHistory.ts';
-import { HttpError } from '$http/types.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { logger } from '$logger/logger.ts';
-import { abortRollout, buildRemainingPreviewEvidence, proceedRollout, startRollout } from '$sync/canary/coordinator.ts';
-import { CanaryPreviewUnavailableError, CanaryStaleTokenError, CanaryStateError } from '$sync/canary/errors.ts';
+} from '#db/queries/syncHistory.ts';
+import { HttpError } from '#http/types.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { logger } from '#logger/logger.ts';
+import { abortRollout, buildRemainingPreviewEvidence, proceedRollout, startRollout } from '#sync/canary/coordinator.ts';
+import { CanaryPreviewUnavailableError, CanaryStaleTokenError, CanaryStateError } from '#sync/canary/errors.ts';
 import type {
   CanaryOutcomeStatus,
   CanaryRemainingPreviewEvidence,
   CanaryStartResult,
   CanaryTarget,
-} from '$sync/canary/types.ts';
-import { buildPreviewFailure } from '$sync/preview/failureReason.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import type { SyncHistoryInput } from '$sync/syncHistory/types.ts';
-import type { SectionType } from '$sync/types.ts';
+} from '#sync/canary/types.ts';
+import { buildPreviewFailure } from '#sync/preview/failureReason.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import type { SyncHistoryInput } from '#sync/syncHistory/types.ts';
+import type { SectionType } from '#sync/types.ts';
 
 // Side-effect import registers the arr.sync section handlers that executeSyncJob
 // (invoked inline by the coordinator's canary run) resolves through.
-import '$jobs/handlers/arrSync.ts';
+import '#jobs/handlers/arrSync.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path,

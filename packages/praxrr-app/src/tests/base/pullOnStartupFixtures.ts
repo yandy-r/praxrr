@@ -7,13 +7,13 @@
  * cross-app test leakage.
  */
 
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
 import type {
   JobRunStatus,
   ArrPullStartupCounters,
   ArrPullStartupInstanceResult,
   ArrPullStartupRunResult,
-} from '$jobs/queueTypes.ts';
+} from '#jobs/queueTypes.ts';
 import type {
   StartupPullArrType,
   StartupPullSection,
@@ -28,15 +28,15 @@ import type {
   StartupPullInstanceResult,
   StartupPullRunStatus,
   StartupPullRunSummary,
-} from '$lib/server/pull/startup/types.ts';
-import type { StartupAdapterResultEnvelope } from '$lib/server/pull/startup/handlers/shared.ts';
-import type { StartupMatchBatchResult } from '$lib/server/pull/startup/matching.ts';
-import type { StartupDefaultFilterDecision } from '$lib/server/pull/startup/defaultFilters.ts';
+} from '#lib/server/pull/startup/types.ts';
+import type { StartupAdapterResultEnvelope } from '#lib/server/pull/startup/handlers/shared.ts';
+import type { StartupMatchBatchResult } from '#lib/server/pull/startup/matching.ts';
+import type { StartupDefaultFilterDecision } from '#lib/server/pull/startup/defaultFilters.ts';
 import type {
   ApplySectionOutcome,
   ApplySectionReason,
   ApplySelectionsResult,
-} from '$lib/server/pull/startup/applySelections.ts';
+} from '#lib/server/pull/startup/applySelections.ts';
 
 const NOW_ISO = '2026-02-21T00:00:00.000Z';
 const LATER_ISO = '2026-02-21T00:00:01.000Z';

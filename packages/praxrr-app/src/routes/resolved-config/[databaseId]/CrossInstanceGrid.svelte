@@ -1,11 +1,11 @@
 <script lang="ts">
   import { CheckCircle2, RefreshCw, XCircle } from 'lucide-svelte';
-  import type { components } from '$api/v1.d.ts';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import type { Column } from '$ui/table/types';
-  import { FIELD_META, formatFieldChangeValue } from '$ui/resolved/fieldChangeDisplay.ts';
-  import { COMPARE_MAX_INSTANCES } from '$shared/resolvedConfig.ts';
+  import type { components } from '#api/v1.d.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import { FIELD_META, formatFieldChangeValue } from '#ui/resolved/fieldChangeDisplay.ts';
+  import { COMPARE_MAX_INSTANCES } from '#shared/resolvedConfig.ts';
 
   type ResolvedEntityType = components['schemas']['ResolvedEntityState']['entityType'];
   type ArrAppType = components['schemas']['ResolvedInstanceState']['arrType'];

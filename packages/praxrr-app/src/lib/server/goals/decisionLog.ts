@@ -13,7 +13,7 @@ import type {
   GoalCoverage,
   GoalPlan,
   GoalThresholds,
-} from '$shared/goals/types.ts';
+} from '#shared/goals/types.ts';
 
 export const GOAL_DECISION_LOG_EVENT = 'quality_goal.applied' as const;
 export const GOAL_DECISION_LOG_MAX_DECISIONS = 50;

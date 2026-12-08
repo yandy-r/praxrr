@@ -2,22 +2,22 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { driftSettingsQueries } from '$db/queries/driftSettings.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { checkAndPersistInstance } from '$sync/drift/persist.ts';
-import type { DriftEntityChange } from '$sync/drift/types.ts';
-import type { DriftDetailResponse, DriftInstanceSummary, DriftSettingsResponse } from '$sync/drift/responses.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { driftSettingsQueries } from '#db/queries/driftSettings.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { checkAndPersistInstance } from '#sync/drift/persist.ts';
+import type { DriftEntityChange } from '#sync/drift/types.ts';
+import type { DriftDetailResponse, DriftInstanceSummary, DriftSettingsResponse } from '#sync/drift/responses.ts';
 import {
   DRIFT_REFRESH_RATE_LIMIT_MAX_REQUESTS,
   registerDriftRefreshAttempt,
   resetDriftRefreshRateLimitForTests,
-} from '$sync/drift/limits.ts';
-import { resetPreviewCreateRateLimitForTests } from '$sync/preview/limits.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
+} from '#sync/drift/limits.ts';
+import { resetPreviewCreateRateLimitForTests } from '#sync/preview/limits.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
 import { GET as GET_SUMMARY } from '../../routes/api/v1/drift/summary/+server.ts';
 import { GET as GET_DETAIL, POST as POST_DETAIL } from '../../routes/api/v1/drift/[instanceId]/+server.ts';
 import { PUT as PUT_SETTINGS } from '../../routes/api/v1/drift/settings/+server.ts';

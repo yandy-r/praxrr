@@ -1,4 +1,4 @@
-import type { HealthBand } from '$shared/health/index.ts';
+import type { HealthBand } from '#shared/health/index.ts';
 
 /**
  * Shared presentation mapping for a config-health band — the single source of truth for the

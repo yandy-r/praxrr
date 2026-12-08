@@ -1,20 +1,20 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
-  import { page } from '$stores/page';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import { alertStore } from '$alerts/store';
+  import { page } from '#stores/page.ts';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import { alertStore } from '#alerts/store.ts';
   import { Save, Trash2, Loader2 } from 'lucide-svelte';
-  import type { PreferredProtocol } from '$shared/pcd/display.ts';
-  import { DP_BYPASS_CONDITIONS } from '$shared/disclosure/sectionKeys.ts';
-  import type { SectionModeMap } from '$shared/disclosure/sectionKeys.ts';
-  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
+  import type { PreferredProtocol } from '#shared/pcd/display.ts';
+  import { DP_BYPASS_CONDITIONS } from '#shared/disclosure/sectionKeys.ts';
+  import type { SectionModeMap } from '#shared/disclosure/sectionKeys.ts';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
 
   // Form data shape
   interface DelayProfileFormData {

@@ -12,8 +12,8 @@
  * The `BaseArrClient` reference is a type-only import, so it is erased at compile
  * time and never pulls the server client module into a bundle.
  */
-import type { ArrSupportTier } from '$shared/arr/compatibility.ts';
-import type { BaseArrClient } from '$arr/base.ts';
+import type { ArrSupportTier } from '#shared/arr/compatibility.ts';
+import type { BaseArrClient } from '#arr/base.ts';
 
 /** A single tier-resolution expectation for `resolveArrCompatibility`. */
 interface ArrTierCase {

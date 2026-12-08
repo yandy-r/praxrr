@@ -1,6 +1,6 @@
-import { logger } from '$logger/logger.ts';
-import { pcdManager } from '$pcd/index.ts';
-import type { BaseArrClient } from '$arr/base.ts';
+import { logger } from '#logger/logger.ts';
+import { pcdManager } from '#pcd/index.ts';
+import type { BaseArrClient } from '#arr/base.ts';
 import type {
   ArrDelayProfile,
   RadarrQualityProfile,
@@ -8,7 +8,7 @@ import type {
   ArrNamingConfig,
   ArrQualityDefinition,
   LidarrMetadataProfileListResponse,
-} from '$arr/types.ts';
+} from '#arr/types.ts';
 import {
   assertStartupArrType,
   createAdapterResultEnvelope,
@@ -32,8 +32,8 @@ import {
   collectStartupMediaManagementCandidates,
   classifyMediaManagementMatch,
 } from '../mediaManagement.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-import * as delayProfileQueries from '$pcd/entities/delayProfiles/read.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
+import * as delayProfileQueries from '#pcd/entities/delayProfiles/read.ts';
 import {
   collectStartupMetadataProfileCandidates,
   buildRemoteMetadataProfileSnapshot,

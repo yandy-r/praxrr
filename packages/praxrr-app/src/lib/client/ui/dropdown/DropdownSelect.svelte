@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount, onDestroy, createEventDispatcher, tick } from 'svelte';
-  import { clickOutside } from '$lib/client/utils/clickOutside';
-  import { focusOutside } from '$lib/client/utils/focusOutside';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
+  import { focusOutside } from '#lib/client/utils/focusOutside.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
   import { ChevronDown } from 'lucide-svelte';
-  import Button from '$ui/button/Button.svelte';
+  import Button from '#ui/button/Button.svelte';
   import Dropdown from './Dropdown.svelte';
   import DropdownItem from './DropdownItem.svelte';
 

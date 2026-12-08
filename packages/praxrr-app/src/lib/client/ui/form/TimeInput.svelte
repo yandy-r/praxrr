@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import SearchDropdown from '$ui/form/SearchDropdown.svelte';
+  import SearchDropdown from '#ui/form/SearchDropdown.svelte';
 
   export let label: string;
   export let description: string = '';

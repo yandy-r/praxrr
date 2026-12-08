@@ -1,10 +1,10 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
   import { Check } from 'lucide-svelte';
-  import { createVirtualList } from '$lib/client/utils/virtualList';
-  import type { CustomFormatScoring } from '$shared/pcd/display.ts';
+  import { createVirtualList } from '#lib/client/utils/virtualList.ts';
+  import type { CustomFormatScoring } from '#shared/pcd/display.ts';
 
   export let formats: CustomFormatScoring[];
   export let arrTypes: string[];

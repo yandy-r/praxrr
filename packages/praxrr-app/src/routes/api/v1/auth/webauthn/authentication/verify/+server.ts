@@ -1,20 +1,20 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { config } from '$config';
+import { config } from '#config';
 import { verifyAuthenticationResponse } from '@simplewebauthn/server';
 import type { AuthenticationResponseJSON, AuthenticatorTransport } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
-import { resolveWebAuthnRp } from '$lib/server/webauthn/rp.ts';
-import { webauthnChallengesQueries } from '$db/queries/webauthnChallenges.ts';
-import { webauthnCredentialsQueries } from '$db/queries/webauthnCredentials.ts';
-import { isCounterRegression } from '$lib/server/webauthn/ceremonies.ts';
-import { usersQueries } from '$db/queries/users.ts';
-import { sessionsQueries } from '$db/queries/sessions.ts';
-import { authSettingsQueries } from '$db/queries/authSettings.ts';
-import { parseUserAgent } from '$auth/userAgent.ts';
-import { getClientIp } from '$auth/network.ts';
-import { sessionCookieOptions } from '$auth/sessionCookie.ts';
-import { logger } from '$logger/logger.ts';
+import { resolveWebAuthnRp } from '#lib/server/webauthn/rp.ts';
+import { webauthnChallengesQueries } from '#db/queries/webauthnChallenges.ts';
+import { webauthnCredentialsQueries } from '#db/queries/webauthnCredentials.ts';
+import { isCounterRegression } from '#lib/server/webauthn/ceremonies.ts';
+import { usersQueries } from '#db/queries/users.ts';
+import { sessionsQueries } from '#db/queries/sessions.ts';
+import { authSettingsQueries } from '#db/queries/authSettings.ts';
+import { parseUserAgent } from '#auth/userAgent.ts';
+import { getClientIp } from '#auth/network.ts';
+import { sessionCookieOptions } from '#auth/sessionCookie.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 

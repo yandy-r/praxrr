@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { scoreFleet } from '$lib/server/health/service.ts';
-import { toSummaryResponse } from '$lib/server/health/responses.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
-import { logger } from '$logger/logger.ts';
-import type { components } from '$api/v1.d.ts';
+import { scoreFleet } from '#lib/server/health/service.ts';
+import { toSummaryResponse } from '#lib/server/health/responses.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
+import { logger } from '#logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
 
 type ErrorResponse = { error: string };
 type SummaryResponse = components['schemas']['ConfigHealthSummaryResponse'];

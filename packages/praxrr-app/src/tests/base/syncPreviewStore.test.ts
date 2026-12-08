@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects, assertThrows } from '@std/assert';
-import { buildPreviewFailure } from '$sync/preview/failureReason.ts';
-import { buildSyncPreviewReviewBinding } from '$sync/preview/reviewBinding.ts';
+import { buildPreviewFailure } from '#sync/preview/failureReason.ts';
+import { buildSyncPreviewReviewBinding } from '#sync/preview/reviewBinding.ts';
 import {
   PREVIEW_STATUS_APPLIED,
   PREVIEW_STATUS_APPLYING,
@@ -11,8 +11,8 @@ import {
   type SyncPreviewCreateInput,
   type SyncPreviewGenerationPatch,
   SyncPreviewStore,
-} from '$sync/preview/store.ts';
-import type { SyncPreviewReviewBinding, SyncPreviewSection, SyncPreviewStatus } from '$sync/preview/types.ts';
+} from '#sync/preview/store.ts';
+import type { SyncPreviewReviewBinding, SyncPreviewSection, SyncPreviewStatus } from '#sync/preview/types.ts';
 
 const NOW_MS = Date.parse('2026-07-10T00:00:00.000Z');
 const INSTANCE_ID = 234;

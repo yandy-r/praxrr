@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { commandPaletteRecentsQueries } from '$db/queries/commandPaletteRecents.ts';
-import { validateCommandPaletteRecents } from '$shared/search/recents.ts';
-import { logger } from '$logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
+import { commandPaletteRecentsQueries } from '#db/queries/commandPaletteRecents.ts';
+import { validateCommandPaletteRecents } from '#shared/search/recents.ts';
+import { logger } from '#logger/logger.ts';
 import { checkWriteRateLimit, detectConcurrencyConflict } from '../../section-preferences/_helpers.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];

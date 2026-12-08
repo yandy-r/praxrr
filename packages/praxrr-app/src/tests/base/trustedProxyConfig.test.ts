@@ -8,7 +8,7 @@
  */
 
 import { assertEquals } from '@std/assert';
-import type { TrustedProxyConfig } from '$shared/security/index.ts';
+import type { TrustedProxyConfig } from '#shared/security/index.ts';
 
 type EnvRestore = string | undefined;
 

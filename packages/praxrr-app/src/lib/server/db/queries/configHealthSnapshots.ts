@@ -1,4 +1,4 @@
-import type { CriterionResult, HealthArrType, HealthBand, HealthReport } from '$shared/health/index.ts';
+import type { CriterionResult, HealthArrType, HealthBand, HealthReport } from '#shared/health/index.ts';
 import { db } from '../db.ts';
 
 /** Light latest-snapshot projection per instance (no criteria/profile blobs). */

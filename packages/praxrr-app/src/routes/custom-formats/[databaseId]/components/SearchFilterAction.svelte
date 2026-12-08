@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Binoculars } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
 
   export let options: { key: string; label: string; enabled: boolean }[] = [];
 

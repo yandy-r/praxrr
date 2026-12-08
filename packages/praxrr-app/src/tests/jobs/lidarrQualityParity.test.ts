@@ -2,9 +2,9 @@ import { assertArrayIncludes, assertEquals, assertExists, assertStringIncludes }
 import {
   transformCustomFormatWithDiagnostics,
   type PcdCustomFormat,
-} from '$lib/server/sync/customFormats/transformer.ts';
-import { transformQualityProfile, type PcdQualityProfile } from '$lib/server/sync/qualityProfiles/transformer.ts';
-import { getLanguagesWithSupport } from '$lib/server/sync/mappings.ts';
+} from '#lib/server/sync/customFormats/transformer.ts';
+import { transformQualityProfile, type PcdQualityProfile } from '#lib/server/sync/qualityProfiles/transformer.ts';
+import { getLanguagesWithSupport } from '#lib/server/sync/mappings.ts';
 
 Deno.test('lidarr custom format transform keeps supported condition types', () => {
   const format: PcdCustomFormat = {

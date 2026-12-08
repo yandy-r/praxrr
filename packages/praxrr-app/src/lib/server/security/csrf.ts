@@ -29,10 +29,10 @@
  */
 
 import type { Handle } from '@sveltejs/kit/hooks';
-import { config } from '$config';
-import { logger } from '$logger/logger.ts';
-import { firstForwardedValue } from '$http/forwardedHeader.ts';
-import { isTrustedProxyPeer, normalizeOrigin, type TrustedProxyConfig } from '$shared/security/index.ts';
+import { config } from '#config';
+import { logger } from '#logger/logger.ts';
+import { firstForwardedValue } from '#http/forwardedHeader.ts';
+import { isTrustedProxyPeer, normalizeOrigin, type TrustedProxyConfig } from '#shared/security/index.ts';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 

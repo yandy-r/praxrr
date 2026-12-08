@@ -1,7 +1,7 @@
 <script lang="ts">
   import { X } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { alertStore } from '$lib/client/alerts/store';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { alertStore } from '#lib/client/alerts/store.ts';
 
   export let tags: string[] = [];
   export let placeholder = 'Type and press Enter to add tags';

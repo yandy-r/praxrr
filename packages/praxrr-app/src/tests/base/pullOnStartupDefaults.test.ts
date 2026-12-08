@@ -10,13 +10,13 @@
  */
 
 import { assertEquals } from '@std/assert';
-import { shouldSkipStartupDefault, isDefaultFilterableSection } from '$lib/server/pull/startup/defaultFilters.ts';
+import { shouldSkipStartupDefault, isDefaultFilterableSection } from '#lib/server/pull/startup/defaultFilters.ts';
 import {
   getStartupDefaultCatalog,
   STARTUP_DEFAULT_CATALOG,
   DEFAULT_FILTERABLE_STARTUP_SECTIONS,
-} from '$lib/server/pull/startup/defaultCatalogs.ts';
-import type { StartupPullArrType, StartupPullSection } from '$lib/server/pull/startup/types.ts';
+} from '#lib/server/pull/startup/defaultCatalogs.ts';
+import type { StartupPullArrType, StartupPullSection } from '#lib/server/pull/startup/types.ts';
 import {
   buildRadarrDefaultDelayProfile,
   buildSonarrDefaultDelayProfile,

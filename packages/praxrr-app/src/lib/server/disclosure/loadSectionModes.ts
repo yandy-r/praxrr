@@ -1,5 +1,5 @@
-import { userInterfacePreferencesQueries } from '$db/queries/user_interface_preferences.ts';
-import type { SectionKey, UiPreferenceMode } from '$shared/disclosure/sectionKeys.ts';
+import { userInterfacePreferencesQueries } from '#db/queries/user_interface_preferences.ts';
+import type { SectionKey, UiPreferenceMode } from '#shared/disclosure/sectionKeys.ts';
 
 /**
  * Load persisted section modes for a set of disclosure keys.

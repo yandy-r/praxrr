@@ -2,8 +2,8 @@
   import type { ActionData, PageData } from './$types';
   import { enhance } from '$app/forms';
   import { ArrowLeft, ArrowRight } from 'lucide-svelte';
-  import Button from '$ui/button/Button.svelte';
-  import { alertStore } from '$alerts/store';
+  import Button from '#ui/button/Button.svelte';
+  import { alertStore } from '#alerts/store.ts';
 
   export let data: PageData;
   export let form: ActionData;

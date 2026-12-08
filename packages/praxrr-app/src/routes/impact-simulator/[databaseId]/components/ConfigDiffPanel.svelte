@@ -1,12 +1,12 @@
 <script lang="ts">
   import { ArrowRight, GitCompare } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { components } from '$api/v1.d.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { components } from '#api/v1.d.ts';
   import {
     MISSING_FIELD_VALUE,
     isMissingFieldChangeSide,
     type FieldChangeSide,
-  } from '$ui/resolved/fieldChangeDisplay.ts';
+  } from '#ui/resolved/fieldChangeDisplay.ts';
 
   type EntityConfigDiff = components['schemas']['EntityConfigDiff'];
   type FieldChange = components['schemas']['FieldChange'];

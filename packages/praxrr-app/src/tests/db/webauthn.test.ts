@@ -1,11 +1,11 @@
 import { assert, assertEquals, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { webauthnCredentialsQueries } from '$db/queries/webauthnCredentials.ts';
-import { webauthnChallengesQueries } from '$db/queries/webauthnChallenges.ts';
-import { isCounterRegression, defaultCredentialName } from '$lib/server/webauthn/ceremonies.ts';
-import { deriveWebAuthnRp, type WebAuthnRpRequestInfo, type WebAuthnRpOverrides } from '$lib/server/webauthn/rp.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { webauthnCredentialsQueries } from '#db/queries/webauthnCredentials.ts';
+import { webauthnChallengesQueries } from '#db/queries/webauthnChallenges.ts';
+import { isCounterRegression, defaultCredentialName } from '#lib/server/webauthn/ceremonies.ts';
+import { deriveWebAuthnRp, type WebAuthnRpRequestInfo, type WebAuthnRpOverrides } from '#lib/server/webauthn/rp.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path, run the full

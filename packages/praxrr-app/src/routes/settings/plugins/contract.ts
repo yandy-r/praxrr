@@ -1,6 +1,6 @@
-import type { components } from '$api/v1.d.ts';
-import { getCapability } from '$shared/plugins/capabilities.ts';
-import { getExtensionPoint } from '$shared/plugins/extensionPoints.ts';
+import type { components } from '#api/v1.d.ts';
+import { getCapability } from '#shared/plugins/capabilities.ts';
+import { getExtensionPoint } from '#shared/plugins/extensionPoints.ts';
 
 type PluginRecord = components['schemas']['PluginRecord'];
 type PluginListResponse = components['schemas']['PluginListResponse'];

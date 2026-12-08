@@ -4,17 +4,17 @@
   import { fade, scale } from 'svelte/transition';
   import { Loader2, Search } from 'lucide-svelte';
   import { afterNavigate, goto } from '$app/navigation';
-  import { page } from '$stores/page';
-  import Badge from '$ui/badge/Badge.svelte';
-  import SourceBadge from '$ui/badge/SourceBadge.svelte';
-  import { focusTrap, wrapIndex } from '$lib/client/utils/focusTrap';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import { commandPaletteOpen } from '$stores/commandPalette';
-  import { navScope } from '$stores/navScope.ts';
-  import { isSafeRelativeHref, type CommandPaletteRecent } from '$shared/search/recents.ts';
-  import { SEARCH_LIMIT_DEFAULT, SEARCH_QUERY_MAX_LENGTH, type SearchResult } from '$shared/search/types.ts';
-  import type { ArrType } from '$shared/pcd/types.ts';
-  import type { NavShell } from '$shared/navigation/types.ts';
+  import { page } from '#stores/page.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import SourceBadge from '#ui/badge/SourceBadge.svelte';
+  import { focusTrap, wrapIndex } from '#lib/client/utils/focusTrap.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import { commandPaletteOpen } from '#stores/commandPalette.ts';
+  import { navScope } from '#stores/navScope.ts';
+  import { isSafeRelativeHref, type CommandPaletteRecent } from '#shared/search/recents.ts';
+  import { SEARCH_LIMIT_DEFAULT, SEARCH_QUERY_MAX_LENGTH, type SearchResult } from '#shared/search/types.ts';
+  import type { ArrType } from '#shared/pcd/types.ts';
+  import type { NavShell } from '#shared/navigation/types.ts';
   import {
     recentKindLabel,
     buildPaletteGroups,

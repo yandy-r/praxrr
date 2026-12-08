@@ -1,5 +1,5 @@
 import { assertEquals, assertNotEquals, assertThrows } from '@std/assert';
-import { getNamespaceSuffix, getTrashGuideNamespaceSuffix } from '$sync/namespace.ts';
+import { getNamespaceSuffix, getTrashGuideNamespaceSuffix } from '#sync/namespace.ts';
 
 Deno.test('getTrashGuideNamespaceSuffix: maps index to prefixed zero-width suffix', () => {
   assertEquals(getTrashGuideNamespaceSuffix(1), '\u200C\u200B');

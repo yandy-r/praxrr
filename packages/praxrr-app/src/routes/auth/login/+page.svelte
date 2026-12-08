@@ -4,11 +4,11 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { LogIn, KeyRound, Fingerprint } from 'lucide-svelte';
-  import Button from '$ui/button/Button.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import { alertStore } from '$alerts/store';
-  import { supportsWebAuthn, authenticatePasskey, WebAuthnError } from '$lib/client/utils/webauthn.ts';
-  import logo from '$assets/logo.svg';
+  import Button from '#ui/button/Button.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import { supportsWebAuthn, authenticatePasskey, WebAuthnError } from '#lib/client/utils/webauthn.ts';
+  import logo from '#assets/logo.svg';
 
   export let data: PageData;
   export let form: ActionData;

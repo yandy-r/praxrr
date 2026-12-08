@@ -1,6 +1,6 @@
-import type { components } from '$api/v1.d.ts';
-import { createReleaseId } from '$lib/client/utils/uniqueId.ts';
-import { resolveThresholdState, type ThresholdState } from '$shared/pcd/threshold.ts';
+import type { components } from '#api/v1.d.ts';
+import { createReleaseId } from '#lib/client/utils/uniqueId.ts';
+import { resolveThresholdState, type ThresholdState } from '#shared/pcd/threshold.ts';
 
 export { resolveThresholdState };
 export type { ThresholdState };

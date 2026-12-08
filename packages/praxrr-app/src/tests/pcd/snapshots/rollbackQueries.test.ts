@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertThrows } from '@std/assert';
-import { db } from '$db/db.ts';
-import { pcdSnapshotQueries } from '$db/queries/pcdSnapshots.ts';
-import { rollbackQueries } from '$db/queries/pcdRollbacks.ts';
+import { db } from '#db/db.ts';
+import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
+import { rollbackQueries } from '#db/queries/pcdRollbacks.ts';
 import { createTestDatabase, migratedTest } from './rollbackTestHelpers.ts';
 
 migratedTest('rollbackQueries: insert/getById round-trip', () => {

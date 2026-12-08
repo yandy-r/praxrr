@@ -1,21 +1,21 @@
 import { assertEquals, assertRejects } from '@std/assert';
-import { HttpError } from '$http/types.ts';
-import type { BaseArrClient } from '$utils/arr/base.ts';
-import type { RadarrMovie, SonarrSeries, LidarrArtist } from '$utils/arr/types.ts';
-import { RadarrClient } from '$utils/arr/clients/radarr.ts';
-import { SonarrClient } from '$utils/arr/clients/sonarr.ts';
-import { LidarrClient } from '$utils/arr/clients/lidarr.ts';
-import type { ArrManagedEntity, ManagedSourceKind } from '$db/queries/arrManagedEntities.ts';
-import { arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
-import { executePrunes } from '$sync/ownership/executePrunes.ts';
-import { loadInUseQualityProfileIds } from '$sync/ownership/qualityProfileInUse.ts';
+import { HttpError } from '#http/types.ts';
+import type { BaseArrClient } from '#utils/arr/base.ts';
+import type { RadarrMovie, SonarrSeries, LidarrArtist } from '#utils/arr/types.ts';
+import { RadarrClient } from '#utils/arr/clients/radarr.ts';
+import { SonarrClient } from '#utils/arr/clients/sonarr.ts';
+import { LidarrClient } from '#utils/arr/clients/lidarr.ts';
+import type { ArrManagedEntity, ManagedSourceKind } from '#db/queries/arrManagedEntities.ts';
+import { arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
+import { executePrunes } from '#sync/ownership/executePrunes.ts';
+import { loadInUseQualityProfileIds } from '#sync/ownership/qualityProfileInUse.ts';
 import {
   IN_USE_UNVERIFIED_REASON,
   planPrunes,
   QP_IN_USE_REASON,
   type PruneLiveEntity,
   type PrunePlanItem,
-} from '$sync/ownership/planPrunes.ts';
+} from '#sync/ownership/planPrunes.ts';
 
 const NS = '\u200b';
 

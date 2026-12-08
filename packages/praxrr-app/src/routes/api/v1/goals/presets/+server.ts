@@ -1,7 +1,7 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { presetsForArrType, axesForArrType, GOALS_ENGINE_VERSION } from '$shared/goals/index.ts';
-import type { GoalArrType } from '$shared/goals/index.ts';
-import type { components } from '$api/v1.d.ts';
+import { presetsForArrType, axesForArrType, GOALS_ENGINE_VERSION } from '#shared/goals/index.ts';
+import type { GoalArrType } from '#shared/goals/index.ts';
+import type { components } from '#api/v1.d.ts';
 
 type GoalPresetsResponse = components['schemas']['GoalPresetsResponse'];
 

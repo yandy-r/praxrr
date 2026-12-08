@@ -5,8 +5,8 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { isTrustedProxyPeer, parseTrustedProxy } from '$shared/security/index.ts';
-import { isLocalAddress } from '$auth/network.ts';
+import { isTrustedProxyPeer, parseTrustedProxy } from '#shared/security/index.ts';
+import { isLocalAddress } from '#auth/network.ts';
 
 // --- parsing: literals, CIDR, prefixes --------------------------------------------------------
 

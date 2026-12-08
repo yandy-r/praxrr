@@ -1,5 +1,5 @@
-import { logger } from '$logger/logger.ts';
-import type { DashboardSource } from '$shared/dashboard/types.ts';
+import { logger } from '#logger/logger.ts';
+import type { DashboardSource } from '#shared/dashboard/types.ts';
 
 const SOURCE = 'HomeDashboard';
 

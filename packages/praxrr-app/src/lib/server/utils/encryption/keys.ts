@@ -1,4 +1,4 @@
-import { config } from '$server/utils/config/config.ts';
+import { config } from '#server/utils/config/config.ts';
 
 const AES_KEY_BYTES = 32;
 const ACTIVE_KEY_ENV = 'ARR_CREDENTIAL_MASTER_KEY';

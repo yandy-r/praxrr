@@ -1,4 +1,4 @@
-import { firstForwardedValue } from '$http/forwardedHeader.ts';
+import { firstForwardedValue } from '#http/forwardedHeader.ts';
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;
 

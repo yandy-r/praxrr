@@ -9,7 +9,7 @@
  */
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { MAX_PLUGIN_MANIFEST_BYTES, scanPluginDir, type ScanDeps } from '$server/plugins/scan.ts';
+import { MAX_PLUGIN_MANIFEST_BYTES, scanPluginDir, type ScanDeps } from '#server/plugins/scan.ts';
 
 Deno.test('scanPluginDir returns one raw entry per subdir containing a manifest', async () => {
   const dir = await Deno.makeTempDir({ prefix: 'plugin-scan-manifests-' });

@@ -10,8 +10,8 @@ import type {
   SyncSectionResult,
   SyncTrigger,
   SyncTriggerEvent,
-} from '$sync/syncHistory/types.ts';
-import { sanitizeSectionResult, sanitizeSyncHistoryInput, toSafeSyncErrorText } from '$sync/syncHistoryFailure.ts';
+} from '#sync/syncHistory/types.ts';
+import { sanitizeSectionResult, sanitizeSyncHistoryInput, toSafeSyncErrorText } from '#sync/syncHistoryFailure.ts';
 
 /**
  * Row shape for sync_history (byte-aligned to the migration columns).

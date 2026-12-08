@@ -1,26 +1,26 @@
 import { assert, assertEquals, assertExists, assertRejects } from '@std/assert';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { compile } from '$pcd/index.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { compile } from '#pcd/index.ts';
 import {
   isOverrideRevertError,
   listOverrides,
   OverrideRevertError,
   revertEntityOverrides,
   undoLastAction,
-} from '$pcd/overrides/index.ts';
-import { resolveLayerState } from '$pcd/resolved/layerDiff.ts';
-import { ResolvedConfigDatabaseNotFoundError, withBaseOnlyCache } from '$pcd/resolved/layers.ts';
-import { currentUserOpActionId, withUserOpAction } from '$pcd/ops/actionContext.ts';
-import { parseUserOpMetadata } from '$pcd/overrides/identity.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { readResolvedEntity } from '$pcd/resolved/readers.ts';
-import type { ResolvedEntityType } from '$pcd/resolved/types.ts';
-import * as customFormats from '$pcd/entities/customFormats/index.ts';
-import * as qualityProfiles from '$pcd/entities/qualityProfiles/index.ts';
-import * as regularExpressions from '$pcd/entities/regularExpressions/index.ts';
-import { createTest } from '$pcd/entities/customFormats/tests/create.ts';
-import { overrideConflict } from '$pcd/conflicts/override.ts';
+} from '#pcd/overrides/index.ts';
+import { resolveLayerState } from '#pcd/resolved/layerDiff.ts';
+import { ResolvedConfigDatabaseNotFoundError, withBaseOnlyCache } from '#pcd/resolved/layers.ts';
+import { currentUserOpActionId, withUserOpAction } from '#pcd/ops/actionContext.ts';
+import { parseUserOpMetadata } from '#pcd/overrides/identity.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { readResolvedEntity } from '#pcd/resolved/readers.ts';
+import type { ResolvedEntityType } from '#pcd/resolved/types.ts';
+import * as customFormats from '#pcd/entities/customFormats/index.ts';
+import * as qualityProfiles from '#pcd/entities/qualityProfiles/index.ts';
+import * as regularExpressions from '#pcd/entities/regularExpressions/index.ts';
+import { createTest } from '#pcd/entities/customFormats/tests/create.ts';
+import { overrideConflict } from '#pcd/conflicts/override.ts';
 import {
   BASE_CUSTOM_FORMAT_NAME,
   BASE_DELAY_PROFILE_NAME,

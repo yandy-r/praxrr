@@ -3,8 +3,8 @@ import type {
   ArrNamingConfig,
   ArrPropersAndRepacks,
   ArrQualityDefinition,
-} from '$arr/types.ts';
-import { type PCDCache } from '$pcd/index.ts';
+} from '#arr/types.ts';
+import { type PCDCache } from '#pcd/index.ts';
 import {
   type LidarrMediaSettingsRow,
   type LidarrNamingRow,
@@ -13,8 +13,8 @@ import {
   type RadarrNamingRow,
   type SonarrMediaSettingsRow,
   type SonarrNamingRow,
-} from '$shared/pcd/display.ts';
-import { colonReplacementFromDb, multiEpisodeStyleFromDb } from '$shared/pcd/mediaManagement.ts';
+} from '#shared/pcd/display.ts';
+import { colonReplacementFromDb, multiEpisodeStyleFromDb } from '#shared/pcd/mediaManagement.ts';
 import {
   type StartupPullArrType,
   type StartupPullEntityDescriptor,
@@ -26,15 +26,15 @@ import {
 import { createStartupMetadataFingerprint } from './fingerprints.ts';
 import { shouldSkipStartupDefault } from './defaultFilters.ts';
 import { matchStartupEntity, makeStartupMatchNoMatchResult } from './matching.ts';
-import * as namingQueries from '$pcd/entities/mediaManagement/naming/read.ts';
-import * as mediaSettingsQueries from '$pcd/entities/mediaManagement/media-settings/read.ts';
+import * as namingQueries from '#pcd/entities/mediaManagement/naming/read.ts';
+import * as mediaSettingsQueries from '#pcd/entities/mediaManagement/media-settings/read.ts';
 import {
   getLidarrByName as getLidarrQualityDefinitionsByName,
   getQualityApiMappings,
   getRadarrByName as getRadarrQualityDefinitionsByName,
   getSonarrByName as getSonarrQualityDefinitionsByName,
-} from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
-import * as qualityDefinitionsQueries from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
+} from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
+import * as qualityDefinitionsQueries from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
 
 type MediaManagementSection = Extract<StartupPullSection, 'naming' | 'mediaSettings' | 'qualityDefinitions'>;
 

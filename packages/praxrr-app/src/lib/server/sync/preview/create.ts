@@ -7,14 +7,14 @@
  * receives already-typed input and returns a discriminated outcome the callers map.
  */
 
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { type ArrInstanceReviewClient, getArrInstanceReviewClient } from '$arr/arrInstanceClients.ts';
-import { logger } from '$logger/logger.ts';
-import { isPluginsEnabled, pluginHost } from '$server/plugins/index.ts';
-import { buildCapabilityInput } from '$server/plugins/hostContext.ts';
-import { uuid } from '$shared/utils/uuid.ts';
-import type { DriftRemediationLink } from '$sync/drift/types.ts';
-import type { SectionType } from '$sync/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { type ArrInstanceReviewClient, getArrInstanceReviewClient } from '#arr/arrInstanceClients.ts';
+import { logger } from '#logger/logger.ts';
+import { isPluginsEnabled, pluginHost } from '#server/plugins/index.ts';
+import { buildCapabilityInput } from '#server/plugins/hostContext.ts';
+import { uuid } from '#shared/utils/uuid.ts';
+import type { DriftRemediationLink } from '#sync/drift/types.ts';
+import type { SectionType } from '#sync/types.ts';
 import {
   generatePreview,
   type GeneratePreviewInput,

@@ -1,5 +1,5 @@
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { JobQueueRecord, JobSource, JobType } from '$jobs/queueTypes.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { JobQueueRecord, JobSource, JobType } from '#jobs/queueTypes.ts';
 
 /** Build an in-memory Arr instance row named `<type>-<id>` with a local URL and fake API key. */
 export function createInstance(id: number, type: ArrInstance['type']): ArrInstance {

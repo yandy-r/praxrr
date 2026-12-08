@@ -1,12 +1,12 @@
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { jobRunHistoryQueries } from '$db/queries/jobRunHistory.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
 import { buildJobDisplayName } from './display.ts';
 import { buildSafeJobEvidence, classifyJobFailure } from './evidence.ts';
 import { jobQueueRegistry } from './queueRegistry.ts';
 import type { JobHandlerResult, JobQueueRecord, JobStatus } from './queueTypes.ts';
-import { logger } from '$logger/logger.ts';
-import { runOutsideUserOpAction, withNewUserOpAction } from '$pcd/ops/actionContext.ts';
-import { publishJobFinished, publishJobRunning } from '$lib/server/events/publish.ts';
+import { logger } from '#logger/logger.ts';
+import { runOutsideUserOpAction, withNewUserOpAction } from '#pcd/ops/actionContext.ts';
+import { publishJobFinished, publishJobRunning } from '#lib/server/events/publish.ts';
 import './handlers/index.ts';
 
 /**

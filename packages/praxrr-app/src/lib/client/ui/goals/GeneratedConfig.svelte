@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Card from '$ui/card/Card.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { components } from '$api/v1.d.ts';
+  import Card from '#ui/card/Card.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { components } from '#api/v1.d.ts';
 
   type GoalPlan = components['schemas']['GoalPlan'];
   type GoalCfDecision = components['schemas']['GoalCfDecision'];

@@ -1,8 +1,8 @@
 import { assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { arrSyncQueries, type ReviewedSyncClaim } from '$db/queries/arrSync.ts';
-import type { SectionType } from '$sync/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { arrSyncQueries, type ReviewedSyncClaim } from '#db/queries/arrSync.ts';
+import type { SectionType } from '#sync/types.ts';
 
 const SECTIONS: readonly SectionType[] = ['qualityProfiles', 'delayProfiles', 'mediaManagement', 'metadataProfiles'];
 

@@ -7,12 +7,12 @@
  * - on_change: Triggered directly via triggerSyncs() after PCD files change
  */
 
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { logger } from '$logger/logger.ts';
-import { config } from '$config';
-import { runPool } from '$utils/concurrency/runPool.ts';
-import { upsertScheduledJob } from '$lib/server/jobs/queueService.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { logger } from '#logger/logger.ts';
+import { config } from '#config';
+import { runPool } from '#utils/concurrency/runPool.ts';
+import { upsertScheduledJob } from '#lib/server/jobs/queueService.ts';
 import type { SectionType, SyncTriggerEvent, TriggerContext } from './types.ts';
 // Import handlers to trigger registration
 import './qualityProfiles/handler.ts';

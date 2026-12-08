@@ -1,8 +1,8 @@
 <script lang="ts">
-  import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';
+  import EntityBundleActions from '#ui/bundles/EntityBundleActions.svelte';
   import { goto } from '$app/navigation';
   import DelayProfileForm from '../components/DelayProfileForm.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
   import type { PageData } from './$types';
 
   export let data: PageData;

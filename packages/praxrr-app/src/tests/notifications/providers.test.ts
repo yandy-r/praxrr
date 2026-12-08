@@ -1,15 +1,15 @@
 import { assert, assertEquals, assertMatch, assertRejects, assertStringIncludes } from '@std/assert';
-import { deliveryTiming, NotificationDeliveryError } from '$notifications/base/delivery.ts';
-import type { ProviderDefinition, ProviderFormInput } from '$notifications/registry.ts';
-import type { Notification } from '$notifications/types.ts';
-import { appriseProvider } from '$notifications/notifiers/apprise/provider.ts';
-import { gotifyProvider } from '$notifications/notifiers/gotify/provider.ts';
-import { ntfyProvider } from '$notifications/notifiers/ntfy/provider.ts';
-import { pushoverProvider } from '$notifications/notifiers/pushover/provider.ts';
-import { slackProvider } from '$notifications/notifiers/slack/provider.ts';
-import { telegramProvider } from '$notifications/notifiers/telegram/provider.ts';
-import { webhookProvider } from '$notifications/notifiers/webhook/provider.ts';
-import { notificationProviders } from '$shared/notifications/providers.ts';
+import { deliveryTiming, NotificationDeliveryError } from '#notifications/base/delivery.ts';
+import type { ProviderDefinition, ProviderFormInput } from '#notifications/registry.ts';
+import type { Notification } from '#notifications/types.ts';
+import { appriseProvider } from '#notifications/notifiers/apprise/provider.ts';
+import { gotifyProvider } from '#notifications/notifiers/gotify/provider.ts';
+import { ntfyProvider } from '#notifications/notifiers/ntfy/provider.ts';
+import { pushoverProvider } from '#notifications/notifiers/pushover/provider.ts';
+import { slackProvider } from '#notifications/notifiers/slack/provider.ts';
+import { telegramProvider } from '#notifications/notifiers/telegram/provider.ts';
+import { webhookProvider } from '#notifications/notifiers/webhook/provider.ts';
+import { notificationProviders } from '#shared/notifications/providers.ts';
 
 interface CapturedRequest {
   url: string;

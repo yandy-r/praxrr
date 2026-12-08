@@ -12,8 +12,8 @@ import {
   nextBackoffMs,
   parseLiveEvent,
   retryAfterMs,
-} from '$lib/client/events/reconnect.ts';
-import { LIVE_EVENTS_PATH, type LiveEvent, type LiveEventOf, type LiveEventType } from '$shared/events/types.ts';
+} from '#lib/client/events/reconnect.ts';
+import { LIVE_EVENTS_PATH, type LiveEvent, type LiveEventOf, type LiveEventType } from '#shared/events/types.ts';
 
 type LiveStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'stopped';
 type LiveStopReason = 'auth' | 'expired';

@@ -1,13 +1,13 @@
 import { assertEquals, assertMatch } from '@std/assert';
 import { BaseTest, type TestContext } from '../../base/BaseTest.ts';
-import type { PCDCache } from '$pcd/database/cache.ts';
-import { deleteCache, getCache } from '$pcd/database/registry.ts';
-import { compile } from '$pcd/database/compiler.ts';
-import { writeOperationsFromSql } from '$pcd/ops/writer.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { type PcdOp, type PcdOpSource, pcdOpsQueries, type PcdOpState } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { OperationMetadata } from '$pcd/core/types.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
+import { deleteCache, getCache } from '#pcd/database/registry.ts';
+import { compile } from '#pcd/database/compiler.ts';
+import { writeOperationsFromSql } from '#pcd/ops/writer.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { type PcdOp, type PcdOpSource, pcdOpsQueries, type PcdOpState } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { OperationMetadata } from '#pcd/core/types.ts';
 
 interface DelayProfileRow {
   id: number;

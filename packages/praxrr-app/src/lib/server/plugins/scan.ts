@@ -12,7 +12,7 @@
  * See docs/internal/archive/plans/35-wasm-plugin-system/plan.md for the authoritative Phase-1 spec.
  */
 
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /** The manifest filename every plugin subdirectory must provide (orchestrator decision #1). */
 const MANIFEST_FILENAME = 'praxrr.plugin.json';

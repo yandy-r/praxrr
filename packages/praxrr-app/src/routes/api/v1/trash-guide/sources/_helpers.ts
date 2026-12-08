@@ -1,5 +1,5 @@
-import { TrashGuideSourceNotFoundError } from '$lib/server/trashguide/manager.ts';
-import { logger } from '$logger/logger.ts';
+import { TrashGuideSourceNotFoundError } from '#lib/server/trashguide/manager.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Parse and validate a TRaSH source ID parameter.

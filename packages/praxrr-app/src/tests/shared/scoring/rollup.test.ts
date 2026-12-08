@@ -6,7 +6,7 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { clamp0100, rollUp, type WeightedScore } from '$shared/scoring/rollup.ts';
+import { clamp0100, rollUp, type WeightedScore } from '#shared/scoring/rollup.ts';
 
 Deno.test('clamp0100: clamps and rounds to an integer 0–100', () => {
   assertEquals(clamp0100(-5), 0);

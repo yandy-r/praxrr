@@ -2,7 +2,7 @@
   import { createEventDispatcher } from 'svelte';
   import type { ComponentType } from 'svelte';
   import { Check } from 'lucide-svelte';
-  import IconCheckbox from '$lib/client/ui/form/IconCheckbox.svelte';
+  import IconCheckbox from '#lib/client/ui/form/IconCheckbox.svelte';
 
   export let checked: boolean = false;
   export let disabled: boolean = false;

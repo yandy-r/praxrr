@@ -8,7 +8,7 @@
  * copied, as a least-privilege measure — the MCP boundary needs only audit identity.
  */
 
-import type { ApiTokenScope } from '$shared/auth/apiTokenScopes.ts';
+import type { ApiTokenScope } from '#shared/auth/apiTokenScopes.ts';
 
 export interface McpContext {
   user: { id: number; username: string } | null;

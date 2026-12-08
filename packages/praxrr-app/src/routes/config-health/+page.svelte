@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { RefreshCw, Activity } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import EmptyState from '$ui/state/EmptyState.svelte';
-  import { HEALTH_BAND_LABEL, HEALTH_BAND_TEXT_CLASS, bandVariant } from '$ui/health/healthStatus.ts';
-  import { bandFor } from '$shared/health/index.ts';
-  import type { ConfigHealthSummaryResponse } from '$server/health/responses.ts';
+  import Card from '#ui/card/Card.svelte';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
+  import { HEALTH_BAND_LABEL, HEALTH_BAND_TEXT_CLASS, bandVariant } from '#ui/health/healthStatus.ts';
+  import { bandFor } from '#shared/health/index.ts';
+  import type { ConfigHealthSummaryResponse } from '#server/health/responses.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

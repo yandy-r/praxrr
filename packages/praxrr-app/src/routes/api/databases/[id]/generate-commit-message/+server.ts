@@ -1,14 +1,14 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { getDiff, isGitRepositoryRoot } from '$utils/git/index.ts';
-import { isAIEnabled, generateCommitMessage } from '$utils/ai/client.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { getDiff, isGitRepositoryRoot } from '#utils/git/index.ts';
+import { isAIEnabled, generateCommitMessage } from '#utils/ai/client.ts';
 import {
   describeSelectedChanges,
   InvalidCommitMessageRequestError,
   parseGenerateCommitMessageRequest,
-} from '$utils/ai/commitMessageInput.ts';
-import { listDraftEntityChanges } from '$pcd/ops/draftChanges.ts';
+} from '#utils/ai/commitMessageInput.ts';
+import { listDraftEntityChanges } from '#pcd/ops/draftChanges.ts';
 
 /**
  * POST /api/databases/{id}/generate-commit-message

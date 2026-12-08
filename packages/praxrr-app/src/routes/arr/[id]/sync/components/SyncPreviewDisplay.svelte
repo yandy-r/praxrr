@@ -1,15 +1,15 @@
 <script lang="ts">
   import { AlertTriangle, CheckCircle2, Loader2, RefreshCw } from 'lucide-svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import NarrationBlock from '$ui/narration/NarrationBlock.svelte';
-  import SyncOutcomeList from '$ui/sync-history/SyncOutcomeList.svelte';
-  import type { NarrationLevel, NarrationLine } from '$shared/narration/index.ts';
-  import type { SyncPreviewResult, SyncPreviewSection, SyncPreviewSummary } from '$sync/preview/types.ts';
-  import type { SectionType, SyncEntityOutcome } from '$sync/types.ts';
-  import { isBlockedPruneRow } from '$shared/sync/managedDeletes.ts';
+  import Button from '#ui/button/Button.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import NarrationBlock from '#ui/narration/NarrationBlock.svelte';
+  import SyncOutcomeList from '#ui/sync-history/SyncOutcomeList.svelte';
+  import type { NarrationLevel, NarrationLine } from '#shared/narration/index.ts';
+  import type { SyncPreviewResult, SyncPreviewSection, SyncPreviewSummary } from '#sync/preview/types.ts';
+  import type { SectionType, SyncEntityOutcome } from '#sync/types.ts';
+  import { isBlockedPruneRow } from '#shared/sync/managedDeletes.ts';
   import SyncPreviewEntityDiff from './SyncPreviewEntityDiff.svelte';
   import {
     arrLabels,

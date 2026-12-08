@@ -1,21 +1,21 @@
-import { invalidateNavBadges } from '$lib/server/navigation/badges.ts';
+import { invalidateNavBadges } from '#lib/server/navigation/badges.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { driftStatusQueries, type SetDriftSuppressionInput } from '$db/queries/driftStatus.ts';
-import { publishDriftRowUpdated } from '$lib/server/events/publish.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '$sync/preview/limits.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { driftStatusQueries, type SetDriftSuppressionInput } from '#db/queries/driftStatus.ts';
+import { publishDriftRowUpdated } from '#lib/server/events/publish.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '#sync/preview/limits.ts';
 import {
   DRIFT_SNOOZE_MAX_MS,
   alertingKeys,
   driftContentSignature,
   entityAcksFor,
   resolveDriftSuppression,
-} from '$sync/drift/suppression.ts';
-import type { DriftSuppression } from '$sync/drift/types.ts';
-import { toDriftDetail } from '$sync/drift/responses.ts';
-import { logger } from '$logger/logger.ts';
+} from '#sync/drift/suppression.ts';
+import type { DriftSuppression } from '#sync/drift/types.ts';
+import { toDriftDetail } from '#sync/drift/responses.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 

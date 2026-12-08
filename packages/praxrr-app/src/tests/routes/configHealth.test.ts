@@ -2,27 +2,27 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertMatch } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
 import {
   CONFIG_HEALTH_TREND_EVIDENCE_BUDGET,
   configHealthSnapshotsQueries,
-} from '$db/queries/configHealthSnapshots.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { CONFIG_HEALTH_ENGINE_VERSION } from '$shared/health/index.ts';
-import { isPublicPath } from '$auth/middleware.ts';
+} from '#db/queries/configHealthSnapshots.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { CONFIG_HEALTH_ENGINE_VERSION } from '#shared/health/index.ts';
+import { isPublicPath } from '#auth/middleware.ts';
 import {
   CONFIG_HEALTH_RECOMPUTE_RATE_LIMIT_MAX_REQUESTS,
   registerConfigHealthRecomputeAttempt,
   resetConfigHealthRecomputeRateLimitForTests,
-} from '$lib/server/health/recomputeLimits.ts';
+} from '#lib/server/health/recomputeLimits.ts';
 import type {
   ConfigHealthSettingsResponse,
   ConfigHealthSummaryResponse,
   ConfigHealthTrendsResponse,
-} from '$lib/server/health/responses.ts';
+} from '#lib/server/health/responses.ts';
 import { GET as GET_SUMMARY } from '../../routes/api/v1/config-health/summary/+server.ts';
 import { GET as GET_DETAIL } from '../../routes/api/v1/config-health/[instanceId]/+server.ts';
 import { POST as POST_RECOMPUTE } from '../../routes/api/v1/config-health/[instanceId]/recompute/+server.ts';

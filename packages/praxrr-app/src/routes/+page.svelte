@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Database, Server } from 'lucide-svelte';
-  import { subscribeLive } from '$lib/client/events/liveInvalidate';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import AttentionStrip from '$ui/dashboard/AttentionStrip.svelte';
-  import CompactEmptyState from '$ui/dashboard/CompactEmptyState.svelte';
-  import InstanceCard from '$ui/dashboard/InstanceCard.svelte';
-  import SidePanels from '$ui/dashboard/SidePanels.svelte';
-  import DegradedNotice from '$ui/dashboard/DegradedNotice.svelte';
-  import { buildAttentionItems, isDegraded } from '$ui/dashboard/dashboardFormat.ts';
-  import type { HomeDashboardData } from '$shared/dashboard/types.ts';
+  import { subscribeLive } from '#lib/client/events/liveInvalidate.ts';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import AttentionStrip from '#ui/dashboard/AttentionStrip.svelte';
+  import CompactEmptyState from '#ui/dashboard/CompactEmptyState.svelte';
+  import InstanceCard from '#ui/dashboard/InstanceCard.svelte';
+  import SidePanels from '#ui/dashboard/SidePanels.svelte';
+  import DegradedNotice from '#ui/dashboard/DegradedNotice.svelte';
+  import { buildAttentionItems, isDegraded } from '#ui/dashboard/dashboardFormat.ts';
+  import type { HomeDashboardData } from '#shared/dashboard/types.ts';
 
   export let data: { dashboard: HomeDashboardData };
 

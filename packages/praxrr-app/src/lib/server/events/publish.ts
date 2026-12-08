@@ -5,17 +5,17 @@
  *
  * Must not import dispatcher/queueService/record/coordinator/persist — they import this module.
  */
-import { logger } from '$logger/logger.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { driftStatusQueries, type UpsertDriftStatusInput } from '$db/queries/driftStatus.ts';
-import { buildJobDisplayName } from '$jobs/display.ts';
-import type { JobQueueRecord, JobRunStatus, JobStatus } from '$jobs/queueTypes.ts';
-import type { JobFailureCode } from '$shared/jobs/evidence.ts';
-import type { LiveJobEventBase } from '$shared/events/types.ts';
-import { parseUTC, toUTC } from '$shared/utils/dates.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import type { SyncHistoryInput } from '$sync/syncHistory/types.ts';
+import { logger } from '#logger/logger.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { driftStatusQueries, type UpsertDriftStatusInput } from '#db/queries/driftStatus.ts';
+import { buildJobDisplayName } from '#jobs/display.ts';
+import type { JobQueueRecord, JobRunStatus, JobStatus } from '#jobs/queueTypes.ts';
+import type { JobFailureCode } from '#shared/jobs/evidence.ts';
+import type { LiveJobEventBase } from '#shared/events/types.ts';
+import { parseUTC, toUTC } from '#shared/utils/dates.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import type { SyncHistoryInput } from '#sync/syncHistory/types.ts';
 import { eventBus } from './bus.ts';
 
 interface JobFinishedOutcome {
@@ -30,7 +30,7 @@ interface JobFinishedOutcome {
   finishedAt: string;
 }
 
-/** Mirrors `readId` in `$jobs/display.ts`. */
+/** Mirrors `readId` in `#jobs/display.ts`. */
 function readNumericId(raw: unknown): number | null {
   if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
   if (typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw))) {

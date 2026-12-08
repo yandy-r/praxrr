@@ -8,9 +8,9 @@
  * cannot diverge.
  */
 
-import { QualitySource, type ParseResult } from '$lib/server/utils/arr/parser/types.ts';
-import { evaluateCustomFormat } from '$pcd/entities/customFormats/index.ts';
-import type { CustomFormatWithConditions } from '$shared/pcd/display.ts';
+import { QualitySource, type ParseResult } from '#lib/server/utils/arr/parser/types.ts';
+import { evaluateCustomFormat } from '#pcd/entities/customFormats/index.ts';
+import type { CustomFormatWithConditions } from '#shared/pcd/display.ts';
 
 function normalizeSourceToken(value: string): string {
   return value

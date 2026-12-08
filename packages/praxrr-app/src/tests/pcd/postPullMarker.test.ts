@@ -3,7 +3,7 @@
  * token) leaves a marker so the next sync finishes the work instead of reporting "up to date".
  */
 import { assert, assertFalse } from '@std/assert';
-import { clearPostPullPending, hasPostPullPending, markPostPullPending } from '$pcd/git/postPullMarker.ts';
+import { clearPostPullPending, hasPostPullPending, markPostPullPending } from '#pcd/git/postPullMarker.ts';
 
 Deno.test('post-pull marker round-trips inside the clone .git directory', async () => {
   const repoPath = `/tmp/praxrr-tests/post-pull-marker-${crypto.randomUUID()}`;

@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import type { PageServerLoad } from './$types';
-import { getCache, listOverrides } from '$pcd/index.ts';
-import type { OverrideEntity, LastAction } from '$pcd/index.ts';
+import { getCache, listOverrides } from '#pcd/index.ts';
+import type { OverrideEntity, LastAction } from '#pcd/index.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
   const { database } = await parent();

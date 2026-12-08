@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { snapshotService } from '$pcd/index.ts';
+import { snapshotService } from '#pcd/index.ts';
 import {
   isRollbackPostVerifyError,
   isRollbackStaleError,
   isRollbackUnverifiableError,
-} from '$pcd/snapshots/rollback/types.ts';
-import { internalErrorResponse } from '$http/internalError.ts';
-import { parsePositiveInteger } from '$http/params.ts';
+} from '#pcd/snapshots/rollback/types.ts';
+import { internalErrorResponse } from '#http/internalError.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import { validateDatabaseExists } from '../../../shared.ts';
 
 const MAX_BODY_BYTES = 8 * 1024;

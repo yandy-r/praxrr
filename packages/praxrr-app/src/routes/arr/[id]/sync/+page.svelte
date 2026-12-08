@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
   import type { PageData } from './$types';
   import SyncConfigEditor from './SyncConfigEditor.svelte';
   import { createInstanceSyncSubscription } from './liveSync.ts';

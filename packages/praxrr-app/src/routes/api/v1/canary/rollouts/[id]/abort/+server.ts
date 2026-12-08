@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { abortRollout } from '$sync/canary/coordinator.ts';
-import { isCanaryNotFoundError, isCanaryStaleTokenError, isCanaryStateError } from '$sync/canary/errors.ts';
-import { logger } from '$logger/logger.ts';
-import { parsePositiveInteger } from '$http/params.ts';
+import { abortRollout } from '#sync/canary/coordinator.ts';
+import { isCanaryNotFoundError, isCanaryStaleTokenError, isCanaryStateError } from '#sync/canary/errors.ts';
+import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 const MAX_BODY_BYTES = 8 * 1024;
 

@@ -4,16 +4,16 @@
  */
 
 import type { RequestEvent } from '@sveltejs/kit';
-import { config } from '$config';
-import { usersQueries, isOidcUser, type User } from '$db/queries/users.ts';
-import { sessionsQueries, type Session } from '$db/queries/sessions.ts';
-import { authSettingsQueries } from '$db/queries/authSettings.ts';
+import { config } from '#config';
+import { usersQueries, isOidcUser, type User } from '#db/queries/users.ts';
+import { sessionsQueries, type Session } from '#db/queries/sessions.ts';
+import { authSettingsQueries } from '#db/queries/authSettings.ts';
 import { isLocalAddress, getClientIp } from './network.ts';
 import { resolveApiToken } from './apiTokens.ts';
 import type { AuthPrincipal } from './principal.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
 import { sessionCookieOptions } from './sessionCookie.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Auth state returned by getAuthState

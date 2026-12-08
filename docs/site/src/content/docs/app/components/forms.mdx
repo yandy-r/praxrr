@@ -5,14 +5,14 @@ description: 'Form input components: text, number, date/time, tags, toggles, cro
 
 import ToggleDemo from '../../../../components/demos/ToggleDemo.svelte';
 
-This category covers the reusable form input controls used across the Praxrr UI. All components live under `$ui/` (source: `packages/praxrr-app/src/lib/client/ui/`) and use Svelte 4 `export let` prop declarations. Some forward classic `on:*` events via `createEventDispatcher`, while others expose `onchange` callback props — the tables below note which pattern each component uses.
+This category covers the reusable form input controls used across the Praxrr UI. All components live under `#ui/` (source: `packages/praxrr-app/src/lib/client/ui/`) and use Svelte 4 `export let` prop declarations. Some forward classic `on:*` events via `createEventDispatcher`, while others expose `onchange` callback props — the tables below note which pattern each component uses.
 
 ## FormInput
 
 Labeled text field wrapper supporting text/number/email/password/url/time/date inputs, a multi-line `<textarea>`, an auto-resizing wrap mode, a password visibility toggle, and a suffix slot.
 
 ```svelte
-import FormInput from '$ui/form/FormInput.svelte';
+import FormInput from '#ui/form/FormInput.svelte';
 ```
 
 | Prop                | Type                                                                       | Default     | Required | Description                                                                                      |
@@ -43,8 +43,8 @@ import FormInput from '$ui/form/FormInput.svelte';
 
 ```svelte
 <script>
-  import FormInput from '$ui/form/FormInput.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
 
   let demoFormPassword = '';
   let val = '';
@@ -74,7 +74,7 @@ import FormInput from '$ui/form/FormInput.svelte';
 Numeric input with custom stepper up/down buttons, min/max/step clamping, partial-input tolerance, compact and responsive auto-compact sizing, and mono/sans font options. Unlabeled bare control.
 
 ```svelte
-import NumberInput from '$ui/form/NumberInput.svelte';
+import NumberInput from '#ui/form/NumberInput.svelte';
 ```
 
 | Prop           | Type                                     | Default     | Required | Description                                                                       |
@@ -98,7 +98,7 @@ import NumberInput from '$ui/form/NumberInput.svelte';
 
 ```svelte
 <script>
-  import NumberInput from '$ui/form/NumberInput.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
 
   let demoNumber = 50;
   let score = 50;
@@ -130,7 +130,7 @@ import NumberInput from '$ui/form/NumberInput.svelte';
 Composite `HH:MM` (24-hour) time picker built from two `SearchDropdown` selects (hour 00-23, minute 00-59) with fixed-width fields.
 
 ```svelte
-import TimeInput from '$ui/form/TimeInput.svelte';
+import TimeInput from '#ui/form/TimeInput.svelte';
 ```
 
 | Prop            | Type                   | Default | Required | Description                                              |
@@ -150,7 +150,7 @@ import TimeInput from '$ui/form/TimeInput.svelte';
 
 ```svelte
 <script>
-  import TimeInput from '$ui/form/TimeInput.svelte';
+  import TimeInput from '#ui/form/TimeInput.svelte';
 
   let dailyTime = '00:00';
 </script>
@@ -180,7 +180,7 @@ import TimeInput from '$ui/form/TimeInput.svelte';
 Single-select searchable combobox built on `FormInput`. Filters options by typed text, is keyboard navigable (Arrow/Enter/Escape), offers a clear button, and supports a custom item slot. The input carries the ARIA combobox pattern.
 
 ```svelte
-import SearchDropdown from '$ui/form/SearchDropdown.svelte';
+import SearchDropdown from '#ui/form/SearchDropdown.svelte';
 ```
 
 | Prop                  | Type                                                              | Default       | Required | Description                                                      |
@@ -201,7 +201,7 @@ import SearchDropdown from '$ui/form/SearchDropdown.svelte';
 
 ```svelte
 <script>
-  import SearchDropdown from '$ui/form/SearchDropdown.svelte';
+  import SearchDropdown from '#ui/form/SearchDropdown.svelte';
 
   let selected = null;
   let demoAutoOptions = [
@@ -238,7 +238,7 @@ import SearchDropdown from '$ui/form/SearchDropdown.svelte';
 Markdown-aware `<textarea>` or single-line input with a formatting toolbar (bold/italic/code/link/bullet/ordered list), Ctrl+B/Ctrl+I shortcuts, and a live rendered preview toggle (via `marked`).
 
 ```svelte
-import MarkdownInput from '$ui/form/MarkdownInput.svelte';
+import MarkdownInput from '#ui/form/MarkdownInput.svelte';
 ```
 
 | Prop          | Type                                     | Default     | Required | Description                                                            |
@@ -260,7 +260,7 @@ import MarkdownInput from '$ui/form/MarkdownInput.svelte';
 
 ```svelte
 <script>
-  import MarkdownInput from '$ui/form/MarkdownInput.svelte';
+  import MarkdownInput from '#ui/form/MarkdownInput.svelte';
 
   let demoMarkdown = '';
 </script>
@@ -289,7 +289,7 @@ import MarkdownInput from '$ui/form/MarkdownInput.svelte';
 Chip-style tag entry field. Type and press Enter to add a tag (rendered as an accent `Badge`); click the X or press Backspace on an empty input to remove. Duplicate detection is case-insensitive with a throttled alert toast.
 
 ```svelte
-import TagInput from '$ui/form/TagInput.svelte';
+import TagInput from '#ui/form/TagInput.svelte';
 ```
 
 | Prop          | Type                                      | Default                              | Required | Description                                           |
@@ -302,7 +302,7 @@ import TagInput from '$ui/form/TagInput.svelte';
 
 ```svelte
 <script>
-  import TagInput from '$ui/form/TagInput.svelte';
+  import TagInput from '#ui/form/TagInput.svelte';
 
   let demoTags = [];
 </script>
@@ -324,7 +324,7 @@ import TagInput from '$ui/form/TagInput.svelte';
 Icon-rendering checkbox button (`role=checkbox`) with named/hex/CSS-var colors, filled or outline variants, and three shapes. The icon shows only when checked. In `decorative` mode it renders a non-interactive indicator instead of a button.
 
 ```svelte
-import IconCheckbox from '$ui/form/IconCheckbox.svelte';
+import IconCheckbox from '#ui/form/IconCheckbox.svelte';
 ```
 
 | Prop              | Type                                                                                    | Default     | Required                | Description                                                                                                                                                                                           |
@@ -345,7 +345,7 @@ import IconCheckbox from '$ui/form/IconCheckbox.svelte';
 
 ```svelte
 <script>
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
   import { Check } from 'lucide-svelte';
 
   let enabled = false;
@@ -377,7 +377,7 @@ import IconCheckbox from '$ui/form/IconCheckbox.svelte';
 Card-style switch (`role=switch`): a bordered clickable row with optional label text and an `IconCheckbox` on the right. Keyboard-activatable (Enter/Space) and self-toggling.
 
 ```svelte
-import Toggle from '$ui/toggle/Toggle.svelte';
+import Toggle from '#ui/toggle/Toggle.svelte';
 ```
 
 | Prop            | Type                                                                                          | Default    | Required | Description                                                                            |
@@ -401,7 +401,7 @@ The interactive island below reproduces the switch card interaction (self-toggli
 
 ```svelte
 <script>
-  import Toggle from '$ui/toggle/Toggle.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
 
   let enabled = false;
 </script>
@@ -424,7 +424,7 @@ The interactive island below reproduces the switch card interaction (self-toggli
 Draggable multi-marker range track. Renders color-coded draggable dots with badge labels, enforces step snapping and a minimum separation between markers, and supports optional unit/unlimited/transform display formatting. Horizontal or vertical.
 
 ```svelte
-import RangeScale from '$ui/form/RangeScale.svelte';
+import RangeScale from '#ui/form/RangeScale.svelte';
 ```
 
 | Prop               | Type                                  | Default        | Required | Description                                                                          |
@@ -444,7 +444,7 @@ import RangeScale from '$ui/form/RangeScale.svelte';
 
 ```svelte
 <script>
-  import RangeScale, { type Marker } from '$ui/form/RangeScale.svelte';
+  import RangeScale, { type Marker } from '#ui/form/RangeScale.svelte';
 
   let markers: Marker[] = [{ id: 'min', label: 'Min', color: 'blue', value: 20 }];
 </script>
@@ -467,7 +467,7 @@ import RangeScale from '$ui/form/RangeScale.svelte';
 Dynamic key-value pair editor with add/remove rows. The value column can be plain text or a semantic-version (major.minor.patch) editor using `NumberInput` steppers. Responsive stacked-card (mobile) / grid (desktop) layout, with an optional locked first entry.
 
 ```svelte
-import KeyValueList from '$ui/form/KeyValueList.svelte';
+import KeyValueList from '#ui/form/KeyValueList.svelte';
 ```
 
 | Prop                        | Type                                                              | Default         | Required | Description                                                                              |
@@ -493,7 +493,7 @@ import KeyValueList from '$ui/form/KeyValueList.svelte';
 
 ```svelte
 <script>
-  import KeyValueList from '$ui/form/KeyValueList.svelte';
+  import KeyValueList from '#ui/form/KeyValueList.svelte';
 
   let demoKV = {};
 </script>
@@ -522,7 +522,7 @@ import KeyValueList from '$ui/form/KeyValueList.svelte';
 Read-only API key display with reveal/hide and copy-to-clipboard controls, an auto-hide timeout, transient status messaging (`aria-live`), and reveal/copy event callbacks.
 
 ```svelte
-import MaskedApiKey from '$ui/form/MaskedApiKey.svelte';
+import MaskedApiKey from '#ui/form/MaskedApiKey.svelte';
 ```
 
 | Prop              | Type      | Default            | Required | Description                                               |
@@ -542,7 +542,7 @@ import MaskedApiKey from '$ui/form/MaskedApiKey.svelte';
 
 ```svelte
 <script>
-  import MaskedApiKey from '$ui/form/MaskedApiKey.svelte';
+  import MaskedApiKey from '#ui/form/MaskedApiKey.svelte';
 
   const apiKey = 'secret-value';
 
@@ -578,7 +578,7 @@ import MaskedApiKey from '$ui/form/MaskedApiKey.svelte';
 Human-friendly cron expression builder. Presents a schedule-type selector (Every/Hourly/Daily/Weekly/Monthly/Custom) with contextual controls, two-way syncing a standard 5-field cron string. Validates custom expressions with `croner`.
 
 ```svelte
-import CronInput from '$ui/cron/CronInput.svelte';
+import CronInput from '#ui/cron/CronInput.svelte';
 ```
 
 | Prop       | Type      | Default       | Required | Description                                                                                            |
@@ -590,7 +590,7 @@ import CronInput from '$ui/cron/CronInput.svelte';
 
 ```svelte
 <script>
-  import CronInput from '$ui/cron/CronInput.svelte';
+  import CronInput from '#ui/cron/CronInput.svelte';
 
   let cronExpression = '0 * * * *';
 </script>
@@ -613,7 +613,7 @@ import CronInput from '$ui/cron/CronInput.svelte';
 Presentational disclosure wrapper: an always-visible default slot plus a collapsible advanced slot toggled by a Show/Hide Advanced button. Bindable basic/advanced mode with a slide transition and ARIA wiring.
 
 ```svelte
-import AdvancedSection from '$ui/form/AdvancedSection.svelte';
+import AdvancedSection from '#ui/form/AdvancedSection.svelte';
 ```
 
 | Prop                | Type                                         | Default                                                   | Required | Description                                                             |
@@ -629,7 +629,7 @@ import AdvancedSection from '$ui/form/AdvancedSection.svelte';
 
 ```svelte
 <script>
-  import AdvancedSection from '$ui/form/AdvancedSection.svelte';
+  import AdvancedSection from '#ui/form/AdvancedSection.svelte';
   import BasicFields from './BasicFields.svelte';
   import AdvancedFields from './AdvancedFields.svelte';
 
@@ -650,7 +650,7 @@ import AdvancedSection from '$ui/form/AdvancedSection.svelte';
 ### Variants & Notes
 
 - `mode` basic or advanced. Respects `prefers-reduced-motion` (disables the slide).
-- `UiPreferenceMode` is imported from `$shared/disclosure/sectionKeys.ts`. Uses `ActionsBar` for the toggle; a module-scope counter generates fallback ids.
+- `UiPreferenceMode` is imported from `#shared/disclosure/sectionKeys.ts`. Uses `ActionsBar` for the toggle; a module-scope counter generates fallback ids.
 - This is the presentational primitive that `DisclosureSection` wraps with persistence.
 
 ## DisclosureSection
@@ -658,12 +658,12 @@ import AdvancedSection from '$ui/form/AdvancedSection.svelte';
 Stateful wrapper around `AdvancedSection` that persists basic/advanced mode per section key via the user-interface-preferences store and integrates with the complexity-tier context (tier-driven default mode plus activity recording).
 
 ```svelte
-import DisclosureSection from '$ui/form/DisclosureSection.svelte';
+import DisclosureSection from '#ui/form/DisclosureSection.svelte';
 ```
 
 | Prop                | Type                            | Default                                                   | Required | Description                                                                                        |
 | ------------------- | ------------------------------- | --------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `sectionKey`        | `SectionKey`                    | —                                                         | Yes      | Persistence/store key identifying this section (from `$shared/disclosure/sectionKeys.ts`).         |
+| `sectionKey`        | `SectionKey`                    | —                                                         | Yes      | Persistence/store key identifying this section (from `#shared/disclosure/sectionKeys.ts`).         |
 | `sectionTitle`      | `string`                        | `'Advanced settings'`                                     | No       | Section heading (passed to `AdvancedSection`).                                                     |
 | `sectionHint`       | `string`                        | `'These options are hidden by default and are optional.'` | No       | Sub-heading hint (passed through).                                                                 |
 | `initialMode`       | `UiPreferenceMode \| undefined` | `undefined`                                               | No       | Explicit initial mode; when set it overrides tier-driven defaults and blocks tier/store overrides. |
@@ -674,7 +674,7 @@ import DisclosureSection from '$ui/form/DisclosureSection.svelte';
 
 ```svelte
 <script>
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
   import BasicFields from './BasicFields.svelte';
   import AdvancedFields from './AdvancedFields.svelte';
 
@@ -696,4 +696,4 @@ import DisclosureSection from '$ui/form/DisclosureSection.svelte';
 
 - Tier-driven default mode; explicit `initialMode` override; persisted vs. unpersisted state.
 - Depends on `getComplexityTierContext()`, `getUserInterfacePreferenceSectionStore()`, and pure helpers in `disclosureSectionLogic.ts` (`resolveDisclosureInitialMode`, `resolveTierDrivenMode`, `shouldBlockTierUpdates`).
-- Surfaces a warning alert if activity persistence fails (except `AuthRequiredError`). Cleans up subscriptions and the store on destroy. `SectionKey`/`UiPreferenceMode` come from `$shared/disclosure/sectionKeys.ts`.
+- Surfaces a warning alert if activity persistence fails (except `AuthRequiredError`). Cleans up subscriptions and the store on destroy. `SectionKey`/`UiPreferenceMode` come from `#shared/disclosure/sectionKeys.ts`.

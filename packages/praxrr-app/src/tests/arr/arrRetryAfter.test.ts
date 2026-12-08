@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { ARR_MAX_RETRY_AFTER_MS, BaseArrClient } from '$arr/base.ts';
-import { computeRetryDelayMs } from '$http/retry.ts';
-import { HttpError } from '$http/types.ts';
+import { ARR_MAX_RETRY_AFTER_MS, BaseArrClient } from '#arr/base.ts';
+import { computeRetryDelayMs } from '#http/retry.ts';
+import { HttpError } from '#http/types.ts';
 
 /** Arr client that records retry sleeps instead of waiting them out. */
 class RecordingArrClient extends BaseArrClient {

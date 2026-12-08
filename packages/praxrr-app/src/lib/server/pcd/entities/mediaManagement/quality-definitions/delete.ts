@@ -2,10 +2,10 @@
  * Quality definitions remove operations
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { writeOperation, type OperationLayer } from '$pcd/index.ts';
-import type { QualityDefinitionsConfig } from '$shared/pcd/display.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { writeOperation, type OperationLayer } from '#pcd/index.ts';
+import type { QualityDefinitionsConfig } from '#shared/pcd/display.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
 
 interface RemoveQualityDefinitionsOptions {
   databaseId: number;

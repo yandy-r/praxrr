@@ -3,7 +3,7 @@
  * `downloadBundle` helper and `CopyToDatabaseModal` that the list-row actions use (YAN-568, PR #398).
  */
 import { assert, assertEquals, assertStringIncludes } from '@std/assert';
-import { ENTITY_TYPES, type EntityType } from '$shared/pcd/portable.ts';
+import { ENTITY_TYPES, type EntityType } from '#shared/pcd/portable.ts';
 
 const SRC = new URL('../../', import.meta.url);
 const COMPONENT = 'lib/client/ui/bundles/EntityBundleActions.svelte';
@@ -30,7 +30,7 @@ function read(path: string): Promise<string> {
 
 Deno.test('EntityBundleActions reuses the list-row bundle wiring', async () => {
   const source = await read(COMPONENT);
-  assertStringIncludes(source, "import { downloadBundle } from '$lib/client/bundles/api.ts';");
+  assertStringIncludes(source, "import { downloadBundle } from '#lib/client/bundles/api.ts';");
   assertStringIncludes(source, "import CopyToDatabaseModal from './CopyToDatabaseModal.svelte';");
   assertStringIncludes(source, 'downloadBundle(databaseId, entityType, name)');
   assertStringIncludes(
@@ -44,7 +44,7 @@ Deno.test('EntityBundleActions reuses the list-row bundle wiring', async () => {
 Deno.test('EntityBundleActions is disabled while the edit form has unsaved changes', async () => {
   // A successful copy calls invalidateAll(), which would reload the editor and drop unsaved edits.
   const source = await read(COMPONENT);
-  assertStringIncludes(source, "import { isDirty } from '$lib/client/stores/dirty';");
+  assertStringIncludes(source, "import { isDirty } from '#lib/client/stores/dirty.ts';");
   assertStringIncludes(source, 'disabled={downloading || !name || $isDirty}');
   assertStringIncludes(source, 'disabled={!name || $isDirty}');
   assertStringIncludes(source, 'if (!$isDirty) copyModalOpen = true;');
@@ -53,7 +53,7 @@ Deno.test('EntityBundleActions is disabled while the edit form has unsaved chang
 for (const [path, entityType] of EDIT_PAGES) {
   Deno.test(`edit page offers bundle actions for ${entityType}: ${path}`, async () => {
     const source = await read(path);
-    assertStringIncludes(source, "import EntityBundleActions from '$ui/bundles/EntityBundleActions.svelte';");
+    assertStringIncludes(source, "import EntityBundleActions from '#ui/bundles/EntityBundleActions.svelte';");
     const usages = source.match(/<EntityBundleActions\b[^>]*\/>/g) ?? [];
     assertEquals(usages.length, 1, `expected one EntityBundleActions usage in ${path}`);
     const usage = usages[0] ?? '';

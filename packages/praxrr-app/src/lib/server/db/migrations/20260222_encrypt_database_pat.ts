@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 import { db } from '../db.ts';
-import { logger } from '$logger/logger.ts';
-import { encryptDatabasePersonalAccessToken } from '$server/utils/encryption/database-credentials.ts';
+import { logger } from '#logger/logger.ts';
+import { encryptDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 
 interface DatabaseInstancePatRow {
   id: number;

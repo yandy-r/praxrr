@@ -1,16 +1,16 @@
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { compile, invalidate } from '$pcd/database/compiler.ts';
-import { getCache } from '$pcd/database/registry.ts';
-import { deserializeByEntityType } from '$pcd/entities/deserialize.ts';
-import { importBundle } from '$pcd/bundles/index.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import type { PcdBundle } from '$shared/pcd/bundle.ts';
-import type { EntityType, PortableEntityData } from '$shared/pcd/portable.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { compile, invalidate } from '#pcd/database/compiler.ts';
+import { getCache } from '#pcd/database/registry.ts';
+import { deserializeByEntityType } from '#pcd/entities/deserialize.ts';
+import { importBundle } from '#pcd/bundles/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { PcdBundle } from '#shared/pcd/bundle.ts';
+import type { EntityType, PortableEntityData } from '#shared/pcd/portable.ts';
 
 const SCHEMA_OPS_DIR = new URL('../../../../../praxrr-schema/ops/', import.meta.url);
 

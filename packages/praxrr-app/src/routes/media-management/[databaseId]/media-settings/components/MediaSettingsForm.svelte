@@ -1,25 +1,25 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { tick } from 'svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
-  import { alertStore } from '$alerts/store';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
+  import { alertStore } from '#alerts/store.ts';
   import { Save, Trash2 } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
-  import type { RadarrMediaSettingsRow } from '$shared/pcd/display.ts';
-  import type { ArrType } from '$shared/pcd/types.ts';
-  import { PROPERS_REPACKS_OPTIONS, type PropersRepacks } from '$shared/pcd/mediaManagement.ts';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
+  import type { RadarrMediaSettingsRow } from '#shared/pcd/display.ts';
+  import type { ArrType } from '#shared/pcd/types.ts';
+  import { PROPERS_REPACKS_OPTIONS, type PropersRepacks } from '#shared/pcd/mediaManagement.ts';
   import {
     MM_NAMING,
     MM_FOLDER_MANAGEMENT,
     MM_IMPORTING,
     type SectionModeMap,
-  } from '$shared/disclosure/sectionKeys.ts';
+  } from '#shared/disclosure/sectionKeys.ts';
 
   interface RadarrMediaSettingsRowFormData {
     name: string;

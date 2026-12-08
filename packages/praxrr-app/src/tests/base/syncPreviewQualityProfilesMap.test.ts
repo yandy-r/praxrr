@@ -1,8 +1,8 @@
 import { assertEquals, assertRejects } from '@std/assert';
-import { clearAllCaches, setCache } from '$pcd/database/registry.ts';
+import { clearAllCaches, setCache } from '#pcd/database/registry.ts';
 import { mergePreviewFormatIdMap } from '../../lib/server/sync/qualityProfiles/syncer.ts';
 import { QualityProfileSyncer } from '../../lib/server/sync/qualityProfiles/syncer.ts';
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 
 function withFakeQualityApiMappingCache(): PCDCache {
   return {

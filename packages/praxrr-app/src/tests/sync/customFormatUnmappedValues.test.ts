@@ -7,8 +7,8 @@ import {
   transformCustomFormatWithDiagnostics,
   type PcdCondition,
   type PcdCustomFormat,
-} from '$lib/server/sync/customFormats/transformer.ts';
-import { getIndexerFlag, getSource, type SyncArrType } from '$lib/server/sync/mappings.ts';
+} from '#lib/server/sync/customFormats/transformer.ts';
+import { getIndexerFlag, getSource, type SyncArrType } from '#lib/server/sync/mappings.ts';
 
 function formatWith(conditions: PcdCondition[]): PcdCustomFormat {
   return { id: 1, name: 'Synthetic CF', includeInRename: false, conditions };

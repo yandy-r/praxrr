@@ -5,9 +5,9 @@
  * then write it as one batched, atomic {@link writeOperation}.
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { writeOperation, type OperationLayer } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { writeOperation, type OperationLayer } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
 import { buildQualityLadderOps, type UpdateQualitiesInput } from './buildQualityOps.ts';
 
 export type { UpdateQualitiesInput } from './buildQualityOps.ts';

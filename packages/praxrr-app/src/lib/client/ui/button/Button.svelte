@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import type { ComponentType } from 'svelte';
-  import Tooltip from '$ui/tooltip/Tooltip.svelte';
+  import Tooltip from '#ui/tooltip/Tooltip.svelte';
 
   export let text: string = '';
   export let variant: 'primary' | 'secondary' | 'danger' | 'ghost' = 'secondary';

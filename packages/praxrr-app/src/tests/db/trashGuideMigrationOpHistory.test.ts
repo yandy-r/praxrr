@@ -1,7 +1,7 @@
 import { assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { loadMigrations, migrationRunner } from '$db/migrations.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { loadMigrations, migrationRunner } from '#db/migrations.ts';
 
 const TRASH_GUIDE_VERSION = 20260226;
 

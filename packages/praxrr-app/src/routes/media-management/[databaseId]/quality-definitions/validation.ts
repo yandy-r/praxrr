@@ -1,5 +1,5 @@
-import type { ArrAppType } from '$shared/arr/capabilities.ts';
-import type { EntityType } from '$shared/pcd/portable.ts';
+import type { ArrAppType } from '#shared/arr/capabilities.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
 
 export const QUALITY_DEFINITIONS_MISSING_NAME_ERROR = 'Missing quality definitions config name';
 

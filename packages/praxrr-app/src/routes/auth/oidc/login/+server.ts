@@ -1,6 +1,6 @@
 import { redirect, error } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { config } from '$config';
+import { config } from '#config';
 import {
   getDiscoveryDocument,
   generateState,
@@ -8,10 +8,10 @@ import {
   generateCodeVerifier,
   codeChallengeS256,
   buildAuthorizationUrl,
-} from '$auth/oidc.ts';
-import { oidcFlowCookieOptions } from '$auth/oidcFlowCookie.ts';
-import { getClientIp } from '$auth/network.ts';
-import { logger } from '$logger/logger.ts';
+} from '#auth/oidc.ts';
+import { oidcFlowCookieOptions } from '#auth/oidcFlowCookie.ts';
+import { getClientIp } from '#auth/network.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * GET /auth/oidc/login

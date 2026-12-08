@@ -3,7 +3,7 @@
  * Import and call these instead of building notifications inline
  *
  * @example
- * import { notifications } from '$notifications/definitions/index.ts';
+ * import { notifications } from '#notifications/definitions/index.ts';
  *
  * // Via notification manager (normal flow: enabled + subscribed services, history recorded)
  * await notifications.rename({ log }).send();

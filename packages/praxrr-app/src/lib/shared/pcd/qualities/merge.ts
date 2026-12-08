@@ -2,8 +2,8 @@
  * Qualities editor list building (pure, shared by the page and its tests)
  */
 
-import type { OrderedItem, QualitiesEditorData } from '$shared/pcd/display.ts';
-import { getArrAppMetadata } from '$shared/arr/capabilities.ts';
+import type { OrderedItem, QualitiesEditorData } from '#shared/pcd/display.ts';
+import { getArrAppMetadata } from '#shared/arr/capabilities.ts';
 
 /** Dirty-tracking form shape of the qualities editor */
 interface QualitiesFormData {

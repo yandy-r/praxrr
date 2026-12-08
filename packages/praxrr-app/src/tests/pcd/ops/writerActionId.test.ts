@@ -1,12 +1,12 @@
 import { assertEquals, assertNotEquals, assertRejects } from '@std/assert';
-import type { OperationMetadata } from '$pcd/core/types.ts';
+import type { OperationMetadata } from '#pcd/core/types.ts';
 import {
   currentUserOpActionId,
   runOutsideUserOpAction,
   withNewUserOpAction,
   withUserOpAction,
-} from '$pcd/ops/actionContext.ts';
-import { __testOnly } from '$pcd/ops/writer.ts';
+} from '#pcd/ops/actionContext.ts';
+import { __testOnly } from '#pcd/ops/writer.ts';
 
 Deno.test('writer action id: serialization preserves existing metadata keys', () => {
   const metadata: OperationMetadata = {

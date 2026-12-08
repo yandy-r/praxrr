@@ -1,8 +1,8 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import TestForm from '../components/TestForm.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
   import type { PageData } from './$types';
 
   export let data: PageData;

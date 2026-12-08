@@ -1,9 +1,9 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { setupStateQueries, type WizardStep } from '$db/queries/setupState.ts';
-import { isPublicPath } from '$auth/middleware.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { setupStateQueries, type WizardStep } from '#db/queries/setupState.ts';
+import { isPublicPath } from '#auth/middleware.ts';
 
 /**
  * Setup prerequisite progress, derived from real entity state (never from the

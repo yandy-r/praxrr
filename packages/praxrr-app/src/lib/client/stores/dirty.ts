@@ -7,7 +7,7 @@
  */
 
 import { writable, derived, get } from 'svelte/store';
-import { deepEquals } from '$shared/utils/deepEquals.ts';
+import { deepEquals } from '#shared/utils/deepEquals.ts';
 
 type FormData = Record<string, unknown>;
 

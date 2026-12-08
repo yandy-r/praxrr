@@ -1,6 +1,6 @@
 import { assert, assertEquals } from '@std/assert';
-import { HttpError } from '$http/types.ts';
-import type { SyncHistoryInput } from '$sync/syncHistory/types.ts';
+import { HttpError } from '#http/types.ts';
+import type { SyncHistoryInput } from '#sync/syncHistory/types.ts';
 import {
   classifySyncFailure,
   deriveFailureCode,
@@ -8,7 +8,7 @@ import {
   sanitizeSyncHistoryInput,
   sanitizeSectionResult,
   toSafeSyncErrorText,
-} from '$sync/syncHistoryFailure.ts';
+} from '#sync/syncHistoryFailure.ts';
 
 const SECRET = 'apikey=sk_live_SECRET123';
 const REJECTED_400 = 'The Arr instance rejected the request (HTTP 400).';

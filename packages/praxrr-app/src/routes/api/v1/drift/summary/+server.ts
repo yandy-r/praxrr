@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { driftSettingsQueries } from '$db/queries/driftSettings.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { buildDriftSummary } from '$sync/drift/summary.ts';
-import { toDriftSettingsResponse } from '$sync/drift/responses.ts';
-import { logger } from '$logger/logger.ts';
+import { driftSettingsQueries } from '#db/queries/driftSettings.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { buildDriftSummary } from '#sync/drift/summary.ts';
+import { toDriftSettingsResponse } from '#sync/drift/responses.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 

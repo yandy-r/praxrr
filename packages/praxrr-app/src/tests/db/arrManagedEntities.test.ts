@@ -1,10 +1,10 @@
 import { assertEquals, assertThrows } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
-import { db } from '$db/db.ts';
-import { migration } from '$db/migrations/20261025_create_arr_managed_entities.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
-import type { ArrManagedEntity, ManagedEntityType } from '$db/queries/arrManagedEntities.ts';
+import { db } from '#db/db.ts';
+import { migration } from '#db/migrations/20261025_create_arr_managed_entities.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
+import type { ArrManagedEntity, ManagedEntityType } from '#db/queries/arrManagedEntities.ts';
 
 function ledgerTest(name: string, fn: () => void): void {
   Deno.test(name, () => {

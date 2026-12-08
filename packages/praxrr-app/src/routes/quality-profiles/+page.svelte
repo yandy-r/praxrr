@@ -3,7 +3,7 @@
   import { goto } from '$app/navigation';
   import { browser } from '$app/env';
   import { Database, Plus } from 'lucide-svelte';
-  import EmptyState from '$ui/state/EmptyState.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
   import type { PageData } from './$types';
 
   export let data: PageData;

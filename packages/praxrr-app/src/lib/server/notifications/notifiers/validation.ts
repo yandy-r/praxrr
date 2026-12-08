@@ -3,7 +3,7 @@
  * Error strings name the field only; they never echo submitted values (which may be secrets).
  */
 
-import { assertSafeOutboundUrl } from '$arr/urlSafety.ts';
+import { assertSafeOutboundUrl } from '#arr/urlSafety.ts';
 import type { ProviderFormInput } from '../registry.ts';
 import { NotificationDeliveryError } from '../base/delivery.ts';
 

@@ -1,10 +1,10 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { logger } from '$logger/logger.ts';
-import { eventConnections } from '$lib/server/events/connections.ts';
-import { resolveLastEventId } from '$lib/server/events/sse.ts';
-import { createEventStream } from '$lib/server/events/stream.ts';
-import { buildRevalidator, principalKey } from '$lib/server/events/streamAuth.ts';
-import { LIVE_RETRY_AFTER_SECONDS } from '$shared/events/types.ts';
+import { logger } from '#logger/logger.ts';
+import { eventConnections } from '#lib/server/events/connections.ts';
+import { resolveLastEventId } from '#lib/server/events/sse.ts';
+import { createEventStream } from '#lib/server/events/stream.ts';
+import { buildRevalidator, principalKey } from '#lib/server/events/streamAuth.ts';
+import { LIVE_RETRY_AFTER_SECONDS } from '#shared/events/types.ts';
 
 /**
  * GET /api/v1/events — live job/sync events as Server-Sent Events.

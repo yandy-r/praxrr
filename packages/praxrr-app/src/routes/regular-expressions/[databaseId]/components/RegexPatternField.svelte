@@ -2,10 +2,10 @@
   import { onMount } from 'svelte';
   import { ExternalLink, Check, X, AlertCircle } from 'lucide-svelte';
   import type { Regex101UnitTest } from '../../../api/regex101/[id]/+server';
-  import { alertStore } from '$alerts/store';
-  import { sanitizeRegex101Id } from '$lib/client/utils/regex101';
-  import Button from '$ui/button/Button.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import { sanitizeRegex101Id } from '#lib/client/utils/regex101.ts';
+  import Button from '#ui/button/Button.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
 
   // Props
   export let pattern: string = '';

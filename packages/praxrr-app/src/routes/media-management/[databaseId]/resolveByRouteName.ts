@@ -1,4 +1,4 @@
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 
 /**
  * Look up a media-management config by its exact route name. Returns `null` when the cache is

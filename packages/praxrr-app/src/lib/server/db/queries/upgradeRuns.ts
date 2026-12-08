@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import type { UpgradeJobLog, UpgradeSelectionItem } from '$lib/server/upgrades/types.ts';
+import type { UpgradeJobLog, UpgradeSelectionItem } from '#lib/server/upgrades/types.ts';
 
 /**
  * Database row type for upgrade_runs table

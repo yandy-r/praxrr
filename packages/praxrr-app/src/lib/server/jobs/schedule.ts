@@ -1,20 +1,20 @@
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
 import { getPcdSyncDedupeKey } from './helpers/pcdSyncDedupeKey.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { upgradeConfigsQueries } from '$db/queries/upgradeConfigs.ts';
-import { arrRenameSettingsQueries } from '$db/queries/arrRenameSettings.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { backupSettingsQueries } from '$db/queries/backupSettings.ts';
-import { logSettingsQueries } from '$db/queries/logSettings.ts';
-import { driftSettingsQueries } from '$db/queries/driftSettings.ts';
-import { syncHistorySettingsQueries } from '$db/queries/syncHistorySettings.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
-import { calculateNextRun } from '$lib/server/sync/utils.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
+import { arrRenameSettingsQueries } from '#db/queries/arrRenameSettings.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { backupSettingsQueries } from '#db/queries/backupSettings.ts';
+import { logSettingsQueries } from '#db/queries/logSettings.ts';
+import { driftSettingsQueries } from '#db/queries/driftSettings.ts';
+import { syncHistorySettingsQueries } from '#db/queries/syncHistorySettings.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
+import { calculateNextRun } from '#lib/server/sync/utils.ts';
 import { calculateNextRunFromMinutes, calculateNextRunFromSchedule } from './scheduleUtils.ts';
 import { jobDispatcher } from './dispatcher.ts';
 import { upsertScheduledJob } from './queueService.ts';
-import { publishJobsCancelled } from '$lib/server/events/publish.ts';
+import { publishJobsCancelled } from '#lib/server/events/publish.ts';
 import { scheduleTrashGuideSyncSources } from './helpers/trashGuideSchedule.ts';
 
 function notify(runAt: string | null): void {

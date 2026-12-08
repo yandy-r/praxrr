@@ -1,13 +1,13 @@
 /** Deterministic gatherer integration tests for bounded DNS transport evidence. No live DNS. */
 
 import { assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { buildPostureInputs } from '$lib/server/security/gather.ts';
-import { computeShield } from '$lib/server/security/service.ts';
-import type { DnsObservationOptions, DnsTransportResolver } from '$lib/server/security/dnsTransport.ts';
-import type { DnsTransportEvidence } from '$shared/security/index.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { buildPostureInputs } from '#lib/server/security/gather.ts';
+import { computeShield } from '#lib/server/security/service.ts';
+import type { DnsObservationOptions, DnsTransportResolver } from '#lib/server/security/dnsTransport.ts';
+import type { DnsTransportEvidence } from '#shared/security/index.ts';
 
 interface ResolverCall {
   readonly hostname: string;

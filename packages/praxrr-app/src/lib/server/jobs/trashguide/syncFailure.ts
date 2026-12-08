@@ -7,7 +7,7 @@
  * string can leak into the persisted evidence, the API response, or the initiating UI.
  *
  * Full diagnostics stay only behind the sanitized logger boundary in the handler. This module
- * mirrors `$sync/preview/failureReason.ts`; it deliberately does NOT inspect any message string.
+ * mirrors `#sync/preview/failureReason.ts`; it deliberately does NOT inspect any message string.
  */
 
 import type { TrashGuideSyncFailureCode, TrashGuideSyncFailureReason } from '../queueTypes.ts';

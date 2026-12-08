@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Table from '$ui/table/Table.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import CodeBlock from '$ui/display/CodeBlock.svelte';
-  import type { Column } from '$ui/table/types.ts';
-  import type { TrashGuideCustomFormatSpecification } from '$lib/server/trashguide/types.ts';
-  import { page } from '$stores/page';
+  import Table from '#ui/table/Table.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import CodeBlock from '#ui/display/CodeBlock.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { TrashGuideCustomFormatSpecification } from '#lib/server/trashguide/types.ts';
+  import { page } from '#stores/page.ts';
 
   $: entity = $page.data.entity;
   $: specifications = entity?.specifications

@@ -3,16 +3,16 @@
  * quality definitions previews.
  */
 
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { toPortableNaming } from '$lib/server/trashguide/transformers/mediaManagement.ts';
-import { toPortableQualityDefinitions } from '$lib/server/trashguide/transformers/qualityProfiles.ts';
-import type { TrashGuideNamingEntity, TrashGuideQualitySizeEntity } from '$lib/server/trashguide/types.ts';
-import { getCache } from '$pcd/index.ts';
-import { isKnownQualityApiName } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
-import { colonReplacementToDb, multiEpisodeStyleToDb } from '$shared/pcd/mediaManagement.ts';
-import type { ArrQualityDefinition } from '$arr/types.ts';
-import { logger } from '$logger/logger.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { toPortableNaming } from '#lib/server/trashguide/transformers/mediaManagement.ts';
+import { toPortableQualityDefinitions } from '#lib/server/trashguide/transformers/qualityProfiles.ts';
+import type { TrashGuideNamingEntity, TrashGuideQualitySizeEntity } from '#lib/server/trashguide/types.ts';
+import { getCache } from '#pcd/index.ts';
+import { isKnownQualityApiName } from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
+import { colonReplacementToDb, multiEpisodeStyleToDb } from '#shared/pcd/mediaManagement.ts';
+import type { ArrQualityDefinition } from '#arr/types.ts';
+import { logger } from '#logger/logger.ts';
 import { diffSingletonEntity } from '../preview/sectionDiffs.ts';
 import type { EntityChange } from '../preview/types.ts';
 import type { SyncArrType } from '../mappings.ts';

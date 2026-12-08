@@ -16,15 +16,15 @@
  * `pcdOpHistoryQueries.create`, `setCache`, `pull()`, `checkout()`, `updateSyncedAt`.
  */
 
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { EXPORT_BATCH_METADATA_KEY, pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { logger } from '$logger/logger.ts';
-import { getDecryptedDatabasePersonalAccessToken } from '$server/utils/encryption/database-credentials.ts';
-import { execGit, execGitSafe } from '$utils/git/exec.ts';
-import { getBranch, isLocalRepositorySource, readIncomingChanges } from '$utils/git/index.ts';
-import { sortMigrationCandidatesByImportOrder } from '$pcd/migration/migrationImportUtils.ts';
-import { type MigrationEntityCandidate, readMigrationEntitySources } from '$pcd/migration/reader.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { EXPORT_BATCH_METADATA_KEY, pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { logger } from '#logger/logger.ts';
+import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
+import { execGit, execGitSafe } from '#utils/git/exec.ts';
+import { getBranch, isLocalRepositorySource, readIncomingChanges } from '#utils/git/index.ts';
+import { sortMigrationCandidatesByImportOrder } from '#pcd/migration/migrationImportUtils.ts';
+import { type MigrationEntityCandidate, readMigrationEntitySources } from '#pcd/migration/reader.ts';
 import type { Operation } from '../core/types.ts';
 import { PCDCache } from '../database/cache.ts';
 import { getCache, getRegisteredCache, withScopedCache } from '../database/registry.ts';

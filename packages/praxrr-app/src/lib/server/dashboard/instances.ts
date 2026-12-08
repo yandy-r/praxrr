@@ -1,9 +1,9 @@
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { configHealthSnapshotsQueries } from '$db/queries/configHealthSnapshots.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { buildDriftSummary } from '$sync/drift/summary.ts';
-import type { DriftInstanceSummary } from '$sync/drift/responses.ts';
-import { isSyncPreviewArrType, type SyncPreviewArrType } from '$sync/preview/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { configHealthSnapshotsQueries } from '#db/queries/configHealthSnapshots.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { buildDriftSummary } from '#sync/drift/summary.ts';
+import type { DriftInstanceSummary } from '#sync/drift/responses.ts';
+import { isSyncPreviewArrType, type SyncPreviewArrType } from '#sync/preview/types.ts';
 import type {
   DashboardArrType,
   DashboardSource,
@@ -13,7 +13,7 @@ import type {
   DashboardInstanceHealth,
   DashboardInstanceLastSync,
   DashboardRecentSync,
-} from '$shared/dashboard/types.ts';
+} from '#shared/dashboard/types.ts';
 import { degrade } from './safe.ts';
 import { driftNeedsAttention, healthNeedsAttention, syncNeedsAttention } from './attention.ts';
 

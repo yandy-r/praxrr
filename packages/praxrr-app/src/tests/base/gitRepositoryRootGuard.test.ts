@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { type DatabaseInstance, databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { isNotGitRepositoryError } from '$utils/git/errors.ts';
+import { type DatabaseInstance, databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { isNotGitRepositoryError } from '#utils/git/errors.ts';
 import {
   checkout,
   commit,
@@ -12,7 +12,7 @@ import {
   resetToCommit,
   resetToRemoteBranch,
   stage,
-} from '$utils/git/write.ts';
+} from '#utils/git/write.ts';
 import { GET as getChangesRoute } from '../../routes/api/databases/[id]/changes/+server.ts';
 import { GET as getCommitsRoute } from '../../routes/api/databases/[id]/commits/+server.ts';
 

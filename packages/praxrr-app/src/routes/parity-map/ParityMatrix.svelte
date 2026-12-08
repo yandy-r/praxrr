@@ -1,13 +1,13 @@
 <script lang="ts">
-  import Table from '$ui/table/Table.svelte';
-  import type { Column } from '$ui/table/types';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { buildParityRows, type ParityRow } from '$shared/arr/parityRows.ts';
-  import { ARR_APP_TYPES, getArrAppMetadata, type ArrAppType } from '$shared/arr/capabilities.ts';
-  import type { ParityStatus } from '$shared/arr/parity.ts';
-  import radarrLogo from '$lib/client/assets/Radarr.svg';
-  import sonarrLogo from '$lib/client/assets/Sonarr.svg';
-  import lidarrLogo from '$lib/client/assets/Lidarr.png';
+  import Table from '#ui/table/Table.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { buildParityRows, type ParityRow } from '#shared/arr/parityRows.ts';
+  import { ARR_APP_TYPES, getArrAppMetadata, type ArrAppType } from '#shared/arr/capabilities.ts';
+  import type { ParityStatus } from '#shared/arr/parity.ts';
+  import radarrLogo from '#lib/client/assets/Radarr.svg';
+  import sonarrLogo from '#lib/client/assets/Sonarr.svg';
+  import lidarrLogo from '#lib/client/assets/Lidarr.png';
 
   /** Matrix rows - pure/computed by default; override only for tests/composition. */
   export let rows: ParityRow[] = buildParityRows();

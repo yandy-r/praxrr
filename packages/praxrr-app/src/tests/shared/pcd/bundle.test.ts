@@ -7,7 +7,7 @@ import {
   resolveCollisionPolicy,
   validateBundle,
   validateCollisionOptions,
-} from '$shared/pcd/bundle.ts';
+} from '#shared/pcd/bundle.ts';
 
 function regexEntry(name: string) {
   return {

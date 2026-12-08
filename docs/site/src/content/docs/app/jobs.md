@@ -5,7 +5,7 @@ description: Background job queue persistence, dispatcher claim loop, handler re
 
 Praxrr runs background work through a SQLite-backed **job queue** and a timer-driven
 **job dispatcher**. Handlers register via side-effect imports; scheduling lives in
-`schedule.ts` and is separate from sync-module trigger logic in `$sync/processor.ts`.
+`schedule.ts` and is separate from sync-module trigger logic in `#sync/processor.ts`.
 
 ## Persistence
 
@@ -143,7 +143,7 @@ schedules read sync config from `arrSyncQueries` and compute next run times.
 ## Relationship to Sync
 
 Sync **execution** is triggered by `arr.sync.*` jobs and by direct calls from
-`triggerSyncs()` after PCD pulls or changes. Sync **scheduling** in `$sync/` evaluates
+`triggerSyncs()` after PCD pulls or changes. Sync **scheduling** in `#sync/` evaluates
 cron triggers and enqueues jobs — do not conflate that module with `jobs/schedule.ts`
 persistence mechanics.
 

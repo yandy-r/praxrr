@@ -1,4 +1,4 @@
-import type { GitStatus } from '$utils/git/types.ts';
+import type { GitStatus } from '#utils/git/types.ts';
 import type { listDraftEntityChanges } from './draftChanges.ts';
 
 type DraftEntityChange = ReturnType<typeof listDraftEntityChanges>[number];

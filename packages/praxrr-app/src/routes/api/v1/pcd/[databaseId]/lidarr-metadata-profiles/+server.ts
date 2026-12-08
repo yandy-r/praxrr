@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { canWriteToBase, parseOperationLayer, type OperationLayer, type PCDCache } from '$pcd/index.ts';
-import type { LidarrMetadataProfileListItem } from '$shared/pcd/display.ts';
-import type { PortableMetadataProfileType } from '$shared/pcd/portable.ts';
-import * as metadataProfiles from '$pcd/entities/metadataProfiles/index.ts';
-import { parsePositiveInteger } from '$http/params.ts';
+import { canWriteToBase, parseOperationLayer, type OperationLayer, type PCDCache } from '#pcd/index.ts';
+import type { LidarrMetadataProfileListItem } from '#shared/pcd/display.ts';
+import type { PortableMetadataProfileType } from '#shared/pcd/portable.ts';
+import * as metadataProfiles from '#pcd/entities/metadataProfiles/index.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import { getDatabase } from '../shared.ts';
 import { metadataProfileErrorResponse, parseMetadataTypeArray, type ProfileTypeInput } from './shared.ts';
 

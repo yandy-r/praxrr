@@ -2,9 +2,9 @@
  * Quality profile "add quality" candidates for the qualities editor
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { QualitiesPageData, QualityCandidates } from '$shared/pcd/display.ts';
-import { ARR_APP_TYPES, type ArrAppType } from '$shared/arr/capabilities.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { QualitiesPageData, QualityCandidates } from '#shared/pcd/display.ts';
+import { ARR_APP_TYPES, type ArrAppType } from '#shared/arr/capabilities.ts';
 import { computeCompatibleProfileNames, getSupportedQualityNames } from '../compatibility.ts';
 
 /**

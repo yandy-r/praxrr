@@ -1,8 +1,8 @@
 <script lang="ts">
-  import NarrationBlock from '$lib/client/ui/narration/NarrationBlock.svelte';
+  import NarrationBlock from '#lib/client/ui/narration/NarrationBlock.svelte';
   import ShieldFixControl from './ShieldFixControl.svelte';
-  import type { NarrationLine } from '$shared/narration/index.ts';
-  import type { WireRecommendation } from '$lib/server/security/responses.ts';
+  import type { NarrationLine } from '#shared/narration/index.ts';
+  import type { WireRecommendation } from '#lib/server/security/responses.ts';
 
   /**
    * A single shield recommendation: the non-shaming narration line plus its concrete fix. Reuses the

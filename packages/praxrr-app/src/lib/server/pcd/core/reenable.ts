@@ -17,8 +17,8 @@
  * for entity presence checks) see pre-failure state.
  */
 
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { logger } from '$logger/logger.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { logger } from '#logger/logger.ts';
 import { autoResolveOverrideConflicts, compile, invalidate } from '../database/compiler.ts';
 import { getRegisteredCache } from '../database/registry.ts';
 import { importBaseOps } from '../ops/importBaseOps.ts';
@@ -127,7 +127,7 @@ async function runReenable(databaseId: number): Promise<ReenableResult> {
 }
 
 /**
- * Dynamic import is required: `conflicts/override.ts` imports `$pcd/index.ts`, which re-exports the
+ * Dynamic import is required: `conflicts/override.ts` imports `#pcd/index.ts`, which re-exports the
  * manager and therefore this module, so a static import would create a load-order cycle (same
  * pattern as `overrides/revert.ts`).
  */

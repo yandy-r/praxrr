@@ -1,12 +1,12 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { assertSetupInProgress } from '$server/setup/progress.ts';
-import { getClientIp } from '$auth/network.ts';
-import { registerRateLimitAttempt } from '$utils/rateLimit.ts';
-import { assertSafeArrUrl } from '$arr/urlSafety.ts';
-import { createArrClient } from '$arr/factory.ts';
-import { reasonFromStatus, toFailureReason } from '$arr/testConnectionReason.ts';
-import type { ArrType } from '$arr/types.ts';
+import { assertSetupInProgress } from '#server/setup/progress.ts';
+import { getClientIp } from '#auth/network.ts';
+import { registerRateLimitAttempt } from '#utils/rateLimit.ts';
+import { assertSafeArrUrl } from '#arr/urlSafety.ts';
+import { createArrClient } from '#arr/factory.ts';
+import { reasonFromStatus, toFailureReason } from '#arr/testConnectionReason.ts';
+import type { ArrType } from '#arr/types.ts';
 
 const VALID_TYPES = ['radarr', 'sonarr', 'lidarr'];
 

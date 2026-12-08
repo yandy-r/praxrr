@@ -6,8 +6,8 @@
  * assembles the paginated envelope.
  */
 
-import type { SyncHistoryDetail, SyncHistorySummary } from '$db/queries/syncHistory.ts';
-import type { SyncHistorySettings } from '$db/queries/syncHistorySettings.ts';
+import type { SyncHistoryDetail, SyncHistorySummary } from '#db/queries/syncHistory.ts';
+import type { SyncHistorySettings } from '#db/queries/syncHistorySettings.ts';
 
 export interface SyncHistorySettingsResponse {
   enabled: boolean;

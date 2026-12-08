@@ -3,11 +3,11 @@
  * Coordinates fetching, filtering, selection, and searching
  */
 
-import type { RadarrClient } from '$lib/server/utils/arr/clients/radarr.ts';
-import type { ArrInstance } from '$lib/server/db/queries/arrInstances.ts';
-import type { FilterConfig, UpgradeConfig } from '$shared/upgrades/filters.ts';
-import { evaluateGroup } from '$shared/upgrades/filters.ts';
-import { getSelector } from '$shared/upgrades/selectors.ts';
+import type { RadarrClient } from '#lib/server/utils/arr/clients/radarr.ts';
+import type { ArrInstance } from '#lib/server/db/queries/arrInstances.ts';
+import type { FilterConfig, UpgradeConfig } from '#shared/upgrades/filters.ts';
+import { evaluateGroup } from '#shared/upgrades/filters.ts';
+import { getSelector } from '#shared/upgrades/selectors.ts';
 import type { UpgradeItem, UpgradeJobLog, UpgradeSelectionItem } from './types.ts';
 import { normalizeRadarrItems } from './normalize.ts';
 import {
@@ -19,8 +19,8 @@ import {
   resetFilterCooldown,
 } from './cooldown.ts';
 import { logUpgradeError, logUpgradeRun, logUpgradeSkipped } from './logger.ts';
-import { notifications } from '$lib/server/notifications/definitions/index.ts';
-import { getArrInstanceClient } from '$arr/arrInstanceClients.ts';
+import { notifications } from '#lib/server/notifications/definitions/index.ts';
+import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
 
 /**
  * In-memory cache for dry run exclusions

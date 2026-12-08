@@ -15,10 +15,10 @@
  *     transaction).
  */
 
-import { withOpCreationRecorder, type CreatedOpRecord } from '$db/opCreationRecorder.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { logger } from '$logger/logger.ts';
+import { withOpCreationRecorder, type CreatedOpRecord } from '#db/opCreationRecorder.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { logger } from '#logger/logger.ts';
 import { withDatabaseOverrideLock } from '../conflicts/override.ts';
 import { PCDCache } from '../database/cache.ts';
 import { compile, withAutoOverrideSuppressed } from '../database/compiler.ts';
@@ -33,8 +33,8 @@ import {
   type BundleCollisionOptions,
   type PcdBundle,
   type PcdBundleMissingRef,
-} from '$shared/pcd/bundle.ts';
-import type { EntityType } from '$shared/pcd/portable.ts';
+} from '#shared/pcd/bundle.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
 import { createHash } from 'node:crypto';
 import { withWriterScope } from './writerRedirect.ts';
 import {

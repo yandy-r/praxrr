@@ -3,9 +3,9 @@
  * to serve a discovery document, a JWKS, and a token endpoint. Used by the OIDC unit and route tests.
  */
 
-import { config, type AuthMode } from '$config';
-import { parseOidcAllowlist } from '$auth/oidcAllowlist.ts';
-import { clearDiscoveryCache, clearJwksCache } from '$auth/oidc.ts';
+import { config, type AuthMode } from '#config';
+import { parseOidcAllowlist } from '#auth/oidcAllowlist.ts';
+import { clearDiscoveryCache, clearJwksCache } from '#auth/oidc.ts';
 
 export const TEST_ISSUER = 'https://idp.test';
 export const TEST_DISCOVERY_URL = `${TEST_ISSUER}/.well-known/openid-configuration`;

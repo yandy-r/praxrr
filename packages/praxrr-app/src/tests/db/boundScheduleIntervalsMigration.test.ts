@@ -1,8 +1,8 @@
 import { assert, assertEquals, assertExists, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { migration as boundScheduleIntervalsMigration } from '$db/migrations/20261024_bound_schedule_intervals.ts';
-import { loadMigrations, runMigrations } from '$db/migrations.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { migration as boundScheduleIntervalsMigration } from '#db/migrations/20261024_bound_schedule_intervals.ts';
+import { loadMigrations, runMigrations } from '#db/migrations.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path, run the full

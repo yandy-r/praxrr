@@ -1,13 +1,13 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { deleteCache, setCache } from '$pcd/database/registry.ts';
-import { arrSyncQueries, type MediaManagementSyncData } from '$db/queries/arrSync.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
-import { logger } from '$logger/logger.ts';
-import type { LogOptions } from '$logger/types.ts';
-import { BaseArrClient } from '$arr/base.ts';
-import type { ArrQualityDefinition } from '$arr/types.ts';
-import { MediaManagementSyncer } from '$sync/mediaManagement/syncer.ts';
-import { getQualityApiMappings, list } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
+import { deleteCache, setCache } from '#pcd/database/registry.ts';
+import { arrSyncQueries, type MediaManagementSyncData } from '#db/queries/arrSync.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
+import { logger } from '#logger/logger.ts';
+import type { LogOptions } from '#logger/types.ts';
+import { BaseArrClient } from '#arr/base.ts';
+import type { ArrQualityDefinition } from '#arr/types.ts';
+import { MediaManagementSyncer } from '#sync/mediaManagement/syncer.ts';
+import { getQualityApiMappings, list } from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
 import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const QUALITY_LOOKUP_MISSING_WARNING_REASON =

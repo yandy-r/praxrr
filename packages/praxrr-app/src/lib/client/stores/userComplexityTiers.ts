@@ -1,6 +1,6 @@
 import { browser } from '$app/env';
 import { get, writable, type Readable, type Writable } from 'svelte/store';
-import { COMPLEXITY_TIERS, type ComplexityTier, type SectionKey } from '$shared/complexity/tiers.ts';
+import { COMPLEXITY_TIERS, type ComplexityTier, type SectionKey } from '#shared/complexity/tiers.ts';
 import { createDebouncedSectionSync, type BaseSectionSyncState } from './sectionDebouncedSync.ts';
 
 const COMPLEXITY_TIER_ENDPOINT = '/api/v1/complexity-tiers';

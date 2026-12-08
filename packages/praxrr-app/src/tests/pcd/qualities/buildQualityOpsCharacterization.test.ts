@@ -14,10 +14,10 @@ import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { OrderedItem } from '$shared/pcd/display.ts';
-import { buildQualityLadderOps, type UpdateQualitiesInput } from '$pcd/entities/qualityProfiles/qualities/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import type { OrderedItem } from '#shared/pcd/display.ts';
+import { buildQualityLadderOps, type UpdateQualitiesInput } from '#pcd/entities/qualityProfiles/qualities/index.ts';
 
 const PCD_SCHEMA_SQL_PATH = new URL('../../../../../praxrr-schema/ops/0.schema.sql', import.meta.url);
 const PCD_SCHEMA_SQL = Deno.readTextFileSync(PCD_SCHEMA_SQL_PATH);

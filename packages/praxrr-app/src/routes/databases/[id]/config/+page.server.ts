@@ -9,10 +9,10 @@ import {
   type Manifest,
   syncDependencies,
   compile,
-} from '$pcd/index.ts';
-import { parseMarkdown } from '$utils/markdown/markdown.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { getDecryptedDatabasePersonalAccessToken } from '$server/utils/encryption/database-credentials.ts';
+} from '#pcd/index.ts';
+import { parseMarkdown } from '#utils/markdown/markdown.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
   const { database } = await parent();

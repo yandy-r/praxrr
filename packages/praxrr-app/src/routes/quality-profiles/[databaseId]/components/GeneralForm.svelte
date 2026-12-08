@@ -2,17 +2,17 @@
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
   import { Save, Loader2, Trash2 } from 'lucide-svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import MarkdownInput from '$ui/form/MarkdownInput.svelte';
-  import TagInput from '$ui/form/TagInput.svelte';
-  import DisclosureSection from '$ui/form/DisclosureSection.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import { QP_METADATA } from '$shared/disclosure/sectionKeys';
-  import { alertStore } from '$alerts/store';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import MarkdownInput from '#ui/form/MarkdownInput.svelte';
+  import TagInput from '#ui/form/TagInput.svelte';
+  import DisclosureSection from '#ui/form/DisclosureSection.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import { QP_METADATA } from '#shared/disclosure/sectionKeys.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
 
   // Form data shape
   interface GeneralFormData {

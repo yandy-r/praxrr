@@ -1,13 +1,13 @@
 import { assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
-import { syncCustomFormats } from '$sync/customFormats/syncer.ts';
-import type { PcdCustomFormat } from '$sync/customFormats/transformer.ts';
-import { recordConfirmedWrite } from '$sync/ownership/record.ts';
-import type { SyncEntityOutcome } from '$sync/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
+import { syncCustomFormats } from '#sync/customFormats/syncer.ts';
+import type { PcdCustomFormat } from '#sync/customFormats/transformer.ts';
+import { recordConfirmedWrite } from '#sync/ownership/record.ts';
+import type { SyncEntityOutcome } from '#sync/types.ts';
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({

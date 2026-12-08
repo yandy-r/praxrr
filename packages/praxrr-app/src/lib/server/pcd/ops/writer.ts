@@ -3,24 +3,24 @@
  * Writes operations to pcd_ops instead of filesystem layers.
  */
 
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { buildContentHash, type PcdOpSource, pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { PcdOpOrigin } from '$db/queries/pcdOps.ts';
-import { logger } from '$logger/logger.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { buildContentHash, type PcdOpSource, pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { PcdOpOrigin } from '#db/queries/pcdOps.ts';
+import { logger } from '#logger/logger.ts';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { compiledQueryToSql } from '../utils/sql.ts';
 import { compile } from '../database/compiler.ts';
 import { getCache } from '../database/registry.ts';
 import type { OperationLayer, OperationMetadata, OperationType, WriteOptions, WriteResult } from '../core/types.ts';
-import type { ConflictStrategy } from '$pcd/conflicts/autoAlign/index.ts';
+import type { ConflictStrategy } from '#pcd/conflicts/autoAlign/index.ts';
 import { valuesEqual } from '../conflicts/overrideUtils.ts';
 import {
   evaluateValueGuardApply,
   evaluateValueGuardError,
   isValueGuardBlockingStatus,
 } from '../migration/valueGuardGate.ts';
-import { uuid } from '$shared/utils/uuid.ts';
+import { uuid } from '#shared/utils/uuid.ts';
 import { currentUserOpActionId } from './actionContext.ts';
 
 interface RepoImportWriteContext {

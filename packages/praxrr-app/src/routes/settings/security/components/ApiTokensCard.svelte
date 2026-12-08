@@ -2,14 +2,14 @@
   import { enhance } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
   import { AlertTriangle, Ban, Clock, Copy, KeyRound, Plus, Tag, X } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
-  import type { Column } from '$ui/table/types';
-  import { alertStore } from '$alerts/store';
-  import { parseUTC } from '$shared/utils/dates';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { parseUTC } from '#shared/utils/dates.ts';
   import {
     API_TOKEN_EXPIRY_OPTIONS,
     API_TOKEN_NAME_MAX_LENGTH,
@@ -17,7 +17,7 @@
     API_TOKEN_SCOPE_INFO,
     type ApiTokenStatus,
     type ApiTokenSummary,
-  } from '$shared/auth/apiTokenScopes.ts';
+  } from '#shared/auth/apiTokenScopes.ts';
 
   export let tokens: ApiTokenSummary[];
   export let hasLegacyToken: boolean;

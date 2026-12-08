@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import type { ServerLoad } from '@sveltejs/kit';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { parseCachedEntity } from '$lib/server/trashguide/displayTransform.ts';
-import type { TrashGuideCustomFormatEntity } from '$lib/server/trashguide/types.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { parseCachedEntity } from '#lib/server/trashguide/displayTransform.ts';
+import type { TrashGuideCustomFormatEntity } from '#lib/server/trashguide/types.ts';
 
 export const load: ServerLoad = async ({ params, parent }) => {
   const { source } = await parent();

@@ -6,17 +6,17 @@
 import { assert, assertEquals, assertFalse, assertMatch, assertNotEquals } from '@std/assert';
 import { createHash } from 'node:crypto';
 import type { RequestEvent } from '@sveltejs/kit';
-import { config, type AuthMode } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { migrateLegacyApiKey } from '$db/migrations/20261021_create_api_tokens.ts';
-import { apiTokensQueries } from '$db/queries/apiTokens.ts';
-import { usersQueries } from '$db/queries/users.ts';
-import { createApiToken, hashApiToken, resolveApiToken, ApiTokenValidationError } from '$auth/apiTokens.ts';
-import { getAuthState } from '$auth/middleware.ts';
-import { enforceTokenScope, requiredScopeFor } from '$auth/scopePolicy.ts';
-import type { AuthPrincipal } from '$auth/principal.ts';
-import { hasScope } from '$shared/auth/apiTokenScopes.ts';
+import { config, type AuthMode } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { migrateLegacyApiKey } from '#db/migrations/20261021_create_api_tokens.ts';
+import { apiTokensQueries } from '#db/queries/apiTokens.ts';
+import { usersQueries } from '#db/queries/users.ts';
+import { createApiToken, hashApiToken, resolveApiToken, ApiTokenValidationError } from '#auth/apiTokens.ts';
+import { getAuthState } from '#auth/middleware.ts';
+import { enforceTokenScope, requiredScopeFor } from '#auth/scopePolicy.ts';
+import type { AuthPrincipal } from '#auth/principal.ts';
+import { hasScope } from '#shared/auth/apiTokenScopes.ts';
 
 function migratedTest(name: string, fn: () => Promise<void> | void): void {
   Deno.test({

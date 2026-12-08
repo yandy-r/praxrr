@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit';
 import type { ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-import { isParserHealthy } from '$lib/server/utils/arr/parser/index.ts';
-import { trashGuideManager } from '$lib/server/trashguide/manager.ts';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { toSourcedQualityProfileRow, type TrashGuideSourceRef } from '$lib/server/trashguide/displayTransform.ts';
-import { isTrashGuideSupportedArrType } from '$lib/server/trashguide/types.ts';
+import { pcdManager } from '#pcd/index.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
+import { isParserHealthy } from '#lib/server/utils/arr/parser/index.ts';
+import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { toSourcedQualityProfileRow, type TrashGuideSourceRef } from '#lib/server/trashguide/displayTransform.ts';
+import { isTrashGuideSupportedArrType } from '#lib/server/trashguide/types.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId } = params;

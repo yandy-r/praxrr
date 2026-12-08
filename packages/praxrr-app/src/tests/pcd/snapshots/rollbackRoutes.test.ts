@@ -1,9 +1,9 @@
 import { assertEquals } from '@std/assert';
-import { pcdManager, snapshotService } from '$pcd/index.ts';
-import type { PcdSnapshotDetail } from '$pcd/snapshots/types.ts';
-import type { RollbackPreview, RollbackResult } from '$pcd/snapshots/rollback/types.ts';
-import { RollbackStaleError, RollbackUnverifiableError } from '$pcd/snapshots/rollback/types.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
+import { pcdManager, snapshotService } from '#pcd/index.ts';
+import type { PcdSnapshotDetail } from '#pcd/snapshots/types.ts';
+import type { RollbackPreview, RollbackResult } from '#pcd/snapshots/rollback/types.ts';
+import { RollbackStaleError, RollbackUnverifiableError } from '#pcd/snapshots/rollback/types.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
 import { GET as previewRoute } from '../../../routes/api/v1/pcd/[databaseId]/snapshots/[snapshotId]/rollback/preview/+server.ts';
 import { POST as executeRoute } from '../../../routes/api/v1/pcd/[databaseId]/snapshots/[snapshotId]/rollback/+server.ts';
 

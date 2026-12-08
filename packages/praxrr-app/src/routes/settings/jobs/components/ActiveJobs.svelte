@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { Column } from '$lib/client/ui/table/types';
-  import Table from '$lib/client/ui/table/Table.svelte';
-  import Badge from '$lib/client/ui/badge/Badge.svelte';
+  import type { Column } from '#lib/client/ui/table/types.ts';
+  import Table from '#lib/client/ui/table/Table.svelte';
+  import Badge from '#lib/client/ui/badge/Badge.svelte';
   import { Activity, Loader2 } from 'lucide-svelte';
-  import { parseUTC } from '$shared/utils/dates';
+  import { parseUTC } from '#shared/utils/dates.ts';
 
   type ActiveJob = {
     id: number;

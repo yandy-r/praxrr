@@ -1,6 +1,6 @@
 import { assertEquals } from '@std/assert';
-import type { PCDCache } from '$pcd/index.ts';
-import { getCustomFormatDependentScores, getRegularExpressionDependentConditions } from '$pcd/graph/references.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { getCustomFormatDependentScores, getRegularExpressionDependentConditions } from '#pcd/graph/references.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Op-equivalence regression guard for the Phase 4 DRY refactor: the reverse-dependency

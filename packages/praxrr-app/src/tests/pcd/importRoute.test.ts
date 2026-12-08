@@ -1,11 +1,11 @@
 import { assert, assertEquals } from '@std/assert';
-import type { ConditionData } from '$shared/pcd/display.ts';
+import type { ConditionData } from '#shared/pcd/display.ts';
 import type { RequestEvent } from '@sveltejs/kit';
 import { POST as importPost } from '../../routes/api/v1/pcd/import/+server.ts';
-import { withWriterScope } from '$pcd/bundles/writerRedirect.ts';
-import type { WriteOptions, WriteResult } from '$pcd/core/types.ts';
-import { writeOperation as persistOperation } from '$pcd/ops/writer.ts';
-import type { PortableEntityData } from '$shared/pcd/portable.ts';
+import { withWriterScope } from '#pcd/bundles/writerRedirect.ts';
+import type { WriteOptions, WriteResult } from '#pcd/core/types.ts';
+import { writeOperation as persistOperation } from '#pcd/ops/writer.ts';
+import type { PortableEntityData } from '#shared/pcd/portable.ts';
 import {
   bundleTest,
   createPcd,

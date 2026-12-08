@@ -1,12 +1,12 @@
-import type { EntityType } from '$shared/pcd/portable.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
 
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 import {
   BUNDLE_MAX_JSON_BYTES,
   validateBundle,
   type PcdBundle,
   type BundleCollisionPolicy,
-} from '$shared/pcd/bundle.ts';
+} from '#shared/pcd/bundle.ts';
 
 export type { PcdBundle };
 export type CollisionPolicy = BundleCollisionPolicy;

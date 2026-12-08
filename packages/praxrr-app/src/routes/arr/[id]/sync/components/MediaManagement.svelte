@@ -1,11 +1,11 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
-  import SearchDropdown from '$ui/form/SearchDropdown.svelte';
+  import SearchDropdown from '#ui/form/SearchDropdown.svelte';
   import SyncFooter from './SyncFooter.svelte';
-  import { alertStore } from '$lib/client/alerts/store.ts';
-  import { submitFormAction } from '$lib/client/utils/submitFormAction.ts';
-  import type { SectionType } from '$sync/types.ts';
-  import type { TrashGuideSourceArrType } from '$shared/trashguide/types.ts';
+  import { alertStore } from '#lib/client/alerts/store.ts';
+  import { submitFormAction } from '#lib/client/utils/submitFormAction.ts';
+  import type { SectionType } from '#sync/types.ts';
+  import type { TrashGuideSourceArrType } from '#shared/trashguide/types.ts';
   import type { SectionLiveStatus } from '../liveSync.ts';
 
   interface ConfigOption {

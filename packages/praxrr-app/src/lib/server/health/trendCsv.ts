@@ -1,4 +1,4 @@
-import { escapeCsvCell } from '$utils/export/csv.ts';
+import { escapeCsvCell } from '#utils/export/csv.ts';
 import type { ConfigHealthTrendResult } from './trends.ts';
 
 const CSV_COLUMNS = [

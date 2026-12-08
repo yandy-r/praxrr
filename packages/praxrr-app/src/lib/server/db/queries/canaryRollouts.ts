@@ -10,9 +10,9 @@ import type {
   CanaryRolloutSummary,
   CanaryTarget,
   CanaryTrigger,
-} from '$lib/server/sync/canary/types.ts';
-import { buildPreviewFailure } from '$sync/preview/failureReason.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
+} from '#lib/server/sync/canary/types.ts';
+import { buildPreviewFailure } from '#sync/preview/failureReason.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
 import type {
   BlockedPrune,
   DelayProfilesPreview,
@@ -24,9 +24,9 @@ import type {
   SyncPreviewFailureReason,
   SyncPreviewSectionOutcome,
   SyncPreviewSummary,
-} from '$sync/preview/types.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import type { SectionType } from '$sync/types.ts';
+} from '#sync/preview/types.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import type { SectionType } from '#sync/types.ts';
 import { db } from '../db.ts';
 
 /**

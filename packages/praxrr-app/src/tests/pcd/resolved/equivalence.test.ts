@@ -17,21 +17,21 @@
 /// <reference path="../../../app.d.ts" />
 
 import { assert, assertEquals } from '@std/assert';
-import type { PCDCache } from '$pcd/index.ts';
-import { setCache, deleteCache } from '$pcd/database/registry.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { PcdOpHistoryWithOp } from '$db/queries/pcdOpHistory.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { serializeRegularExpression } from '$pcd/entities/serialize.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { setCache, deleteCache } from '#pcd/database/registry.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { PcdOpHistoryWithOp } from '#db/queries/pcdOpHistory.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { serializeRegularExpression } from '#pcd/entities/serialize.ts';
 import { GET as GET_LIST } from '../../../routes/api/v1/pcd/[databaseId]/resolved/[entityType]/+server.ts';
 import { GET as GET_NAMED } from '../../../routes/api/v1/pcd/[databaseId]/resolved/[entityType]/[name]/+server.ts';
 import {
   _liveDiffDependencies,
   GET as GET_DIFF,
 } from '../../../routes/api/v1/pcd/[databaseId]/resolved/[entityType]/[name]/diff/+server.ts';
-import { resetPreviewCreateRateLimitForTests } from '$sync/preview/limits.ts';
-import type { components } from '$api/v1.d.ts';
+import { resetPreviewCreateRateLimitForTests } from '#sync/preview/limits.ts';
+import type { components } from '#api/v1.d.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 type ResolvedEntityState = components['schemas']['ResolvedEntityState'];

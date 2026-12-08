@@ -1,4 +1,4 @@
-import { parseDateBound } from '$sync/syncHistory/filters.ts';
+import { parseDateBound } from '#sync/syncHistory/filters.ts';
 
 const MIN_DAYS = 1;
 const MAX_DAYS = 3650;

@@ -1,18 +1,18 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { logger } from '$logger/logger.ts';
-import { resolveReconcilableSections } from '$sync/drift/responses.ts';
-import type { DriftRemediationLink } from '$sync/drift/types.ts';
+import type { components } from '#api/v1.d.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { logger } from '#logger/logger.ts';
+import { resolveReconcilableSections } from '#sync/drift/responses.ts';
+import type { DriftRemediationLink } from '#sync/drift/types.ts';
 import {
   createReviewedPreview,
   DEFAULT_SYNC_PREVIEW_CREATE_DEPENDENCIES,
   type SyncPreviewCreateDependencies,
-} from '$sync/preview/create.ts';
-import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '$sync/preview/limits.ts';
-import { isSyncPreviewArrType, type SyncPreviewSection } from '$sync/preview/types.ts';
-import { SYNC_SECTION_ORDER } from '$sync/mappings.ts';
+} from '#sync/preview/create.ts';
+import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '#sync/preview/limits.ts';
+import { isSyncPreviewArrType, type SyncPreviewSection } from '#sync/preview/types.ts';
+import { SYNC_SECTION_ORDER } from '#sync/mappings.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 

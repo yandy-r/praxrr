@@ -1,24 +1,24 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import type { CustomFormatTableRow } from '$shared/pcd/display.ts';
-  import type { SourceRef } from '$shared/sources/types.ts';
+  import type { CustomFormatTableRow } from '#shared/pcd/display.ts';
+  import type { SourceRef } from '#shared/sources/types.ts';
   import { FlaskConical, Copy, Download, DatabaseZap, ClipboardCopy } from 'lucide-svelte';
-  import { parseMarkdownInline } from '$shared/markdown/markdown.ts';
-  import { sortConditions } from '$shared/pcd/conditions';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import SourceBadge from '$ui/badge/SourceBadge.svelte';
-  import Label from '$ui/label/Label.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import LocallyModifiedBadge from '$ui/badge/LocallyModifiedBadge.svelte';
-  import { createProgressiveList } from '$lib/client/utils/progressiveList';
+  import { parseMarkdownInline } from '#shared/markdown/markdown.ts';
+  import { sortConditions } from '#shared/pcd/conditions.ts';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Card from '#ui/card/Card.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import SourceBadge from '#ui/badge/SourceBadge.svelte';
+  import Label from '#ui/label/Label.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import LocallyModifiedBadge from '#ui/badge/LocallyModifiedBadge.svelte';
+  import { createProgressiveList } from '#lib/client/utils/progressiveList.ts';
   import {
     getArrAppMetadata,
     isArrAppType,
     type ArrAppType,
     type ArrConditionTargetType,
-  } from '$shared/arr/capabilities.ts';
+  } from '#shared/arr/capabilities.ts';
 
   export let formats: CustomFormatTableRow[];
   export let sources: SourceRef[] = [];

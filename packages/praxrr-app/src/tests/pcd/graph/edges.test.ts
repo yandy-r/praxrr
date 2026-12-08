@@ -1,7 +1,7 @@
 import { assert, assertEquals } from '@std/assert';
 import { Kysely } from 'kysely';
-import type { PCDCache } from '$pcd/index.ts';
-import { getAllEdges, getIncomingEdges, getOutgoingEdges } from '$pcd/graph/edges.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { getAllEdges, getIncomingEdges, getOutgoingEdges } from '#pcd/graph/edges.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
 // Edge-catalog coverage for the E1-E4 families the reviewer flagged as error-prone:

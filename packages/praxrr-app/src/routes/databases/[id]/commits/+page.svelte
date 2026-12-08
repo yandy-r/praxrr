@@ -1,13 +1,13 @@
 <script lang="ts">
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import type { Column } from '$ui/table/types';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import type { Column } from '#ui/table/types.ts';
   import { afterNavigate } from '$app/navigation';
   import { ExternalLink, FileText } from 'lucide-svelte';
   import type { PageData } from './$types';
-  import type { Commit } from '$utils/git/types';
-  import { parseUTC } from '$shared/utils/dates';
+  import type { Commit } from '#utils/git/types.ts';
+  import { parseUTC } from '#shared/utils/dates.ts';
   import FetchErrorNotice from '../FetchErrorNotice.svelte';
-  import type { GitFetchFailure } from '$utils/git/errors';
+  import type { GitFetchFailure } from '#utils/git/errors.ts';
 
   export let data: PageData;
 

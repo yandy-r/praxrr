@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { ServerLoad } from '@sveltejs/kit';
-import { buildLocallyModifiedLookup, canWriteToBase, pcdManager } from '$pcd/index.ts';
-import * as delayProfileQueries from '$pcd/entities/delayProfiles/index.ts';
+import { buildLocallyModifiedLookup, canWriteToBase, pcdManager } from '#pcd/index.ts';
+import * as delayProfileQueries from '#pcd/entities/delayProfiles/index.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId } = params;

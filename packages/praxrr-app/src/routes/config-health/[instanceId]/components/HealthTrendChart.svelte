@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { components } from '$lib/api/v1.d.ts';
-  import { HEALTH_BAND_LABEL } from '$lib/client/ui/health/healthStatus.ts';
-  import { ATTENTION_THRESHOLD, HEALTHY_THRESHOLD } from '$shared/health/index.ts';
-  import Card from '$ui/card/Card.svelte';
+  import type { components } from '#lib/api/v1.d.ts';
+  import { HEALTH_BAND_LABEL } from '#lib/client/ui/health/healthStatus.ts';
+  import { ATTENTION_THRESHOLD, HEALTHY_THRESHOLD } from '#shared/health/index.ts';
+  import Card from '#ui/card/Card.svelte';
   import TrendPlot from './TrendPlot.svelte';
   import {
     buildTrendChartEngineRules,

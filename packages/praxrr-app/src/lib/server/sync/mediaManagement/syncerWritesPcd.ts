@@ -3,22 +3,22 @@
  * naming writes.
  */
 
-import { getCache, type PCDCache } from '$pcd/index.ts';
+import { getCache, type PCDCache } from '#pcd/index.ts';
 import {
   getLidarrByName as getLidarrNaming,
   getRadarrByName as getRadarrNaming,
   getSonarrByName as getSonarrNaming,
-} from '$pcd/entities/mediaManagement/naming/read.ts';
-import type { LidarrMediaSettingsRow, RadarrMediaSettingsRow, SonarrMediaSettingsRow } from '$shared/pcd/display.ts';
-import { colonReplacementToDb, multiEpisodeStyleToDb } from '$shared/pcd/mediaManagement.ts';
+} from '#pcd/entities/mediaManagement/naming/read.ts';
+import type { LidarrMediaSettingsRow, RadarrMediaSettingsRow, SonarrMediaSettingsRow } from '#shared/pcd/display.ts';
+import { colonReplacementToDb, multiEpisodeStyleToDb } from '#shared/pcd/mediaManagement.ts';
 import type {
   ArrMediaManagementConfig,
   ArrNamingConfig,
   ArrQualityDefinition,
   RadarrNamingConfig,
   SonarrNamingConfig,
-} from '$arr/types.ts';
-import { logger } from '$logger/logger.ts';
+} from '#arr/types.ts';
+import { logger } from '#logger/logger.ts';
 import {
   LIDARR_UNSUPPORTED_FIELD_REASON,
   LIDARR_NAMING_SOURCE_FIELD_REASON,

@@ -2,15 +2,15 @@
   import { onMount } from 'svelte';
   import { enhance } from '$app/forms';
   import { Save, Trash2, Loader2 } from 'lucide-svelte';
-  import { alertStore } from '$alerts/store';
-  import { isDirty, initEdit, initCreate, update, current, clear, markClean } from '$lib/client/stores/dirty';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import type { TrashGuideSourceResponse } from '$lib/server/trashguide/manager.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { isDirty, initEdit, initCreate, update, current, clear, markClean } from '#lib/client/stores/dirty.ts';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import type { TrashGuideSourceResponse } from '#lib/server/trashguide/manager.ts';
 
   export let mode: 'create' | 'edit';
   export let source: TrashGuideSourceResponse | undefined = undefined;

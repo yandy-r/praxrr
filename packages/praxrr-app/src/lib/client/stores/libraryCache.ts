@@ -4,7 +4,7 @@
  */
 
 import { get, writable } from 'svelte/store';
-import type { LidarrLibraryItem, RadarrLibraryItem, SonarrLibraryItem } from '$utils/arr/types.ts';
+import type { LidarrLibraryItem, RadarrLibraryItem, SonarrLibraryItem } from '#utils/arr/types.ts';
 
 type LibraryCacheSortDirection = 'asc' | 'desc';
 

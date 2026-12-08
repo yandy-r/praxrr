@@ -1,10 +1,10 @@
-import type { OrderedItem, QualityDefinitionEntry } from '$shared/pcd/display.ts';
+import type { OrderedItem, QualityDefinitionEntry } from '#shared/pcd/display.ts';
 import type {
   PortableCustomFormatScore,
   PortableQualityDefinitions,
   PortableQualityProfile,
-} from '$shared/pcd/portable.ts';
-import { getLanguageForProfile, getQuality, mapQualityName } from '$sync/mappings.ts';
+} from '#shared/pcd/portable.ts';
+import { getLanguageForProfile, getQuality, mapQualityName } from '#sync/mappings.ts';
 import type {
   TrashGuideCustomFormatEntity,
   TrashGuideQualityProfileEntity,

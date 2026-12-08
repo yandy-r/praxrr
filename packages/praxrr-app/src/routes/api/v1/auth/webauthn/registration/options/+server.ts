@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { config } from '$config';
-import { isOidcUser } from '$db/queries/users.ts';
+import { config } from '#config';
+import { isOidcUser } from '#db/queries/users.ts';
 import { generateRegistrationOptions } from '@simplewebauthn/server';
 import type { AuthenticatorTransport } from '@simplewebauthn/server';
-import { resolveWebAuthnRp } from '$lib/server/webauthn/rp.ts';
-import { webauthnChallengesQueries } from '$db/queries/webauthnChallenges.ts';
-import { webauthnCredentialsQueries } from '$db/queries/webauthnCredentials.ts';
-import { logger } from '$logger/logger.ts';
+import { resolveWebAuthnRp } from '#lib/server/webauthn/rp.ts';
+import { webauthnChallengesQueries } from '#db/queries/webauthnChallenges.ts';
+import { webauthnCredentialsQueries } from '#db/queries/webauthnCredentials.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 

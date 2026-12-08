@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { arrInstancesQueries, type ArrInstance, type ArrInstanceSource } from '$db/queries/arrInstances.ts';
-import { deleteArrInstance, ENV_MANAGED_DELETE_ERROR } from '$arr/deleteInstance.ts';
-import { buildEnvInstanceDeclarationMatcher } from '$arr/envInstances.ts';
-import { logger } from '$logger/logger.ts';
+import { arrInstancesQueries, type ArrInstance, type ArrInstanceSource } from '#db/queries/arrInstances.ts';
+import { deleteArrInstance, ENV_MANAGED_DELETE_ERROR } from '#arr/deleteInstance.ts';
+import { buildEnvInstanceDeclarationMatcher } from '#arr/envInstances.ts';
+import { logger } from '#logger/logger.ts';
 
 type ArrInstanceListItem = ArrInstance & {
   source: ArrInstanceSource;

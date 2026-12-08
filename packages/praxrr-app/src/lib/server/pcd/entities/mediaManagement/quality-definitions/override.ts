@@ -1,15 +1,15 @@
-import { getCache } from '$pcd/index.ts';
-import type { PCDCache, WriteResult } from '$pcd/index.ts';
-import type { QualityDefinitionEntry } from '$shared/pcd/display.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
+import { getCache } from '#pcd/index.ts';
+import type { PCDCache, WriteResult } from '#pcd/index.ts';
+import type { QualityDefinitionEntry } from '#shared/pcd/display.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
 import { getLidarrByName, getRadarrByName, getSonarrByName } from './read.ts';
 import {
   updateLidarrQualityDefinitions,
   updateRadarrQualityDefinitions,
   updateSonarrQualityDefinitions,
 } from './update.ts';
-import type { StoredDesiredState, StoredOpMetadata } from '$pcd/conflicts/overrideUtils.ts';
-import { followRenameChain, getDesiredTo } from '$pcd/conflicts/overrideUtils.ts';
+import type { StoredDesiredState, StoredOpMetadata } from '#pcd/conflicts/overrideUtils.ts';
+import { followRenameChain, getDesiredTo } from '#pcd/conflicts/overrideUtils.ts';
 
 type QdTable = 'radarr_quality_definitions' | 'sonarr_quality_definitions' | 'lidarr_quality_definitions';
 

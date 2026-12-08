@@ -2,32 +2,32 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
-import { pluginRegistryQueries, type PluginRegistryRecord } from '$db/queries/pluginRegistry.ts';
-import { withPluginsFeature } from '$server/plugins/index.ts';
-import { redactSecrets } from '$lib/server/mcp/redact.ts';
-import { toMcpDatabase, toMcpInstance } from '$lib/server/mcp/mappers.ts';
-import { toToolResult } from '$lib/server/mcp/serialize.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
+import { pluginRegistryQueries, type PluginRegistryRecord } from '#db/queries/pluginRegistry.ts';
+import { withPluginsFeature } from '#server/plugins/index.ts';
+import { redactSecrets } from '#lib/server/mcp/redact.ts';
+import { toMcpDatabase, toMcpInstance } from '#lib/server/mcp/mappers.ts';
+import { toToolResult } from '#lib/server/mcp/serialize.ts';
 import {
   createDnsTransportResolver,
   overrideDnsTransportResolverForTest,
   type DnsRecordType,
   type DnsTransportResolver,
-} from '$lib/server/security/dnsTransport.ts';
-import type { SecurityPostureSummaryResponse, WireDnsTransportEvidence } from '$lib/server/security/responses.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import type { PluginManifest } from '$shared/plugins/index.ts';
+} from '#lib/server/security/dnsTransport.ts';
+import type { SecurityPostureSummaryResponse, WireDnsTransportEvidence } from '#lib/server/security/responses.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import type { PluginManifest } from '#shared/plugins/index.ts';
 import { DELETE, GET, POST } from '../../routes/api/v1/mcp/+server.ts';
-import { dispatch } from '$lib/server/mcp/dispatch.ts';
-import type { AuthPrincipal } from '$auth/principal.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
+import { dispatch } from '#lib/server/mcp/dispatch.ts';
+import type { AuthPrincipal } from '#auth/principal.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
 
 type PostEvent = Parameters<typeof POST>[0];
 

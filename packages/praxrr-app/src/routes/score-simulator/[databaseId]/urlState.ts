@@ -1,4 +1,4 @@
-import { copyUsingExecCommand, createUrl, fromBase64, getNonEmptyParam, toBase64 } from '$lib/client/utils/urlState.ts';
+import { copyUsingExecCommand, createUrl, fromBase64, getNonEmptyParam, toBase64 } from '#lib/client/utils/urlState.ts';
 import { createScoreOverrideEntry, type PresetCategory, type ScoreOverrideMap } from './helpers.ts';
 
 const VALID_MEDIA_TYPES = new Set<PresetCategory>(['movie', 'series', 'anime']);

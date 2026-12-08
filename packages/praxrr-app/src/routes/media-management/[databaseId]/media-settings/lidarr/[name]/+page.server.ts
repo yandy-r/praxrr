@@ -1,16 +1,16 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import { getLidarrByName } from '$pcd/entities/mediaManagement/media-settings/read.ts';
-import { updateLidarrMediaSettings } from '$pcd/entities/mediaManagement/media-settings/update.ts';
-import { removeLidarrMediaSettings } from '$pcd/entities/mediaManagement/media-settings/index.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import { getLidarrByName } from '#pcd/entities/mediaManagement/media-settings/read.ts';
+import { updateLidarrMediaSettings } from '#pcd/entities/mediaManagement/media-settings/update.ts';
+import { removeLidarrMediaSettings } from '#pcd/entities/mediaManagement/media-settings/index.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { resolveByRouteName } from '../../../resolveByRouteName.ts';
-import type { PropersRepacks } from '$shared/pcd/mediaManagement.ts';
-import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
-import { MEDIA_SETTINGS_KEYS } from '$shared/disclosure/sectionKeys.ts';
+import type { PropersRepacks } from '#shared/pcd/mediaManagement.ts';
+import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
+import { MEDIA_SETTINGS_KEYS } from '#shared/disclosure/sectionKeys.ts';
 
 export const load: ServerLoad = async ({ params, parent, locals }) => {
   const { databaseId, name } = params;

@@ -1,11 +1,11 @@
 <script lang="ts">
   import { Check } from 'lucide-svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import Score from '$ui/arr/Score.svelte';
-  import CustomFormatBadge from '$ui/arr/CustomFormatBadge.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { Column } from '$ui/table/types';
-  import type { SonarrEpisodeItem } from '$utils/arr/types.ts';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import Score from '#ui/arr/Score.svelte';
+  import CustomFormatBadge from '#ui/arr/CustomFormatBadge.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { SonarrEpisodeItem } from '#utils/arr/types.ts';
 
   export let episodes: SonarrEpisodeItem[];
 

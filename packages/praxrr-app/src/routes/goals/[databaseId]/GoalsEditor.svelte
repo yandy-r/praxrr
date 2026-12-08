@@ -3,11 +3,11 @@
   import { goto } from '$app/navigation';
   import { browser } from '$app/env';
   import { Sliders, Check } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import EmptyState from '$ui/state/EmptyState.svelte';
-  import GeneratedConfig from '$ui/goals/GeneratedConfig.svelte';
-  import { alertStore } from '$alerts/store';
-  import type { components } from '$api/v1.d.ts';
+  import Card from '#ui/card/Card.svelte';
+  import EmptyState from '#ui/state/EmptyState.svelte';
+  import GeneratedConfig from '#ui/goals/GeneratedConfig.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import type { components } from '#api/v1.d.ts';
   import type { PageData } from './$types';
 
   type GoalPreset = components['schemas']['GoalPreset'];

@@ -1,4 +1,4 @@
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import { db } from './db.ts';
 
 // Static imports for all migrations

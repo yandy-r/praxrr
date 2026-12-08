@@ -10,8 +10,8 @@
  * sibling-app blur.
  */
 
-import { notify, createEmbed, Colors, getInstanceIcon } from '$notifications/builder.ts';
-import { NotificationTypes, type NotificationContext } from '$notifications/types.ts';
+import { notify, createEmbed, Colors, getInstanceIcon } from '#notifications/builder.ts';
+import { NotificationTypes, type NotificationContext } from '#notifications/types.ts';
 import type { CanaryInstanceResult, CanaryRolloutDetail } from './types.ts';
 
 const MAX_EMBED_RESULT_LINES = 10;

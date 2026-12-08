@@ -1,17 +1,17 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { Copy, RefreshCw, Filter, ChevronLeft, ChevronRight, Rows3 } from 'lucide-svelte';
-  import { alertStore } from '$alerts/store';
-  import Table from '$ui/table/Table.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import type { Column } from '$ui/table/types';
-  import { getPersistentSearchStore, type SearchStore } from '$lib/client/stores/search';
+  import { alertStore } from '#alerts/store.ts';
+  import Table from '#ui/table/Table.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import { getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

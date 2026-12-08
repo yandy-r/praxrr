@@ -4,7 +4,7 @@
  * PURE, client+server-safe: no `Deno.env`, no I/O, no server-only imports, no `Date`/`Math.random`.
  * The single authoritative encoding of the `loopback` / `private` CIDR sets lives here; the prefix
  * heuristics in `network.ts` (`isLocalAddress`) and `checks.ts` (`classifyHost`) stay untouched this
- * issue, guarded against drift by a cross-check test. `$shared/security/ip.ts` owns the shared real
+ * issue, guarded against drift by a cross-check test. `#shared/security/ip.ts` owns the shared real
  * bitwise CIDR math: IPv4 as an unsigned 32-bit integer, IPv6 as a 128-bit `bigint`.
  *
  * `parseTrustedProxy` NEVER throws: a malformed or empty token can only ever remove trust, never add it.

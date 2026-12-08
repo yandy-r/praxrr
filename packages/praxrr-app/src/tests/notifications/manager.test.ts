@@ -1,17 +1,17 @@
 import { assert, assertEquals, assertExists, assertRejects } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { notificationHistoryQueries } from '$db/queries/notificationHistory.ts';
-import { notificationServicesQueries } from '$db/queries/notificationServices.ts';
-import { NotificationManager } from '$notifications/NotificationManager.ts';
-import { DiscordNotifier } from '$notifications/notifiers/discord/DiscordNotifier.ts';
-import { type DiscordConfig, type Notification, NotificationTypes, type DeliveryResult } from '$notifications/types.ts';
-import { deliveryTiming, NotificationDeliveryError } from '$notifications/base/delivery.ts';
-import { notifications } from '$notifications/definitions/index.ts';
-import type { UpgradeJobLog } from '$lib/server/upgrades/types.ts';
-import type { RenameJobLog } from '$lib/server/rename/types.ts';
-import { groupNotificationTypesByCategory, notificationTypes } from '$shared/notifications/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { notificationHistoryQueries } from '#db/queries/notificationHistory.ts';
+import { notificationServicesQueries } from '#db/queries/notificationServices.ts';
+import { NotificationManager } from '#notifications/NotificationManager.ts';
+import { DiscordNotifier } from '#notifications/notifiers/discord/DiscordNotifier.ts';
+import { type DiscordConfig, type Notification, NotificationTypes, type DeliveryResult } from '#notifications/types.ts';
+import { deliveryTiming, NotificationDeliveryError } from '#notifications/base/delivery.ts';
+import { notifications } from '#notifications/definitions/index.ts';
+import type { UpgradeJobLog } from '#lib/server/upgrades/types.ts';
+import type { RenameJobLog } from '#lib/server/rename/types.ts';
+import { groupNotificationTypesByCategory, notificationTypes } from '#shared/notifications/types.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file, run the full migration chain, invoke the test,

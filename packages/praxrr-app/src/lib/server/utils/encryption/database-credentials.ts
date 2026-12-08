@@ -1,6 +1,6 @@
-import { decryptArrInstanceApiKey, encryptArrInstanceApiKey } from '$server/utils/encryption/arr-credentials.ts';
-import { databaseInstanceCredentialsQueries } from '$db/queries/databaseInstanceCredentials.ts';
-import { db } from '$db/db.ts';
+import { decryptArrInstanceApiKey, encryptArrInstanceApiKey } from '#server/utils/encryption/arr-credentials.ts';
+import { databaseInstanceCredentialsQueries } from '#db/queries/databaseInstanceCredentials.ts';
+import { db } from '#db/db.ts';
 
 interface DatabaseCredentialEnvelope {
   keyVersion: string;

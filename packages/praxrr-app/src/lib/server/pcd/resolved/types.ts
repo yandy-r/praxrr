@@ -7,7 +7,7 @@
  * from.
  */
 
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import type {
   PortableCustomFormat,
   PortableDelayProfile,
@@ -21,7 +21,7 @@ import type {
   PortableRadarrNaming,
   PortableRegularExpression,
   PortableSonarrNaming,
-} from '$shared/pcd/portable.ts';
+} from '#shared/pcd/portable.ts';
 
 /** Entity types with a single shared shape regardless of arr_type. */
 export type ArrAgnosticEntityType = 'delayProfile' | 'regularExpression' | 'customFormat' | 'qualityProfile';

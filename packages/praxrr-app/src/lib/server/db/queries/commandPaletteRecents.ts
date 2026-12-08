@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import { sanitizeCommandPaletteRecents, type CommandPaletteRecent } from '$shared/search/recents.ts';
+import { sanitizeCommandPaletteRecents, type CommandPaletteRecent } from '#shared/search/recents.ts';
 
 interface CommandPaletteRecentsRow {
   recents_json: string;

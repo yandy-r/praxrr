@@ -14,7 +14,7 @@
  * explicit `arr_type` with no sibling fallback.
  */
 
-import type { PCDCache } from '$pcd/database/cache.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
 import { getCustomFormatDependentScores, getRegularExpressionDependentConditions } from './references.ts';
 import type { GraphArrType, GraphEdge, NodeRef } from './types.ts';
 

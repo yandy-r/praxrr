@@ -1,26 +1,26 @@
 import type { JobHandler, JobHandlerResult } from '../queueTypes.ts';
-import { type ArrInstance, arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries, type ReviewedSyncClaim } from '$db/queries/arrSync.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { publishDriftRowUpdated } from '$lib/server/events/publish.ts';
-import type { DriftRemediationLink } from '$sync/drift/types.ts';
-import { type ArrInstanceReviewClient, getArrInstanceReviewClient } from '$arr/arrInstanceClients.ts';
-import { detectAndRecordArrVersion } from '$arr/instanceCompatibility.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import type { ArrType } from '$arr/types.ts';
-import type { BaseSyncer, SectionType } from '$lib/server/sync/types.ts';
-import { getSection } from '$lib/server/sync/registry.ts';
-import { snapshotService } from '$pcd/snapshots/service.ts';
-import { recordSyncHistory } from '$sync/syncHistory/record.ts';
-import { generatePreview, type GeneratePreviewWithReviewContextResult } from '$sync/preview/orchestrator.ts';
+import { type ArrInstance, arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries, type ReviewedSyncClaim } from '#db/queries/arrSync.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { publishDriftRowUpdated } from '#lib/server/events/publish.ts';
+import type { DriftRemediationLink } from '#sync/drift/types.ts';
+import { type ArrInstanceReviewClient, getArrInstanceReviewClient } from '#arr/arrInstanceClients.ts';
+import { detectAndRecordArrVersion } from '#arr/instanceCompatibility.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { ArrType } from '#arr/types.ts';
+import type { BaseSyncer, SectionType } from '#lib/server/sync/types.ts';
+import { getSection } from '#lib/server/sync/registry.ts';
+import { snapshotService } from '#pcd/snapshots/service.ts';
+import { recordSyncHistory } from '#sync/syncHistory/record.ts';
+import { generatePreview, type GeneratePreviewWithReviewContextResult } from '#sync/preview/orchestrator.ts';
 import type {
   SyncPreviewEvidenceClass,
   SyncPreviewPreparedExecutionContext,
   SyncPreviewReviewBinding,
   SyncPreviewReviewInvalidationReason,
-} from '$sync/preview/types.ts';
-import type { SyncPreviewSection } from '$sync/syncHistory/types.ts';
-import type { SyncEntityOutcome } from '$sync/types.ts';
+} from '#sync/preview/types.ts';
+import type { SyncPreviewSection } from '#sync/syncHistory/types.ts';
+import type { SyncEntityOutcome } from '#sync/types.ts';
 
 /**
  * An arr-sync run's result: the job status plus the confirmed per-entity outcomes and the

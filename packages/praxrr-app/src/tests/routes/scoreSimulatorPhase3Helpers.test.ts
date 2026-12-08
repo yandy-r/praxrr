@@ -7,7 +7,7 @@ import {
   createScoreOverrideEntry,
   resolveThresholdWithOverrides,
 } from '../../routes/score-simulator/[databaseId]/helpers.ts';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 
 type SimulateProfileScore = components['schemas']['SimulateProfileScore'];
 type SimulateReleaseResult = components['schemas']['SimulateReleaseResult'];

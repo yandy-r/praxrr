@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import { Save, Check } from 'lucide-svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
   import type { BackupSettings } from './types';
 
   export let settings: BackupSettings;

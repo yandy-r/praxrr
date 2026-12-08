@@ -26,7 +26,7 @@ import {
   verifyIdTokenSignature,
   type IdTokenClaims,
   type OidcDiscoveryEndpoints,
-} from '$auth/oidc.ts';
+} from '#auth/oidc.ts';
 import { GET as oidcLoginGet } from '../../../../routes/auth/oidc/login/+server.ts';
 import {
   TEST_CLIENT_ID,

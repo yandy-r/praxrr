@@ -1,6 +1,6 @@
 import { redirect, error } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { config } from '$config';
+import { config } from '#config';
 import {
   getDiscoveryDocument,
   exchangeCode,
@@ -8,16 +8,16 @@ import {
   verifyIdToken,
   verifyIdTokenNonce,
   verifyIdTokenSignature,
-} from '$auth/oidc.ts';
-import { evaluateOidcAllowlist } from '$auth/oidcAllowlist.ts';
-import { usersQueries, isOidcUser, OidcIdentityConflictError } from '$db/queries/users.ts';
-import { sessionsQueries } from '$db/queries/sessions.ts';
-import { authSettingsQueries } from '$db/queries/authSettings.ts';
-import { getClientIp } from '$auth/network.ts';
-import { parseUserAgent } from '$auth/userAgent.ts';
-import { sessionCookieOptions } from '$auth/sessionCookie.ts';
-import { oidcFlowCookieOptions } from '$auth/oidcFlowCookie.ts';
-import { logger } from '$logger/logger.ts';
+} from '#auth/oidc.ts';
+import { evaluateOidcAllowlist } from '#auth/oidcAllowlist.ts';
+import { usersQueries, isOidcUser, OidcIdentityConflictError } from '#db/queries/users.ts';
+import { sessionsQueries } from '#db/queries/sessions.ts';
+import { authSettingsQueries } from '#db/queries/authSettings.ts';
+import { getClientIp } from '#auth/network.ts';
+import { parseUserAgent } from '#auth/userAgent.ts';
+import { sessionCookieOptions } from '#auth/sessionCookie.ts';
+import { oidcFlowCookieOptions } from '#auth/oidcFlowCookie.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * GET /auth/oidc/callback

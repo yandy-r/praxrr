@@ -2,18 +2,18 @@
  * Quality definitions update operations
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { type OperationLayer, writeOperation } from '$pcd/index.ts';
-import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
-import type { QualityDefinitionEntry, QualityDefinitionsConfig } from '$shared/pcd/display.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import { getQualityDefinitionsStorage } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { type OperationLayer, writeOperation } from '#pcd/index.ts';
+import { findNameConflict } from '#pcd/entities/nameUniqueness.ts';
+import type { QualityDefinitionEntry, QualityDefinitionsConfig } from '#shared/pcd/display.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import { getQualityDefinitionsStorage } from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
 import {
   createBadRequestError,
   ensureMappedEntries,
   ensureUniqueEntries,
   type QualityDefinitionsType,
-} from '$pcd/entities/mediaManagement/quality-definitions/create.ts';
+} from '#pcd/entities/mediaManagement/quality-definitions/create.ts';
 
 interface UpdateQualityDefinitionsInput {
   name: string;

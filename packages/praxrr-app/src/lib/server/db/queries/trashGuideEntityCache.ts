@@ -4,8 +4,8 @@ import {
   parseTrashGuideSourceArrType,
   type TrashGuideEntityType,
   type TrashGuideSourceArrType,
-} from '$shared/trashguide/types.ts';
-import { normalizeTrashId } from '$trashguide/ids.ts';
+} from '#shared/trashguide/types.ts';
+import { normalizeTrashId } from '#trashguide/ids.ts';
 
 interface TrashGuideEntityCacheRow {
   id: number;

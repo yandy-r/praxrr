@@ -9,7 +9,7 @@
  * feed.
  */
 
-import { parseDateBound } from '$sync/syncHistory/filters.ts';
+import { parseDateBound } from '#sync/syncHistory/filters.ts';
 import { TimelineHttpError } from './errors.ts';
 import type { TimelineArrType, TimelineFilters, TimelineScopeKind, TimelineSource, TimelineStatus } from './types.ts';
 

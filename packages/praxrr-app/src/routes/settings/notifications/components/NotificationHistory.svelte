@@ -1,12 +1,12 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import { Bell, CheckCircle, Loader2, RotateCw, XCircle } from 'lucide-svelte';
-  import { parseUTC } from '$shared/utils/dates';
-  import type { NotificationHistoryRecord } from '$db/queries/notificationHistory.ts';
-  import Table from '$ui/table/Table.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { Column } from '$ui/table/types';
+  import { parseUTC } from '#shared/utils/dates.ts';
+  import type { NotificationHistoryRecord } from '#db/queries/notificationHistory.ts';
+  import Table from '#ui/table/Table.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { Column } from '#ui/table/types.ts';
 
   export let history: NotificationHistoryRecord[];
   export let services: Array<{ id: string; name: string }>;

@@ -1,14 +1,14 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { tick, onMount } from 'svelte';
-  import { alertStore } from '$alerts/store';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import MarkdownInput from '$ui/form/MarkdownInput.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import MarkdownInput from '#ui/form/MarkdownInput.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
   import { Trash2, Loader2, Save, X } from 'lucide-svelte';
-  import { isDirty, initEdit, initCreate, update, clear, markClean } from '$lib/client/stores/dirty';
+  import { isDirty, initEdit, initCreate, update, clear, markClean } from '#lib/client/stores/dirty.ts';
 
   // Props
   export let mode: 'create' | 'edit';

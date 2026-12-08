@@ -2,8 +2,8 @@
  * Quality profile qualities queries
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { QualitiesPageData, OrderedItem, QualitiesGroup } from '$shared/pcd/display.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { QualitiesPageData, OrderedItem, QualitiesGroup } from '#shared/pcd/display.ts';
 
 /**
  * Get quality profile qualities data

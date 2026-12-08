@@ -1,6 +1,6 @@
 import { stringify as stringifyYaml } from '@std/yaml';
-import type { PortableMigrationMetadata } from '$shared/pcd/portable.ts';
-import { validatePortableMigrationMetadata } from '$shared/pcd/portable.ts';
+import type { PortableMigrationMetadata } from '#shared/pcd/portable.ts';
+import { validatePortableMigrationMetadata } from '#shared/pcd/portable.ts';
 
 interface JsonLikeRecord {
   [key: string]: JsonLikeValue;

@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { syncHistoryQueries, type SyncHistoryDetail, type SyncHistoryFilters } from '$db/queries/syncHistory.ts';
-import { parseDateBound } from '$sync/syncHistory/filters.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { logger } from '$logger/logger.ts';
-import { escapeCsvCell } from '$utils/export/csv.ts';
+import { syncHistoryQueries, type SyncHistoryDetail, type SyncHistoryFilters } from '#db/queries/syncHistory.ts';
+import { parseDateBound } from '#sync/syncHistory/filters.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { logger } from '#logger/logger.ts';
+import { escapeCsvCell } from '#utils/export/csv.ts';
 
 type ErrorResponse = { error: string };
 

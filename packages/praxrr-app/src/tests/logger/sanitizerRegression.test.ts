@@ -7,12 +7,12 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { sanitizeLogMeta } from '$logger/sanitizer.ts';
-import { HttpError } from '$http/types.ts';
+import { sanitizeLogMeta } from '#logger/sanitizer.ts';
+import { HttpError } from '#http/types.ts';
 
 // Loaded at module scope: logger.ts transitively loads a native SQLite library, which Deno's leak
 // sanitizer reports as a leak when first imported inside a test body.
-const { Logger } = await import('$logger/logger.ts');
+const { Logger } = await import('#logger/logger.ts');
 
 Deno.test('sanitizeLogMeta strips a 32-hex Arr-key-shaped value anywhere it appears', () => {
   const key = 'deadbeefdeadbeefdeadbeefdeadbeef';

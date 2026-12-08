@@ -23,8 +23,8 @@ import type {
   PortableRadarrNaming,
   PortableRegularExpression,
   PortableSonarrNaming,
-} from '$shared/pcd/portable.ts';
-import type { ArrAppType } from '$shared/arr/capabilities.ts';
+} from '#shared/pcd/portable.ts';
+import type { ArrAppType } from '#shared/arr/capabilities.ts';
 import type { ResolvedEntityPayload, ResolvedEntityType } from '../types.ts';
 
 /** One serializer-emitted leaf: its diff path + the SQLite cell that backs it. */

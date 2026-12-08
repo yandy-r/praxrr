@@ -2,16 +2,16 @@
  * Naming read operations (list and get)
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { LidarrNamingRow, NamingListItem, RadarrNamingRow, SonarrNamingRow } from '$shared/pcd/display.ts';
-import { colonReplacementFromDb, multiEpisodeStyleFromDb } from '$shared/pcd/mediaManagement.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { LidarrNamingRow, NamingListItem, RadarrNamingRow, SonarrNamingRow } from '#shared/pcd/display.ts';
+import { colonReplacementFromDb, multiEpisodeStyleFromDb } from '#shared/pcd/mediaManagement.ts';
 import type {
   ArrAppType,
   LidarrNamingTable,
   PCDDatabase,
   RadarrNamingTable,
   SonarrNamingTable,
-} from '$shared/pcd/types.ts';
+} from '#shared/pcd/types.ts';
 import { LIDARR_NAMING_TABLE, RADARR_NAMING_TABLE, SONARR_NAMING_TABLE } from './constants.ts';
 import type { Selectable } from 'kysely';
 import { sql } from 'kysely';

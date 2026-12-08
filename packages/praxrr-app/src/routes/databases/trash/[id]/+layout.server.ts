@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { trashGuideManager, type TrashGuideSourceResponse } from '$lib/server/trashguide/manager.ts';
-import { TrashGuideSourceNotFoundError } from '$lib/server/trashguide/manager.ts';
+import { trashGuideManager, type TrashGuideSourceResponse } from '#lib/server/trashguide/manager.ts';
+import { TrashGuideSourceNotFoundError } from '#lib/server/trashguide/manager.ts';
 
 export const load: LayoutServerLoad = ({ params }): { source: TrashGuideSourceResponse } => {
   const id = parseInt(params.id || '', 10);

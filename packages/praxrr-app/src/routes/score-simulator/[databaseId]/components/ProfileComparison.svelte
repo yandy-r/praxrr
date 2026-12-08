@@ -1,11 +1,11 @@
 <script lang="ts">
   import { createEventDispatcher, tick } from 'svelte';
   import { ChevronDown, X } from 'lucide-svelte';
-  import { clickOutside } from '$lib/client/utils/clickOutside';
-  import { focusOutside } from '$lib/client/utils/focusOutside';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
+  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
+  import { focusOutside } from '#lib/client/utils/focusOutside.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
   import type { SimulatorProfileOption } from '../helpers.ts';
 
   interface ProfileComparisonEvents {

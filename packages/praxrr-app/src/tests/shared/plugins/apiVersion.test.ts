@@ -7,7 +7,7 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { PLUGIN_API_VERSION, SUPPORTED_PLUGIN_API_VERSIONS, validatePluginManifest } from '$shared/plugins/index.ts';
+import { PLUGIN_API_VERSION, SUPPORTED_PLUGIN_API_VERSIONS, validatePluginManifest } from '#shared/plugins/index.ts';
 
 /** A well-formed manifest whose apiVersion can be overridden per case. */
 function manifestWithApiVersion(apiVersion: string): Record<string, unknown> {

@@ -1,15 +1,15 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '$jobs/scheduleUtils.ts';
+import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '#jobs/scheduleUtils.ts';
 import {
   trashGuideManager,
   TrashGuideSourceConflictError,
   TrashGuideSourceNotFoundError,
   TrashGuideSourceValidationError,
   type TrashGuideSourceUpdateInput,
-} from '$lib/server/trashguide/manager.ts';
-import { TrashGuideFetcherError } from '$lib/server/trashguide/types.ts';
-import { TrashGuideTransformError } from '$lib/server/trashguide/transformer.ts';
+} from '#lib/server/trashguide/manager.ts';
+import { TrashGuideFetcherError } from '#lib/server/trashguide/types.ts';
+import { TrashGuideTransformError } from '#lib/server/trashguide/transformer.ts';
 import {
   logTrashGuideRouteError,
   parseOptionalNonEmptyString,

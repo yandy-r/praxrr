@@ -11,8 +11,8 @@
  */
 
 import type { RequestEvent } from '@sveltejs/kit';
-import { hasScope, type ApiTokenScope } from '$shared/auth/apiTokenScopes.ts';
-import { logger } from '$logger/logger.ts';
+import { hasScope, type ApiTokenScope } from '#shared/auth/apiTokenScopes.ts';
+import { logger } from '#logger/logger.ts';
 import type { AuthPrincipal } from './principal.ts';
 
 const SEGMENT = '[^/]+';

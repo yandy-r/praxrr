@@ -15,8 +15,8 @@
   import { slide } from 'svelte/transition';
   import { quintOut } from 'svelte/easing';
   import { ChevronDown } from 'lucide-svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import type { UiPreferenceMode } from '$shared/disclosure/sectionKeys.ts';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import type { UiPreferenceMode } from '#shared/disclosure/sectionKeys.ts';
 
   export let sectionId: string = '';
   export let sectionTitle = 'Advanced settings';

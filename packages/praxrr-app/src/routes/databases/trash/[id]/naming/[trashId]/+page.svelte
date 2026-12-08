@@ -2,8 +2,8 @@
   import DetailHeader from '../../components/DetailHeader.svelte';
   import DetailCard from '../../components/DetailCard.svelte';
   import DetailField from '../../components/DetailField.svelte';
-  import CodeBlock from '$ui/display/CodeBlock.svelte';
-  import { page } from '$stores/page';
+  import CodeBlock from '#ui/display/CodeBlock.svelte';
+  import { page } from '#stores/page.ts';
 
   $: source = $page.data.source;
   $: entity = $page.data.entity;

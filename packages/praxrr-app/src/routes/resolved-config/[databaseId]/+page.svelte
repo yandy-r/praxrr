@@ -3,7 +3,7 @@
   import type { ComponentType, SvelteComponent } from 'svelte';
   import { goto } from '$app/navigation';
   import { browser } from '$app/env';
-  import type { components } from '$api/v1.d.ts';
+  import type { components } from '#api/v1.d.ts';
   import ResolvedStatePanel from './ResolvedStatePanel.svelte';
   import LiveDiffPanel from './LiveDiffPanel.svelte';
   import CrossInstanceGrid from './CrossInstanceGrid.svelte';

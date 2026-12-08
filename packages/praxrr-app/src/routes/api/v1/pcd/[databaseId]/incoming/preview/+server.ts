@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { previewIncoming } from '$pcd/incoming/preview.ts';
-import { IncomingPreviewError, incomingPreviewErrorStatus } from '$pcd/incoming/types.ts';
-import { logger } from '$logger/logger.ts';
-import { parsePositiveInteger } from '$http/params.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { previewIncoming } from '#pcd/incoming/preview.ts';
+import { IncomingPreviewError, incomingPreviewErrorStatus } from '#pcd/incoming/types.ts';
+import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 const INCOMING_PREVIEW_MESSAGES = {
   sync_in_progress: 'A sync is currently running for this database; try again once it finishes',

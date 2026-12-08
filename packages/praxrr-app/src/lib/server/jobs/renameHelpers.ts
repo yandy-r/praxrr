@@ -1,5 +1,5 @@
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { publishJobsCancelled } from '$lib/server/events/publish.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { publishJobsCancelled } from '#lib/server/events/publish.ts';
 
 export function cancelQueuedRenameJobs(instanceId: number): void {
   const cancelled = jobQueueQueries.cancelByDedupeKey(`arr.rename:${instanceId}`);

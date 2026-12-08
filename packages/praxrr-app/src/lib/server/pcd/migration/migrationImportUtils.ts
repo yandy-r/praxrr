@@ -1,4 +1,4 @@
-import type { EntityType } from '$shared/pcd/portable.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
 
 export interface MigrationEntityStableIdentity {
   readonly key: string;

@@ -3,7 +3,7 @@ title: Store Patterns & Conventions
 description: 'Client store patterns and conventions: dirty tracking, the alert system, theme/accent, search stores, Tailwind CSS v4 utility conventions, and accessibility helpers.'
 ---
 
-This page documents the client-side store patterns and conventions used across the app. These are modules under `$stores/` (source: `packages/praxrr-app/src/lib/client/stores/`) and the alert system under `$lib/client/alerts/`. Most are module-level singletons; the search store is a factory. Usage examples follow the repo's Svelte 5 convention of plain props and `onclick`/`on:click` handlers rather than runes.
+This page documents the client-side store patterns and conventions used across the app. These are modules under `#stores/` (source: `packages/praxrr-app/src/lib/client/stores/`) and the alert system under `#lib/client/alerts/`. Most are module-level singletons; the search store is a factory. Usage examples follow the repo's Svelte 5 convention of plain props and `onclick`/`on:click` handlers rather than runes.
 
 ## dirty (form dirty-state store)
 
@@ -20,7 +20,7 @@ resetFromServer,
 clear,
 confirmNavigation,
 confirmDiscard,
-cancelDiscard)} from '$stores/dirty';
+cancelDiscard)} from '#stores/dirty';
 ```
 
 | Prop                | Type                                                                     | Default | Required | Description                                                                                                                                      |
@@ -38,7 +38,7 @@ cancelDiscard)} from '$stores/dirty';
 | `cancelDiscard`     | `() => void`                                                             | `—`     | Yes      | User stays on page: closes modal and resolves pending navigation promise with false.                                                             |
 
 ```svelte
-import { isDirty, showModal, initEdit, update, confirmNavigation, confirmDiscard, cancelDiscard } from '$stores/dirty';
+import { isDirty, showModal, initEdit, update, confirmNavigation, confirmDiscard, cancelDiscard } from '#stores/dirty';
 
 initEdit(data.profile);
 $: dirty = $isDirty;
@@ -62,7 +62,7 @@ Notes:
 Global toast/alert queue. `add()` pushes a typed message that auto-dismisses after a resolved duration (an explicit argument, else the user's alert-settings duration). This is the canonical user-feedback mechanism referenced across the app.
 
 ```svelte
-import {alertStore} from '$lib/client/alerts/store';
+import {alertStore} from '#lib/client/alerts/store';
 ```
 
 | Prop        | Type                                                                            | Default | Required | Description                                                                                                                                                                                                     |
@@ -75,7 +75,7 @@ import {alertStore} from '$lib/client/alerts/store';
 | `Alert`     | `interface { id: string; type: AlertType; message: string; duration?: number }` | `—`     | No       | Exported shape of a queued alert.                                                                                                                                                                               |
 
 ```svelte
-import {alertStore} from '$lib/client/alerts/store'; alertStore.add('success', 'Profile
+import {alertStore} from '#lib/client/alerts/store'; alertStore.add('success', 'Profile
 saved'); alertStore.add('error', 'Save failed', 8000); // explicit duration ms const
 id = alertStore.add('info', 'Working...', 0); // 0 = no auto-dismiss alertStore.remove(id);
 ```
@@ -84,7 +84,7 @@ Variants and notes:
 
 - `AlertType`: `success` | `error` | `warning` | `info`.
 - Singleton. The default duration comes from `alertSettingsStore` (5000ms unless the user changed it). A duration of 0 (or negative) disables auto-dismiss.
-- Depends on `$shared/utils/uuid` and `./settings`.
+- Depends on `#shared/utils/uuid` and `./settings`.
 
 ## alertSettingsStore
 
@@ -95,7 +95,7 @@ import {(alertSettingsStore,
 ALERT_POSITIONS,
 AlertPosition,
 AlertSettings,
-DEFAULT_ALERT_SETTINGS)} from '$lib/client/alerts/settings';
+DEFAULT_ALERT_SETTINGS)} from '#lib/client/alerts/settings';
 ```
 
 | Prop                     | Type                                                                                          | Default | Required | Description                                                                                                                      |
@@ -108,7 +108,7 @@ DEFAULT_ALERT_SETTINGS)} from '$lib/client/alerts/settings';
 | `DEFAULT_ALERT_SETTINGS` | `AlertSettings`                                                                               | `—`     | No       | Exported defaults: { position: 'top-center', durationMs: 5000 }.                                                                 |
 
 ```svelte
-import {(alertSettingsStore, ALERT_POSITIONS, DEFAULT_ALERT_SETTINGS)} from '$lib/client/alerts/settings';
+import {(alertSettingsStore, ALERT_POSITIONS, DEFAULT_ALERT_SETTINGS)} from '#lib/client/alerts/settings';
 
 <select
   value={$alertSettingsStore.position}
@@ -133,7 +133,7 @@ Variants and notes:
 Singleton light/dark theme store. Initializes from localStorage (`theme`) or the prefers-color-scheme media query, applies the theme class to `<html>` (using the View Transitions API when available), and persists on toggle.
 
 ```svelte
-import {themeStore} from '$stores/theme';
+import {themeStore} from '#stores/theme';
 ```
 
 | Prop        | Type                                       | Default | Required | Description                                                                                                                                                                               |
@@ -142,7 +142,7 @@ import {themeStore} from '$stores/theme';
 | `toggle`    | `() => void`                               | `—`     | Yes      | Flip between light and dark; applies the class to document.documentElement (via document.startViewTransition when supported) and writes to localStorage (guarded against storage errors). |
 
 ```svelte
-import {themeStore} from '$stores/theme';
+import {themeStore} from '#stores/theme';
 
 <button on:click={themeStore.toggle}>
   {$themeStore === 'dark' ? 'Light mode' : 'Dark mode'}
@@ -159,7 +159,7 @@ Variants and notes:
 Singleton accent-color store. Persists a chosen accent to localStorage (`accent`) and writes the matching Tailwind-shade palette (50–950) to CSS custom properties (`--accent-50` … `--accent-950`) on `<html>`.
 
 ```svelte
-import {(accentStore, accentColors, AccentColor)} from '$stores/accent';
+import {(accentStore, accentColors, AccentColor)} from '#stores/accent';
 ```
 
 | Prop           | Type                                                                               | Default | Required | Description                                                                                                                                                   |
@@ -170,7 +170,7 @@ import {(accentStore, accentColors, AccentColor)} from '$stores/accent';
 | `accentColors` | `{ value: AccentColor; label: string; color: string }[]`                           | `—`     | No       | Exported list of accents with display label and a representative swatch hex (the 600 shade), for building pickers.                                            |
 
 ```svelte
-import { accentStore, accentColors, type AccentColor } from '$stores/accent';
+import { accentStore, accentColors, type AccentColor } from '#stores/accent';
 
 {#each accentColors as opt}
   <button style="background:{opt.color}" class:selected={$accentStore === opt.value}
@@ -189,7 +189,7 @@ Variants and notes:
 Factory for a per-instance search + filter store with debounced query, arbitrary key/value filters, an `isActive` flag, and a generic array filter helper. `getPersistentSearchStore` returns a keyed singleton whose query is mirrored to localStorage.
 
 ```svelte
-import {(createSearchStore, getPersistentSearchStore)} from '$stores/search';
+import {(createSearchStore, getPersistentSearchStore)} from '#stores/search';
 ```
 
 | Prop                         | Type                                                                                                                                          | Default | Required | Description                                                                                                                                                                                                    |
@@ -208,7 +208,7 @@ import {(createSearchStore, getPersistentSearchStore)} from '$stores/search';
 | `SearchStore.filterItems`    | `<T extends object>(items: T[], searchFields: (keyof T)[], additionalFilter?: (item: T, filters: Record<string, unknown>) => boolean) => T[]` | `—`     | Yes      | Filter an array by the current debounced query across searchFields (respecting caseSensitive) plus an optional custom filter predicate; returns items unchanged when the store is inactive.                    |
 
 ```svelte
-import { createSearchStore, getPersistentSearchStore } from '$stores/search';
+import { createSearchStore, getPersistentSearchStore } from '#stores/search';
 
 const search = createSearchStore({ debounceMs: 250 });
 const debouncedQuery = search.debouncedQuery;
@@ -232,7 +232,7 @@ Notes:
 Server-synced store for per-section UI complexity tiers (beginner/intermediate/etc.). It wraps a shared debounced section-sync engine that hydrates from and PATCHes to `/api/v1/complexity-tiers`, tracking interaction counts and tier-suggestion dismissals with optimistic-update auth handling.
 
 ```svelte
-import {(userComplexityTiersStore, getUserComplexityTierSectionStore)} from '$stores/userComplexityTiers';
+import {(userComplexityTiersStore, getUserComplexityTierSectionStore)} from '#stores/userComplexityTiers';
 ```
 
 | Prop                                                | Type                                                                                                                                                                                                                                      | Default | Required | Description                                                                                                                                                                          |
@@ -247,7 +247,7 @@ import {(userComplexityTiersStore, getUserComplexityTierSectionStore)} from '$st
 | `UserComplexityTierSectionStore.cleanup`            | `() => void`                                                                                                                                                                                                                              | `—`     | Yes      | Decrement the section's ref count and tear down shared state when it reaches zero. Call on component destroy.                                                                        |
 
 ```svelte
-import {getUserComplexityTierSectionStore} from '$stores/userComplexityTiers'; import
+import {getUserComplexityTierSectionStore} from '#stores/userComplexityTiers'; import
 {onDestroy} from 'svelte'; const section = getUserComplexityTierSectionStore('quality-profiles',
 'beginner'); const tier = section.tier; const isSyncing = section.isSyncing; onDestroy(section.cleanup);
 
@@ -257,8 +257,8 @@ import {getUserComplexityTierSectionStore} from '$stores/userComplexityTiers'; i
 
 Variants and notes:
 
-- `ComplexityTier` values come from `$shared/complexity/tiers.ts` (`COMPLEXITY_TIERS`); the default tier is `beginner`.
-- Depends on `./sectionDebouncedSync.ts` (`createDebouncedSectionSync`) and `$shared/complexity/tiers.ts`.
+- `ComplexityTier` values come from `#shared/complexity/tiers.ts` (`COMPLEXITY_TIERS`); the default tier is `beginner`.
+- Depends on `./sectionDebouncedSync.ts` (`createDebouncedSectionSync`) and `#shared/complexity/tiers.ts`.
 - Sections are ref-counted and shared by `sectionKey`, so calls with the same key return the same underlying state.
 - `UserComplexityTierRecord`, `UserComplexityTiersStore`, and `UserComplexityTierSectionStore` interfaces are exported; the API layer uses snake_case (`section_key`, `interaction_count`, etc.) mapped to camelCase records.
 
@@ -272,13 +272,13 @@ The stores above integrate with Tailwind CSS v4 through CSS custom properties ra
 
 ## Accessibility helpers
 
-Svelte actions and helpers under `$lib/client/utils/` (source: `packages/praxrr-app/src/lib/client/utils/`) that the shared dialogs, dropdowns, and tooltips use for keyboard and screen-reader support.
+Svelte actions and helpers under `#lib/client/utils/` (source: `packages/praxrr-app/src/lib/client/utils/`) that the shared dialogs, dropdowns, and tooltips use for keyboard and screen-reader support.
 
 ```ts
-import { focusTrap, getTabbable } from '$lib/client/utils/focusTrap';
-import { focusOutside } from '$lib/client/utils/focusOutside';
-import { clickOutside } from '$lib/client/utils/clickOutside';
-import { uniqueId } from '$lib/client/utils/uniqueId';
+import { focusTrap, getTabbable } from '#lib/client/utils/focusTrap';
+import { focusOutside } from '#lib/client/utils/focusOutside';
+import { clickOutside } from '#lib/client/utils/clickOutside';
+import { uniqueId } from '#lib/client/utils/uniqueId';
 ```
 
 | Helper         | Signature                                                                                                     | Description                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -293,8 +293,8 @@ Usage — a custom dialog panel:
 
 ```svelte
 <script>
-  import { focusTrap } from '$lib/client/utils/focusTrap';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import { focusTrap } from '#lib/client/utils/focusTrap';
+  import { uniqueId } from '#lib/client/utils/uniqueId';
 
   export let open = false;
   const titleId = uniqueId('settings-dialog-title');

@@ -4,7 +4,7 @@
  * sections/summary reuse the rollback preview types so `SnapshotDiff` props stay identical.
  */
 
-import type { ConflictStrategy } from '$pcd/conflicts/autoAlign/types.ts';
+import type { ConflictStrategy } from '#pcd/conflicts/autoAlign/types.ts';
 import type { RollbackSection, RollbackSummary } from '../snapshots/rollback/types.ts';
 
 export type { ConflictStrategy, RollbackSection, RollbackSummary };

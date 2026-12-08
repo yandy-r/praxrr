@@ -1,9 +1,9 @@
 import { assert, assertEquals } from '@std/assert';
 import { parse } from '@std/yaml';
-import type { components as AppComponents } from '$api/v1.d.ts';
-import { buildSyncPreviewReviewBinding } from '$sync/preview/reviewBinding.ts';
-import { PREVIEW_STATUS_GENERATING, PREVIEW_STATUS_READY, previewStore } from '$sync/preview/store.ts';
-import type { SyncPreviewResult, SyncPreviewReviewInvalidationReason } from '$sync/preview/types.ts';
+import type { components as AppComponents } from '#api/v1.d.ts';
+import { buildSyncPreviewReviewBinding } from '#sync/preview/reviewBinding.ts';
+import { PREVIEW_STATUS_GENERATING, PREVIEW_STATUS_READY, previewStore } from '#sync/preview/store.ts';
+import type { SyncPreviewResult, SyncPreviewReviewInvalidationReason } from '#sync/preview/types.ts';
 import type { components as PortableComponents } from '../../../../praxrr-api/types.ts';
 import {
   _handleSyncPreviewApplyRequest,

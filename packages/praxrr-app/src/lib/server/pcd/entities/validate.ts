@@ -9,7 +9,7 @@ import {
   type EntityType,
   getLidarrMediaManagementPortableEntry,
   type LidarrMediaManagementPortableEntityType,
-} from '$shared/pcd/portable.ts';
+} from '#shared/pcd/portable.ts';
 
 const VALID_PROTOCOLS = new Set(['prefer_usenet', 'prefer_torrent', 'only_usenet', 'only_torrent']);
 const VALID_COLON_FORMATS = new Set(['delete', 'dash', 'spaceDash', 'spaceDashSpace', 'smart']);

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Check } from 'lucide-svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import type { ProviderDescriptor, ProviderField } from '$shared/notifications/providers';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
+  import type { ProviderDescriptor, ProviderField } from '#shared/notifications/providers.ts';
 
   export let descriptor: ProviderDescriptor;
   export let config: Record<string, unknown> = {};

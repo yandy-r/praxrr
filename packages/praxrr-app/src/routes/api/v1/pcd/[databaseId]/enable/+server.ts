@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { pcdManager, ReenableError } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
-import { schedulePcdSyncForDatabase } from '$jobs/schedule.ts';
-import { parsePositiveInteger } from '$http/params.ts';
+import { pcdManager, ReenableError } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
+import { schedulePcdSyncForDatabase } from '#jobs/schedule.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 /**
  * POST /api/v1/pcd/{databaseId}/enable

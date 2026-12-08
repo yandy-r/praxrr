@@ -11,7 +11,7 @@ import {
   getEmbedSize,
   getFieldCount,
 } from './embedUtils.ts';
-import type { RenameJobLog } from '$lib/server/rename/types.ts';
+import type { RenameJobLog } from '#lib/server/rename/types.ts';
 import type { NotificationContext } from '../types.ts';
 
 interface RenameNotificationParams {

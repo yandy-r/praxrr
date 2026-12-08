@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { getImpact, isNodeKind, pcdManager } from '$pcd/index.ts';
-import type { GraphArrType, ImpactDirection } from '$pcd/index.ts';
+import type { components } from '#api/v1.d.ts';
+import { getImpact, isNodeKind, pcdManager } from '#pcd/index.ts';
+import type { GraphArrType, ImpactDirection } from '#pcd/index.ts';
 import { isGraphArrType, mapGraphErrorToResponse, sanitizeBigInts } from '../../shared.ts';
 
 type GraphImpactResponse = components['schemas']['GraphImpactResponse'];

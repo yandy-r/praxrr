@@ -2,10 +2,10 @@
  * Update quality profile scoring settings
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { writeOperation, type OperationLayer, type WriteResult } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
-import { ARR_APP_TYPES } from '$shared/arr/capabilities.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { writeOperation, type OperationLayer, type WriteResult } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
+import { ARR_APP_TYPES } from '#shared/arr/capabilities.ts';
 import type { CompiledQuery } from 'kysely';
 
 interface CustomFormatScore {

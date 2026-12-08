@@ -4,9 +4,9 @@ import {
   toSourcedNamingListItem,
   toSourcedQualityDefinitionListItem,
   toSourcedQualityProfileRow,
-} from '$trashguide/displayTransform.ts';
-import type { TrashGuideEntityCache } from '$db/queries/trashGuideEntityCache.ts';
-import { logger } from '$logger/logger.ts';
+} from '#trashguide/displayTransform.ts';
+import type { TrashGuideEntityCache } from '#db/queries/trashGuideEntityCache.ts';
+import { logger } from '#logger/logger.ts';
 
 const SOURCE = {
   id: 12,

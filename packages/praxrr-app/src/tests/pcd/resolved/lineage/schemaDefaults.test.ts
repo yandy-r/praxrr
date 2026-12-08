@@ -7,7 +7,7 @@ import {
   parseSchemaDefaults,
   clearSchemaDefaultsCache,
   lookupSchemaDefault,
-} from '$pcd/resolved/lineage/schemaDefaults.ts';
+} from '#pcd/resolved/lineage/schemaDefaults.ts';
 
 const DDL = `
 CREATE TABLE custom_formats (

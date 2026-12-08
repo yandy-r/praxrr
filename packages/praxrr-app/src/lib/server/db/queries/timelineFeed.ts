@@ -1,6 +1,6 @@
 import { db } from '../db.ts';
-import { canaryStatusCaseSql } from '$lib/server/timeline/status.ts';
-import type { TimelineFilters, TimelineSource } from '$lib/server/timeline/types.ts';
+import { canaryStatusCaseSql } from '#lib/server/timeline/status.ts';
+import type { TimelineFilters, TimelineSource } from '#lib/server/timeline/types.ts';
 
 /**
  * Read-only UNION-ALL feed over the four timeline event sources.

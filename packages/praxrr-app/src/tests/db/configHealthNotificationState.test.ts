@@ -1,9 +1,9 @@
 import { assert, assertEquals, assertExists, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { configHealthNotificationStateQueries } from '$db/queries/configHealthNotificationState.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { configHealthNotificationStateQueries } from '#db/queries/configHealthNotificationState.ts';
 
 const FIRST_CLAIM_AT = '2026-07-10T10:00:00.000Z';
 const CHANGED_CLAIM_AT = '2026-07-10T10:05:00.000Z';

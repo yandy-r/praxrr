@@ -9,8 +9,8 @@
  * so multiple databases can coexist in the same arr instance.
  */
 
-import type { BaseArrClient } from '$arr/base.ts';
-import { logger } from '$logger/logger.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import { logger } from '#logger/logger.ts';
 import type { SyncArrType } from '../mappings.ts';
 import type { SyncEntityOutcome } from '../types.ts';
 import { sanitizeArrWriteError } from '../sanitizeArrWriteError.ts';

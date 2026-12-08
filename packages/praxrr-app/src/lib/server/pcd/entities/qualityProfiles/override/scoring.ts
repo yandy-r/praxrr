@@ -1,11 +1,11 @@
-import { getCache } from '$pcd/index.ts';
-import type { WriteResult } from '$pcd/index.ts';
+import { getCache } from '#pcd/index.ts';
+import type { WriteResult } from '#pcd/index.ts';
 import { scoring as readScoring } from '../scoring/read.ts';
 import { updateScoring } from '../scoring/update.ts';
-import type { StoredOpMetadata, StoredDesiredState } from '$pcd/conflicts/overrideUtils.ts';
-import { getDesiredTo, valuesEqual, followRenameChain } from '$pcd/conflicts/overrideUtils.ts';
+import type { StoredOpMetadata, StoredDesiredState } from '#pcd/conflicts/overrideUtils.ts';
+import { getDesiredTo, valuesEqual, followRenameChain } from '#pcd/conflicts/overrideUtils.ts';
 import { resolveProfileName } from './resolve.ts';
-import { isArrAppType } from '$shared/arr/capabilities.ts';
+import { isArrAppType } from '#shared/arr/capabilities.ts';
 
 /**
  * Extract desired CF score changes from the op's desired_state.

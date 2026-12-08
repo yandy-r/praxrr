@@ -1,6 +1,6 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import {
   assertGitRepositoryRoot,
   getCommits,
@@ -9,10 +9,10 @@ import {
   isNotGitRepositoryError,
   toGitFetchFailure,
   type GitFetchFailure,
-} from '$utils/git/index.ts';
-import type { GitStatus } from '$utils/git/types.ts';
-import { logger } from '$logger/logger.ts';
-import { getDecryptedDatabasePersonalAccessToken } from '$server/utils/encryption/database-credentials.ts';
+} from '#utils/git/index.ts';
+import type { GitStatus } from '#utils/git/types.ts';
+import { logger } from '#logger/logger.ts';
+import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 import { parseCommitLimit } from './commitLimit.ts';
 
 /**

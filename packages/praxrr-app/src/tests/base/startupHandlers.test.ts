@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from '@std/assert';
-import type { BaseArrClient } from '$arr/base.ts';
+import type { BaseArrClient } from '#arr/base.ts';
 import { HttpError } from '../../lib/server/utils/http/types.ts';
 import {
   collectRemoteSectionSnapshots as collectRadarrRemote,

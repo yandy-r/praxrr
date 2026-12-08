@@ -1,14 +1,14 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import * as delayProfileQueries from '$pcd/entities/delayProfiles/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import type { PreferredProtocol } from '$shared/pcd/display.ts';
-import { logger } from '$logger/logger.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
-import { DP_BYPASS_CONDITIONS } from '$shared/disclosure/sectionKeys.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import * as delayProfileQueries from '#pcd/entities/delayProfiles/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import type { PreferredProtocol } from '#shared/pcd/display.ts';
+import { logger } from '#logger/logger.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
+import { DP_BYPASS_CONDITIONS } from '#shared/disclosure/sectionKeys.ts';
 
 export const load: ServerLoad = async ({ params, locals }) => {
   const { databaseId, name } = params;

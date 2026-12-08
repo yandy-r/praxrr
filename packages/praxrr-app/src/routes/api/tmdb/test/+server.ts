@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { TMDBClient } from '$lib/server/utils/tmdb/client.ts';
+import { TMDBClient } from '#lib/server/utils/tmdb/client.ts';
 
 /**
  * POST /api/tmdb/test

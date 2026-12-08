@@ -1,6 +1,6 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import {
   getBranches,
   getIncomingChanges,
@@ -12,12 +12,12 @@ import {
   readIncomingChanges,
   toGitFetchFailure,
   type GitFetchFailure,
-} from '$utils/git/index.ts';
-import type { GitStatus, IncomingChanges } from '$utils/git/types.ts';
-import { logger } from '$logger/logger.ts';
-import { listDraftEntityChanges } from '$pcd/ops/draftChanges.ts';
-import { buildWorkingTreeFileChanges, capStatusUntracked } from '$pcd/ops/workingTreeFileChanges.ts';
-import { getDecryptedDatabasePersonalAccessToken } from '$server/utils/encryption/database-credentials.ts';
+} from '#utils/git/index.ts';
+import type { GitStatus, IncomingChanges } from '#utils/git/types.ts';
+import { logger } from '#logger/logger.ts';
+import { listDraftEntityChanges } from '#pcd/ops/draftChanges.ts';
+import { buildWorkingTreeFileChanges, capStatusUntracked } from '#pcd/ops/workingTreeFileChanges.ts';
+import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 
 function emptyGitStatus(): GitStatus {
   return {

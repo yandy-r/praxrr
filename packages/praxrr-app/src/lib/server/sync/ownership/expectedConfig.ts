@@ -12,15 +12,15 @@ import {
   getTrashGuideNamespaceSuffix,
   isTrashGuideNamespaceSuffix,
 } from '../namespace.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { arrNamespaceQueries } from '$db/queries/arrNamespaces.ts';
-import { arrTrashNamespaceQueries } from '$db/queries/arrTrashNamespaces.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
-import { getCache } from '$pcd/index.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { arrNamespaceQueries } from '#db/queries/arrNamespaces.ts';
+import { arrTrashNamespaceQueries } from '#db/queries/arrTrashNamespaces.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
+import { getCache } from '#pcd/index.ts';
 import { getReferencedCustomFormatNames } from '../qualityProfiles/transformer.ts';
 import { resolveTrashSourceProfiles } from '../trashSourceProfiles.ts';
 import type { SyncArrType } from '../mappings.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /** Same source label as cleanup.ts so moved warnings stay byte-identical. */
 const SOURCE = 'Cleanup';

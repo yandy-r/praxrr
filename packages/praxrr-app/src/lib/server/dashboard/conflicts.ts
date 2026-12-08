@@ -1,6 +1,6 @@
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { getConflictCountsByDatabase } from '$pcd/conflicts/counts.ts';
-import type { DashboardDatabaseConflicts } from '$shared/dashboard/types.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { getConflictCountsByDatabase } from '#pcd/conflicts/counts.ts';
+import type { DashboardDatabaseConflicts } from '#shared/dashboard/types.ts';
 
 export interface ConflictSummary {
   total: number;

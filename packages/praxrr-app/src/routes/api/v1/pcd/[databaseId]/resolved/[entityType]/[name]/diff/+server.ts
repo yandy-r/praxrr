@@ -1,18 +1,18 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import type { components } from '$api/v1.d.ts';
-import { computeLiveDiff, pcdManager } from '$pcd/index.ts';
-import type { ResolvedEntityType } from '$pcd/index.ts';
-// Not re-exported via `$pcd/index.ts` -- imported directly from its owning module, same
+import type { components } from '#api/v1.d.ts';
+import { computeLiveDiff, pcdManager } from '#pcd/index.ts';
+import type { ResolvedEntityType } from '#pcd/index.ts';
+// Not re-exported via `#pcd/index.ts` -- imported directly from its owning module, same
 // established pattern as the list endpoint's `computeHasPendingConflict` import.
-import { mapEntityTypeToSection } from '$pcd/resolved/liveDiff.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { isArrAppType } from '$shared/arr/capabilities.ts';
-import type { EntityChange } from '$sync/preview/types.ts';
-import type { SectionType } from '$sync/types.ts';
-import { registerPreviewCreateAttempt } from '$sync/preview/limits.ts';
-import { logger } from '$logger/logger.ts';
+import { mapEntityTypeToSection } from '#pcd/resolved/liveDiff.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { isArrAppType } from '#shared/arr/capabilities.ts';
+import type { EntityChange } from '#sync/preview/types.ts';
+import type { SectionType } from '#sync/types.ts';
+import { registerPreviewCreateAttempt } from '#sync/preview/limits.ts';
+import { logger } from '#logger/logger.ts';
 import { isKnownResolvedEntityType, mapResolvedErrorToResponse, sanitizeBigInts } from '../../../shared.ts';
 
 type ResolvedLiveDiffResponse = components['schemas']['ResolvedLiveDiffResponse'];
@@ -32,7 +32,7 @@ export const _liveDiffDependencies = {
 };
 
 /**
- * `EntityChange.fields[].current`/`.desired` (`$sync/preview/types.ts`) are internally
+ * `EntityChange.fields[].current`/`.desired` (`#sync/preview/types.ts`) are internally
  * typed `unknown`, while the generated `EntityChange`/`FieldChange` OpenAPI schemas type
  * them as a closed JSON-value union. Same wire-boundary narrowing as the sibling named
  * endpoint's `toWirePayload`/`toWireOverrides` -- the two shapes are identical once

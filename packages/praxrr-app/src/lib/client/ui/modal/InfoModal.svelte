@@ -2,8 +2,8 @@
   import { cubicIn, cubicOut } from 'svelte/easing';
   import { fade, scale } from 'svelte/transition';
   import { X } from 'lucide-svelte';
-  import { focusTrap } from '$lib/client/utils/focusTrap';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import { focusTrap } from '#lib/client/utils/focusTrap.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
 
   export let open = false;
   export let header = 'Information';

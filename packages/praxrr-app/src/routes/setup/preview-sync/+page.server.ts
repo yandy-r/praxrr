@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { pcdManager } from '$pcd/index.ts';
-import { resolvePrimaryInstance } from '$server/setup/progress.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { resolvePrimaryInstance } from '#server/setup/progress.ts';
 
 export const load: PageServerLoad = async () => {
   const instance = resolvePrimaryInstance();

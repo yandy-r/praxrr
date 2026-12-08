@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { SyncEntityOutcome } from '$sync/types.ts';
-  import type { SyncPreviewSection } from '$sync/preview/types.ts';
-  import { syncOutcomeLabel, syncOutcomeVariant } from '$ui/sync-history/syncOutcomeStatus.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { SyncEntityOutcome } from '#sync/types.ts';
+  import type { SyncPreviewSection } from '#sync/preview/types.ts';
+  import { syncOutcomeLabel, syncOutcomeVariant } from '#ui/sync-history/syncOutcomeStatus.ts';
 
   /**
    * Presentational list of CONFIRMED per-entity apply outcomes. Renders the actual

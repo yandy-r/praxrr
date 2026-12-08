@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { themeStore } from '$stores/theme.ts';
-  import { navIconStore } from '$stores/navIcons';
+  import { themeStore } from '#stores/theme.ts';
+  import { navIconStore } from '#stores/navIcons.ts';
   import { MoonStar, Sun } from 'lucide-svelte';
 
   $: isDark = $themeStore === 'dark';

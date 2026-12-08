@@ -2,16 +2,16 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import type { SyncHistoryDetail, SyncHistorySummary } from '$db/queries/syncHistory.ts';
-import type { SyncEntityChange, SyncHistoryInput, SyncPreviewArrType } from '$sync/syncHistory/types.ts';
-import type { SyncHistoryListResponse, SyncHistorySettingsResponse } from '$sync/syncHistory/responses.ts';
-import { GENERIC_SYNC_ERROR_TEXT } from '$sync/syncHistoryFailure.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import type { SyncHistoryDetail, SyncHistorySummary } from '#db/queries/syncHistory.ts';
+import type { SyncEntityChange, SyncHistoryInput, SyncPreviewArrType } from '#sync/syncHistory/types.ts';
+import type { SyncHistoryListResponse, SyncHistorySettingsResponse } from '#sync/syncHistory/responses.ts';
+import { GENERIC_SYNC_ERROR_TEXT } from '#sync/syncHistoryFailure.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
 import { GET as GET_LIST } from '../../routes/api/v1/sync-history/+server.ts';
 import { GET as GET_DETAIL } from '../../routes/api/v1/sync-history/[id]/+server.ts';
 import { GET as GET_EXPORT } from '../../routes/api/v1/sync-history/export/+server.ts';

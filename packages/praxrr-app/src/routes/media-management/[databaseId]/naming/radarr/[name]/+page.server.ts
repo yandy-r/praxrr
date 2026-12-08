@@ -1,13 +1,13 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import { getRadarrByName, updateRadarrNaming, removeRadarrNaming } from '$pcd/entities/mediaManagement/naming/index.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { logger } from '$logger/logger.ts';
-import type { RadarrNamingRow } from '$shared/pcd/display.ts';
-import { validateNamingFormat } from '$shared/pcd/namingTokens.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import { getRadarrByName, updateRadarrNaming, removeRadarrNaming } from '#pcd/entities/mediaManagement/naming/index.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { logger } from '#logger/logger.ts';
+import type { RadarrNamingRow } from '#shared/pcd/display.ts';
+import { validateNamingFormat } from '#shared/pcd/namingTokens.ts';
 
 export const load: ServerLoad = async ({ params, parent }) => {
   const { databaseId, name } = params;

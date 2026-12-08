@@ -1,10 +1,10 @@
 <script lang="ts">
   import { ExternalLink, Unlink, Lock, Code, AlertTriangle, Power } from 'lucide-svelte';
-  import Table from '$ui/table/Table.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { Column } from '$ui/table/types';
-  import { parseUTC } from '$shared/utils/dates';
+  import Table from '#ui/table/Table.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import { parseUTC } from '#shared/utils/dates.ts';
   import { createEventDispatcher } from 'svelte';
   import DatabaseAvatar from '../components/DatabaseAvatar.svelte';
   import type { UnifiedDatabaseItem } from '../types';

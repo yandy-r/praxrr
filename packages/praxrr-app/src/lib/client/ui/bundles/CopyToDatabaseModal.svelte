@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { alertStore } from '$alerts/store';
-  import Modal from '$ui/modal/Modal.svelte';
+  import { alertStore } from '#alerts/store.ts';
+  import Modal from '#ui/modal/Modal.svelte';
   import BundleImportPanel from './BundleImportPanel.svelte';
-  import type { EntityType } from '$shared/pcd/portable.ts';
-  import { exportBundle, listBundleTargets, type BundleTarget, type PcdBundle } from '$lib/client/bundles/api.ts';
+  import type { EntityType } from '#shared/pcd/portable.ts';
+  import { exportBundle, listBundleTargets, type BundleTarget, type PcdBundle } from '#lib/client/bundles/api.ts';
 
   export let open = false;
   export let databaseId: number;

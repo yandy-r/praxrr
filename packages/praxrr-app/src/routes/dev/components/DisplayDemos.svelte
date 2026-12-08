@@ -1,16 +1,16 @@
 <script lang="ts">
-  import Label from '$ui/label/Label.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import CodeBlock from '$ui/meta/CodeBlock.svelte';
-  import JsonView from '$ui/meta/JsonView.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import InfoModal from '$ui/modal/InfoModal.svelte';
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import ReorderableList from '$ui/table/ReorderableList.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
+  import Label from '#ui/label/Label.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import CodeBlock from '#ui/meta/CodeBlock.svelte';
+  import JsonView from '#ui/meta/JsonView.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import InfoModal from '#ui/modal/InfoModal.svelte';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import ReorderableList from '#ui/table/ReorderableList.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
   import ComponentCard from './ComponentCard.svelte';
   import { Info, Trash2, FileText, Settings } from 'lucide-svelte';
 

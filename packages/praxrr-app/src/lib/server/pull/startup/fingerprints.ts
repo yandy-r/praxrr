@@ -1,4 +1,4 @@
-import type { StartupPullEntityDescriptor } from '$lib/server/pull/startup/types.ts';
+import type { StartupPullEntityDescriptor } from '#lib/server/pull/startup/types.ts';
 
 // Fingerprints normalize scalars and nested structures in a deterministic order, then emit canonical JSON so equal data always hashes identically.
 

@@ -1,12 +1,12 @@
 import { assert, assertEquals } from '@std/assert';
-import { config, type AuthMode } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { oidcAllowlistStateQueries } from '$db/queries/oidcAllowlistState.ts';
-import { sessionsQueries, hashSessionToken } from '$db/queries/sessions.ts';
-import { usersQueries } from '$db/queries/users.ts';
-import { fingerprintOidcAllowlist, revokeOidcSessionsOnAllowlistChange } from '$auth/oidcAllowlistSessionRevocation.ts';
-import { parseOidcAllowlist, type OidcAllowlistPolicy } from '$auth/oidcAllowlist.ts';
+import { config, type AuthMode } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { oidcAllowlistStateQueries } from '#db/queries/oidcAllowlistState.ts';
+import { sessionsQueries, hashSessionToken } from '#db/queries/sessions.ts';
+import { usersQueries } from '#db/queries/users.ts';
+import { fingerprintOidcAllowlist, revokeOidcSessionsOnAllowlistChange } from '#auth/oidcAllowlistSessionRevocation.ts';
+import { parseOidcAllowlist, type OidcAllowlistPolicy } from '#auth/oidcAllowlist.ts';
 
 /** Real scratch SQLite DB per test with the full migration chain. */
 function migratedTest(name: string, fn: () => Promise<void> | void): void {

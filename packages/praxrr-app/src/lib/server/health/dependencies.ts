@@ -1,8 +1,8 @@
-import type { components } from '$api/v1.d.ts';
-import { getLastSuccessfulContact } from '$arr/instanceContacts.ts';
-import { isParserHealthy } from '$arr/parser/index.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { isPluginsEnabled, pluginHost } from '$server/plugins/index.ts';
+import type { components } from '#api/v1.d.ts';
+import { getLastSuccessfulContact } from '#arr/instanceContacts.ts';
+import { isParserHealthy } from '#arr/parser/index.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { isPluginsEnabled, pluginHost } from '#server/plugins/index.ts';
 
 const PARSER_HEALTH_TIMEOUT_MS = 2_000;
 

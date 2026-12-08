@@ -1,6 +1,6 @@
 <script lang="ts">
   import { AlertTriangle } from 'lucide-svelte';
-  import type { components } from '$api/v1.d.ts';
+  import type { components } from '#api/v1.d.ts';
   import { describeChange } from '../helpers.ts';
 
   type SkippedChange = components['schemas']['SkippedChange'];

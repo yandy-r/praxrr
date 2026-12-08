@@ -1,17 +1,17 @@
 import { assert, assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { backupSettingsQueries } from '$db/queries/backupSettings.ts';
-import { logSettingsQueries } from '$db/queries/logSettings.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobHandler, JobQueueRecord, JobType } from '$jobs/queueTypes.ts';
-import { calculateNextRunFromSchedule } from '$jobs/scheduleUtils.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { backupSettingsQueries } from '#db/queries/backupSettings.ts';
+import { logSettingsQueries } from '#db/queries/logSettings.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobHandler, JobQueueRecord, JobType } from '#jobs/queueTypes.ts';
+import { calculateNextRunFromSchedule } from '#jobs/scheduleUtils.ts';
 
 // Side-effect imports register the backup/logs handlers under test.
-import '$jobs/handlers/backupCreate.ts';
-import '$jobs/handlers/backupCleanup.ts';
-import '$jobs/handlers/logsCleanup.ts';
+import '#jobs/handlers/backupCreate.ts';
+import '#jobs/handlers/backupCleanup.ts';
+import '#jobs/handlers/logsCleanup.ts';
 
 // DB bootstrap: point the db singleton at a scratch SQLite file under a fresh
 // temp base path and run the full migration chain (so backup_settings /

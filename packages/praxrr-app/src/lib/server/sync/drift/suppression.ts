@@ -15,8 +15,8 @@
  * See docs/internal/archive/plans/drift-remediation/plan.md §3.2.
  */
 
-import type { DriftInstanceStatusDetail } from '$db/queries/driftStatus.ts';
-import type { SyncPreviewSection } from '$sync/preview/types.ts';
+import type { DriftInstanceStatusDetail } from '#db/queries/driftStatus.ts';
+import type { SyncPreviewSection } from '#sync/preview/types.ts';
 import { driftEntityFingerprint, driftEntityKey, signatureOfKeys } from './check.ts';
 import type { DriftEntityAck, DriftEntityChange, DriftSuppression } from './types.ts';
 

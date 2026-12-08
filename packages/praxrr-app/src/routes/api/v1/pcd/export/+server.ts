@@ -1,16 +1,16 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
+import { pcdManager } from '#pcd/index.ts';
 import {
   ENTITY_TYPES,
   type EntityType,
   type PortableEntityData,
   PORTABLE_MIGRATION_MIN_VERSION,
   PORTABLE_MIGRATION_SOURCE_EXPORT,
-} from '$shared/pcd/portable.ts';
-import { BundleExportLimitError, exportBundle, isReaderNotFoundMessage, type PCDCache } from '$pcd/index.ts';
-import * as serialize from '$pcd/entities/serialize.ts';
-import { internalErrorResponse } from '$http/internalError.ts';
+} from '#shared/pcd/portable.ts';
+import { BundleExportLimitError, exportBundle, isReaderNotFoundMessage, type PCDCache } from '#pcd/index.ts';
+import * as serialize from '#pcd/entities/serialize.ts';
+import { internalErrorResponse } from '#http/internalError.ts';
 
 /**
  * Mapping of portable entity serializers used during export.

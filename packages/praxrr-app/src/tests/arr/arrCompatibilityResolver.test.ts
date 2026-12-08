@@ -8,7 +8,7 @@ import {
   resolveArrCompatibility,
   type ArrSupportRange,
   type ArrSupportTier,
-} from '$shared/arr/compatibility.ts';
+} from '#shared/arr/compatibility.ts';
 import { ARR_TIER_CASES } from './arrVersionFixtures.ts';
 
 Deno.test('classifyArrVersion: breakingAtOrAbove yields unsupported/untested_major', () => {

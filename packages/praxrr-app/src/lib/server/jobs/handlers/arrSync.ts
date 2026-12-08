@@ -1,33 +1,33 @@
 import { jobQueueRegistry } from '../queueRegistry.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { ReviewedSyncClaim } from '$db/queries/arrSync.ts';
-import type { DriftRemediationLink } from '$sync/drift/types.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import type { SectionType } from '$lib/server/sync/types.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { ReviewedSyncClaim } from '#db/queries/arrSync.ts';
+import type { DriftRemediationLink } from '#sync/drift/types.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { SectionType } from '#lib/server/sync/types.ts';
 import {
   getUnsupportedSyncSectionReason,
   resolveSyncSectionAvailability,
   SYNC_SECTION_ORDER,
-} from '$lib/server/sync/mappings.ts';
-import { logger } from '$logger/logger.ts';
-import { deriveSyncHistoryStatus, flattenSyncPreviewChanges } from '$sync/syncHistory/record.ts';
+} from '#lib/server/sync/mappings.ts';
+import { logger } from '#logger/logger.ts';
+import { deriveSyncHistoryStatus, flattenSyncPreviewChanges } from '#sync/syncHistory/record.ts';
 import {
   buildSyncPreviewReviewBinding,
   buildSyncPreviewTargetHash,
   compareReviewedEvidence,
   syncPreviewReviewTarget,
-} from '$sync/preview/reviewBinding.ts';
-import type { GeneratePreviewWithReviewContextResult } from '$sync/preview/orchestrator.ts';
+} from '#sync/preview/reviewBinding.ts';
+import type { GeneratePreviewWithReviewContextResult } from '#sync/preview/orchestrator.ts';
 import type {
   ReviewedEvidenceComparison,
   SyncPreviewEvidenceClass,
   SyncPreviewReviewBinding,
   SyncPreviewReviewInvalidationReason,
   SyncPreviewReviewTargetInput,
-} from '$sync/preview/types.ts';
-import type { SyncOperationStatus, SyncPreviewSection, SyncSectionResult } from '$sync/syncHistory/types.ts';
-import { classifySyncFailure, GENERIC_SYNC_ERROR_TEXT } from '$sync/syncHistoryFailure.ts';
-import type { SyncEntityOutcome } from '$sync/types.ts';
+} from '#sync/preview/types.ts';
+import type { SyncOperationStatus, SyncPreviewSection, SyncSectionResult } from '#sync/syncHistory/types.ts';
+import { classifySyncFailure, GENERIC_SYNC_ERROR_TEXT } from '#sync/syncHistoryFailure.ts';
+import type { SyncEntityOutcome } from '#sync/types.ts';
 import { arrSyncHandler } from './arrSyncQueued.ts';
 import { setSectionsStatusPending } from './arrSyncSections.ts';
 import { collectReviewedSnapshotDatabaseIds } from './arrSyncSnapshots.ts';
@@ -50,10 +50,10 @@ export { getSectionsInProgress, setSectionStatusPending, setSectionsStatusPendin
 export { __testOnly } from './arrSyncSnapshots.ts';
 
 // Register sync handlers
-import '$lib/server/sync/qualityProfiles/handler.ts';
-import '$lib/server/sync/delayProfiles/handler.ts';
-import '$lib/server/sync/mediaManagement/handler.ts';
-import '$lib/server/sync/metadataProfiles/handler.ts';
+import '#lib/server/sync/qualityProfiles/handler.ts';
+import '#lib/server/sync/delayProfiles/handler.ts';
+import '#lib/server/sync/mediaManagement/handler.ts';
+import '#lib/server/sync/metadataProfiles/handler.ts';
 
 export async function executeSyncJob(
   instanceId: number,

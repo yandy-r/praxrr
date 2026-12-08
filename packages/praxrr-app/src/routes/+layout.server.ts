@@ -1,7 +1,7 @@
 import type { LayoutServerLoad } from './$types';
-import { appInfoQueries } from '$db/queries/appInfo.ts';
-import { resolveRootLayoutData } from '$lib/server/navigation/layoutData.ts';
-import type { User } from '$db/queries/users.ts';
+import { appInfoQueries } from '#db/queries/appInfo.ts';
+import { resolveRootLayoutData } from '#lib/server/navigation/layoutData.ts';
+import type { User } from '#db/queries/users.ts';
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
   const typedLocals = locals as {

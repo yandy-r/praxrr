@@ -1,10 +1,10 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import * as regularExpressionQueries from '$pcd/entities/regularExpressions/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import { logger } from '$logger/logger.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import * as regularExpressionQueries from '#pcd/entities/regularExpressions/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import { logger } from '#logger/logger.ts';
 
 export const load: ServerLoad = ({ params, url }) => {
   const { databaseId } = params;

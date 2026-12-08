@@ -7,14 +7,14 @@
  */
 
 import { assertEquals } from '@std/assert';
-import { config } from '$config';
+import { config } from '#config';
 import {
   SESSION_COOKIE_HTTPONLY,
   SESSION_COOKIE_SAMESITE,
   sessionCookieOptions,
   type CookieRequestContext,
-} from '$auth/sessionCookie.ts';
-import type { CookieSecureMode } from '$shared/security/types.ts';
+} from '#auth/sessionCookie.ts';
+import type { CookieSecureMode } from '#shared/security/types.ts';
 
 const EXPIRES = new Date('2026-07-10T00:00:00.000Z');
 

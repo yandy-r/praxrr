@@ -1,7 +1,7 @@
 import type { ComponentType } from 'svelte';
 import { Bell, MessageSquare, Webhook } from 'lucide-svelte';
 import { siDiscord, siNtfy, siTelegram } from 'simple-icons';
-import type { NotificationProviderType } from '$shared/notifications/providers';
+import type { NotificationProviderType } from '#shared/notifications/providers.ts';
 
 /** Either a simple-icons SVG path or a lucide component. */
 type ProviderIcon = { kind: 'svg'; path: string } | { kind: 'component'; component: ComponentType };

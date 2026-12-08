@@ -1,5 +1,5 @@
-import type { ArrAppType } from '$shared/pcd/types.ts';
-import type { JobRunStatus } from '$jobs/queueTypes.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
+import type { JobRunStatus } from '#jobs/queueTypes.ts';
 
 export type StartupPullArrType = ArrAppType;
 

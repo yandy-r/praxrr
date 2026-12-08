@@ -1,14 +1,14 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { json } from '@sveltejs/kit';
-import { db } from '$db/db.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { logger } from '$logger/logger.ts';
-import { startRollout } from '$sync/canary/coordinator.ts';
-import { isCanaryNotFoundError, isCanaryUnresolvedError } from '$sync/canary/errors.ts';
-import type { CanaryArrType, CanaryPartialPolicy, CanaryRolloutSummary, CanaryStartInput } from '$sync/canary/types.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import type { SectionType } from '$sync/types.ts';
-import { parsePositiveInt } from '$http/params.ts';
+import { db } from '#db/db.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { logger } from '#logger/logger.ts';
+import { startRollout } from '#sync/canary/coordinator.ts';
+import { isCanaryNotFoundError, isCanaryUnresolvedError } from '#sync/canary/errors.ts';
+import type { CanaryArrType, CanaryPartialPolicy, CanaryRolloutSummary, CanaryStartInput } from '#sync/canary/types.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import type { SectionType } from '#sync/types.ts';
+import { parsePositiveInt } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
 

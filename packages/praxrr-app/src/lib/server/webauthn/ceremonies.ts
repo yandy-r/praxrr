@@ -1,5 +1,5 @@
-import { parseUserAgent } from '$auth/userAgent.ts';
-import type { WebAuthnCredentialRow } from '$db/queries/webauthnCredentials.ts';
+import { parseUserAgent } from '#auth/userAgent.ts';
+import type { WebAuthnCredentialRow } from '#db/queries/webauthnCredentials.ts';
 
 /**
  * Client-safe view of a stored credential (no key material) for the management UI.

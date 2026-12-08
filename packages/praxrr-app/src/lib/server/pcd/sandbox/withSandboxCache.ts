@@ -20,12 +20,12 @@
  */
 
 import { PCDCache } from '../database/cache.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { ResolvedConfigDatabaseNotFoundError } from '../resolved/layers.ts';
 import { buildScoringOps, type UpdateScoringInput } from '../entities/qualityProfiles/scoring/update.ts';
 import { buildQualityLadderOps, type UpdateQualitiesInput } from '../entities/qualityProfiles/qualities/index.ts';
-import { logger } from '$logger/logger.ts';
-import type { components } from '$api/v1.d.ts';
+import { logger } from '#logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
 
 type ProposedChange = components['schemas']['ProposedChange'];
 type SkippedChange = components['schemas']['SkippedChange'];

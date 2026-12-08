@@ -25,11 +25,11 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { QualityProfileSyncer } from '$sync/qualityProfiles/syncer.ts';
-import type { PcdQualityProfile } from '$sync/qualityProfiles/transformer.ts';
-import type { SyncArrType } from '$sync/mappings.ts';
-import type { SyncResult } from '$sync/types.ts';
-import { buildCapabilityInput } from '$server/plugins/hostContext.ts';
+import { QualityProfileSyncer } from '#sync/qualityProfiles/syncer.ts';
+import type { PcdQualityProfile } from '#sync/qualityProfiles/transformer.ts';
+import type { SyncArrType } from '#sync/mappings.ts';
+import type { SyncResult } from '#sync/types.ts';
+import { buildCapabilityInput } from '#server/plugins/hostContext.ts';
 import {
   PluginHost,
   pluginHost,
@@ -38,8 +38,8 @@ import {
   withPluginsFeature,
   type PluginExecutionRequest,
   type PluginExecutor,
-} from '$server/plugins/index.ts';
-import { PLUGIN_API_VERSION, type PluginJsonValue, type PluginManifest } from '$shared/plugins/index.ts';
+} from '#server/plugins/index.ts';
+import { PLUGIN_API_VERSION, type PluginJsonValue, type PluginManifest } from '#shared/plugins/index.ts';
 
 /** Run `fn` with the plugin ecosystem feature flag forced to `enabled`. */
 async function withPluginsEnabled(enabled: boolean, fn: () => Promise<void>): Promise<void> {

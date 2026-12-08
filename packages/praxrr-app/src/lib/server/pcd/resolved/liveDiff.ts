@@ -1,7 +1,7 @@
 /**
  * Resolved Config Live Diff
  *
- * Read-only wrapper around `$sync/preview/orchestrator.ts`'s `generatePreview()` that
+ * Read-only wrapper around `#sync/preview/orchestrator.ts`'s `generatePreview()` that
  * answers a single question: "for this one resolved-config entity, does the live Arr
  * instance already match the desired (resolved) state?" It reuses the existing preview
  * diff engine verbatim -- `EntityChange.fields` is already the answer, so this module
@@ -17,14 +17,14 @@
  * the pure, read-only `findNamespaceMatch`).
  */
 
-import { logger } from '$logger/logger.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { findNamespaceMatch } from '$sync/namespace.ts';
-import { isSyncSectionSupported, type SyncArrType } from '$sync/mappings.ts';
-import { generatePreview } from '$sync/preview/orchestrator.ts';
-import type { GeneratePreviewInput, GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import type { EntityChange, SyncPreviewFailureCode, SyncPreviewSectionResult } from '$sync/preview/types.ts';
-import type { SectionType } from '$sync/types.ts';
+import { logger } from '#logger/logger.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { findNamespaceMatch } from '#sync/namespace.ts';
+import { isSyncSectionSupported, type SyncArrType } from '#sync/mappings.ts';
+import { generatePreview } from '#sync/preview/orchestrator.ts';
+import type { GeneratePreviewInput, GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import type { EntityChange, SyncPreviewFailureCode, SyncPreviewSectionResult } from '#sync/preview/types.ts';
+import type { SectionType } from '#sync/types.ts';
 import type { ResolvedEntityType } from './types.ts';
 
 const SOURCE = 'LiveDiff';

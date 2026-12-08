@@ -1,6 +1,6 @@
 import { assertEquals } from '@std/assert';
-import { resetRateLimitForTests } from '$utils/rateLimit.ts';
-import { COMPARE_MAX_INSTANCES, isInstanceCountWithinCap, registerCompareAttempt } from '$pcd/resolved/limits.ts';
+import { resetRateLimitForTests } from '#utils/rateLimit.ts';
+import { COMPARE_MAX_INSTANCES, isInstanceCountWithinCap, registerCompareAttempt } from '#pcd/resolved/limits.ts';
 
 Deno.test('isInstanceCountWithinCap allows exactly the cap', () => {
   assertEquals(isInstanceCountWithinCap(COMPARE_MAX_INSTANCES), true);

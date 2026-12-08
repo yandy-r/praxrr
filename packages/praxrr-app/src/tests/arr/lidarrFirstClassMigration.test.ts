@@ -2,8 +2,8 @@ import { assertEquals, assertExists } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import { LIDARR_MEDIA_MANAGEMENT_OP_SQL } from '$db/migrations/20260215_add_lidarr_media_management_entities.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import { LIDARR_MEDIA_MANAGEMENT_OP_SQL } from '#db/migrations/20260215_add_lidarr_media_management_entities.ts';
 
 interface MigrationFixture {
   db: Database;

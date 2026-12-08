@@ -1,6 +1,6 @@
 import { assertEquals, assertFalse } from '@std/assert';
 
-import { explainResolvedProvenance } from '$shared/pcd/resolvedProvenance.ts';
+import { explainResolvedProvenance } from '#shared/pcd/resolvedProvenance.ts';
 
 Deno.test('resolved provenance identifies base-side evidence and zero overrides', () => {
   assertEquals(

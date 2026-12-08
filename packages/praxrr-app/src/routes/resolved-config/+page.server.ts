@@ -1,5 +1,5 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
+import { pcdManager } from '#pcd/index.ts';
 
 /**
  * Bare `/resolved-config` landing load -- mirrors score-simulator's bare-route

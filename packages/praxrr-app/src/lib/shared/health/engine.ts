@@ -8,7 +8,7 @@
  * deep-equal output. Read-only: emits no scoring input and touches no PCD writer.
  */
 
-import type { NarrationLine, NarrationTone } from '$shared/narration/index.ts';
+import type { NarrationLine, NarrationTone } from '#shared/narration/index.ts';
 import { ALL_CRITERIA } from './criteria.ts';
 import { bandFor, rollUp, type WeightedScore } from './policy.ts';
 import {

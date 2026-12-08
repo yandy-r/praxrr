@@ -1,15 +1,15 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import { getLidarrByName } from '$pcd/entities/mediaManagement/naming/read.ts';
-import { updateLidarrNaming } from '$pcd/entities/mediaManagement/naming/update.ts';
-import { removeLidarrNaming } from '$pcd/entities/mediaManagement/naming/index.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import { getLidarrByName } from '#pcd/entities/mediaManagement/naming/read.ts';
+import { updateLidarrNaming } from '#pcd/entities/mediaManagement/naming/update.ts';
+import { removeLidarrNaming } from '#pcd/entities/mediaManagement/naming/index.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { resolveByRouteName } from '../../../resolveByRouteName.ts';
-import { logger } from '$logger/logger.ts';
-import type { LidarrNamingRow } from '$shared/pcd/display.ts';
+import { logger } from '#logger/logger.ts';
+import type { LidarrNamingRow } from '#shared/pcd/display.ts';
 
 export const load: ServerLoad = async ({ params, parent }) => {
   const { databaseId, name } = params;

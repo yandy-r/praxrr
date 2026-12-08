@@ -5,15 +5,15 @@
 // object methods, so they are patchable. Proves AC1/AC2/AC3/AC4/AC7.
 
 import { assertEquals } from '@std/assert';
-import { resolveEntityLineage } from '$pcd/index.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import type { ListPcdOpsOptions, PcdOp, PcdOpOrigin } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { PcdOpHistoryStatus, PcdOpHistoryWithOp } from '$db/queries/pcdOpHistory.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { clearSchemaDefaultsCache } from '$pcd/resolved/lineage/schemaDefaults.ts';
-import type { FieldLineage } from '$shared/pcd/fieldLineage.ts';
-import { logger } from '$logger/logger.ts';
+import { resolveEntityLineage } from '#pcd/index.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import type { ListPcdOpsOptions, PcdOp, PcdOpOrigin } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { PcdOpHistoryStatus, PcdOpHistoryWithOp } from '#db/queries/pcdOpHistory.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { clearSchemaDefaultsCache } from '#pcd/resolved/lineage/schemaDefaults.ts';
+import type { FieldLineage } from '#shared/pcd/fieldLineage.ts';
+import { logger } from '#logger/logger.ts';
 
 const DATABASE_ID = 77231;
 const SCHEMA_FILES = ['0.schema.sql', '1.languages.sql', '2.qualities.sql'] as const;

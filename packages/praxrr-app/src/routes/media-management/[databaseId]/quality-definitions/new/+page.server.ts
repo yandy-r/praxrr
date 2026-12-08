@@ -1,14 +1,14 @@
 import { error, redirect, fail, type Actions, type ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { canWriteToBase } from '$pcd/index.ts';
-import { parseOperationLayer } from '$pcd/index.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
-import { getAvailableQualities } from '$pcd/entities/mediaManagement/quality-definitions/read.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { canWriteToBase } from '#pcd/index.ts';
+import { parseOperationLayer } from '#pcd/index.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
+import { getAvailableQualities } from '#pcd/entities/mediaManagement/quality-definitions/read.ts';
 import {
   createLidarrQualityDefinitions,
   createRadarrQualityDefinitions,
   createSonarrQualityDefinitions,
-} from '$pcd/entities/mediaManagement/quality-definitions/create.ts';
+} from '#pcd/entities/mediaManagement/quality-definitions/create.ts';
 import { failWithDomainError } from '../domainError.ts';
 
 const SUPPORTED_QUALITY_DEFINITION_ARR_TYPES = ['radarr', 'sonarr', 'lidarr'] as const;

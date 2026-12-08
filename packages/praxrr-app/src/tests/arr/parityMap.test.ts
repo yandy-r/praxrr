@@ -5,17 +5,17 @@ import {
   getEntitySupportStatus,
   type ParityEntity,
   type ParityStatus,
-} from '$shared/arr/parity.ts';
-import { ARR_SEMANTIC_DIFFERENCES, type ParityScope } from '$shared/arr/semanticDifferences.ts';
+} from '#shared/arr/parity.ts';
+import { ARR_SEMANTIC_DIFFERENCES, type ParityScope } from '#shared/arr/semanticDifferences.ts';
 import {
   ARR_APP_TYPES,
   ARR_SYNC_SURFACES,
   ARR_WORKFLOW_SURFACES,
   supportsArrSyncSurface,
   type ArrAppType,
-} from '$shared/arr/capabilities.ts';
-import { isMediaManagementSubsectionSupported } from '$sync/mappings.ts';
-import { buildParityRows } from '$shared/arr/parityRows.ts';
+} from '#shared/arr/capabilities.ts';
+import { isMediaManagementSubsectionSupported } from '#sync/mappings.ts';
+import { buildParityRows } from '#shared/arr/parityRows.ts';
 
 // Golden-master verdicts, mirroring parity.ts's own PARITY_NON_REGRESSION_CHECK.
 const EXPECTED_PARITY_STATUS: Record<ParityEntity, Record<ArrAppType, ParityStatus>> = {

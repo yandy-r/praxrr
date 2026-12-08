@@ -7,8 +7,8 @@
  * snapshot restore-target state (NOT live Arr). UI labels these "Current" vs "After restore".
  */
 
-import type { ArrAppType } from '$shared/pcd/types.ts';
-import type { EntityChange } from '$sync/preview/types.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
+import type { EntityChange } from '#sync/preview/types.ts';
 
 /**
  * A group of entity changes for one resolved-config family (entity type, and arrType for

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Tabs from '$ui/navigation/tabs/Tabs.svelte';
-  import { page } from '$stores/page';
+  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
+  import { page } from '#stores/page.ts';
   import { browser } from '$app/env';
-  import { isMediaManagementNestedPage } from '$shared/navigation/mediaManagement.ts';
+  import { isMediaManagementNestedPage } from '#shared/navigation/mediaManagement.ts';
   import type { LayoutData } from './$types';
 
   export let data: LayoutData;

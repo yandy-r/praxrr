@@ -6,11 +6,11 @@
  * steps here guarantees cleanup computes exactly the suffixes sync writes.
  */
 
-import type { TrashGuideSyncQualityProfileSourceHydration } from '$db/queries/trashGuideSync.ts';
-import { type TrashGuideEntityCache, trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { arrTrashNamespaceQueries } from '$db/queries/arrTrashNamespaces.ts';
-import { type TrashGuideSource, trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { transformTrashGuideEntities } from '$lib/server/trashguide/transformer.ts';
+import type { TrashGuideSyncQualityProfileSourceHydration } from '#db/queries/trashGuideSync.ts';
+import { type TrashGuideEntityCache, trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { arrTrashNamespaceQueries } from '#db/queries/arrTrashNamespaces.ts';
+import { type TrashGuideSource, trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { transformTrashGuideEntities } from '#lib/server/trashguide/transformer.ts';
 import type {
   TrashGuideCfGroupEntity,
   TrashGuideCustomFormatEntity,
@@ -19,9 +19,9 @@ import type {
   TrashGuideParseResult,
   TrashGuideQualityProfileEntity,
   TrashGuideQualitySizeEntity,
-} from '$lib/server/trashguide/types.ts';
-import type { PortableCustomFormat, PortableQualityProfile } from '$shared/pcd/portable.ts';
-import { logger } from '$logger/logger.ts';
+} from '#lib/server/trashguide/types.ts';
+import type { PortableCustomFormat, PortableQualityProfile } from '#shared/pcd/portable.ts';
+import { logger } from '#logger/logger.ts';
 import type { SyncArrType } from './mappings.ts';
 
 /** Caller-specific log wording; messages are kept byte-identical to each caller's history. */

@@ -1,11 +1,11 @@
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { db } from '$db/db.ts';
-import { pcdSnapshotQueries } from '$db/queries/pcdSnapshots.ts';
-import { rollbackQueries } from '$db/queries/pcdRollbacks.ts';
-import { computePublishedOpIds, computeStateHash } from '$pcd/snapshots/fingerprint.ts';
-import { verifySnapshot } from '$pcd/snapshots/reconstruct.ts';
-import { computeRewindSets, restore, type RestoreDeps } from '$pcd/snapshots/rollback/restore.ts';
-import { RollbackStaleError, RollbackUnverifiableError } from '$pcd/snapshots/rollback/types.ts';
+import { db } from '#db/db.ts';
+import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
+import { rollbackQueries } from '#db/queries/pcdRollbacks.ts';
+import { computePublishedOpIds, computeStateHash } from '#pcd/snapshots/fingerprint.ts';
+import { verifySnapshot } from '#pcd/snapshots/reconstruct.ts';
+import { computeRewindSets, restore, type RestoreDeps } from '#pcd/snapshots/rollback/restore.ts';
+import { RollbackStaleError, RollbackUnverifiableError } from '#pcd/snapshots/rollback/types.ts';
 import { createTestDatabase, insertOp, migratedTest, opRowCount, publishedOpIds } from './rollbackTestHelpers.ts';
 
 /** No-op compile so restore can be tested without a PCD checkout on disk. */

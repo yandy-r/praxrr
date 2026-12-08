@@ -1,8 +1,8 @@
 <script lang="ts">
   // Export preview modal body for the database changes page.
   import type { ExportPreview } from './exportTypes';
-  import Badge from '$ui/badge/Badge.svelte';
-  import CodeBlock from '$ui/meta/CodeBlock.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import CodeBlock from '#ui/meta/CodeBlock.svelte';
   import { FileText } from 'lucide-svelte';
   import { formatExportedAt } from './changesHelpers';
 

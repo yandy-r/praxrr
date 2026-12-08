@@ -6,15 +6,15 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { pcdManager, type PCDCache } from '$pcd/index.ts';
+import { pcdManager, type PCDCache } from '#pcd/index.ts';
 import {
   computeGoalPlan,
   resolvePreset,
   GOAL_RESOLUTION_CEILINGS,
   GoalLadderMappingError,
-} from '$shared/goals/index.ts';
-import type { GoalArrType, GoalPlan, GoalResolutionCeiling, GoalWeights } from '$shared/goals/index.ts';
-import { qualities } from '$pcd/entities/qualityProfiles/qualities/index.ts';
+} from '#shared/goals/index.ts';
+import type { GoalArrType, GoalPlan, GoalResolutionCeiling, GoalWeights } from '#shared/goals/index.ts';
+import { qualities } from '#pcd/entities/qualityProfiles/qualities/index.ts';
 import { materializeCfFacts } from './materializeCfFacts.ts';
 import { materializeQualityFacts } from './materializeQualityFacts.ts';
 import { isProfileCompatibleWithSiblingArr } from './siblingCompat.ts';

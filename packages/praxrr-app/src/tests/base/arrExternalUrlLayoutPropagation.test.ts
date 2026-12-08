@@ -5,8 +5,8 @@ import { actions as settingsActions } from '../../routes/arr/[id]/settings/+page
 import type { ArrInstance, UpdateArrInstanceInput } from '../../lib/server/db/queries/arrInstances.ts';
 import { resolveRootLayoutData } from '../../lib/server/navigation/layoutData.ts';
 import type { User } from '../../lib/server/db/queries/users.ts';
-import { logger } from '$logger/logger.ts';
-import { setupStateQueries } from '$db/queries/setupState.ts';
+import { logger } from '#logger/logger.ts';
+import { setupStateQueries } from '#db/queries/setupState.ts';
 
 type Restore = () => void;
 type LayoutLoad = typeof arrLayoutLoad;

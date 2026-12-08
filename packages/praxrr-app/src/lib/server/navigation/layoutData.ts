@@ -1,6 +1,6 @@
-import type { User } from '$db/queries/users.ts';
-import type { NavShell } from '$shared/navigation/types.ts';
-import { resolveSetupChecklist, type SetupChecklist } from '$server/setup/progress.ts';
+import type { User } from '#db/queries/users.ts';
+import type { NavShell } from '#shared/navigation/types.ts';
+import { resolveSetupChecklist, type SetupChecklist } from '#server/setup/progress.ts';
 import { attachNavBadges } from './badges.ts';
 import { resolveNavShell } from './resolver.ts';
 

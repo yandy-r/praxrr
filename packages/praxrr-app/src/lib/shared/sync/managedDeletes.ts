@@ -5,7 +5,7 @@
  * `blockedPrunes` and are matched by remote id plus entity type.
  */
 
-import type { EntityChange, SyncPreviewResult } from '$sync/preview/types.ts';
+import type { EntityChange, SyncPreviewResult } from '#sync/preview/types.ts';
 
 type ManagedDeleteSnapshot = Pick<
   SyncPreviewResult,

@@ -3,12 +3,12 @@
  * into a repo checkout's `entities/` directory tree.
  */
 import { parse as parseYaml } from '@std/yaml';
-import type { EntityType } from '$shared/pcd/portable.ts';
-import { logger } from '$logger/logger.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { formatDeterministicYaml } from '$pcd/migration/yamlFormatter.ts';
-import { ENTITY_DIRECTORY_BY_TYPE, serializeEntityPortable } from '$pcd/migration/converter.ts';
-import { resolveEntitySlug } from '$pcd/migration/slug.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
+import { logger } from '#logger/logger.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { formatDeterministicYaml } from '#pcd/migration/yamlFormatter.ts';
+import { ENTITY_DIRECTORY_BY_TYPE, serializeEntityPortable } from '#pcd/migration/converter.ts';
+import { resolveEntitySlug } from '#pcd/migration/slug.ts';
 import type { EntityRef } from './exportSnapshot.ts';
 
 export type { EntityRef };

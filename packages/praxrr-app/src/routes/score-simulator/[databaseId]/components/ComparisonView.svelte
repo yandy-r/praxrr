@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import Score from '$ui/arr/Score.svelte';
-  import CustomFormatBadge from '$ui/arr/CustomFormatBadge.svelte';
+  import Score from '#ui/arr/Score.svelte';
+  import CustomFormatBadge from '#ui/arr/CustomFormatBadge.svelte';
   import type { ComparisonResult, ScoreOverrideMap } from '../helpers.ts';
 
   export let comparisonResult: ComparisonResult | null = null;

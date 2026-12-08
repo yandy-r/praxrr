@@ -1,18 +1,18 @@
 <script lang="ts">
   import { ClipboardCopy, DatabaseZap } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import Table from '$ui/table/Table.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import SourceBadge from '$ui/badge/SourceBadge.svelte';
-  import type { Column } from '$ui/table/types';
-  import type { QualityProfileTableRow } from '$shared/pcd/display.ts';
-  import type { SourceRef } from '$shared/sources/types.ts';
-  import { ARR_APP_TYPES, getArrAppMetadata } from '$shared/arr/capabilities.ts';
+  import Table from '#ui/table/Table.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import SourceBadge from '#ui/badge/SourceBadge.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { QualityProfileTableRow } from '#shared/pcd/display.ts';
+  import type { SourceRef } from '#shared/sources/types.ts';
+  import { ARR_APP_TYPES, getArrAppMetadata } from '#shared/arr/capabilities.ts';
   import { Tag, FileText, Layers, BookOpenText, Gauge, Earth, Database, Copy, Download } from 'lucide-svelte';
-  import { page } from '$stores/page';
-  import { escapeHtml } from '$lib/client/utils/escapeHtml.ts';
-  import { locallyModifiedBadgeHtml } from '$ui/badge/locallyModified.ts';
-  import { sanitizeHtml } from '$shared/markdown/markdown.ts';
+  import { page } from '#stores/page.ts';
+  import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
+  import { locallyModifiedBadgeHtml } from '#ui/badge/locallyModified.ts';
+  import { sanitizeHtml } from '#shared/markdown/markdown.ts';
 
   export let profiles: QualityProfileTableRow[];
   export let availableSources: SourceRef[] = [];

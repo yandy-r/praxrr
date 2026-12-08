@@ -1,10 +1,10 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { logger } from '$logger/logger.ts';
-import { enqueueJob } from '$lib/server/jobs/queueService.ts';
-import { buildJobDisplayName } from '$lib/server/jobs/display.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { logger } from '#logger/logger.ts';
+import { enqueueJob } from '#lib/server/jobs/queueService.ts';
+import { buildJobDisplayName } from '#lib/server/jobs/display.ts';
 import { METADATA_PROFILE_UNSUPPORTED_ERROR, supportsMetadataProfiles } from './syncSectionStatus.server.ts';
 
 const SYNC_ENQUEUE_FAILED_ERROR = 'Failed to queue the sync. Check the server logs for details.';

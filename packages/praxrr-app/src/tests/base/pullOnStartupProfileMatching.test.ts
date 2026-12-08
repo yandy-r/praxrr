@@ -6,7 +6,7 @@ import type {
   LidarrNamingConfig,
   RadarrNamingConfig,
   SonarrNamingConfig,
-} from '$arr/types.ts';
+} from '#arr/types.ts';
 import type {
   DelayProfilesRow,
   LidarrNamingRow,
@@ -14,11 +14,11 @@ import type {
   RadarrMediaSettingsRow,
   SonarrNamingRow,
   QualityDefinitionsConfig,
-} from '$shared/pcd/display.ts';
+} from '#shared/pcd/display.ts';
 import {
   buildDelayProfileFingerprintFromArr,
   buildDelayProfileFingerprintFromLocal,
-} from '$lib/server/pull/startup/profileMatching.ts';
+} from '#lib/server/pull/startup/profileMatching.ts';
 import {
   buildStartupNamingFingerprintFromArr,
   buildStartupNamingFingerprintFromLocal,
@@ -26,7 +26,7 @@ import {
   buildStartupMediaSettingsFingerprintFromLocal,
   buildStartupQualityDefinitionsFingerprintFromLocal,
   buildStartupQualityDefinitionsFingerprintFromArr,
-} from '$lib/server/pull/startup/mediaManagement.ts';
+} from '#lib/server/pull/startup/mediaManagement.ts';
 
 Deno.test('delay fingerprint: local prefer_usenet matches remote usenet-preferred default payload', () => {
   const local: DelayProfilesRow = {

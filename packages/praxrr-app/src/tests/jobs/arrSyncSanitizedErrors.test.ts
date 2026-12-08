@@ -1,20 +1,20 @@
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { type ArrInstance, arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobQueueRecord, JobSource } from '$jobs/queueTypes.ts';
-import { getSection } from '$lib/server/sync/registry.ts';
-import type { BaseSyncer, SectionType } from '$lib/server/sync/types.ts';
-import { BaseArrClient } from '$arr/base.ts';
-import { HttpError } from '$http/types.ts';
-import { logger } from '$logger/logger.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { type ArrInstance, arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobQueueRecord, JobSource } from '#jobs/queueTypes.ts';
+import { getSection } from '#lib/server/sync/registry.ts';
+import type { BaseSyncer, SectionType } from '#lib/server/sync/types.ts';
+import { BaseArrClient } from '#arr/base.ts';
+import { HttpError } from '#http/types.ts';
+import { logger } from '#logger/logger.ts';
 
 // Registers arrSyncHandler ('arr.sync') plus every section handler.
-import '$jobs/handlers/arrSync.ts';
+import '#jobs/handlers/arrSync.ts';
 
 /**
  * Mirrors the DB bootstrap in tests/jobs/arrSyncVersionGate.test.ts: scratch SQLite

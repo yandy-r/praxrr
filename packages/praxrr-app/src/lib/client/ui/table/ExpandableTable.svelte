@@ -3,8 +3,8 @@
   import { ChevronDown, ChevronUp, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-svelte';
   import type { Column, SortState } from './types';
   import { nextSortState } from './sort.ts';
-  import Button from '$ui/button/Button.svelte';
-  import { createProgressiveList } from '$lib/client/utils/progressiveList';
+  import Button from '#ui/button/Button.svelte';
+  import { createProgressiveList } from '#lib/client/utils/progressiveList.ts';
 
   export let columns: Column<T>[];
   export let data: T[];

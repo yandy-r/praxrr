@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
-  import { navIconStore, type NavIconStyle } from '$stores/navIcons';
-  import { alertSettingsStore, type AlertPosition, DEFAULT_ALERT_SETTINGS } from '$alerts/settings';
-  import { alertStore } from '$alerts/store';
+  import { navIconStore, type NavIconStyle } from '#stores/navIcons.ts';
+  import { alertSettingsStore, type AlertPosition, DEFAULT_ALERT_SETTINGS } from '#alerts/settings.ts';
+  import { alertStore } from '#alerts/store.ts';
   import { AlertTriangle, Check, CheckCircle, Info, Save, XCircle } from 'lucide-svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import SearchDropdown from '$ui/form/SearchDropdown.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
+  import SearchDropdown from '#ui/form/SearchDropdown.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
 
   const alertPositionOptions = [
     { value: 'top-left', label: 'Top left' },

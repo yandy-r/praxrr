@@ -1,14 +1,14 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { json } from '@sveltejs/kit';
-import { logger } from '$logger/logger.ts';
-import { proceedRollout } from '$sync/canary/coordinator.ts';
+import { logger } from '#logger/logger.ts';
+import { proceedRollout } from '#sync/canary/coordinator.ts';
 import {
   isCanaryNotFoundError,
   isCanaryPreviewUnavailableError,
   isCanaryStaleTokenError,
   isCanaryStateError,
-} from '$sync/canary/errors.ts';
-import { parsePositiveInteger } from '$http/params.ts';
+} from '#sync/canary/errors.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 const MAX_BODY_BYTES = 8 * 1024;
 

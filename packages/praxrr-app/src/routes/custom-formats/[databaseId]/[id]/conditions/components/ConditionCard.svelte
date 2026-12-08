@@ -1,20 +1,20 @@
 <script lang="ts">
   import { Check, Trash2 } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import radarrLogo from '$lib/client/assets/Radarr.svg';
-  import sonarrLogo from '$lib/client/assets/Sonarr.svg';
-  import Button from '$ui/button/Button.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import SearchDropdown from '$ui/form/SearchDropdown.svelte';
+  import radarrLogo from '#lib/client/assets/Radarr.svg';
+  import sonarrLogo from '#lib/client/assets/Sonarr.svg';
+  import Button from '#ui/button/Button.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import SearchDropdown from '#ui/form/SearchDropdown.svelte';
   import {
     ARR_APP_TYPES,
     ARR_CONDITION_TARGET_OPTIONS,
     getArrAppMetadata,
     type ArrAppType,
     type ArrConditionTargetType,
-  } from '$shared/arr/capabilities.ts';
+  } from '#shared/arr/capabilities.ts';
   import {
     CONDITION_TYPES,
     PATTERN_TYPES,
@@ -23,8 +23,8 @@
     QUALITY_MODIFIER_VALUES,
     RELEASE_TYPE_VALUES,
     INDEXER_FLAG_VALUES,
-  } from '$shared/pcd/conditions';
-  import type { ConditionData } from '$shared/pcd/display.ts';
+  } from '#shared/pcd/conditions.ts';
+  import type { ConditionData } from '#shared/pcd/display.ts';
 
   const dispatch = createEventDispatcher<{
     remove: void;

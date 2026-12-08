@@ -1,7 +1,7 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { regex101CacheQueries } from '$db/queries/regex101Cache.ts';
-import { matchPatterns } from '$lib/server/utils/arr/parser/client.ts';
-import { logger } from '$logger/logger.ts';
+import { regex101CacheQueries } from '#db/queries/regex101Cache.ts';
+import { matchPatterns } from '#lib/server/utils/arr/parser/client.ts';
+import { logger } from '#logger/logger.ts';
 
 interface Regex101TestDefinition {
   description: string;

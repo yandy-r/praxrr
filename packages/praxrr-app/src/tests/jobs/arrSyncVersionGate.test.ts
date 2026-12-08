@@ -1,21 +1,21 @@
 import { assert, assertEquals, assertExists, assertStringIncludes } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries, type ReviewedSyncClaim } from '$db/queries/arrSync.ts';
-import { executeReviewedSyncJob, type ReviewedSyncExecutionDependencies } from '$jobs/handlers/arrSync.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobQueueRecord, JobSource } from '$jobs/queueTypes.ts';
-import { getSection } from '$lib/server/sync/registry.ts';
-import { resolveSyncSectionAvailability } from '$lib/server/sync/mappings.ts';
-import { buildSyncPreviewReviewBinding } from '$lib/server/sync/preview/reviewBinding.ts';
-import type { BaseSyncer, SectionType } from '$lib/server/sync/types.ts';
-import { BaseArrClient } from '$arr/base.ts';
-import { resolveArrCompatibility } from '$shared/arr/compatibility.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries, type ReviewedSyncClaim } from '#db/queries/arrSync.ts';
+import { executeReviewedSyncJob, type ReviewedSyncExecutionDependencies } from '#jobs/handlers/arrSync.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobQueueRecord, JobSource } from '#jobs/queueTypes.ts';
+import { getSection } from '#lib/server/sync/registry.ts';
+import { resolveSyncSectionAvailability } from '#lib/server/sync/mappings.ts';
+import { buildSyncPreviewReviewBinding } from '#lib/server/sync/preview/reviewBinding.ts';
+import type { BaseSyncer, SectionType } from '#lib/server/sync/types.ts';
+import { BaseArrClient } from '#arr/base.ts';
+import { resolveArrCompatibility } from '#shared/arr/compatibility.ts';
 
 // Registers arrSyncHandler ('arr.sync') plus every section handler.
-import '$jobs/handlers/arrSync.ts';
+import '#jobs/handlers/arrSync.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path

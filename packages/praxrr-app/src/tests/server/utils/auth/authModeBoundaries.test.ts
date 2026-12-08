@@ -9,19 +9,19 @@
 import { assert, assertEquals, assertThrows } from '@std/assert';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import type { ActionFailure, Cookies, RequestEvent } from '@sveltejs/kit';
-import { config, type AuthMode } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { usersQueries, isOidcUser, OIDC_PASSWORD_PLACEHOLDER } from '$db/queries/users.ts';
-import { sessionsQueries, hashSessionToken } from '$db/queries/sessions.ts';
+import { config, type AuthMode } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { usersQueries, isOidcUser, OIDC_PASSWORD_PLACEHOLDER } from '#db/queries/users.ts';
+import { sessionsQueries, hashSessionToken } from '#db/queries/sessions.ts';
 import {
   getAuthState,
   cleanupModeMismatchedSessions,
   shouldClearSessionCookie,
   type AuthState,
-} from '$auth/middleware.ts';
-import { clearSessionCookie, clearSessionCookieOptions } from '$auth/sessionCookie.ts';
-import { hashPassword } from '$auth/password.ts';
+} from '#auth/middleware.ts';
+import { clearSessionCookie, clearSessionCookieOptions } from '#auth/sessionCookie.ts';
+import { hashPassword } from '#auth/password.ts';
 import { GET as oidcCallbackGet } from '../../../../routes/auth/oidc/callback/+server.ts';
 import { actions as loginActions } from '../../../../routes/auth/login/+page.server.ts';
 import { actions as setupActions } from '../../../../routes/auth/setup/+page.server.ts';

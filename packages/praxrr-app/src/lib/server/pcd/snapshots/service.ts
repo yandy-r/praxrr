@@ -3,9 +3,9 @@
  * Orchestration layer for snapshot creation, deduplication, and retention.
  */
 
-import { db } from '$db/db.ts';
-import { pcdSnapshotQueries } from '$db/queries/pcdSnapshots.ts';
-import { logger } from '$logger/logger.ts';
+import { db } from '#db/db.ts';
+import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
+import { logger } from '#logger/logger.ts';
 import { computeOpsMetadata, computeOpsWrittenSince, computePublishedOpIds, computeStateHash } from './fingerprint.ts';
 import { verifySnapshot } from './reconstruct.ts';
 import { previewRestore } from './rollback/preview.ts';

@@ -3,19 +3,19 @@
 
 import { assertEquals } from '@std/assert';
 import type { Action } from '@sveltejs/kit';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import {
   trashGuideSyncQueries,
   TrashGuideSyncScopeError,
   TrashGuideSyncValidationError,
-} from '$db/queries/trashGuideSync.ts';
-import { TrashGuideSourceNotFoundError } from '$lib/server/trashguide/manager.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { logger } from '$logger/logger.ts';
+} from '#db/queries/trashGuideSync.ts';
+import { TrashGuideSourceNotFoundError } from '#lib/server/trashguide/manager.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { logger } from '#logger/logger.ts';
 import { actions } from '../../routes/arr/[id]/sync/+page.server.ts';
 import { withNoopLogger } from '../helpers/noopLogger.ts';
 

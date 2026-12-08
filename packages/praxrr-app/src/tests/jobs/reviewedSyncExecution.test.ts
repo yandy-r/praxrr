@@ -1,18 +1,18 @@
 import { assertEquals, assertExists } from '@std/assert';
-import type { BaseArrClient } from '$arr/base.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { ReviewedSyncClaim } from '$db/queries/arrSync.ts';
-import { executeReviewedSyncJob, type ReviewedSyncExecutionDependencies } from '$jobs/handlers/arrSync.ts';
-import type { SectionHandler, SectionType, SyncEntityOutcome } from '$sync/types.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
-import { buildSyncPreviewReviewBinding } from '$sync/preview/reviewBinding.ts';
-import { syncPreviewReviewTarget } from '$sync/preview/reviewBinding.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { ReviewedSyncClaim } from '#db/queries/arrSync.ts';
+import { executeReviewedSyncJob, type ReviewedSyncExecutionDependencies } from '#jobs/handlers/arrSync.ts';
+import type { SectionHandler, SectionType, SyncEntityOutcome } from '#sync/types.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
+import { buildSyncPreviewReviewBinding } from '#sync/preview/reviewBinding.ts';
+import { syncPreviewReviewTarget } from '#sync/preview/reviewBinding.ts';
 import type {
   SyncPreviewPreparedExecutionContext,
   SyncPreviewReviewBinding,
   SyncPreviewSection,
   SyncPreviewSectionMaterializedEvidence,
-} from '$sync/preview/types.ts';
+} from '#sync/preview/types.ts';
 
 const NOW_MS = Date.parse('2026-07-10T12:00:00.000Z');
 const EXPIRES_AT = new Date(NOW_MS + 60_000).toISOString();

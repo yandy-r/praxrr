@@ -6,7 +6,7 @@ import {
   type ComparisonResult,
   type RankedRelease,
 } from '../../routes/score-simulator/[databaseId]/helpers.ts';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 
 type SimulateReleaseResult = components['schemas']['SimulateReleaseResult'];
 type SimulateReleaseInput = components['schemas']['SimulateReleaseInput'];

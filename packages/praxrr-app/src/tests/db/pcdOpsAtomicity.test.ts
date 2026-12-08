@@ -1,8 +1,8 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { db } from '$db/db.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { type CreatedOpRecord, withOpCreationRecorder } from '$db/opCreationRecorder.ts';
+import { db } from '#db/db.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { type CreatedOpRecord, withOpCreationRecorder } from '#db/opCreationRecorder.ts';
 import { createTestDatabase, migratedTest } from '../pcd/snapshots/rollbackTestHelpers.ts';
 
 const OLD = '2020-01-01T00:00:00.000Z';

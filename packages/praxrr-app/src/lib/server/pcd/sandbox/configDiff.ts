@@ -7,10 +7,10 @@
  * are arr-agnostic, so the resolved reads pass `arrType: undefined`.
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { readEntityOrNull, computeUserOverrides } from '$pcd/resolved/layerDiff.ts';
-import type { FieldChange } from '$sync/preview/types.ts';
-import type { components } from '$api/v1.d.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { readEntityOrNull, computeUserOverrides } from '#pcd/resolved/layerDiff.ts';
+import type { FieldChange } from '#sync/preview/types.ts';
+import type { components } from '#api/v1.d.ts';
 
 type EntityConfigDiff = components['schemas']['EntityConfigDiff'];
 

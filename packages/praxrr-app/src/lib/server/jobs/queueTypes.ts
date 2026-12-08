@@ -1,5 +1,5 @@
-import type { JobFailureCode, SafeJobEvidence } from '$shared/jobs/evidence.ts';
-import type { TrashGuideSupportedArrType } from '$shared/trashguide/types.ts';
+import type { JobFailureCode, SafeJobEvidence } from '#shared/jobs/evidence.ts';
+import type { TrashGuideSupportedArrType } from '#shared/trashguide/types.ts';
 
 /**
  * Ordered inventory of every queued workflow Praxrr can dispatch.

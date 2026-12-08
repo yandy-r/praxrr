@@ -3,13 +3,13 @@ import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 import type { RequestEvent } from '@sveltejs/kit';
-import { deleteCache, setCache } from '$pcd/database/registry.ts';
+import { deleteCache, setCache } from '#pcd/database/registry.ts';
 import { GET as exportGet, _serializeDependencies } from '../../routes/api/v1/pcd/export/+server.ts';
-import { logger } from '$logger/logger.ts';
-import type { LogOptions } from '$logger/types.ts';
-import { PORTABLE_MIGRATION_MIN_VERSION, PORTABLE_MIGRATION_SOURCE_EXPORT } from '$shared/pcd/portable.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
+import { logger } from '#logger/logger.ts';
+import type { LogOptions } from '#logger/types.ts';
+import { PORTABLE_MIGRATION_MIN_VERSION, PORTABLE_MIGRATION_SOURCE_EXPORT } from '#shared/pcd/portable.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
 
 const DATABASE_ID = 9321;
 

@@ -2,14 +2,14 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { canarySettingsQueries } from '$db/queries/canarySettings.ts';
-import { jobDispatcher } from '$jobs/dispatcher.ts';
-import { newStateToken } from '$sync/canary/token.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
+import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { newStateToken } from '#sync/canary/token.ts';
 import type {
   CanaryArrType,
   CanaryRemainingPreviewEvidence,
@@ -17,8 +17,8 @@ import type {
   CanarySettings,
   CanaryStartResult,
   CanaryTarget,
-} from '$sync/canary/types.ts';
-import { buildPreviewFailure } from '$sync/preview/failureReason.ts';
+} from '#sync/canary/types.ts';
+import { buildPreviewFailure } from '#sync/preview/failureReason.ts';
 import { GET as GET_LIST, POST as POST_START } from '../../routes/api/v1/canary/rollouts/+server.ts';
 import { GET as GET_DETAIL } from '../../routes/api/v1/canary/rollouts/[id]/+server.ts';
 import { POST as POST_ABORT } from '../../routes/api/v1/canary/rollouts/[id]/abort/+server.ts';

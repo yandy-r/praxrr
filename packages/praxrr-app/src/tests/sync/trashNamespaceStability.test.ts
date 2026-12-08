@@ -3,19 +3,19 @@
  * (Arr instance, source) across syncs, regardless of which other sources resolve.
  */
 import { assertEquals, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrTrashNamespaceQueries } from '$db/queries/arrTrashNamespaces.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { trashGuideEntityCacheQueries, type TrashGuideEntityCache } from '$db/queries/trashGuideEntityCache.ts';
-import type { TrashGuideSyncQualityProfileSourceHydration } from '$db/queries/trashGuideSync.ts';
-import { logger } from '$logger/logger.ts';
-import { getTrashGuideNamespaceSuffix } from '$sync/namespace.ts';
-import { QualityProfileSyncer } from '$sync/qualityProfiles/syncer.ts';
-import { confirmTrashNamespace } from '$sync/trashSourceProfiles.ts';
-import type { SyncEntityOutcome } from '$sync/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrTrashNamespaceQueries } from '#db/queries/arrTrashNamespaces.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { trashGuideEntityCacheQueries, type TrashGuideEntityCache } from '#db/queries/trashGuideEntityCache.ts';
+import type { TrashGuideSyncQualityProfileSourceHydration } from '#db/queries/trashGuideSync.ts';
+import { logger } from '#logger/logger.ts';
+import { getTrashGuideNamespaceSuffix } from '#sync/namespace.ts';
+import { QualityProfileSyncer } from '#sync/qualityProfiles/syncer.ts';
+import { confirmTrashNamespace } from '#sync/trashSourceProfiles.ts';
+import type { SyncEntityOutcome } from '#sync/types.ts';
 
 const SOURCE_A = 31; // sorts first ("Source A")
 const SOURCE_B = 32;

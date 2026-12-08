@@ -12,9 +12,9 @@
  * drift and the sync preview engine.
  */
 
-import type { EntityChange, FieldChange, SyncPreviewArrType, SyncPreviewSection } from '$sync/preview/types.ts';
-import type { SyncEntityOutcome } from '$sync/types.ts';
-import type { DriftRemediationLink, DriftRemediationTrigger } from '$sync/drift/types.ts';
+import type { EntityChange, FieldChange, SyncPreviewArrType, SyncPreviewSection } from '#sync/preview/types.ts';
+import type { SyncEntityOutcome } from '#sync/types.ts';
+import type { DriftRemediationLink, DriftRemediationTrigger } from '#sync/drift/types.ts';
 import type { SyncFailureCode } from '../syncHistoryFailure.ts';
 
 export type { EntityChange, FieldChange, SyncPreviewArrType, SyncPreviewSection };

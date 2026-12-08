@@ -1,4 +1,4 @@
-import type { ArrType } from '$shared/pcd/types.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
 
 import { NAV_GROUP_IDS, NAV_MOBILE_PRIORITIES } from './constants.ts';
 

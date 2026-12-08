@@ -14,7 +14,7 @@ import {
   sanitizeCommandPaletteRecents,
   validateCommandPaletteRecents,
   type CommandPaletteRecent,
-} from '$shared/search/recents.ts';
+} from '#shared/search/recents.ts';
 
 export const COMMAND_PALETTE_RECENTS_ENDPOINT = '/api/v1/ui-preferences/command-palette-recents';
 

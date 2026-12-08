@@ -7,13 +7,13 @@ import {
   omitUndefinedReviewProperties,
   REVIEW_CANONICAL_LIMITS,
   type SyncPreviewSectionReviewEvidenceInput,
-} from '$sync/preview/reviewBinding.ts';
+} from '#sync/preview/reviewBinding.ts';
 import type {
   SyncPreviewArrType,
   SyncPreviewReviewBinding,
   SyncPreviewReviewTargetInput,
   SyncPreviewSection,
-} from '$sync/preview/types.ts';
+} from '#sync/preview/types.ts';
 
 const ALL_SECTIONS: readonly SyncPreviewSection[] = ['qualityProfiles', 'mediaManagement'];
 

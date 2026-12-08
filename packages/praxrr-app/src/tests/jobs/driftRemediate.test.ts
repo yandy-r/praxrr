@@ -1,19 +1,19 @@
 import { assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { driftRemediationPolicyQueries } from '$db/queries/driftRemediationPolicy.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobQueueRecord } from '$jobs/queueTypes.ts';
-import { createDriftRemediateHandler, type DriftRemediateDependencies } from '$jobs/handlers/driftRemediate.ts';
-import { driftEntityKey, driftSignature } from '$sync/drift/check.ts';
-import { entityAcksFor } from '$sync/drift/suppression.ts';
-import type { DriftEntityChange, DriftStatus } from '$sync/drift/types.ts';
-import type { ApplyReviewedPreviewInput, ApplyReviewedPreviewOutcome } from '$sync/preview/apply.ts';
-import type { CreateReviewedPreviewInput, CreateReviewedPreviewOutcome } from '$sync/preview/create.ts';
-import type { EntityChange, SyncPreviewResult, SyncPreviewSection } from '$sync/preview/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobQueueRecord } from '#jobs/queueTypes.ts';
+import { createDriftRemediateHandler, type DriftRemediateDependencies } from '#jobs/handlers/driftRemediate.ts';
+import { driftEntityKey, driftSignature } from '#sync/drift/check.ts';
+import { entityAcksFor } from '#sync/drift/suppression.ts';
+import type { DriftEntityChange, DriftStatus } from '#sync/drift/types.ts';
+import type { ApplyReviewedPreviewInput, ApplyReviewedPreviewOutcome } from '#sync/preview/apply.ts';
+import type { CreateReviewedPreviewInput, CreateReviewedPreviewOutcome } from '#sync/preview/create.ts';
+import type { EntityChange, SyncPreviewResult, SyncPreviewSection } from '#sync/preview/types.ts';
 
 /**
  * `drift.remediate` handler guards (plan §8 "Never writes unless drifted",

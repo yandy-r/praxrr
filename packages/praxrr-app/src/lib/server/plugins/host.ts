@@ -27,16 +27,16 @@ import {
   pluginRegistryQueries,
   type PluginRegistryRecord,
   type ReconcilePluginInput,
-} from '$db/queries/pluginRegistry.ts';
-import { logger } from '$logger/logger.ts';
+} from '#db/queries/pluginRegistry.ts';
+import { logger } from '#logger/logger.ts';
 import {
   getExtensionPoint,
   PLUGIN_API_VERSION,
   validatePluginManifest,
   type ExtensionPointId,
   type PluginJsonValue,
-} from '$shared/plugins/index.ts';
-import { config } from '$config';
+} from '#shared/plugins/index.ts';
+import { config } from '#config';
 import { isPluginsEnabled } from './featureFlag.ts';
 import { scanPluginDir, type RawManifestEntry } from './scan.ts';
 import { pluginRegistry, type RegisteredPlugin } from './registry.ts';

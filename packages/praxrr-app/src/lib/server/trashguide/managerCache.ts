@@ -1,12 +1,12 @@
-import { logger } from '$logger/logger.ts';
-import { type TrashGuideSource, trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
+import { logger } from '#logger/logger.ts';
+import { type TrashGuideSource, trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
 import {
   type TrashGuideEntityCache,
   type TrashGuideEntityCacheInput,
   trashGuideEntityCacheQueries,
-} from '$db/queries/trashGuideEntityCache.ts';
-import { trashIdMappingsQueries } from '$db/queries/trashIdMappings.ts';
-import { getCommits } from '$utils/git/index.ts';
+} from '#db/queries/trashGuideEntityCache.ts';
+import { trashIdMappingsQueries } from '#db/queries/trashIdMappings.ts';
+import { getCommits } from '#utils/git/index.ts';
 import { discoverTrashGuideFiles } from './fetcher.ts';
 import { parseTrashGuideEntities } from './parser.ts';
 import { transformTrashGuideEntities, type TrashGuideTransformResult } from './transformer.ts';

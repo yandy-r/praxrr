@@ -19,7 +19,7 @@ import type {
   QualityProfileFormatItem,
   ScoreBreakdownItem,
 } from './types.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Base client for all *arr applications

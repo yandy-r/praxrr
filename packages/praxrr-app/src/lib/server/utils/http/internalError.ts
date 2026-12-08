@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /** Options for {@link internalErrorResponse}. */
 export interface InternalErrorResponseOptions {

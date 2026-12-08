@@ -1,16 +1,16 @@
 <script lang="ts">
   import { Eye, Copy, ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { enhance } from '$app/forms';
-  import { alertStore } from '$alerts/store';
-  import Modal from '$ui/modal/Modal.svelte';
-  import JsonView from '$ui/meta/JsonView.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import type { Column, SortDirection, SortState } from '$ui/table/types';
+  import { alertStore } from '#alerts/store.ts';
+  import Modal from '#ui/modal/Modal.svelte';
+  import JsonView from '#ui/meta/JsonView.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import type { Column, SortDirection, SortState } from '#ui/table/types.ts';
   import LogsActionsBar from './components/LogsActionsBar.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import { getPersistentSearchStore } from '$lib/client/stores/search';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import { getPersistentSearchStore } from '#lib/client/stores/search.ts';
   import { invalidateAll } from '$app/navigation';
   import type { PageData } from './$types';
 

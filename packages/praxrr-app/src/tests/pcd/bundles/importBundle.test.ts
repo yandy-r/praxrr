@@ -1,18 +1,18 @@
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
 import {
   _bundleImportDependencies,
   BundleImportFailedError,
   BundlePlanMismatchError,
   importBundle,
-} from '$pcd/bundles/index.ts';
+} from '#pcd/bundles/index.ts';
 import type {
   EntityType,
   PortableCustomFormat,
   PortableEntityData,
   PortableQualityProfile,
-} from '$shared/pcd/portable.ts';
+} from '#shared/pcd/portable.ts';
 import {
   bundleOf,
   bundleTest,

@@ -1,5 +1,5 @@
 import { assertEquals, assertRejects } from '@std/assert';
-import { runPool } from '$utils/concurrency/runPool.ts';
+import { runPool } from '#utils/concurrency/runPool.ts';
 
 interface Deferred<T> {
   promise: Promise<T>;

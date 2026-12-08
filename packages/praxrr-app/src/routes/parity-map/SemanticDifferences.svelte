@@ -3,10 +3,10 @@
     ARR_SEMANTIC_DIFFERENCES,
     type ArrSemanticDifference,
     type ParityScope,
-  } from '$shared/arr/semanticDifferences.ts';
-  import { getArrAppMetadata } from '$shared/arr/capabilities.ts';
-  import { PARITY_ENTITY_LABELS } from '$shared/arr/parity.ts';
-  import Badge from '$ui/badge/Badge.svelte';
+  } from '#shared/arr/semanticDifferences.ts';
+  import { getArrAppMetadata } from '#shared/arr/capabilities.ts';
+  import { PARITY_ENTITY_LABELS } from '#shared/arr/parity.ts';
+  import Badge from '#ui/badge/Badge.svelte';
 
   /** Defaults to the full catalog; accepted as a prop so callers can filter/test in isolation. */
   export let differences: ArrSemanticDifference[] = ARR_SEMANTIC_DIFFERENCES;

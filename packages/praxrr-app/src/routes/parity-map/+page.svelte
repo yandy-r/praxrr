@@ -2,7 +2,7 @@
   import { goto } from '$app/navigation';
   import ParityMatrix from './ParityMatrix.svelte';
   import SemanticDifferences from './SemanticDifferences.svelte';
-  import CompatibilityBadges from '$ui/parity/CompatibilityBadges.svelte';
+  import CompatibilityBadges from '#ui/parity/CompatibilityBadges.svelte';
   import type { PageData } from './$types';
 
   export let data: PageData;

@@ -1,20 +1,20 @@
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { EXPORT_BATCH_METADATA_KEY, pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { logger } from '$logger/logger.ts';
-import { stage, commit, configureIdentity, isGitRepositoryRoot } from '$utils/git/write.ts';
-import { execGit, type GitExecOptions } from '$utils/git/exec.ts';
-import { getBranch, getStatus } from '$utils/git/read.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { EXPORT_BATCH_METADATA_KEY, pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { logger } from '#logger/logger.ts';
+import { stage, commit, configureIdentity, isGitRepositoryRoot } from '#utils/git/write.ts';
+import { execGit, type GitExecOptions } from '#utils/git/exec.ts';
+import { getBranch, getStatus } from '#utils/git/read.ts';
 import { compile } from '../database/compiler.ts';
 import { entityNameToSlug } from '../migration/slug.ts';
 import { buildExportSnapshotCache, deriveEntityChanges, loadOpMetadatas } from './exportSnapshot.ts';
 import { removeSnapshotEntityYaml, writeSnapshotEntityYaml } from './snapshotEntityFiles.ts';
 import { canWriteToBase } from './writer.ts';
 import { listDraftEntityChanges } from './draftChanges.ts';
-import { uuid } from '$shared/utils/uuid.ts';
-import { getMaxOpNumber } from '$pcd/utils/git.ts';
-import { loadManifest } from '$pcd/manifest/manifest.ts';
-import { getDecryptedDatabasePersonalAccessToken } from '$server/utils/encryption/database-credentials.ts';
+import { uuid } from '#shared/utils/uuid.ts';
+import { getMaxOpNumber } from '#pcd/utils/git.ts';
+import { loadManifest } from '#pcd/manifest/manifest.ts';
+import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 
 type ExportResult =
   | { success: true; filename: string | null; opId: number | null; dropped: number; fileCount: number }

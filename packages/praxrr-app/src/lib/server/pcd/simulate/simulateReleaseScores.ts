@@ -15,16 +15,16 @@
  * in the score route.
  */
 
-import type { PCDCache } from '$pcd/index.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import {
   evaluateCustomFormat,
   evaluateCustomFormatWithoutParse,
   getParsedInfo,
-} from '$pcd/entities/customFormats/index.ts';
-import { scoring, QualityProfileScoringNotFoundError } from '$pcd/entities/qualityProfiles/index.ts';
+} from '#pcd/entities/customFormats/index.ts';
+import { scoring, QualityProfileScoringNotFoundError } from '#pcd/entities/qualityProfiles/index.ts';
 import { inferAnimeSourceFromFormats } from './animeInference.ts';
-import type { ParseResult } from '$lib/server/utils/arr/parser/types.ts';
-import type { CustomFormatWithConditions } from '$shared/pcd/display.ts';
+import type { ParseResult } from '#lib/server/utils/arr/parser/types.ts';
+import type { CustomFormatWithConditions } from '#shared/pcd/display.ts';
 
 type PcdProfileScoreData = Awaited<ReturnType<typeof scoring>>;
 

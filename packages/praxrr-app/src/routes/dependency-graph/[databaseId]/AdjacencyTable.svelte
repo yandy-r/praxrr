@@ -1,11 +1,11 @@
 <script lang="ts">
-  import type { components } from '$api/v1.d.ts';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import CompatibilityBadges from '$ui/parity/CompatibilityBadges.svelte';
-  import type { Column } from '$ui/table/types';
-  import type { ArrAppType } from '$shared/arr/capabilities.ts';
-  import { NODE_META, nodeEditorHref } from '$ui/graph/nodeStyles.ts';
+  import type { components } from '#api/v1.d.ts';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import CompatibilityBadges from '#ui/parity/CompatibilityBadges.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import type { ArrAppType } from '#shared/arr/capabilities.ts';
+  import { NODE_META, nodeEditorHref } from '#ui/graph/nodeStyles.ts';
 
   type GraphNode = components['schemas']['GraphNode'];
   type GraphEdge = components['schemas']['GraphEdge'];

@@ -6,8 +6,8 @@
  * compilation and validation.
  */
 
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import type { PcdOp, PcdOpState } from '$db/queries/pcdOps.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import type { PcdOp, PcdOpState } from '#db/queries/pcdOps.ts';
 import { loadOperationsFromDir } from '../utils/operations.ts';
 import type { Operation } from '../core/types.ts';
 

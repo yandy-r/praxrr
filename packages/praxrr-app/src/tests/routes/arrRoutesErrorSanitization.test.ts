@@ -5,15 +5,15 @@ import { assert, assertEquals } from '@std/assert';
 import { GET as getLibrary } from '../../routes/api/v1/arr/library/+server.ts';
 import { GET as getEpisodes } from '../../routes/api/v1/arr/library/episodes/+server.ts';
 import { GET as getReleases } from '../../routes/api/v1/arr/releases/+server.ts';
-import { arrInstancesQueries, type ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
-import { pcdManager } from '$pcd/index.ts';
-import { RadarrClient } from '$utils/arr/clients/radarr.ts';
-import { SonarrClient } from '$utils/arr/clients/sonarr.ts';
-import type { SonarrSeries } from '$utils/arr/types.ts';
-import { HttpError } from '$http/types.ts';
-import { logger } from '$logger/logger.ts';
-import type { LogOptions } from '$logger/types.ts';
+import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredentials.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { RadarrClient } from '#utils/arr/clients/radarr.ts';
+import { SonarrClient } from '#utils/arr/clients/sonarr.ts';
+import type { SonarrSeries } from '#utils/arr/types.ts';
+import { HttpError } from '#http/types.ts';
+import { logger } from '#logger/logger.ts';
+import type { LogOptions } from '#logger/types.ts';
 
 type GetEvent = Parameters<typeof getLibrary>[0];
 

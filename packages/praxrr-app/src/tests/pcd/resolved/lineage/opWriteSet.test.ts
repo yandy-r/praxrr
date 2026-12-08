@@ -3,7 +3,7 @@
 // back to `parseStatus: 'ambiguous'` on anything it cannot confidently parse.
 
 import { assertEquals } from '@std/assert';
-import { analyzeOpWriteSets } from '$pcd/resolved/lineage/opWriteSet.ts';
+import { analyzeOpWriteSets } from '#pcd/resolved/lineage/opWriteSet.ts';
 
 Deno.test('opWriteSet: INSERT with explicit column list', () => {
   const r = analyzeOpWriteSets("INSERT INTO custom_formats (name, include_in_rename) VALUES ('CF', 0)");

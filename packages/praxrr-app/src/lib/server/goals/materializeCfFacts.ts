@@ -6,8 +6,8 @@
  * `scoring()` read, which pulls per-profile score joins the classifier does not need.
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { CfFacts } from '$shared/goals/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { CfFacts } from '#shared/goals/types.ts';
 
 /** Read every custom format's name, description, and tags from the cache, ordered by name. */
 export async function materializeCfFacts(cache: PCDCache): Promise<CfFacts[]> {

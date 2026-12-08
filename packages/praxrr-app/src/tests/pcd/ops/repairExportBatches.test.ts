@@ -3,8 +3,8 @@
 // are republished only when the upstream entity is unchanged, stale ones are skipped.
 
 import { assertEquals } from '@std/assert';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { repairExportBatchOps } from '$pcd/ops/repairExportBatches.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { repairExportBatchOps } from '#pcd/ops/repairExportBatches.ts';
 import { createTestDatabase, insertOp, migratedTest } from '../snapshots/rollbackTestHelpers.ts';
 
 const SCHEMA_SQL = Deno.readTextFileSync(new URL('../../../../../praxrr-schema/ops/0.schema.sql', import.meta.url));

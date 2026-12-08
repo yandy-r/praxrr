@@ -1,9 +1,9 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { migration as scrubSyncErrorTextMigration } from '$db/migrations/20261028_scrub_sync_error_text.ts';
-import { loadMigrations, runMigrations } from '$db/migrations.ts';
-import { GENERIC_SYNC_ERROR_TEXT } from '$sync/syncHistoryFailure.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { migration as scrubSyncErrorTextMigration } from '#db/migrations/20261028_scrub_sync_error_text.ts';
+import { loadMigrations, runMigrations } from '#db/migrations.ts';
+import { GENERIC_SYNC_ERROR_TEXT } from '#sync/syncHistoryFailure.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path, run the full

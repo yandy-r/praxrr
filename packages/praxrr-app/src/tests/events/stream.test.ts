@@ -2,12 +2,12 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertStringIncludes, assertThrows } from '@std/assert';
-import { EventBus, eventBus } from '$lib/server/events/bus.ts';
-import { EventConnectionRegistry } from '$lib/server/events/connections.ts';
-import { encodeEvent, REJECTED_LAST_EVENT_ID, resolveLastEventId } from '$lib/server/events/sse.ts';
-import { createEventStream, type EventStreamOptions } from '$lib/server/events/stream.ts';
-import { principalKey } from '$lib/server/events/streamAuth.ts';
-import { LIVE_STREAM_QUEUE_HWM, type LiveDomainEvent } from '$shared/events/types.ts';
+import { EventBus, eventBus } from '#lib/server/events/bus.ts';
+import { EventConnectionRegistry } from '#lib/server/events/connections.ts';
+import { encodeEvent, REJECTED_LAST_EVENT_ID, resolveLastEventId } from '#lib/server/events/sse.ts';
+import { createEventStream, type EventStreamOptions } from '#lib/server/events/stream.ts';
+import { principalKey } from '#lib/server/events/streamAuth.ts';
+import { LIVE_STREAM_QUEUE_HWM, type LiveDomainEvent } from '#shared/events/types.ts';
 import { GET } from '../../routes/api/v1/events/+server.ts';
 
 const decoder = new TextDecoder();

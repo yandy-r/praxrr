@@ -14,18 +14,18 @@
  */
 
 import type { PCDCache } from '../../database/cache.ts';
-import type { ArrAppType } from '$shared/arr/capabilities.ts';
+import type { ArrAppType } from '#shared/arr/capabilities.ts';
 import type { ResolvedEntityType } from '../types.ts';
-import type { PcdOpHistoryStatus } from '$db/queries/pcdOpHistory.ts';
+import type { PcdOpHistoryStatus } from '#db/queries/pcdOpHistory.ts';
 import {
   explainFieldLineage,
   foldPendingConflict,
   type EffectiveCell,
   type FieldLineage,
   type LineageEntityStatus,
-} from '$shared/pcd/fieldLineage.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
+} from '#shared/pcd/fieldLineage.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { withInstrumentedCache } from '../layers.ts';
 import { readEntityOrNull, computeHasPendingConflict } from '../layerDiff.ts';
 import { collectEntityLeaves, type LeafRef } from './projection.ts';

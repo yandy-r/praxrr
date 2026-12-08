@@ -6,8 +6,8 @@
  * `personal_access_token`. See design §8 (issue #23).
  */
 
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
 
 export interface McpInstance {
   id: number;

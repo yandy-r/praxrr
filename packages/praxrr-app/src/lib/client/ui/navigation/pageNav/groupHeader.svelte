@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import type { ComponentType } from 'svelte';
   import NavBadgePill from '../NavBadgePill.svelte';
-  import type { NavBadge } from '$shared/navigation/types.ts';
+  import type { NavBadge } from '#shared/navigation/types.ts';
 
   export let label: string;
   export let href: string;

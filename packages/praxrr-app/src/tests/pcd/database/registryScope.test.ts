@@ -8,7 +8,7 @@
  */
 
 import { assertEquals, assertRejects } from '@std/assert';
-import { PCDCache } from '$pcd/database/cache.ts';
+import { PCDCache } from '#pcd/database/cache.ts';
 import {
   getCache,
   getRegisteredCache,
@@ -16,8 +16,8 @@ import {
   setCache,
   deleteCache,
   withScopedCache,
-} from '$pcd/database/registry.ts';
-import { compile } from '$pcd/database/compiler.ts';
+} from '#pcd/database/registry.ts';
+import { compile } from '#pcd/database/compiler.ts';
 
 function stubCache(id: number): PCDCache {
   return {

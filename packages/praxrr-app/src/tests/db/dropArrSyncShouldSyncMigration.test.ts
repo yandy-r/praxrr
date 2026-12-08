@@ -1,9 +1,9 @@
 import { assert, assertEquals, assertFalse } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { loadMigrations, migrationRunner, runMigrations } from '$db/migrations.ts';
-import { migration as dropArrSyncShouldSyncMigration } from '$db/migrations/20261206_drop_arr_sync_should_sync.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { loadMigrations, migrationRunner, runMigrations } from '#db/migrations.ts';
+import { migration as dropArrSyncShouldSyncMigration } from '#db/migrations/20261206_drop_arr_sync_should_sync.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
 
 const TABLES = [
   'arr_sync_quality_profiles_config',

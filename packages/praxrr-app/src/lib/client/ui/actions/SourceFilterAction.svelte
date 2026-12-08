@@ -3,12 +3,12 @@
   import { createEventDispatcher } from 'svelte';
   import type { ComponentType } from 'svelte';
   import { ChevronDown, Database, Filter, Trash2 } from 'lucide-svelte';
-  import { clickOutside } from '$lib/client/utils/clickOutside';
-  import { focusOutside } from '$lib/client/utils/focusOutside';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
-  import type { SourceRef } from '$shared/sources/types.ts';
+  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
+  import { focusOutside } from '#lib/client/utils/focusOutside.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
+  import type { SourceRef } from '#shared/sources/types.ts';
 
   type SourceFilterKey = `${SourceRef['type']}:${number}`;
 

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { getUserComplexityTierSectionStore } from '$stores/userComplexityTiers';
+  import { getUserComplexityTierSectionStore } from '#stores/userComplexityTiers.ts';
   import { setComplexityTierContext, tierToDefaultMode } from './complexityTierContext';
-  import type { ComplexityTier, SectionKey } from '$shared/complexity/tiers.ts';
+  import type { ComplexityTier, SectionKey } from '#shared/complexity/tiers.ts';
 
   export let sectionKey: SectionKey;
   export let initialTier: ComplexityTier = 'beginner';

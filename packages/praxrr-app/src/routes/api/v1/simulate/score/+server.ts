@@ -1,33 +1,33 @@
 import { json, error, type RequestHandler } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { parseWithCacheBatch, isParserHealthy, matchPatternsBatch } from '$lib/server/utils/arr/parser/index.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { parseWithCacheBatch, isParserHealthy, matchPatternsBatch } from '#lib/server/utils/arr/parser/index.ts';
 import {
   getAllConditionsForEvaluation,
   evaluateCustomFormat,
   evaluateCustomFormatWithoutParse,
   getParsedInfo,
   extractAllPatterns,
-} from '$pcd/entities/customFormats/index.ts';
-import { scoring, QualityProfileScoringNotFoundError } from '$pcd/entities/qualityProfiles/index.ts';
-import { inferAnimeSourceFromFormats } from '$pcd/simulate/animeInference.ts';
-import { isArrType, isReleaseType, parseProfileSelector } from '$pcd/simulate/selectors.ts';
-import { trashGuideManager } from '$lib/server/trashguide/manager.ts';
-import { trashGuideEntityCacheQueries } from '$db/queries/trashGuideEntityCache.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
-import { trashIdMappingsQueries } from '$db/queries/trashIdMappings.ts';
-import { parseCachedEntity } from '$lib/server/trashguide/displayTransform.ts';
-import { discoverTrashGuideFiles } from '$lib/server/trashguide/fetcher.ts';
-import { parseTrashGuideEntities } from '$lib/server/trashguide/parser.ts';
-import { cache } from '$cache/cache.ts';
-import { logger } from '$logger/logger.ts';
+} from '#pcd/entities/customFormats/index.ts';
+import { scoring, QualityProfileScoringNotFoundError } from '#pcd/entities/qualityProfiles/index.ts';
+import { inferAnimeSourceFromFormats } from '#pcd/simulate/animeInference.ts';
+import { isArrType, isReleaseType, parseProfileSelector } from '#pcd/simulate/selectors.ts';
+import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
+import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
+import { trashIdMappingsQueries } from '#db/queries/trashIdMappings.ts';
+import { parseCachedEntity } from '#lib/server/trashguide/displayTransform.ts';
+import { discoverTrashGuideFiles } from '#lib/server/trashguide/fetcher.ts';
+import { parseTrashGuideEntities } from '#lib/server/trashguide/parser.ts';
+import { cache } from '#cache/cache.ts';
+import { logger } from '#logger/logger.ts';
 import type {
   TrashGuideCfGroupEntity,
   TrashGuideCustomFormatEntity,
   TrashGuideCustomFormatSpecification,
   TrashGuideQualityProfileEntity,
-} from '$lib/server/trashguide/types.ts';
-import type { components } from '$api/v1.d.ts';
-import type { ConditionData, CustomFormatWithConditions } from '$shared/pcd/display.ts';
+} from '#lib/server/trashguide/types.ts';
+import type { components } from '#api/v1.d.ts';
+import type { ConditionData, CustomFormatWithConditions } from '#shared/pcd/display.ts';
 
 type SimulateScoreRequest = components['schemas']['SimulateScoreRequest'];
 type SimulateScoreResponse = components['schemas']['SimulateScoreResponse'];

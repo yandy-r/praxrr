@@ -1,7 +1,7 @@
-import { NAV_GROUP_IDS } from '$shared/navigation/constants.ts';
-import type { ArrFeature } from '$shared/arr/capabilities.ts';
-import type { ArrType } from '$shared/pcd/types.ts';
-import type { NavChildDef, NavGroupId, NavItemDef } from '$shared/navigation/types.ts';
+import { NAV_GROUP_IDS } from '#shared/navigation/constants.ts';
+import type { ArrFeature } from '#shared/arr/capabilities.ts';
+import type { ArrType } from '#shared/pcd/types.ts';
+import type { NavChildDef, NavGroupId, NavItemDef } from '#shared/navigation/types.ts';
 
 interface NavGroupDef {
   id: NavGroupId;

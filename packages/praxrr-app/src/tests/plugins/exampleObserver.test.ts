@@ -19,9 +19,9 @@ import {
   PLUGIN_API_VERSION,
   validatePluginManifest,
   type PluginJsonValue,
-} from '$shared/plugins/index.ts';
-import { scanPluginDir } from '$server/plugins/scan.ts';
-import { PluginHost, pluginRegistry } from '$server/plugins/index.ts';
+} from '#shared/plugins/index.ts';
+import { scanPluginDir } from '#server/plugins/scan.ts';
+import { PluginHost, pluginRegistry } from '#server/plugins/index.ts';
 
 /** The shipped example manifest, resolved at the repo root (5 levels up from `src/tests/plugins/`). */
 const EXAMPLE_MANIFEST_URL = new URL(

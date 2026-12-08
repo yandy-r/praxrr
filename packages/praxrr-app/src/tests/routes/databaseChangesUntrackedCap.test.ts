@@ -3,13 +3,13 @@
  * untracked file entries it returns and reports how many were left out.
  */
 import { assert, assertEquals } from '@std/assert';
-import { type DatabaseInstance, databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
+import { type DatabaseInstance, databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import {
   buildWorkingTreeFileChanges,
   capStatusUntracked,
   MAX_UNTRACKED_FILE_CHANGES,
-} from '$pcd/ops/workingTreeFileChanges.ts';
-import type { GitStatus } from '$utils/git/types.ts';
+} from '#pcd/ops/workingTreeFileChanges.ts';
+import type { GitStatus } from '#utils/git/types.ts';
 import { GET as getChangesRoute } from '../../routes/api/databases/[id]/changes/+server.ts';
 
 const UPDATED_AT = '2026-01-01T00:00:00.000Z';

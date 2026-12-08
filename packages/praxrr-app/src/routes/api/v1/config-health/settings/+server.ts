@@ -1,12 +1,12 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { CONFIG_HEALTH_ENGINE_VERSION, type CriterionConfig } from '$shared/health/index.ts';
-import { configHealthSettingsQueries, type UpdateConfigHealthSettingsInput } from '$db/queries/configHealthSettings.ts';
-import { toSettingsResponse } from '$lib/server/health/responses.ts';
-import { scheduleConfigHealthSnapshot, scheduleConfigHealthCleanup } from '$jobs/init.ts';
-import { MAX_SCHEDULE_INTERVAL_MINUTES } from '$jobs/scheduleUtils.ts';
-import { logger } from '$logger/logger.ts';
-import type { components } from '$api/v1.d.ts';
+import { CONFIG_HEALTH_ENGINE_VERSION, type CriterionConfig } from '#shared/health/index.ts';
+import { configHealthSettingsQueries, type UpdateConfigHealthSettingsInput } from '#db/queries/configHealthSettings.ts';
+import { toSettingsResponse } from '#lib/server/health/responses.ts';
+import { scheduleConfigHealthSnapshot, scheduleConfigHealthCleanup } from '#jobs/init.ts';
+import { MAX_SCHEDULE_INTERVAL_MINUTES } from '#jobs/scheduleUtils.ts';
+import { logger } from '#logger/logger.ts';
+import type { components } from '#api/v1.d.ts';
 
 type ErrorResponse = { error: string };
 type SettingsResponse = components['schemas']['ConfigHealthSettingsResponse'];

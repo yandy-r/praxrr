@@ -1,5 +1,5 @@
-import { jobQueueQueries } from '$db/queries/jobQueue.ts';
-import { publishJobsCancelled } from '$lib/server/events/publish.ts';
+import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { publishJobsCancelled } from '#lib/server/events/publish.ts';
 import type { JobQueueRecord, JobType } from './queueTypes.ts';
 
 function readId(raw: unknown): number | null {

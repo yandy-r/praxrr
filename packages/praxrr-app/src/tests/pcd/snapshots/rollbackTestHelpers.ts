@@ -1,7 +1,7 @@
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 
 /**
  * Run a test body against a real, freshly-migrated in-memory-ish app DB (scratch SQLite file

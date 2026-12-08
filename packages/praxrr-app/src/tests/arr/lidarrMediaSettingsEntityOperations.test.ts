@@ -1,18 +1,18 @@
 import { assertEquals, assertExists, assertRejects } from '@std/assert';
 import { isRedirect } from '@sveltejs/kit';
-import type { PCDCache } from '$pcd/index.ts';
-import { PCDCache as RuntimePCDCache } from '$pcd/database/cache.ts';
-import { deleteCache, getCache, setCache } from '$pcd/database/registry.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { createLidarrMediaSettings } from '$pcd/entities/mediaManagement/media-settings/create.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { PCDCache as RuntimePCDCache } from '#pcd/database/cache.ts';
+import { deleteCache, getCache, setCache } from '#pcd/database/registry.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { createLidarrMediaSettings } from '#pcd/entities/mediaManagement/media-settings/create.ts';
 import {
   getLidarrByName,
   getSonarrByName,
   list as listMediaSettings,
-} from '$pcd/entities/mediaManagement/media-settings/read.ts';
-import { updateLidarrMediaSettings } from '$pcd/entities/mediaManagement/media-settings/update.ts';
+} from '#pcd/entities/mediaManagement/media-settings/read.ts';
+import { updateLidarrMediaSettings } from '#pcd/entities/mediaManagement/media-settings/update.ts';
 import { POST as importPortablePost } from '../../routes/api/v1/pcd/import/+server.ts';
 import { GET as exportPortableGet } from '../../routes/api/v1/pcd/export/+server.ts';
 import { actions as lidarrMediaSettingsActions } from '../../routes/media-management/[databaseId]/media-settings/lidarr/[name]/+page.server.ts';

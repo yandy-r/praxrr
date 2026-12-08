@@ -8,7 +8,7 @@
  * rounding residual is folded into the largest-weight item), an invariant pinned by unit tests.
  *
  * Consumers keep their own domain policy (band thresholds, catalogs) local; only the rollup and the
- * 0–100 clamp live here. `$shared/health/policy.ts` re-exports these to preserve its public surface.
+ * 0–100 clamp live here. `#shared/health/policy.ts` re-exports these to preserve its public surface.
  */
 
 /** Clamp any raw number to an integer 0–100 sub-score. */

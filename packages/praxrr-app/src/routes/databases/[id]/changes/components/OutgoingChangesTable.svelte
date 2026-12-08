@@ -1,11 +1,11 @@
 <script lang="ts">
   // Selectable outgoing (draft) changes table for the database changes page.
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
   import QualityProfileDiff from './QualityProfileDiff.svelte';
   import SectionRenderer from './SectionRenderer.svelte';
   import { Check } from 'lucide-svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import type { Column } from '$ui/table/types';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
+  import type { Column } from '#ui/table/types.ts';
   import type { DraftEntityChange } from './types';
   import { formatOperation, getOperationClass, formatEntity, formatDate } from './changesHelpers';
 

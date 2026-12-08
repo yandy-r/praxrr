@@ -2,8 +2,8 @@
  * Regular expression read operations
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { Tag, RegularExpressionWithTags } from '$shared/pcd/display.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { Tag, RegularExpressionWithTags } from '#shared/pcd/display.ts';
 
 /**
  * List all regular expressions with tags

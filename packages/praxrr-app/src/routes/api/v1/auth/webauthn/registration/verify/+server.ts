@@ -1,15 +1,15 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { config } from '$config';
-import { isOidcUser } from '$db/queries/users.ts';
+import { config } from '#config';
+import { isOidcUser } from '#db/queries/users.ts';
 import { verifyRegistrationResponse } from '@simplewebauthn/server';
 import type { RegistrationResponseJSON } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
-import { resolveWebAuthnRp } from '$lib/server/webauthn/rp.ts';
-import { webauthnChallengesQueries } from '$db/queries/webauthnChallenges.ts';
-import { webauthnCredentialsQueries } from '$db/queries/webauthnCredentials.ts';
-import { defaultCredentialName, toCredentialSummary } from '$lib/server/webauthn/ceremonies.ts';
-import { logger } from '$logger/logger.ts';
+import { resolveWebAuthnRp } from '#lib/server/webauthn/rp.ts';
+import { webauthnChallengesQueries } from '#db/queries/webauthnChallenges.ts';
+import { webauthnCredentialsQueries } from '#db/queries/webauthnCredentials.ts';
+import { defaultCredentialName, toCredentialSummary } from '#lib/server/webauthn/ceremonies.ts';
+import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = { error: string };
 

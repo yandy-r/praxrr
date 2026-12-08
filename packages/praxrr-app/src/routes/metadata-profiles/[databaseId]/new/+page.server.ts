@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
-import { canWriteToBase, pcdManager } from '$pcd/index.ts';
-import * as metadataProfileQueries from '$pcd/entities/metadataProfiles/index.ts';
+import { canWriteToBase, pcdManager } from '#pcd/index.ts';
+import * as metadataProfileQueries from '#pcd/entities/metadataProfiles/index.ts';
 
 interface MetadataProfileFormType {
   id: number;

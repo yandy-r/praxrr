@@ -4,7 +4,7 @@
  * Pure, versioned contracts for the goals translation engine. This module holds only types,
  * enumerations, and static metadata — no logic, no I/O, no runtime/DB imports (the sole exception
  * is a type-only import of {@link UpdateScoringInput}, the shape the engine emits). It is therefore
- * safe to import from client and server alike, mirroring the `$shared/narration` precedent.
+ * safe to import from client and server alike, mirroring the `#shared/narration/index.ts` precedent.
  *
  * The engine translates a user's high-level intent (a preset + slider weights) into concrete
  * custom-format scores + quality-profile thresholds — a standard {@link UpdateScoringInput} that
@@ -12,8 +12,8 @@
  * scoring system.
  */
 
-import type { UpdateScoringInput } from '$pcd/entities/qualityProfiles/scoring/update.ts';
-import type { OrderedItem } from '$shared/pcd/display.ts';
+import type { UpdateScoringInput } from '#pcd/entities/qualityProfiles/scoring/update.ts';
+import type { OrderedItem } from '#shared/pcd/display.ts';
 import type { GoalQualityFact, GoalQualityLadder } from './ladder.ts';
 
 /**

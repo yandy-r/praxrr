@@ -10,24 +10,24 @@
  * drift as `in-sync`, per arr_type, while real changes are still reported.
  */
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import type { ArrCustomFormat, ArrQualityProfileItem, ArrQualityProfilePayload } from '$arr/types.ts';
-import { checkInstanceDrift } from '$sync/drift/check.ts';
-import type { PcdCondition, PcdCustomFormat } from '$sync/customFormats/transformer.ts';
-import type { GeneratePreviewResult } from '$sync/preview/orchestrator.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { ArrCustomFormat, ArrQualityProfileItem, ArrQualityProfilePayload } from '#arr/types.ts';
+import { checkInstanceDrift } from '#sync/drift/check.ts';
+import type { PcdCondition, PcdCustomFormat } from '#sync/customFormats/transformer.ts';
+import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
 import type {
   EntityChange,
   QualityProfilesPreview,
   SyncPreviewEvidenceClass,
   SyncPreviewEvidenceRecorder,
   SyncPreviewSection,
-} from '$sync/preview/types.ts';
-import { QualityProfileSyncer } from '$sync/qualityProfiles/syncer.ts';
-import type { PcdQualityProfile } from '$sync/qualityProfiles/transformer.ts';
+} from '#sync/preview/types.ts';
+import { QualityProfileSyncer } from '#sync/qualityProfiles/syncer.ts';
+import type { PcdQualityProfile } from '#sync/qualityProfiles/transformer.ts';
 
 type ParityArrType = 'radarr' | 'sonarr' | 'lidarr';
 

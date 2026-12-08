@@ -7,9 +7,9 @@
  * Uses the case-insensitive compatibility check (not the exact-case fact source), which is correct here.
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { ARR_APP_TYPES } from '$shared/arr/capabilities.ts';
-import { computeCompatibleProfileNames } from '$pcd/entities/qualityProfiles/compatibility.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { ARR_APP_TYPES } from '#shared/arr/capabilities.ts';
+import { computeCompatibleProfileNames } from '#pcd/entities/qualityProfiles/compatibility.ts';
 import type { GoalRequest } from './planRequest.ts';
 
 export async function isProfileCompatibleWithSiblingArr(cache: PCDCache, request: GoalRequest): Promise<boolean> {

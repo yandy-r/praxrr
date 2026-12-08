@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Badge from '$ui/badge/Badge.svelte';
-  import { getArrAppMetadata, type ArrAppType } from '$shared/arr/capabilities.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { getArrAppMetadata, type ArrAppType } from '#shared/arr/capabilities.ts';
 
   export let compatibleArrTypes: ArrAppType[];
   export let label = 'Usable by:';

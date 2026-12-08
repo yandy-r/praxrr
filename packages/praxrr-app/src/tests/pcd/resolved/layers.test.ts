@@ -17,11 +17,11 @@
 //   needing to intercept `setCache` itself.
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { PCDCache, getCache } from '$pcd/index.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
-import { logger } from '$logger/logger.ts';
-import { ResolvedConfigDatabaseNotFoundError, withBaseOnlyCache } from '$pcd/resolved/layers.ts';
+import { PCDCache, getCache } from '#pcd/index.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
+import { logger } from '#logger/logger.ts';
+import { ResolvedConfigDatabaseNotFoundError, withBaseOnlyCache } from '#pcd/resolved/layers.ts';
 
 type Restore = () => void;
 

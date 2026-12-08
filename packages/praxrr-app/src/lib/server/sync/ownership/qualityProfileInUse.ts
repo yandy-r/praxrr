@@ -7,11 +7,11 @@
  * so the prune planner fails closed and blocks every QP candidate.
  */
 
-import type { BaseArrClient } from '$arr/base.ts';
-import { LidarrClient } from '$arr/clients/lidarr.ts';
-import { RadarrClient } from '$arr/clients/radarr.ts';
-import { SonarrClient } from '$arr/clients/sonarr.ts';
-import { logger } from '$logger/logger.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import { LidarrClient } from '#arr/clients/lidarr.ts';
+import { RadarrClient } from '#arr/clients/radarr.ts';
+import { SonarrClient } from '#arr/clients/sonarr.ts';
+import { logger } from '#logger/logger.ts';
 
 export async function loadInUseQualityProfileIds(client: BaseArrClient, arrType: string): Promise<Set<number> | null> {
   try {

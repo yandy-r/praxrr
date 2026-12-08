@@ -9,10 +9,10 @@
  * job queue — a scheduler coupling irrelevant to the per-instance rollup.
  */
 
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { driftStatusQueries } from '$db/queries/driftStatus.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { toInstanceSummary, type DriftInstanceSummary } from '$sync/drift/responses.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { driftStatusQueries } from '#db/queries/driftStatus.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { toInstanceSummary, type DriftInstanceSummary } from '#sync/drift/responses.ts';
 
 interface DriftSummaryTotals {
   instances: number;

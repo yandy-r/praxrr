@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { RefreshCw, ShieldCheck, ShieldAlert, CheckCircle2 } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import ShieldRecommendationBlock from '$ui/security/ShieldRecommendationBlock.svelte';
-  import ShieldFixControl from '$ui/security/ShieldFixControl.svelte';
+  import Card from '#ui/card/Card.svelte';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import ShieldRecommendationBlock from '#ui/security/ShieldRecommendationBlock.svelte';
+  import ShieldFixControl from '#ui/security/ShieldFixControl.svelte';
   import {
     SHIELD_BAND_LABEL,
     SHIELD_BAND_TEXT_CLASS,
@@ -17,10 +17,10 @@
     dnsOutcomeVariant,
     statusVariant,
     tierVariant,
-  } from '$ui/security/shieldStatus.ts';
-  import { CHECK_CATALOG } from '$shared/security/index.ts';
-  import type { components } from '$api/v1.d.ts';
-  import type { SecurityPostureSummaryResponse } from '$lib/server/security/responses.ts';
+  } from '#ui/security/shieldStatus.ts';
+  import { CHECK_CATALOG } from '#shared/security/index.ts';
+  import type { components } from '#api/v1.d.ts';
+  import type { SecurityPostureSummaryResponse } from '#lib/server/security/responses.ts';
 
   type DnsAddressClassCounts = components['schemas']['SecurityDnsAddressClassCounts'];
 

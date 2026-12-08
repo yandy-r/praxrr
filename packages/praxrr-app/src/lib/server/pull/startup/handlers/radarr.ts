@@ -1,8 +1,8 @@
-import { logger } from '$logger/logger.ts';
-import type { BaseArrClient } from '$arr/base.ts';
-import * as qualityProfileQueries from '$pcd/entities/qualityProfiles/index.ts';
-import * as delayProfileQueries from '$pcd/entities/delayProfiles/read.ts';
-import { pcdManager } from '$pcd/index.ts';
+import { logger } from '#logger/logger.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
+import * as delayProfileQueries from '#pcd/entities/delayProfiles/read.ts';
+import { pcdManager } from '#pcd/index.ts';
 import {
   assertStartupArrType,
   createAdapterResultEnvelope,

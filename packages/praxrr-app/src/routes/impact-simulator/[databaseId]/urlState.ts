@@ -1,5 +1,5 @@
-import { copyUsingExecCommand, createUrl, fromBase64, getNonEmptyParam, toBase64 } from '$lib/client/utils/urlState.ts';
-import type { components } from '$api/v1.d.ts';
+import { copyUsingExecCommand, createUrl, fromBase64, getNonEmptyParam, toBase64 } from '#lib/client/utils/urlState.ts';
+import type { components } from '#api/v1.d.ts';
 import type { ImpactArrType } from './helpers.ts';
 
 type ProposedChange = components['schemas']['ProposedChange'];

@@ -1,22 +1,22 @@
 <script lang="ts">
   import { Plus, Pencil, Check, Power, Copy, ClipboardCopy, ClipboardPaste, Trash2 } from 'lucide-svelte';
-  import { createEmptyFilterConfig, type FilterConfig } from '$shared/upgrades/filters';
-  import { uuid } from '$shared/utils/uuid';
-  import { selectors } from '$shared/upgrades/selectors';
-  import { createSearchStore, getPersistentSearchStore, type SearchStore } from '$lib/client/stores/search';
+  import { createEmptyFilterConfig, type FilterConfig } from '#shared/upgrades/filters.ts';
+  import { uuid } from '#shared/utils/uuid.ts';
+  import { selectors } from '#shared/upgrades/selectors.ts';
+  import { createSearchStore, getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import type { Readable } from 'svelte/store';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import FilterGroupComponent from './FilterGroup.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import type { Column } from '$ui/table/types';
-  import { alertStore } from '$alerts/store';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import { alertStore } from '#alerts/store.ts';
 
   let searchStore: SearchStore = createSearchStore();
   let debouncedQuery: Readable<string> = searchStore.debouncedQuery;

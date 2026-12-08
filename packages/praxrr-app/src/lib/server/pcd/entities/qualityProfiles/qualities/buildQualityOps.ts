@@ -8,9 +8,9 @@
  * clear-before-set cutoff ordering).
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { OperationLayer } from '$pcd/index.ts';
-import type { OrderedItem } from '$shared/pcd/display.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { OperationLayer } from '#pcd/index.ts';
+import type { OrderedItem } from '#shared/pcd/display.ts';
 import { qualities as readQualities } from './read.ts';
 import type { CompiledQuery } from 'kysely';
 

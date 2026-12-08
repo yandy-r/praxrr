@@ -11,8 +11,8 @@ import {
   resolveCookieSecure,
   resolveSessionTransport,
   type SessionTransportInfo,
-} from '$lib/server/security/sessionTransport.ts';
-import type { CookieSecureMode, SessionTransport } from '$shared/security/types.ts';
+} from '#lib/server/security/sessionTransport.ts';
+import type { CookieSecureMode, SessionTransport } from '#shared/security/types.ts';
 
 const TRANSPORTS: readonly SessionTransport[] = ['direct-secure', 'proxy-terminated', 'insecure', 'unknown'];
 

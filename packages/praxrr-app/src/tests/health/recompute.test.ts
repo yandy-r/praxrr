@@ -1,22 +1,22 @@
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { configHealthSnapshotsQueries } from '$db/queries/configHealthSnapshots.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { configHealthSnapshotsQueries } from '#db/queries/configHealthSnapshots.ts';
 import {
   CONFIG_HEALTH_ENGINE_VERSION,
   type HealthArrType,
   type HealthBand,
   type HealthReport,
-} from '$shared/health/index.ts';
-import { recomputeAndPersistInstance } from '$lib/server/health/recompute.ts';
+} from '#shared/health/index.ts';
+import { recomputeAndPersistInstance } from '#lib/server/health/recompute.ts';
 import {
   CONFIG_HEALTH_RECOMPUTE_RATE_LIMIT_MAX_REQUESTS,
   CONFIG_HEALTH_RECOMPUTE_RATE_LIMIT_WINDOW_MS,
   registerConfigHealthRecomputeAttempt,
   resetConfigHealthRecomputeRateLimitForTests,
-} from '$lib/server/health/recomputeLimits.ts';
+} from '#lib/server/health/recomputeLimits.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path, run the full

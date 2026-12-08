@@ -1,6 +1,6 @@
 import { assertEquals } from '@std/assert';
-import { processDependencies, syncDependencies } from '$pcd/git/dependencies.ts';
-import { logger } from '$logger/logger.ts';
+import { processDependencies, syncDependencies } from '#pcd/git/dependencies.ts';
+import { logger } from '#logger/logger.ts';
 
 const SCHEMA_PATH_OVERRIDE_ENV = 'PRAXRR_SCHEMA_LOCAL_PATH';
 const SCHEMA_DEPENDENCY_URL = 'https://github.com/yandy-r/praxrr-schema';

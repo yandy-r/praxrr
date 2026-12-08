@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { enhance } from '$app/forms';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import { Save, RotateCcw, Eye, EyeOff, Check, Trash2 } from 'lucide-svelte';
-  import MaskedApiKey from '$ui/form/MaskedApiKey.svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
+  import MaskedApiKey from '#ui/form/MaskedApiKey.svelte';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
   import type { AISettings } from './types';
 
   export let settings: AISettings;

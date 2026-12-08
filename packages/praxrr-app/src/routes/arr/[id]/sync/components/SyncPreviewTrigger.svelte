@@ -19,12 +19,12 @@
 </script>
 
 <script lang="ts">
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { Eye, Loader2 } from 'lucide-svelte';
   import { createEventDispatcher } from 'svelte';
-  import Button from '$ui/button/Button.svelte';
-  import type { SyncPreviewResult, SyncPreviewSummary } from '$sync/preview/types.ts';
-  import type { SectionType } from '$sync/types.ts';
+  import Button from '#ui/button/Button.svelte';
+  import type { SyncPreviewResult, SyncPreviewSummary } from '#sync/preview/types.ts';
+  import type { SectionType } from '#sync/types.ts';
 
   type SyncPreviewCreateResponse = SyncPreviewResult | ErrorResponse;
 

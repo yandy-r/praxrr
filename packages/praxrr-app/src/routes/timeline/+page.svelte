@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import { focusTrap } from '$lib/client/utils/focusTrap';
+  import Card from '#ui/card/Card.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import { focusTrap } from '#lib/client/utils/focusTrap.ts';
   import type {
     TimelineAnnotation,
     TimelineEvent,
     TimelineListResponse,
     TimelineSource,
-  } from '$server/timeline/types.ts';
+  } from '#server/timeline/types.ts';
   import type { PageData } from './$types';
   import { TIMELINE_SOURCE_KEYS, emptyTimelineResponse, sourceParam } from './timelineQuery.ts';
 

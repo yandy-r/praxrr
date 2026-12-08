@@ -1,9 +1,9 @@
 import { assertEquals, assertRejects, assertStringIncludes } from '@std/assert';
-import type { BaseArrClient } from '$arr/base.ts';
-import type { ArrCustomFormat, ArrQualityProfilePayload } from '$arr/types.ts';
-import type { SyncArrType } from '$sync/mappings.ts';
-import type { SyncPreviewPreparedExecutionContext } from '$sync/preview/types.ts';
-import { QualityProfileSyncer } from '$sync/qualityProfiles/syncer.ts';
+import type { BaseArrClient } from '#arr/base.ts';
+import type { ArrCustomFormat, ArrQualityProfilePayload } from '#arr/types.ts';
+import type { SyncArrType } from '#sync/mappings.ts';
+import type { SyncPreviewPreparedExecutionContext } from '#sync/preview/types.ts';
+import { QualityProfileSyncer } from '#sync/qualityProfiles/syncer.ts';
 
 interface RecordedWrite {
   type: 'customFormat' | 'qualityProfile';

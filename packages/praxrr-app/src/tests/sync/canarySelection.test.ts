@@ -1,16 +1,16 @@
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { getAllSections } from '$sync/registry.ts';
-import { isCanaryResolutionError, resolveCanary, resolveSyncArrType } from '$sync/canary/selection.ts';
-import type { CanarySettings, CanaryStartInput } from '$sync/canary/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { getAllSections } from '#sync/registry.ts';
+import { isCanaryResolutionError, resolveCanary, resolveSyncArrType } from '#sync/canary/selection.ts';
+import type { CanarySettings, CanaryStartInput } from '#sync/canary/types.ts';
 
 // Side-effect import registers the four sync section handlers so
 // getConfiguredSections() (which drives the least-critical heuristic) sees a
 // populated registry to patch.
-import '$jobs/handlers/arrSync.ts';
+import '#jobs/handlers/arrSync.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path,

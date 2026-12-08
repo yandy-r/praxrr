@@ -5,7 +5,7 @@ import type { Migration } from '../migrations.ts';
  *
  * Unbounded drift `interval_minutes` and TRaSH/PCD `sync_strategy` values could be persisted large
  * enough to overflow Date arithmetic in the scheduler, which threw during startup job init. The cap
- * is MAX_SCHEDULE_INTERVAL_MINUTES (525600 = 1 year) from `$jobs/scheduleUtils.ts`.
+ * is MAX_SCHEDULE_INTERVAL_MINUTES (525600 = 1 year) from `#jobs/scheduleUtils.ts`.
  *
  * - `drift_check_settings`: clamp the singleton, then rebuild with
  *   `CHECK (interval_minutes >= 5 AND interval_minutes <= 525600)`. Nothing FK-references this

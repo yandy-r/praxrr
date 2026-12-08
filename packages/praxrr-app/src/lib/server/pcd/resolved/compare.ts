@@ -4,7 +4,7 @@
  * Answers "how does this resolved-config entity's desired (transformed) payload compare
  * across multiple Arr instances, and optionally, how does each instance's live state
  * compare to that desired payload?" It composes the readers dispatch table
- * (`readers.ts`), the sync-section support gate (`$sync/mappings.ts`), the live-diff
+ * (`readers.ts`), the sync-section support gate (`#sync/mappings.ts`), the live-diff
  * wrapper (`liveDiff.ts`), and the Portable-field diff engine (`layerDiff.ts`'s
  * `PORTABLE_ARRAY_KEY_STRATEGIES`) -- it never re-implements any of them.
  *
@@ -43,14 +43,14 @@
  *    detail goes to `logger.error` only.
  */
 
-import { logger } from '$logger/logger.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { isArrAppType, type ArrAppType } from '$shared/arr/capabilities.ts';
-import { isSyncSectionSupported } from '$sync/mappings.ts';
-import { diffToFieldChanges } from '$sync/preview/diff.ts';
-import type { EntityChange, FieldChange } from '$sync/preview/types.ts';
-import { registerPreviewCreateAttempt } from '$sync/preview/limits.ts';
-import type { SectionType } from '$sync/types.ts';
+import { logger } from '#logger/logger.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { isArrAppType, type ArrAppType } from '#shared/arr/capabilities.ts';
+import { isSyncSectionSupported } from '#sync/mappings.ts';
+import { diffToFieldChanges } from '#sync/preview/diff.ts';
+import type { EntityChange, FieldChange } from '#sync/preview/types.ts';
+import { registerPreviewCreateAttempt } from '#sync/preview/limits.ts';
+import type { SectionType } from '#sync/types.ts';
 import type { PCDCache } from '../database/cache.ts';
 import { computeLiveDiff, type LiveDiffReason } from './liveDiff.ts';
 import { PORTABLE_ARRAY_KEY_STRATEGIES } from './layerDiff.ts';

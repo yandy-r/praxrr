@@ -7,9 +7,9 @@
  */
 
 import { assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import type { JobQueueRecord } from '$jobs/queueTypes.ts';
-import type { CreateJobQueueInput } from '$db/queries/jobQueue.ts';
+import { config } from '#config';
+import type { JobQueueRecord } from '#jobs/queueTypes.ts';
+import type { CreateJobQueueInput } from '#db/queries/jobQueue.ts';
 
 type Restore = () => void;
 
@@ -32,7 +32,7 @@ function patchConfigValue(
   });
 }
 
-import * as queueServiceModule from '$jobs/queueService.ts';
+import * as queueServiceModule from '#jobs/queueService.ts';
 
 type QueueServiceModule = typeof queueServiceModule;
 

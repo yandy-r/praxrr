@@ -1,4 +1,4 @@
-import type { SyncEntityAction, SyncEntityOutcomeStatus } from '$sync/types.ts';
+import type { SyncEntityAction, SyncEntityOutcomeStatus } from '#sync/types.ts';
 
 /**
  * Presentation vocabulary for a CONFIRMED per-entity apply outcome.

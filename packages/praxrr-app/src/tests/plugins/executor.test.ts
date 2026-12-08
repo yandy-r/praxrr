@@ -10,7 +10,7 @@
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
 
-import { PLUGIN_API_VERSION, type PluginManifest } from '$shared/plugins/index.ts';
+import { PLUGIN_API_VERSION, type PluginManifest } from '#shared/plugins/index.ts';
 import {
   PluginManifestError,
   PluginPointNotWiredError,
@@ -19,7 +19,7 @@ import {
   UnavailablePluginExecutor,
   type PluginExecutionRequest,
   type RegisteredPlugin,
-} from '$server/plugins/index.ts';
+} from '#server/plugins/index.ts';
 
 const manifest: PluginManifest = {
   apiVersion: PLUGIN_API_VERSION,

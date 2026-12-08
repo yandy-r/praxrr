@@ -12,14 +12,14 @@
  * `includeUnmanaged` restores the legacy everything-unexpected-is-stale scope.
  */
 
-import type { BaseArrClient } from '$utils/arr/base.ts';
+import type { BaseArrClient } from '#utils/arr/base.ts';
 import { hasNamespaceSuffix, stripNamespaceSuffix } from './namespace.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrManagedEntitiesQueries } from '$db/queries/arrManagedEntities.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
 import { resolveExpectedArrConfig } from './ownership/expectedConfig.ts';
 import type { SyncArrType } from './mappings.ts';
-import { HttpError } from '$http/types.ts';
-import { logger } from '$logger/logger.ts';
+import { HttpError } from '#http/types.ts';
+import { logger } from '#logger/logger.ts';
 import { sanitizeArrWriteError } from './sanitizeArrWriteError.ts';
 
 const SOURCE = 'Cleanup';

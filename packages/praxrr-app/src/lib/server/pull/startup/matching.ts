@@ -4,7 +4,7 @@ import type {
   StartupPullMatchResult,
   StartupPullSection,
   StartupPullUnmatchedResult,
-} from '$lib/server/pull/startup/types.ts';
+} from '#lib/server/pull/startup/types.ts';
 
 /**
  * Startup entity matching uses a two-phase strategy:

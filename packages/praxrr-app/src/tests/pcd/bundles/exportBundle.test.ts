@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from '@std/assert';
-import { BundleExportLimitError, exportBundle } from '$pcd/bundles/index.ts';
-import { BUNDLE_MAX_ENTITIES } from '$shared/pcd/bundle.ts';
+import { BundleExportLimitError, exportBundle } from '#pcd/bundles/index.ts';
+import { BUNDLE_MAX_ENTITIES } from '#shared/pcd/bundle.ts';
 import {
   bundleTest,
   createPcd,

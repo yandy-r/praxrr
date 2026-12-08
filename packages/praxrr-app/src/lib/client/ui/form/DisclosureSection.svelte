@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { get } from 'svelte/store';
-  import { alertStore } from '$alerts/store';
-  import { getComplexityTierContext } from '$ui/complexity/complexityTierContext';
-  import { getUserInterfacePreferenceSectionStore } from '$stores/userInterfacePreferences';
-  import { AuthRequiredError } from '$stores/sectionDebouncedSync.ts';
-  import type { SectionKey, UiPreferenceMode } from '$shared/disclosure/sectionKeys.ts';
+  import { alertStore } from '#alerts/store.ts';
+  import { getComplexityTierContext } from '#ui/complexity/complexityTierContext.ts';
+  import { getUserInterfacePreferenceSectionStore } from '#stores/userInterfacePreferences.ts';
+  import { AuthRequiredError } from '#stores/sectionDebouncedSync.ts';
+  import type { SectionKey, UiPreferenceMode } from '#shared/disclosure/sectionKeys.ts';
   import AdvancedSection from './AdvancedSection.svelte';
   import {
     resolveDisclosureInitialMode,

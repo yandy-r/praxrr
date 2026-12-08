@@ -1,17 +1,17 @@
 import { assert, assertEquals, assertNotEquals, assertRejects } from '@std/assert';
-import type { ArrDelayProfile } from '$arr/types.ts';
-import { LidarrClient } from '$arr/clients/lidarr.ts';
-import { RadarrClient } from '$arr/clients/radarr.ts';
-import { SonarrClient } from '$arr/clients/sonarr.ts';
-import { clearAllCaches, setCache } from '$pcd/database/registry.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { DelayProfileSyncer } from '$sync/delayProfiles/syncer.ts';
+import type { ArrDelayProfile } from '#arr/types.ts';
+import { LidarrClient } from '#arr/clients/lidarr.ts';
+import { RadarrClient } from '#arr/clients/radarr.ts';
+import { SonarrClient } from '#arr/clients/sonarr.ts';
+import { clearAllCaches, setCache } from '#pcd/database/registry.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { DelayProfileSyncer } from '#sync/delayProfiles/syncer.ts';
 import type {
   SyncPreviewEvidenceClass,
   SyncPreviewEvidenceRecorder,
   SyncPreviewPreparedExecutionContext,
   SyncPreviewSection,
-} from '$sync/preview/types.ts';
+} from '#sync/preview/types.ts';
 
 const DATABASE_ID = 234;
 const EXACT_PROFILE_NAME = '  Exact Delay Profile  ';

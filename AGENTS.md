@@ -88,28 +88,31 @@ deno task generate:pcd-types   # PCD schema -> TypeScript types (packages/praxrr
 
 ### Path Aliases
 
-Defined in the `alias` option of `sveltekit({...})` in `packages/praxrr-app/vite.config.ts`
-(SvelteKit 3 does not read `svelte.config.js`) and mirrored in `deno.json`:
+Package subpath imports (SvelteKit 3 replaced `$lib` and `config.alias` with them). They are
+defined in the `imports` field of `packages/praxrr-app/package.json`, mirrored in the repo-root
+`package.json` (SvelteKit's generated `proxy+*.server.ts` type files live under repo-root
+`dist/.svelte-kit`) and in the `imports` maps of the root and `packages/praxrr-app` `deno.json`.
+Keep all four in sync. Imports include the file extension (`#lib/foo.ts`, `#ui/x/Y.svelte`).
 
 | Alias             | Path                                                        |
 | ----------------- | ----------------------------------------------------------- |
-| `$lib/`           | `packages/praxrr-app/src/lib/`                              |
-| `$api/`           | `packages/praxrr-app/src/lib/api/`                          |
-| `$config`         | `packages/praxrr-app/src/lib/server/utils/config/config.ts` |
-| `$logger/`        | `packages/praxrr-app/src/lib/server/utils/logger/`          |
-| `$shared/`        | `packages/praxrr-app/src/lib/shared/`                       |
-| `$stores/`        | `packages/praxrr-app/src/lib/client/stores/`                |
-| `$ui/`            | `packages/praxrr-app/src/lib/client/ui/`                    |
-| `$db/`            | `packages/praxrr-app/src/lib/server/db/`                    |
-| `$pcd/`           | `packages/praxrr-app/src/lib/server/pcd/`                   |
-| `$jobs/`          | `packages/praxrr-app/src/lib/server/jobs/`                  |
-| `$arr/`           | `packages/praxrr-app/src/lib/server/utils/arr/`             |
-| `$sync/`          | `packages/praxrr-app/src/lib/server/sync/`                  |
-| `$auth/`          | `packages/praxrr-app/src/lib/server/utils/auth/`            |
-| `$notifications/` | `packages/praxrr-app/src/lib/server/notifications/`         |
-| `$cache/`         | `packages/praxrr-app/src/lib/server/utils/cache/`           |
-| `$http/`          | `packages/praxrr-app/src/lib/server/utils/http/`            |
-| `$utils/`         | `packages/praxrr-app/src/lib/server/utils/`                 |
+| `#lib/`           | `packages/praxrr-app/src/lib/`                              |
+| `#api/`           | `packages/praxrr-app/src/lib/api/`                          |
+| `#config`         | `packages/praxrr-app/src/lib/server/utils/config/config.ts` |
+| `#logger/`        | `packages/praxrr-app/src/lib/server/utils/logger/`          |
+| `#shared/`        | `packages/praxrr-app/src/lib/shared/`                       |
+| `#stores/`        | `packages/praxrr-app/src/lib/client/stores/`                |
+| `#ui/`            | `packages/praxrr-app/src/lib/client/ui/`                    |
+| `#db/`            | `packages/praxrr-app/src/lib/server/db/`                    |
+| `#pcd/`           | `packages/praxrr-app/src/lib/server/pcd/`                   |
+| `#jobs/`          | `packages/praxrr-app/src/lib/server/jobs/`                  |
+| `#arr/`           | `packages/praxrr-app/src/lib/server/utils/arr/`             |
+| `#sync/`          | `packages/praxrr-app/src/lib/server/sync/`                  |
+| `#auth/`          | `packages/praxrr-app/src/lib/server/utils/auth/`            |
+| `#notifications/` | `packages/praxrr-app/src/lib/server/notifications/`         |
+| `#cache/`         | `packages/praxrr-app/src/lib/server/utils/cache/`           |
+| `#http/`          | `packages/praxrr-app/src/lib/server/utils/http/`            |
+| `#utils/`         | `packages/praxrr-app/src/lib/server/utils/`                 |
 
 ### Server-Side Layout
 
@@ -166,7 +169,7 @@ Updates/deletes use **value guards** (old-value checks) to detect upstream chang
 
 ### App Database
 
-SQLite file (`praxrr.db`) managed by `DatabaseManager` in `$db/db.ts`. Schema changes are done via migrations in `packages/praxrr-app/src/lib/server/db/migrations/*.ts` (not the reference `schema.sql`). WAL mode, foreign keys enforced.
+SQLite file (`praxrr.db`) managed by `DatabaseManager` in `#db/db.ts`. Schema changes are done via migrations in `packages/praxrr-app/src/lib/server/db/migrations/*.ts` (not the reference `schema.sql`). WAL mode, foreign keys enforced.
 
 ### Startup Sequence
 

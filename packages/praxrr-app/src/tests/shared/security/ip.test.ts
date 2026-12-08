@@ -7,7 +7,7 @@ import {
   parseCidrToken,
   parseIpLiteral,
   type IpAddressClass,
-} from '$shared/security/index.ts';
+} from '#shared/security/index.ts';
 
 Deno.test('parseIpLiteral: parses IPv4, compressed IPv6, embedded IPv4, and brackets exactly', () => {
   assertEquals(parseIpLiteral('192.168.1.2'), { family: 4, value: 0xc0a80102n });

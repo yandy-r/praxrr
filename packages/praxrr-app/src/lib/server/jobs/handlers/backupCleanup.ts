@@ -1,8 +1,8 @@
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
-import { backupSettingsQueries } from '$db/queries/backupSettings.ts';
-import { config } from '$config';
-import { logger } from '$logger/logger.ts';
+import { backupSettingsQueries } from '#db/queries/backupSettings.ts';
+import { config } from '#config';
+import { logger } from '#logger/logger.ts';
 import { calculateNextRunFromSchedule } from '../scheduleUtils.ts';
 
 const backupCleanupHandler: JobHandler = async (job) => {

@@ -9,15 +9,15 @@
     ChevronRight,
     Rows3,
   } from 'lucide-svelte';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
-  import IconCheckbox from '$ui/form/IconCheckbox.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
-  import { type SearchStore } from '$stores/search';
-  import { uniqueId } from '$lib/client/utils/uniqueId';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
+  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
+  import { type SearchStore } from '#stores/search.ts';
+  import { uniqueId } from '#lib/client/utils/uniqueId.ts';
 
   type FilterOperator = 'eq' | 'neq';
   type FilterField = 'qualityName' | 'qualityProfileName';

@@ -1,5 +1,5 @@
 import { assertEquals } from '@std/assert';
-import { PORTABLE_MIGRATION_MIN_VERSION, validatePortableMigrationMetadata } from '$shared/pcd/portable.ts';
+import { PORTABLE_MIGRATION_MIN_VERSION, validatePortableMigrationMetadata } from '#shared/pcd/portable.ts';
 
 Deno.test('portable migration metadata validates a canonical payload', () => {
   assertEquals(

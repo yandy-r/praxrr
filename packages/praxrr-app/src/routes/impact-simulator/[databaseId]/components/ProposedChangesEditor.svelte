@@ -1,9 +1,9 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import { Plus, Trash2, Lock } from 'lucide-svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import type { components } from '$api/v1.d.ts';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import type { components } from '#api/v1.d.ts';
   import { PROFILE_SETTING_FIELDS, type ImpactProfileOption, type ProfileSettingField } from '../helpers.ts';
 
   type ProposedChange = components['schemas']['ProposedChange'];

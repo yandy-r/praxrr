@@ -1,13 +1,13 @@
 import { jobQueueRegistry } from '../queueRegistry.ts';
 import type { JobHandler } from '../queueTypes.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { driftSettingsQueries } from '$db/queries/driftSettings.ts';
-import { checkAndPersistInstance } from '$sync/drift/persist.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { runPool } from '$utils/concurrency/runPool.ts';
-import { config } from '$config';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { driftSettingsQueries } from '#db/queries/driftSettings.ts';
+import { checkAndPersistInstance } from '#sync/drift/persist.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { runPool } from '#utils/concurrency/runPool.ts';
+import { config } from '#config';
 import { calculateNextRunFromMinutes } from '../scheduleUtils.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * Drift check sweep handler.

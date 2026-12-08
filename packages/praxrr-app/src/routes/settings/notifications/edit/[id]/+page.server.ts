@@ -1,9 +1,9 @@
 import type { Actions, RequestEvent } from '@sveltejs/kit';
 import { error, fail, redirect } from '@sveltejs/kit';
-import { logger } from '$logger/logger.ts';
-import { notificationServicesQueries } from '$db/queries/notificationServices.ts';
-import { getAllNotificationTypeIds } from '$shared/notifications/types.ts';
-import { parseProviderForm, toClientConfig } from '$notifications/registry.ts';
+import { logger } from '#logger/logger.ts';
+import { notificationServicesQueries } from '#db/queries/notificationServices.ts';
+import { getAllNotificationTypeIds } from '#shared/notifications/types.ts';
+import { parseProviderForm, toClientConfig } from '#notifications/registry.ts';
 
 export const load = ({ params }: { params: { id: string } }) => {
   const { id } = params;

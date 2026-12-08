@@ -12,7 +12,7 @@
  * Arr response body) is never read here so it cannot reach the user surface.
  */
 
-import { HttpError } from '$http/types.ts';
+import { HttpError } from '#http/types.ts';
 import type { SyncPreviewArrType, SyncPreviewFailureCode, SyncPreviewFailureReason } from './types.ts';
 
 function arrLabel(arrType: SyncPreviewArrType | undefined): string {

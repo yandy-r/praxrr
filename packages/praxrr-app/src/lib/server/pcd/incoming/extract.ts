@@ -7,7 +7,7 @@
  * registration). All commands use argument arrays; no string reaches a shell.
  */
 
-import { execGit, type GitExecOptions } from '$utils/git/exec.ts';
+import { execGit, type GitExecOptions } from '#utils/git/exec.ts';
 import { IncomingPreviewError } from './types.ts';
 
 const BRANCH_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;

@@ -1,10 +1,10 @@
 import { assert, assertEquals } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import type { SyncHistoryInput, SyncPreviewArrType } from '$sync/syncHistory/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import type { SyncHistoryInput, SyncPreviewArrType } from '#sync/syncHistory/types.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path,

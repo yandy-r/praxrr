@@ -1,23 +1,23 @@
 <script lang="ts">
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import ViewToggle from '$ui/actions/ViewToggle.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
-  import DropdownSelect from '$ui/dropdown/DropdownSelect.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Card from '$ui/card/Card.svelte';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Score from '$ui/arr/Score.svelte';
-  import CustomFormatBadge from '$ui/arr/CustomFormatBadge.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import { createSearchStore } from '$lib/client/stores/search';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import ViewToggle from '#ui/actions/ViewToggle.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
+  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Card from '#ui/card/Card.svelte';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Score from '#ui/arr/Score.svelte';
+  import CustomFormatBadge from '#ui/arr/CustomFormatBadge.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import { createSearchStore } from '#lib/client/stores/search.ts';
   import ComponentCard from './ComponentCard.svelte';
   import { Plus, Info, Trash2, FileText, Filter, Settings } from 'lucide-svelte';
-  import type { ViewMode } from '$lib/client/stores/dataPage';
+  import type { ViewMode } from '#lib/client/stores/dataPage.ts';
 
   export let visibleIds: Set<string>;
 

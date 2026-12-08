@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Score from '$ui/arr/Score.svelte';
-  import CustomFormatBadge from '$ui/arr/CustomFormatBadge.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import NumberInput from '$ui/form/NumberInput.svelte';
+  import Score from '#ui/arr/Score.svelte';
+  import CustomFormatBadge from '#ui/arr/CustomFormatBadge.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import NumberInput from '#ui/form/NumberInput.svelte';
   import { RotateCcw, X } from 'lucide-svelte';
-  import type { components } from '$api/v1.d.ts';
+  import type { components } from '#api/v1.d.ts';
   import {
     applyScoreOverrides,
     computeOverriddenTotal,

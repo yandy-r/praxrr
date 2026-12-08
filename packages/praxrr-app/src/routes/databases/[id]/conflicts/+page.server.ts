@@ -1,9 +1,9 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import type { OperationMetadata } from '$pcd/index.ts';
-import { alignConflict, overrideConflict } from '$pcd/conflicts/index.ts';
-import { invalidateNavBadges } from '$lib/server/navigation/badges.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import type { OperationMetadata } from '#pcd/index.ts';
+import { alignConflict, overrideConflict } from '#pcd/conflicts/index.ts';
+import { invalidateNavBadges } from '#lib/server/navigation/badges.ts';
 
 type ConflictRow = {
   opId: number;

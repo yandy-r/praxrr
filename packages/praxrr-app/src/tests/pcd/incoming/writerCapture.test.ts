@@ -2,12 +2,12 @@
 // memory, applied to the scoped cache only, and never reach pcd_ops / pcd_op_history.
 
 import { assert, assertEquals, assertRejects } from '@std/assert';
-import { pcdOpHistoryQueries } from '$db/queries/pcdOpHistory.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import { PCDCache } from '$pcd/database/cache.ts';
-import { getCache, getRegisteredCache, withScopedCache } from '$pcd/database/registry.ts';
-import { getEntityDeserializer } from '$pcd/entities/deserialize.ts';
-import { withBaseOpCapture, withRepoImportWriteContext } from '$pcd/ops/writer.ts';
+import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { PCDCache } from '#pcd/database/cache.ts';
+import { getCache, getRegisteredCache, withScopedCache } from '#pcd/database/registry.ts';
+import { getEntityDeserializer } from '#pcd/entities/deserialize.ts';
+import { withBaseOpCapture, withRepoImportWriteContext } from '#pcd/ops/writer.ts';
 import { migratedTest } from '../snapshots/rollbackTestHelpers.ts';
 import { cfYaml, setUpGitFixture, writeEntity } from './incomingTestHelpers.ts';
 

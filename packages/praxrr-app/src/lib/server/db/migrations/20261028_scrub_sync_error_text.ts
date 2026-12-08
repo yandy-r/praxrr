@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 import { db } from '../db.ts';
-import { GENERIC_SYNC_ERROR_TEXT, sanitizeSectionResult, toSafeSyncErrorText } from '$sync/syncHistoryFailure.ts';
-import type { SyncSectionResult } from '$sync/syncHistory/types.ts';
+import { GENERIC_SYNC_ERROR_TEXT, sanitizeSectionResult, toSafeSyncErrorText } from '#sync/syncHistoryFailure.ts';
+import type { SyncSectionResult } from '#sync/syncHistory/types.ts';
 
 /**
  * Migration 20261028: Scrub persisted sync error text.

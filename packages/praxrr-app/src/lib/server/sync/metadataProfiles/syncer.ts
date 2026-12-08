@@ -7,14 +7,14 @@
 import { BaseSyncer, type SyncResult } from '../base.ts';
 import type { SyncEntityOutcome } from '../types.ts';
 import { sanitizeArrWriteError } from '../sanitizeArrWriteError.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { arrNamespaceQueries } from '$db/queries/arrNamespaces.ts';
-import { getCache } from '$pcd/index.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { arrNamespaceQueries } from '#db/queries/arrNamespaces.ts';
+import { getCache } from '#pcd/index.ts';
 import type {
   LidarrMetadataProfile as PcdMetadataProfile,
   MetadataProfileAlbumTypeToggle,
   MetadataProfileReleaseStatusToggle,
-} from '$pcd/entities/metadataProfiles/read.ts';
+} from '#pcd/entities/metadataProfiles/read.ts';
 import type {
   LidarrMetadataProfile,
   LidarrMetadataProfileCreatePayload,
@@ -22,11 +22,11 @@ import type {
   LidarrProfilePrimaryAlbumTypeItem,
   LidarrProfileReleaseStatusItem,
   LidarrProfileSecondaryAlbumTypeItem,
-} from '$arr/types.ts';
-import { LidarrClient } from '$arr/clients/lidarr.ts';
+} from '#arr/types.ts';
+import { LidarrClient } from '#arr/clients/lidarr.ts';
 import { getNamespaceSuffix } from '../namespace.ts';
-import { logger } from '$logger/logger.ts';
-import { HttpError } from '$http/types.ts';
+import { logger } from '#logger/logger.ts';
+import { HttpError } from '#http/types.ts';
 import { diffSingletonEntity, METADATA_PROFILE_ARRAY_KEY_STRATEGIES } from '../preview/sectionDiffs.ts';
 import { parseNamedProfilePreviewConfig } from '../preview/sectionConfigs.ts';
 import { SyncPreviewSectionSkipped } from '../preview/sectionSkip.ts';

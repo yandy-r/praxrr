@@ -1,7 +1,7 @@
 import type { ServerLoad } from '@sveltejs/kit';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { parseConfigHealthInstanceId } from '$lib/server/health/pathParams.ts';
-import { isSyncPreviewArrType, type SyncPreviewArrType } from '$sync/preview/types.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { parseConfigHealthInstanceId } from '#lib/server/health/pathParams.ts';
+import { isSyncPreviewArrType, type SyncPreviewArrType } from '#sync/preview/types.ts';
 
 interface ConfigHealthInstanceOption {
   id: number;

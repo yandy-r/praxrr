@@ -4,15 +4,15 @@
  * Pure, versioned contracts for the config-health scoring engine. This module holds only types,
  * enumerations, and the single version constant — no logic, no I/O, no runtime/DB imports (the sole
  * exception is a type-only import of {@link NarrationLine}, the shape suggestions render as). It is
- * therefore safe to import from client and server alike, mirroring the `$shared/goals` and
- * `$shared/narration` precedents.
+ * therefore safe to import from client and server alike, mirroring the `#shared/goals/index.ts` and
+ * `#shared/narration/index.ts` precedents.
  *
  * The engine turns fully-materialized facts about one Arr instance (drift status, per-profile
  * completeness/coherence/compatibility signals) into a deterministic 0–100 {@link HealthReport}. It
  * is read-only: unlike goals it emits no scoring input and never becomes a parallel scoring system.
  */
 
-import type { NarrationLine } from '$shared/narration/index.ts';
+import type { NarrationLine } from '#shared/narration/index.ts';
 
 /**
  * Stamped onto every {@link HealthReport} and persisted snapshot. Bump whenever the criteria set,

@@ -5,13 +5,13 @@ import { assert, assertEquals } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { setCache, deleteCache } from '$pcd/database/registry.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { setCache, deleteCache } from '#pcd/database/registry.ts';
 import { GET as GET_GRAPH } from '../../routes/api/v1/pcd/[databaseId]/graph/+server.ts';
 import { GET as GET_IMPACT } from '../../routes/api/v1/pcd/[databaseId]/graph/[nodeKind]/[...name]/+server.ts';
-import type { components } from '$api/v1.d.ts';
+import type { components } from '#api/v1.d.ts';
 
 type GraphGetEvent = Parameters<typeof GET_GRAPH>[0];
 type ImpactGetEvent = Parameters<typeof GET_IMPACT>[0];

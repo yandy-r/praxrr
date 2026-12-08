@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import type { JobQueueRecord, JobSource, JobStatus, JobType, JobPayload } from '$jobs/queueTypes.ts';
+import type { JobQueueRecord, JobSource, JobStatus, JobType, JobPayload } from '#jobs/queueTypes.ts';
 
 interface JobQueueRow {
   id: number;

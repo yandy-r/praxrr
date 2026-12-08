@@ -1,6 +1,6 @@
-import type { ArrDelayProfile } from '$arr/types.ts';
-import type { DelayProfilesRow } from '$shared/pcd/display.ts';
-import { hasNamespaceSuffix, stripNamespaceSuffix } from '$sync/namespace.ts';
+import type { ArrDelayProfile } from '#arr/types.ts';
+import type { DelayProfilesRow } from '#shared/pcd/display.ts';
+import { hasNamespaceSuffix, stripNamespaceSuffix } from '#sync/namespace.ts';
 import { createStartupMetadataFingerprint } from './fingerprints.ts';
 import { makeStartupMatchNoMatchResult, normalizeStartupName } from './matching.ts';
 import type { StartupPullArrType, StartupPullMatchRequest, StartupPullMatchResult } from './types.ts';

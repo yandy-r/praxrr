@@ -1,19 +1,19 @@
 import { assertEquals, assertNotStrictEquals, assertThrows } from '@std/assert';
-import type { CriterionResult } from '$shared/health/index.ts';
+import type { CriterionResult } from '#shared/health/index.ts';
 import {
   CONFIG_HEALTH_TREND_EVIDENCE_BUDGET,
   ConfigHealthTrendEvidenceLimitError,
   type ConfigHealthTrendSnapshotDetail,
-} from '$db/queries/configHealthSnapshots.ts';
-import type { ConfigHealthTrendFilters } from '$lib/server/health/trendFilters.ts';
+} from '#db/queries/configHealthSnapshots.ts';
+import type { ConfigHealthTrendFilters } from '#lib/server/health/trendFilters.ts';
 import {
   buildConfigHealthTrendResult,
   ConfigHealthTrendServiceError,
   MAX_CONFIG_HEALTH_TREND_POINTS,
   readConfigHealthTrend,
   type ConfigHealthTrendServiceDependencies,
-} from '$lib/server/health/trends.ts';
-import { toTrendsResponse } from '$lib/server/health/responses.ts';
+} from '#lib/server/health/trends.ts';
+import { toTrendsResponse } from '#lib/server/health/responses.ts';
 
 const NOW = '2026-07-10T12:00:00.000Z';
 const FILTERS: ConfigHealthTrendFilters = {

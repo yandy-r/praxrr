@@ -1,7 +1,7 @@
 import { assert, assertEquals } from '@std/assert';
-import { buildSafeJobEvidence, classifyJobFailure, FAILURE_COPY, JOB_EVIDENCE_DESCRIPTORS } from '$jobs/evidence.ts';
-import { JOB_TYPES, type JobHandlerResult, type JobQueueRecord, type JobType } from '$jobs/queueTypes.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
+import { buildSafeJobEvidence, classifyJobFailure, FAILURE_COPY, JOB_EVIDENCE_DESCRIPTORS } from '#jobs/evidence.ts';
+import { JOB_TYPES, type JobHandlerResult, type JobQueueRecord, type JobType } from '#jobs/queueTypes.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
 import {
   boundString,
   isSafeJobEvidence,
@@ -10,12 +10,12 @@ import {
   parseSafeJobEvidence,
   type JobFailureCode,
   type SafeJobEvidence,
-} from '$shared/jobs/evidence.ts';
-import { HttpError } from '$http/types.ts';
-import { NotGitRepositoryError } from '$utils/git/errors.ts';
+} from '#shared/jobs/evidence.ts';
+import { HttpError } from '#http/types.ts';
+import { NotGitRepositoryError } from '#utils/git/errors.ts';
 
 // Register production handlers (side-effect only) so the registry-drift assertion is meaningful.
-import '$jobs/handlers/index.ts';
+import '#jobs/handlers/index.ts';
 
 const ALL_CODES: JobFailureCode[] = [
   'invalidPayload',

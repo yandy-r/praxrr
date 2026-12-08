@@ -2,8 +2,8 @@
  * YAN-503: header sort must reach both directions even when a column defaults to descending.
  */
 import { assert, assertEquals } from '@std/assert';
-import { nextSortState } from '$ui/table/sort.ts';
-import type { SortState } from '$ui/table/types.ts';
+import { nextSortState } from '#ui/table/sort.ts';
+import type { SortState } from '#ui/table/types.ts';
 
 function cycle(
   column: { key: string; defaultSortDirection?: 'asc' | 'desc' },

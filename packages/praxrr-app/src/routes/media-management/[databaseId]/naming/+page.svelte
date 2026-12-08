@@ -1,30 +1,30 @@
 <script lang="ts">
-  import CopyToDatabaseModal from '$ui/bundles/CopyToDatabaseModal.svelte';
-  import { downloadBundle } from '$lib/client/bundles/api.ts';
-  import ActionsBar from '$ui/actions/ActionsBar.svelte';
-  import ActionButton from '$ui/actions/ActionButton.svelte';
-  import PageTitle from '$ui/meta/PageTitle.svelte';
-  import SearchAction from '$ui/actions/SearchAction.svelte';
-  import LocalOnlyFilterAction from '$ui/actions/LocalOnlyFilterAction.svelte';
-  import SourceFilterAction from '$ui/actions/SourceFilterAction.svelte';
-  import ViewToggle from '$ui/actions/ViewToggle.svelte';
-  import CloneModal from '$ui/modal/CloneModal.svelte';
+  import CopyToDatabaseModal from '#ui/bundles/CopyToDatabaseModal.svelte';
+  import { downloadBundle } from '#lib/client/bundles/api.ts';
+  import ActionsBar from '#ui/actions/ActionsBar.svelte';
+  import ActionButton from '#ui/actions/ActionButton.svelte';
+  import PageTitle from '#ui/meta/PageTitle.svelte';
+  import SearchAction from '#ui/actions/SearchAction.svelte';
+  import LocalOnlyFilterAction from '#ui/actions/LocalOnlyFilterAction.svelte';
+  import SourceFilterAction from '#ui/actions/SourceFilterAction.svelte';
+  import ViewToggle from '#ui/actions/ViewToggle.svelte';
+  import CloneModal from '#ui/modal/CloneModal.svelte';
   import TableView from './views/TableView.svelte';
   import CardView from './views/CardView.svelte';
-  import { createDataPageStore } from '$lib/client/stores/dataPage';
+  import { createDataPageStore } from '#lib/client/stores/dataPage.ts';
   import {
     countLocallyModified,
     filterLocallyModified,
     loadLocalOnly,
     saveLocalOnly,
-  } from '$lib/client/utils/locallyModified.ts';
+  } from '#lib/client/utils/locallyModified.ts';
   import { browser } from '$app/env';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { alertStore } from '$alerts/store';
+  import { alertStore } from '#alerts/store.ts';
   import { Plus } from 'lucide-svelte';
-  import type { EntityType } from '$shared/pcd/portable.ts';
-  import type { ArrAppType } from '$shared/arr/capabilities.ts';
+  import type { EntityType } from '#shared/pcd/portable.ts';
+  import type { ArrAppType } from '#shared/arr/capabilities.ts';
   import type { PageData } from './$types';
   import {
     allSourceKeys,
@@ -36,7 +36,7 @@
     sameSelection,
     toSourceFilterKey,
     type SourceFilterSelection,
-  } from '$lib/client/utils/sourceFilter.ts';
+  } from '#lib/client/utils/sourceFilter.ts';
 
   export let data: PageData;
 

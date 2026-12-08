@@ -1,19 +1,19 @@
 <script lang="ts">
   import { goto, invalidateAll } from '$app/navigation';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { enhance } from '$app/forms';
   import { Plus, AlertTriangle, Check, X, Pencil, Trash2 } from 'lucide-svelte';
-  import ExpandableTable from '$ui/table/ExpandableTable.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import TableActionButton from '$ui/table/TableActionButton.svelte';
-  import type { Column } from '$ui/table/types';
+  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import TableActionButton from '#ui/table/TableActionButton.svelte';
+  import type { Column } from '#ui/table/types.ts';
   import type { PageData } from './$types';
   import type { TestWithResult } from './+page.server';
-  import { clear } from '$lib/client/stores/dirty';
-  import { alertStore } from '$lib/client/alerts/store';
+  import { clear } from '#lib/client/stores/dirty.ts';
+  import { alertStore } from '#lib/client/alerts/store.ts';
 
   export let data: PageData;
   let readOnly = false;

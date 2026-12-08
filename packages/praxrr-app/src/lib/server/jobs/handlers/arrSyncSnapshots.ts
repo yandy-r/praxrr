@@ -1,8 +1,8 @@
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import type { SectionType } from '$lib/server/sync/types.ts';
-import { logger } from '$logger/logger.ts';
-import type { SyncPreviewPreparedExecutionContext } from '$sync/preview/types.ts';
-import type { SyncPreviewSection } from '$sync/syncHistory/types.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import type { SectionType } from '#lib/server/sync/types.ts';
+import { logger } from '#logger/logger.ts';
+import type { SyncPreviewPreparedExecutionContext } from '#sync/preview/types.ts';
+import type { SyncPreviewSection } from '#sync/syncHistory/types.ts';
 
 function addPositiveDatabaseId(ids: Set<number>, databaseId: unknown): void {
   if (typeof databaseId !== 'number' || !Number.isFinite(databaseId) || databaseId <= 0) {

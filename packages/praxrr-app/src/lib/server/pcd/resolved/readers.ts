@@ -13,8 +13,8 @@
  * reader.
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
 import {
   serializeCustomFormat,
   serializeDelayProfile,

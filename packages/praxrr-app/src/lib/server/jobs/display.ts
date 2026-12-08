@@ -1,6 +1,6 @@
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { trashGuideSourcesQueries } from '$db/queries/trashGuideSources.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
 import type { JobType } from './queueTypes.ts';
 
 type JobNameLookups = {

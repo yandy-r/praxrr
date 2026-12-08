@@ -1,9 +1,9 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { migration as createCanaryTablesMigration } from '$db/migrations/20260715_create_canary_tables.ts';
-import { migration as addCanaryPreviewEvidenceMigration } from '$db/migrations/20260723_add_canary_preview_evidence.ts';
-import { loadMigrations, runMigrations } from '$db/migrations.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { migration as createCanaryTablesMigration } from '#db/migrations/20260715_create_canary_tables.ts';
+import { migration as addCanaryPreviewEvidenceMigration } from '#db/migrations/20260723_add_canary_preview_evidence.ts';
+import { loadMigrations, runMigrations } from '#db/migrations.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file under a fresh temp base path,

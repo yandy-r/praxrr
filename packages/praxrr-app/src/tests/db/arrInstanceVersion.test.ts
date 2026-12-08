@@ -1,10 +1,10 @@
 import { assert, assertEquals, assertExists } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { detectAndRecordArrVersion, detectArrVersionBestEffort } from '$arr/instanceCompatibility.ts';
-import { BaseArrClient } from '$arr/base.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { detectAndRecordArrVersion, detectArrVersionBestEffort } from '#arr/instanceCompatibility.ts';
+import { BaseArrClient } from '#arr/base.ts';
 import { makeSystemStatusMock, makeUnreachableMock } from '../arr/arrVersionFixtures.ts';
 
 /**

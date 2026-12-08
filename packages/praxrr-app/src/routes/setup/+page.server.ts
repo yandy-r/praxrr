@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import { setupStateQueries } from '$db/queries/setupState.ts';
+import { setupStateQueries } from '#db/queries/setupState.ts';
 
 // Resume the wizard at its current step. Never rendered directly.
 export const load: PageServerLoad = () => {

@@ -2,10 +2,10 @@
 /// <reference path="../../app.d.ts" />
 
 import { assertEquals } from '@std/assert';
-import { userInterfacePreferencesQueries } from '$db/queries/user_interface_preferences.ts';
+import { userInterfacePreferencesQueries } from '#db/queries/user_interface_preferences.ts';
 import { GET, PATCH } from '../../routes/api/v1/ui-preferences/+server.ts';
-import type { SectionKey } from '$shared/disclosure/sectionKeys.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
+import type { SectionKey } from '#shared/disclosure/sectionKeys.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
 
 type Restore = () => void;
 

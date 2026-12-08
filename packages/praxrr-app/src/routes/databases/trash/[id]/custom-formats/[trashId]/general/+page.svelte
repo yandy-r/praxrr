@@ -2,11 +2,11 @@
   import DetailHeader from '../../../components/DetailHeader.svelte';
   import DetailCard from '../../../components/DetailCard.svelte';
   import DetailField from '../../../components/DetailField.svelte';
-  import Markdown from '$ui/display/Markdown.svelte';
-  import Table from '$ui/table/Table.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import type { Column } from '$ui/table/types.ts';
-  import { page } from '$stores/page';
+  import Markdown from '#ui/display/Markdown.svelte';
+  import Table from '#ui/table/Table.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import type { Column } from '#ui/table/types.ts';
+  import { page } from '#stores/page.ts';
 
   $: source = $page.data.source;
   $: entity = $page.data.entity;

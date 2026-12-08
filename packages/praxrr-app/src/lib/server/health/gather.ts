@@ -8,23 +8,23 @@
  *
  * NEVER throws per instance: an unbuilt cache, a missing scoring row, or an unexpected reader error
  * degrade the affected profile (or the whole instance) to `unknown`, so one bad instance can never
- * abort a fleet sweep (the same never-throw contract as `$sync/drift/check.ts`).
+ * abort a fleet sweep (the same never-throw contract as `#sync/drift/check.ts`).
  */
 
-import { logger } from '$logger/logger.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { driftStatusQueries, type DriftInstanceStatusDetail } from '$db/queries/driftStatus.ts';
-import { configHealthSettingsQueries } from '$db/queries/configHealthSettings.ts';
-import { trashGuideSyncQueries } from '$db/queries/trashGuideSync.ts';
-import { getCache, type PCDCache } from '$pcd/index.ts';
-import { computeCompatibleProfileNames } from '$pcd/entities/qualityProfiles/compatibility.ts';
-import { scoring, QualityProfileScoringNotFoundError } from '$pcd/entities/qualityProfiles/scoring/read.ts';
-import { qualities } from '$pcd/entities/qualityProfiles/qualities/read.ts';
-import { resolveArrCompatibility } from '$shared/arr/compatibility.ts';
-import { isTrashGuideSupportedArrType } from '$shared/trashguide/types.ts';
-import { isSyncPreviewArrType } from '$sync/preview/types.ts';
-import { resolveDriftSuppression } from '$sync/drift/suppression.ts';
+import { logger } from '#logger/logger.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { driftStatusQueries, type DriftInstanceStatusDetail } from '#db/queries/driftStatus.ts';
+import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
+import { trashGuideSyncQueries } from '#db/queries/trashGuideSync.ts';
+import { getCache, type PCDCache } from '#pcd/index.ts';
+import { computeCompatibleProfileNames } from '#pcd/entities/qualityProfiles/compatibility.ts';
+import { scoring, QualityProfileScoringNotFoundError } from '#pcd/entities/qualityProfiles/scoring/read.ts';
+import { qualities } from '#pcd/entities/qualityProfiles/qualities/read.ts';
+import { resolveArrCompatibility } from '#shared/arr/compatibility.ts';
+import { isTrashGuideSupportedArrType } from '#shared/trashguide/types.ts';
+import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { resolveDriftSuppression } from '#sync/drift/suppression.ts';
 import type {
   DriftFacts,
   HealthArrType,
@@ -32,7 +32,7 @@ import type {
   HealthInputs,
   HealthThresholds,
   ProfileFacts,
-} from '$shared/health/index.ts';
+} from '#shared/health/index.ts';
 
 const SOURCE = 'ConfigHealthGather';
 

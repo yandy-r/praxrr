@@ -1,17 +1,17 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import type { QualityProfileTableRow } from '$shared/pcd/display.ts';
-  import type { SourceRef } from '$shared/sources/types.ts';
-  import { page } from '$stores/page';
+  import type { QualityProfileTableRow } from '#shared/pcd/display.ts';
+  import type { SourceRef } from '#shared/sources/types.ts';
+  import { page } from '#stores/page.ts';
   import { BookOpenText, Gauge, Earth, Copy, Download, DatabaseZap, ClipboardCopy } from 'lucide-svelte';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Label from '$ui/label/Label.svelte';
-  import SourceBadge from '$ui/badge/SourceBadge.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import { createProgressiveList } from '$lib/client/utils/progressiveList';
-  import LocallyModifiedBadge from '$ui/badge/LocallyModifiedBadge.svelte';
-  import { sanitizeHtml } from '$shared/markdown/markdown.ts';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Card from '#ui/card/Card.svelte';
+  import Label from '#ui/label/Label.svelte';
+  import SourceBadge from '#ui/badge/SourceBadge.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import { createProgressiveList } from '#lib/client/utils/progressiveList.ts';
+  import LocallyModifiedBadge from '#ui/badge/LocallyModifiedBadge.svelte';
+  import { sanitizeHtml } from '#shared/markdown/markdown.ts';
 
   export let profiles: QualityProfileTableRow[];
   export let availableSources: SourceRef[] = [];

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Button from '$ui/button/Button.svelte';
+  import Button from '#ui/button/Button.svelte';
   import { PartyPopper } from 'lucide-svelte';
 </script>
 

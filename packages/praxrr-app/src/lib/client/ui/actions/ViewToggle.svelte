@@ -1,9 +1,9 @@
 <script lang="ts">
   import ActionButton from './ActionButton.svelte';
-  import Dropdown from '$ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '$ui/dropdown/DropdownItem.svelte';
+  import Dropdown from '#ui/dropdown/Dropdown.svelte';
+  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
   import { Eye, LayoutGrid, Table } from 'lucide-svelte';
-  import type { ViewMode } from '$lib/client/stores/dataPage';
+  import type { ViewMode } from '#lib/client/stores/dataPage.ts';
 
   export let value: ViewMode = 'table';
   export let position: 'left' | 'right' | 'middle' = 'right';

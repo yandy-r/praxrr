@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Save } from 'lucide-svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import { alertStore } from '$alerts/store';
+  import Card from '#ui/card/Card.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import { alertStore } from '#alerts/store.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;

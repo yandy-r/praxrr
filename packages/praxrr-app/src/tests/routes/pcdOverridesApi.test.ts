@@ -2,11 +2,11 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertExists } from '@std/assert';
-import type { components } from '$api/v1.d.ts';
-import { API_TOKEN_SCOPES } from '$shared/auth/apiTokenScopes.ts';
-import { pcdOpsQueries } from '$db/queries/pcdOps.ts';
-import * as regularExpressions from '$pcd/entities/regularExpressions/index.ts';
-import * as customFormats from '$pcd/entities/customFormats/index.ts';
+import type { components } from '#api/v1.d.ts';
+import { API_TOKEN_SCOPES } from '#shared/auth/apiTokenScopes.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import * as regularExpressions from '#pcd/entities/regularExpressions/index.ts';
+import * as customFormats from '#pcd/entities/customFormats/index.ts';
 import { GET as GET_LIST } from '../../routes/api/v1/pcd/[databaseId]/overrides/+server.ts';
 import { POST as POST_UNDO } from '../../routes/api/v1/pcd/[databaseId]/overrides/undo/+server.ts';
 import { POST as POST_REVERT } from '../../routes/api/v1/pcd/[databaseId]/overrides/[entityType]/[name]/revert/+server.ts';

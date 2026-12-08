@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { goto } from '$app/navigation';
-  import { userInterfacePreferencesStore } from '$stores/userInterfacePreferences.ts';
-  import { clearLocalRecents } from '$ui/command-palette/recents.ts';
+  import { userInterfacePreferencesStore } from '#stores/userInterfacePreferences.ts';
+  import { clearLocalRecents } from '#ui/command-palette/recents.ts';
 
   export let label: string;
   export let href: string;

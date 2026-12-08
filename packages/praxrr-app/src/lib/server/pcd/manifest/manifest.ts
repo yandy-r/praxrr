@@ -3,7 +3,7 @@
  * Handles reading and validating pcd.json files
  */
 
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import { ManifestValidationError } from '../core/errors.ts';
 
 const SCHEMA_DEPENDENCY_URL = 'https://github.com/yandy-r/praxrr-schema';

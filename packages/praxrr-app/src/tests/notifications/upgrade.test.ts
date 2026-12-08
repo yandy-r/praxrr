@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertMatch, assertStringIncludes } from '@std/assert';
-import type { UpgradeJobLog, UpgradeSelectionItem } from '$lib/server/upgrades/types.ts';
-import { upgrade } from '$notifications/definitions/upgrade.ts';
+import type { UpgradeJobLog, UpgradeSelectionItem } from '#lib/server/upgrades/types.ts';
+import { upgrade } from '#notifications/definitions/upgrade.ts';
 
 const item: UpgradeSelectionItem = {
   id: 1,

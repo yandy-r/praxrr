@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import GeneralForm from '../components/GeneralForm.svelte';
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
   import type { PageData } from './$types';
 
   export let data: PageData;

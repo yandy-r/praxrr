@@ -1,43 +1,43 @@
 import { assert, assertEquals, assertExists, assertRejects } from '@std/assert';
-import { LidarrClient } from '$arr/clients/lidarr.ts';
-import { RadarrClient } from '$arr/clients/radarr.ts';
-import { SonarrClient } from '$arr/clients/sonarr.ts';
+import { LidarrClient } from '#arr/clients/lidarr.ts';
+import { RadarrClient } from '#arr/clients/radarr.ts';
+import { SonarrClient } from '#arr/clients/sonarr.ts';
 import type {
   LidarrMetadataProfile,
   LidarrMetadataProfileCreatePayload,
   LidarrMetadataProfileSchema,
-} from '$arr/types.ts';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { arrInstancesQueries } from '$db/queries/arrInstances.ts';
-import { arrNamespaceQueries } from '$db/queries/arrNamespaces.ts';
-import { arrSyncQueries } from '$db/queries/arrSync.ts';
-import { jobQueueRegistry } from '$jobs/queueRegistry.ts';
-import type { JobQueueRecord, JobSource } from '$jobs/queueTypes.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { clearAllCaches, setCache } from '$pcd/database/registry.ts';
-import type { PCDCache } from '$pcd/index.ts';
-import { metadataProfilesHandler } from '$sync/metadataProfiles/handler.ts';
-import { MetadataProfileSyncer } from '$sync/metadataProfiles/syncer.ts';
-import { getNamespaceSuffix } from '$sync/namespace.ts';
-import { GENERIC_SYNC_ERROR_TEXT } from '$sync/syncHistoryFailure.ts';
-import type { SectionType } from '$lib/server/sync/types.ts';
+} from '#arr/types.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrNamespaceQueries } from '#db/queries/arrNamespaces.ts';
+import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import type { JobQueueRecord, JobSource } from '#jobs/queueTypes.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { clearAllCaches, setCache } from '#pcd/database/registry.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { metadataProfilesHandler } from '#sync/metadataProfiles/handler.ts';
+import { MetadataProfileSyncer } from '#sync/metadataProfiles/syncer.ts';
+import { getNamespaceSuffix } from '#sync/namespace.ts';
+import { GENERIC_SYNC_ERROR_TEXT } from '#sync/syncHistoryFailure.ts';
+import type { SectionType } from '#lib/server/sync/types.ts';
 import type {
   SyncPreviewEvidenceClass,
   SyncPreviewEvidenceRecorder,
   SyncPreviewPreparedExecutionContext,
   SyncPreviewResult,
   SyncPreviewSection,
-} from '$sync/preview/types.ts';
-import { generatePreview } from '$sync/preview/orchestrator.ts';
-import { previewStore } from '$sync/preview/store.ts';
-import { buildSyncPreviewReviewBinding } from '$sync/preview/reviewBinding.ts';
-import { resetPreviewCreateRateLimitForTests } from '$sync/preview/limits.ts';
+} from '#sync/preview/types.ts';
+import { generatePreview } from '#sync/preview/orchestrator.ts';
+import { previewStore } from '#sync/preview/store.ts';
+import { buildSyncPreviewReviewBinding } from '#sync/preview/reviewBinding.ts';
+import { resetPreviewCreateRateLimitForTests } from '#sync/preview/limits.ts';
 import { _handleSyncPreviewCreateRequest } from '../../routes/api/v1/sync/preview/+server.ts';
 import { _handleSyncPreviewApplyRequest } from '../../routes/api/v1/sync/preview/[previewId]/apply/+server.ts';
 
-import '$jobs/handlers/arrSync.ts';
-import '$sync/metadataProfiles/handler.ts';
+import '#jobs/handlers/arrSync.ts';
+import '#sync/metadataProfiles/handler.ts';
 
 interface MetadataProfileConfigRow {
   sync_status: string;

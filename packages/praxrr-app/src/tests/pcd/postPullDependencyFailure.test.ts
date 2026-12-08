@@ -4,9 +4,9 @@
  * are still invalid; it has to retry the interrupted post-pull work until it completes.
  */
 import { assert, assertEquals, assertFalse } from '@std/assert';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { hasPostPullPending } from '$pcd/git/postPullMarker.ts';
-import { pcdManager } from '$pcd/index.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { hasPostPullPending } from '#pcd/git/postPullMarker.ts';
+import { pcdManager } from '#pcd/index.ts';
 import { migratedTest } from './snapshots/rollbackTestHelpers.ts';
 import { cfDescription, cfYaml, setUpGitFixture, writeEntity } from './incoming/incomingTestHelpers.ts';
 

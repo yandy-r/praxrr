@@ -1,27 +1,27 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import { tick } from 'svelte';
   import { get } from 'svelte/store';
-  import StickyCard from '$ui/card/StickyCard.svelte';
-  import Button from '$ui/button/Button.svelte';
-  import Modal from '$ui/modal/Modal.svelte';
-  import InfoModal from '$ui/modal/InfoModal.svelte';
-  import FormInput from '$ui/form/FormInput.svelte';
-  import Toggle from '$ui/toggle/Toggle.svelte';
-  import { alertStore } from '$alerts/store';
+  import StickyCard from '#ui/card/StickyCard.svelte';
+  import Button from '#ui/button/Button.svelte';
+  import Modal from '#ui/modal/Modal.svelte';
+  import InfoModal from '#ui/modal/InfoModal.svelte';
+  import FormInput from '#ui/form/FormInput.svelte';
+  import Toggle from '#ui/toggle/Toggle.svelte';
+  import { alertStore } from '#alerts/store.ts';
   import { Save, Trash2, Info } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update, markClean } from '$lib/client/stores/dirty';
-  import type { SonarrNamingRow } from '$shared/pcd/display.ts';
-  import { getArrAppMetadata } from '$shared/arr/capabilities.ts';
-  import type { ArrAppType } from '$shared/pcd/types.ts';
+  import { current, isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
+  import type { SonarrNamingRow } from '#shared/pcd/display.ts';
+  import { getArrAppMetadata } from '#shared/arr/capabilities.ts';
+  import type { ArrAppType } from '#shared/pcd/types.ts';
   import {
     SONARR_COLON_REPLACEMENT_OPTIONS,
     MULTI_EPISODE_STYLE_OPTIONS,
     type SonarrColonReplacementFormat,
     type MultiEpisodeStyle,
-  } from '$shared/pcd/mediaManagement.ts';
-  import { resolveSonarrFormat, getSonarrTokenCategories } from '$shared/pcd/namingTokens.ts';
+  } from '#shared/pcd/mediaManagement.ts';
+  import { resolveSonarrFormat, getSonarrTokenCategories } from '#shared/pcd/namingTokens.ts';
   import NamingPreview from './NamingPreview.svelte';
 
   import TokenAutocomplete from './TokenAutocomplete.svelte';

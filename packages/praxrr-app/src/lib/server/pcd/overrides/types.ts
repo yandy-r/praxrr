@@ -5,10 +5,10 @@
  * the entity-level view of those ops (identity, delta against upstream, undo unit).
  */
 
-import type { PcdOp } from '$db/queries/pcdOps.ts';
-import type { PcdOpHistoryStatus } from '$db/queries/pcdOpHistory.ts';
-import type { ArrAppType } from '$shared/pcd/types.ts';
-import type { FieldChange } from '$sync/preview/types.ts';
+import type { PcdOp } from '#db/queries/pcdOps.ts';
+import type { PcdOpHistoryStatus } from '#db/queries/pcdOpHistory.ts';
+import type { ArrAppType } from '#shared/pcd/types.ts';
+import type { FieldChange } from '#sync/preview/types.ts';
 import type { ResolvedEntityType } from '../resolved/types.ts';
 
 /** `pcd_ops.metadata` JSON key stamped by the writer on every user-layer op (the undo unit). */

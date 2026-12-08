@@ -4,7 +4,7 @@
  */
 import { assertEquals, assertThrows } from '@std/assert';
 import { get } from 'svelte/store';
-import { CLOCK_TICK_MS, createClock, type ClockDeps } from '$lib/client/stores/clock.ts';
+import { CLOCK_TICK_MS, createClock, type ClockDeps } from '#lib/client/stores/clock.ts';
 
 class FakeTimers implements ClockDeps {
   time = 1_000;

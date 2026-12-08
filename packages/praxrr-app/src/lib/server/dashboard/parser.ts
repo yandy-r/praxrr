@@ -1,4 +1,4 @@
-import { isParserHealthy } from '$lib/server/utils/arr/parser/index.ts';
+import { isParserHealthy } from '#lib/server/utils/arr/parser/index.ts';
 import { createTtlCache } from './cache.ts';
 
 /** Short cap so an unreachable parser never delays `/`. */

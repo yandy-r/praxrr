@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
   import InstanceForm from '../components/InstanceForm.svelte';
   import type { ActionData } from './$types';
 

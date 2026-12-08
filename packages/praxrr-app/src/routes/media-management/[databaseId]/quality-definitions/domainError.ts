@@ -3,7 +3,7 @@ import {
   QUALITY_DEFINITION_UNMAPPED_ERROR_PREFIX,
   type QualityDefinitionsBadRequestCode,
   type QualityDefinitionsBadRequestError,
-} from '$pcd/entities/mediaManagement/quality-definitions/create.ts';
+} from '#pcd/entities/mediaManagement/quality-definitions/create.ts';
 
 function isQualityDefinitionsBadRequestError(value: unknown): value is QualityDefinitionsBadRequestError {
   return (

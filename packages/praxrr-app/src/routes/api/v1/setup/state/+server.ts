@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { setupStateQueries, type WizardStep } from '$db/queries/setupState.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { assertSetupInProgress, getSetupProgress } from '$server/setup/progress.ts';
-import { resolveDefaultDatabaseConfig } from '$server/setup/defaultDatabase.ts';
+import { setupStateQueries, type WizardStep } from '#db/queries/setupState.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { assertSetupInProgress, getSetupProgress } from '#server/setup/progress.ts';
+import { resolveDefaultDatabaseConfig } from '#server/setup/defaultDatabase.ts';
 
 type ErrorResponse = {
   error: string;

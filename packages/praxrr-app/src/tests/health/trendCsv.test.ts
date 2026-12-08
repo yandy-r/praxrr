@@ -1,10 +1,10 @@
 import { assertEquals } from '@std/assert';
-import { toConfigHealthTrendCsv } from '$lib/server/health/trendCsv.ts';
+import { toConfigHealthTrendCsv } from '#lib/server/health/trendCsv.ts';
 import type {
   ConfigHealthTrendCriterion,
   ConfigHealthTrendPoint,
   ConfigHealthTrendResult,
-} from '$lib/server/health/trends.ts';
+} from '#lib/server/health/trends.ts';
 
 const HEADER = 'snapshotId,generatedAt,engineVersion,scopeKind,profileName,state,score,band,criteria';
 const FORMULA_PREFIXES = ['=', '+', '-', '@', '\t', '\r', '\n', '＝', '＋', '－', '＠'] as const;

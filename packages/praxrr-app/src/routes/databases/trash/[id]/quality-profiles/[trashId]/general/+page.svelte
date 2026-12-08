@@ -2,9 +2,9 @@
   import DetailHeader from '../../../components/DetailHeader.svelte';
   import DetailCard from '../../../components/DetailCard.svelte';
   import DetailField from '../../../components/DetailField.svelte';
-  import Markdown from '$ui/display/Markdown.svelte';
+  import Markdown from '#ui/display/Markdown.svelte';
   import { ExternalLink } from 'lucide-svelte';
-  import { page } from '$stores/page';
+  import { page } from '#stores/page.ts';
 
   $: source = $page.data.source;
   $: entity = $page.data.entity;

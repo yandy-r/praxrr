@@ -3,7 +3,7 @@ title: Cards
 description: 'Card container components: base Card, CardGrid layout, collapsible cards, and sticky cards.'
 ---
 
-Card components provide structural containers and layout scaffolding for grouping related content. These are reusable components under `$ui/` (source: packages/praxrr-app/src/lib/client/ui/), covering the base `Card`, the responsive `CardGrid` layout, a `CollapsibleCard` with optional persisted state, and a `StickyCard` toolbar bar.
+Card components provide structural containers and layout scaffolding for grouping related content. These are reusable components under `#ui/` (source: packages/praxrr-app/src/lib/client/ui/), covering the base `Card`, the responsive `CardGrid` layout, a `CollapsibleCard` with optional persisted state, and a `StickyCard` toolbar bar.
 
 ## Card
 
@@ -12,7 +12,7 @@ Structural container with optional header, body, and footer slots separated by d
 Import:
 
 ```svelte
-import Card from '$ui/card/Card.svelte';
+import Card from '#ui/card/Card.svelte';
 ```
 
 Props:
@@ -60,7 +60,7 @@ Responsive CSS Grid container for `Card` components. It adjusts column count by 
 Import:
 
 ```svelte
-import CardGrid from '$ui/card/CardGrid.svelte';
+import CardGrid from '#ui/card/CardGrid.svelte';
 ```
 
 Props:
@@ -97,7 +97,7 @@ Bordered card with a clickable header (title, optional description, and chevron)
 Import:
 
 ```svelte
-import CollapsibleCard from '$ui/card/CollapsibleCard.svelte';
+import CollapsibleCard from '#ui/card/CollapsibleCard.svelte';
 ```
 
 Props:
@@ -106,7 +106,7 @@ Props:
 | ------------- | ------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`       | `string`                  | —           | Yes      | Header heading text (rendered in an `<h2>`).                                                                                                                                                                                             |
 | `description` | `string`                  | `''`        | No       | Optional sub-text shown beneath the title; only rendered when non-empty.                                                                                                                                                                 |
-| `sectionKey`  | `SectionKey \| undefined` | `undefined` | No       | When provided, wires open state to `getUserInterfacePreferenceSectionStore(sectionKey, defaultMode)` so open/closed persists. `'advanced'` mode = open, `'basic'` mode = closed. Type imported from `$shared/disclosure/sectionKeys.ts`. |
+| `sectionKey`  | `SectionKey \| undefined` | `undefined` | No       | When provided, wires open state to `getUserInterfacePreferenceSectionStore(sectionKey, defaultMode)` so open/closed persists. `'advanced'` mode = open, `'basic'` mode = closed. Type imported from `#shared/disclosure/sectionKeys.ts`. |
 | `defaultOpen` | `boolean`                 | `true`      | No       | Initial open state. Also determines the store's default mode when `sectionKey` is set: `true→'advanced'`, `false→'basic'`.                                                                                                               |
 
 Usage:
@@ -143,7 +143,7 @@ Sticky header/footer bar with left and right slots that pins to the top or botto
 Import:
 
 ```svelte
-import StickyCard from '$ui/card/StickyCard.svelte';
+import StickyCard from '#ui/card/StickyCard.svelte';
 ```
 
 Props:

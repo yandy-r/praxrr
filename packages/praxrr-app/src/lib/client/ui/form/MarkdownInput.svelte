@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Bold, Italic, List, ListOrdered, Link, Code, Eye, Edit3 } from 'lucide-svelte';
-  import { parseMarkdown } from '$shared/markdown/markdown.ts';
+  import { parseMarkdown } from '#shared/markdown/markdown.ts';
 
   // Props
   export let value: string = '';

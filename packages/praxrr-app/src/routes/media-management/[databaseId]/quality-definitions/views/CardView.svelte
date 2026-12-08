@@ -1,27 +1,27 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
-  import CardGrid from '$ui/card/CardGrid.svelte';
-  import Card from '$ui/card/Card.svelte';
-  import Label from '$ui/label/Label.svelte';
-  import Badge from '$ui/badge/Badge.svelte';
-  import SourceBadge from '$ui/badge/SourceBadge.svelte';
-  import LocallyModifiedBadge from '$ui/badge/LocallyModifiedBadge.svelte';
-  import Button from '$ui/button/Button.svelte';
+  import CardGrid from '#ui/card/CardGrid.svelte';
+  import Card from '#ui/card/Card.svelte';
+  import Label from '#ui/label/Label.svelte';
+  import Badge from '#ui/badge/Badge.svelte';
+  import SourceBadge from '#ui/badge/SourceBadge.svelte';
+  import LocallyModifiedBadge from '#ui/badge/LocallyModifiedBadge.svelte';
+  import Button from '#ui/button/Button.svelte';
   import { Copy, Download, DatabaseZap, ClipboardCopy } from 'lucide-svelte';
-  import type { SourcedQualityDefinitionListItem } from '$shared/pcd/display.ts';
-  import type { SourceRef } from '$shared/sources/types.ts';
+  import type { SourcedQualityDefinitionListItem } from '#shared/pcd/display.ts';
+  import type { SourceRef } from '#shared/sources/types.ts';
   import {
     ARR_APP_TYPES,
     type ArrAppType,
     type ArrIconKey,
     getArrAppMetadata,
     isArrAppType,
-  } from '$shared/arr/capabilities.ts';
-  import { getMediaManagementDisplayName, getMediaManagementRouteName } from '$shared/arr/displayName.ts';
-  import radarrLogo from '$lib/client/assets/Radarr.svg';
-  import sonarrLogo from '$lib/client/assets/Sonarr.svg';
-  import lidarrLogo from '$lib/client/assets/Lidarr.png';
+  } from '#shared/arr/capabilities.ts';
+  import { getMediaManagementDisplayName, getMediaManagementRouteName } from '#shared/arr/displayName.ts';
+  import radarrLogo from '#lib/client/assets/Radarr.svg';
+  import sonarrLogo from '#lib/client/assets/Sonarr.svg';
+  import lidarrLogo from '#lib/client/assets/Lidarr.png';
 
   export let configs: SourcedQualityDefinitionListItem[];
   export let databaseId: number;

@@ -2,11 +2,11 @@
  * Create media settings config operations
  */
 
-import type { PCDCache } from '$pcd/index.ts';
-import { writeOperation, type OperationLayer } from '$pcd/index.ts';
-import { findNameConflict } from '$pcd/entities/nameUniqueness.ts';
-import type { PCDDatabase } from '$shared/pcd/types.ts';
-import type { RadarrMediaSettingsRow } from '$shared/pcd/display.ts';
+import type { PCDCache } from '#pcd/index.ts';
+import { writeOperation, type OperationLayer } from '#pcd/index.ts';
+import { findNameConflict } from '#pcd/entities/nameUniqueness.ts';
+import type { PCDDatabase } from '#shared/pcd/types.ts';
+import type { RadarrMediaSettingsRow } from '#shared/pcd/display.ts';
 
 interface CreateMediaSettingsInput {
   name: string;

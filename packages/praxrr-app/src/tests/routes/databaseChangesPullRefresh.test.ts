@@ -8,9 +8,9 @@ import {
   PullJobWatcher,
   type PullJobEventSource,
 } from '../../routes/databases/[id]/changes/components/pullJobWatcher.ts';
-import { getPcdSyncRunResult } from '$jobs/helpers/pcdSyncRunResult.ts';
-import type { JobRunHistoryRecord } from '$jobs/queueTypes.ts';
-import type { LiveJobFinishedEvent } from '$shared/events/types.ts';
+import { getPcdSyncRunResult } from '#jobs/helpers/pcdSyncRunResult.ts';
+import type { JobRunHistoryRecord } from '#jobs/queueTypes.ts';
+import type { LiveJobFinishedEvent } from '#shared/events/types.ts';
 
 const PAGE_PATH = new URL('../../routes/databases/[id]/changes/+page.svelte', import.meta.url);
 

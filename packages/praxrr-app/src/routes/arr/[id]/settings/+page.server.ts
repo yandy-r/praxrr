@@ -1,15 +1,15 @@
 import { error, fail, redirect, type ServerLoad } from '@sveltejs/kit';
 import type { Actions } from '@sveltejs/kit';
-import { arrInstancesQueries, type ArrInstance, type ArrInstanceSource } from '$db/queries/arrInstances.ts';
-import { arrInstanceCredentialsQueries } from '$db/queries/arrInstanceCredentials.ts';
-import type { User } from '$db/queries/users.ts';
-import { loadSectionModes } from '$lib/server/disclosure/loadSectionModes.ts';
-import { ARR_CONNECTION_DETAILS } from '$shared/disclosure/sectionKeys.ts';
-import { canDeleteArrInstance, deleteArrInstance, ENV_MANAGED_DELETE_ERROR } from '$arr/deleteInstance.ts';
-import { logger } from '$logger/logger.ts';
-import { parseOptionalAbsoluteHttpUrl } from '$utils/validation/url.ts';
-import { decryptArrInstanceApiKey, encryptArrInstanceApiKey } from '$server/utils/encryption/arr-credentials.ts';
-import { maskApiKey } from '$shared/utils/masking.ts';
+import { arrInstancesQueries, type ArrInstance, type ArrInstanceSource } from '#db/queries/arrInstances.ts';
+import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredentials.ts';
+import type { User } from '#db/queries/users.ts';
+import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
+import { ARR_CONNECTION_DETAILS } from '#shared/disclosure/sectionKeys.ts';
+import { canDeleteArrInstance, deleteArrInstance, ENV_MANAGED_DELETE_ERROR } from '#arr/deleteInstance.ts';
+import { logger } from '#logger/logger.ts';
+import { parseOptionalAbsoluteHttpUrl } from '#utils/validation/url.ts';
+import { decryptArrInstanceApiKey, encryptArrInstanceApiKey } from '#server/utils/encryption/arr-credentials.ts';
+import { maskApiKey } from '#shared/utils/masking.ts';
 
 function getArrCredentialProcessingErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);

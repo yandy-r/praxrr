@@ -3,7 +3,7 @@ title: Modals & Dialogs
 description: 'Modal and dialog components: the base Modal shell plus info, clone, copy-to-database, and dirty-state confirmation dialogs.'
 ---
 
-Modal and dialog components layer content above the page and manage backdrop, focus, and confirm/cancel flows. These are reusable components under `$ui/` (source: `packages/praxrr-app/src/lib/client/ui/`), ranging from the base `Modal` shell to purpose-built info, clone, copy-to-database, and unsaved-changes dialogs.
+Modal and dialog components layer content above the page and manage backdrop, focus, and confirm/cancel flows. These are reusable components under `#ui/` (source: `packages/praxrr-app/src/lib/client/ui/`), ranging from the base `Modal` shell to purpose-built info, clone, copy-to-database, and unsaved-changes dialogs.
 
 ## Modal
 
@@ -12,7 +12,7 @@ Base confirm/cancel dialog with a header, a body slot (falling back to a plain m
 Import:
 
 ```svelte
-import Modal from '$ui/modal/Modal.svelte';
+import Modal from '#ui/modal/Modal.svelte';
 ```
 
 Props:
@@ -73,7 +73,7 @@ Variants and notes:
 - Uses the Svelte 5 legacy API (`export let` props, `createEventDispatcher`, `on:click|self` backdrop) — not runes.
 - z-index 100 backdrop with blur; the body region is scrollable (`overflow-auto`).
 - Escape only cancels while open.
-- Footer layout is `justify-between` (Cancel left, Confirm right). Depends on `$ui/button/Button.svelte`, `lucide-svelte` icons (`X`, `Check`, `Loader2`), and `$lib/client/utils/focusTrap` / `uniqueId`.
+- Footer layout is `justify-between` (Cancel left, Confirm right). Depends on `#ui/button/Button.svelte`, `lucide-svelte` icons (`X`, `Check`, `Loader2`), and `#lib/client/utils/focusTrap` / `uniqueId`.
 
 ## InfoModal
 
@@ -82,7 +82,7 @@ Read-only informational dialog: a header with an `X` close button and a single d
 Import:
 
 ```svelte
-import InfoModal from '$ui/modal/InfoModal.svelte';
+import InfoModal from '#ui/modal/InfoModal.svelte';
 ```
 
 Props:
@@ -137,7 +137,7 @@ Self-contained dialog for cloning a PCD entity within the same database. It wrap
 Import:
 
 ```svelte
-import CloneModal from '$ui/modal/CloneModal.svelte';
+import CloneModal from '#ui/modal/CloneModal.svelte';
 ```
 
 Props:
@@ -146,7 +146,7 @@ Props:
 | ---------------- | --------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `open`           | `boolean`                                     | `false` | No       | Controls visibility. Set to false internally on successful clone or cancel; use `bind:open`.                                 |
 | `databaseId`     | `number`                                      | —       | Yes      | ID of the PCD database the entity belongs to; sent to export/import endpoints.                                               |
-| `entityType`     | `EntityType` (from `$shared/pcd/portable.ts`) | —       | Yes      | PCD entity type being cloned; passed to export/import calls.                                                                 |
+| `entityType`     | `EntityType` (from `#shared/pcd/portable.ts`) | —       | Yes      | PCD entity type being cloned; passed to export/import calls.                                                                 |
 | `sourceName`     | `string`                                      | `''`    | No       | Name of the entity to clone. When set and the modal opens, seeds `newName` as `<sourceName> (Copy)`.                         |
 | `existingNames`  | `string[]`                                    | `[]`    | No       | Existing entity names used for case-insensitive conflict detection against the trimmed new name.                             |
 | `canWriteToBase` | `boolean`                                     | `false` | No       | When true, shows a Base/User layer radio group and defaults selection to `'base'`; otherwise clones into the `'user'` layer. |
@@ -179,7 +179,7 @@ Variants and notes:
 - The confirm button auto-disables when the name is empty, conflicts, or a request is in flight.
 - Uses the Svelte 5 legacy API (`export let`, reactive `$:` blocks). `nameConflict` and `confirmDisabled` are derived reactively; `handleConfirm` early-returns when disabled.
 - Not featured in the dev showcase route. Renders `Modal` with `size="sm"` and header/confirmText `"Clone"`.
-- Depends on `$alerts/store` (`alertStore`), `$app/navigation` (`invalidateAll`), `$ui/form/FormInput.svelte`, and the sibling `Modal.svelte`.
+- Depends on `#alerts/store` (`alertStore`), `$app/navigation` (`invalidateAll`), `#ui/form/FormInput.svelte`, and the sibling `Modal.svelte`.
 
 ## CopyToDatabaseModal
 
@@ -188,7 +188,7 @@ Dialog behind the **Copy to database…** row action on entity list pages. When 
 Import:
 
 ```svelte
-import CopyToDatabaseModal from '$ui/bundles/CopyToDatabaseModal.svelte';
+import CopyToDatabaseModal from '#ui/bundles/CopyToDatabaseModal.svelte';
 ```
 
 Props:
@@ -197,7 +197,7 @@ Props:
 | ------------ | --------------------------------------------- | ------- | -------- | ---------------------------------------------------------------------- |
 | `open`       | `boolean`                                     | `false` | No       | Controls visibility; use `bind:open`. Closes after a successful apply. |
 | `databaseId` | `number`                                      | —       | Yes      | Source database; excluded from the target list.                        |
-| `entityType` | `EntityType` (from `$shared/pcd/portable.ts`) | —       | Yes      | Type of the entity to copy.                                            |
+| `entityType` | `EntityType` (from `#shared/pcd/portable.ts`) | —       | Yes      | Type of the entity to copy.                                            |
 | `sourceName` | `string`                                      | —       | Yes      | Name of the entity to copy.                                            |
 
 Usage:
@@ -224,7 +224,7 @@ Bundle import form shared by the **Databases → {database} → Import** page an
 Import:
 
 ```svelte
-import BundleImportPanel from '$ui/bundles/BundleImportPanel.svelte';
+import BundleImportPanel from '#ui/bundles/BundleImportPanel.svelte';
 ```
 
 Props:
@@ -254,7 +254,7 @@ Global unsaved-changes guard. It renders a pre-configured `Modal` wired to the d
 Import:
 
 ```svelte
-import DirtyModal from '$ui/modal/DirtyModal.svelte';
+import DirtyModal from '#ui/modal/DirtyModal.svelte';
 ```
 
 Props:
@@ -275,7 +275,7 @@ Usage:
 
 ```svelte
 <script>
-  import DirtyModal from '$ui/modal/DirtyModal.svelte';
+  import DirtyModal from '#ui/modal/DirtyModal.svelte';
 </script>
 
 <!-- Mount once in a root layout; no props -->
@@ -285,6 +285,6 @@ Usage:
 Variants and notes:
 
 - None. It is a fixed composition of `Modal` with `confirmDanger={true}` and store-driven `open={$showModal}`. Uses the Svelte 5 legacy API and SvelteKit's `beforeNavigate`/`goto`.
-- Depends on `$lib/client/stores/dirty` (`isDirty`, `showModal`, `confirmNavigation`, `confirmDiscard`, `cancelDiscard`) and `$app/navigation` (`beforeNavigate`, `goto`).
+- Depends on `#lib/client/stores/dirty` (`isDirty`, `showModal`, `confirmNavigation`, `confirmDiscard`, `cancelDiscard`) and `$app/navigation` (`beforeNavigate`, `goto`).
 - On navigation while `$isDirty`, it cancels the nav, awaits `confirmNavigation()`, and re-issues `goto()` to the pending pathname only if the user confirms.
 - Intended as a singleton in the app shell.

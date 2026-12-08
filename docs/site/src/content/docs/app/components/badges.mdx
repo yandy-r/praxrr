@@ -5,14 +5,14 @@ description: Badge, source-badge, custom-format badge, score, and label componen
 
 import BadgeDemo from '../../../../components/demos/BadgeDemo.svelte';
 
-Badges and labels are compact pills for conveying status, provenance, and numeric metadata inline. They are reusable components under `$ui/` (source: `packages/praxrr-app/src/lib/client/ui/`), and follow the repo's Svelte convention of plain props and `onclick` handlers rather than runes.
+Badges and labels are compact pills for conveying status, provenance, and numeric metadata inline. They are reusable components under `#ui/` (source: `packages/praxrr-app/src/lib/client/ui/`), and follow the repo's Svelte convention of plain props and `onclick` handlers rather than runes.
 
 ## Badge
 
 Small inline status/label pill with color variants, two sizes, an optional leading icon, and an optional monospace font. The Arr-brand variants (`radarr`/`sonarr`/`lidarr`) apply their brand color via CSS custom properties.
 
 ```svelte
-import Badge from '$ui/badge/Badge.svelte';
+import Badge from '#ui/badge/Badge.svelte';
 ```
 
 | Prop      | Type                                                                                                                   | Default    | Required | Description                                                                                                                                                                        |
@@ -44,7 +44,7 @@ Try the live variants and sizes below.
 Composite badge that pairs a source-type `Badge` (PCD database or TRaSH) — auto-selecting its icon and color — with an optional second `Badge` showing the Arr app (Radarr/Sonarr/Lidarr).
 
 ```svelte
-import SourceBadge from '$ui/badge/SourceBadge.svelte';
+import SourceBadge from '#ui/badge/SourceBadge.svelte';
 ```
 
 | Prop         | Type                                       | Default | Required | Description                                                                                                                         |
@@ -71,7 +71,7 @@ import SourceBadge from '$ui/badge/SourceBadge.svelte';
 Pill that displays a custom-format name alongside its score, with the score color-coded (green positive, red negative, neutral zero) and formatted with a `+` sign and thousands separators.
 
 ```svelte
-import CustomFormatBadge from '$ui/arr/CustomFormatBadge.svelte';
+import CustomFormatBadge from '#ui/arr/CustomFormatBadge.svelte';
 ```
 
 | Prop    | Type     | Default | Required | Description                                                                                                                                  |
@@ -94,7 +94,7 @@ import CustomFormatBadge from '$ui/arr/CustomFormatBadge.svelte';
 Standalone numeric score display with optional sign prefix and color coding. Renders an em-dash placeholder when the score is null.
 
 ```svelte
-import Score from '$ui/arr/Score.svelte';
+import Score from '#ui/arr/Score.svelte';
 ```
 
 | Prop       | Type             | Default | Required | Description                                                                                                                                      |
@@ -122,7 +122,7 @@ import Score from '$ui/arr/Score.svelte';
 Flexible inline label/tag pill with nine color variants, three sizes, configurable border-radius, optional monospace font, and optional link mode (renders as an anchor when `href` is set).
 
 ```svelte
-import Label from '$ui/label/Label.svelte';
+import Label from '#ui/label/Label.svelte';
 ```
 
 | Prop      | Type                                                                                                                | Default     | Required | Description                                                                                                                                                                                                   |

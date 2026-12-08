@@ -1,10 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
-import { pcdManager } from '$pcd/index.ts';
-import { databaseInstancesQueries } from '$db/queries/databaseInstances.ts';
-import { logger } from '$logger/logger.ts';
-import { schedulePcdSyncForDatabase } from '$lib/server/jobs/init.ts';
-import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '$jobs/scheduleUtils.ts';
+import { pcdManager } from '#pcd/index.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { logger } from '#logger/logger.ts';
+import { schedulePcdSyncForDatabase } from '#lib/server/jobs/init.ts';
+import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '#jobs/scheduleUtils.ts';
 
 function getFirstNonEmptyFormValue(formData: FormData, key: string): string | undefined {
   const values = formData
@@ -12,6 +12,26 @@ function getFirstNonEmptyFormValue(formData: FormData, key: string): string | un
     .map((value) => value.toString().trim())
     .filter((value) => value.length > 0);
   return values.length > 0 ? values[0] : undefined;
+}
+
+const NOVELTY_HOSTS: ReadonlyArray<readonly [type: string, hosts: readonly string[]]> = [
+  ['youtube', ['youtube.com', 'youtu.be']],
+  ['twitter', ['twitter.com', 'x.com']],
+  ['reddit', ['reddit.com']],
+];
+
+/** Novelty-page type when the URL's hostname is (a subdomain of) a known non-repository site. */
+function noveltyHostType(url: string): string | null {
+  let hostname: string;
+  try {
+    hostname = new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  for (const [type, hosts] of NOVELTY_HOSTS) {
+    if (hosts.some((host) => hostname === host || hostname.endsWith(`.${host}`))) return type;
+  }
+  return null;
 }
 
 export const load: ServerLoad = ({ url }) => {
@@ -93,14 +113,12 @@ export const actions = {
       git_user_email: gitUserEmail || '',
     });
 
-    if (repositoryUrl.includes('youtube.com') || repositoryUrl.includes('youtu.be')) {
-      redirect(303, `/databases/bruh?url=${encodeURIComponent(repositoryUrl)}&type=youtube&${bruhParams.toString()}`);
-    }
-    if (repositoryUrl.includes('twitter.com') || repositoryUrl.includes('x.com')) {
-      redirect(303, `/databases/bruh?url=${encodeURIComponent(repositoryUrl)}&type=twitter&${bruhParams.toString()}`);
-    }
-    if (repositoryUrl.includes('reddit.com')) {
-      redirect(303, `/databases/bruh?url=${encodeURIComponent(repositoryUrl)}&type=reddit&${bruhParams.toString()}`);
+    const bruhType = noveltyHostType(repositoryUrl);
+    if (bruhType) {
+      redirect(
+        303,
+        `/databases/bruh?url=${encodeURIComponent(repositoryUrl)}&type=${bruhType}&${bruhParams.toString()}`
+      );
     }
 
     if (databaseInstancesQueries.nameExists(name)) {

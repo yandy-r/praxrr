@@ -17,7 +17,7 @@
 import type { SyncResult } from '../base.ts';
 import type { SyncEntityOutcome } from '../types.ts';
 import { classifySyncFailure } from '../syncHistoryFailure.ts';
-import { logger } from '$logger/logger.ts';
+import { logger } from '#logger/logger.ts';
 import { syncCustomFormats } from '../customFormats/syncer.ts';
 import { type SyncedProfileSummary, isQualityProfilesPreparedContext } from './syncerTypes.ts';
 import { QualityProfilePreviewSyncer } from './syncerPreview.ts';

@@ -1,8 +1,8 @@
-import { logger } from '$logger/logger.ts';
-import { pcdOpsQueries, type PcdOp } from '$db/queries/pcdOps.ts';
-import { withOpCreationRecorder, type CreatedOpRecord } from '$db/opCreationRecorder.ts';
-import { disableDatabaseInstance } from '$db/queries/databaseInstances.ts';
-import type { PCDCache } from '$pcd/index.ts';
+import { logger } from '#logger/logger.ts';
+import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
+import { withOpCreationRecorder, type CreatedOpRecord } from '#db/opCreationRecorder.ts';
+import { disableDatabaseInstance } from '#db/queries/databaseInstances.ts';
+import type { PCDCache } from '#pcd/index.ts';
 import { PCDCache as PCDCacheImpl } from '../database/cache.ts';
 import { getRegisteredCache, withScopedCache } from '../database/registry.ts';
 import {
@@ -10,8 +10,8 @@ import {
   type MigrationReaderIssue,
   type MigrationEntityStableIdentity,
   readMigrationEntitySources,
-} from '$pcd/migration/reader.ts';
-import { sortMigrationCandidatesByImportOrder } from '$pcd/migration/migrationImportUtils.ts';
+} from '#pcd/migration/reader.ts';
+import { sortMigrationCandidatesByImportOrder } from '#pcd/migration/migrationImportUtils.ts';
 import { compile, invalidate } from '../database/compiler.ts';
 import { getCache } from '../database/registry.ts';
 import { withRepoImportWriteContext } from './writer.ts';

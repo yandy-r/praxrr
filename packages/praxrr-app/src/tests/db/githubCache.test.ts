@@ -1,9 +1,9 @@
 import { assert, assertEquals, assertThrows } from '@std/assert';
-import { config } from '$config';
-import { db } from '$db/db.ts';
-import { runMigrations } from '$db/migrations.ts';
-import { githubCacheQueries } from '$db/queries/githubCache.ts';
-import { getCachedReleases, STALE_RETENTION_MINUTES } from '$lib/server/utils/github/cache.ts';
+import { config } from '#config';
+import { db } from '#db/db.ts';
+import { runMigrations } from '#db/migrations.ts';
+import { githubCacheQueries } from '#db/queries/githubCache.ts';
+import { getCachedReleases, STALE_RETENTION_MINUTES } from '#lib/server/utils/github/cache.ts';
 
 /**
  * Point the db singleton at a scratch SQLite file, run the migration chain (so github_cache

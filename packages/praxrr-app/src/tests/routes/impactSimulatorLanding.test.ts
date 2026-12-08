@@ -1,7 +1,7 @@
 import { assertEquals } from '@std/assert';
 import { load as impactSimulatorLandingLoad } from '../../routes/impact-simulator/+page.server.ts';
-import { pcdManager } from '$pcd/index.ts';
-import type { DatabaseInstance } from '$db/queries/databaseInstances.ts';
+import { pcdManager } from '#pcd/index.ts';
+import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
 
 const DATABASES: DatabaseInstance[] = [
   {

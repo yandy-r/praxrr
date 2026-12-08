@@ -7,14 +7,14 @@
  */
 
 import { parse as parseYaml } from '@std/yaml';
-import type { EntityType, PortableMigrationFormat, PortableMigrationMetadata } from '$shared/pcd/portable.ts';
-import { PORTABLE_MIGRATION_MIN_VERSION } from '$shared/pcd/portable.ts';
-import { PORTABLE_ENTITY_STABLE_KEY_BY_TYPE } from '$pcd/stableIdentity.ts';
-import type { MigrationEntityStableIdentity } from '$pcd/migration/migrationImportUtils.ts';
-import type { EntityDeserializer } from '$pcd/entities/deserialize.ts';
-import { getEntityDeserializer } from '$pcd/entities/deserialize.ts';
-import { validatePortableData } from '$pcd/entities/validate.ts';
-export type { MigrationEntityStableIdentity } from '$pcd/migration/migrationImportUtils.ts';
+import type { EntityType, PortableMigrationFormat, PortableMigrationMetadata } from '#shared/pcd/portable.ts';
+import { PORTABLE_MIGRATION_MIN_VERSION } from '#shared/pcd/portable.ts';
+import { PORTABLE_ENTITY_STABLE_KEY_BY_TYPE } from '#pcd/stableIdentity.ts';
+import type { MigrationEntityStableIdentity } from '#pcd/migration/migrationImportUtils.ts';
+import type { EntityDeserializer } from '#pcd/entities/deserialize.ts';
+import { getEntityDeserializer } from '#pcd/entities/deserialize.ts';
+import { validatePortableData } from '#pcd/entities/validate.ts';
+export type { MigrationEntityStableIdentity } from '#pcd/migration/migrationImportUtils.ts';
 
 type ReaderInputRecord = Record<string, unknown>;
 

@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import type { ServerLoad } from '@sveltejs/kit';
-import { canaryRolloutQueries } from '$db/queries/canaryRollouts.ts';
-import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
-import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
+import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
+import { syncHistoryQueries } from '#db/queries/syncHistory.ts';
+import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
 
 /**
  * Canary rollout detail load.

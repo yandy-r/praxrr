@@ -10,7 +10,7 @@
  */
 
 import { assert, assertEquals } from '@std/assert';
-import { type PluginManifestIssue, validatePluginManifest } from '$shared/plugins/index.ts';
+import { type PluginManifestIssue, validatePluginManifest } from '#shared/plugins/index.ts';
 
 /** A fresh, minimal well-formed manifest as untyped JSON (the validator's `unknown` input). */
 function baseManifest(): Record<string, unknown> {

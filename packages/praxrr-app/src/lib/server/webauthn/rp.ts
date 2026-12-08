@@ -1,6 +1,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import { config } from '$config';
-import { firstForwardedValue } from '$http/forwardedHeader.ts';
+import { config } from '#config';
+import { firstForwardedValue } from '#http/forwardedHeader.ts';
 
 /**
  * Resolved Relying Party parameters for a WebAuthn ceremony.

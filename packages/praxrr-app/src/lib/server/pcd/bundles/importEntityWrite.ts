@@ -26,7 +26,7 @@ import type {
   PortableRadarrNaming,
   PortableRegularExpression,
   PortableSonarrNaming,
-} from '$shared/pcd/portable.ts';
+} from '#shared/pcd/portable.ts';
 import { ENTITY_TABLES, type PlannedEntity } from './importPlan.ts';
 
 function assertWriteOk(result: unknown, context: string): void {

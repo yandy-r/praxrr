@@ -21,10 +21,10 @@
  * `enabled`, so the persisted trend never gains a point for a disabled instance.
  */
 
-import { logger } from '$logger/logger.ts';
-import type { ArrInstance } from '$db/queries/arrInstances.ts';
-import { configHealthSnapshotsQueries } from '$db/queries/configHealthSnapshots.ts';
-import type { HealthReport } from '$shared/health/index.ts';
+import { logger } from '#logger/logger.ts';
+import type { ArrInstance } from '#db/queries/arrInstances.ts';
+import { configHealthSnapshotsQueries } from '#db/queries/configHealthSnapshots.ts';
+import type { HealthReport } from '#shared/health/index.ts';
 import { scoreInstance as defaultScoreInstance } from './service.ts';
 
 const SOURCE = 'ConfigHealthRecompute';

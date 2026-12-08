@@ -5,21 +5,21 @@
  */
 
 import { assert, assertEquals, assertExists, assertRejects } from '@std/assert';
-import type { PCDCache, WriteOptions, WriteResult } from '$pcd/index.ts';
-import { withWriterScope } from '$pcd/bundles/writerRedirect.ts';
-import { findNameConflict, foldName } from '$pcd/entities/nameUniqueness.ts';
-import { create as createCustomFormat } from '$pcd/entities/customFormats/create.ts';
-import { general as readCustomFormat } from '$pcd/entities/customFormats/general/read.ts';
-import { updateGeneral as updateCustomFormat } from '$pcd/entities/customFormats/general/update.ts';
-import { create as createQualityProfile } from '$pcd/entities/qualityProfiles/create.ts';
-import { general as readQualityProfile } from '$pcd/entities/qualityProfiles/general/read.ts';
-import { updateGeneral as updateQualityProfile } from '$pcd/entities/qualityProfiles/general/update.ts';
-import { create as createDelayProfile } from '$pcd/entities/delayProfiles/create.ts';
-import { getByName as readDelayProfile } from '$pcd/entities/delayProfiles/read.ts';
-import { update as updateDelayProfile } from '$pcd/entities/delayProfiles/update.ts';
-import { create as createRegex } from '$pcd/entities/regularExpressions/create.ts';
-import { list as listRegexes } from '$pcd/entities/regularExpressions/read.ts';
-import { update as updateRegex } from '$pcd/entities/regularExpressions/update.ts';
+import type { PCDCache, WriteOptions, WriteResult } from '#pcd/index.ts';
+import { withWriterScope } from '#pcd/bundles/writerRedirect.ts';
+import { findNameConflict, foldName } from '#pcd/entities/nameUniqueness.ts';
+import { create as createCustomFormat } from '#pcd/entities/customFormats/create.ts';
+import { general as readCustomFormat } from '#pcd/entities/customFormats/general/read.ts';
+import { updateGeneral as updateCustomFormat } from '#pcd/entities/customFormats/general/update.ts';
+import { create as createQualityProfile } from '#pcd/entities/qualityProfiles/create.ts';
+import { general as readQualityProfile } from '#pcd/entities/qualityProfiles/general/read.ts';
+import { updateGeneral as updateQualityProfile } from '#pcd/entities/qualityProfiles/general/update.ts';
+import { create as createDelayProfile } from '#pcd/entities/delayProfiles/create.ts';
+import { getByName as readDelayProfile } from '#pcd/entities/delayProfiles/read.ts';
+import { update as updateDelayProfile } from '#pcd/entities/delayProfiles/update.ts';
+import { create as createRegex } from '#pcd/entities/regularExpressions/create.ts';
+import { list as listRegexes } from '#pcd/entities/regularExpressions/read.ts';
+import { update as updateRegex } from '#pcd/entities/regularExpressions/update.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 import { withNoopLogger } from '../../helpers/noopLogger.ts';
 
