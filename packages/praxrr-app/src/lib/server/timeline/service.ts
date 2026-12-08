@@ -1,5 +1,5 @@
 /**
- * Timeline read service (issue #27): assembles the merged feed page (or full export) from the
+ * Timeline read service: assembles the merged feed page (or full export) from the
  * UNION-ALL query module, hydrates annotations for just the returned events, and maps rows into
  * the normalized envelope. Pure read layer — it never writes to any source table.
  */

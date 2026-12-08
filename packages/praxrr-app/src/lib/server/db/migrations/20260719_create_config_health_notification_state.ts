@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260719: Create per-instance Config Health notification state (issue #223).
+ * Migration 20260719: Create per-instance Config Health notification state.
  *
  * The state is independent from snapshot retention. A single row stores the monotonic snapshot
  * high-water mark plus the last atomically claimed degradation signature for each live Arr instance.

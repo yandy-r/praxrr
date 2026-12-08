@@ -1,5 +1,5 @@
 /**
- * Config Health Scoring — pure engine contracts (issue #22).
+ * Config Health Scoring — pure engine contracts.
  *
  * Pure, versioned contracts for the config-health scoring engine. This module holds only types,
  * enumerations, and the single version constant — no logic, no I/O, no runtime/DB imports (the sole
@@ -19,7 +19,7 @@ import type { NarrationLine } from '$shared/narration/index.ts';
  * the band thresholds, the per-criterion score formulas, or the rollup math change, so a client can
  * detect that a stored snapshot was produced by a different engine generation. Declared here ONCE.
  *
- * Bumped `1 -> 2` for issue #225: the `trash_alignment` per-criterion formula changed from a
+ * Bumped `1 -> 2` when the `trash_alignment` per-criterion formula changed from a
  * constant `null` stub to a real, evidence-based scorer.
  */
 export const CONFIG_HEALTH_ENGINE_VERSION = '2';

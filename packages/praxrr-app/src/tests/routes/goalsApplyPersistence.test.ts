@@ -1,5 +1,5 @@
 /**
- * Integration coverage for the goal-apply op assembly + guard gate (issue #221).
+ * Integration coverage for the goal-apply op assembly + guard gate.
  *
  * The apply route persists scoring + ladder as ONE guarded `writeOperationsFromSql` call. This test
  * exercises the real #221-specific mechanisms against a real in-memory cache:

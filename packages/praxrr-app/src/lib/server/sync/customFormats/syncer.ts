@@ -17,7 +17,7 @@ import { sanitizeArrWriteError } from '../sanitizeArrWriteError.ts';
 import { recordConfirmedWrite } from '../ownership/record.ts';
 import { type ArrCustomFormat, transformCustomFormatWithDiagnostics, type PcdCustomFormat } from './transformer.ts';
 
-/** A Lidarr custom format dropped before write because no conditions are supported (issue #232). */
+/** A Lidarr custom format dropped before write because no conditions are supported. */
 const LIDARR_NO_SUPPORTED_CONDITIONS_REASON = 'No custom format conditions are supported on Lidarr.';
 
 interface PreparedCustomFormat {
@@ -26,7 +26,7 @@ interface PreparedCustomFormat {
 }
 
 /** A CF intentionally not written (e.g. Lidarr with no supported conditions), surfaced so
- * `syncCustomFormats` can emit exactly one `skipped` outcome for it (issue #232, D5). */
+ * `syncCustomFormats` can emit exactly one `skipped` outcome for it (D5). */
 interface DroppedCustomFormat {
   readonly pcdName: string;
   readonly reason: string;

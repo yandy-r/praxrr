@@ -1,4 +1,4 @@
-// Adversarial op-SQL write-set analyzer tests (issue #231). The analyzer must extract table +
+// Adversarial op-SQL write-set analyzer tests. The analyzer must extract table +
 // explicit columns + kind + WHERE without literal values ever leaking into columns, and must fall
 // back to `parseStatus: 'ambiguous'` on anything it cannot confidently parse.
 

@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260720: Record confirmed per-entity sync outcomes (issue #232).
+ * Migration 20260720: Record confirmed per-entity sync outcomes.
  *
  * Adds three additive columns to the existing `sync_history` audit table:
  * - `entity_outcomes`: JSON blob of confirmed per-entity terminal outcomes captured from the

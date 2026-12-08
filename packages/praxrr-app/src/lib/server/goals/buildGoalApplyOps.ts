@@ -1,5 +1,5 @@
 /**
- * Assemble the guarded op set for a goal apply (issue #221): scoring + quality ladder.
+ * Assemble the guarded op set for a goal apply: scoring + quality ladder.
  *
  * Builds [...scoringOps, ladderOp] as plain SQL operations from the SAME builders preview uses
  * (`buildScoringOps`, `buildQualityLadderOps`). Each op keeps its own single-family `desiredState`

@@ -1,5 +1,5 @@
 /**
- * Sync history recorder (issue #17).
+ * Sync history recorder.
  *
  * Two best-effort entry points used by `arrSyncHandler`:
  * - {@link capturePreSyncChanges} runs the read-only preview engine BEFORE the
@@ -38,7 +38,7 @@ const MAX_EMBED_CHANGE_LINES = 10;
  * mixed run (some sections succeed, some fail) is correctly `partial`, and a run
  * where every ran section failed is `failed`.
  *
- * Also outcome-aware (issue #232): a per-entity `failed` outcome (e.g. a single
+ * Also outcome-aware: a per-entity `failed` outcome (e.g. a single
  * custom format that failed inside an otherwise-successful quality-profiles section)
  * pulls the run to at least `partial` so a confirmed failure can never collapse to
  * `success`.
@@ -188,7 +188,7 @@ function fireNotification(id: number, input: SyncHistoryInput): void {
 /**
  * Append one audit row and fire the failed/partial notification. Never throws;
  * gated on `sync_history_settings.enabled`. Returns the durable row id (used to
- * correlate confirmed outcomes back to the run, issue #232), or `null` when
+ * correlate confirmed outcomes back to the run), or `null` when
  * recording is disabled or the insert failed.
  */
 export function recordSyncHistory(input: SyncHistoryInput): number | null {

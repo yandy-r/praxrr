@@ -1,5 +1,5 @@
 /**
- * Quality Goals presets (issue #20).
+ * Quality Goals presets.
  *
  * The 4 built-in goals. Each is a point in the same continuous slider space — the identical policy
  * table produces every preset's score map by varying only the weight vector, which is what makes the

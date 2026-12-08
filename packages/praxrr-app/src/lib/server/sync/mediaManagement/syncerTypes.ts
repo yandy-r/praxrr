@@ -18,7 +18,7 @@ export const LIDARR_QUALITY_SKIP_REASON =
   'Lidarr quality definition sync applies only to entries with Lidarr mappings and matching Lidarr definitions';
 
 /**
- * Terminal result of a single media-management subsection write (issue #232). Replaces the
+ * Terminal result of a single media-management subsection write. Replaces the
  * old bare `boolean` return, which conflated real errors, absent config, and unsupported-field
  * skips. `noop` = the subsection was never configured (no entity attempted → no outcome). The
  * other three each become exactly one {@link SyncEntityOutcome}.

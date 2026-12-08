@@ -56,10 +56,8 @@ class MockQualityDefinitionsClient extends BaseArrClient {
   }
 }
 
-Deno.test(
-  'issue #17: quality mapping lookup is deterministic per arr type and preserves radarr/sonarr mappings',
-  async () => {
-    const fixture = createCacheFixture(`
+Deno.test('quality mapping lookup is deterministic per arr type and preserves radarr/sonarr mappings', async () => {
+  const fixture = createCacheFixture(`
 CREATE TABLE quality_api_mappings (
   quality_name TEXT NOT NULL,
   arr_type TEXT NOT NULL,
@@ -75,24 +73,23 @@ INSERT INTO quality_api_mappings (quality_name, arr_type, api_name) VALUES
   ('TV', 'sonarr', 'HDTV-720p');
   `);
 
-    try {
-      const lidarr = await getQualityApiMappings(fixture.cache, 'lidarr');
-      const sonarr = await getQualityApiMappings(fixture.cache, 'sonarr');
-      const radarr = await getQualityApiMappings(fixture.cache, 'radarr');
+  try {
+    const lidarr = await getQualityApiMappings(fixture.cache, 'lidarr');
+    const sonarr = await getQualityApiMappings(fixture.cache, 'sonarr');
+    const radarr = await getQualityApiMappings(fixture.cache, 'radarr');
 
-      assertEquals(lidarr.qualityToApiName.get('lossless'), 'FLAC');
-      assertEquals(lidarr.qualityToApiName.has('tv'), false);
+    assertEquals(lidarr.qualityToApiName.get('lossless'), 'FLAC');
+    assertEquals(lidarr.qualityToApiName.has('tv'), false);
 
-      assertEquals(sonarr.qualityToApiName.get('lossless'), 'Unknown');
-      assertEquals(sonarr.qualityToApiName.get('tv'), 'HDTV-720p');
+    assertEquals(sonarr.qualityToApiName.get('lossless'), 'Unknown');
+    assertEquals(sonarr.qualityToApiName.get('tv'), 'HDTV-720p');
 
-      assertEquals(radarr.qualityToApiName.get('lossless'), 'Unknown');
-      assertEquals(radarr.qualityToApiName.get('cinema'), 'Bluray-1080p');
-    } finally {
-      await fixture.destroy();
-    }
+    assertEquals(radarr.qualityToApiName.get('lossless'), 'Unknown');
+    assertEquals(radarr.qualityToApiName.get('cinema'), 'Bluray-1080p');
+  } finally {
+    await fixture.destroy();
   }
-);
+});
 
 Deno.test('lidarr quality mapping: unmapped quality entries are excluded from Lidarr list results', async () => {
   const warnLogs: CapturedLog[] = [];
@@ -329,7 +326,7 @@ INSERT INTO sonarr_quality_definitions (name, quality_name, min_size, max_size, 
 });
 
 Deno.test({
-  name: 'issue #17: lidarr read/list and sync skip unmapped entries with explicit reasons',
+  name: 'lidarr read/list and sync skip unmapped entries with explicit reasons',
   sanitizeResources: false,
   fn: async () => {
     const warnLogs: CapturedLog[] = [];

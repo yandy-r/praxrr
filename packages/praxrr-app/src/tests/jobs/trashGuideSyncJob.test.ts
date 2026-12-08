@@ -160,7 +160,7 @@ function createFailedSyncResult(overrides: Partial<TrashGuideSyncFailure> = {}):
   };
 }
 
-// Parses the always-present JSON evidence from a handler result (issue #238: output is JSON.stringify(evidence)).
+// Parses the always-present JSON evidence from a handler result (output is JSON.stringify(evidence)).
 function parseEvidence(output: string | undefined): TrashGuideSyncRunEvidence {
   assertExists(output, 'expected handler evidence output');
   return JSON.parse(output) as TrashGuideSyncRunEvidence;

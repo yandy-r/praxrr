@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260711: Extend pcd_snapshots.trigger CHECK to allow 'rollback' (issue #16).
+ * Migration 20260711: Extend pcd_snapshots.trigger CHECK to allow 'rollback'.
  *
  * Rollback / Point-in-Time Restore captures a pre-rollback snapshot before it rewinds the
  * op log, so a restore is itself reversible. That capture is a `type='manual'` snapshot
@@ -13,7 +13,7 @@ import type { Migration } from '../migrations.ts';
  * column, the `database_instances` FK (ON DELETE CASCADE), and both indexes.
  *
  * This rebuild also adds `published_op_ids` (JSON array of the exact `pcd_ops.id`s that were
- * `state='published'` at capture time). Rollback reconstruction (issue #16) replays this
+ * `state='published'` at capture time). Rollback reconstruction replays this
  * immutable manifest rather than deriving membership from mutable op-state columns — the
  * latter is corrupted by later supersede/reactivate cycles. Legacy rows copied here get a
  * NULL manifest and are therefore not restorable (fail-closed).

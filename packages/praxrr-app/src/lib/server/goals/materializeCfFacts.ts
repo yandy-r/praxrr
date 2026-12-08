@@ -1,5 +1,5 @@
 /**
- * Materialize {@link CfFacts} for the Quality Goals engine from a PCD cache (issue #20).
+ * Materialize {@link CfFacts} for the Quality Goals engine from a PCD cache.
  *
  * The single read boundary between the cache and the pure engine. Profile-independent: it reads only
  * `custom_formats` (name + description) and their tags — deliberately NOT reusing the profile-scoped

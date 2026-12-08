@@ -1,5 +1,5 @@
 /**
- * Transparent Automation Engine — pure narration engine (issue #21).
+ * Transparent Automation Engine — pure narration engine.
  *
  * Turns the decision records the sync-preview and drift engines have ALREADY computed into
  * leveled, human-readable {@link NarrationLine}s. This module performs no I/O, no fetching, no

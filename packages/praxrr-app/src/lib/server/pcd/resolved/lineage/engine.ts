@@ -1,5 +1,5 @@
 /**
- * Field-lineage engine (issue #231).
+ * Field-lineage engine.
  *
  * `resolveEntityLineage` runs an on-demand, side-effect-free, all-layers replay with per-op
  * write capture (`withInstrumentedCache`), serializes the entity, projects each serializer leaf

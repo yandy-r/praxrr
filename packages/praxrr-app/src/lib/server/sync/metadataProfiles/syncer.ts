@@ -499,7 +499,7 @@ export class MetadataProfileSyncer extends BaseSyncer {
         },
       });
       // Source data unavailable (no Arr write attempted) → skipped, not a failure — consistent
-      // with the other syncers' source-not-found handling (issue #232 review).
+      // with the other syncers' source-not-found handling.
       return {
         success: true,
         itemsSynced: 0,

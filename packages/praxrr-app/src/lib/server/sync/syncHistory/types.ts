@@ -1,5 +1,5 @@
 /**
- * Sync History / Audit Trail (issue #17) — shared service-layer contracts.
+ * Sync History / Audit Trail — shared service-layer contracts.
  *
  * Sync history records one durable, append-only audit entry per Arr sync run
  * (per instance): timestamp, trigger, target instance, per-section outcomes,
@@ -70,7 +70,7 @@ export interface SyncHistoryInput {
   failureCount: number;
   sectionResults: SyncSectionResult[];
   changes: SyncEntityChange[];
-  /** Confirmed per-entity outcomes captured from the actual Arr writes (issue #232). */
+  /** Confirmed per-entity outcomes captured from the actual Arr writes. */
   entityOutcomes: SyncEntityOutcome[];
   /** The reviewed sync preview this run applied, when known (plan↔run correlation). */
   previewId: string | null;

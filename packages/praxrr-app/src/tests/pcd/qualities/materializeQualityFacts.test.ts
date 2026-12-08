@@ -1,5 +1,5 @@
 /**
- * Tests for `materializeQualityFacts` (issue #221): exact-case PCD fact names + fail-fast 422.
+ * Tests for `materializeQualityFacts`: exact-case PCD fact names + fail-fast 422.
  */
 
 import { assert, assertEquals, assertRejects } from '@std/assert';

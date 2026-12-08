@@ -56,8 +56,8 @@ export async function withBaseOnlyCache<T>(databaseId: number, fn: (cache: PCDCa
 }
 
 /**
- * Builds a fresh, read-only, point-in-time replay of a PCD as of a snapshot (rollback,
- * issue #16). Replays the FULL layer set {schema, base, tweaks, user}, but the base/user ops
+ * Builds a fresh, read-only, point-in-time replay of a PCD as of a snapshot (rollback).
+ * Replays the FULL layer set {schema, base, tweaks, user}, but the base/user ops
  * are exactly `snapshotOpIds` (the reconstructed published-op set for the snapshot) rather
  * than the current published ops. Same lifecycle guarantees as `withBaseOnlyCache`: never
  * registered via `setCache`, always closed.
@@ -85,7 +85,7 @@ export async function withCurrentCache<T>(databaseId: number, fn: (cache: PCDCac
  * Builds a fresh, read-only, all-layers replay of the CURRENT resolved state with per-op
  * write capture enabled, then runs `fn` with both the cache and the populated `LineageIndex`.
  * Same lifecycle guarantees as the other `with*Cache` helpers: never registered via
- * `setCache`, always closed. Used by the field-lineage engine (issue #231).
+ * `setCache`, always closed. Used by the field-lineage engine.
  */
 export async function withInstrumentedCache<T>(
   databaseId: number,

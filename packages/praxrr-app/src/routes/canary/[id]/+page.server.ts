@@ -5,7 +5,7 @@ import { syncHistoryQueries } from '$db/queries/syncHistory.ts';
 import { LIVE_DEPENDENCY_KEYS } from '$shared/events/types.ts';
 
 /**
- * Canary rollout detail load (issue #19).
+ * Canary rollout detail load.
  *
  * Server-loads the rollout state-machine row (`canaryRolloutQueries.getById`) and, when the
  * canary recorded a `sync_history` audit row, its full diagnostics — decoded section results

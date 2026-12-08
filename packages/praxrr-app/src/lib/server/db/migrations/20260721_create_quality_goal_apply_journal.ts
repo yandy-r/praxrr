@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260721: Create the quality goal apply journal (issue #236).
+ * Migration 20260721: Create the quality goal apply journal.
  *
  * Records every Quality Goals apply (and reconcile) ATTEMPT as a durable breadcrumb so a partial
  * write — scoring persisted to `pcd_ops` but the goal binding not yet written — is precisely

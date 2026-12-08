@@ -35,7 +35,7 @@ function rowToRecord(row: JobRunHistoryRow): JobRunHistoryRecord {
 
 export const jobRunHistoryQueries = {
   /**
-   * Persist one job run. `evidence` is the structured safe durable record (issue #237); the
+   * Persist one job run. `evidence` is the structured safe durable record; the
    * `error`/`output` columns are written as safe back-compat summaries derived from it, so
    * existing consumers (last-run error, per-queue latest run) keep working.
    */

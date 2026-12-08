@@ -8,7 +8,7 @@ import {
 
 /**
  * POST /api/v1/goals/reconcile — recover a partial or pending Quality Goals apply by re-driving the
- * recorded intent idempotently (issue #236). All orchestration + structured failure bodies live in
+ * recorded intent idempotently. All orchestration + structured failure bodies live in
  * `reconcileGoalApply`; this thin route only reads the body and delegates (DI-injectable for tests).
  */
 export async function _handleGoalReconcileRequest(

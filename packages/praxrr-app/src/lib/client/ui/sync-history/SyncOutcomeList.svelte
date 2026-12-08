@@ -5,7 +5,7 @@
   import { syncOutcomeLabel, syncOutcomeVariant } from '$ui/sync-history/syncOutcomeStatus.ts';
 
   /**
-   * Presentational list of CONFIRMED per-entity apply outcomes (issue #232). Renders the actual
+   * Presentational list of CONFIRMED per-entity apply outcomes. Renders the actual
    * write results — grouped by section — separately from the planned preview/`SyncHistoryDiff`
    * changes, so a confirmed success/skip/failure is never mistaken for planned intent. Renders
    * nothing when empty; callers own the empty-state copy.

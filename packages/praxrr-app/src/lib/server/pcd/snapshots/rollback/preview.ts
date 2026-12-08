@@ -1,5 +1,5 @@
 /**
- * Rollback preview (issue #16).
+ * Rollback preview.
  *
  * Computes the mandatory PCD-to-PCD delta a restore would apply: it reconstructs the
  * snapshot's published-op set (verified against the fingerprint, fail-closed), materializes

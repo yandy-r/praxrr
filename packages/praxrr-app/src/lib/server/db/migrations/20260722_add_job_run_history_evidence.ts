@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260722: add the safe durable evidence column to job_run_history (issue #237).
+ * Migration 20260722: add the safe durable evidence column to job_run_history.
  *
  * Plain nullable TEXT column holding a JSON {@link SafeJobEvidence} blob. Legacy rows keep
  * `evidence = NULL` on purpose: NULL means "structured evidence not captured", so old

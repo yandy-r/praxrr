@@ -2,7 +2,7 @@ import { assert, assertEquals } from '@std/assert';
 import { buildTrashGuideSyncFailure, isRetryableFailureCode } from '$jobs/trashguide/syncFailure.ts';
 import type { TrashGuideSyncFailureCode } from '$jobs/queueTypes.ts';
 
-/** The full closed vocabulary of failure codes (issue #238). */
+/** The full closed vocabulary of failure codes. */
 const ALL_CODES: readonly TrashGuideSyncFailureCode[] = [
   'source_missing',
   'source_disabled',

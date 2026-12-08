@@ -12,7 +12,7 @@ type CreateManualSnapshotInsertInput = {
   databaseId: number;
   type: 'manual';
   // 'rollback' = a durable (never auto-pruned) pre-rollback capture taken before a restore
-  // rewinds the op log, so the restore is itself reversible (issue #16).
+  // rewinds the op log, so the restore is itself reversible.
   trigger: 'manual' | 'rollback';
   description?: string | null;
 };
@@ -31,7 +31,7 @@ interface CreateSnapshotInputBase {
   opsCountUser: number;
   cacheStateHash?: string | null;
   /**
-   * The exact published-op-id manifest captured at snapshot time (issue #16). Stored as a
+   * The exact published-op-id manifest captured at snapshot time. Stored as a
    * JSON array so rollback reconstruction replays it verbatim instead of deriving membership
    * from mutable op-state columns. Omit/null for callers that never restore.
    */

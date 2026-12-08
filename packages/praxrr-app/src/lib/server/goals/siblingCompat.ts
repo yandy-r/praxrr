@@ -1,5 +1,5 @@
 /**
- * Determine whether a goal's target quality profile is ALSO compatible with a sibling Arr (issue #221).
+ * Determine whether a goal's target quality profile is ALSO compatible with a sibling Arr.
  *
  * `quality_profile_qualities` has no `arr_type` column, so a per-arr ceiling reshapes the ladder for
  * every Arr that syncs the profile. This flag drives the shared-ladder advisory surfaced in preview

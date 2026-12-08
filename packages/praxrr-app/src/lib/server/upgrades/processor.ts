@@ -155,7 +155,6 @@ export async function processUpgradeConfig(
   const startedAt = new Date();
   const logId = crypto.randomUUID();
 
-  // Get the filter to run
   const filter = getNextFilter(config);
 
   if (!filter) {
@@ -164,36 +163,29 @@ export async function processUpgradeConfig(
     return log;
   }
 
-  // Create client
   const client = (await getArrInstanceClient('radarr', instance.id, instance.url)) as RadarrClient;
 
   try {
-    // Step 1: Fetch library data
     const fetchStart = Date.now();
     const [movies, profiles] = await Promise.all([client.getMovies(), client.getQualityProfiles()]);
 
-    // Get movie files for movies with files
     const movieIdsWithFiles = movies.filter((m) => m.hasFile).map((m) => m.id);
     const movieFiles = await client.getMovieFiles(movieIdsWithFiles);
     const fetchDurationMs = Date.now() - fetchStart;
 
-    // Create lookup maps
     const movieFileMap = new Map(movieFiles.map((mf) => [mf.movieId, mf]));
     const profileMap = new Map(profiles.map((p) => [p.id, p]));
 
-    // Fetch tags for normalization and cooldown
     const tags = await client.getTags();
     const tagMap = new Map(tags.map((t) => [t.id, t.label]));
 
-    // Step 2: Normalize items
     const normalizedItems = normalizeRadarrItems(movies, movieFileMap, profileMap, filter.cutoff, tagMap);
 
-    // Step 3: Apply filter rules
     const matchedItems = normalizedItems.filter((item) =>
       evaluateGroup(item as unknown as Record<string, unknown>, filter.group)
     );
 
-    // Step 4: Filter by filter-level tag (items already searched by this filter)
+    // Filter by filter-level tag (items already searched by this filter)
     // First check if filter is exhausted - if so, reset the cooldown
     if (isFilterExhausted(matchedItems, tags, filter.name)) {
       const resetResult = await resetFilterCooldown(client, filter.name);
@@ -207,7 +199,7 @@ export async function processUpgradeConfig(
     const afterCooldownItems = filterByFilterTag(matchedItems, tags, filter.name);
     const afterCooldownCount = afterCooldownItems.length;
 
-    // Step 4b: If dry run, also exclude items from previous dry runs
+    // If dry run, also exclude items from previous dry runs
     let availableItems = afterCooldownItems;
     let dryRunExcludedCount = 0;
     if (config.dryRun) {
@@ -218,13 +210,12 @@ export async function processUpgradeConfig(
       }
     }
 
-    // Step 5: Apply selector
     const selector = getSelector<UpgradeItem>(filter.selector);
     const selectedItems: UpgradeItem[] = selector
       ? selector.select(availableItems, filter.count)
       : availableItems.slice(0, filter.count);
 
-    // Step 6: Trigger search if we have items (skip if dry run)
+    // Trigger search if we have items (skip if dry run)
     let searchesTriggered = 0;
     let successful = 0;
     let failed = 0;
@@ -304,7 +295,6 @@ export async function processUpgradeConfig(
         try {
           const movieIds = selectedItems.map((item) => item.id);
 
-          // Trigger search and wait for completion
           const searchCommand = await client.searchMovies(movieIds);
           await client.waitForCommand(searchCommand.id);
           searchesTriggered = movieIds.length;
@@ -312,11 +302,9 @@ export async function processUpgradeConfig(
           // Small delay for queue to populate
           await new Promise((r) => setTimeout(r, 2000));
 
-          // Check queue for grabs
           const queue = await client.getQueue(movieIds);
           const queueMap = new Map(queue.map((q) => [q.movieId, q]));
 
-          // Build selection items with comparisons
           for (const item of selectedItems) {
             const original = getOriginalFile(item);
             const grabbed = queueMap.get(item.id);
@@ -344,7 +332,6 @@ export async function processUpgradeConfig(
             }
           }
 
-          // Apply filter tag to mark items as searched by this filter
           const tagLabel = getFilterTagLabel(filter.name);
           const filterTag = await client.getOrCreateTag(tagLabel);
           const tagResult = await applyFilterTagToMovies(
@@ -373,7 +360,6 @@ export async function processUpgradeConfig(
       }
     }
 
-    // Build the log
     const completedAt = new Date();
     const log: UpgradeJobLog = {
       id: logId,

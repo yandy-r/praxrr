@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260714: Create config health scoring tables (issue #22).
+ * Migration 20260714: Create config health scoring tables.
  *
  * - `config_health_snapshots`: append-only trend history — one row per instance per scored sweep,
  *   so health can be charted over time. Nullable FK + denormalized `instance_name` so history

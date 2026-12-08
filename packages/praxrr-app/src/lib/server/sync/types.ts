@@ -33,7 +33,7 @@ export type SyncOutcomeEntityType =
   | 'qualityDefinitions';
 
 /**
- * A confirmed, per-entity terminal outcome captured from an actual Arr write (issue #232).
+ * A confirmed, per-entity terminal outcome captured from an actual Arr write.
  *
  * Exactly one is produced per attempted entity. Unlike the preview `EntityChange` (planned
  * intent), `status` here is proof of what the Arr instance actually did. `reason` is a
@@ -65,7 +65,7 @@ export interface SyncResult {
   error?: string;
   failedProfiles?: string[];
   /**
-   * One confirmed terminal outcome per attempted entity (issue #232). Required so every
+   * One confirmed terminal outcome per attempted entity. Required so every
    * producer is forced to populate it (the compiler is the completeness check). Empty when
    * a section attempted no per-entity writes (whole-section skip).
    */

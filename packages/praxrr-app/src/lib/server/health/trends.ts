@@ -1,5 +1,5 @@
 /**
- * Canonical Config Health trend projection and read service (issue #226).
+ * Canonical Config Health trend projection and read service.
  *
  * Historical rows are persisted evidence: this module never recomputes scores, bands, criteria, or
  * profile identity. The pure projector preserves query order; the small service owns instance

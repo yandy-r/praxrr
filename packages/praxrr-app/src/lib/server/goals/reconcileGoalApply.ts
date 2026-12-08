@@ -91,7 +91,7 @@ function parseReconcileRequest(body: Record<string, unknown>): GoalReconcileRequ
 }
 
 /**
- * Recover a partial or pending Quality Goals apply (issue #236). Re-derives the RECORDED intent (preset
+ * Recover a partial or pending Quality Goals apply. Re-derives the RECORDED intent (preset
  * + weights from the latest journal row, or the binding) against live state and re-drives only the
  * residual diff, then confirms the binding. Deterministic + idempotent: recompiles the cache from
  * committed `pcd_ops` first, so it heals both a binding-only gap (residual scoring empty → just upsert

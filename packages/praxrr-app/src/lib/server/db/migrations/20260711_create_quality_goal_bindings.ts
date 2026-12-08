@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260711: Create the quality goal bindings table (issue #20).
+ * Migration 20260711: Create the quality goal bindings table.
  *
  * Stores INTENT metadata only — which goal (preset + slider weights + engine version) last generated
  * a quality profile's scoring — one upserted row per (database, profile, arr_type). The actual scores

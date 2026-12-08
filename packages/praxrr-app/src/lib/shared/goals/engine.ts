@@ -1,5 +1,5 @@
 /**
- * Quality Goals engine (issue #20).
+ * Quality Goals engine.
  *
  * The pure composition: classify every custom format, score it under the policy, derive thresholds,
  * and emit a deterministic {@link GoalPlan} whose `scoringInput` is a standard `UpdateScoringInput`
@@ -103,7 +103,7 @@ export function computeGoalPlan(input: ComputeGoalPlanInput): GoalPlan {
 
   const thresholds = computeThresholds(input.weights, input.presetBaseUpgrade);
 
-  // Ceiling → quality-ladder gating (issue #221). Additive and independent of the CF-score path
+  // Ceiling → quality-ladder gating. Additive and independent of the CF-score path
   // above: a partial/empty ladder yields `ladderInput: null` and never blocks scoring. Only a
   // genuinely ambiguous (straddling) group throws, exactly as `buildScoringOps` throws on bad input.
   const { ladderInput, ladder } = buildCeilingLadder(

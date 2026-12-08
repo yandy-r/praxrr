@@ -1,5 +1,5 @@
 /**
- * Materialize per-Arr {@link GoalQualityFact}[] for the quality-ladder engine (issue #221).
+ * Materialize per-Arr {@link GoalQualityFact}[] for the quality-ladder engine.
  *
  * The read boundary between `quality_api_mappings` and the pure ladder engine, mirroring
  * {@link materializeCfFacts}. Each fact carries the EXACT-CASE PCD canonical `quality_name` (so it

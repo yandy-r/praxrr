@@ -1,5 +1,5 @@
 /**
- * PCD Snapshot Reconstruction + Verification (issue #16).
+ * PCD Snapshot Reconstruction + Verification.
  *
  * A snapshot captures an immutable manifest of the exact `pcd_ops.id`s that were
  * `state='published'` at capture time (`published_op_ids`). Rollback replays THIS manifest —

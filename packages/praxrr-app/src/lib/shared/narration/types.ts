@@ -1,5 +1,5 @@
 /**
- * Transparent Automation Engine — narration contracts (issue #21).
+ * Transparent Automation Engine — narration contracts.
  *
  * A pure, versioned rendering layer that turns the decision records other features have
  * already computed (sync-preview `EntityChange`/`FieldChange`, drift `DriftEntityChange`)

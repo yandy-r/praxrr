@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260716: Create timeline_annotations table (issue #27).
+ * Migration 20260716: Create timeline_annotations table.
  *
  * The Sync Archaeology Timeline is a pure read/visual layer over four existing event
  * sources (sync_history, canary_rollouts, pcd_snapshots, pcd_rollbacks); it introduces no

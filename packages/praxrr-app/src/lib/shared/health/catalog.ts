@@ -1,5 +1,5 @@
 /**
- * Config Health static catalog (issue #22).
+ * Config Health static catalog.
  *
  * The canonical default per-criterion config and the human-facing criterion catalog. Pure static
  * metadata — the settings endpoint serves {@link CRITERION_CATALOG} so the client hardcodes nothing,

@@ -1,5 +1,5 @@
 /**
- * Shared request parsing + plan building for the Quality Goals preview/apply routes (issue #20).
+ * Shared request parsing + plan building for the Quality Goals preview/apply routes.
  *
  * Both routes validate the same body, resolve the target cache/profile, materialize CF facts, and run
  * the pure engine — so it lives here once. Validation throws SvelteKit `error()` (impact-route style).

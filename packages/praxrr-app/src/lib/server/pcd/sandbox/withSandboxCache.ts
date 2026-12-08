@@ -45,7 +45,7 @@ export interface SandboxReport {
 
 export interface ProfileEdit {
   input: UpdateScoringInput;
-  /** Optional desired quality ladder (issue #221); applied in the same savepoint as scoring. */
+  /** Optional desired quality ladder; applied in the same savepoint as scoring. */
   ladderInput?: UpdateQualitiesInput;
   changes: ProposedChange[];
 }
@@ -131,7 +131,7 @@ export async function withSandboxCache<T>(
         if (failReason !== null) break;
       }
 
-      // Quality-ladder ops (issue #221) apply in the SAME savepoint, so scoring + ladder are atomic
+      // Quality-ladder ops apply in the SAME savepoint, so scoring + ladder are atomic
       // per profile: a ladder failure rolls back the scoring already applied above.
       if (failReason === null && edit.ladderInput) {
         const ladderBuilt = await buildQualityLadderOps({

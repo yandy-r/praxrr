@@ -53,7 +53,7 @@ export class QualityProfileSyncer extends QualityProfilePreviewSyncer {
       return this.syncPreparedQualityProfiles(preparedContext);
     }
 
-    // Confirmed per-entity outcomes (issue #232). Declared outside the try so a mid-sync throw
+    // Confirmed per-entity outcomes. Declared outside the try so a mid-sync throw
     // still returns whatever was captured before the failure (partials are never dropped).
     const outcomes: SyncEntityOutcome[] = [];
     try {

@@ -24,7 +24,7 @@ import type { SyncEntityOutcome } from '$sync/types.ts';
 
 /**
  * An arr-sync run's result: the job status plus the confirmed per-entity outcomes and the
- * durable Sync History id that exposes them (issue #232). Intersected with (not extending)
+ * durable Sync History id that exposes them. Intersected with (not extending)
  * the {@link JobHandlerResult} discriminated union so it stays assignable to {@link JobHandler}
  * while preserving the failure arm's required `failureCode`.
  */

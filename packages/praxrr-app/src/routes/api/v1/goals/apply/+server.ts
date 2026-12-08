@@ -49,7 +49,7 @@ const DEFAULT_DEPENDENCIES: GoalApplyDependencies = {
  * cannot be made atomic safely on the shared connection, an apply-journal breadcrumb is written
  * `pending` BEFORE any scoring write and settled to `succeeded`/`failed` after, so a partial write is
  * always reported (structured `GoalApplyFailure` with a reconcile recovery action) and never silent
- * (issue #236). NO `db.transaction()` and NO writer `BEGIN` — a bare `BEGIN` held across the writer's
+ * NO `db.transaction()` and NO writer `BEGIN` — a bare `BEGIN` held across the writer's
  * async body would sweep concurrent writers into this apply and roll them back. Pre-plan validation
  * (400/422/engine-mismatch 409) still throws `ErrorResponse` before any journal row exists.
  */

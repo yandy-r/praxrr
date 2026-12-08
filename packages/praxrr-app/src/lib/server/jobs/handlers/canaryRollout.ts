@@ -12,7 +12,7 @@ import { logger } from '$logger/logger.ts';
 import { publishCanaryUpdated } from '$lib/server/events/publish.ts';
 
 /**
- * Canary rollout handler (issue #19).
+ * Canary rollout handler.
  *
  * Drives the `rolling_out` phase of a rollout scoped to exactly one `arr_type`
  * (no sibling fallback): it slices the next batch off `remaining_targets` at

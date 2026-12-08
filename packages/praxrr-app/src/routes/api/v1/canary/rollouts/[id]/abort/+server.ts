@@ -10,7 +10,7 @@ const MAX_BODY_BYTES = 8 * 1024;
 /**
  * POST /api/v1/canary/rollouts/{id}/abort
  *
- * Cancel the verification gate (issue #19): transition the rollout from
+ * Cancel the verification gate: transition the rollout from
  * `awaiting_confirmation` to `aborted` so the remaining instances are never dispatched. The
  * body must carry the `stateToken` shown at the gate as a value-guard; a stale token (the
  * gate was refreshed or already actioned) is rejected 422 and the caller must refresh and

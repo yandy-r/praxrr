@@ -1,5 +1,5 @@
 /**
- * Rollback entity-family enumeration + PCD-to-PCD diff (issue #16).
+ * Rollback entity-family enumeration + PCD-to-PCD diff.
  *
  * Enumerates the FULL resolved-config surface — arr-agnostic families plus every supported
  * per-arr (entityType, arrType) pair — so a rollback preview never silently omits a config

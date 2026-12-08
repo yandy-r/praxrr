@@ -1,6 +1,6 @@
 /**
  * Pure tests for the shared weighted-rollup primitive ($shared/scoring/rollup.ts), extracted from the
- * config-health engine (issue #22) and reused by security-posture (issue #28). Pins the load-bearing
+ * config-health engine and reused by security-posture. Pins the load-bearing
  * invariants: contributions sum EXACTLY to the total, the rounding residual lands on the largest
  * weight, the zero-weight fallback is equal-weighting, and the empty set is a defined 0.
  */

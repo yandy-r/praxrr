@@ -1,5 +1,5 @@
 /**
- * Cross-source status normalization for the timeline (issue #27).
+ * Cross-source status normalization for the timeline.
  *
  * Each event source has its own status/lifecycle vocabulary. Per the Cross-Arr Semantic
  * Validation policy we never assume they share meaning: the mapping into the normalized

@@ -1,5 +1,5 @@
 /**
- * Public surface of the Config Health engine (issue #22). Consumers import contracts, the engine,
+ * Public surface of the Config Health engine. Consumers import contracts, the engine,
  * criteria registry, policy helpers, and {@link CONFIG_HEALTH_ENGINE_VERSION} from here. Pure — safe
  * to import from client and server alike, mirroring the `$shared/goals` / `$shared/narration` barrels.
  */

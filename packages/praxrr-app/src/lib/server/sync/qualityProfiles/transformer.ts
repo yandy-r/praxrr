@@ -103,7 +103,6 @@ export function transformQualityProfile(
 ): ArrQualityProfilePayload {
   const allQualities = getAllQualities(arrType);
 
-  // Build quality items
   const items: ArrQualityProfileItem[] = [];
   const usedQualityNames = new Set<string>();
   const qualityIdsInGroups = new Set<number>();
@@ -126,7 +125,6 @@ export function transformQualityProfile(
   // Second pass: build items
   for (const item of profile.qualities) {
     if (item.type === 'group') {
-      // Group item
       const groupId = convertGroupId(item.referenceId, groupIndex++);
 
       const groupItem: ArrQualityProfileItem = {
@@ -136,7 +134,6 @@ export function transformQualityProfile(
         allowed: item.enabled,
       };
 
-      // Add members
       if (item.members) {
         for (const member of item.members) {
           const apiName = qualityApiMappings.get(member.name.toLowerCase()) ?? mapQualityName(member.name, arrType);
@@ -157,7 +154,6 @@ export function transformQualityProfile(
         items.push(groupItem);
       }
 
-      // Check if this is the cutoff
       if (item.upgradeUntil) {
         cutoffId = groupId;
       }
@@ -174,7 +170,6 @@ export function transformQualityProfile(
         });
         usedQualityNames.add(apiName.toUpperCase());
 
-        // Check if this is the cutoff
         if (item.upgradeUntil) {
           cutoffId = quality.id;
         }
@@ -182,7 +177,6 @@ export function transformQualityProfile(
     }
   }
 
-  // Add unused qualities as disabled
   for (const [qualityName, quality] of Object.entries(allQualities)) {
     if (!usedQualityNames.has(qualityName.toUpperCase()) && !qualityIdsInGroups.has(quality.id)) {
       items.push({
@@ -199,7 +193,6 @@ export function transformQualityProfile(
   // Build language config (Radarr only - Sonarr uses custom formats for language filtering)
   const language = arrType === 'radarr' ? getLanguageForProfile(profile.language?.name ?? 'any', arrType) : undefined;
 
-  // Build format items
   const formatItems: QualityProfileFormatItem[] = [];
   const processedFormatIds = new Set<number>();
 
@@ -350,7 +343,6 @@ export async function fetchQualityProfileFromPcd(
 ): Promise<PcdQualityProfile | null> {
   const db = cache.kb;
 
-  // Get profile base info
   const profile = await db
     .selectFrom('quality_profiles')
     .select([
@@ -368,14 +360,12 @@ export async function fetchQualityProfileFromPcd(
 
   const allQualities = await db.selectFrom('qualities').select(['id', 'name']).execute();
 
-  // Get quality groups for this profile
   const groups = await db
     .selectFrom('quality_groups')
     .select(['name'])
     .where('quality_profile_name', '=', profile.name)
     .execute();
 
-  // Get group members
   const groupMembers =
     groups.length > 0
       ? await db
@@ -390,7 +380,6 @@ export async function fetchQualityProfileFromPcd(
           .execute()
       : [];
 
-  // Build groups map
   const groupsMap = new Map<string, { name: string; members: { id: number; name: string }[] }>();
   for (const group of groups) {
     groupsMap.set(group.name, { name: group.name, members: [] });
@@ -402,7 +391,6 @@ export async function fetchQualityProfileFromPcd(
     }
   }
 
-  // Get ordered quality items
   const orderedItems = await db
     .selectFrom('quality_profile_qualities')
     .select(['quality_name', 'quality_group_name', 'position', 'enabled', 'upgrade_until'])
@@ -410,7 +398,6 @@ export async function fetchQualityProfileFromPcd(
     .orderBy('position')
     .execute();
 
-  // Build quality items
   const qualities: PcdQualityItem[] = orderedItems.map((item) => {
     const isGroup = item.quality_group_name !== null;
     const name = isGroup ? item.quality_group_name! : item.quality_name!;
@@ -451,7 +438,6 @@ export async function fetchQualityProfileFromPcd(
       }
     : null;
 
-  // Get custom format scores for this arr type
   const cfScores = await db
     .selectFrom('quality_profile_custom_formats as qpcf')
     .innerJoin('custom_formats as cf', 'cf.name', 'qpcf.custom_format_name')

@@ -1,5 +1,5 @@
 /**
- * Quality-ladder ceiling gating (issue #221).
+ * Quality-ladder ceiling gating.
  *
  * Pure, versioned translation of a Quality Goal's resolution ceiling into an explicit
  * quality-ladder configuration: which `quality_profile_qualities` rows are enabled and which single

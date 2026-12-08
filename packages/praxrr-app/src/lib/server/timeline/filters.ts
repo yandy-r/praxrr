@@ -1,5 +1,5 @@
 /**
- * Query-param parsing + validation for the timeline list and export routes (issue #27), so the
+ * Query-param parsing + validation for the timeline list and export routes, so the
  * two routes can never diverge. Mirrors the sync-history filter discipline and reuses its
  * `parseDateBound` for from/to bounds.
  *

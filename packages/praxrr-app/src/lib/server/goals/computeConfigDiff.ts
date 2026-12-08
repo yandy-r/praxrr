@@ -1,5 +1,5 @@
 /**
- * Shared "what apply will write" config diff for the Quality Goals routes (issue #221).
+ * Shared "what apply will write" config diff for the Quality Goals routes.
  *
  * Both preview and apply compute their config diff through THIS helper so they can never diverge: it
  * seeds an ephemeral sandbox with the plan's scoring + ladder edits and diffs the resolved profile

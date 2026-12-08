@@ -350,7 +350,7 @@ export class PCDCache {
     //    loadAllOperations() already returns a fully sorted array, so filtering after
     //    the fact preserves correct relative ordering within the kept layers. When
     //    snapshotOpIds is provided, the base/user layers replay exactly that reconstructed
-    //    op set for point-in-time snapshot restore (rollback, issue #16).
+    //    op set for point-in-time snapshot restore (rollback).
     const allOperations = await loadAllOperations(this.pcdPath, this.databaseInstanceId, {
       snapshotOpIds: options.snapshotOpIds,
       excludeBaseOpIds: options.excludeBaseOpIds,

@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260712: Create pcd_rollbacks audit table (issue #16).
+ * Migration 20260712: Create pcd_rollbacks audit table.
  *
  * Append-only, one row per executed Point-in-Time Restore. Distinct from sync_history
  * (which is instance-scoped and models forward Arr syncs): a rollback is PCD/database-scoped

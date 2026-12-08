@@ -19,8 +19,8 @@ import type {
 } from '../queueTypes.ts';
 
 /**
- * Map the domain-specific TRaSH failure code (issue #238) to the generic durable
- * {@link JobFailureCode} (issue #237) the dispatcher persists as safe job evidence. The rich
+ * Map the domain-specific TRaSH failure code to the generic durable
+ * {@link JobFailureCode} the dispatcher persists as safe job evidence. The rich
  * TRaSH reason (source label, retry) still rides in the serialized run evidence carried in
  * `output`; this is only the coarse, cross-job classification.
  */
@@ -208,7 +208,7 @@ const trashGuideSyncHandler: JobHandler = async (job) => {
 
   function finalize(evidence: TrashGuideSyncRunEvidence): JobHandlerResult {
     // The full typed TRaSH evidence (source label, counts, safe failure copy, retry) rides in
-    // `output`; a failure additionally carries the generic typed `failureCode` (issue #237) so the
+    // `output`; a failure additionally carries the generic typed `failureCode` so the
     // dispatcher persists safe cross-job evidence. Raw text never enters either channel.
     const rescheduleAt = evidence.retry.rescheduleAt;
     // Every reschedule queues a new run, so it gets a fresh scheduled payload (new correlation

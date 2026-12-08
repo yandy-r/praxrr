@@ -306,7 +306,7 @@ export async function applyReviewedPreview(
       },
     });
     // Surface confirmed outcomes on the failure branch too — partial/failed/skipped outcomes must
-    // never be dropped just because the run's terminal status is failure (issue #232, Gap 5).
+    // never be dropped just because the run's terminal status is failure (Gap 5).
     return {
       kind: 'applied',
       httpStatus: 500,

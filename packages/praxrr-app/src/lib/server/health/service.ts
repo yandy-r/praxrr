@@ -1,5 +1,5 @@
 /**
- * Config Health service (issue #22).
+ * Config Health service.
  *
  * The thin orchestration seam between the gatherer and the pure engine. `scoreInstance` powers the
  * detail route; `scoreFleet` powers the summary route and the snapshot job. Read-only — it computes

@@ -137,7 +137,6 @@ function transformCondition(condition: PcdCondition, arrType: SyncArrType): Cond
     fields: [],
   };
 
-  // Build fields based on condition type
   switch (condition.type) {
     case 'release_title':
     case 'release_group':
@@ -268,7 +267,6 @@ function transformCondition(condition: PcdCondition, arrType: SyncArrType): Cond
       }
       const langData = getLanguage(lang.name, arrType);
       spec.fields = [{ name: 'value', value: langData.id }];
-      // Add exceptLanguage field if present
       if (lang.except) {
         spec.fields.push({ name: 'exceptLanguage', value: true });
       }
@@ -385,7 +383,6 @@ export function normalizeCustomFormatForPreview(format: {
 export async function fetchCustomFormatFromPcd(cache: PCDCache, formatName: string): Promise<PcdCustomFormat | null> {
   const db = cache.kb;
 
-  // Get custom format
   const format = await db
     .selectFrom('custom_formats')
     .select(['id', 'name', 'include_in_rename'])
@@ -394,7 +391,6 @@ export async function fetchCustomFormatFromPcd(cache: PCDCache, formatName: stri
 
   if (!format) return null;
 
-  // Get conditions
   const conditions = await db
     .selectFrom('custom_format_conditions')
     .select(['name', 'type', 'arr_type', 'negate', 'required'])
@@ -549,7 +545,6 @@ export async function fetchCustomFormatFromPcd(cache: PCDCache, formatName: stri
     });
   }
 
-  // Build conditions
   const pcdConditions: PcdCondition[] = conditions.map((c) => ({
     name: c.name,
     type: c.type,

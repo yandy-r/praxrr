@@ -1,5 +1,5 @@
 /**
- * Public surface of the Quality Goals engine (issue #20). Consumers import contracts, the engine,
+ * Public surface of the Quality Goals engine. Consumers import contracts, the engine,
  * presets, and {@link GOALS_ENGINE_VERSION} from here. Pure — safe to import from client and server.
  */
 

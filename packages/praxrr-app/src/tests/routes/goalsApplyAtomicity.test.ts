@@ -2,7 +2,7 @@
 /// <reference path="../../app.d.ts" />
 
 /**
- * Integration atomicity coverage for the Quality Goals apply + reconcile flow (issue #236 AC5).
+ * Integration atomicity coverage for the Quality Goals apply + reconcile flow.
  *
  * Unlike goalsRoutes.test.ts (which drives the apply/reconcile handlers with fully STUBBED deps),
  * this suite drives `_handleGoalApplyRequest` / `_handleGoalReconcileRequest` with their DEFAULT deps

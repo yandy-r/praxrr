@@ -1,5 +1,5 @@
 /**
- * Persist a goal apply as ONE guarded write (issue #221).
+ * Persist a goal apply as ONE guarded write.
  *
  * Hands the assembled scoring + ladder operations to a single `writeOperationsFromSql` call with the
  * value-guard gate enabled: the writer validates all SQL, runs the gate over every op (rejecting on

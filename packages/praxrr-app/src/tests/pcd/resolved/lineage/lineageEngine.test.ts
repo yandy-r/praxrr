@@ -1,4 +1,4 @@
-// End-to-end field-lineage engine tests (issue #231). Uses the real PCD schema in a temp-dir
+// End-to-end field-lineage engine tests. Uses the real PCD schema in a temp-dir
 // PCD (Recipe A): schema/tweaks are file layers; base/user are DB layers stubbed via
 // `pcdOpsQueries.listByDatabaseAndOrigin`. `databaseInstancesQueries.getById`,
 // `pcdOpHistoryQueries.listLatestByDatabaseWithOps` and `listLatestConflictsByDatabase` are

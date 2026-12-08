@@ -1,4 +1,4 @@
-// Pure classifier tests for `explainFieldLineage` + `foldPendingConflict` (issue #231). No cache.
+// Pure classifier tests for `explainFieldLineage` + `foldPendingConflict`. No cache.
 
 import { assertEquals } from '@std/assert';
 import {

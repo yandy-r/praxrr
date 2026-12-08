@@ -1,5 +1,5 @@
 /**
- * Wire mappers for the Quality Goals routes (issue #20): strip the engine's internal `scoringInput`
+ * Wire mappers for the Quality Goals routes: strip the engine's internal `scoringInput`
  * from the plan and map a stored binding row to its camelCase API shape.
  */
 

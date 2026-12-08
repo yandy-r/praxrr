@@ -53,7 +53,7 @@ export function loadPublishedUserOperations(databaseId: number): Operation[] {
 
 /**
  * Load exactly the ops whose raw `pcd_ops.id` is in `ids`, regardless of their CURRENT
- * state. Used by point-in-time snapshot replay (rollback, issue #16): membership is the
+ * state. Used by point-in-time snapshot replay (rollback): membership is the
  * reconstructed published-op set for a snapshot, so every member is mapped as a published
  * Operation (no draft-sequence offset). Filtering is on raw `op.id`, never `Operation.order`,
  * so base-draft high-sequence rows cannot leak in.
@@ -92,7 +92,7 @@ async function resolveSchemaOpsPath(pcdPath: string): Promise<string> {
 
 interface LoadOperationsOptions {
   /**
-   * Point-in-time snapshot replay (rollback, issue #16): when present, the base and user
+   * Point-in-time snapshot replay (rollback): when present, the base and user
    * layers are loaded as EXACTLY the ops whose id is in this set (the reconstructed
    * published-op set for a snapshot), ignoring current op state and base drafts. Schema and
    * tweaks file layers are still loaded normally — the snapshot fingerprint only covers
