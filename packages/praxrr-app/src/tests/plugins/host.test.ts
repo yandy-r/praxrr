@@ -1,5 +1,5 @@
 /**
- * PluginHost integration tests — the key Phase-1 behavioral surface (issue #35).
+ * PluginHost integration tests — the key Phase-1 behavioral surface.
  *
  * Exercises the optional-subsystem orchestrator end-to-end against the shared `pluginRegistry`
  * singleton and the `#shared/plugins/index.ts` contract:

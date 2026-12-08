@@ -1,5 +1,5 @@
 /**
- * Plugin boundary projection + secret scrubbing (issue #35, Phase-1).
+ * Plugin boundary projection + secret scrubbing (Phase-1).
  *
  * The sole place domain data is projected for plugins (mirrors the least-privilege projection in
  * `mcp/context.ts`). {@link buildCapabilityInput} copies ONLY a minimal, JSON-safe allow-list of

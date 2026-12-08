@@ -1,5 +1,5 @@
 /**
- * PluginRegistry tests — apiVersion-namespaced, case-insensitive in-memory store (issue #35, Phase-1).
+ * PluginRegistry tests — apiVersion-namespaced, case-insensitive in-memory store (Phase-1).
  *
  * Exercises register/get/unregister, cross-apiVersion namespace isolation (a rollback/upgrade cannot
  * resurrect a plugin registered under an incompatible contract version), case-insensitive per-namespace

@@ -1,5 +1,5 @@
 /**
- * Pure tests for the plugin capability catalog + least-privilege policy (issue #35, Phase-1).
+ * Pure tests for the plugin capability catalog + least-privilege policy (Phase-1).
  *
  * Pins the deny-by-construction model: `CAPABILITY_IDS` is exactly the 4 observe-only read ids and
  * none has a credential/network/fs/write shape; every capability grants at least one DECLARED point

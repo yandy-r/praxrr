@@ -1,5 +1,5 @@
 /**
- * Pure tests for the session-transport module (issue #227). `observeSessionTransport` is a total
+ * Pure tests for the session-transport module. `observeSessionTransport` is a total
  * classifier over the four `SessionTransport` buckets; `resolveSessionTransport` is a fully
  * optional-chained event wrapper that must never throw (an `undefined`/`{}` event yields `unknown`);
  * `resolveCookieSecure` is the `mode × transport → boolean` truth table. No DB, no Date, no random.

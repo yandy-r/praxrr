@@ -1,5 +1,5 @@
 /**
- * `sync.previewComputed.observe` call-site tests (issue #263).
+ * `sync.previewComputed.observe` call-site tests.
  *
  * Proves the observe point wired into `_handleSyncPreviewCreateRequest` behaves exactly as the
  * finalized design demands. The call-site sits inside the create handler's outer try, immediately
@@ -33,7 +33,7 @@
  *        a 500 FAILED).
  *
  * NOTE: assertions target the FINALIZED `read:sync-preview` allow-list
- * (`['arrType','instanceId','summary','sections']`) and the wired call-site delivered by issue #263;
+ * (`['arrType','instanceId','summary','sections']`) and the wired call-site;
  * they are the runtime contract this test file locks in.
  */
 

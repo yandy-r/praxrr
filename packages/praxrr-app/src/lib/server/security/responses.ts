@@ -1,5 +1,5 @@
 /**
- * Security Posture wire mappers (issue #28).
+ * Security Posture wire mappers.
  *
  * Translate the internal engine types (which use `readonly` arrays and carry engine-only fields like
  * `bandCapWhenAction`) into plain, mutable wire objects for the summary route. These interfaces are

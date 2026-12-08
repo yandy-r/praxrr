@@ -1,5 +1,5 @@
 /**
- * Pure tests for the plugin api-version contract (issue #35, Phase-1).
+ * Pure tests for the plugin api-version contract (Phase-1).
  *
  * Pins the cache-safety/namespacing invariant: `PLUGIN_API_VERSION` is a member of
  * `SUPPORTED_PLUGIN_API_VERSIONS` (guards the constant against silent drift), and a manifest whose

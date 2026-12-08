@@ -1,5 +1,5 @@
 /**
- * Drift-proof tests for the shipped example plugin (issue #265).
+ * Drift-proof tests for the shipped example plugin.
  *
  * These bind the published example at `examples/plugins/sync-preview-observer/` to the REAL Phase-1
  * contract, scan boundary, validator, registry, and host — so the developer-facing docs cannot drift

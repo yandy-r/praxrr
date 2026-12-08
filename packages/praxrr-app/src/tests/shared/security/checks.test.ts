@@ -1,5 +1,5 @@
 /**
- * Pure per-check tests for Security Posture (issue #28): the host-classification / transport table,
+ * Pure per-check tests for Security Posture: the host-classification / transport table,
  * and each scorer's exact sub-score, status, critical flag, and band-cap across the deployment
  * states that vary a self-hosted install. No DB, no mocks — the checks are pure.
  */
@@ -685,7 +685,7 @@ Deno.test('log_redaction: null+assured when verified; a critical weighted failur
   assertEquals(broken.weight, 25);
 });
 
-// --- proxy_trust (issue #228) -----------------------------------------------------------------
+// --- proxy_trust -----------------------------------------------------------------
 
 Deno.test('proxy_trust: unset is inert (null/na, weight 0) regardless of mode', () => {
   for (const authMode of ['on', 'local', 'off', 'oidc'] as const) {

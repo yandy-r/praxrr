@@ -1,5 +1,5 @@
 /**
- * Tests for `parseCookieSecureMode` (issue #227). Pure parse of the `PRAXRR_COOKIE_SECURE` env value
+ * Tests for `parseCookieSecureMode`. Pure parse of the `PRAXRR_COOKIE_SECURE` env value
  * into a `CookieSecureMode`: `auto`/`on`/`off` pass through (case- and whitespace-insensitive), and
  * any invalid, empty, or unset value fails safe to `auto` (design §11 "Config"). No `Deno.env` access.
  */

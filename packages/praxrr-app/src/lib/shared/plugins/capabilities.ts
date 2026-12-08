@@ -1,5 +1,5 @@
 /**
- * Plugin capability catalog + least-privilege capability<->extension-point policy (issue #35, Phase-1).
+ * Plugin capability catalog + least-privilege capability<->extension-point policy (Phase-1).
  *
  * The single source of the capability<->point map. Every catalog entry is observe-only and
  * credential-free (`{ mutates: false, touchesSecrets: false }`) — the deny-by-construction model

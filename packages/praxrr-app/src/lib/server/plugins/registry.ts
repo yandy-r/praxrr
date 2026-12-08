@@ -1,5 +1,5 @@
 /**
- * Plugin registry — in-memory, apiVersion-namespaced store of registered plugins (issue #35, Phase-1).
+ * Plugin registry — in-memory, apiVersion-namespaced store of registered plugins (Phase-1).
  *
  * Holds the validated manifests the plugin host accepts, keyed by
  * `Map<apiVersion, Map<lowercased id, RegisteredPlugin>>`. Namespacing by `apiVersion` is a parser

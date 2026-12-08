@@ -1,5 +1,5 @@
 /**
- * Security Posture scoring policy (issue #28).
+ * Security Posture scoring policy.
  *
  * The shield-specific tunable math: band thresholds, band derivation, and the critical band-cap that
  * prevents strong sub-scores from averaging a wide-open front door into a green band. The 0–100 clamp

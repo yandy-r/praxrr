@@ -1,5 +1,5 @@
 /**
- * Security Posture static catalog (issue #28).
+ * Security Posture static catalog.
  *
  * The human-facing check catalog (id/label/description). Pure static metadata served alongside the
  * report so the client hardcodes nothing. There is no settings endpoint — checks and weights are

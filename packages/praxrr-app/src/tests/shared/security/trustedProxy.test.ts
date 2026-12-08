@@ -1,5 +1,5 @@
 /**
- * Pure tests for the trusted-proxy allowlist (issue #228): grammar + validation, real bitwise CIDR
+ * Pure tests for the trusted-proxy allowlist: grammar + validation, real bitwise CIDR
  * containment (IPv4 u32, IPv6 bigint), fail-closed non-throwing parse, the overly-broad rule, and the
  * drift guard pinning the `private`/`loopback` keyword expansions to `isLocalAddress`. No env, no I/O.
  */

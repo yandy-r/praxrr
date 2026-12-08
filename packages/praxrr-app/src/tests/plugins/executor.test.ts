@@ -1,5 +1,5 @@
 /**
- * Executor seam tests (issue #35, Phase-1).
+ * Executor seam tests (Phase-1).
  *
  * Pins the shipped default {@link UnavailablePluginExecutor}: it runs no code and always rejects with
  * a typed {@link PluginRuntimeUnavailableError} carrying the exact name + message

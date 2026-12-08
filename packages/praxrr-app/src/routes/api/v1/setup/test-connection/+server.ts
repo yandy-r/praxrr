@@ -26,7 +26,7 @@ const VALID_TYPES = ['radarr', 'sonarr', 'lidarr'];
 export const POST: RequestHandler = async (event) => {
   assertSetupInProgress();
 
-  // getClientIp honors forwarded headers only from a peer in the TRUSTED_PROXY allowlist (issue #228);
+  // getClientIp honors forwarded headers only from a peer in the TRUSTED_PROXY allowlist;
   // an untrusted peer's forged X-Forwarded-For is ignored, so this rate-limit key is the real socket
   // peer. Still defense-in-depth, not a substitute for network-level rate limiting.
   const clientIp = getClientIp(event);

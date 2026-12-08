@@ -1,5 +1,5 @@
 /**
- * Pure tests for the plugin extension-point catalog (issue #35, Phase-1).
+ * Pure tests for the plugin extension-point catalog (Phase-1).
  *
  * Pins the wired-vs-declared contract: `EXTENSION_POINTS` and `EXTENSION_POINT_IDS` are a bijection
  * in stable order; exactly `config.profileCompiled.observe` + `sync.previewComputed.observe` are

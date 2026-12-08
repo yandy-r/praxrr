@@ -5,7 +5,7 @@
  * well-defined, so the types are transcribed by hand from the MCP + JSON-RPC 2.0 schemas. Keeping
  * them strict (no `any`) lets `deno task check` catch handler <-> service drift.
  *
- * See docs/internal/mcp-server/design.md (issue #23) for the authoritative protocol spec.
+ * See docs/internal/mcp-server/design.md for the authoritative protocol spec.
  */
 
 export type JsonRpcId = string | number;

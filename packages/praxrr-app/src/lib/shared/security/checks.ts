@@ -1,5 +1,5 @@
 /**
- * Security Posture checks (issue #28).
+ * Security Posture checks.
  *
  * One pure scorer per check, all implementing {@link SecurityCheck}. The engine iterates
  * {@link ALL_CHECKS}; adding a check is one entry here and never touches `engine.ts`. Each scorer maps
@@ -81,7 +81,7 @@ const ID_PROXY_TRUST: SecurityCheckId = 'proxy_trust';
 const LABEL_PROXY_TRUST = 'Trusted proxy allowlist';
 
 /**
- * Grades the explicit `TRUSTED_PROXY` allowlist (issue #228). It carries weight in exactly ONE state:
+ * Grades the explicit `TRUSTED_PROXY` allowlist. It carries weight in exactly ONE state:
  * an operator who trusts every peer (`overlyBroad`) while `AUTH=local` on a non-loopback bind, which
  * re-enables the spoofable X-Forwarded-For local-address bypass. That is the only state that is both
  * operator-caused AND an observably live auth-decision risk, so it is the only one scored / critical.

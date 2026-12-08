@@ -1,5 +1,5 @@
 /**
- * Durable regression guard for the log-redaction sanitizer that Security Posture (issue #28) relies on
+ * Durable regression guard for the log-redaction sanitizer that Security Posture relies on
  * for its runtime self-verify. If `sanitizeLogMeta` ever stops stripping the value patterns that
  * protect real credentials (32-hex Arr keys, `sk-` tokens, JWTs), this test fails HERE — a code
  * regression caught at build time, exactly what the shield's `redactionVerified` assurance detects at

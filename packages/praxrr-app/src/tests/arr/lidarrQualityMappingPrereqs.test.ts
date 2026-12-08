@@ -516,7 +516,7 @@ INSERT INTO sonarr_quality_definitions (name, quality_name, min_size, max_size, 
       assertEquals(mappedResult.itemsSynced, 1);
       assertEquals(client.updatedPayloads.length, 1);
 
-      // Issue #232: the qualityDefinitions bulk write yields exactly one confirmed subsection
+      // The qualityDefinitions bulk write yields exactly one confirmed subsection
       // outcome sourced from the real write — success, lidarr-scoped, no per-quality remote id.
       const qdOutcome = mappedResult.outcomes.find((outcome) => outcome.entityType === 'qualityDefinitions');
       assertExists(qdOutcome);
@@ -563,7 +563,7 @@ INSERT INTO sonarr_quality_definitions (name, quality_name, min_size, max_size, 
       assertEquals(noMappingResult.itemsSynced, 0);
       assertEquals(noMappingClient.updatedPayloads.length, 0);
 
-      // Issue #232: a qualityDefinitions config with no entries is a skip (not a failure and not a
+      // A qualityDefinitions config with no entries is a skip (not a failure and not a
       // silent drop) — one confirmed subsection outcome with status 'skipped'.
       const qdSkip = noMappingResult.outcomes.find((outcome) => outcome.entityType === 'qualityDefinitions');
       assertExists(qdSkip);

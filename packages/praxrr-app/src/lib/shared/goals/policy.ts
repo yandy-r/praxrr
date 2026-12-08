@@ -1,5 +1,5 @@
 /**
- * Quality Goals scoring policy (issue #20).
+ * Quality Goals scoring policy.
  *
  * Pure, deterministic math turning a classified category + resolved slider weights into an integer
  * score, plus the additive per-axis contributions that make each number explainable ("remux +1400 =

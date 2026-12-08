@@ -1,5 +1,5 @@
 /**
- * Bounded DNS observations for Security Posture transport grading (issue #229).
+ * Bounded DNS observations for Security Posture transport grading.
  *
  * Server-only and report-only: this module resolves A/AAAA through the system resolver, classifies a
  * bounded result set, and returns aggregate evidence. It never connects to an answer and must never

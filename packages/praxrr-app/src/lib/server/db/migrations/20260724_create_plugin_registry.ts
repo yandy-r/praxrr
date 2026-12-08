@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260724: Create the durable plugin registry (issue #264).
+ * Migration 20260724: Create the durable plugin registry.
  *
  * Plugin identity is the exact API-version namespace plus a case-insensitive plugin id. The
  * validated manifest is retained verbatim as JSON while lifecycle columns support cheap management

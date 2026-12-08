@@ -1,5 +1,5 @@
 /**
- * Plugin extension-point catalog (issue #35, Phase-1).
+ * Plugin extension-point catalog (Phase-1).
  *
  * Declares all 9 extension points in one array (mirroring `ALL_CHECKS`/`TOOLS`), each stamping
  * {@link PLUGIN_API_VERSION} + `interfaceVersion: '1'` and encoding the wired-vs-declared and

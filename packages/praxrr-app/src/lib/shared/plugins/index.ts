@@ -1,5 +1,5 @@
 /**
- * Public surface of the plugin-system contract (issue #35, Phase-1).
+ * Public surface of the plugin-system contract (Phase-1).
  *
  * One import surface for the pure, versioned plugin contract: types, the capability catalog +
  * least-privilege policy, the extension-point catalog, and the fail-fast manifest validator. PURE —

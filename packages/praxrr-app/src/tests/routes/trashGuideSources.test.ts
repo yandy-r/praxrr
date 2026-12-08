@@ -105,7 +105,7 @@ function createJobRecord(
 /**
  * Build a `trashGuideSourcesQueries.getById` stand-in that returns a live source snapshot.
  *
- * The sync queue helper resolves durable source identity via `getById` (issue #238), so every sync
+ * The sync queue helper resolves durable source identity via `getById`, so every sync
  * test must patch it; this keeps the fake source in one place with an app-consistent `arr_type`.
  */
 function patchedSourceLookup(

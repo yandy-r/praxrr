@@ -1,7 +1,7 @@
 import type { Migration } from '../migrations.ts';
 
 /**
- * Migration 20260717: WebAuthn / passkey tables (issue #18).
+ * Migration 20260717: WebAuthn / passkey tables.
  *
  * Passkeys supplement password auth under AUTH=on (they never replace it). This adds two
  * app-DB tables — it is NOT a PCD base-op, so seedBuiltInBaseOps.ts is untouched.

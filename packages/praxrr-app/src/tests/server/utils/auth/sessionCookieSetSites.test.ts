@@ -1,5 +1,5 @@
 /**
- * Wiring-regression guard for the #227 session-hardening deliverable (issue #227).
+ * Wiring-regression guard for the session-hardening deliverable.
  *
  * `sessionCookieOptions` is exhaustively unit-tested, but nothing otherwise pins that each of the four
  * session-cookie set-sites actually ADOPTS it. A revert to a hardcoded `{ ...secure: false }` literal

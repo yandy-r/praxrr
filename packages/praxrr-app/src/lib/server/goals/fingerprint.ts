@@ -1,5 +1,5 @@
 /**
- * Deterministic fingerprint of a Quality Goal's ABSOLUTE terminal intent (issue #236).
+ * Deterministic fingerprint of a Quality Goal's ABSOLUTE terminal intent.
  *
  * Hashes the fully-resolved end state the plan intends — sorted custom-format scores, thresholds, and
  * the ordered quality ladder — NOT the delta-encoded op `desiredState` (which is `{from,to}` and drifts

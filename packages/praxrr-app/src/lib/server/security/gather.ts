@@ -1,5 +1,5 @@
 /**
- * Security Posture input gatherer (issue #28).
+ * Security Posture input gatherer.
  *
  * The ONLY config/DB-touching code on the read path. It materializes every fact the pure engine
  * needs — the auth mode + bind, per-instance connection URLs, API token state, and the
