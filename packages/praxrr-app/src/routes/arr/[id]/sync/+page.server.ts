@@ -22,7 +22,6 @@ import { calculateNextRun } from '#lib/server/sync/utils.ts';
 import { isArrAppType } from '#shared/arr/capabilities.ts';
 import { isTrashGuideSupportedArrType } from '#lib/server/trashguide/types.ts';
 import { TrashGuideSourceNotFoundError } from '#lib/server/trashguide/manager.ts';
-import { enqueueManualTrashGuideSourceSync } from '#jobs/helpers/trashGuideSyncQueue.ts';
 import {
   previewStore,
   PREVIEW_STATUS_APPLYING,
@@ -416,70 +415,6 @@ export const actions: Actions = {
         await logger.error('Failed to save TRaSH source sync config', {
           source: 'sync',
           meta: { instanceId: id, sourceId: sourceIdResult.value, error },
-        });
-      }
-      return fail(mapped.status, { error: mapped.message });
-    }
-  },
-
-  syncTrashGuideSource: async ({ params, request }) => {
-    const id = parseInt(params.id || '', 10);
-    if (isNaN(id)) {
-      return fail(400, { error: 'Invalid instance ID' });
-    }
-
-    const instance = arrInstancesQueries.getById(id);
-    if (!instance) {
-      return fail(404, { error: 'Instance not found' });
-    }
-
-    const formData = await request.formData();
-    const sourceIdResult = parseSourceIdFromForm(formData.get('sourceId'));
-    if ('error' in sourceIdResult) {
-      return fail(400, { error: sourceIdResult.error });
-    }
-
-    const sourceId = sourceIdResult.value;
-
-    try {
-      trashGuideSyncQueries.assertScope(id, sourceId);
-      const queued = enqueueManualTrashGuideSourceSync(sourceId);
-      const statusUrl = `/api/v1/trash-guide/sources/${sourceId}/sync`;
-      if (queued.status === 'already_running') {
-        return fail(409, {
-          error: 'TRaSH sync is already running for this source',
-          deduped: true,
-          runToken: queued.runToken,
-          statusUrl,
-          view: queued.view,
-        });
-      }
-
-      await logger.info(`Queued TRaSH source sync for "${instance.name}"`, {
-        source: 'sync',
-        meta: {
-          instanceId: id,
-          sourceId,
-          queueId: queued.view.queueId,
-          runCorrelationId: queued.runToken,
-          jobStatus: queued.view.current?.status ?? null,
-          runAt: queued.view.current?.runAt ?? null,
-        },
-      });
-
-      return {
-        success: true,
-        message: 'TRaSH source sync queued',
-        runToken: queued.runToken,
-        statusUrl,
-        view: queued.view,
-      };
-    } catch (error) {
-      const mapped = mapTrashGuideActionError(error);
-      if (mapped.status >= 500) {
-        await logger.error(`TRaSH source sync enqueue failed for "${instance.name}"`, {
-          source: 'sync',
-          meta: { instanceId: id, sourceId, error },
         });
       }
       return fail(mapped.status, { error: mapped.message });
