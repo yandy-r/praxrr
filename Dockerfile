@@ -42,6 +42,7 @@ RUN cp packages/praxrr-app/server-entry.js dist/build/server-entry.js \
 RUN for i in 1 2 3; do \
     deno compile \
       --no-check \
+      --no-npm \
       --allow-net \
       --allow-read \
       --allow-write \
