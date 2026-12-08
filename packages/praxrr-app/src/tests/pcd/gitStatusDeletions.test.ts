@@ -105,11 +105,13 @@ Deno.test('getStatus marks a repository with only working-tree deletions as dirt
 Deno.test(
   'getStatus reports a staged rename deleted in the working tree (RD) without misreading the next entry',
   async () => {
-    const repo = await initRepo({ 'tweaks/a-old.sql': 'a', 'tweaks/z-kept.sql': 'a' });
+    // The original path reads like a status entry ("AM old.sql"), so a missed skip of the rename's
+    // original-path field would surface as false modified and staged entries.
+    const repo = await initRepo({ 'AM-old.sql': 'a', 'tweaks/z-kept.sql': 'a' });
     try {
-      await git(repo, 'mv', 'tweaks/a-old.sql', 'tweaks/b-new.sql');
+      await git(repo, 'mv', 'AM-old.sql', 'tweaks/b-new.sql');
       await Deno.remove(`${repo}/tweaks/b-new.sql`);
-      // Sorts after the rename so a missed skip of the rename's original-path field would show up here.
+      // Sorts after the rename, so parsing must continue correctly past it.
       await Deno.writeTextFile(`${repo}/tweaks/z-kept.sql`, 'b');
 
       const status = await getStatus(repo);
