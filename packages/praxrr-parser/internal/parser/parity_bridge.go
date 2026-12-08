@@ -8,8 +8,7 @@ import (
 
 // DomainSnapshotForParity exposes the smallest composed domain result needed
 // by the cross-package golden gate. The individual parser entry points remain
-// private; production callers should use Service once the HTTP-independent
-// orchestration layer is available.
+// private; production callers should use Service.
 //
 // The clock is supplied because the legacy daily parser accepts dates through
 // tomorrow, making its result time-dependent.

@@ -1,5 +1,5 @@
 /**
- * Unit tests for TRUSTED_PROXY config parsing (issue #228).
+ * Unit tests for TRUSTED_PROXY config parsing.
  *
  * Mirrors pullOnStartupConfig.test.ts: save/clear/restore the env var around a cache-busting dynamic
  * import so the Config constructor re-reads Deno.env. The key contract asserted here — unlike

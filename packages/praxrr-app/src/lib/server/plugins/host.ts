@@ -1,5 +1,5 @@
 /**
- * Plugin host — the optional-subsystem orchestrator + sole I/O mediator (issue #35, Phase-1).
+ * Plugin host — the optional-subsystem orchestrator + sole I/O mediator (Phase-1).
  *
  * `PluginHost` is the single convergence point of the server plugin layer (trashguide manager /
  * `NotificationManager` shape). It owns discovery, validation, registration, and the observe-dispatch

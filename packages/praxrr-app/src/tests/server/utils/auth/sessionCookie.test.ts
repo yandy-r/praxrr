@@ -1,5 +1,5 @@
 /**
- * Tests for the shared session-cookie options helper (issue #227). `sessionCookieOptions` is the
+ * Tests for the shared session-cookie options helper. `sessionCookieOptions` is the
  * single source of truth for cookie hardening: it always emits the canonical
  * `{ path, httpOnly, sameSite, secure, expires }` field set, with `secure` resolved from the
  * configured `PRAXRR_COOKIE_SECURE` mode and this request's observed transport. The mode is read

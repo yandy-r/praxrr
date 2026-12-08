@@ -1,5 +1,5 @@
 /**
- * Plugin discovery scan tests (issue #35, Phase-1).
+ * Plugin discovery scan tests (Phase-1).
  *
  * Exercises `scanPluginDir` against a real temporary `PLUGINS_DIR` (one raw entry per subdir that
  * contains a `praxrr.plugin.json`, malformed JSON captured as `parseError` rather than thrown,

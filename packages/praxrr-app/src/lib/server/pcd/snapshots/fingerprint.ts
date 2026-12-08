@@ -113,7 +113,7 @@ export function computeStateHash(databaseId: number): Promise<string | null> {
 
 /**
  * The exact set of currently-published `pcd_ops.id`s for a database, ordered by id — the
- * manifest a snapshot captures so rollback can replay it verbatim (issue #16). Uses the same
+ * manifest a snapshot captures so rollback can replay it verbatim. Uses the same
  * `state='published' ORDER BY id` selection as `computeStateHash`, so the manifest and the
  * fingerprint captured together are always consistent.
  */

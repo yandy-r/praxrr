@@ -1,8 +1,8 @@
 /**
  * Generic weighted rollup primitive.
  *
- * The shared, id-parameterized core extracted from the config-health scoring policy (issue #22) so
- * the security-posture engine (issue #28) reuses the SAME battle-tested weighted-mean-with-exact-
+ * The shared, id-parameterized core extracted from the config-health scoring policy so
+ * the security-posture engine reuses the SAME battle-tested weighted-mean-with-exact-
  * contributions math rather than copying it. Pure: integer arithmetic only, no I/O, no `Date`,
  * no `Math.random`. The per-item contributions always sum EXACTLY to the rolled-up total (the
  * rounding residual is folded into the largest-weight item), an invariant pinned by unit tests.

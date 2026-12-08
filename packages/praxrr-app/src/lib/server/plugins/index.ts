@@ -1,5 +1,5 @@
 /**
- * Server plugin subsystem — public surface (issue #35, Phase-1).
+ * Server plugin subsystem — public surface (Phase-1).
  *
  * The single `#server/plugins/index.ts` import surface `hooks.server.ts` (and future call-sites) use.
  * Re-exports the host orchestrator, the apiVersion-namespaced registry, the swappable executor seam +

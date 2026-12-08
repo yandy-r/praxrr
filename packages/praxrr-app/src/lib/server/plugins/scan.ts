@@ -1,5 +1,5 @@
 /**
- * Plugin discovery — the sole filesystem boundary of the plugin subsystem (issue #35, Phase-1).
+ * Plugin discovery — the sole filesystem boundary of the plugin subsystem (Phase-1).
  *
  * `scanPluginDir` enumerates the immediate subdirectories of `PLUGINS_DIR`, reads each one's
  * `praxrr.plugin.json`, and JSON-parses it into a {@link RawManifestEntry}. It is deliberately

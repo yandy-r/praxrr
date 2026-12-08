@@ -1,5 +1,5 @@
 /**
- * Security Posture service (issue #28).
+ * Security Posture service.
  *
  * The thin orchestration seam between the gatherer and the pure engine. `computeShield` powers the
  * summary route. Read-only — it computes a report and never persists (there is no snapshot/settings

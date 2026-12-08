@@ -128,7 +128,7 @@ function rightmostForwarded(headerValue: string): string | null {
 
 /**
  * Extract the client IP from a request, honoring forwarded headers ONLY when the direct socket peer is
- * an explicitly trusted proxy (`TRUSTED_PROXY`, issue #228).
+ * an explicitly trusted proxy (`TRUSTED_PROXY`).
  *
  * Trust is keyed on the DIRECT peer (`event.getClientAddress()`), never on header presence: a forged
  * `X-Forwarded-For: 127.0.0.1` from an untrusted peer is ignored, closing the AUTH=local spoofing

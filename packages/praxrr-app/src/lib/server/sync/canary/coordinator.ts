@@ -1,5 +1,5 @@
 /**
- * Canary rollout coordinator (issue #19).
+ * Canary rollout coordinator.
  *
  * Thin orchestration over the existing per-instance sync primitive `executeSyncJob`.
  * A rollout is scoped to exactly one `arr_type` (resolved by `selection.resolveCanary`);
@@ -113,7 +113,7 @@ function decideGateStatus(canaryStatus: CanaryOutcomeStatus, partialPolicy: 'gat
 
 /**
  * Diagnostics string persisted as `canary_error` when a canary aborts. The primitive now returns a
- * typed `failureCode` (issue #237), so surface the pre-authored safe copy for it — never raw text.
+ * typed `failureCode`, so surface the pre-authored safe copy for it — never raw text.
  */
 function abortReason(result: SyncRunResult, canaryStatus: CanaryOutcomeStatus): string {
   if (result.status === 'failure') {

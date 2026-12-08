@@ -1,5 +1,5 @@
 /**
- * Config Health criteria (issue #22).
+ * Config Health criteria.
  *
  * One pure scorer per criterion, all implementing {@link Criterion}. The engine iterates
  * {@link ALL_CRITERIA}; adding a criterion is one entry here and never touches `engine.ts`. Each
@@ -356,7 +356,7 @@ const compatibility: Criterion = {
 const TRASH_MISSING_SAMPLE = 5;
 
 /**
- * `trash_alignment` (issue #225): the versioned, per-Arr TRaSH-alignment evidence policy. Evidence-rule
+ * `trash_alignment`: the versioned, per-Arr TRaSH-alignment evidence policy. Evidence-rule
  * changes are versioned by {@link CONFIG_HEALTH_ENGINE_VERSION} (bumped `1 -> 2` for this criterion),
  * which is stamped onto every report/snapshot so a client can detect a different engine generation.
  *

@@ -1,5 +1,5 @@
 /**
- * Config Health scoring policy (issue #22).
+ * Config Health scoring policy.
  *
  * The health-specific tunable math: the band thresholds and the band derivation. The clamp and the
  * weighted rollup now live in the shared `#shared/scoring/rollup.ts` primitive (extracted for #28 so

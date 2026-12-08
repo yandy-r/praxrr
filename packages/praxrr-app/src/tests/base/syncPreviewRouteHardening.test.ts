@@ -303,7 +303,7 @@ async function createOrderedReviewedSnapshot(
   previewStore.completeGeneration(id, patch, binding, createdAtMs);
 }
 
-// A returned job failure now carries a typed `failureCode` (issue #237) — there is no raw `error`
+// A returned job failure now carries a typed `failureCode` — there is no raw `error`
 // channel on JobHandlerResult/SyncJobResult, so the input shape mirrors that discriminated union.
 type DependenciesResult =
   | {
@@ -977,7 +977,7 @@ Deno.test('sync preview create enforces preview-store capacity limits', async ()
   }
 });
 
-// --- Issue #235: failure-evidence redaction ------------------------------------------------
+// --- Failure-evidence redaction ---------------------------------------------------------
 
 Deno.test('sync preview creation binds the same credential lease used for generation', async () => {
   resetPreviewCreateRateLimitForTests();
@@ -1342,7 +1342,7 @@ Deno.test('sync preview apply maps a returned job failure to a typed executionFa
   await createReviewedSnapshot(previewId);
 
   try {
-    // The job result can no longer carry raw error text (issue #237): a failure arrives as a typed
+    // The job result can no longer carry raw error text: a failure arrives as a typed
     // `failureCode`, and the apply surfaces only the typed `executionFailed` reason — never raw text.
     const response = await _handleSyncPreviewApplyRequest(
       previewId,

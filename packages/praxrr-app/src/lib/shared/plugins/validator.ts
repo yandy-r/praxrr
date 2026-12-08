@@ -1,5 +1,5 @@
 /**
- * Pure, fail-fast plugin manifest validator (issue #35, Phase-1).
+ * Pure, fail-fast plugin manifest validator (Phase-1).
  *
  * {@link validatePluginManifest} narrows an untrusted `unknown` (a parsed `praxrr.plugin.json`) into a
  * {@link PluginManifest}, accumulating ALL field errors in one pass. It enforces strict `apiVersion`

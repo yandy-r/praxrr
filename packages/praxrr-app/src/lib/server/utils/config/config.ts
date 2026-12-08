@@ -52,7 +52,7 @@ class Config {
   public readonly webauthnChallengeTtlSeconds: number;
   /** Explicit public origins allowed for browser mutations, comma-separated in PRAXRR_TRUSTED_ORIGINS. */
   public readonly trustedOrigins: string[];
-  // Explicit reverse-proxy trust allowlist (issue #228). Never null; unset => { mode: 'unset', … }.
+  // Explicit reverse-proxy trust allowlist. Never null; unset => { mode: 'unset', … }.
   // Forwarded request properties (X-Forwarded-For, etc.) are honored only from a peer in this list.
   public readonly trustedProxy: TrustedProxyConfig;
 
@@ -129,7 +129,7 @@ class Config {
     this.webauthnChallengeTtlSeconds = Number.isFinite(challengeTtl) && challengeTtl > 0 ? challengeTtl : 300;
     this.trustedOrigins = parseTrustedOrigins(Deno.env.get('PRAXRR_TRUSTED_ORIGINS') ?? null);
 
-    // Trusted-proxy allowlist (issue #228). Parsed once; fail-closed but NON-throwing so a typo cannot
+    // Trusted-proxy allowlist. Parsed once; fail-closed but NON-throwing so a typo cannot
     // brick boot and Shield Check can still surface the invalid tokens.
     this.trustedProxy = Config.parseTrustedProxyEnv();
   }

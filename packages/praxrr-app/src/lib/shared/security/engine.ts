@@ -1,5 +1,5 @@
 /**
- * Security Posture engine (issue #28).
+ * Security Posture engine.
  *
  * The pure composition: run every check over the fully-materialized deployment facts, roll the
  * weighted sub-scores up to 0–100, stamp each check's exact contribution and recoverable points,

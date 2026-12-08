@@ -1,5 +1,5 @@
 /**
- * Trusted-proxy allowlist parsing + peer matching (issue #228).
+ * Trusted-proxy allowlist parsing + peer matching.
  *
  * PURE, client+server-safe: no `Deno.env`, no I/O, no server-only imports, no `Date`/`Math.random`.
  * The single authoritative encoding of the `loopback` / `private` CIDR sets lives here; the prefix

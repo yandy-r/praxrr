@@ -1,5 +1,5 @@
 /**
- * Annotation write service (issue #27): auth gating, body validation, and create-time
+ * Annotation write service: auth gating, body validation, and create-time
  * event-existence checks. Throws {@link TimelineHttpError} with the exact status a route returns.
  *
  * Auth: any authenticated user (or AUTH-bypass request) may add a note; edit/delete are gated to

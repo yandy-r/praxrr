@@ -1,5 +1,5 @@
 /**
- * Plugin-system error taxonomy (issue #35, Phase-1).
+ * Plugin-system error taxonomy (Phase-1).
  *
  * Two failure kinds must never be conflated (mirrors `mcp/errors.ts`, design capabilityModel §3):
  *

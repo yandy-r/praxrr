@@ -105,7 +105,7 @@ migratedTest('GET /security-posture/summary returns a well-formed report with ze
   assert(body.score >= 0 && body.score <= 100);
   assert(['hardened', 'guarded', 'exposed', 'unknown'].includes(body.band));
 
-  // All six checks are present, in the canonical order (proxy_trust joined in issue #228).
+  // All six checks are present, in the canonical order (including proxy_trust).
   assertEquals(
     body.checks.map((c) => c.id),
     [...CHECK_IDS]

@@ -10,7 +10,7 @@ import type { UpdateInfo } from '#utils/git/index.ts';
 // Side-effect import registers the 'pcd.sync' handler in the queue registry.
 import '#jobs/handlers/pcdSync.ts';
 
-// Safe durable evidence for pcd.sync (issue #237, AC #5).
+// Safe durable evidence for pcd.sync.
 //
 // The handler is mock-only: its collaborators (databaseInstancesQueries and the
 // pcdManager) are objects whose methods we swap in place, so no DB or real Git is

@@ -1,5 +1,5 @@
 /**
- * Plugin boundary projection + secret-scrub tests (issue #35, Phase-1).
+ * Plugin boundary projection + secret-scrub tests (Phase-1).
  *
  * Pins the sole domain-data projection path (`#server/plugins/hostContext.ts`): the least-privilege
  * allow-list projection is the PRIMARY guarantee (only allow-listed top-level fields cross the seam)

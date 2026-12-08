@@ -6,7 +6,7 @@
  * serialization boundary of EVERY emitted tool/resource result, so a future mapper regression that
  * accidentally serializes a raw `ArrInstance`/`DatabaseInstance`/`User` row cannot leak a credential.
  *
- * See design §8 (issue #23).
+ * See design §8.
  */
 
 /**

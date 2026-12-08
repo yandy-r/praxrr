@@ -3,7 +3,7 @@
  *
  * These are the FIRST line of secret defense (the {@link redactSecrets} scrubber is the second):
  * they copy only known-safe fields off `ArrInstance`/`DatabaseInstance`, never the raw `api_key` /
- * `personal_access_token`. See design §8 (issue #23).
+ * `personal_access_token`. See design §8.
  */
 
 import type { ArrInstance } from '#db/queries/arrInstances.ts';

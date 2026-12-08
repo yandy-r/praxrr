@@ -1,5 +1,5 @@
 /**
- * Pure-engine tests for Security Posture (issue #28): determinism/order-invariance, the exact
+ * Pure-engine tests for Security Posture: determinism/order-invariance, the exact
  * contribution-sum invariant, null-exclusion (skipped != 0), band thresholds, the critical band-cap
  * (anti-false-confidence), recoverable-points ranking, and the actionability invariant (every
  * warning/danger recommendation carries a concrete fix). No DB, no mocks — the engine is pure.
@@ -480,7 +480,7 @@ Deno.test('computeShieldReport: an unparseable instance URL degrades that row wi
   assertEquals(row?.status, 'na');
 });
 
-// --- session posture (issue #227): unscored advisory/assurance surface --------------------------
+// --- session posture: unscored advisory/assurance surface --------------------------
 
 Deno.test(
   'computeShieldReport: pinned scores, band caps, and recoverablePoints are identical across every transport state',
@@ -726,7 +726,7 @@ Deno.test('computeShieldReport: session advisory/assurance copy never carries a 
   }
 });
 
-// --- proxy_trust (issue #228): scored only for the operator-caused live bypass; advisories otherwise --
+// --- proxy_trust: scored only for the operator-caused live bypass; advisories otherwise --
 
 Deno.test('proxy_trust: unset under AUTH=on is inert (null, contributes 0) and adds no advisory', () => {
   const report = computeShieldReport(makeInputs()); // authMode 'on', TRUSTED_PROXY unset

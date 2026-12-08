@@ -1,5 +1,5 @@
 /**
- * `config.profileCompiled.observe` call-site tests (issue #263).
+ * `config.profileCompiled.observe` call-site tests.
  *
  * Drives the REAL {@link QualityProfileSyncer} producer through its public `sync()` entrypoint — using
  * the same `fetchSyncBatches` / `getQualityMappings` seams that tests/sync/qualityProfilesSyncer.test.ts

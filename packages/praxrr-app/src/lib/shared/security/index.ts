@@ -1,5 +1,5 @@
 /**
- * Public surface of the Security Posture engine (issue #28). Consumers import contracts, the engine,
+ * Public surface of the Security Posture engine. Consumers import contracts, the engine,
  * the check registry, catalog, policy helpers, and {@link SECURITY_POSTURE_ENGINE_VERSION} from here.
  * Pure — safe to import from client and server alike, mirroring the `#shared/health/index.ts` barrel.
  */

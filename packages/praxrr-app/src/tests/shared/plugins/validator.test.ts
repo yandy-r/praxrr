@@ -1,5 +1,5 @@
 /**
- * Pure tests for the plugin manifest validator (issue #35, Phase-1).
+ * Pure tests for the plugin manifest validator (Phase-1).
  *
  * Exercises {@link validatePluginManifest}: accept a minimal well-formed manifest; reject each
  * missing/empty required field, a non-member apiVersion, unknown/credential/network/fs/write-shaped

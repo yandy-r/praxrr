@@ -1,5 +1,5 @@
 /**
- * Ecosystem Security Posture / "Shield Check" — pure engine contracts (issue #28).
+ * Ecosystem Security Posture / "Shield Check" — pure engine contracts.
  *
  * Pure, versioned contracts for the shield-scoring engine. Types, enumerations, and the single
  * version constant only — no logic, no I/O, no runtime/DB imports (the sole exception is a type-only

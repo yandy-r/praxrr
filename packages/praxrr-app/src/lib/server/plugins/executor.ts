@@ -1,5 +1,5 @@
 /**
- * Plugin execution seam — swappable executor contract + inert default (issue #35, Phase-1).
+ * Plugin execution seam — swappable executor contract + inert default (Phase-1).
  *
  * ALL plugin dispatch routes through the {@link PluginExecutor} interface: a single typed boundary
  * over {@link PluginJsonValue} only, so no Extism/WASM (or any runtime) type ever leaks into the

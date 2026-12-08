@@ -1,5 +1,5 @@
 /**
- * Plugin System — pure, versioned contract source of truth (issue #35, Phase-1).
+ * Plugin System — pure, versioned contract source of truth (Phase-1).
  *
  * The single home of {@link PLUGIN_API_VERSION} and every closed union the plugin subsystem speaks:
  * extension-point ids, capability ids, runtime, and lifecycle states, plus the structured-clone-safe
