@@ -18,6 +18,7 @@ import type {
 } from './types.ts';
 import type { ArrInstance } from '#db/queries/arrInstances.ts';
 import type { ArrInstanceCredentialIdentity } from '#arr/arrInstanceClients.ts';
+import { sha256Hex } from '#pcd/snapshots/fingerprint.ts';
 
 // Delete rows can now execute; bindings reviewed under the non-executable contract are invalid.
 export const SYNC_PREVIEW_REVIEW_BINDING_VERSION = 2 as const;
@@ -328,12 +329,6 @@ export function sortReviewEvidenceSet<T>(
   }
 
   return Object.freeze(cloned);
-}
-
-async function sha256Hex(value: string): Promise<string> {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 function hashEvidence(

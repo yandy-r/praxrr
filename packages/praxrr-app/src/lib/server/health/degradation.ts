@@ -7,6 +7,7 @@
 
 import { CRITERION_IDS, type CriterionId, type HealthArrType, type HealthBand } from '#shared/health/types.ts';
 import { Colors, type DiscordEmbed, type EmbedField } from '../notifications/notifiers/discord/embed.ts';
+import { sha256Hex } from '#pcd/snapshots/fingerprint.ts';
 
 export const HEALTH_DEGRADATION_MIN_SCORE_DROP = 5;
 
@@ -316,12 +317,6 @@ function canonicalCriteria(snapshot: ValidSnapshot): readonly (readonly [Criteri
     const criterion = byId.get(id);
     return criterion ? ([[criterion.id, criterion.score]] as const) : [];
   });
-}
-
-async function sha256Hex(value: string): Promise<string> {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 /** Build the exact versioned current-state signature used by the durable claim. */
