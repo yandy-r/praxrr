@@ -267,7 +267,19 @@ export async function executeReviewedSyncJob(input: ExecuteReviewedSyncJobInput)
       evidence: materialized.reviewContext.evidence,
     });
     comparison = compareReviewedEvidence(input.binding, actualBinding, sections);
-  } catch {
+  } catch (error) {
+    // The response stays an opaque `unverifiable_review`; only the error class and message are
+    // logged so a canonicalization regression is diagnosable. Evidence values are never logged.
+    void logger.warn('Reviewed sync binding rebuild failed; treating review as unverifiable', {
+      source: 'SyncReview',
+      meta: {
+        previewId: input.previewId,
+        instanceId: instance.id,
+        sections: [...sections],
+        errorName: error instanceof Error ? error.name : typeof error,
+        errorMessage: error instanceof Error ? error.message.slice(0, 500) : 'non-Error value thrown',
+      },
+    });
     comparison = {
       kind: 'invalidated',
       reason: 'unverifiable_review',
