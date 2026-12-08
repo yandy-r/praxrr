@@ -1,5 +1,6 @@
 import { assertEquals, assertExists } from '@std/assert';
 import type { BaseArrClient } from '#arr/base.ts';
+import { logger } from '#logger/logger.ts';
 import type { ArrInstance } from '#db/queries/arrInstances.ts';
 import type { ReviewedSyncClaim } from '#db/queries/arrSync.ts';
 import { executeReviewedSyncJob, type ReviewedSyncExecutionDependencies } from '#jobs/handlers/arrSync.ts';
@@ -666,3 +667,59 @@ Deno.test('reviewed executor preserves both normal/reviewed concurrency interlea
   assertEquals(owner, 'idle');
   assertEquals(normalAfterReviewed.calls.writes, 1);
 });
+
+Deno.test(
+  'reviewed executor logs the binding rebuild error without evidence values and stays unverifiable',
+  async () => {
+    const sections = ['qualityProfiles'] as const;
+    const binding = await bindingFor(sections, [evidence('qualityProfiles')]);
+    const secretMarker = 'reviewed-evidence-value-must-not-be-logged';
+    const { calls, dependencies } = harness({
+      binding,
+      // A bigint is not canonicalizable, so the rematerialized binding build throws.
+      actualEvidence: [evidence('qualityProfiles', { arr: { revision: 1n, marker: secretMarker } })],
+      contexts: { qualityProfiles: prepared('qualityProfiles') },
+    });
+    const warnings: { message: string; options: unknown }[] = [];
+    const originalWarn = logger.warn;
+    logger.warn = (message, options) => {
+      warnings.push({ message, options });
+      return Promise.resolve();
+    };
+    let result;
+    try {
+      result = await executeReviewedSyncJob({
+        binding,
+        sections,
+        previewId: 'preview-binding-error',
+        expiresAt: EXPIRES_AT,
+        dependencies,
+      });
+    } finally {
+      logger.warn = originalWarn;
+    }
+
+    assertEquals(result, {
+      kind: 'invalidated',
+      reason: 'unverifiable_review',
+      changedEvidence: [],
+      changedSections: ['qualityProfiles'],
+      outcomes: [],
+      syncHistoryId: null,
+    });
+    assertEquals(calls.writes, 0);
+    assertEquals(calls.release, 1);
+    assertEquals(warnings.length, 1);
+    assertEquals(warnings[0].options, {
+      source: 'SyncReview',
+      meta: {
+        previewId: 'preview-binding-error',
+        instanceId: 7,
+        sections: ['qualityProfiles'],
+        errorName: 'TypeError',
+        errorMessage: 'Unsupported reviewed evidence: bigint values are not supported',
+      },
+    });
+    assertEquals(JSON.stringify(warnings).includes(secretMarker), false);
+  }
+);
