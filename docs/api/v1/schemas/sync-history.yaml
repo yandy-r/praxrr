@@ -166,7 +166,7 @@ SyncHistoryEntry:
     entityOutcomeCount:
       type: integer
       minimum: 0
-      description: Number of confirmed per-entity outcomes captured from the actual Arr writes (issue #232).
+      description: Number of confirmed per-entity outcomes captured from the actual Arr writes.
     previewId:
       oneOf:
         - type: string
@@ -227,7 +227,7 @@ SyncHistoryDetail:
             $ref: '#/SyncEntityChange'
         entityOutcomes:
           type: array
-          description: Confirmed per-entity outcomes captured from the actual Arr writes (issue #232).
+          description: Confirmed per-entity outcomes captured from the actual Arr writes.
           items:
             $ref: '../schemas/sync.yaml#/SyncEntityOutcome'
 

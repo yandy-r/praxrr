@@ -256,8 +256,8 @@ SyncPreviewApplyResponse:
   description: |
     Result of executing the preview's selected sections through the normal sync job
     path. `results` describes the aggregate job/run outcome; `outcomes` carries the
-    confirmed, per-entity terminal results captured from the ACTUAL Arr writes
-    (issue #232) — these, not the planned preview changes, are execution proof.
+    confirmed, per-entity terminal results captured from the ACTUAL Arr writes — these,
+    not the planned preview changes, are execution proof.
   required:
     - success
     - results
@@ -519,8 +519,8 @@ SyncOutcomeEntityType:
 SyncEntityOutcome:
   type: object
   description: |
-    A confirmed, per-entity terminal outcome captured from an actual Arr write
-    (issue #232). Exactly one is produced per attempted entity. Unlike the preview
+    A confirmed, per-entity terminal outcome captured from an actual Arr write. Exactly one
+    is produced per attempted entity. Unlike the preview
     EntityChange (planned intent), `status` proves what the Arr instance actually did.
   required:
     - section

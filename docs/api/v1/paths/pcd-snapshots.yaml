@@ -211,7 +211,7 @@ snapshotRollbackPreview:
     summary: Preview restoring a PCD snapshot
     description: |
       Read-only, PCD-to-PCD preview of exactly what restoring this snapshot would change in
-      the PCD desired state (issue #16). Does not contact any Arr instance. The returned
+      the PCD desired state. Does not contact any Arr instance. The returned
       currentStateHash is the from-state value-guard required by the execute endpoint.
     tags:
       - PCD Snapshots
@@ -259,7 +259,7 @@ snapshotRollback:
     operationId: executeSnapshotRollback
     summary: Execute a PCD point-in-time restore
     description: |
-      Restores PCD state to this snapshot by rewinding the append-only op log (issue #16).
+      Restores PCD state to this snapshot by rewinding the append-only op log.
       No op rows are deleted; a durable pre-rollback snapshot is captured first. The body's
       expectedCurrentStateHash (from the preview) guards against an apply-after-change race —
       a mismatch returns 422 and the caller must regenerate the preview.

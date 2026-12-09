@@ -112,7 +112,7 @@ apply:
       '500':
         description: >-
           Scoring or binding write failed. Returns the reported outcome (whether scoring changed) and a
-          safe reconcile recovery action — never a silent partial write (issue #236).
+          safe reconcile recovery action — never a silent partial write.
         content:
           application/json:
             schema:
@@ -178,7 +178,7 @@ applyStatus:
     description: |
       Returns the most recent apply-journal outcome for a profile target, or `null` if none has been
       attempted. Out-of-band recovery surface that reports a failed or pending apply even when it never
-      wrote a binding (which the binding endpoint cannot surface) — issue #236.
+      wrote a binding (which the binding endpoint cannot surface).
     tags:
       - Quality Goals
     parameters:
