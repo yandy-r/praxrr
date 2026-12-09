@@ -145,6 +145,31 @@ returns 404. See [Metrics](./metrics/).
 > only behind trusted reverse proxies or on isolated lab networks. Prefer
 > `AUTH=on` or `AUTH=oidc` in production.
 
+### `AUTH=off` behind a forward-auth proxy
+
+With `AUTH=off`, Praxrr does no sign-in of its own. It trusts whatever sits in
+front of it, such as authentik, Authelia or oauth2-proxy forward-auth, to decide
+who gets in. That has three consequences:
+
+- **Set the public origin.** The proxy usually terminates TLS and forwards plain
+  HTTP, so Praxrr sees `http://…` while the browser sends `Origin: https://…`.
+  Until the public origin is configured, every save, API-token action and other
+  form submission fails with `403 Cross-site POST submissions are forbidden`, and
+  the log shows `Rejected cross-origin mutation` with a hint naming the fix. Set
+  either `PRAXRR_TRUSTED_ORIGINS=https://praxrr.example.com` (the URL you open in
+  the browser) or `TRUSTED_PROXY` to the proxy's address. See
+  [CSRF protection](#csrf-protection). Leave `ORIGIN`, `PROTOCOL_HEADER` and
+  `HOST_HEADER` unset.
+- **Sign-out belongs to the proxy.** There is no Praxrr session to end, so the
+  Log Out item is hidden. Sign out through your proxy, for example authentik's
+  `/outpost.goauthentik.io/sign_out` path on the app domain, or the provider's
+  own logout page.
+- **API tokens still work.** Create them under Settings → Security once the
+  origin is configured. Scripts must still get past the proxy, so exempt
+  `/api/v1/` from forward-auth for token clients, or send the proxy's own
+  credentials. Per-user UI preferences (basic/advanced views) are not stored,
+  because there is no Praxrr user to store them against.
+
 OIDC requires `OIDC_DISCOVERY_URL`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET`.
 
 ### OIDC endpoint transport

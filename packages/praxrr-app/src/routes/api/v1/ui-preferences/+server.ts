@@ -33,7 +33,7 @@ const DEFAULT_MODE: UiMode = 'basic';
 const RATE_LIMIT_EXCEEDED_MESSAGE = 'Too many preference updates in a short period. Please retry later.';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
-  if (!locals.user) {
+  if (!locals.user && !locals.authBypass) {
     return json({ error: 'Unauthorized' } satisfies ErrorResponse, { status: 401 });
   }
 
@@ -80,7 +80,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 };
 
 export const PATCH: RequestHandler = async ({ locals, request }) => {
-  if (!locals.user) {
+  if (!locals.user && !locals.authBypass) {
     return json({ error: 'Unauthorized' } satisfies ErrorResponse, { status: 401 });
   }
 
@@ -107,8 +107,8 @@ export const PATCH: RequestHandler = async ({ locals, request }) => {
     return json({ error: error instanceof Error ? error.message : 'Invalid request body' }, { status: 400 });
   }
 
-  // API-token principals (id 0) have no users row, so a write would fail the user_id FK. Mirror
-  // complexity-tiers: answer with the non-persisted default instead of attempting the upsert.
+  // API-token principals (id 0) and the AUTH=off / AUTH=local bypass principal (no user) have no
+  // users row, so a write would fail the user_id FK: answer with the non-persisted default instead.
   if (!hasPersistableUser(locals.user)) {
     return json(defaultPreference(sectionKey));
   }
@@ -176,9 +176,12 @@ export const PATCH: RequestHandler = async ({ locals, request }) => {
   return json({ error: 'Preference update failed', code: 'preference_save_failed' }, { status: 500 });
 };
 
-/** Only real users rows (id > 0) can own preferences; API-token principals use id 0. */
-function hasPersistableUser(user: { id: number }): boolean {
-  return user.id > 0;
+/**
+ * Only real users rows (id > 0) can own preferences. API-token principals use id 0, and the auth
+ * bypass principal (AUTH=off, or AUTH=local from a local address) has no user at all.
+ */
+function hasPersistableUser(user: { id: number } | null): user is NonNullable<App.Locals['user']> {
+  return user !== null && user.id > 0;
 }
 
 function parseMode(raw: unknown): UiMode {

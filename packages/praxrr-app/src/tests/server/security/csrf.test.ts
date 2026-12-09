@@ -6,7 +6,12 @@
  */
 
 import { assertEquals } from '@std/assert';
-import { csrfGuard, isCrossOriginMutation, resolveExpectedOrigins } from '#lib/server/security/csrf.ts';
+import {
+  csrfGuard,
+  isCrossOriginMutation,
+  proxyOriginHint,
+  resolveExpectedOrigins,
+} from '#lib/server/security/csrf.ts';
 import { normalizeOrigin, parseTrustedOrigins } from '#lib/shared/security/origin.ts';
 
 const LISTENER = 'http://praxrr:6868';
@@ -234,4 +239,28 @@ Deno.test('csrfGuard: GET with a foreign Origin is never blocked', async () => {
     headers: { origin: 'http://evil.example' },
   });
   assertEquals((await runGuard(event)).status, 200);
+});
+
+Deno.test('proxyOriginHint: TLS-terminating proxy without TRUSTED_PROXY gets an actionable hint', () => {
+  // Browser on https://host, proxy forwards plain http with the same Host: the reported prod case.
+  const hint = proxyOriginHint({
+    origin: 'https://praxrr.example.com',
+    urlOrigin: 'http://praxrr.example.com',
+    forwardedHost: null,
+  });
+  assertEquals(typeof hint, 'string');
+  assertEquals(hint?.includes('PRAXRR_TRUSTED_ORIGINS=https://praxrr.example.com'), true);
+  assertEquals(hint?.includes('TRUSTED_PROXY'), true);
+
+  // Host comes only from X-Forwarded-Host (proxy rewrote Host to the upstream name).
+  assertEquals(
+    typeof proxyOriginHint({ origin: PUBLIC, urlOrigin: LISTENER, forwardedHost: 'praxrr.example.com' }),
+    'string'
+  );
+});
+
+Deno.test('proxyOriginHint: a genuinely foreign origin gets no hint', () => {
+  assertEquals(proxyOriginHint({ origin: 'https://evil.example', urlOrigin: LISTENER, forwardedHost: null }), null);
+  assertEquals(proxyOriginHint({ origin: 'null', urlOrigin: LISTENER, forwardedHost: null }), null);
+  assertEquals(proxyOriginHint({ origin: null, urlOrigin: LISTENER, forwardedHost: null }), null);
 });

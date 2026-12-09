@@ -110,6 +110,13 @@ Deno.test('auth routes omit navShell while auth-bypass sessions keep navShell in
     // Command palette recents: per-user API for real users, localStorage for bypass sessions.
     assertEquals(authenticated.recentsBackend, 'api');
     assertEquals(authBypassSession.recentsBackend, 'local');
+    // Log Out ends a Praxrr session; a bypass request has none (the upstream proxy owns sign-out).
+    const navHrefs = (data: typeof authenticated): string[] =>
+      (data.navShell?.groups ?? []).flatMap((group) =>
+        group.items.flatMap((item) => [item.href, ...item.children.map((child) => child.href)])
+      );
+    assertEquals(navHrefs(authenticated).includes('/auth/logout'), true);
+    assertEquals(navHrefs(authBypassSession).includes('/auth/logout'), false);
   } finally {
     for (const restore of restores.reverse()) restore();
   }

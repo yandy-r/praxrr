@@ -360,3 +360,35 @@ Deno.test('complexity tier writes are rate limited per user and section', async 
     requestScope.restoreAll();
   }
 });
+
+Deno.test('AUTH=off bypass principal (no user) gets non-persisted defaults instead of 401', async () => {
+  const requestScope = withInMemoryStore();
+  const bypassLocals = {
+    user: null,
+    session: null,
+    authBypass: true,
+    principal: { kind: 'bypass' as const, scopes: API_TOKEN_SCOPES },
+  };
+  try {
+    const sectionKey = 'custom-formats:general:conditions';
+
+    const readEvent = buildGetRequest(sectionKey);
+    readEvent.locals = bypassLocals;
+    const read = await GET(readEvent);
+    const readBody = (await read.json()) as { tier: ComplexityTier; persisted: boolean };
+    assertEquals(read.status, 200);
+    assertEquals(readBody.tier, 'beginner');
+    assertEquals(readBody.persisted, false);
+
+    const writeEvent = buildPatchRequest(sectionKey, 'advanced');
+    writeEvent.locals = bypassLocals;
+    const write = await PATCH(writeEvent);
+    const writeBody = (await write.json()) as { tier: ComplexityTier; persisted: boolean };
+    assertEquals(write.status, 200);
+    assertEquals(writeBody.tier, 'beginner');
+    assertEquals(writeBody.persisted, false);
+    assertEquals(requestScope.store.size, 0);
+  } finally {
+    requestScope.restoreAll();
+  }
+});

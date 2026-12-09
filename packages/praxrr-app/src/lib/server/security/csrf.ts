@@ -92,6 +92,36 @@ export function isCrossOriginMutation(input: CrossOriginMutationInput): boolean 
   return !input.expectedOrigins.includes(origin);
 }
 
+export interface ProxyOriginHintInput {
+  /** Raw `Origin` header of the rejected request. */
+  origin: string | null;
+  /** Listener origin of the request URL (`event.url.origin`). */
+  urlOrigin: string;
+  /** First token of `X-Forwarded-Host`, if any (untrusted: used only to word the hint). */
+  forwardedHost: string | null;
+}
+
+/**
+ * Operator hint for a rejected mutation whose `Origin` names the host Praxrr is being reached on,
+ * which is almost always a reverse proxy (TLS termination, forward-auth) whose public origin is not
+ * configured. Diagnostic only: it never affects the accept/reject decision. Returns null when the
+ * origin is unrelated to the request host.
+ */
+export function proxyOriginHint(input: ProxyOriginHintInput): string | null {
+  if (input.origin === null) return null;
+  const origin = normalizeOrigin(input.origin);
+  if (origin === null) return null;
+  const originHost = new URL(origin).host;
+  const requestHosts = [new URL(input.urlOrigin).host];
+  if (input.forwardedHost) requestHosts.push(input.forwardedHost.toLowerCase());
+  if (!requestHosts.includes(originHost)) return null;
+  return (
+    `Origin ${origin} matches the requested host, so Praxrr is probably behind a reverse proxy whose ` +
+    `public origin is not configured. Set PRAXRR_TRUSTED_ORIGINS=${origin}, or set TRUSTED_PROXY to the ` +
+    `proxy address so its X-Forwarded-Proto/X-Forwarded-Host are honored.`
+  );
+}
+
 /** Read the direct socket peer without letting prerender-time throws deny trust by accident. */
 function safeClientAddress(event: { getClientAddress: () => string }): string {
   try {
@@ -141,6 +171,11 @@ export const csrfGuard: Handle = async ({ event, resolve }) => {
         path: event.url.pathname,
         origin: event.request.headers.get('origin')?.slice(0, 200),
         ip: safeClientAddress(event),
+        hint: proxyOriginHint({
+          origin: event.request.headers.get('origin'),
+          urlOrigin: event.url.origin,
+          forwardedHost: firstForwardedValue(event.request.headers.get('x-forwarded-host')),
+        }),
       },
     });
     const message = `Cross-site ${event.request.method.toUpperCase()} submissions are forbidden`;
