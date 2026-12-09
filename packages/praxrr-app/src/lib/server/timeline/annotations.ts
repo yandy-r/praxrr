@@ -4,7 +4,8 @@
  *
  * Auth: any authenticated user (or AUTH-bypass request) may add a note; edit/delete are gated to
  * the original author (author_user_id) unless the request is in AUTH-bypass mode. Notes created
- * under AUTH=off carry a null author and are only editable/deletable in bypass mode.
+ * under AUTH=off, or by an API token (user id 0, no users row), carry a null author id and are only
+ * editable/deletable in bypass mode.
  */
 
 import { timelineAnnotationQueries } from '#db/queries/timelineAnnotations.ts';
@@ -81,7 +82,8 @@ export function createAnnotation(
     eventSource: source,
     eventId,
     body,
-    authorUserId: auth.user?.id ?? null,
+    // API-token principals carry id 0, which has no users row (FK); store a null author instead.
+    authorUserId: auth.user && auth.user.id > 0 ? auth.user.id : null,
     authorName: auth.user?.username ?? null,
   });
 }

@@ -51,6 +51,10 @@ export const GET: RequestHandler = async ({ locals, url }) => {
     return json({ error: error instanceof Error ? error.message : 'Invalid strict query parameter' }, { status: 400 });
   }
 
+  if (!hasPersistableUser(locals.user)) {
+    return json(defaultPreference(sectionKey));
+  }
+
   let preference: UserInterfacePreference | undefined;
   try {
     preference = userInterfacePreferencesQueries.getByUserIdAndSectionKey(locals.user.id, sectionKey);
@@ -101,6 +105,12 @@ export const PATCH: RequestHandler = async ({ locals, request }) => {
     expectedUpdatedAt = parseExpectedUpdatedAt(body.expected_updated_at);
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : 'Invalid request body' }, { status: 400 });
+  }
+
+  // API-token principals (id 0) have no users row, so a write would fail the user_id FK. Mirror
+  // complexity-tiers: answer with the non-persisted default instead of attempting the upsert.
+  if (!hasPersistableUser(locals.user)) {
+    return json(defaultPreference(sectionKey));
   }
 
   const rateLimitError = checkWriteRateLimit(locals.user.id, sectionKey, RATE_LIMIT_EXCEEDED_MESSAGE);
@@ -165,6 +175,11 @@ export const PATCH: RequestHandler = async ({ locals, request }) => {
 
   return json({ error: 'Preference update failed', code: 'preference_save_failed' }, { status: 500 });
 };
+
+/** Only real users rows (id > 0) can own preferences; API-token principals use id 0. */
+function hasPersistableUser(user: { id: number }): boolean {
+  return user.id > 0;
+}
 
 function parseMode(raw: unknown): UiMode {
   if (raw !== 'basic' && raw !== 'advanced') {

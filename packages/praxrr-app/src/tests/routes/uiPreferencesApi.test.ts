@@ -497,3 +497,31 @@ Deno.test('ui preference writes are rate limited per user and section', async ()
     requestScope.restoreAll();
   }
 });
+
+Deno.test('API-token principal (user id 0) gets non-persisted defaults and never writes', async () => {
+  const restores: Restore[] = [];
+  const store = createInMemoryPreferenceStore(restores);
+
+  try {
+    const sectionKey = 'media-management:media-settings:naming';
+
+    const writeResponse = await PATCH(buildPatchRequest(sectionKey, 'advanced', 0));
+    const writeBody = (await writeResponse.json()) as {
+      section_key: string;
+      mode: 'basic' | 'advanced';
+      persisted: boolean;
+      updated_at: string | null;
+    };
+    assertEquals(writeResponse.status, 200);
+    assertEquals(writeBody, { section_key: sectionKey, mode: 'basic', persisted: false, updated_at: null });
+    assertEquals(store.size, 0);
+
+    const strictRead = await GET(buildGetRequest(sectionKey, 0, true));
+    const strictBody = (await strictRead.json()) as { mode: 'basic' | 'advanced'; persisted: boolean };
+    assertEquals(strictRead.status, 200);
+    assertEquals(strictBody.mode, 'basic');
+    assertEquals(strictBody.persisted, false);
+  } finally {
+    restoreAll(restores);
+  }
+});
