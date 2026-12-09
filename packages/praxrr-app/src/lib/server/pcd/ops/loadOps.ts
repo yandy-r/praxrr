@@ -10,11 +10,10 @@ import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import type { PcdOp, PcdOpState } from '#db/queries/pcdOps.ts';
 import { loadOperationsFromDir } from '../utils/operations.ts';
 import type { Operation } from '../core/types.ts';
-
-const DRAFT_SEQUENCE_BASE = 3_000_000_000;
+import { DRAFT_SEQUENCE_BASE, replayOrderForSequence } from './sequenceBands.ts';
 
 function toOperation(op: PcdOp, layer: 'base' | 'user', orderOffset = 0): Operation {
-  const order = (op.sequence ?? op.id) + orderOffset;
+  const order = replayOrderForSequence(op.sequence ?? op.id) + orderOffset;
   const filename = op.filename ?? `pcd_op_${op.id}.sql`;
   return {
     filename,

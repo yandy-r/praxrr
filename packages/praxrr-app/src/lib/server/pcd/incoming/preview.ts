@@ -42,6 +42,7 @@ import {
   YAML_SEQUENCE_BASE,
   YAML_SEQUENCE_STRIDE,
 } from '../ops/importBaseOps.ts';
+import { replayOrderForSequence } from '../ops/sequenceBands.ts';
 import { type CapturedBaseOp, withBaseOpCapture, withRepoImportWriteContext } from '../ops/writer.ts';
 import { withBaseOnlyCache } from '../resolved/layers.ts';
 import { computeStateHash } from '../snapshots/fingerprint.ts';
@@ -246,7 +247,7 @@ function capturedToOperations(captured: readonly CapturedBaseOp[]): Operation[] 
     filename: op.filename,
     filepath: `incoming_preview:${op.filename}`,
     sql: op.sql,
-    order: op.sequence,
+    order: replayOrderForSequence(op.sequence),
     layer: 'base',
   }));
 }

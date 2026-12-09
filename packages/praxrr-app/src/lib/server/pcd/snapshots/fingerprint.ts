@@ -69,7 +69,18 @@ export async function canonicalRecordForRow(row: FingerprintOpRow, forceStatePub
   }
 
   const state = forceStatePublished ? 'published' : row.state;
-  return [String(row.id), row.origin, String(row.sequence ?? ''), state, row.source, hash].join('|');
+  return [String(row.id), row.origin, legacySequenceField(row.sequence), state, row.source, hash].join('|');
+}
+
+/**
+ * The `sequence` field as snapshots have always recorded it: the low 32 bits, signed. The app DB
+ * used to read INTEGER columns truncated to 32 bits, so every stored fingerprint over a YAML
+ * entity op (sequence 4e9+) hashed the wrapped value. Keeping that encoding lets snapshots captured
+ * before full-width reads still verify. Ops within int32 range encode unchanged.
+ */
+export function legacySequenceField(sequence: number | bigint | null): string {
+  if (sequence === null || sequence === undefined) return '';
+  return String(BigInt.asIntN(32, BigInt(sequence)));
 }
 
 /**

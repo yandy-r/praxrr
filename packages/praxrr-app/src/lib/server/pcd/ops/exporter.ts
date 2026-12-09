@@ -11,6 +11,7 @@ import { buildExportSnapshotCache, deriveEntityChanges, loadOpMetadatas } from '
 import { removeSnapshotEntityYaml, writeSnapshotEntityYaml } from './snapshotEntityFiles.ts';
 import { canWriteToBase } from './writer.ts';
 import { listDraftEntityChanges } from './draftChanges.ts';
+import { isRepoOpNumberSequence } from './sequenceBands.ts';
 import { uuid } from '#shared/utils/uuid.ts';
 import { getMaxOpNumber } from '#pcd/utils/git.ts';
 import { loadManifest } from '#pcd/manifest/manifest.ts';
@@ -408,6 +409,24 @@ function resolveSelectedOps(databaseId: number, opIds: number[]) {
   return { ops, selectedKeys };
 }
 
+/**
+ * Op number for the next export batch: one past both the highest committed op file and the highest
+ * repo op number among published base ops. Repos whose ops/ history was emptied (entities-only) can
+ * still hold DB rows with legacy low sequences; the batch row must stay above both or the cache
+ * recompile throws "Duplicate order number" (regression guard). Only published ops carry repo
+ * op-file numbering: drafts live in their own high band and must not drag the number up, and
+ * neither do synthetic YAML entity ops (their band starts at YAML_SEQUENCE_BASE).
+ */
+export function nextExportOpNumber(databaseId: number, maxRepoOpNumber: number): number {
+  const maxDbSequence = pcdOpsQueries
+    .listByDatabase(databaseId, 'base')
+    .filter((op) => op.state === 'published')
+    .map((op) => op.sequence ?? op.id)
+    .filter(isRepoOpNumberSequence)
+    .reduce((max, sequence) => Math.max(max, sequence), 0);
+  return Math.max(maxRepoOpNumber, maxDbSequence) + 1;
+}
+
 async function buildExportPlan(
   databaseId: number,
   opIds: number[],
@@ -444,16 +463,7 @@ async function buildExportPlan(
         .join('')
     );
 
-  const maxOpNumber = await getMaxOpNumber(repoPath);
-  // Repos whose ops/ history was emptied (entities-only) can still hold DB rows with legacy
-  // low sequences; the batch row must stay above both bands or the cache recompile throws
-  // "Duplicate order number" (regression guard). Only published ops carry repo op-file
-  // numbering — drafts live in their own high band and must not drag opNumber up.
-  const maxDbSequence = pcdOpsQueries
-    .listByDatabase(databaseId, 'base')
-    .filter((op) => op.state === 'published')
-    .reduce((max, op) => Math.max(max, op.sequence ?? op.id), 0);
-  const opNumber = Math.max(maxOpNumber, maxDbSequence) + 1;
+  const opNumber = nextExportOpNumber(databaseId, await getMaxOpNumber(repoPath));
   // Export numbering is based on committed export-artifact history in ops/ only.
   // Import no longer reads ops/ as a source; these files are retained for audit history.
   const filename = `${opNumber}.${entityNameToSlug(trimmedMessage)}.sql`;
