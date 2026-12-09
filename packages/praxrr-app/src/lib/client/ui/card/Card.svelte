@@ -49,6 +49,8 @@
 </script>
 
 {#if href}
+  <!-- href mode wraps the whole card in one link, so slot content must not be interactive. Cards with action
+       buttons use a non-href Card with an overlay `<a class="absolute inset-0">` and actions in `relative z-10`. -->
   <a {href} class={cardClass}>
     {#if hasHeader}
       <div class={paddingClass}>

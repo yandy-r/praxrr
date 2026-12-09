@@ -22,6 +22,20 @@ const STATIC_PAGES = [
 // List pages that default to card view; force their table view so each row exposes one row link.
 const TABLE_VIEW_STORAGE_KEYS = ['customFormatsView', 'qualityProfilesView', 'regularExpressionsView'];
 
+// View-mode keys of every per-database list page, forced to card view for the cards-view pass.
+const CARD_VIEW_STORAGE_KEYS = [
+  'customFormatsView',
+  'qualityProfilesView',
+  'regularExpressionsView',
+  'delayProfilesView',
+  'namingSettingsView',
+  'mediaSettingsView',
+  'qualityDefinitionsView',
+];
+
+// Card actions must sit beside the card's overlay link, never inside a link.
+const CARD_RULES = ['nested-interactive', 'link-name', 'button-name'];
+
 // Per-database list pages; `{db}` is replaced with the first linked database id.
 const DATABASE_LIST_PAGES = [
   '/custom-formats/{db}',
@@ -46,11 +60,11 @@ async function signInIfNeeded(page: Page, path: string): Promise<void> {
   await page.goto(path);
 }
 
-async function nameAndBypassViolations(page: Page): Promise<string[]> {
+async function nameAndBypassViolations(page: Page, rules: string[] = NAME_AND_BYPASS_RULES): Promise<string[]> {
   // Not `networkidle`: the live-events SSE stream keeps a request open on every app page.
   await page.waitForLoadState('load');
   await page.locator('main#main').waitFor();
-  const results = await new AxeBuilder({ page }).withRules(NAME_AND_BYPASS_RULES).analyze();
+  const results = await new AxeBuilder({ page }).withRules(rules).analyze();
   return results.violations.map(
     (violation) => `${page.url()} ${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`
   );
@@ -137,5 +151,49 @@ test.describe('accessible names and landmarks', () => {
       expect(seen.get(title), `${path} shares its title "${title}"`).toBeUndefined();
       seen.set(title, path);
     }
+  });
+
+  test('database list card views keep one named link per card and no nested controls', async ({ page }) => {
+    // Seven card-view lists with an axe scan and a DOM check each.
+    test.setTimeout(180_000);
+    await page.addInitScript((keys) => {
+      for (const key of keys) localStorage.setItem(key, 'cards');
+    }, CARD_VIEW_STORAGE_KEYS);
+    const databaseId = await firstDatabaseId(page);
+    test.skip(!databaseId, 'No linked PCD database; link one (default Praxrr-DB auto-link) to run this test.');
+
+    const violations: string[] = [];
+    const cardProblems: string[] = [];
+    let linkedCards = 0;
+
+    for (const template of DATABASE_LIST_PAGES) {
+      const listPath = template.replace('{db}', databaseId!);
+      await page.goto(listPath);
+      violations.push(...(await nameAndBypassViolations(page, CARD_RULES)));
+
+      const { problems, cards } = await page.locator('main#main').evaluate((main) => {
+        const found: string[] = [];
+        let cardCount = 0;
+        for (const nested of main.querySelectorAll('a a[href], a button')) {
+          found.push(`nested ${nested.tagName.toLowerCase()} inside a link`);
+        }
+        // Card roots carry `overflow-hidden rounded-xl`; each one with a link must expose exactly one.
+        for (const card of main.querySelectorAll('.overflow-hidden.rounded-xl')) {
+          const links = card.querySelectorAll('a[href]');
+          if (links.length === 0) continue;
+          cardCount += 1;
+          if (links.length !== 1) found.push(`card exposes ${links.length} links`);
+          const name = links[0].getAttribute('aria-label') ?? links[0].textContent ?? '';
+          if (name.trim() === '') found.push('card link has no name');
+        }
+        return { problems: found, cards: cardCount };
+      });
+      linkedCards += cards;
+      cardProblems.push(...problems.map((problem) => `${listPath}: ${problem}`));
+    }
+
+    expect(linkedCards, 'no linked cards rendered; the card-view pass checked nothing').toBeGreaterThan(0);
+    expect(violations).toEqual([]);
+    expect(cardProblems).toEqual([]);
   });
 });
