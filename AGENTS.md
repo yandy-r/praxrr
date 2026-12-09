@@ -62,7 +62,7 @@ deno task test:e2e:reset   # Reset e2e test state
 used as a file or directory path, so `deno task test packages/praxrr-app/src/tests/pcd/graph` also works. Add an
 alias only for a cross-directory group you run often.
 
-Shared test helpers live in `packages/praxrr-app/src/tests/helpers/` (in-memory PCD cache fixture, no-op logger,
+Shared test helpers live in `packages/praxrr-app/src/tests/helpers/` (in-memory PCD cache fixture, no-op logger, linkedom DOM for client utilities,
 Arr instance and job records) and Playwright helpers in `packages/praxrr-app/src/tests/e2e/helpers/` (auth, quality
 profiles, conflicts, entities). Import these instead of copying helpers into a test file.
 
