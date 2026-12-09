@@ -38,7 +38,7 @@ function buildAssurances(inputs: PostureInputs): Assurance[] {
       id: 'arr_credentials_encrypted',
       label: 'Arr credentials encrypted at rest',
       verified: true,
-      note: 'Arr API keys are stored AES-256-GCM encrypted, not in plaintext (issue #9).',
+      note: 'Arr API keys are stored AES-256-GCM encrypted, not in plaintext.',
     },
     {
       id: 'session_secret',

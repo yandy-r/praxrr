@@ -261,7 +261,7 @@ GoalPlan:
 
 GoalQualityLadderItem:
   type: object
-  description: 'One row of the ceiling-derived quality ladder (issue #221).'
+  description: 'One row of the ceiling-derived quality ladder.'
   required:
     - name
     - type
@@ -295,7 +295,7 @@ GoalQualityLadderItem:
 GoalQualityLadder:
   type: object
   description: >-
-    Ceiling-derived quality-ladder configuration (issue #221), always shown before persistence.
+    Ceiling-derived quality-ladder configuration, always shown before persistence.
     A per-arr ceiling reshapes the shared quality_profile_qualities row set for every Arr that syncs
     the profile; sharedLadderNote surfaces that when the profile is sibling-compatible.
   required:
@@ -454,12 +454,12 @@ GoalApplyResponse:
       type: array
       description: >-
         Authoritative sandbox config diff of the persisted ladder + scoring, captured before persist so
-        it matches the preview diff for the same request (issue #221).
+        it matches the preview diff for the same request.
       items:
         $ref: '../schemas/impact-simulator.yaml#/EntityConfigDiff'
     applyId:
       type: integer
-      description: 'The apply-journal row id for this apply (issue #236).'
+      description: 'The apply-journal row id for this apply.'
     applyStatus:
       $ref: '#/GoalApplyStatus'
 
@@ -475,14 +475,14 @@ GoalBindingResponse:
     applyStatus:
       description: >-
         The latest apply-journal outcome for this profile target, or null if none has been attempted.
-        Surfaces a failed/pending apply — including a failure that never wrote a binding (issue #236).
+        Surfaces a failed/pending apply — including a failure that never wrote a binding.
       oneOf:
         - $ref: '#/GoalApplyStatus'
         - type: 'null'
 
 GoalRecoveryAction:
   type: object
-  description: 'The safe operator recovery action for a failed or pending Quality Goals apply (issue #236).'
+  description: 'The safe operator recovery action for a failed or pending Quality Goals apply.'
   required:
     - action
   properties:
@@ -499,7 +499,7 @@ GoalRecoveryAction:
 GoalApplyStatus:
   type: object
   description: >-
-    Durable outcome of a Quality Goals apply/reconcile attempt (issue #236). Reports whether scoring
+    Durable outcome of a Quality Goals apply/reconcile attempt. Reports whether scoring
     changed, the binding's terminal state, and the safe recovery action, so a partial write is never
     unreported.
   required:
@@ -549,7 +549,7 @@ GoalApplyStatus:
 GoalApplyFailure:
   type: object
   description: >-
-    Structured failure body for a Quality Goals apply/reconcile (issue #236). `message` mirrors
+    Structured failure body for a Quality Goals apply/reconcile. `message` mirrors
     ErrorResponse's human text (the UI failure reader falls back to `error`), and `applyStatus` carries
     the reported outcome + recovery action.
   required:
@@ -571,7 +571,7 @@ GoalApplyFailure:
 
 GoalReconcileRequest:
   type: object
-  description: 'Recover a partial or pending Quality Goals apply by re-driving the recorded intent (#236).'
+  description: 'Recover a partial or pending Quality Goals apply by re-driving the recorded intent.'
   required:
     - databaseId
     - arrType

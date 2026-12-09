@@ -991,7 +991,7 @@ export interface paths {
     /**
      * Preview restoring a PCD snapshot
      * @description Read-only, PCD-to-PCD preview of exactly what restoring this snapshot would change in
-     *     the PCD desired state (issue #16). Does not contact any Arr instance. The returned
+     *     the PCD desired state. Does not contact any Arr instance. The returned
      *     currentStateHash is the from-state value-guard required by the execute endpoint.
      */
     get: operations['previewSnapshotRollback'];
@@ -1014,7 +1014,7 @@ export interface paths {
     put?: never;
     /**
      * Execute a PCD point-in-time restore
-     * @description Restores PCD state to this snapshot by rewinding the append-only op log (issue #16).
+     * @description Restores PCD state to this snapshot by rewinding the append-only op log.
      *     No op rows are deleted; a durable pre-rollback snapshot is captured first. The body's
      *     expectedCurrentStateHash (from the preview) guards against an apply-after-change race —
      *     a mismatch returns 422 and the caller must regenerate the preview.
@@ -1880,7 +1880,7 @@ export interface paths {
      * Get the latest apply outcome for a quality profile
      * @description Returns the most recent apply-journal outcome for a profile target, or `null` if none has been
      *     attempted. Out-of-band recovery surface that reports a failed or pending apply even when it never
-     *     wrote a binding (which the binding endpoint cannot surface) — issue #236.
+     *     wrote a binding (which the binding endpoint cannot surface).
      */
     get: operations['getGoalApplyStatus'];
     put?: never;
@@ -3208,8 +3208,8 @@ export interface components {
     /**
      * @description Result of executing the preview's selected sections through the normal sync job
      *     path. `results` describes the aggregate job/run outcome; `outcomes` carries the
-     *     confirmed, per-entity terminal results captured from the ACTUAL Arr writes
-     *     (issue #232) — these, not the planned preview changes, are execution proof.
+     *     confirmed, per-entity terminal results captured from the ACTUAL Arr writes — these,
+     *     not the planned preview changes, are execution proof.
      */
     SyncPreviewApplyResponse: {
       /** @description True when the sync job succeeded or reported that no work was needed. */
@@ -3408,8 +3408,8 @@ export interface components {
       | 'mediaSettings'
       | 'qualityDefinitions';
     /**
-     * @description A confirmed, per-entity terminal outcome captured from an actual Arr write
-     *     (issue #232). Exactly one is produced per attempted entity. Unlike the preview
+     * @description A confirmed, per-entity terminal outcome captured from an actual Arr write. Exactly one
+     *     is produced per attempted entity. Unlike the preview
      *     EntityChange (planned intent), `status` proves what the Arr instance actually did.
      */
     SyncEntityOutcome: {
@@ -3818,7 +3818,7 @@ export interface components {
       itemsSynced: number;
       failureCount: number;
       entityChangeCount: number;
-      /** @description Number of confirmed per-entity outcomes captured from the actual Arr writes (issue */
+      /** @description Number of confirmed per-entity outcomes captured from the actual Arr writes. */
       entityOutcomeCount: number;
       /** @description The reviewed sync preview this run applied, when known (plan↔run correlation). */
       previewId: string | null;
@@ -3839,7 +3839,7 @@ export interface components {
     SyncHistoryDetail: components['schemas']['SyncHistoryEntry'] & {
       sectionResults: components['schemas']['SyncSectionResult'][];
       changes: components['schemas']['SyncEntityChange'][];
-      /** @description Confirmed per-entity outcomes captured from the actual Arr writes (issue */
+      /** @description Confirmed per-entity outcomes captured from the actual Arr writes. */
       entityOutcomes: components['schemas']['SyncEntityOutcome'][];
     };
     SyncHistoryListResponse: {
@@ -4552,7 +4552,7 @@ export interface components {
       upgradeUntilScore: number;
       upgradeScoreIncrement: number;
     };
-    /** @description One row of the ceiling-derived quality ladder (issue #221). */
+    /** @description One row of the ceiling-derived quality ladder. */
     GoalQualityLadderItem: {
       name: string;
       /** @enum {string} */
@@ -4564,7 +4564,7 @@ export interface components {
       /** @description False when the row is not present/derivable for the target arr (left unchanged). */
       mapped: boolean;
     };
-    /** @description Ceiling-derived quality-ladder configuration (issue #221), always shown before persistence. A per-arr ceiling reshapes the shared quality_profile_qualities row set for every Arr that syncs the profile; sharedLadderNote surfaces that when the profile is sibling-compatible. */
+    /** @description Ceiling-derived quality-ladder configuration, always shown before persistence. A per-arr ceiling reshapes the shared quality_profile_qualities row set for every Arr that syncs the profile; sharedLadderNote surfaces that when the profile is sibling-compatible. */
     GoalQualityLadder: {
       ceiling: components['schemas']['GoalResolutionCeiling'];
       /** @description PCD quality name carrying the cutoff; null when no ladder change is derivable. */
@@ -4626,24 +4626,24 @@ export interface components {
     GoalApplyResponse: {
       plan: components['schemas']['GoalPlan'];
       binding: components['schemas']['GoalBinding'];
-      /** @description Authoritative sandbox config diff of the persisted ladder + scoring, captured before persist so it matches the preview diff for the same request (issue #221). */
+      /** @description Authoritative sandbox config diff of the persisted ladder + scoring, captured before persist so it matches the preview diff for the same request. */
       configDiff: components['schemas']['EntityConfigDiff'][];
-      /** @description The apply-journal row id for this apply (issue #236). */
+      /** @description The apply-journal row id for this apply. */
       applyId: number;
       applyStatus: components['schemas']['GoalApplyStatus'];
     };
     GoalBindingResponse: {
       binding: components['schemas']['GoalBinding'] | null;
-      /** @description The latest apply-journal outcome for this profile target, or null if none has been attempted. Surfaces a failed/pending apply — including a failure that never wrote a binding (issue #236). */
+      /** @description The latest apply-journal outcome for this profile target, or null if none has been attempted. Surfaces a failed/pending apply — including a failure that never wrote a binding. */
       applyStatus?: components['schemas']['GoalApplyStatus'] | null;
     };
-    /** @description The safe operator recovery action for a failed or pending Quality Goals apply (issue #236). */
+    /** @description The safe operator recovery action for a failed or pending Quality Goals apply. */
     GoalRecoveryAction: {
       /** @enum {string} */
       action: 'none' | 'reconcile';
       endpoint?: string | null;
     };
-    /** @description Durable outcome of a Quality Goals apply/reconcile attempt (issue #236). Reports whether scoring changed, the binding's terminal state, and the safe recovery action, so a partial write is never unreported. */
+    /** @description Durable outcome of a Quality Goals apply/reconcile attempt. Reports whether scoring changed, the binding's terminal state, and the safe recovery action, so a partial write is never unreported. */
     GoalApplyStatus: {
       applyId: number;
       /** @enum {string} */
@@ -4659,7 +4659,7 @@ export interface components {
       settledAt?: string | null;
       recovery: components['schemas']['GoalRecoveryAction'];
     };
-    /** @description Structured failure body for a Quality Goals apply/reconcile (issue #236). `message` mirrors ErrorResponse's human text (the UI failure reader falls back to `error`), and `applyStatus` carries the reported outcome + recovery action. */
+    /** @description Structured failure body for a Quality Goals apply/reconcile. `message` mirrors ErrorResponse's human text (the UI failure reader falls back to `error`), and `applyStatus` carries the reported outcome + recovery action. */
     GoalApplyFailure: {
       /** @description Human-readable failure text. For internal (5xx) failures this is a fixed, user-safe message and `code` is set; raw detail is logged server-side only. */
       message: string;
@@ -4670,7 +4670,7 @@ export interface components {
       code?: 'goal_apply_failed';
       applyStatus: components['schemas']['GoalApplyStatus'];
     };
-    /** @description Recover a partial or pending Quality Goals apply by re-driving the recorded intent (#236). */
+    /** @description Recover a partial or pending Quality Goals apply by re-driving the recorded intent. */
     GoalReconcileRequest: {
       databaseId: number;
       /** @enum {string} */
@@ -11933,7 +11933,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'] | components['schemas']['GoalApplyFailure'];
         };
       };
-      /** @description Scoring or binding write failed. Returns the reported outcome (whether scoring changed) and a safe reconcile recovery action — never a silent partial write (issue #236). */
+      /** @description Scoring or binding write failed. Returns the reported outcome (whether scoring changed) and a safe reconcile recovery action — never a silent partial write. */
       500: {
         headers: {
           [name: string]: unknown;

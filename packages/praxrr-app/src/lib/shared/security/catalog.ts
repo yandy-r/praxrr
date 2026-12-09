@@ -36,7 +36,7 @@ export const CHECK_CATALOG: readonly CheckMeta[] = [
   {
     id: 'log_redaction',
     label: 'Log redaction',
-    description: 'A runtime self-check that secrets are stripped from logs before they are written (issue #8).',
+    description: 'A runtime self-check that secrets are stripped from logs before they are written.',
   },
   {
     id: 'proxy_trust',

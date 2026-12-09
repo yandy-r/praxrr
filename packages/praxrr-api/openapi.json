@@ -3091,7 +3091,7 @@
       "get": {
         "operationId": "previewSnapshotRollback",
         "summary": "Preview restoring a PCD snapshot",
-        "description": "Read-only, PCD-to-PCD preview of exactly what restoring this snapshot would change in\nthe PCD desired state (issue #16). Does not contact any Arr instance. The returned\ncurrentStateHash is the from-state value-guard required by the execute endpoint.\n",
+        "description": "Read-only, PCD-to-PCD preview of exactly what restoring this snapshot would change in\nthe PCD desired state. Does not contact any Arr instance. The returned\ncurrentStateHash is the from-state value-guard required by the execute endpoint.\n",
         "tags": ["PCD Snapshots"],
         "parameters": [
           {
@@ -3161,7 +3161,7 @@
       "post": {
         "operationId": "executeSnapshotRollback",
         "summary": "Execute a PCD point-in-time restore",
-        "description": "Restores PCD state to this snapshot by rewinding the append-only op log (issue #16).\nNo op rows are deleted; a durable pre-rollback snapshot is captured first. The body's\nexpectedCurrentStateHash (from the preview) guards against an apply-after-change race —\na mismatch returns 422 and the caller must regenerate the preview.\n",
+        "description": "Restores PCD state to this snapshot by rewinding the append-only op log.\nNo op rows are deleted; a durable pre-rollback snapshot is captured first. The body's\nexpectedCurrentStateHash (from the preview) guards against an apply-after-change race —\na mismatch returns 422 and the caller must regenerate the preview.\n",
         "tags": ["PCD Snapshots"],
         "parameters": [
           {
@@ -6132,7 +6132,7 @@
             }
           },
           "500": {
-            "description": "Scoring or binding write failed. Returns the reported outcome (whether scoring changed) and a safe reconcile recovery action — never a silent partial write (issue #236).",
+            "description": "Scoring or binding write failed. Returns the reported outcome (whether scoring changed) and a safe reconcile recovery action — never a silent partial write.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6148,7 +6148,7 @@
       "get": {
         "operationId": "getGoalApplyStatus",
         "summary": "Get the latest apply outcome for a quality profile",
-        "description": "Returns the most recent apply-journal outcome for a profile target, or `null` if none has been\nattempted. Out-of-band recovery surface that reports a failed or pending apply even when it never\nwrote a binding (which the binding endpoint cannot surface) — issue #236.\n",
+        "description": "Returns the most recent apply-journal outcome for a profile target, or `null` if none has been\nattempted. Out-of-band recovery surface that reports a failed or pending apply even when it never\nwrote a binding (which the binding endpoint cannot surface).\n",
         "tags": ["Quality Goals"],
         "parameters": [
           {
@@ -10871,7 +10871,7 @@
       },
       "SyncPreviewApplyResponse": {
         "type": "object",
-        "description": "Result of executing the preview's selected sections through the normal sync job\npath. `results` describes the aggregate job/run outcome; `outcomes` carries the\nconfirmed, per-entity terminal results captured from the ACTUAL Arr writes\n(issue #232) — these, not the planned preview changes, are execution proof.\n",
+        "description": "Result of executing the preview's selected sections through the normal sync job\npath. `results` describes the aggregate job/run outcome; `outcomes` carries the\nconfirmed, per-entity terminal results captured from the ACTUAL Arr writes — these,\nnot the planned preview changes, are execution proof.\n",
         "required": ["success", "results", "staleWarning", "outcomes", "syncHistoryId"],
         "properties": {
           "success": {
@@ -11137,7 +11137,7 @@
       },
       "SyncEntityOutcome": {
         "type": "object",
-        "description": "A confirmed, per-entity terminal outcome captured from an actual Arr write\n(issue #232). Exactly one is produced per attempted entity. Unlike the preview\nEntityChange (planned intent), `status` proves what the Arr instance actually did.\n",
+        "description": "A confirmed, per-entity terminal outcome captured from an actual Arr write. Exactly one\nis produced per attempted entity. Unlike the preview\nEntityChange (planned intent), `status` proves what the Arr instance actually did.\n",
         "required": ["section", "arrType", "entityType", "name", "action", "status", "remoteId", "reason"],
         "properties": {
           "section": {
@@ -12426,7 +12426,7 @@
           "entityOutcomeCount": {
             "type": "integer",
             "minimum": 0,
-            "description": "Number of confirmed per-entity outcomes captured from the actual Arr writes (issue"
+            "description": "Number of confirmed per-entity outcomes captured from the actual Arr writes."
           },
           "previewId": {
             "oneOf": [
@@ -12537,7 +12537,7 @@
               },
               "entityOutcomes": {
                 "type": "array",
-                "description": "Confirmed per-entity outcomes captured from the actual Arr writes (issue",
+                "description": "Confirmed per-entity outcomes captured from the actual Arr writes.",
                 "items": {
                   "$ref": "#/components/schemas/SyncEntityOutcome"
                 }
@@ -14426,7 +14426,7 @@
       },
       "GoalQualityLadderItem": {
         "type": "object",
-        "description": "One row of the ceiling-derived quality ladder (issue #221).",
+        "description": "One row of the ceiling-derived quality ladder.",
         "required": ["name", "type", "enabled", "upgradeUntil", "position", "resolution", "mapped"],
         "properties": {
           "name": {
@@ -14463,7 +14463,7 @@
       },
       "GoalQualityLadder": {
         "type": "object",
-        "description": "Ceiling-derived quality-ladder configuration (issue #221), always shown before persistence. A per-arr ceiling reshapes the shared quality_profile_qualities row set for every Arr that syncs the profile; sharedLadderNote surfaces that when the profile is sibling-compatible.",
+        "description": "Ceiling-derived quality-ladder configuration, always shown before persistence. A per-arr ceiling reshapes the shared quality_profile_qualities row set for every Arr that syncs the profile; sharedLadderNote surfaces that when the profile is sibling-compatible.",
         "required": ["ceiling", "cutoff", "items", "reshapesSiblingArrs", "sharedLadderNote"],
         "properties": {
           "ceiling": {
@@ -14631,14 +14631,14 @@
           },
           "configDiff": {
             "type": "array",
-            "description": "Authoritative sandbox config diff of the persisted ladder + scoring, captured before persist so it matches the preview diff for the same request (issue #221).",
+            "description": "Authoritative sandbox config diff of the persisted ladder + scoring, captured before persist so it matches the preview diff for the same request.",
             "items": {
               "$ref": "#/components/schemas/EntityConfigDiff"
             }
           },
           "applyId": {
             "type": "integer",
-            "description": "The apply-journal row id for this apply (issue #236)."
+            "description": "The apply-journal row id for this apply."
           },
           "applyStatus": {
             "$ref": "#/components/schemas/GoalApplyStatus"
@@ -14660,7 +14660,7 @@
             ]
           },
           "applyStatus": {
-            "description": "The latest apply-journal outcome for this profile target, or null if none has been attempted. Surfaces a failed/pending apply — including a failure that never wrote a binding (issue #236).",
+            "description": "The latest apply-journal outcome for this profile target, or null if none has been attempted. Surfaces a failed/pending apply — including a failure that never wrote a binding.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/GoalApplyStatus"
@@ -14674,7 +14674,7 @@
       },
       "GoalRecoveryAction": {
         "type": "object",
-        "description": "The safe operator recovery action for a failed or pending Quality Goals apply (issue #236).",
+        "description": "The safe operator recovery action for a failed or pending Quality Goals apply.",
         "required": ["action"],
         "properties": {
           "action": {
@@ -14695,7 +14695,7 @@
       },
       "GoalApplyStatus": {
         "type": "object",
-        "description": "Durable outcome of a Quality Goals apply/reconcile attempt (issue #236). Reports whether scoring changed, the binding's terminal state, and the safe recovery action, so a partial write is never unreported.",
+        "description": "Durable outcome of a Quality Goals apply/reconcile attempt. Reports whether scoring changed, the binding's terminal state, and the safe recovery action, so a partial write is never unreported.",
         "required": ["applyId", "status", "scoringChanged", "bindingStatus", "recovery", "startedAt"],
         "properties": {
           "applyId": {
@@ -14756,7 +14756,7 @@
       },
       "GoalApplyFailure": {
         "type": "object",
-        "description": "Structured failure body for a Quality Goals apply/reconcile (issue #236). `message` mirrors ErrorResponse's human text (the UI failure reader falls back to `error`), and `applyStatus` carries the reported outcome + recovery action.",
+        "description": "Structured failure body for a Quality Goals apply/reconcile. `message` mirrors ErrorResponse's human text (the UI failure reader falls back to `error`), and `applyStatus` carries the reported outcome + recovery action.",
         "required": ["message", "applyStatus"],
         "properties": {
           "message": {
@@ -14775,7 +14775,7 @@
       },
       "GoalReconcileRequest": {
         "type": "object",
-        "description": "Recover a partial or pending Quality Goals apply by re-driving the recorded intent (#236).",
+        "description": "Recover a partial or pending Quality Goals apply by re-driving the recorded intent.",
         "required": ["databaseId", "arrType", "profileName", "expectedEngineVersion"],
         "properties": {
           "databaseId": {
