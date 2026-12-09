@@ -36,7 +36,12 @@ export function isRepoOpNumberSequence(sequence: number): boolean {
  * has used so far, because the app DB used to read sequences truncated to 32 bits, which made the
  * 4e9 band negative. Shifting the band explicitly keeps that order without the wraparound, which
  * turned positive (and collided with op numbers) past ~29.5k entities.
+ *
+ * A negative stored sequence can only be a YAML row written back from a 32-bit read (an import
+ * rollback before full-width reads restored the wrapped value). Repo op numbers and ids are
+ * positive, so unwrap it into its place in the band until the next import refreshes the row.
  */
 export function replayOrderForSequence(sequence: number): number {
+  if (sequence < 0) return sequence + 2 ** 32 - YAML_REPLAY_SHIFT;
   return sequence >= YAML_SEQUENCE_BASE ? sequence - YAML_REPLAY_SHIFT : sequence;
 }

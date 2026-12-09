@@ -68,3 +68,13 @@ Deno.test(
     assertEquals(replayOrderForSequence(YAML_SEQUENCE_BASE - 1), YAML_SEQUENCE_BASE - 1);
   }
 );
+
+Deno.test('replayOrderForSequence unwraps legacy 32-bit YAML sequences into the same band order', () => {
+  const dependency = YAML_SEQUENCE_BASE + 1 * YAML_SEQUENCE_STRIDE;
+  const dependent = YAML_SEQUENCE_BASE + 2 * YAML_SEQUENCE_STRIDE;
+  // An import rollback before full-width reads stored the dependency's wrapped value.
+  const wrappedDependency = dependency - 2 ** 32;
+
+  assertEquals(replayOrderForSequence(wrappedDependency), replayOrderForSequence(dependency));
+  assert(replayOrderForSequence(wrappedDependency) < replayOrderForSequence(dependent));
+});
