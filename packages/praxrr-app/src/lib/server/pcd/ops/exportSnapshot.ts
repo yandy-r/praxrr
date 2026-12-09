@@ -1,4 +1,5 @@
 import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
+import { replayOrderForSequence } from './sequenceBands.ts';
 import { ENTITY_TYPES, type EntityType } from '#shared/pcd/portable.ts';
 import { PCDCache } from '../database/cache.ts';
 import type { PCDCache as PCDCacheType } from '#pcd/index.ts';
@@ -105,6 +106,6 @@ export function loadOpMetadatas(databaseId: number, ids: ReadonlySet<number>): A
   return pcdOpsQueries
     .listByDatabaseAndOrigin(databaseId, 'base')
     .filter((op) => ids.has(op.id))
-    .sort((a, b) => (a.sequence ?? a.id) - (b.sequence ?? b.id))
+    .sort((a, b) => replayOrderForSequence(a.sequence ?? a.id) - replayOrderForSequence(b.sequence ?? b.id))
     .map((op) => parseOpMetadata(op.metadata));
 }

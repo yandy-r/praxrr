@@ -2,6 +2,7 @@ import { assert, assertEquals } from '@std/assert';
 import {
   canonicalRecordForRow,
   computeStateFingerprint,
+  legacySequenceField,
   sha256Hex,
   type FingerprintOpRow,
 } from '#pcd/snapshots/fingerprint.ts';
@@ -113,4 +114,17 @@ Deno.test('fingerprint: order matters and content changes flip the hash', async 
   const mutated = await computeStateFingerprint([row({ id: 1, content_hash: 'different' }), row({ id: 2 })], {});
   assert(a !== reordered, 'reordering rows must change the fingerprint');
   assert(a !== mutated, 'mutating a row content_hash must change the fingerprint');
+});
+
+Deno.test('fingerprint: sequence keeps its legacy 32-bit encoding so pre-int64 snapshots verify', async () => {
+  // Before the app DB read INTEGER columns at full width, a stored 4_000_000_000 read back as
+  // -294967296 and that is what every existing snapshot hashed.
+  assertEquals(legacySequenceField(4_000_000_000), '-294967296');
+  assertEquals(legacySequenceField(4_000_010_002), String(4_000_010_002 - 2 ** 32));
+  assertEquals(legacySequenceField(12), '12');
+  assertEquals(legacySequenceField(-5), '-5');
+  assertEquals(legacySequenceField(null), '');
+
+  const record = await canonicalRecordForRow(row({ id: 3, origin: 'base', sequence: 4_000_000_000 }), false);
+  assertEquals(record, '3|base|-294967296|published|local|hash-3');
 });

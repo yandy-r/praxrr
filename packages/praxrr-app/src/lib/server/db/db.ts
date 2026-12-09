@@ -76,8 +76,11 @@ class DatabaseManager {
         });
       }
 
-      // Open database connection
-      this.db = new Database(config.paths.database);
+      // Open database connection. int64 reads INTEGER columns at full width: without it the driver
+      // keeps only the low 32 bits, so pcd_ops.sequence values in the YAML entity band (4e9+) came
+      // back negative and sorted ahead of exported ops. Values within Number.MAX_SAFE_INTEGER still
+      // read as numbers; only larger ones come back as bigint.
+      this.db = new Database(config.paths.database, { int64: true });
 
       // Enable foreign keys
       this.db.exec('PRAGMA foreign_keys = ON');

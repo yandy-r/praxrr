@@ -1,4 +1,5 @@
 import { logger } from '#logger/logger.ts';
+import { YAML_SEQUENCE_BASE, YAML_SEQUENCE_STRIDE } from './sequenceBands.ts';
 import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
 import { withOpCreationRecorder, type CreatedOpRecord } from '#db/opCreationRecorder.ts';
 import { disableDatabaseInstance } from '#db/queries/databaseInstances.ts';
@@ -77,10 +78,8 @@ const ENTITY_TABLE_BY_STABLE_KEY = {
   delay_profile_name: 'delay_profiles',
 } as const;
 const ENTITY_KEY_SEPARATOR = '::';
-// Entity ops are emitted as synthetic SQL ops and occupy a later sequence band.
-export const YAML_SEQUENCE_BASE = 4_000_000_000;
-// Keep YAML entity filenames and op ordering deterministic even when entity counts are large.
-export const YAML_SEQUENCE_STRIDE = 10_000;
+// Entity ops are emitted as synthetic SQL ops and occupy a later sequence band (see sequenceBands.ts).
+export { YAML_SEQUENCE_BASE, YAML_SEQUENCE_STRIDE } from './sequenceBands.ts';
 
 type SourceConflictRef = string;
 
