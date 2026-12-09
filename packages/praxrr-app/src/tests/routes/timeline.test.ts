@@ -355,6 +355,22 @@ migratedTest('POST /timeline/annotations: 401 unauthenticated, 201 with author, 
   assertEquals(bypassNote.authorName, null);
 });
 
+migratedTest('POST /timeline/annotations: API-token principal (id 0) stores a null author id, not a 500', async () => {
+  const inst = seedInstance();
+  const sid = seedSync(inst, '2026-07-09T09:00:00.000Z');
+
+  const res = await POST_NOTE(notePostEvent({ source: 'sync', eventId: sid, body: 'from api' }, 0));
+  assertEquals(res.status, 201);
+  const note = (await res.json()) as TimelineAnnotation;
+  assertEquals(note.authorUserId, null);
+  assertEquals(note.authorName, 'user-0');
+  assertEquals(note.body, 'from api');
+
+  // A null-author note stays editable only under authBypass, so the token cannot edit it afterwards.
+  const edit = await PATCH_NOTE(notePatchEvent(String(note.id), { body: 'edited' }, 0));
+  assertEquals(edit.status, 403);
+});
+
 migratedTest('POST /timeline/annotations: 400 bad body/source, 404 unknown event', async () => {
   const inst = seedInstance();
   const sid = seedSync(inst, '2026-07-09T09:00:00.000Z');
