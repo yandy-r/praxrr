@@ -1,23 +1,13 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { parse } from '@std/yaml';
-
-// Cache the parsed spec to avoid re-reading on every request
-let cachedSpec: unknown = null;
+// Bundled at build time: the compiled binary has no repo files on disk, and the multi-file
+// `docs/api/v1/openapi.yaml` has relative `$ref`s a client cannot resolve. `deno task bundle:api`
+// regenerates this single-file spec from the YAML sources.
+import bundledSpec from '../../../../../../praxrr-api/openapi.json' with { type: 'json' };
 
 /**
  * GET /api/v1/openapi.json
  *
- * Return the OpenAPI specification loaded from docs/api/v1/openapi.yaml.
- *
- * @returns {Promise<Response>} Cached JSON response containing the OpenAPI document.
- * @throws {Error} Throws if the YAML file cannot be read or parsed.
+ * Return the bundled, self-contained OpenAPI specification.
  */
-export const GET: RequestHandler = async () => {
-  if (!cachedSpec) {
-    const yamlContent = await Deno.readTextFile('docs/api/v1/openapi.yaml');
-    cachedSpec = parse(yamlContent);
-  }
-
-  return json(cachedSpec);
-};
+export const GET: RequestHandler = () => json(bundledSpec);
