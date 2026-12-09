@@ -525,3 +525,33 @@ Deno.test('API-token principal (user id 0) gets non-persisted defaults and never
     restoreAll(restores);
   }
 });
+
+function asAuthBypass<T extends GetEvent | PatchEvent>(event: T): T {
+  event.locals = {
+    user: null,
+    session: null,
+    authBypass: true,
+    principal: { kind: 'bypass', scopes: API_TOKEN_SCOPES },
+  };
+  return event;
+}
+
+Deno.test('AUTH=off bypass principal (no user) gets non-persisted defaults instead of 401', async () => {
+  const restores: Restore[] = [];
+  const store = createInMemoryPreferenceStore(restores);
+
+  try {
+    const sectionKey = 'settings:security:sessions';
+
+    const read = await GET(asAuthBypass(buildGetRequest(sectionKey)));
+    assertEquals(read.status, 200);
+    assertEquals(await read.json(), { section_key: sectionKey, mode: 'basic', persisted: false, updated_at: null });
+
+    const write = await PATCH(asAuthBypass(buildPatchRequest(sectionKey, 'advanced')));
+    assertEquals(write.status, 200);
+    assertEquals(await write.json(), { section_key: sectionKey, mode: 'basic', persisted: false, updated_at: null });
+    assertEquals(store.size, 0);
+  } finally {
+    restoreAll(restores);
+  }
+});

@@ -41,7 +41,7 @@ const MAX_COUNTER_DELTA_PER_REQUEST = 100;
 const RATE_LIMIT_EXCEEDED_MESSAGE = 'Too many complexity tier updates in a short period. Please retry later.';
 
 export const GET: RequestHandler = async ({ locals, url }) => {
-  if (!locals.user) {
+  if (!locals.user && !locals.authBypass) {
     return json({ error: 'Unauthorized' } satisfies ErrorResponse, { status: 401 });
   }
 
@@ -59,7 +59,8 @@ export const GET: RequestHandler = async ({ locals, url }) => {
     return json({ error: error instanceof Error ? error.message : 'Invalid strict query parameter' }, { status: 400 });
   }
 
-  if (locals.user.id <= 0) {
+  // API-token (id 0) and auth-bypass (no user) principals have no users row to persist against.
+  if (!locals.user || locals.user.id <= 0) {
     return json(defaultTierRecord(sectionKey));
   }
 
@@ -90,7 +91,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 };
 
 export const PATCH: RequestHandler = async ({ locals, request }) => {
-  if (!locals.user) {
+  if (!locals.user && !locals.authBypass) {
     return json({ error: 'Unauthorized' } satisfies ErrorResponse, { status: 401 });
   }
 
@@ -112,7 +113,8 @@ export const PATCH: RequestHandler = async ({ locals, request }) => {
     return json({ error: error instanceof Error ? error.message : 'Invalid request body' }, { status: 400 });
   }
 
-  if (locals.user.id <= 0) {
+  // API-token (id 0) and auth-bypass (no user) principals have no users row to persist against.
+  if (!locals.user || locals.user.id <= 0) {
     return json(defaultTierRecord(parsed.sectionKey));
   }
 

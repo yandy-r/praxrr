@@ -62,10 +62,30 @@ export function resolveRootLayoutData({
     return { version };
   }
 
+  const navShell = attachNavBadges(resolveNavShell({ user: resolvedUser }));
+
   return {
     version,
-    navShell: attachNavBadges(resolveNavShell({ user: resolvedUser })),
+    navShell: user ? navShell : withoutLogout(navShell),
     setupChecklist: resolveSetupChecklist(pathname),
     recentsBackend: user && user.id > 0 ? 'api' : 'local',
+  };
+}
+
+const LOGOUT_HREF = '/auth/logout';
+
+/**
+ * Drop Log Out for auth-bypass requests (AUTH=off, or AUTH=local from a local address). They carry
+ * no Praxrr session, so `/auth/logout` has nothing to end: the upstream auth proxy owns sign-out.
+ */
+function withoutLogout(navShell: NavShell): NavShell {
+  return {
+    ...navShell,
+    groups: navShell.groups.map((group) => ({
+      ...group,
+      items: group.items
+        .filter((item) => item.href !== LOGOUT_HREF)
+        .map((item) => ({ ...item, children: item.children.filter((child) => child.href !== LOGOUT_HREF) })),
+    })),
   };
 }
