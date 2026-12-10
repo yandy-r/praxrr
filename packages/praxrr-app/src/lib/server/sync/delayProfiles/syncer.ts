@@ -12,65 +12,18 @@ import { sanitizeArrWriteError } from '../sanitizeArrWriteError.ts';
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { getCache } from '#pcd/index.ts';
 import { getByName as getDelayProfileByName } from '#pcd/entities/delayProfiles/index.ts';
-import type { DelayProfilesRow } from '#shared/pcd/display.ts';
 import type { ArrDelayProfile } from '#arr/types.ts';
 import { LidarrClient } from '#arr/clients/lidarr.ts';
 import { RadarrClient } from '#arr/clients/radarr.ts';
 import { SonarrClient } from '#arr/clients/sonarr.ts';
-import type { DelayProfilesPreview, SyncPreviewPreparedExecutionContext } from '../preview/types.ts';
+import type { DelayProfilesPreview } from '../preview/types.ts';
 import { logger } from '#logger/logger.ts';
 import { diffSingletonEntity } from '../preview/sectionDiffs.ts';
 import { parseNamedProfilePreviewConfig } from '../preview/sectionConfigs.ts';
 import { getUnsupportedSyncSectionReason, isSyncSectionSupported, type SyncArrType } from '../mappings.ts';
-
-type DelayProfileTargetResolution =
-  | {
-      arrType: 'radarr' | 'sonarr';
-      strategy: 'fixed-default-id';
-      requestedId: 1;
-      selectedId: number;
-    }
-  | {
-      arrType: 'lidarr';
-      strategy: 'untagged-lowest-order';
-      selectedId: number;
-      candidates: Array<{
-        id: number;
-        order: number;
-        tags: number[];
-      }>;
-    }
-  | {
-      arrType: 'lidarr';
-      strategy: 'fixed-default-id-fallback';
-      requestedId: 1;
-      selectedId: number;
-      candidates: [];
-    };
-
-interface ResolvedDelayProfileTarget {
-  profile: ArrDelayProfile;
-  resolution: DelayProfileTargetResolution;
-}
-
-interface DelayProfilePreparedExecutionContext extends SyncPreviewPreparedExecutionContext {
-  readonly section: 'delayProfiles';
-  readonly config: {
-    readonly databaseId: number;
-    readonly profileName: string;
-  };
-  readonly desired: ArrDelayProfile;
-  readonly materialPlan: {
-    readonly arrType: SyncArrType;
-    readonly profileName: string;
-    readonly targetProfileId: number;
-    readonly targetResolution: DelayProfileTargetResolution;
-  };
-  readonly currentGuards: {
-    readonly targetProfile: ArrDelayProfile;
-    readonly targetResolution: DelayProfileTargetResolution;
-  };
-}
+import type { DelayProfilePreparedExecutionContext, ResolvedDelayProfileTarget } from './preparedContext.ts';
+import { transform } from './payload.ts';
+import { selectLidarrTargetProfile, toDeterministicLidarrCandidates } from './helpers.ts';
 
 export class DelayProfileSyncer extends BaseSyncer {
   protected get syncType(): string {
@@ -199,7 +152,7 @@ export class DelayProfileSyncer extends BaseSyncer {
         );
       }
 
-      const transformed = this.transform(profile);
+      const transformed = transform(profile);
       this.recordPreviewEvidence('delayProfiles', 'pcd', 'transformedDesiredProfile', transformed);
 
       const payload = {
@@ -274,8 +227,8 @@ export class DelayProfileSyncer extends BaseSyncer {
       }
 
       const profiles = await this.client.getDelayProfiles();
-      const candidates = this.toDeterministicLidarrCandidates(profiles);
-      const profile = this.selectLidarrTargetProfile(profiles);
+      const candidates = toDeterministicLidarrCandidates(profiles);
+      const profile = selectLidarrTargetProfile(profiles);
       if (profile) {
         return {
           profile,
@@ -438,7 +391,7 @@ export class DelayProfileSyncer extends BaseSyncer {
 
     const targetProfile = await this.resolveTargetDelayProfile();
     const profileId = targetProfile?.id ?? 1;
-    const transformed = this.transform(profile);
+    const transformed = transform(profile);
     await logger.debug(`Syncing "${profile.name}" delay profile`, {
       source: 'Sync:DelayProfile',
       meta: {
@@ -511,30 +464,7 @@ export class DelayProfileSyncer extends BaseSyncer {
       return null;
     }
 
-    return this.selectLidarrTargetProfile(await this.client.getDelayProfiles());
-  }
-
-  private selectLidarrTargetProfile(profiles: ArrDelayProfile[]): ArrDelayProfile | null {
-    if (profiles.length === 0) {
-      return null;
-    }
-
-    const untaggedProfiles = profiles.filter((profile) => !Array.isArray(profile.tags) || profile.tags.length === 0);
-    const candidates = untaggedProfiles.length > 0 ? untaggedProfiles : profiles;
-
-    return candidates.reduce((winner, current) => (current.order < winner.order ? current : winner));
-  }
-
-  private toDeterministicLidarrCandidates(
-    profiles: ArrDelayProfile[]
-  ): Array<{ id: number; order: number; tags: number[] }> {
-    return profiles
-      .map((profile) => ({
-        id: profile.id,
-        order: profile.order,
-        tags: Array.isArray(profile.tags) ? [...profile.tags].sort((left, right) => left - right) : [],
-      }))
-      .sort((left, right) => left.id - right.id);
+    return selectLidarrTargetProfile(await this.client.getDelayProfiles());
   }
 
   private getPreparedDelayProfileExecution(): Readonly<DelayProfilePreparedExecutionContext> | null {
@@ -554,49 +484,6 @@ export class DelayProfileSyncer extends BaseSyncer {
     }
 
     return context;
-  }
-
-  private transform(profile: DelayProfilesRow): ArrDelayProfile {
-    let enableUsenet = true;
-    let enableTorrent = true;
-    let preferredProtocol = 'usenet';
-
-    switch (profile.preferred_protocol) {
-      case 'prefer_usenet':
-        enableUsenet = true;
-        enableTorrent = true;
-        preferredProtocol = 'usenet';
-        break;
-      case 'prefer_torrent':
-        enableUsenet = true;
-        enableTorrent = true;
-        preferredProtocol = 'torrent';
-        break;
-      case 'only_usenet':
-        enableUsenet = true;
-        enableTorrent = false;
-        preferredProtocol = 'usenet';
-        break;
-      case 'only_torrent':
-        enableUsenet = false;
-        enableTorrent = true;
-        preferredProtocol = 'torrent';
-        break;
-    }
-
-    return {
-      id: 1,
-      enableUsenet,
-      enableTorrent,
-      preferredProtocol,
-      usenetDelay: profile.usenet_delay ?? 0,
-      torrentDelay: profile.torrent_delay ?? 0,
-      bypassIfHighestQuality: profile.bypass_if_highest_quality,
-      bypassIfAboveCustomFormatScore: profile.bypass_if_above_custom_format_score,
-      minimumCustomFormatScore: profile.minimum_custom_format_score ?? 0,
-      order: 2147483647, // Default profile order
-      tags: [], // Default profile must have empty tags
-    };
   }
 
   // Base class abstract methods - not used since we override sync()
