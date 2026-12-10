@@ -10,6 +10,7 @@ import { appInfoQueries } from '#db/queries/appInfo.ts';
 import { getCache } from '#pcd/index.ts';
 import { config } from '#config';
 import { logger } from '#logger/logger.ts';
+import { parseLogFileName } from '#logger/rotation.ts';
 import { checkArrInstances, checkParser, checkPlugins } from '#server/health/dependencies.ts';
 
 type ComponentStatus = components['schemas']['HealthResponse']['status'];
@@ -274,18 +275,16 @@ async function checkLogs(verbose: boolean) {
     let oldestLog: string | null = null;
     let newestLog: string | null = null;
 
-    const logDateRegex = /^(\d{4}-\d{2}-\d{2})\.log$/;
-
     try {
       for await (const entry of Deno.readDir(logPath)) {
         if (entry.isFile) {
-          const match = entry.name.match(logDateRegex);
-          if (match) {
+          const parsed = parseLogFileName(entry.name);
+          if (parsed) {
             fileCount++;
             const stat = await Deno.stat(`${logPath}/${entry.name}`);
             totalSizeBytes += stat.size;
 
-            const dateStr = match[1];
+            const dateStr = parsed.date;
             if (!oldestLog || dateStr < oldestLog) {
               oldestLog = dateStr;
             }

@@ -5,6 +5,7 @@
 import { parseTrustedOrigins, parseTrustedProxy, type TrustedProxyConfig } from '#shared/security/index.ts';
 import { parseOidcAllowlist, type OidcAllowlistPolicy } from '#auth/oidcAllowlist.ts';
 import type { CookieSecureMode } from '#shared/security/types.ts';
+import { logRotationLimitsFromMb, type LogRotationLimits } from '#logger/rotation.ts';
 
 export type AuthMode = 'on' | 'local' | 'off' | 'oidc';
 
@@ -34,6 +35,8 @@ class Config {
   public readonly syncMaxConcurrency: number | null;
   /** Max Arr instances checked concurrently within a drift sweep chunk (null = built-in default). */
   public readonly driftMaxConcurrency: number | null;
+  /** File-log rotation limits from PRAXRR_LOG_MAX_FILE_SIZE_MB / _MAX_FILES / _MAX_TOTAL_SIZE_MB. */
+  public readonly logRotation: LogRotationLimits;
   public readonly oidc: {
     discoveryUrl: string | null;
     clientId: string | null;
@@ -97,6 +100,11 @@ class Config {
     this.pullOnStartMaxConcurrency = Config.parsePositiveIntEnv('PULL_ON_START_MAX_CONCURRENCY');
     this.pullOnStartTimeoutMs = Config.parsePositiveIntEnv('PULL_ON_START_TIMEOUT_MS');
     this.syncMaxConcurrency = Config.parsePositiveIntEnv('SYNC_MAX_CONCURRENCY');
+    this.logRotation = logRotationLimitsFromMb({
+      maxFileSizeMb: Config.parsePositiveIntEnv('PRAXRR_LOG_MAX_FILE_SIZE_MB'),
+      maxFiles: Config.parsePositiveIntEnv('PRAXRR_LOG_MAX_FILES'),
+      maxTotalSizeMb: Config.parsePositiveIntEnv('PRAXRR_LOG_MAX_TOTAL_SIZE_MB'),
+    });
     this.driftMaxConcurrency = Config.parsePositiveIntEnv('DRIFT_MAX_CONCURRENCY');
 
     // OIDC configuration (only used when AUTH=oidc)

@@ -1,6 +1,6 @@
 /**
  * Logger with console and file output
- * Supports configurable settings and daily rotation
+ * Supports configurable settings, daily files, size-based rotation, and bounded retention
  * Can run independently with provided config or use system defaults
  */
 
@@ -9,9 +9,22 @@ import { colors } from './colors.ts';
 import { logSettings } from './settings.ts';
 import { sanitizeLogMeta } from './sanitizer.ts';
 import type { LogEntry, LoggerConfig, LogLevel, LogOptions } from './types.ts';
+import {
+  DEFAULT_LOG_RETENTION_DAYS,
+  DEFAULT_LOG_ROTATION_LIMITS,
+  logFileName,
+  pruneLogFiles,
+  resolveActiveSegment,
+} from './rotation.ts';
+
+const encoder = new TextEncoder();
 
 class Logger {
   private config: Required<LoggerConfig>;
+  /** Active file state; reset when the UTC day changes. */
+  private activeDate: string | null = null;
+  private activeSegment = 0;
+  private activeBytes = 0;
 
   constructor(config?: LoggerConfig) {
     // Use provided config or sensible defaults
@@ -21,6 +34,7 @@ class Logger {
       fileLogging: config?.fileLogging ?? true,
       consoleLogging: config?.consoleLogging ?? true,
       minLevel: config?.minLevel ?? 'INFO',
+      rotation: config?.rotation ?? DEFAULT_LOG_ROTATION_LIMITS,
     };
   }
 
@@ -43,12 +57,70 @@ class Logger {
     return `${colors.grey}${JSON.stringify(meta)}${colors.reset}`;
   }
 
+  private activePath(): string {
+    return `${this.config.logsDir}/${logFileName(this.activeDate!, this.activeSegment)}`;
+  }
+
   /**
-   * Get log file path with daily rotation (YYYY-MM-DD.log)
+   * Resolve the file the next `bytes` should go to: today's `YYYY-MM-DD.log`, or the next
+   * `YYYY-MM-DD.N.log` segment once the active file would pass the size cap. Retention is
+   * enforced whenever the active file changes (first write, new day, new segment).
    */
-  private getLogFilePath(): string {
+  private getLogFilePath(bytes: number): string {
     const date = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-    return `${this.config.logsDir}/${date}.log`;
+    const { maxFileBytes } = this.config.rotation;
+
+    if (date !== this.activeDate) {
+      const active = resolveActiveSegment(this.config.logsDir, date, maxFileBytes);
+      this.activeDate = date;
+      this.activeSegment = active.segment;
+      this.activeBytes = active.size;
+      this.enforceRetention();
+    } else if (this.activeBytes > 0 && this.activeBytes + bytes > maxFileBytes) {
+      this.activeSegment++;
+      this.activeBytes = 0;
+      this.enforceRetention();
+    }
+
+    return this.activePath();
+  }
+
+  /** Delete files outside the age/count/size policy, never the active file. */
+  private enforceRetention(): void {
+    try {
+      const retentionDays = logSettings.get().retention_days ?? DEFAULT_LOG_RETENTION_DAYS;
+      const result = pruneLogFiles(
+        this.config.logsDir,
+        { ...this.config.rotation, retentionDays },
+        { protectedPath: this.activePath() }
+      );
+      for (const { file, error } of result.errors) {
+        console.error(`Failed to delete rotated log file ${file}:`, error);
+      }
+    } catch {
+      // Logs directory missing or unreadable: nothing to prune yet.
+    }
+  }
+
+  /** Append one JSON line to the active log file, rotating first when needed. */
+  private writeEntry(entry: LogEntry): void {
+    const line = JSON.stringify(entry) + '\n';
+    const bytes = encoder.encode(line).length;
+
+    try {
+      // Ensure logs directory exists
+      try {
+        Deno.mkdirSync(this.config.logsDir, { recursive: true });
+      } catch {
+        // Directory may already exist.
+      }
+
+      Deno.writeTextFileSync(this.getLogFilePath(bytes), line, { append: true });
+      this.activeBytes += bytes;
+    } catch (error) {
+      // If file write fails, at least we have console output
+      console.error('Failed to write to log file:', error);
+    }
   }
 
   /**
@@ -127,23 +199,7 @@ class Logger {
         ...(sanitizedMeta ? { meta: sanitizedMeta } : {}),
       };
 
-      try {
-        const filePath = this.getLogFilePath();
-
-        // Ensure logs directory exists
-        try {
-          Deno.mkdirSync(this.config.logsDir, { recursive: true });
-        } catch {
-          // Directory may already exist.
-        }
-
-        Deno.writeTextFileSync(filePath, JSON.stringify(logEntry) + '\n', {
-          append: true,
-        });
-      } catch (error) {
-        // If file write fails, at least we have console output
-        console.error('Failed to write to log file:', error);
-      }
+      this.writeEntry(logEntry);
     }
   }
 
@@ -181,14 +237,7 @@ class Logger {
         meta: sanitizeLogMeta({ stack: error.stack }),
       };
 
-      try {
-        const filePath = this.getLogFilePath();
-        Deno.writeTextFileSync(filePath, JSON.stringify(traceEntry) + '\n', {
-          append: true,
-        });
-      } catch (writeError) {
-        console.error('Failed to write stack trace to log file:', writeError);
-      }
+      this.writeEntry(traceEntry);
     }
   }
 }
@@ -213,4 +262,5 @@ export const logger = new Logger({
   fileLogging: settings.file_logging === 1,
   consoleLogging: settings.console_logging === 1,
   minLevel: settings.min_level,
+  rotation: config.logRotation,
 });

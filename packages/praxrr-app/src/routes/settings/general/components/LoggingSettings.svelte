@@ -145,7 +145,8 @@
           required
         />
         <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-          Keep daily log files for 1-365 days. Logs are automatically rotated daily (YYYY-MM-DD.log format).
+          Keep log files for 1-365 days. Logs rotate daily (YYYY-MM-DD.log) and by size; file-count and total-size caps
+          are set with PRAXRR_LOG_* environment variables.
         </p>
       </div>
     </div>

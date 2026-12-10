@@ -2,6 +2,8 @@
  * Logger types and interfaces
  */
 
+import type { LogRotationLimits } from './rotation.ts';
+
 export type LogLevel = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
 
 export interface LogOptions {
@@ -34,4 +36,6 @@ export interface LoggerConfig {
   consoleLogging?: boolean;
   /** Minimum log level to output */
   minLevel?: LogLevel;
+  /** Size-rotation and retention limits (defaults: 10 MB per file, 10 files, 50 MB total) */
+  rotation?: LogRotationLimits;
 }
