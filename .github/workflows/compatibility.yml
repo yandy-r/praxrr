@@ -75,6 +75,7 @@ jobs:
               - 'scripts/e2e.ts'
               - 'scripts/stats.sh'
               - 'scripts/generate-pcd-types.ts'
+              - 'scripts/generate-pcd-types/**'
               - 'deno.json'
             parser_paths:
               - 'packages/praxrr-parser/**'
