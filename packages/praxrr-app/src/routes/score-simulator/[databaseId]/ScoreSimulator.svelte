@@ -1,15 +1,8 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount } from 'svelte';
   import { browser } from '$app/env';
   import { page } from '#stores/page.ts';
   import { uniqueId } from '#lib/client/utils/uniqueId.ts';
-  import { ChevronDown, Film, Link, RotateCcw, Shield, Tv } from 'lucide-svelte';
-  import Button from '#ui/button/Button.svelte';
-  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
-  import { focusOutside } from '#lib/client/utils/focusOutside.ts';
-  import Tabs from '#ui/navigation/tabs/Tabs.svelte';
-  import Dropdown from '#ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
   import DisclosureSection from '#ui/form/DisclosureSection.svelte';
   import { SS_ADVANCED_OPTIONS } from '#shared/disclosure/sectionKeys.ts';
   import { alertStore } from '#lib/client/alerts/store.ts';
@@ -18,33 +11,23 @@
     parseBatchTitles,
     buildRankingFromResults,
     buildComparisonResult,
-    createScoreOverrideEntry,
     resolveReleaseTypeForPresetCategory,
   } from './helpers';
   import type { ComparisonResult, RankedRelease, SimulatorProfileOption } from './helpers';
   import type { ScoreOverrideMap } from './helpers';
-  import ReleaseInput from './components/ReleaseInput.svelte';
-  import SimulationResults from './components/SimulationResults.svelte';
-  import ScoreBreakdown from './components/ScoreBreakdown.svelte';
-  import BatchInput from './components/BatchInput.svelte';
-  import PresetSelector from './components/PresetSelector.svelte';
-  import ProfileComparison from './components/ProfileComparison.svelte';
-  import ComparisonView from './components/ComparisonView.svelte';
-  import RankingTable from './components/RankingTable.svelte';
+  import SimulatorToolbar from './components/SimulatorToolbar.svelte';
+  import SingleSimulationPanel from './components/SingleSimulationPanel.svelte';
+  import BatchAdvancedPanel from './components/BatchAdvancedPanel.svelte';
   import { getRandomPresetTitleForCategory } from './presets';
   import type { PageData } from './$types';
-  import type { components } from '#api/v1.d.ts';
   import type { PresetCategory } from './helpers';
   import { copyShareLink, parseUrlState } from './urlState';
   import type { ShareLinkMode, SimulatorUrlState } from './urlState';
 
-  type SimulateScoreResponse = components['schemas']['SimulateScoreResponse'];
-  type SimulateProfileScore = components['schemas']['SimulateProfileScore'];
-  type ArrType = components['schemas']['SimulateScoreRequest']['arrType'];
+  import { SIMULATION_REQUEST_TIMEOUT_MS, generateReleaseId, resolveProfileLabel } from './simulatorUtils';
+  import type { ArrType, SimulateScoreResponse } from './simulatorUtils';
 
   export let data: PageData;
-
-  const SIMULATION_REQUEST_TIMEOUT_MS = 15000;
 
   let releaseTitle = '';
   let singleSampleCategory: PresetCategory = 'movie';
@@ -84,22 +67,9 @@
     value: profile.value ?? `pcd:${encodeURIComponent(profile.name)}`,
     displayName: profile.displayName ?? profile.name,
   }));
-  $: selectedProfileLabel =
-    selectedProfileName === null
-      ? null
-      : (qualityProfileOptions.find((profile) => profile.value === selectedProfileName)?.displayName ??
-        selectedProfileName);
-
-  $: comparisonProfileLabel =
-    comparisonProfileName === null
-      ? null
-      : (qualityProfileOptions.find((profile) => profile.value === comparisonProfileName)?.displayName ??
-        comparisonProfileName);
-  $: batchSelectedProfileLabel =
-    batchSelectedProfileName === null
-      ? null
-      : (qualityProfileOptions.find((profile) => profile.value === batchSelectedProfileName)?.displayName ??
-        batchSelectedProfileName);
+  $: selectedProfileLabel = resolveProfileLabel(qualityProfileOptions, selectedProfileName);
+  $: comparisonProfileLabel = resolveProfileLabel(qualityProfileOptions, comparisonProfileName);
+  $: batchSelectedProfileLabel = resolveProfileLabel(qualityProfileOptions, batchSelectedProfileName);
 
   $: selectedProfileScore = getSelectedProfileScore(singleSimulationResult, selectedProfileName);
   $: canClearMainSection =
@@ -466,14 +436,6 @@
     }
   }
 
-  function generateReleaseId(): string {
-    if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.randomUUID === 'function') {
-      return globalThis.crypto.randomUUID();
-    }
-
-    return `release-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  }
-
   function handleReleaseInput() {
     void simulateSingle();
   }
@@ -529,21 +491,6 @@
     batchPrimaryTriggerEl?.focus();
   }
 
-  async function toggleBatchPrimaryDropdown(event: MouseEvent) {
-    batchPrimaryProfileDropdownOpen = !batchPrimaryProfileDropdownOpen;
-    if (batchPrimaryProfileDropdownOpen && event.detail === 0) {
-      await tick();
-      document.getElementById(batchPrimaryDropdownId)?.querySelector<HTMLElement>('[role="option"]')?.focus();
-    }
-  }
-
-  function handleBatchPrimaryTriggerKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && batchPrimaryProfileDropdownOpen) {
-      event.preventDefault();
-      closeBatchPrimaryDropdown();
-    }
-  }
-
   function selectBatchPrimaryProfile(profileName: string | null) {
     batchSelectedProfileName = profileName;
     closeBatchPrimaryDropdown();
@@ -566,36 +513,6 @@
 
   function handleReleaseSelect(event: CustomEvent<{ id: string }>) {
     selectedReleaseId = event.detail.id;
-  }
-
-  function handleOverrideChange(cfName: string, score: number) {
-    const normalizedEntry = createScoreOverrideEntry(cfName, score);
-    if (!normalizedEntry) {
-      handleOverrideReset(cfName);
-      return;
-    }
-
-    scoreOverrides = {
-      ...scoreOverrides,
-      [normalizedEntry[0]]: normalizedEntry[1],
-    };
-  }
-
-  function handleOverrideReset(cfName: string) {
-    if (!Object.hasOwn(scoreOverrides, cfName)) {
-      return;
-    }
-
-    const { [cfName]: _removedOverride, ...remainingOverrides } = scoreOverrides;
-    scoreOverrides = remainingOverrides;
-  }
-
-  function handleOverrideResetAll() {
-    if (!hasActiveOverrides) {
-      return;
-    }
-
-    scoreOverrides = {};
   }
 
   function buildShareState(): SimulatorUrlState {
@@ -665,19 +582,7 @@
 </svelte:head>
 
 <div class="space-y-6 px-4 pt-4 pb-8 md:px-8">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <Tabs {tabs} responsive />
-    <div class="flex items-center gap-2">
-      <Button text="Copy Full Link" variant="secondary" size="xs" icon={Link} on:click={() => handleCopyLink('full')} />
-      <Button
-        text="Copy Safe Link"
-        variant="secondary"
-        size="xs"
-        icon={Shield}
-        on:click={() => handleCopyLink('safe')}
-      />
-    </div>
-  </div>
+  <SimulatorToolbar {tabs} onCopyLink={handleCopyLink} />
 
   <DisclosureSection
     sectionKey={SS_ADVANCED_OPTIONS}
@@ -687,200 +592,57 @@
     showAdvancedLabel="Show Advanced"
     hideAdvancedLabel="Hide Advanced"
   >
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_3fr]">
-      <div class="min-w-0 space-y-4">
-        <ReleaseInput
-          bind:title={releaseTitle}
-          bind:sampleCategory={singleSampleCategory}
-          bind:selectedProfileName
-          qualityProfiles={qualityProfileOptions}
-          isSimulating={isSimulatingSingle}
-          {parserAvailable}
-          canClear={canClearMainSection}
-          showQuickStart={showQuickStartPanel}
-          on:input={handleReleaseInput}
-          on:profileChange={handleProfileChange}
-          on:tryExampleRelease={handleTryExampleRelease}
-          on:clear={clearMainSection}
-        />
-        <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{singleSimulationStatus}</p>
-
-        {#if hasActiveOverrides}
-          <div
-            class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200"
-          >
-            <span>{overrideCount} What-if change{overrideCount > 1 ? 's' : ''} active.</span>
-            <span class="text-neutral-500">Overrides are temporary and will not be saved.</span>
-            <Button text="Reset All" variant="ghost" size="xs" icon={RotateCcw} on:click={handleOverrideResetAll} />
-          </div>
-        {/if}
-
-        <ScoreBreakdown
-          profileScore={selectedProfileScore}
-          overrides={scoreOverrides}
-          onOverrideChange={handleOverrideChange}
-          onOverrideReset={handleOverrideReset}
-          onOverrideResetAll={handleOverrideResetAll}
-        />
-
-        {#if comparisonResult && comparisonProfileLabel && selectedProfileLabel}
-          <ComparisonView
-            {comparisonResult}
-            profileALabel={selectedProfileLabel}
-            profileBLabel={comparisonProfileLabel}
-            overrides={scoreOverrides}
-          />
-        {/if}
-      </div>
-
-      <div class="min-w-0">
-        <SimulationResults
-          result={singleSimulationResult}
-          {selectedProfileName}
-          {selectedProfileLabel}
-          isSimulating={isSimulatingSingle}
-        />
-      </div>
-    </div>
+    <SingleSimulationPanel
+      bind:releaseTitle
+      bind:singleSampleCategory
+      bind:selectedProfileName
+      {qualityProfileOptions}
+      {isSimulatingSingle}
+      {parserAvailable}
+      {canClearMainSection}
+      {showQuickStartPanel}
+      {singleSimulationStatus}
+      {hasActiveOverrides}
+      {overrideCount}
+      {selectedProfileScore}
+      bind:scoreOverrides
+      {comparisonResult}
+      {comparisonProfileLabel}
+      {selectedProfileLabel}
+      {singleSimulationResult}
+      {handleReleaseInput}
+      {handleProfileChange}
+      {handleTryExampleRelease}
+      {clearMainSection}
+    />
 
     <svelte:fragment slot="advanced">
-      <div class="space-y-4">
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <BatchInput
-            bind:rawText={batchRawText}
-            isSimulating={isSimulatingBatch}
-            {parserAvailable}
-            canClear={canClearAdvancedSection}
-            on:batchSimulate={handleBatchSimulate}
-            on:clear={clearAdvancedSection}
-          />
-          <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{batchSimulationStatus}</p>
-
-          <div class="space-y-4">
-            <div class="space-y-1.5">
-              <p class="text-xs font-medium text-neutral-700 dark:text-neutral-300">Batch Media Type</p>
-              <div class="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  class="inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors {batchSampleCategory ===
-                  'movie'
-                    ? 'border-accent-500 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-900/30 dark:text-accent-200'
-                    : 'border-neutral-300 text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800'}"
-                  on:click={() => handleBatchMediaTypeChange('movie')}
-                >
-                  <Film size={14} />
-                  Movie
-                </button>
-                <button
-                  type="button"
-                  class="inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors {batchSampleCategory ===
-                  'series'
-                    ? 'border-accent-500 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-900/30 dark:text-accent-200'
-                    : 'border-neutral-300 text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800'}"
-                  on:click={() => handleBatchMediaTypeChange('series')}
-                >
-                  <Tv size={14} />
-                  Series
-                </button>
-                <button
-                  type="button"
-                  class="inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors {batchSampleCategory ===
-                  'anime'
-                    ? 'border-accent-500 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-900/30 dark:text-accent-200'
-                    : 'border-neutral-300 text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800'}"
-                  on:click={() => handleBatchMediaTypeChange('anime')}
-                >
-                  <Tv size={14} />
-                  Anime
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <p class="text-xs font-medium text-neutral-700 dark:text-neutral-300">Batch Primary Profile</p>
-              <div
-                class="relative"
-                use:clickOutside={() => (batchPrimaryProfileDropdownOpen = false)}
-                use:focusOutside={() => (batchPrimaryProfileDropdownOpen = false)}
-              >
-                <button
-                  type="button"
-                  class="inline-flex w-full items-center justify-between rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
-                  bind:this={batchPrimaryTriggerEl}
-                  aria-haspopup="listbox"
-                  aria-expanded={batchPrimaryProfileDropdownOpen}
-                  aria-controls={batchPrimaryDropdownId}
-                  on:click={toggleBatchPrimaryDropdown}
-                  on:keydown={handleBatchPrimaryTriggerKeydown}
-                >
-                  <span class={batchSelectedProfileName ? '' : 'text-neutral-400 dark:text-neutral-500'}>
-                    {batchSelectedProfileLabel ?? 'Select quality profile...'}
-                  </span>
-                  <ChevronDown size={14} class="text-neutral-500 dark:text-neutral-400" />
-                </button>
-
-                {#if batchPrimaryProfileDropdownOpen}
-                  <Dropdown
-                    id={batchPrimaryDropdownId}
-                    role="listbox"
-                    label="Batch primary profile"
-                    onClose={closeBatchPrimaryDropdown}
-                    position="left"
-                    minWidth="100%"
-                  >
-                    <div class="max-h-80 overflow-y-auto py-1">
-                      <DropdownItem
-                        label="No Profile"
-                        role="option"
-                        selected={batchSelectedProfileName === null}
-                        onSelect={() => selectBatchPrimaryProfile(null)}
-                      />
-                      {#each qualityProfileOptions as profile (profile.id)}
-                        <DropdownItem
-                          label={profile.displayName ?? profile.name}
-                          role="option"
-                          selected={batchSelectedProfileName === profile.value}
-                          onSelect={() => selectBatchPrimaryProfile(profile.value)}
-                        />
-                      {/each}
-                    </div>
-                  </Dropdown>
-                {/if}
-              </div>
-            </div>
-
-            <PresetSelector sampleCategory={batchSampleCategory} on:presetSelected={handlePresetSelected} />
-            <ProfileComparison
-              qualityProfiles={qualityProfileOptions}
-              primaryProfileName={batchSelectedProfileName}
-              bind:comparisonProfileName
-              on:comparisonProfileChange={handleComparisonProfileChange}
-            />
-          </div>
-        </div>
-        {#if batchSimulationResult || isSimulatingBatch}
-          <div
-            class="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
-          >
-            <div class="space-y-1">
-              <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Batch Results</h3>
-              <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                Ranked results for the release titles in the batch input.
-              </p>
-            </div>
-            <RankingTable
-              {rankedReleases}
-              comparisonActive={comparisonProfileName !== null}
-              isSimulating={isSimulatingBatch}
-              simulationResult={batchSimulationResult}
-              selectedProfileName={batchSelectedProfileName}
-              selectedProfileLabel={batchSelectedProfileLabel}
-              overrides={scoreOverrides}
-              on:releaseSelect={handleReleaseSelect}
-            />
-          </div>
-        {/if}
-      </div>
+      <BatchAdvancedPanel
+        bind:batchRawText
+        {isSimulatingBatch}
+        {parserAvailable}
+        {canClearAdvancedSection}
+        {batchSimulationStatus}
+        {batchSampleCategory}
+        {batchSelectedProfileName}
+        {batchSelectedProfileLabel}
+        bind:batchPrimaryProfileDropdownOpen
+        {batchPrimaryDropdownId}
+        bind:batchPrimaryTriggerEl
+        {qualityProfileOptions}
+        bind:comparisonProfileName
+        {batchSimulationResult}
+        {rankedReleases}
+        {scoreOverrides}
+        {handleBatchSimulate}
+        {clearAdvancedSection}
+        {handleBatchMediaTypeChange}
+        {closeBatchPrimaryDropdown}
+        {selectBatchPrimaryProfile}
+        {handlePresetSelected}
+        {handleComparisonProfileChange}
+        {handleReleaseSelect}
+      />
     </svelte:fragment>
   </DisclosureSection>
 </div>
