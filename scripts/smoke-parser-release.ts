@@ -1,7 +1,22 @@
 import { basename, validateLayout } from './smoke-parser-release/layout.ts';
-import { parseOptions } from './smoke-parser-release/options.ts';
+import { fail, parseOptions } from './smoke-parser-release/options.ts';
 import { smokeParser } from './smoke-parser-release/parser-smoke.ts';
 import { smokeAdjacentApp, type AppHTTPSmoke } from './smoke-parser-release/app-smoke.ts';
+
+export function reserveLoopbackPort(): number {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const random = crypto.getRandomValues(new Uint16Array(1))[0];
+    const port = 20_000 + (random % 10_000);
+    try {
+      const listener = Deno.listen({ hostname: '127.0.0.1', port });
+      listener.close();
+      return port;
+    } catch (error: unknown) {
+      if (!(error instanceof Deno.errors.AddrInUse)) throw error;
+    }
+  }
+  fail('could not reserve a parent application port below the OS ephemeral range');
+}
 
 async function main(): Promise<void> {
   const options = parseOptions(Deno.args);

@@ -1,12 +1,6 @@
 import { fail } from './options.ts';
-import {
-  pump,
-  reserveLoopbackPort,
-  terminateProcess,
-  waitForAdjacentParser,
-  waitForExit,
-  waitForParserStop,
-} from './parser-smoke.ts';
+import { pump, terminateProcess, waitForAdjacentParser, waitForExit, waitForParserStop } from './parser-smoke.ts';
+import { reserveLoopbackPort } from '../smoke-parser-release.ts';
 
 // Variables passed through to the app. Everything else is dropped so a runner's TRUSTED_PROXY,
 // ORIGIN, *_HEADER or AUTH settings cannot change what the HTTP smoke proves.
