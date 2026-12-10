@@ -2,105 +2,37 @@
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
   import { invalidateAll } from '$app/navigation';
-  import { BellOff, Check, Clock, Loader2, RefreshCw, Save, Wrench, X } from 'lucide-svelte';
-  import Badge from '#ui/badge/Badge.svelte';
-  import Button from '#ui/button/Button.svelte';
-  import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
-  import Modal from '#ui/modal/Modal.svelte';
   import DirtyModal from '#ui/modal/DirtyModal.svelte';
-  import DriftFieldDiff from '#ui/drift/DriftFieldDiff.svelte';
-  import NarrationBlock from '#ui/narration/NarrationBlock.svelte';
-  import SyncPreviewPanel from '../../arr/[id]/sync/components/SyncPreviewPanel.svelte';
   import { rememberSyncPreviewRequest } from '../../arr/[id]/sync/components/SyncPreviewTrigger.svelte';
-  import {
-    DRIFT_REMEDIATION_MODE_DESCRIPTION,
-    DRIFT_REMEDIATION_MODE_LABEL,
-    DRIFT_REMEDIATION_STATUS_LABEL,
-    DRIFT_REMEDIATION_TRIGGER_LABEL,
-    DRIFT_STATUS_LABEL,
-    DRIFT_SUPPRESSION_LABEL,
-    driftRemediationStatusVariant,
-    driftStatusVariant,
-    driftSuppressionVariant,
-  } from '#ui/drift/driftStatus.ts';
+  import { DRIFT_REMEDIATION_MODE_LABEL } from '#ui/drift/driftStatus.ts';
   import { alertStore } from '#alerts/store.ts';
   import { eventsStore } from '#stores/events.ts';
-  import { clear, current, initEdit, isDirty, resetFromServer, update } from '#stores/dirty.ts';
-  import { supportsFeature, type ArrSyncSurface } from '#shared/arr/capabilities.ts';
-  import { narrateDriftReason, narrateDriftCounts, narrateDriftEntity } from '#shared/narration/index.ts';
-  import { resolveSyncSectionLabel } from '#shared/narration/templates.ts';
+  import { clear, current, initEdit, isDirty, resetFromServer } from '#stores/dirty.ts';
+  import { supportsFeature } from '#shared/arr/capabilities.ts';
   import type { NarrationLevel } from '#shared/narration/index.ts';
-  import type { DriftDetailResponse, DriftEntityChangeResponse } from '#sync/drift/responses.ts';
+  import type { DriftDetailResponse } from '#sync/drift/responses.ts';
   import type { DriftRemediationMode, DriftRemediationPolicy } from '#sync/drift/types.ts';
-  import type { SyncPreviewResult, SyncPreviewSection, SyncPreviewSummary } from '#sync/preview/types.ts';
+  import type { SyncPreviewSection } from '#sync/preview/types.ts';
   import type { PageData } from './$types';
+  import {
+    DAY_MS,
+    IDLE_PREVIEW,
+    POLICY_SECTIONS,
+    isPreviewResult,
+    readError,
+    type SuppressionInput,
+    type SyncPreviewRouteState,
+  } from './driftDetailPage.ts';
+  import DriftAutoConfirmModal from './components/DriftAutoConfirmModal.svelte';
+  import DriftChangeSections from './components/DriftChangeSections.svelte';
+  import DriftDetailHeader from './components/DriftDetailHeader.svelte';
+  import DriftLoadState from './components/DriftLoadState.svelte';
+  import DriftReconcilePreview from './components/DriftReconcilePreview.svelte';
+  import DriftRemediationPolicyForm from './components/DriftRemediationPolicyForm.svelte';
+  import DriftStatusSummary from './components/DriftStatusSummary.svelte';
+  import DriftSuppressionBar from './components/DriftSuppressionBar.svelte';
 
   export let data: PageData;
-
-  type ErrorResponse = { error: string };
-
-  type SyncPreviewRouteState = {
-    previewId: string | null;
-    status: 'idle' | 'generating' | 'error' | 'ready';
-    summary: SyncPreviewSummary | null;
-    error: string | null;
-    recoveryAction: string | null;
-  };
-
-  type SuppressionInput = {
-    acknowledgeInstance: boolean;
-    acknowledgedEntityKeys: string[];
-    snoozedUntil: string | null;
-  };
-
-  const IDLE_PREVIEW: SyncPreviewRouteState = {
-    previewId: null,
-    status: 'idle',
-    summary: null,
-    error: null,
-    recoveryAction: null,
-  };
-
-  const DAY_MS = 24 * 60 * 60 * 1000;
-  const SNOOZE_PRESETS: readonly { days: number; label: string }[] = [
-    { days: 1, label: '1 day' },
-    { days: 7, label: '7 days' },
-    { days: 30, label: '30 days' },
-  ];
-
-  /** Sync sections in canonical order with the capability surface that gates each per Arr app. */
-  const POLICY_SECTIONS: readonly { section: SyncPreviewSection; surface: ArrSyncSurface }[] = [
-    { section: 'qualityProfiles', surface: 'quality_profiles' },
-    { section: 'delayProfiles', surface: 'delay_profiles' },
-    { section: 'mediaManagement', surface: 'media_management' },
-    { section: 'metadataProfiles', surface: 'metadata_profiles' },
-  ];
-
-  const MODE_OPTIONS = (['off', 'notify', 'auto'] as const).map((mode) => ({
-    value: mode,
-    label: DRIFT_REMEDIATION_MODE_LABEL[mode],
-    description: DRIFT_REMEDIATION_MODE_DESCRIPTION[mode],
-  }));
-
-  function formatWhen(iso: string | null): string {
-    if (!iso) return 'Never';
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? 'Never' : parsed.toLocaleString();
-  }
-
-  function changeId(change: DriftEntityChangeResponse): string {
-    return `${change.section}:${change.entityType}:${change.name}:${change.remoteId ?? ''}`;
-  }
-
-  /** Mirrors the server's alerting rule: only managed drift (update) and missing (create) ack. */
-  function isAcknowledgeable(change: DriftEntityChangeResponse): boolean {
-    return change.action === 'update' || change.action === 'create';
-  }
-
-  async function readError(response: Response, fallback: string): Promise<string> {
-    const body = (await response.json().catch(() => null)) as ErrorResponse | null;
-    return typeof body?.error === 'string' ? body.error : `${fallback} (HTTP ${response.status})`;
-  }
 
   let detail: DriftDetailResponse | null = null;
   let loading = false;
@@ -222,12 +154,6 @@
     } finally {
       refreshing = false;
     }
-  }
-
-  function isPreviewResult(payload: unknown): payload is SyncPreviewResult {
-    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
-    const candidate = payload as Partial<SyncPreviewResult>;
-    return typeof candidate.id === 'string' && !!candidate.summary;
   }
 
   async function reconcile() {
@@ -379,21 +305,6 @@
     );
   }
 
-  function setPolicyMode(event: CustomEvent<string>) {
-    update('mode', event.detail as DriftRemediationMode);
-  }
-
-  function togglePolicySection(section: SyncPreviewSection, checked: boolean) {
-    const selected = new Set(policySections);
-    if (checked) selected.add(section);
-    else selected.delete(section);
-    // Keep canonical order so the dirty snapshot compare is order-stable.
-    update(
-      'allowedSections',
-      POLICY_SECTIONS.map((entry) => entry.section).filter((value) => selected.has(value))
-    );
-  }
-
   function requestSavePolicy() {
     if (policyMode === 'auto' && serverPolicy?.mode !== 'auto') {
       showAutoConfirm = true;
@@ -505,421 +416,68 @@
       {data.error ?? 'Invalid instance ID'}
     </div>
   {:else}
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-3">
-        <h1 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
-          {detail?.instanceName ?? `Instance ${data.instanceId}`}
-        </h1>
-        {#if detail}
-          <Badge variant={detail.arrType}>{detail.arrType}</Badge>
-          <Badge variant={driftStatusVariant(detail.status)}>{DRIFT_STATUS_LABEL[detail.status]}</Badge>
-          {#if detail.suppression.state !== 'none'}
-            <Badge variant={driftSuppressionVariant(detail.suppression.state)}>
-              {DRIFT_SUPPRESSION_LABEL[detail.suppression.state]}
-            </Badge>
-          {/if}
-          {#if detail.remediationPolicy.mode === 'auto'}
-            <Badge variant="accent">Auto</Badge>
-          {/if}
-        {/if}
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        {#if canReconcile}
-          <button
-            type="button"
-            class="flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
-            disabled={reconciling || refreshing}
-            on:click={reconcile}
-          >
-            {#if reconciling}
-              <Loader2 size={14} class="animate-spin" />
-            {:else}
-              <Wrench size={14} />
-            {/if}
-            Reconcile
-          </button>
-        {/if}
-        <button
-          type="button"
-          class="bg-accent-600 hover:bg-accent-700 dark:bg-accent-500 dark:hover:bg-accent-600 flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={refreshing || (loading && !detail)}
-          on:click={() => refreshNow()}
-        >
-          <RefreshCw size={14} class={refreshing ? 'animate-spin' : ''} />
-          Refresh now
-        </button>
-      </div>
-    </div>
+    <DriftDetailHeader
+      {detail}
+      instanceId={data.instanceId}
+      {canReconcile}
+      {reconciling}
+      {refreshing}
+      {loading}
+      on:reconcile={reconcile}
+      on:refresh={() => refreshNow()}
+    />
 
-    {#if loadError}
-      <div
-        class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-900/20 dark:text-red-200"
-      >
-        <span>{loadError}</span>
-        <button
-          type="button"
-          class="rounded-lg border border-red-400 px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100 dark:border-red-700 dark:text-red-200 dark:hover:bg-red-900/40"
-          on:click={loadDetail}
-        >
-          Retry
-        </button>
-      </div>
-    {:else if loading && !detail}
-      <div
-        class="rounded-lg border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400"
-      >
-        Loading drift detail…
-      </div>
+    {#if loadError || (loading && !detail)}
+      <DriftLoadState {loadError} on:retry={loadDetail} />
     {:else if detail}
-      <div class="flex flex-wrap items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400">
-        <span>Drifted {detail.counts.drifted}</span>
-        <span>Missing {detail.counts.missing}</span>
-        <span>Unmanaged {detail.counts.unmanaged}</span>
-        <span>Pending removal {detail.counts.prune}</span>
-        {#if detail.suppression.state !== 'none'}
-          <span>Alerting {detail.suppression.effectiveDrifted + detail.suppression.effectiveMissing}</span>
-        {/if}
-        <span>Checked {formatWhen(detail.checkedAt)}</span>
-        {#if detail.driftDetectedAt}
-          <span>Drift detected {formatWhen(detail.driftDetectedAt)}</span>
-        {/if}
-      </div>
-
-      {#if lastRemediation && lastRemediation.status}
-        <div class="flex flex-wrap items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
-          <span class="font-medium text-neutral-700 dark:text-neutral-300">
-            Last {lastRemediation.trigger ? DRIFT_REMEDIATION_TRIGGER_LABEL[lastRemediation.trigger] : 'remediation'}:
-          </span>
-          <Badge variant={driftRemediationStatusVariant(lastRemediation.status)}>
-            {DRIFT_REMEDIATION_STATUS_LABEL[lastRemediation.status]}
-          </Badge>
-          <span>{formatWhen(lastRemediation.at)}</span>
-          {#if lastRemediation.syncHistoryId !== null}
-            <a
-              href={`/sync-history/${lastRemediation.syncHistoryId}`}
-              class="text-accent-600 dark:text-accent-500 font-medium hover:underline"
-            >
-              Sync history #{lastRemediation.syncHistoryId} →
-            </a>
-          {/if}
-        </div>
-      {/if}
-
-      <div class="space-y-2 rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
-        <div class="flex items-start justify-between gap-3">
-          <NarrationBlock line={narrateDriftReason(detail.status, detail.reason, level)} {verbose} />
-          <button
-            type="button"
-            class="text-accent-600 dark:text-accent-500 shrink-0 text-xs font-medium hover:underline"
-            on:click={() => (verbose = !verbose)}
-          >
-            {verbose ? 'Hide details' : 'Show details'}
-          </button>
-        </div>
-        {#if detail.counts.drifted > 0 || detail.counts.missing > 0 || detail.counts.unmanaged > 0 || detail.counts.prune > 0}
-          <NarrationBlock line={narrateDriftCounts(detail.counts, detail.status, level)} {verbose} />
-        {/if}
-      </div>
+      <DriftStatusSummary {detail} {lastRemediation} {level} bind:verbose />
 
       {#if showSuppressionBar && suppression}
-        <section
-          class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-800"
-          aria-labelledby="drift-suppression-heading"
-        >
-          <div class="space-y-1">
-            <h2 id="drift-suppression-heading" class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-              Alerts
-            </h2>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
-              {#if suppression.state === 'snoozed'}
-                Snoozed until {formatWhen(suppression.snoozedUntil)} — no drift notifications or health penalty until then.
-              {:else if suppression.state === 'acknowledged'}
-                Acknowledged {formatWhen(suppression.acknowledgedAt)} — muted until this drift changes.
-              {:else if suppression.state === 'partially_acknowledged'}
-                {suppression.acknowledgedEntityKeys.length} acknowledged · {suppression.effectiveDrifted +
-                  suppression.effectiveMissing} still alerting.
-              {:else}
-                Acknowledge intentional drift or snooze alerts. Nothing on the instance changes.
-              {/if}
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Drift alert suppression">
-            <Button
-              text="Acknowledge all"
-              size="xs"
-              icon={Check}
-              disabled={savingSuppression || !canAcknowledge || instanceAcked}
-              on:click={acknowledgeAll}
-            />
-            {#each SNOOZE_PRESETS as preset (preset.days)}
-              <Button
-                text={`Snooze ${preset.label}`}
-                size="xs"
-                icon={Clock}
-                disabled={savingSuppression}
-                on:click={() => snooze(preset.days)}
-              />
-            {/each}
-            <Button
-              text="Clear"
-              size="xs"
-              variant="ghost"
-              icon={X}
-              disabled={savingSuppression ||
-                (!instanceAcked && suppression.acknowledgedEntityKeys.length === 0 && !suppression.snoozedUntil)}
-              on:click={clearSuppression}
-            />
-          </div>
-        </section>
+        <DriftSuppressionBar
+          {suppression}
+          {savingSuppression}
+          {canAcknowledge}
+          {instanceAcked}
+          on:acknowledgeAll={acknowledgeAll}
+          on:snooze={(event) => snooze(event.detail)}
+          on:clear={clearSuppression}
+        />
       {/if}
 
-      {#if canReconcile && previewState.status === 'idle'}
-        <p class="text-xs text-neutral-500 dark:text-neutral-400">
-          Reconcile builds a reviewed sync preview limited to the drifted sections:
-          {detail.reconcilableSections.map(resolveSyncSectionLabel).join(', ')}. Nothing is written until you apply it.
-          {#if reconcileIncludesAcked}
-            Acknowledged changes in these sections are reverted too.
-          {/if}
-        </p>
-      {/if}
+      <DriftReconcilePreview
+        {detail}
+        {canReconcile}
+        {previewState}
+        {reconciling}
+        {reconcileIncludesAcked}
+        on:dismiss={dismissPreview}
+        on:applied={handleApplied}
+      />
 
-      {#if previewState.status !== 'idle'}
-        <section class="space-y-2" aria-label="Reconcile preview">
-          <div class="flex justify-end">
-            <Button
-              text="Dismiss preview"
-              size="xs"
-              variant="ghost"
-              icon={X}
-              disabled={reconciling}
-              on:click={dismissPreview}
-            />
-          </div>
-          <SyncPreviewPanel
-            {previewState}
-            instanceName={detail.instanceName}
-            regenerateEndpoint={`/api/v1/drift/${detail.instanceId}/reconcile`}
-            on:applied={handleApplied}
-          />
-        </section>
-      {/if}
+      <DriftChangeSections
+        {detail}
+        {instanceAcked}
+        {ackedKeys}
+        {canAcknowledge}
+        {savingSuppression}
+        {level}
+        {verbose}
+        on:toggleAck={(event) => toggleEntityAck(event.detail)}
+      />
 
-      {#if detail.drift.length === 0 && detail.missing.length === 0 && detail.unmanaged.length === 0 && detail.prune.length === 0}
-        <div
-          class="flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-900/20 dark:text-emerald-200"
-        >
-          No drift detected — this instance matches the resolved PCD state.
-        </div>
-      {/if}
-
-      {#if detail.drift.length > 0}
-        <section class="space-y-3">
-          <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-            Drifted <span class="text-neutral-500 dark:text-neutral-400">({detail.drift.length})</span>
-          </h2>
-          <div class="space-y-3">
-            {#each detail.drift as change (changeId(change))}
-              {@const acked = instanceAcked || ackedKeys.has(change.key)}
-              <div class="space-y-2 {acked ? 'opacity-60' : ''}">
-                <div class="flex items-start justify-between gap-3">
-                  <NarrationBlock line={narrateDriftEntity(change, detail.arrType, level)} {verbose} />
-                  {#if canAcknowledge && isAcknowledgeable(change)}
-                    <Button
-                      text={ackedKeys.has(change.key) ? 'Acknowledged' : 'Acknowledge'}
-                      size="xs"
-                      variant="ghost"
-                      icon={ackedKeys.has(change.key) ? Check : BellOff}
-                      aria-pressed={ackedKeys.has(change.key)}
-                      title={instanceAcked
-                        ? 'The whole instance is acknowledged'
-                        : ackedKeys.has(change.key)
-                          ? `Stop acknowledging ${change.name}`
-                          : `Acknowledge ${change.name}`}
-                      disabled={savingSuppression || instanceAcked}
-                      on:click={() => toggleEntityAck(change.key)}
-                    />
-                  {/if}
-                </div>
-                <DriftFieldDiff {change} />
-              </div>
-            {/each}
-          </div>
-        </section>
-      {/if}
-
-      {#if detail.missing.length > 0}
-        <section class="space-y-3">
-          <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-            Missing <span class="text-neutral-500 dark:text-neutral-400">({detail.missing.length})</span>
-          </h2>
-          <p class="text-xs text-neutral-500 dark:text-neutral-400">
-            Managed entities absent on this instance — a sync would create them.
-          </p>
-          <div class="space-y-2">
-            {#each detail.missing as change (changeId(change))}
-              {@const acked = instanceAcked || ackedKeys.has(change.key)}
-              <div class="space-y-2 {acked ? 'opacity-60' : ''}">
-                <div class="flex items-start justify-between gap-3">
-                  <NarrationBlock line={narrateDriftEntity(change, detail.arrType, level)} {verbose} />
-                  {#if canAcknowledge && isAcknowledgeable(change)}
-                    <Button
-                      text={ackedKeys.has(change.key) ? 'Acknowledged' : 'Acknowledge'}
-                      size="xs"
-                      variant="ghost"
-                      icon={ackedKeys.has(change.key) ? Check : BellOff}
-                      aria-pressed={ackedKeys.has(change.key)}
-                      title={instanceAcked
-                        ? 'The whole instance is acknowledged'
-                        : ackedKeys.has(change.key)
-                          ? `Stop acknowledging ${change.name}`
-                          : `Acknowledge ${change.name}`}
-                      disabled={savingSuppression || instanceAcked}
-                      on:click={() => toggleEntityAck(change.key)}
-                    />
-                  {/if}
-                </div>
-                <DriftFieldDiff {change} />
-              </div>
-            {/each}
-          </div>
-        </section>
-      {/if}
-
-      {#if detail.unmanaged.length > 0}
-        <details class="rounded-lg border border-neutral-200 dark:border-neutral-800">
-          <summary class="cursor-pointer px-4 py-2 text-sm text-neutral-500 dark:text-neutral-400">
-            Unmanaged on instance ({detail.unmanaged.length}) — info only, not alerting
-          </summary>
-          <div class="space-y-2 px-4 pt-1 pb-4 opacity-70">
-            {#each detail.unmanaged as change (changeId(change))}
-              <div class="space-y-2">
-                <NarrationBlock line={narrateDriftEntity(change, detail.arrType, level)} {verbose} />
-                <DriftFieldDiff {change} />
-              </div>
-            {/each}
-          </div>
-        </details>
-      {/if}
-      {#if detail.prune.length > 0}
-        <section class="space-y-3">
-          <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-            Pending removal <span class="text-neutral-500 dark:text-neutral-400">({detail.prune.length})</span>
-          </h2>
-          <p class="text-xs text-neutral-500 dark:text-neutral-400">
-            Praxrr-managed entities that are no longer in your database. A reviewed sync deletes them when pruning is
-            on.
-          </p>
-          <div class="space-y-2">
-            {#each detail.prune as change (changeId(change))}
-              <div class="space-y-2">
-                <NarrationBlock line={narrateDriftEntity(change, detail.arrType, level)} {verbose} />
-                <DriftFieldDiff {change} />
-              </div>
-            {/each}
-          </div>
-        </section>
-      {/if}
-
-      <section
-        class="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800"
-        aria-labelledby="drift-policy-heading"
-      >
-        <div class="space-y-1">
-          <h2 id="drift-policy-heading" class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-            Remediation policy
-          </h2>
-          <p class="text-xs text-neutral-500 dark:text-neutral-400">
-            How Praxrr responds when this instance drifts. {DRIFT_REMEDIATION_MODE_DESCRIPTION[policyMode]}
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-start gap-6">
-          <DropdownSelect
-            label="Mode"
-            value={policyMode}
-            options={MODE_OPTIONS}
-            disabled={savingPolicy}
-            on:change={setPolicyMode}
-          />
-
-          <fieldset class="space-y-2" disabled={savingPolicy}>
-            <legend class="text-sm text-neutral-500 dark:text-neutral-400">Allowed sections</legend>
-            <div class="flex flex-wrap gap-4">
-              {#each availablePolicySections as section (section)}
-                <label class="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-                  <input
-                    type="checkbox"
-                    class="h-4 w-4 rounded border-neutral-300 dark:border-neutral-700"
-                    checked={policySections.includes(section)}
-                    on:change={(event) => togglePolicySection(section, event.currentTarget.checked)}
-                  />
-                  {resolveSyncSectionLabel(section)}
-                </label>
-              {/each}
-            </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
-              {#if policyMode === 'notify'}
-                Limits which sections a notification suggests reconciling. Leave empty to suggest all.
-              {:else if policyMode === 'auto'}
-                Only these sections are ever reconciled automatically.
-              {:else}
-                Used by Notify and Auto modes.
-              {/if}
-            </p>
-          </fieldset>
-        </div>
-
-        {#if policyMode === 'auto'}
-          <div
-            class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-900/20 dark:text-amber-200"
-            role="note"
-          >
-            Auto mode writes to this {detail.arrType} instance without a human reviewing each change. Praxrr still creates
-            and verifies a reviewed preview first, and it never deletes, skips acknowledged or snoozed drift, holds when Canary
-            gating applies, and tries once per distinct drift.
-          </div>
-        {/if}
-        {#if policyInvalid}
-          <p class="text-xs text-red-700 dark:text-red-300">Select at least one section to enable auto mode.</p>
-        {/if}
-
-        <div class="flex items-center justify-end gap-3">
-          {#if $isDirty}
-            <span class="text-xs text-neutral-500 dark:text-neutral-400">Unsaved changes</span>
-          {/if}
-          <Button
-            text={savingPolicy ? 'Saving…' : 'Save policy'}
-            variant="primary"
-            icon={savingPolicy ? Loader2 : Save}
-            iconColor={savingPolicy ? 'text-white animate-spin' : 'text-white'}
-            disabled={savingPolicy || !$isDirty || policyInvalid}
-            on:click={requestSavePolicy}
-          />
-        </div>
-      </section>
+      <DriftRemediationPolicyForm
+        {detail}
+        {policyMode}
+        {policySections}
+        {availablePolicySections}
+        {savingPolicy}
+        {policyInvalid}
+        on:save={requestSavePolicy}
+      />
     {/if}
   {/if}
 </div>
 
-<Modal
-  open={showAutoConfirm}
-  header="Enable auto-remediation?"
-  confirmText="Enable auto mode"
-  confirmDisabled={savingPolicy}
-  loading={savingPolicy}
-  on:confirm={savePolicy}
-  on:cancel={() => (showAutoConfirm = false)}
->
-  <div slot="body" class="space-y-3 text-sm text-neutral-600 dark:text-neutral-400">
-    <p>
-      Praxrr will automatically reconcile drift on <strong>{detail?.instanceName ?? 'this instance'}</strong> for:
-      <strong>{policySections.map(resolveSyncSectionLabel).join(', ')}</strong>.
-    </p>
-    <p>
-      Each run goes through a reviewed preview and is recorded in sync history. Auto mode never deletes, skips
-      acknowledged or snoozed drift, and holds for a human when Canary gating applies.
-    </p>
-  </div>
-</Modal>
+<DriftAutoConfirmModal bind:showAutoConfirm {savingPolicy} {detail} {policySections} on:confirm={savePolicy} />
 
 <DirtyModal />
