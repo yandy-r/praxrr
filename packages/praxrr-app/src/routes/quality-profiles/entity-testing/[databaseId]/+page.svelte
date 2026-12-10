@@ -1,12 +1,11 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { browser } from '$app/env';
-  import { Info, Clapperboard, Film, Tv, Plus, AlertTriangle, Sliders, Check } from 'lucide-svelte';
+  import { Info, Clapperboard, Film, Tv, Plus, Sliders, Check } from 'lucide-svelte';
   import Tabs from '#ui/navigation/tabs/Tabs.svelte';
   import ActionsBar from '#ui/actions/ActionsBar.svelte';
   import ActionButton from '#ui/actions/ActionButton.svelte';
   import SearchAction from '#ui/actions/SearchAction.svelte';
-  import InfoModal from '#ui/modal/InfoModal.svelte';
   import Modal from '#ui/modal/Modal.svelte';
   import Dropdown from '#ui/dropdown/Dropdown.svelte';
   import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
@@ -14,15 +13,13 @@
   import ReleaseModal from './components/ReleaseModal.svelte';
   import ImportReleasesModal from './components/ImportReleasesModal.svelte';
   import EntityTable from './components/EntityTable.svelte';
+  import EntityTestingEmptyState from './components/EntityTestingEmptyState.svelte';
+  import EntityTestingInfoModal from './components/EntityTestingInfoModal.svelte';
   import { createDataPageStore } from '#lib/client/stores/dataPage.ts';
   import { alertStore } from '#lib/client/alerts/store.ts';
   import type { PageData } from './$types';
   import type { TestEntity, TestRelease } from '#shared/pcd/display.ts';
-  import type { components } from '#api/v1.d.ts';
-
-  type EvaluateResponse = components['schemas']['EvaluateResponse'];
-  type ReleaseEvaluation = components['schemas']['ReleaseEvaluation'];
-  type MediaType = components['schemas']['MediaType'];
+  import { readOnlyMessage, type EvaluateResponse, type ReleaseEvaluation } from './entityTestingPage.ts';
 
   export let data: PageData;
 
@@ -40,7 +37,6 @@
     fetchedEntityIds = new Set();
     expandedRows = new Set();
   }
-  const readOnlyMessage = 'Entity tests are read-only for this database.';
 
   function notifyReadOnly() {
     alertStore.add('info', readOnlyMessage);
@@ -410,27 +406,7 @@
   <!-- Entity Testing Content -->
   <div class="mt-6">
     {#if data.testEntities.length === 0}
-      <div
-        class="rounded-lg border border-neutral-200 bg-white p-8 text-center dark:border-neutral-800 dark:bg-neutral-900"
-      >
-        {#if !data.tmdbConfigured}
-          <div class="flex flex-col items-center gap-2">
-            <AlertTriangle size={24} class="text-amber-500" />
-            <p class="text-neutral-600 dark:text-neutral-400">
-              TMDB API key not configured. <a
-                href="/settings/general"
-                class="text-accent-600 dark:text-accent-400 hover:underline"
-              >
-                Configure in Settings
-              </a>
-            </p>
-          </div>
-        {:else}
-          <p class="text-neutral-600 dark:text-neutral-400">
-            No entity tests found for {data.currentDatabase.name}
-          </p>
-        {/if}
-      </div>
+      <EntityTestingEmptyState tmdbConfigured={data.tmdbConfigured} databaseName={data.currentDatabase.name} />
     {:else}
       <EntityTable
         entities={typeFilteredEntities}
@@ -454,38 +430,7 @@
   </div>
 </div>
 
-<InfoModal bind:open={showInfoModal} header="How Entity Testing Works">
-  <div class="space-y-4 text-sm text-neutral-600 dark:text-neutral-400">
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Adding Entities</div>
-      <p class="mt-1">
-        Add movies or TV series from TMDB to use as test cases. These represent the media you want to simulate release
-        matching for.
-      </p>
-    </div>
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Test Releases</div>
-      <p class="mt-1">
-        For each entity, add test releases with realistic release titles (e.g., "Movie.2024.1080p.BluRay.REMUX-GROUP").
-        You can also specify size, languages, indexers, and flags.
-      </p>
-    </div>
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Quality Profile Scoring</div>
-      <p class="mt-1">
-        Select a quality profile from the dropdown to see how each release would score. The score is calculated by
-        matching custom formats and summing their configured point values.
-      </p>
-    </div>
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Custom Format Matching</div>
-      <p class="mt-1">
-        Expand a release row to see parsed metadata and which custom formats matched. Each matched format shows its
-        score contribution, helping you understand why a release scored the way it did.
-      </p>
-    </div>
-  </div>
-</InfoModal>
+<EntityTestingInfoModal bind:open={showInfoModal} />
 
 <AddEntityModal
   bind:open={showAddModal}
