@@ -268,11 +268,15 @@ jobs:
             --native "${{ matrix.native }}" \
             --adjacent "${{ matrix.adjacent }}"
 
+      # PR validation (compatibility.yml) only needs the build and smoke steps above; the
+      # archives are consumed solely by publish-release.yml on app/v* tags.
       - name: Upload archive evidence
+        if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: praxrr-${{ matrix.platform }}
           if-no-files-found: error
+          retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 7 || 1 }}
           path: |
             dist/${{ steps.archive.outputs.name }}
             dist/${{ steps.archive.outputs.name }}.sha256
