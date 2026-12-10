@@ -132,3 +132,40 @@ export async function requestPullResult(jobId: number, runId: number): Promise<P
     return null;
   }
 }
+
+export function requestPull(): Promise<Response> {
+  return fetch('?/pull', {
+    method: 'POST',
+    body: new FormData(),
+    headers: { Accept: 'application/json' },
+  });
+}
+
+export function requestRepairExportBatches(): Promise<Response> {
+  return fetch('?/repairExportBatches', {
+    method: 'POST',
+    body: new FormData(),
+    headers: { Accept: 'application/json' },
+  });
+}
+
+/** Fetches the incoming preview; the body is null when an error response is not JSON. */
+export async function requestIncomingPreview(
+  databaseId: number
+): Promise<{ response: Response; body: { error?: string; code?: string } | null }> {
+  const response = await fetch(`/api/v1/pcd/${databaseId}/incoming/preview`, {
+    headers: { Accept: 'application/json' },
+  });
+
+  let body: { error?: string; code?: string } | null = null;
+  if (response.ok) {
+    body = await response.json();
+  } else {
+    try {
+      body = await response.json();
+    } catch {
+      body = null;
+    }
+  }
+  return { response, body };
+}
