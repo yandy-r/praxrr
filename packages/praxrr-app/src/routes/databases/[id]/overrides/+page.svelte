@@ -8,18 +8,27 @@
   import ExpandableTable from '#ui/table/ExpandableTable.svelte';
   import Badge from '#ui/badge/Badge.svelte';
   import Button from '#ui/button/Button.svelte';
-  import Modal from '#ui/modal/Modal.svelte';
   import PageTitle from '#ui/meta/PageTitle.svelte';
   import { alertStore } from '#alerts/store.ts';
   import { getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import { FIELD_META, formatFieldChangeValue } from '#ui/resolved/fieldChangeDisplay.ts';
-  import { parseUTC } from '#shared/utils/dates.ts';
   import type { components } from '#api/v1.d.ts';
   import type { Column } from '#ui/table/types.ts';
   import type { PageData } from './$types';
+  import {
+    ENTITY_TYPE_LABELS,
+    KIND_META,
+    entityKey,
+    arrVariant,
+    formatWhen,
+    lastChange,
+    type OverrideEntity,
+    type EntityRef,
+    type RevertTarget,
+  } from './overridesDisplay.ts';
+  import RevertOverridesModal from './components/RevertOverridesModal.svelte';
+  import UndoLastChangeModal from './components/UndoLastChangeModal.svelte';
 
-  type OverrideEntity = PageData['entities'][number];
-  type EntityRef = components['schemas']['PcdOverrideEntityRef'];
   type ErrorResponse = components['schemas']['PcdOverrideErrorResponse'];
 
   export let data: PageData;
@@ -28,40 +37,6 @@
   $: searchStore = getPersistentSearchStore(`databaseOverridesSearch:${$page.params.id}`, {
     debounceMs: 300,
   });
-
-  const ENTITY_TYPE_LABELS: Record<OverrideEntity['entityType'], string> = {
-    delayProfile: 'Delay Profile',
-    regularExpression: 'Regular Expression',
-    customFormat: 'Custom Format',
-    qualityProfile: 'Quality Profile',
-    naming: 'Naming',
-    mediaSettings: 'Media Settings',
-    qualityDefinitions: 'Quality Definitions',
-    lidarrMetadataProfile: 'Metadata Profile',
-  };
-
-  const KIND_META: Record<OverrideEntity['kind'], { label: string; variant: 'success' | 'danger' | 'warning' }> = {
-    created: { label: 'Created', variant: 'success' },
-    deleted: { label: 'Deleted', variant: 'danger' },
-    modified: { label: 'Modified', variant: 'warning' },
-  };
-
-  function entityKey(entity: EntityRef): string {
-    return `${entity.entityType}|${entity.arrType ?? ''}|${entity.name}`;
-  }
-
-  function arrVariant(arrType: string): 'radarr' | 'sonarr' | 'lidarr' | 'neutral' {
-    return arrType === 'radarr' || arrType === 'sonarr' || arrType === 'lidarr' ? arrType : 'neutral';
-  }
-
-  function formatWhen(iso: string): string {
-    const parsed = parseUTC(iso);
-    return !parsed || Number.isNaN(parsed.getTime()) ? iso : parsed.toLocaleString();
-  }
-
-  function lastChange(entity: OverrideEntity): string {
-    return entity.ops.length > 0 ? entity.ops[entity.ops.length - 1].createdAt : '';
-  }
 
   const columns: Column<OverrideEntity>[] = [
     { key: 'entityType', header: 'Entity type', sortable: true },
@@ -117,12 +92,6 @@
   }
 
   // --- Revert -----------------------------------------------------------------
-
-  type RevertTarget = {
-    entity: OverrideEntity;
-    opIds: number[] | null;
-    cascadeGroup: boolean;
-  };
 
   let revertTarget: RevertTarget | null = null;
   let reverting = false;
@@ -486,61 +455,6 @@
   {/if}
 </div>
 
-<Modal
-  open={revertTarget !== null}
-  header={revertTarget?.cascadeGroup ? 'Revert group together' : 'Revert local overrides'}
-  confirmText={revertTarget?.cascadeGroup ? 'Revert group together' : 'Revert'}
-  cancelText="Cancel"
-  confirmDanger
-  loading={reverting}
-  on:confirm={confirmRevert}
-  on:cancel={cancelRevert}
->
-  <div slot="body" class="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
-    {#if revertTarget}
-      {#if revertTarget.cascadeGroup}
-        <p>These operations are grouped with operations on other entities, so they can only be reverted together.</p>
-        {#if groupEntities.length > 0}
-          <ul class="list-disc space-y-1 pl-5">
-            {#each groupEntities as entity (entityKey(entity))}
-              <li>
-                {ENTITY_TYPE_LABELS[entity.entityType] ?? entity.entityType} — {entity.name}{#if entity.arrType}
-                  ({entity.arrType}){/if}
-              </li>
-            {/each}
-          </ul>
-        {/if}
-        <p>Reverting the group will drop the local operations for all of these entities.</p>
-      {:else if revertTarget.opIds}
-        <p>
-          Revert {revertTarget.opIds.length} selected operation{revertTarget.opIds.length === 1 ? '' : 's'} for "{revertTarget
-            .entity.name}"? The remaining local operations stay in place.
-        </p>
-      {:else}
-        <p>
-          Revert all local operations for "{revertTarget.entity.name}"? The entity will match upstream again{#if revertTarget.entity.kind === 'created'}
-            and will be removed, since it was created locally{/if}{#if revertTarget.entity.kind === 'deleted'}
-            and will be restored from upstream{/if}.
-        </p>
-      {/if}
-    {/if}
-  </div>
-</Modal>
+<RevertOverridesModal {revertTarget} {reverting} {groupEntities} on:confirm={confirmRevert} on:cancel={cancelRevert} />
 
-<Modal
-  open={undoOpen}
-  header="Undo last change"
-  confirmText="Undo"
-  cancelText="Cancel"
-  confirmDanger
-  loading={undoing}
-  on:confirm={confirmUndo}
-  on:cancel={cancelUndo}
->
-  <div slot="body" class="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
-    <p>
-      Undo the most recent local change{#if undoEntityNames}
-        affecting {undoEntityNames}{/if}? This can't be redone except by editing again.
-    </p>
-  </div>
-</Modal>
+<UndoLastChangeModal {undoOpen} {undoing} {undoEntityNames} on:confirm={confirmUndo} on:cancel={cancelUndo} />
