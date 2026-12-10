@@ -1,51 +1,29 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
-  import { clickOutside } from '#lib/client/utils/clickOutside.ts';
-  import { focusOutside } from '#lib/client/utils/focusOutside.ts';
   import { uniqueId } from '#lib/client/utils/uniqueId.ts';
   import StickyCard from '#ui/card/StickyCard.svelte';
   import Button from '#ui/button/Button.svelte';
   import Modal from '#ui/modal/Modal.svelte';
-  import RangeScale from '#ui/form/RangeScale.svelte';
   import type { Marker } from '#ui/form/RangeScale.svelte';
-  import NumberInput from '#ui/form/NumberInput.svelte';
-  import ExpandableTable from '#ui/table/ExpandableTable.svelte';
-  import type { Column } from '#ui/table/types.ts';
   import { alertStore } from '#alerts/store.ts';
-  import { Save, Trash2, ChevronDown } from 'lucide-svelte';
-  import Dropdown from '#ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
+  import { Save, Trash2 } from 'lucide-svelte';
   import { isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
   import type { ArrType } from '#shared/pcd/types.ts';
   import type { QualityDefinitionsConfig, QualityDefinitionEntry } from '#shared/pcd/display.ts';
-
-  // Resolution grouping for quality definitions UI
-  type ResolutionGroup = 'SD' | '720p' | '1080p' | '2160p' | 'Prereleases' | 'Other';
-
-  const RESOLUTION_GROUP_ORDER: ResolutionGroup[] = ['2160p', '1080p', '720p', 'SD', 'Prereleases', 'Other'];
-
-  const RESOLUTION_GROUP_LABELS: Record<ResolutionGroup, string> = {
-    '2160p': '4K Ultra HD (2160p)',
-    '1080p': 'Full HD (1080p)',
-    '720p': 'HD (720p)',
-    SD: 'Standard Definition (SD)',
-    Prereleases: 'Prereleases',
-    Other: 'Other',
-  };
-
-  const PRERELEASE_QUALITIES = ['cam', 'dvdscr', 'regional', 'telecine', 'telesync', 'workprint'];
-  const OTHER_QUALITIES = ['raw-hd', 'unknown'];
-
-  function getResolutionGroup(qualityName: string): ResolutionGroup {
-    const name = qualityName.toLowerCase();
-    if (PRERELEASE_QUALITIES.some((q) => name === q || name.includes(q))) return 'Prereleases';
-    if (OTHER_QUALITIES.some((q) => name === q || name.includes(q))) return 'Other';
-    if (name.includes('2160') || name.includes('4k') || name.includes('uhd')) return '2160p';
-    if (name.includes('1080')) return '1080p';
-    if (name.includes('720')) return '720p';
-    return 'SD';
-  }
+  import QualityUnitSelector from './QualityUnitSelector.svelte';
+  import QualityDefinitionsTable from './QualityDefinitionsTable.svelte';
+  import {
+    getResolutionGroup,
+    isQualityMapped,
+    normalizeQualityName,
+    RADARR_UNITS,
+    RESOLUTION_GROUP_LABELS,
+    RESOLUTION_GROUP_ORDER,
+    SONARR_UNITS,
+    type QualityGroup,
+    type ResolutionGroup,
+  } from './qualityDefinitionsFormHelpers.ts';
 
   export let mode: 'create' | 'edit';
   export let arrType: ArrType;
@@ -54,14 +32,6 @@
   export let actionUrl: string = '';
   export let availableQualities: string[] = [];
   export let initialData: QualityDefinitionsConfig | null;
-
-  function normalizeQualityName(value: string): string {
-    return value.trim().toLowerCase();
-  }
-
-  function isQualityMapped(value: string, availableSet: Set<string>): boolean {
-    return availableSet.has(normalizeQualityName(value));
-  }
 
   // Form state
   let configName = initialData?.name ?? '';
@@ -143,73 +113,16 @@
   // Max scale value based on arr type (in base unit MB/min)
   $: baseScaleMax = arrType === 'radarr' ? 2000 : 1000;
 
-  // Unit options with conversion multipliers (base unit is MB/min)
-  interface UnitOption {
-    id: string;
-    label: string;
-    short: string;
-    multiplier: number;
-  }
-
-  const RADARR_UNITS: UnitOption[] = [
-    { id: 'mb-min', label: 'MB per minute', short: 'MB/m', multiplier: 1 },
-    { id: 'gb-hr', label: 'GB per hour', short: 'GB/h', multiplier: 60 / 1024 },
-    { id: 'gb-90', label: 'GB per 90 min', short: 'GB/90m', multiplier: 90 / 1024 },
-    { id: 'gb-2hr', label: 'GB per 2 hours', short: 'GB/2h', multiplier: 120 / 1024 },
-  ];
-
-  const SONARR_UNITS: UnitOption[] = [
-    { id: 'mb-min', label: 'MB per minute', short: 'MB/m', multiplier: 1 },
-    { id: 'mb-30', label: 'MB per 30 min', short: 'MB/30m', multiplier: 30 },
-    { id: 'gb-45', label: 'GB per 45 min', short: 'GB/45m', multiplier: 45 / 1024 },
-    { id: 'gb-hr', label: 'GB per hour', short: 'GB/h', multiplier: 60 / 1024 },
-  ];
-
   $: unitOptions = arrType === 'radarr' ? RADARR_UNITS : SONARR_UNITS;
   $: defaultUnit = arrType === 'radarr' ? 'gb-2hr' : 'gb-45';
 
   let selectedUnitId: string = defaultUnit;
-  let showUnitDropdown = false;
   const unitDropdownId = uniqueId('quality-unit-dropdown');
-  let unitTriggerEl: HTMLButtonElement | undefined;
-
   $: selectedUnit = unitOptions.find((u) => u.id === selectedUnitId) || unitOptions[0];
-
-  function closeUnitDropdown() {
-    showUnitDropdown = false;
-    unitTriggerEl?.focus();
-  }
-
-  async function toggleUnitDropdown(event: MouseEvent) {
-    showUnitDropdown = !showUnitDropdown;
-    if (showUnitDropdown && event.detail === 0) {
-      await tick();
-      document.getElementById(unitDropdownId)?.querySelector<HTMLElement>('[role="option"]')?.focus();
-    }
-  }
-
-  function handleUnitTriggerKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && showUnitDropdown) {
-      event.preventDefault();
-      closeUnitDropdown();
-    }
-  }
-
-  function selectUnit(unitId: string) {
-    selectedUnitId = unitId;
-    closeUnitDropdown();
-  }
 
   // Convert from base (MB/min) to display unit
   function toDisplayUnit(value: number): number {
     return value * selectedUnit.multiplier;
-  }
-
-  // Group definitions by resolution
-  interface QualityGroup {
-    resolution: ResolutionGroup;
-    label: string;
-    entries: QualityDefinitionEntry[];
   }
 
   $: groupedEntries = (() => {
@@ -240,21 +153,6 @@
     }
     return result;
   })();
-
-  // Table columns
-  const columns: Column<QualityGroup>[] = [
-    {
-      key: 'label',
-      header: 'Resolution',
-      sortable: false,
-    },
-    {
-      key: 'count',
-      header: 'Qualities',
-      align: 'right',
-      sortable: false,
-    },
-  ];
 
   // Markers for each quality
   function createMarkers(entry: QualityDefinitionEntry): Marker[] {
@@ -334,46 +232,7 @@
     <p class="text-sm text-neutral-500 dark:text-neutral-400">{description}</p>
   </div>
   <div slot="right" class="flex items-center gap-2">
-    <!-- Unit selector (hidden on mobile) -->
-    <div
-      class="relative hidden md:block"
-      use:clickOutside={() => (showUnitDropdown = false)}
-      use:focusOutside={() => (showUnitDropdown = false)}
-    >
-      <button
-        type="button"
-        bind:this={unitTriggerEl}
-        aria-haspopup="listbox"
-        aria-expanded={showUnitDropdown}
-        aria-controls={unitDropdownId}
-        on:click={toggleUnitDropdown}
-        on:keydown={handleUnitTriggerKeydown}
-        class="flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 md:py-2 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
-      >
-        {selectedUnit.label}
-        <ChevronDown size={14} class="transition-transform {showUnitDropdown ? 'rotate-180' : ''}" />
-      </button>
-
-      {#if showUnitDropdown}
-        <Dropdown
-          id={unitDropdownId}
-          role="listbox"
-          label="Size unit"
-          onClose={closeUnitDropdown}
-          position="left"
-          minWidth="12rem"
-        >
-          {#each unitOptions as unit}
-            <DropdownItem
-              label="{unit.label} ({unit.short})"
-              role="option"
-              selected={selectedUnitId === unit.id}
-              onSelect={() => selectUnit(unit.id)}
-            />
-          {/each}
-        </Dropdown>
-      {/if}
-    </div>
+    <QualityUnitSelector {unitOptions} {selectedUnit} {unitDropdownId} bind:selectedUnitId />
 
     {#if hasUnmappedQualities}
       <p class="mt-1 text-xs text-amber-700 dark:text-amber-300">
@@ -426,122 +285,17 @@
       </p>
     </div>
   {:else}
-    <ExpandableTable
-      {columns}
-      data={groupedEntries}
-      getRowId={(group) => group.resolution}
-      emptyMessage="No quality definitions"
-      flushExpanded
+    <QualityDefinitionsTable
+      {groupedEntries}
+      bind:markersMap
       bind:expandedRows
-    >
-      <svelte:fragment slot="cell" let:row let:column>
-        {#if column.key === 'label'}
-          {row.label}
-        {:else if column.key === 'count'}
-          <span
-            class="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
-          >
-            {row.entries.length}
-          </span>
-        {/if}
-      </svelte:fragment>
-
-      <svelte:fragment slot="expanded" let:row>
-        <div class="divide-y divide-neutral-200 dark:divide-neutral-700">
-          {#each row.entries as entry (entry.quality_name)}
-            {@const markers = markersMap[entry.quality_name] || createMarkers(entry)}
-            {@const isMapped = isQualityMapped(entry.quality_name, availableQualityNames)}
-            <div
-              class="flex flex-col gap-3 bg-white px-4 py-4 md:flex-row md:items-center md:gap-3 md:pt-5 md:pr-4 md:pb-8 md:pl-8 dark:bg-neutral-900"
-            >
-              <!-- Quality Name -->
-              <div class="text-sm font-medium text-neutral-900 md:w-32 md:shrink-0 dark:text-neutral-100">
-                {entry.quality_name}
-                {#if !isMapped}
-                  <p class="mt-1 text-xs text-amber-600 dark:text-amber-400">
-                    Unmapped quality; save is blocked until this mapping exists.
-                  </p>
-                {/if}
-              </div>
-
-              <!-- Range Scale (hidden on mobile) -->
-              <div
-                class="hidden min-w-0 flex-1 pt-4 pr-16 pl-2 md:block"
-                class:pointer-events-none={!isMapped}
-                class:opacity-60={!isMapped}
-              >
-                <RangeScale
-                  orientation="horizontal"
-                  direction="start"
-                  min={0}
-                  max={baseScaleMax}
-                  step={1}
-                  minSeparation={5}
-                  unit={selectedUnit.short}
-                  unlimitedValue={baseScaleMax}
-                  displayTransform={toDisplayUnit}
-                  bind:markers={markersMap[entry.quality_name]}
-                  on:change={() => syncToEntry(entry.quality_name)}
-                />
-              </div>
-
-              <!-- Number Inputs -->
-              <div class="flex gap-2 md:contents">
-                <div class="flex-1 md:w-24 md:flex-none md:shrink-0">
-                  <div class="mb-1 flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400">
-                    Min <span class="text-neutral-400 dark:text-neutral-500">({selectedUnit.short})</span>
-                  </div>
-                  <NumberInput
-                    id="min-{entry.quality_name}"
-                    name="min-{entry.quality_name}"
-                    bind:value={markers[0].value}
-                    min={0}
-                    max={markers[1].value}
-                    step={1}
-                    responsive
-                    onchange={() => syncToEntry(entry.quality_name)}
-                    disabled={!isMapped}
-                  />
-                </div>
-
-                <div class="flex-1 md:w-24 md:flex-none md:shrink-0">
-                  <div class="mb-1 flex items-center gap-1 text-xs font-medium text-green-600 dark:text-green-400">
-                    Pref <span class="text-neutral-400 dark:text-neutral-500">({selectedUnit.short})</span>
-                  </div>
-                  <NumberInput
-                    id="preferred-{entry.quality_name}"
-                    name="preferred-{entry.quality_name}"
-                    bind:value={markers[1].value}
-                    min={markers[0].value}
-                    max={markers[2].value}
-                    step={1}
-                    responsive
-                    onchange={() => syncToEntry(entry.quality_name)}
-                    disabled={!isMapped}
-                  />
-                </div>
-
-                <div class="flex-1 md:w-24 md:flex-none md:shrink-0">
-                  <div class="mb-1 flex items-center gap-1 text-xs font-medium text-orange-600 dark:text-orange-400">
-                    Max <span class="text-neutral-400 dark:text-neutral-500">({selectedUnit.short})</span>
-                  </div>
-                  <NumberInput
-                    id="max-{entry.quality_name}"
-                    name="max-{entry.quality_name}"
-                    bind:value={markers[2].value}
-                    min={markers[1].value}
-                    step={1}
-                    responsive
-                    onchange={() => syncToEntry(entry.quality_name)}
-                    disabled={!isMapped}
-                  />
-                </div>
-              </div>
-            </div>
-          {/each}
-        </div>
-      </svelte:fragment>
-    </ExpandableTable>
+      {availableQualityNames}
+      {baseScaleMax}
+      {selectedUnit}
+      {createMarkers}
+      {toDisplayUnit}
+      {syncToEntry}
+    />
   {/if}
 </div>
 
