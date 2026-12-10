@@ -2,7 +2,7 @@
   import { invalidateAll } from '$app/navigation';
   import type { PageData } from './$types';
   import { onMount } from 'svelte';
-  import { Info, Loader2, RefreshCw, Save } from 'lucide-svelte';
+  import { Info } from 'lucide-svelte';
   import InfoModal from '#ui/modal/InfoModal.svelte';
   import StickyCard from '#ui/card/StickyCard.svelte';
   import Button from '#ui/button/Button.svelte';
@@ -11,36 +11,23 @@
   import MediaManagement from './components/MediaManagement.svelte';
   import SyncFooter from './components/SyncFooter.svelte';
   import SyncPreviewPanel from './components/SyncPreviewPanel.svelte';
+  import SyncHowItWorks from './components/SyncHowItWorks.svelte';
+  import SyncPreviewQuickActions from './components/SyncPreviewQuickActions.svelte';
   import Toggle from '#ui/toggle/Toggle.svelte';
   import { alertStore } from '#alerts/store.ts';
   import type { SyncTrigger } from '#db/queries/arrSync.ts';
-  import type { SyncPreviewSummary } from '#sync/preview/types.ts';
   import { initEdit, update, clear } from '#lib/client/stores/dirty.ts';
   import { submitFormAction } from '#lib/client/utils/submitFormAction.ts';
   import { filterQualityProfileState } from './qualityProfileState.ts';
   import { toSectionLiveStatus } from './liveSync.ts';
-
-  type SyncPreviewSection = 'qualityProfiles' | 'delayProfiles' | 'mediaManagement' | 'metadataProfiles';
-
-  type SyncSectionActions = {
-    saveSection: () => Promise<boolean>;
-    syncSection: () => Promise<void>;
-  };
-
-  type SyncPreviewRouteState = {
-    previewId: string | null;
-    status: 'idle' | 'generating' | 'error' | 'ready';
-    summary: SyncPreviewSummary | null;
-    error: string | null;
-    recoveryAction: string | null;
-  };
-
-  const EMPTY_PREVIEW_SUMMARY: SyncPreviewSummary = {
-    totalCreates: 0,
-    totalUpdates: 0,
-    totalDeletes: 0,
-    totalUnchanged: 0,
-  };
+  import {
+    buildProfileState,
+    EMPTY_PREVIEW_SUMMARY,
+    parsePreviewSummary,
+    type SyncPreviewRouteState,
+    type SyncPreviewSection,
+    type SyncSectionActions,
+  } from './syncConfigEditor.ts';
 
   export let data: PageData;
 
@@ -61,18 +48,6 @@
   let mediaManagementSection: SyncSectionActions | null = null;
 
   const metadataProfilesSupported = data.metadataProfilesSupported;
-
-  // Initialize state from loaded sync data
-  function buildProfileState(
-    selections: { databaseId: number; profileName: string }[]
-  ): Record<number, Record<string, boolean>> {
-    const state: Record<number, Record<string, boolean>> = {};
-    for (const sel of selections) {
-      state[sel.databaseId] ??= Object.create(null);
-      state[sel.databaseId][sel.profileName] = true;
-    }
-    return state;
-  }
 
   let qualityProfileState = buildProfileState(data.syncData.qualityProfiles.selections);
   let qualityProfileTrigger: SyncTrigger = data.syncData.qualityProfiles.config.trigger;
@@ -215,29 +190,6 @@
       default:
         return null;
     }
-  }
-
-  function parsePreviewSummary(value: unknown): SyncPreviewSummary | null {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      return null;
-    }
-
-    const candidate = value as Partial<SyncPreviewSummary>;
-    if (
-      typeof candidate.totalCreates !== 'number' ||
-      typeof candidate.totalUpdates !== 'number' ||
-      typeof candidate.totalDeletes !== 'number' ||
-      typeof candidate.totalUnchanged !== 'number'
-    ) {
-      return null;
-    }
-
-    return {
-      totalCreates: candidate.totalCreates,
-      totalUpdates: candidate.totalUpdates,
-      totalDeletes: candidate.totalDeletes,
-      totalUnchanged: candidate.totalUnchanged,
-    };
   }
 
   function handlePreviewGenerated(section: SyncPreviewSection, event: CustomEvent<{ id: string; summary?: unknown }>) {
@@ -508,114 +460,14 @@
 <InfoModal bind:open={showPreviewModal} header="Sync Preview" maxWidth="min(60vw, 1200px)" maxHeight="60vh">
   <SyncPreviewPanel {previewState} instanceName={data.instance.name} focusSection={activePreviewSection} />
 
-  <div class="mt-4 flex flex-col gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-700">
-    <p class="text-sm font-medium text-neutral-900 dark:text-neutral-100">Quick actions</p>
-    <div class="flex flex-wrap gap-2">
-      <Button
-        variant="secondary"
-        text={isPreviewSectionActioning ? 'Saving...' : 'Save changes'}
-        disabled={!canPreviewAction || isPreviewSectionActioning}
-        icon={isPreviewSectionActioning ? Loader2 : Save}
-        iconColor={isPreviewSectionActioning
-          ? 'text-neutral-600 dark:text-neutral-400 animate-spin'
-          : 'text-neutral-700 dark:text-neutral-300'}
-        on:click={handlePreviewSave}
-      />
-      <Button
-        variant="primary"
-        text={isPreviewSectionActioning ? 'Saving & syncing...' : 'Save & Sync'}
-        disabled={!canPreviewAction || isPreviewSectionActioning}
-        icon={isPreviewSectionActioning ? Loader2 : RefreshCw}
-        iconColor={isPreviewSectionActioning ? 'text-white animate-spin' : 'text-white'}
-        on:click={handlePreviewSaveAndSync}
-      />
-    </div>
-  </div>
+  <SyncPreviewQuickActions
+    {isPreviewSectionActioning}
+    {canPreviewAction}
+    on:save={handlePreviewSave}
+    on:saveAndSync={handlePreviewSaveAndSync}
+  />
 </InfoModal>
 
 <InfoModal bind:open={showInfoModal} header="How Sync Works">
-  <div class="space-y-4 text-sm text-neutral-600 dark:text-neutral-400">
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Automatic Dependencies</div>
-      <p class="mt-1">
-        Quality Profiles will automatically sync the custom formats they need - you don't need to select them
-        separately.
-      </p>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Namespacing</div>
-      <p class="mt-1">
-        Similarly named items from different databases will include invisible namespaces to ensure they don't override
-        each other.
-      </p>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Media Management First</div>
-      <p class="mt-1">
-        Quality profiles require all media management settings (naming, quality definitions, and media settings) to be
-        configured and saved first. This ensures your files are named consistently with what the profile expects.
-      </p>
-    </div>
-
-    <div class="border-t border-neutral-200 pt-4 dark:border-neutral-700">
-      <div class="mb-3 font-medium text-neutral-900 dark:text-neutral-100">Sync Methods</div>
-
-      <div class="space-y-3">
-        <div>
-          <div class="font-medium text-neutral-800 dark:text-neutral-200">Manual</div>
-          <p class="mt-0.5">
-            You manually click the sync button. Useful for media management settings that rarely get updates.
-          </p>
-        </div>
-
-        <div>
-          <div class="font-medium text-neutral-800 dark:text-neutral-200">Schedule</div>
-          <p class="mt-0.5">Syncs on a defined schedule using cron expressions.</p>
-        </div>
-
-        <div>
-          <div class="font-medium text-neutral-800 dark:text-neutral-200">On Pull</div>
-          <p class="mt-0.5">Syncs when the upstream database gets a change (when you pull from remote).</p>
-        </div>
-
-        <div>
-          <div class="font-medium text-neutral-800 dark:text-neutral-200">On Change</div>
-          <p class="mt-0.5">
-            Syncs when anything changes - whether you pull from upstream or change something yourself.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="border-t border-neutral-200 pt-4 dark:border-neutral-700">
-      <div class="mb-3 font-medium text-neutral-900 dark:text-neutral-100">Cron Expressions</div>
-      <p class="mb-3">
-        Schedule uses standard cron syntax: <code
-          class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs dark:bg-neutral-800"
-        >
-          minute hour day month weekday
-        </code>
-      </p>
-      <div class="space-y-1.5 font-mono text-xs">
-        <div class="flex gap-3">
-          <code class="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-neutral-800">0 * * * *</code>
-          <span class="font-sans">Every hour</span>
-        </div>
-        <div class="flex gap-3">
-          <code class="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-neutral-800">*/15 * * * *</code>
-          <span class="font-sans">Every 15 minutes</span>
-        </div>
-        <div class="flex gap-3">
-          <code class="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-neutral-800">0 0 * * *</code>
-          <span class="font-sans">Daily at midnight</span>
-        </div>
-        <div class="flex gap-3">
-          <code class="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-neutral-800">0 6 * * 1</code>
-          <span class="font-sans">Every Monday at 6am</span>
-        </div>
-      </div>
-    </div>
-  </div>
+  <SyncHowItWorks />
 </InfoModal>
