@@ -1,57 +1,27 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
-  import type { QualityProfileTableRow } from '#shared/pcd/display.ts';
   import SourceBadge from '#ui/badge/SourceBadge.svelte';
   import Toggle from '#ui/toggle/Toggle.svelte';
   import SyncFooter from './SyncFooter.svelte';
   import { alertStore } from '#lib/client/alerts/store.ts';
-  import type { TrashGuideSourceArrType } from '#shared/trashguide/types.ts';
-  import type { TrashGuideSyncTrigger } from '#shared/trashguide/types.ts';
   import type { SectionType } from '#sync/types.ts';
   import type { SectionLiveStatus } from '../liveSync.ts';
   import { submitFormAction } from '#lib/client/utils/submitFormAction.ts';
-
-  type UnifiedSourceType = 'pcd' | 'trash';
-
-  interface DatabaseWithProfiles {
-    id: number;
-    name: string;
-    qualityProfiles: QualityProfileTableRow[];
-  }
-
-  interface TrashGuideQualityProfileSource {
-    sourceId: number;
-    sourceName: string;
-    sourceArrType: TrashGuideSourceArrType;
-    config: {
-      trigger: TrashGuideSyncTrigger;
-      cron: string | null;
-    } | null;
-    selectedQualityProfiles: string[];
-    availableQualityProfiles: string[];
-  }
-
-  interface UnifiedSourceOption {
-    key: string;
-    label: string;
-    sourceType: UnifiedSourceType;
-    sourceName: string;
-    sourceArrType: TrashGuideSourceArrType | null;
-  }
-
-  interface UnifiedProfileOption {
-    key: string;
-    profileName: string;
-    sourceKey: string;
-    sourceType: UnifiedSourceType;
-    sourceName: string;
-    sourceArrType: TrashGuideSourceArrType | null;
-    databaseId: number | null;
-    trashSourceId: number | null;
-  }
-
-  const DEFAULT_CRON = '0 * * * *';
-  const PROFILE_PAGE_SIZE = 25;
+  import QualityProfilesFilters from './QualityProfilesFilters.svelte';
+  import QualityProfilesPagination from './QualityProfilesPagination.svelte';
+  import {
+    DEFAULT_CRON,
+    PROFILE_PAGE_SIZE,
+    buildCurrentState,
+    buildServerTrashGuideState,
+    buildTrashGuideStateKey,
+    getAllProfilesForTrashSource,
+    mergeNewTrashGuideProfiles,
+    type DatabaseWithProfiles,
+    type TrashGuideQualityProfileSource,
+    type UnifiedProfileOption,
+    type UnifiedSourceOption,
+  } from './qualityProfilesSection.ts';
 
   export let databases: DatabaseWithProfiles[];
   export let trashGuideSources: TrashGuideQualityProfileSource[] = [];
@@ -77,82 +47,6 @@
   let trashGuideStateKey = '';
   let trashGuideProfileState: Record<number, Record<string, boolean>> = {};
 
-  function normalizeProfileName(value: string): string | null {
-    const normalized = value.trim();
-    if (!normalized) {
-      return null;
-    }
-
-    return normalized;
-  }
-
-  function getAllProfilesForTrashSource(source: TrashGuideQualityProfileSource): string[] {
-    const names = new Set<string>();
-
-    for (const profileName of source.availableQualityProfiles) {
-      const normalized = normalizeProfileName(profileName);
-      if (normalized) {
-        names.add(normalized);
-      }
-    }
-
-    for (const profileName of source.selectedQualityProfiles) {
-      const normalized = normalizeProfileName(profileName);
-      if (normalized) {
-        names.add(normalized);
-      }
-    }
-
-    return [...names].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-  }
-
-  function buildTrashGuideStateKey(sources: TrashGuideQualityProfileSource[]): string {
-    return JSON.stringify(
-      sources
-        .map((source) => ({
-          sourceId: source.sourceId,
-          selectedQualityProfiles: source.selectedQualityProfiles
-            .map((profileName) => normalizeProfileName(profileName))
-            .filter((profileName): profileName is string => Boolean(profileName))
-            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })),
-          availableQualityProfiles: getAllProfilesForTrashSource(source),
-        }))
-        .sort((a, b) => a.sourceId - b.sourceId)
-    );
-  }
-
-  function buildCurrentState(
-    selectedProfileKeys: Set<string>,
-    trigger: 'manual' | 'on_pull' | 'on_change' | 'schedule',
-    cron: string,
-    trashState: Record<number, Record<string, boolean>>,
-    sources: TrashGuideQualityProfileSource[]
-  ): string {
-    const trashGuideSnapshot = sources
-      .map((source) => {
-        const sourceState = trashState[source.sourceId] ?? {};
-        const selectedQualityProfiles = Object.entries(sourceState)
-          .filter(([, selected]) => selected)
-          .map(([profileName]) => profileName)
-          .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-
-        return {
-          sourceId: source.sourceId,
-          trigger: source.config?.trigger ?? 'manual',
-          cron: source.config?.cron ?? null,
-          selectedQualityProfiles,
-        };
-      })
-      .sort((a, b) => a.sourceId - b.sourceId);
-
-    return JSON.stringify({
-      selectedProfiles: [...selectedProfileKeys].sort(),
-      syncTrigger: trigger,
-      cronExpression: cron,
-      trashGuide: trashGuideSnapshot,
-    });
-  }
-
   let hasInitializedSavedState = false;
   let savedState = '';
   let currentState = '';
@@ -169,36 +63,6 @@
   }
   export let isDirty = false;
   $: isDirty = hasUnavailableSelections || (hasInitializedSavedState && currentState !== savedState);
-
-  function buildServerTrashGuideState(
-    sources: TrashGuideQualityProfileSource[]
-  ): Record<number, Record<string, boolean>> {
-    const nextState: Record<number, Record<string, boolean>> = {};
-    for (const source of sources) {
-      const selected = new Set(
-        source.selectedQualityProfiles
-          .map((profileName) => normalizeProfileName(profileName))
-          .filter((profileName): profileName is string => Boolean(profileName))
-      );
-      nextState[source.sourceId] = {};
-      for (const profileName of getAllProfilesForTrashSource(source)) {
-        nextState[source.sourceId][profileName] = selected.has(profileName);
-      }
-    }
-    return nextState;
-  }
-
-  /** Keep the user's unsaved choices; only add profiles (and sources) the server newly reports. */
-  function mergeNewTrashGuideProfiles(
-    current: Record<number, Record<string, boolean>>,
-    server: Record<number, Record<string, boolean>>
-  ): Record<number, Record<string, boolean>> {
-    const merged: Record<number, Record<string, boolean>> = {};
-    for (const [sourceId, serverProfiles] of Object.entries(server)) {
-      merged[Number(sourceId)] = { ...serverProfiles, ...(current[Number(sourceId)] ?? {}) };
-    }
-    return merged;
-  }
 
   // Live reloads re-run the page load; a clean section adopts the server selections (and
   // re-baselines its saved snapshot), a dirty one keeps unsaved edits and only gains new profiles.
@@ -520,40 +384,14 @@
   </div>
 
   <div class="space-y-4 p-6">
-    <div class="grid gap-3 md:grid-cols-[minmax(220px,280px)_1fr_auto]">
-      <label class="space-y-1 text-sm">
-        <span class="text-xs font-medium text-neutral-700 dark:text-neutral-300">Source</span>
-        <select
-          class="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
-          value={sourceFilter}
-          on:change={(event) => setSourceFilter((event.currentTarget as HTMLSelectElement).value)}
-        >
-          <option value="all">All sources</option>
-          {#each allSourceOptions as source}
-            <option value={source.key}>{source.label}</option>
-          {/each}
-        </select>
-      </label>
-
-      <label class="space-y-1 text-sm">
-        <span class="text-xs font-medium text-neutral-700 dark:text-neutral-300">Search</span>
-        <input
-          type="search"
-          class="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-500"
-          placeholder="Search profile or source"
-          value={searchTerm}
-          on:input={(event) => setSearchTerm((event.currentTarget as HTMLInputElement).value)}
-        />
-      </label>
-
-      <button
-        type="button"
-        class="self-end rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
-        on:click={clearFilters}
-      >
-        Clear
-      </button>
-    </div>
+    <QualityProfilesFilters
+      {sourceFilter}
+      {searchTerm}
+      {allSourceOptions}
+      {setSourceFilter}
+      {setSearchTerm}
+      {clearFilters}
+    />
 
     {#if hasUnavailableSelections}
       <p class="text-sm text-neutral-500 dark:text-neutral-400">
@@ -602,27 +440,7 @@
         </div>
 
         {#if totalPages > 1}
-          <div class="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              class="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs text-neutral-700 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
-              disabled={currentPage <= 1}
-              on:click={() => changePage(currentPage - 1)}
-            >
-              Previous
-            </button>
-            <span class="text-xs text-neutral-500 dark:text-neutral-400">
-              Page {currentPage} of {totalPages}
-            </span>
-            <button
-              type="button"
-              class="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs text-neutral-700 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
-              disabled={currentPage >= totalPages}
-              on:click={() => changePage(currentPage + 1)}
-            >
-              Next
-            </button>
-          </div>
+          <QualityProfilesPagination {currentPage} {totalPages} {changePage} />
         {/if}
       </div>
     {/if}
