@@ -255,3 +255,40 @@ Deno.test('Logger prunes oversized history on its first write (post-upgrade clea
     assertEquals(files.reduce((sum, f) => sum + f.size, 0) <= 3_500, true);
   });
 });
+
+Deno.test('logRotationLimitsFromMb rejects a per-file size above the total size', () => {
+  assertThrows(() => logRotationLimitsFromMb({ maxFileSizeMb: 100 }), Error, 'PRAXRR_LOG_MAX_FILE_SIZE_MB');
+  assertEquals(logRotationLimitsFromMb({ maxFileSizeMb: 50, maxTotalSizeMb: 50 }).maxFileBytes, 50 * MB);
+});
+
+Deno.test('pruneLogFiles expires future-dated files and protects the newest real file', async () => {
+  await withTempDir((dir) => {
+    const future = new Date(NOW.getTime() + 20 * 86_400_000).toISOString().split('T')[0];
+    writeSized(dir, `${future}.log`, 10);
+    writeSized(dir, `${daysAgo(0)}.log`, 10);
+    writeSized(dir, `${daysAgo(1)}.log`, 10);
+    const result = pruneLogFiles(dir, policy({ maxFiles: 1 }), { now: NOW });
+    assertEquals(result.deleted.sort(), [`${daysAgo(1)}.log`, `${future}.log`].sort());
+    assertEquals(names(dir), [`${daysAgo(0)}.log`]);
+  });
+});
+
+Deno.test('Logger opens a new segment on resume when the next entry would pass the cap', async () => {
+  await withTempDir(async (dir) => {
+    const today = todayUtc();
+    writeSized(dir, `${today}.log`, 990);
+    const logger = new Logger({
+      logsDir: dir,
+      rotation: { maxFileBytes: 1000, maxFiles: 10, maxTotalBytes: 100_000 },
+    });
+    const originalLog = console.log;
+    console.log = () => {};
+    try {
+      await logger.info('does not fit in the remaining 10 bytes');
+    } finally {
+      console.log = originalLog;
+    }
+    assertEquals(Deno.statSync(`${dir}/${today}.log`).size, 990);
+    assertEquals(names(dir), [`${today}.1.log`, `${today}.log`]);
+  });
+});

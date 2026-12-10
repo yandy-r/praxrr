@@ -73,7 +73,8 @@ stay within every limit below; the file being written is never deleted.
 | `PRAXRR_LOG_MAX_TOTAL_SIZE_MB` | `50`    | Most total log size to keep (MB)              |
 
 The age limit is **Settings → General → Logging Configuration → Retention (days)** (default 30). Each
-variable takes a positive integer. Praxrr refuses to start on an invalid value.
+variable takes a positive integer, and the file size must not exceed the total
+size. Praxrr refuses to start on an invalid value.
 With the defaults, the log directory peaks near 60 MB: 50 MB of kept files
 plus the current file. The `/api/v1/health` logs check reports `degraded` above
 100 MB.

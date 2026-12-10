@@ -75,6 +75,10 @@ class Logger {
       this.activeDate = date;
       this.activeSegment = active.segment;
       this.activeBytes = active.size;
+      if (this.activeBytes > 0 && this.activeBytes + bytes > maxFileBytes) {
+        this.activeSegment++;
+        this.activeBytes = 0;
+      }
       this.enforceRetention();
     } else if (this.activeBytes > 0 && this.activeBytes + bytes > maxFileBytes) {
       this.activeSegment++;

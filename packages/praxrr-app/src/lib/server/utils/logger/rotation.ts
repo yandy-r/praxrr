@@ -39,10 +39,19 @@ export function logRotationLimitsFromMb(settings: {
   maxFiles?: number | null;
   maxTotalSizeMb?: number | null;
 }): LogRotationLimits {
+  const maxFileSizeMb = settings.maxFileSizeMb ?? DEFAULT_LOG_MAX_FILE_SIZE_MB;
+  const maxTotalSizeMb = settings.maxTotalSizeMb ?? DEFAULT_LOG_MAX_TOTAL_SIZE_MB;
+  if (maxFileSizeMb > maxTotalSizeMb) {
+    // Otherwise every completed segment would exceed the total cap and be deleted immediately.
+    throw new Error(
+      `Invalid log rotation limits: PRAXRR_LOG_MAX_FILE_SIZE_MB (${maxFileSizeMb}) must not exceed ` +
+        `PRAXRR_LOG_MAX_TOTAL_SIZE_MB (${maxTotalSizeMb}).`
+    );
+  }
   return {
-    maxFileBytes: (settings.maxFileSizeMb ?? DEFAULT_LOG_MAX_FILE_SIZE_MB) * MB,
+    maxFileBytes: maxFileSizeMb * MB,
     maxFiles: settings.maxFiles ?? DEFAULT_LOG_MAX_FILES,
-    maxTotalBytes: (settings.maxTotalSizeMb ?? DEFAULT_LOG_MAX_TOTAL_SIZE_MB) * MB,
+    maxTotalBytes: maxTotalSizeMb * MB,
   };
 }
 
@@ -126,7 +135,8 @@ export function retentionCutoffDate(now: Date, days: number): string {
 
 /**
  * Delete log files outside the retention policy. Keeps the newest contiguous window of files
- * within `maxFiles` and `maxTotalBytes`; drops anything dated before the age cutoff. The
+ * within `maxFiles` and `maxTotalBytes`; drops anything dated before the age cutoff or after
+ * today. The
  * protected file (`protectedPath`, the logger's active file, or else the newest file) is never
  * removed for count or size.
  *
@@ -137,23 +147,27 @@ export function pruneLogFiles(
   policy: LogRetentionPolicy,
   options: { now?: Date; protectedPath?: string } = {}
 ): PruneLogFilesResult {
-  const cutoff = retentionCutoffDate(options.now ?? new Date(), policy.retentionDays);
+  const now = options.now ?? new Date();
+  const cutoff = retentionCutoffDate(now, policy.retentionDays);
+  const today = now.toISOString().split('T')[0];
   const files = listLogFiles(logsDir);
+  // Expired: older than the age cutoff, or dated in the future (left behind by a clock jump).
+  const isExpired = (file: LogFileInfo) => file.date < cutoff || file.date > today;
   const deleted: string[] = [];
   const errors: Array<{ file: string; error: unknown }> = [];
 
   // The protected file (the active one, or else the newest) is counted first and always kept,
   // even when it does not exist yet (a segment about to be opened still takes a slot).
-  const protectedPath = options.protectedPath ?? files[0]?.path;
+  const protectedPath = options.protectedPath ?? files.find((file) => !isExpired(file))?.path;
   const protectedFile = files.find((file) => file.path === protectedPath);
   let keptCount = protectedPath ? 1 : 0;
   let keptBytes = protectedFile?.size ?? 0;
   let overflow = false;
 
   for (const file of files) {
-    if (file.path === protectedPath && (options.protectedPath || file.date >= cutoff)) continue;
+    if (file.path === protectedPath) continue;
 
-    const expired = file.date < cutoff;
+    const expired = isExpired(file);
     if (!expired && !overflow) {
       overflow = keptCount + 1 > policy.maxFiles || keptBytes + file.size > policy.maxTotalBytes;
     }
