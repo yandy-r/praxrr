@@ -1,10 +1,8 @@
-import { clone, isLocalRepositorySource, refreshLocalRepositoryClone, resetToRemoteBranch } from '#utils/git/index.ts';
 import {
   TRASHGUIDE_ENTITY_TYPES,
   TRASHGUIDE_METADATA_ENTITY_PATH_KEYS,
   type TrashGuideDiscoveredFilesByEntity,
   type TrashGuideDiscoveryResult,
-  type TrashGuideFetchAction,
   TrashGuideFetcherError,
   type TrashGuideFetchOptions,
   type TrashGuideFetchResult,
@@ -15,6 +13,9 @@ import {
   type TrashGuideSupportedArrType,
 } from './types.ts';
 import { isRecord } from './utils.ts';
+import { syncRepository } from './fetcherGit.ts';
+import { collectJsonFilesFromMetadataPath } from './fetcherDiscovery.ts';
+import { normalizeMetadataPath, toAbsolutePath } from './fetcherPaths.ts';
 
 const DEFAULT_BRANCH = 'master';
 
@@ -94,99 +95,6 @@ export async function discoverTrashGuideFiles(params: {
     files_by_entity: discovered,
     total_files: totalFiles,
   };
-}
-
-async function syncRepository(params: {
-  readonly repository_url: string;
-  readonly local_path: string;
-  readonly branch: string;
-  readonly personal_access_token?: string;
-}): Promise<TrashGuideFetchAction> {
-  const repositoryUrl = params.repository_url.trim();
-  if (!repositoryUrl) {
-    throw new TrashGuideFetcherError('repository_url_invalid', 'Repository URL is required', false, {
-      operation: 'clone',
-      local_path: params.local_path,
-    });
-  }
-
-  const stat = await Deno.stat(params.local_path).catch((error) => {
-    if (error instanceof Deno.errors.NotFound) {
-      return null;
-    }
-    throw error;
-  });
-
-  if (!stat) {
-    try {
-      await clone(repositoryUrl, params.local_path, params.branch, params.personal_access_token);
-      return 'cloned';
-    } catch (error) {
-      throw classifyGitError(error, {
-        operation: 'clone',
-        repository_url: repositoryUrl,
-        local_path: params.local_path,
-        branch: params.branch,
-      });
-    }
-  }
-
-  if (!stat.isDirectory) {
-    throw new TrashGuideFetcherError(
-      'local_path_invalid',
-      `Local path is not a directory: ${params.local_path}`,
-      false,
-      {
-        local_path: params.local_path,
-      }
-    );
-  }
-
-  if (isLocalRepositorySource(repositoryUrl)) {
-    try {
-      await refreshLocalRepositoryClone(repositoryUrl, params.local_path);
-      return 'updated';
-    } catch (error) {
-      throw classifyGitError(error, {
-        operation: 'pull',
-        repository_url: repositoryUrl,
-        local_path: params.local_path,
-        branch: params.branch,
-      });
-    }
-  }
-
-  const gitDirectory = await Deno.stat(toAbsolutePath(params.local_path, '.git')).catch((error) => {
-    if (error instanceof Deno.errors.NotFound) {
-      return null;
-    }
-    throw error;
-  });
-  if (!gitDirectory || !gitDirectory.isDirectory) {
-    throw new TrashGuideFetcherError(
-      'local_path_invalid',
-      `Local path exists but is not a git repository: ${params.local_path}`,
-      false,
-      {
-        local_path: params.local_path,
-      }
-    );
-  }
-
-  try {
-    await resetToRemoteBranch(params.local_path, params.branch, {
-      personalAccessToken: params.personal_access_token,
-    });
-  } catch (error) {
-    throw classifyGitError(error, {
-      operation: 'pull',
-      repository_url: repositoryUrl,
-      local_path: params.local_path,
-      branch: params.branch,
-    });
-  }
-
-  return 'updated';
 }
 
 async function readMetadata(metadataPath: string, localPath: string): Promise<TrashGuideMetadataDocument> {
@@ -286,112 +194,6 @@ function resolveArrPaths(
   return arrPaths;
 }
 
-async function collectJsonFilesFromMetadataPath(params: {
-  readonly repository_root: string;
-  readonly repo_relative_path: string;
-  readonly entity_type: TrashGuideSourceFile['entity_type'];
-  readonly metadata_key: TrashGuideMetadataEntityPathKey;
-  readonly arr_type: TrashGuideSupportedArrType;
-}): Promise<readonly TrashGuideSourceFile[]> {
-  const absolutePath = toAbsolutePath(params.repository_root, params.repo_relative_path);
-  const stat = await Deno.stat(absolutePath).catch((error) => {
-    if (error instanceof Deno.errors.NotFound) {
-      return null;
-    }
-    throw error;
-  });
-
-  if (!stat) {
-    throw new TrashGuideFetcherError(
-      'metadata_path_missing',
-      `Configured metadata path not found: ${params.repo_relative_path}`,
-      false,
-      {
-        operation: 'discover',
-        local_path: params.repository_root,
-        arr_type: params.arr_type,
-        metadata_key: params.metadata_key,
-        metadata_path: params.repo_relative_path,
-      }
-    );
-  }
-
-  if (stat.isFile) {
-    if (!params.repo_relative_path.endsWith('.json')) {
-      return [];
-    }
-    return [
-      {
-        entity_type: params.entity_type,
-        relative_path: params.repo_relative_path,
-        absolute_path: absolutePath,
-      },
-    ];
-  }
-
-  if (!stat.isDirectory) {
-    throw new TrashGuideFetcherError(
-      'metadata_path_missing',
-      `Configured metadata path is not a file or directory: ${params.repo_relative_path}`,
-      false,
-      {
-        operation: 'discover',
-        local_path: params.repository_root,
-        arr_type: params.arr_type,
-        metadata_key: params.metadata_key,
-        metadata_path: params.repo_relative_path,
-      }
-    );
-  }
-
-  const files: TrashGuideSourceFile[] = [];
-  await walkDirectoryForJson(params.repository_root, params.entity_type, params.repo_relative_path, files);
-  return files.sort((a, b) => a.relative_path.localeCompare(b.relative_path));
-}
-
-async function walkDirectoryForJson(
-  repositoryRoot: string,
-  entityType: TrashGuideSourceFile['entity_type'],
-  repoRelativePath: string,
-  collector: TrashGuideSourceFile[]
-): Promise<void> {
-  const absolutePath = toAbsolutePath(repositoryRoot, repoRelativePath);
-  const entries: Deno.DirEntry[] = [];
-  try {
-    for await (const entry of Deno.readDir(absolutePath)) {
-      entries.push(entry);
-    }
-  } catch (error) {
-    throw new TrashGuideFetcherError(
-      'metadata_invalid',
-      `Unable to read TRaSH metadata directory: ${repoRelativePath}`,
-      false,
-      {
-        operation: 'discover',
-        local_path: repositoryRoot,
-        metadata_path: repoRelativePath,
-      },
-      { cause: error }
-    );
-  }
-  entries.sort((a, b) => a.name.localeCompare(b.name));
-
-  for (const entry of entries) {
-    const childRelativePath = `${repoRelativePath}/${entry.name}`;
-    if (entry.isDirectory) {
-      await walkDirectoryForJson(repositoryRoot, entityType, childRelativePath, collector);
-      continue;
-    }
-    if (entry.isFile && entry.name.endsWith('.json')) {
-      collector.push({
-        entity_type: entityType,
-        relative_path: childRelativePath,
-        absolute_path: toAbsolutePath(repositoryRoot, childRelativePath),
-      });
-    }
-  }
-}
-
 function createEmptyDiscoveredFilesByEntity(): {
   -readonly [K in keyof TrashGuideDiscoveredFilesByEntity]: TrashGuideSourceFile[];
 } {
@@ -407,125 +209,6 @@ function createEmptyDiscoveredFilesByEntity(): {
 function normalizeBranch(branch?: string): string {
   const value = branch?.trim();
   return value && value.length > 0 ? value : DEFAULT_BRANCH;
-}
-
-function normalizeMetadataPath(path: string): string {
-  const normalized = path.trim().replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '').replace(/\/+/g, '/');
-
-  if (!normalized) {
-    throw new TrashGuideFetcherError('metadata_invalid', 'TRaSH metadata contains an empty path', false);
-  }
-
-  if (path.includes('\0')) {
-    throw new TrashGuideFetcherError('metadata_invalid', `TRaSH metadata path contains a NUL byte: ${path}`, false);
-  }
-
-  const segments = normalized.split('/');
-  if (segments.some((segment) => segment === '..' || segment === '.')) {
-    throw new TrashGuideFetcherError(
-      'metadata_invalid',
-      `TRaSH metadata path must stay inside repository root: ${path}`,
-      false
-    );
-  }
-
-  return segments.join('/');
-}
-
-function toAbsolutePath(rootPath: string, relativePath: string): string {
-  return `${rootPath.replace(/\/+$/, '')}/${relativePath.replace(/^\/+/, '')}`;
-}
-
-function classifyGitError(
-  error: unknown,
-  details: {
-    readonly operation: 'clone' | 'checkout' | 'pull';
-    readonly repository_url: string;
-    readonly local_path: string;
-    readonly branch: string;
-  }
-): TrashGuideFetcherError {
-  if (error instanceof TrashGuideFetcherError) {
-    return error;
-  }
-
-  const message = error instanceof Error ? error.message : String(error);
-  const messageLower = message.toLowerCase();
-  const baseDetails = {
-    operation: details.operation,
-    repository_url: details.repository_url,
-    local_path: details.local_path,
-    branch: details.branch,
-  } as const;
-
-  if (
-    messageLower.includes('pathspec') ||
-    messageLower.includes("couldn't find remote ref") ||
-    messageLower.includes('remote branch') ||
-    messageLower.includes('did not match any file') ||
-    messageLower.includes('unknown revision') ||
-    messageLower.includes('invalid refspec')
-  ) {
-    return new TrashGuideFetcherError(
-      'git_ref_error',
-      `Git branch/ref error for "${details.branch}": ${message}`,
-      false,
-      baseDetails,
-      { cause: error instanceof Error ? error : undefined }
-    );
-  }
-
-  if (
-    messageLower.includes('authentication') ||
-    messageLower.includes('personal access token') ||
-    messageLower.includes('permission denied') ||
-    messageLower.includes('access denied') ||
-    messageLower.includes('repository not found')
-  ) {
-    return new TrashGuideFetcherError('git_auth_error', `Git authentication failed: ${message}`, true, baseDetails, {
-      cause: error instanceof Error ? error : undefined,
-    });
-  }
-
-  if (
-    messageLower.includes('could not resolve host') ||
-    messageLower.includes('failed to connect') ||
-    messageLower.includes('network is unreachable') ||
-    messageLower.includes('connection timed out') ||
-    messageLower.includes('timed out') ||
-    messageLower.includes('tls') ||
-    messageLower.includes('eai_again')
-  ) {
-    return new TrashGuideFetcherError('git_network_error', `Git network failure: ${message}`, true, baseDetails, {
-      cause: error instanceof Error ? error : undefined,
-    });
-  }
-
-  if (messageLower.includes('repository url must be a valid github repository')) {
-    return new TrashGuideFetcherError(
-      'repository_url_invalid',
-      `Invalid repository URL: ${message}`,
-      false,
-      baseDetails,
-      { cause: error instanceof Error ? error : undefined }
-    );
-  }
-
-  if (details.operation === 'pull') {
-    return new TrashGuideFetcherError('git_pull_error', `Git pull failed: ${message}`, true, baseDetails, {
-      cause: error instanceof Error ? error : undefined,
-    });
-  }
-
-  return new TrashGuideFetcherError(
-    'git_operation_failed',
-    `Git ${details.operation} failed: ${message}`,
-    true,
-    baseDetails,
-    {
-      cause: error instanceof Error ? error : undefined,
-    }
-  );
 }
 
 function isMetadataDocument(value: unknown): value is TrashGuideMetadataDocument {
