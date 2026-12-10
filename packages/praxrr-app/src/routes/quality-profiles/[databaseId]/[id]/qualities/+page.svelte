@@ -1,23 +1,21 @@
 <script lang="ts">
   import { tick, onMount, onDestroy } from 'svelte';
-  import { X, Check, ArrowUp, Info, Save, Loader2, Layers, ChevronUp, ChevronDown, Pencil } from 'lucide-svelte';
-  import IconCheckbox from '#lib/client/ui/form/IconCheckbox.svelte';
-  import InfoModal from '#ui/modal/InfoModal.svelte';
-  import GroupModal from './components/GroupModal.svelte';
+  import { Info, Save, Loader2, Layers } from 'lucide-svelte';
+  import QualitiesInfoModal from './components/QualitiesInfoModal.svelte';
+  import QualityItemRow from './components/QualityItemRow.svelte';
+  import QualityGroupEditor from './components/QualityGroupEditor.svelte';
   import StickyCard from '#ui/card/StickyCard.svelte';
   import Button from '#ui/button/Button.svelte';
-  import Badge from '#ui/badge/Badge.svelte';
   import { alertStore } from '#lib/client/alerts/store.ts';
   import { enhance } from '$app/forms';
   import { current, isDirty, initEdit, update } from '#lib/client/stores/dirty.ts';
   import type { PageData } from './$types';
   import { buildAppScopeLabels, buildQualitiesFormData } from '#shared/pcd/qualities/merge.ts';
+  import type { OrderedItem } from './qualitiesGroupModal.ts';
 
   export let data: PageData;
 
   let showInfoModal = false;
-
-  type OrderedItem = PageData['qualities']['orderedItems'][number];
 
   // Dirty-tracking baseline = the rendered list (stored ladder + disabled additions).
   $: initialData = buildQualitiesFormData(data.qualities);
@@ -46,32 +44,11 @@
   let hoverTargetIndex: number | null = null;
   let willCreateGroup: boolean = false;
   let willAddToGroup: boolean = false;
-  let editingGroupIndex: number | null = null;
   let groupingMode: boolean = false;
   let lastPointerEvent: PointerEvent | null = null;
 
-  // Group creation modal state
-  let showGroupModal = false;
-  type GroupModalMode = 'create' | 'edit';
-  let groupModalMode: GroupModalMode = 'create';
-  let groupNameInput = '';
-  let selectedGroupNames = new Set<string>();
-
-  type GroupModalItem = {
-    name: string;
-    enabled: boolean;
-    upgradeUntil: boolean;
-  };
-
-  $: groupModalItems = buildGroupModalItems(mainBucket, groupModalMode, editingGroupIndex);
-  $: groupNameValid = groupNameInput.trim().length > 0;
-  $: canSaveGroup = selectedGroupNames.size >= 2 && groupNameValid;
-  $: groupModalTitle = groupModalMode === 'edit' ? 'Edit Group' : 'Create Group';
-  $: groupModalConfirmText = groupModalMode === 'edit' ? 'Save Group' : 'Create Group';
-  $: groupModalDescription =
-    groupModalMode === 'edit'
-      ? 'Select at least two qualities for this group. Groups share the same priority.'
-      : 'Select at least two qualities to combine into a group. Groups share the same priority.';
+  // Group modal editor (owns group modal state)
+  let groupEditor: QualityGroupEditor;
 
   onMount(() => {
     if (typeof window !== 'undefined') {
@@ -310,166 +287,6 @@
     updateMainBucket(newBucket);
   }
 
-  function buildGroupModalItems(
-    items: OrderedItem[],
-    mode: GroupModalMode,
-    editIndex: number | null
-  ): GroupModalItem[] {
-    const available = items
-      .filter((item) => item.type === 'quality')
-      .map((item) => ({
-        name: item.name,
-        enabled: item.enabled,
-        upgradeUntil: item.upgradeUntil,
-      }));
-
-    if (mode !== 'edit' || editIndex === null) {
-      return available;
-    }
-
-    const group = items[editIndex];
-    if (!group || group.type !== 'group' || !group.members) {
-      return available;
-    }
-
-    const memberNames = group.members.map((member) => member.name);
-    const memberItems = memberNames.map((name) => ({
-      name,
-      enabled: group.enabled,
-      upgradeUntil: false,
-    }));
-
-    const availableItems = available.filter((item) => !memberNames.includes(item.name));
-
-    return [...memberItems, ...availableItems];
-  }
-
-  function openCreateGroupModal() {
-    groupModalMode = 'create';
-    editingGroupIndex = null;
-    groupNameInput = '';
-    selectedGroupNames = new Set();
-    showGroupModal = true;
-  }
-
-  function openEditGroupModal(item: OrderedItem, index: number) {
-    if (item.type !== 'group') return;
-    groupModalMode = 'edit';
-    editingGroupIndex = index;
-    groupNameInput = item.name;
-    selectedGroupNames = new Set(item.members?.map((member) => member.name) ?? []);
-    showGroupModal = true;
-  }
-
-  function closeGroupModal() {
-    showGroupModal = false;
-    groupModalMode = 'create';
-    editingGroupIndex = null;
-    groupNameInput = '';
-    selectedGroupNames = new Set();
-  }
-
-  function toggleGroupSelection(name: string) {
-    if (selectedGroupNames.has(name)) {
-      selectedGroupNames.delete(name);
-    } else {
-      selectedGroupNames.add(name);
-    }
-    selectedGroupNames = selectedGroupNames;
-  }
-
-  function handleGroupModalConfirm() {
-    if (!canSaveGroup) return;
-    if (groupModalMode === 'create') {
-      createGroup();
-      return;
-    }
-    updateGroup();
-  }
-
-  function createGroup() {
-    const selectedItems = groupModalItems.filter((item) => selectedGroupNames.has(item.name));
-    if (selectedItems.length < 2) return;
-
-    const insertIndex = mainBucket.findIndex((item) => item.type === 'quality' && selectedGroupNames.has(item.name));
-    if (insertIndex === -1) return;
-
-    const groupName = groupNameInput.trim();
-    if (!groupName) return;
-
-    const newGroup: OrderedItem = {
-      type: 'group',
-      name: groupName,
-      position: insertIndex,
-      enabled: true,
-      upgradeUntil: selectedItems.some((item) => item.upgradeUntil),
-      members: selectedItems.map((item) => ({ name: item.name })),
-    };
-
-    const newBucket = mainBucket.filter((item) => !(item.type === 'quality' && selectedGroupNames.has(item.name)));
-    newBucket.splice(insertIndex, 0, newGroup);
-
-    newBucket.forEach((item, index) => {
-      item.position = index;
-    });
-
-    updateMainBucket(newBucket);
-    closeGroupModal();
-  }
-
-  function updateGroup() {
-    if (editingGroupIndex === null) return;
-
-    const group = mainBucket[editingGroupIndex];
-    if (!group || group.type !== 'group') return;
-
-    const selectedItems = groupModalItems.filter((item) => selectedGroupNames.has(item.name));
-    if (selectedItems.length < 2) return;
-
-    const groupName = groupNameInput.trim();
-    if (!groupName) return;
-
-    const selectedNames = new Set(selectedItems.map((item) => item.name));
-    const previousMembers = group.members?.map((member) => member.name) ?? [];
-    const removedMembers = previousMembers.filter((name) => !selectedNames.has(name));
-
-    const updatedGroup: OrderedItem = {
-      ...group,
-      name: groupName,
-      upgradeUntil: group.upgradeUntil || selectedItems.some((item) => item.upgradeUntil),
-      members: selectedItems.map((item) => ({ name: item.name })),
-    };
-
-    const newBucket = mainBucket.filter((item) => {
-      if (item === group) return true;
-      if (item.type === 'quality' && selectedNames.has(item.name)) return false;
-      return true;
-    });
-
-    const groupIndex = newBucket.indexOf(group);
-    if (groupIndex === -1) return;
-
-    newBucket[groupIndex] = updatedGroup;
-
-    if (removedMembers.length > 0) {
-      const restoredItems: OrderedItem[] = removedMembers.map((name, index) => ({
-        type: 'quality' as const,
-        name,
-        position: groupIndex + 1 + index,
-        enabled: group.enabled,
-        upgradeUntil: false,
-      }));
-      newBucket.splice(groupIndex + 1, 0, ...restoredItems);
-    }
-
-    newBucket.forEach((item, index) => {
-      item.position = index;
-    });
-
-    updateMainBucket(newBucket);
-    closeGroupModal();
-  }
-
   async function handleSaveClick() {
     if (!hasEnabledItems) return;
     selectedLayer = data.canWriteToBase ? 'base' : 'user';
@@ -499,7 +316,7 @@
         text="Create Group"
         icon={Layers}
         iconColor="text-accent-600 dark:text-accent-400"
-        on:click={openCreateGroupModal}
+        on:click={() => groupEditor.openCreateGroupModal()}
       />
       <Button
         disabled={isSaving || !$isDirty || !hasEnabledItems}
@@ -565,232 +382,29 @@
         role="button"
         tabindex="0"
       >
-        {#if hoverTargetIndex === index && willCreateGroup}
-          <div
-            class="pointer-events-none absolute inset-0 rounded-lg border-2 border-dashed border-green-500 bg-green-50/30 dark:border-green-400 dark:bg-green-950/30"
-          ></div>
-        {/if}
-        {#if hoverTargetIndex === index && willAddToGroup}
-          <div
-            class="border-accent-500 bg-accent-50/30 dark:border-accent-400 dark:bg-accent-950/30 pointer-events-none absolute inset-0 rounded-lg border-2 border-dashed"
-          ></div>
-        {/if}
-        <div class="relative flex items-center justify-between">
-          <div class="flex-1">
-            <div class="font-medium text-neutral-900 dark:text-neutral-100">
-              {#if item.type === 'group'}
-                <span
-                  class="hover:text-accent-600 dark:hover:text-accent-400 cursor-pointer"
-                  on:click|stopPropagation={() => openEditGroupModal(item, index)}
-                  on:keydown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      openEditGroupModal(item, index);
-                    }
-                  }}
-                  role="button"
-                  tabindex="0"
-                >
-                  {item.name}
-                </span>
-              {:else}
-                {item.name}
-                {#if appScopeLabels.has(item.name)}
-                  <Badge variant="neutral">{appScopeLabels.get(item.name)}</Badge>
-                {/if}
-              {/if}
-            </div>
-            {#if item.type === 'group' && item.members}
-              <div class="mt-1 hidden text-xs text-neutral-600 md:block dark:text-neutral-400">
-                {item.members.map((m) => m.name).join(', ')}
-              </div>
-            {/if}
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="flex items-center gap-1 md:hidden">
-              {#if item.type === 'group'}
-                <Button
-                  icon={X}
-                  size="xs"
-                  title="Collapse group into individual qualities"
-                  on:click={(e) => {
-                    e.stopPropagation();
-                    collapseGroup(item);
-                  }}
-                />
-                <Button
-                  icon={Pencil}
-                  size="xs"
-                  title="Edit group"
-                  on:click={(e) => {
-                    e.stopPropagation();
-                    openEditGroupModal(item, index);
-                  }}
-                />
-              {/if}
-              <Button
-                icon={ChevronUp}
-                size="xs"
-                title="Move up"
-                disabled={index === 0}
-                on:click={(e) => {
-                  e.stopPropagation();
-                  moveItem(index, 'up');
-                }}
-              />
-              <Button
-                icon={ChevronDown}
-                size="xs"
-                title="Move down"
-                disabled={index === mainBucket.length - 1}
-                on:click={(e) => {
-                  e.stopPropagation();
-                  moveItem(index, 'down');
-                }}
-              />
-            </div>
-            {#if hoverTargetIndex === index && willCreateGroup}
-              <div class="text-xs font-medium text-green-600 dark:text-green-400">Create Group</div>
-            {:else if hoverTargetIndex === index && willAddToGroup}
-              <div class="text-accent-600 dark:text-accent-400 text-xs font-medium">Add to Group</div>
-            {/if}
-            {#if item.type === 'group'}
-              <span class="hidden md:inline-flex">
-                <Button
-                  icon={X}
-                  size="xs"
-                  title="Collapse group into individual qualities"
-                  on:click={(e) => {
-                    e.stopPropagation();
-                    collapseGroup(item);
-                  }}
-                />
-              </span>
-              <span class="hidden md:inline-flex">
-                <Button
-                  icon={Pencil}
-                  size="xs"
-                  title="Edit group"
-                  on:click={(e) => {
-                    e.stopPropagation();
-                    openEditGroupModal(item, index);
-                  }}
-                />
-              </span>
-            {/if}
-            <IconCheckbox
-              label={`Upgrade until ${item.name}`}
-              checked={item.upgradeUntil}
-              icon={ArrowUp}
-              color="#07CA07"
-              shape="circle"
-              stopPropagation
-              on:click={() => toggleUpgradeUntil(index)}
-            />
-            <IconCheckbox
-              label={`Enable ${item.name}`}
-              checked={item.enabled}
-              icon={Check}
-              color="blue"
-              shape="circle"
-              stopPropagation
-              on:click={() => toggleEnabled(index)}
-            />
-          </div>
-        </div>
-        {#if item.type === 'group' && item.members}
-          <div
-            class="mt-3 border-t border-neutral-200 pt-3 text-xs text-neutral-600 md:hidden dark:border-neutral-700 dark:text-neutral-400"
-          >
-            <div class="mt-1 text-sm text-neutral-900 dark:text-neutral-100">
-              {item.members.map((m) => m.name).join(', ')}
-            </div>
-          </div>
-        {/if}
+        <QualityItemRow
+          {item}
+          {index}
+          itemCount={mainBucket.length}
+          {hoverTargetIndex}
+          {willCreateGroup}
+          {willAddToGroup}
+          {appScopeLabels}
+          on:edit={() => groupEditor.openEditGroupModal(item, index)}
+          on:collapse={() => collapseGroup(item)}
+          on:move={(e) => moveItem(index, e.detail)}
+          on:toggleUpgradeUntil={() => toggleUpgradeUntil(index)}
+          on:toggleEnabled={() => toggleEnabled(index)}
+        />
       </div>
     {/each}
     <div class="h-[30px]"></div>
   </div>
 </div>
 
-<InfoModal bind:open={showInfoModal} header="Qualities">
-  <div class="space-y-4 text-sm text-neutral-600 dark:text-neutral-400">
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Qualities</div>
-      <div class="mt-1">
-        Define the order, grouping, and configuration of qualities. In previous versions, only enabled qualities were
-        tracked. The new system stores all qualities (enabled and disabled) to maintain proper ordering across your
-        entire quality profile. Missing qualities supported by this profile's Arr apps are appended as disabled; none
-        are added when no target Arr app can be determined.
-      </div>
-    </div>
+<QualitiesInfoModal bind:open={showInfoModal} />
 
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Reordering</div>
-      <div class="mt-1">
-        Drag and drop qualities to change their priority. Higher positions indicate higher preference. The order
-        determines which quality will be selected when multiple options are available.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Creating Groups</div>
-      <div class="mt-1">
-        On desktop, hold Ctrl (or Cmd on Mac) while dragging a quality onto another quality to create a group. Groups
-        allow multiple qualities to be treated as equal priority. You can also drag a quality onto an existing group to
-        add it to that group. On mobile, use the Create Group button in the header.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Group Names</div>
-      <div class="mt-1">
-        Click on a group name to edit it. Groups automatically get a default name when created, but you can customize
-        this to better describe the qualities it contains.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Collapsing Groups</div>
-      <div class="mt-1">
-        Click the X button on a group to break it apart into individual qualities. The qualities will maintain their
-        enabled state and position.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Enabled/Disabled</div>
-      <div class="mt-1">
-        The blue checkbox indicates whether a quality is enabled. Click anywhere on the quality row or the checkbox
-        itself to toggle. Disabled qualities are still tracked for ordering purposes but won't be used for downloads.
-      </div>
-    </div>
-
-    <div>
-      <div class="font-medium text-neutral-900 dark:text-neutral-100">Upgrade Until</div>
-      <div class="mt-1">
-        The green arrow checkbox marks a quality as the "upgrade until" threshold. Only one quality can have this flag
-        at a time. When a file reaches this quality level, the system will stop looking for upgrades. This quality must
-        be enabled.
-      </div>
-    </div>
-  </div>
-</InfoModal>
-
-<GroupModal
-  open={showGroupModal}
-  title={groupModalTitle}
-  confirmText={groupModalConfirmText}
-  confirmDisabled={!canSaveGroup}
-  description={groupModalDescription}
-  items={groupModalItems}
-  selectedNames={selectedGroupNames}
-  bind:groupName={groupNameInput}
-  on:confirm={handleGroupModalConfirm}
-  on:cancel={closeGroupModal}
-  on:toggle={(event) => toggleGroupSelection(event.detail.name)}
-/>
+<QualityGroupEditor bind:this={groupEditor} {mainBucket} {updateMainBucket} />
 
 <style>
   :global(body.dragging),
