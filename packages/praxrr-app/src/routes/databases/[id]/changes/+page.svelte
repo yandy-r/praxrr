@@ -15,7 +15,6 @@
     buildGroupMap,
     buildDependencyMap,
     buildAutoSelectedKeys,
-    formatEntity,
     collectOpIds as collectSelectedOpIds,
     collectFilePaths as collectSelectedFilePaths,
     collectDroppedOpIds,
@@ -32,7 +31,27 @@
     reportExportRepair,
     requestPullResult,
     requestGeneratedCommitMessage,
+    requestPull,
+    requestRepairExportBatches,
+    requestIncomingPreview,
   } from './components/changesRequests';
+  import {
+    checkGenerateReady,
+    checkExportReady,
+    toggleGroupKeys,
+    reportAutoSelected,
+    interpretPreviewResult,
+    isActionSuccess,
+    formatExportSuccess,
+    resolveDroppedCount,
+    interpretPullResult,
+    reportPullRequested,
+    reportPullRunFailure,
+    reportIncomingPreviewFailure,
+    acceptGeneratedMessage,
+    reportPreviewFailure,
+    reportActionFailure,
+  } from './components/changesOutcomes';
   import { PullJobWatcher, classifyPullJobOutcome } from './components/pullJobWatcher';
   import ChangesDisplay from './components/ChangesDisplay.svelte';
 
@@ -146,31 +165,11 @@
     if (!change || change.generated) return;
 
     const groupKeys = getSelectableGroupKeys(change, groupMap, changeByKey);
-    const newSelected = new Set(primarySelected);
-    const isSelected = groupKeys.some((groupKey) => newSelected.has(groupKey));
-    for (const groupKey of groupKeys) {
-      if (isSelected) {
-        newSelected.delete(groupKey);
-      } else {
-        newSelected.add(groupKey);
-      }
-    }
+    const { newSelected, isSelected } = toggleGroupKeys(primarySelected, groupKeys);
 
     if (!isSelected) {
       const expanded = expandSelection(newSelected);
-      const primaryAdded = new Set(groupKeys);
-      const autoAdded = Array.from(expanded).filter(
-        (expandedKey) => !selected.has(expandedKey) && !primaryAdded.has(expandedKey)
-      );
-      const autoAddedDetails = autoAdded
-        .map((depKey) => changeByKey.get(depKey))
-        .filter((dep): dep is DraftEntityChange => Boolean(dep) && !dep!.generated);
-
-      if (autoAddedDetails.length > 0) {
-        const label = autoAddedDetails.map((dep) => `${formatEntity(dep.entity)} "${dep.name}"`).join(', ');
-        const noun = autoAddedDetails.length === 1 ? 'dependency' : 'dependencies';
-        alertStore.add('info', `Auto-selected ${autoAddedDetails.length} ${noun}: ${label}`);
-      }
+      reportAutoSelected(expanded, selected, groupKeys, changeByKey);
     }
 
     primarySelected = newSelected;
@@ -190,14 +189,7 @@
 
   async function handleGenerateMessage() {
     if (generating) return;
-    if (hasIncomingChanges) {
-      alertStore.add('warning', 'Pull incoming changes before generating a commit message.');
-      return;
-    }
-    if (selectedChanges.length === 0) {
-      alertStore.add('warning', 'Select at least one change to generate a commit message.');
-      return;
-    }
+    if (!checkGenerateReady(hasIncomingChanges, selectedChanges.length)) return;
 
     generating = true;
     const requestDatabaseId = data.database.id;
@@ -206,13 +198,8 @@
     try {
       const generated = await requestGeneratedCommitMessage(requestDatabaseId, collectOpIds(), collectFilePaths());
       // Drop a result for a selection, database, or message that changed while the request was in flight.
-      if (data.database.id !== requestDatabaseId || selectionKey !== requestSelectionKey) {
-        alertStore.add('info', 'Selection changed while generating; commit message was not replaced.');
-      } else if (commitMessage !== requestMessage) {
-        alertStore.add('info', 'Commit message was edited while generating; your edit was kept.');
-      } else {
-        commitMessage = generated;
-      }
+      const selectionChanged = data.database.id !== requestDatabaseId || selectionKey !== requestSelectionKey;
+      if (acceptGeneratedMessage(selectionChanged, commitMessage !== requestMessage)) commitMessage = generated;
     } catch (err) {
       const detail = err instanceof Error ? err.message : 'Request failed';
       alertStore.add('error', `Commit message generation failed: ${detail}`);
@@ -222,18 +209,7 @@
   }
 
   async function handlePreview() {
-    if (hasIncomingChanges) {
-      alertStore.add('warning', 'Pull incoming changes before exporting.');
-      return;
-    }
-    if (selectedChanges.length === 0) {
-      alertStore.add('warning', 'Select at least one change to export.');
-      return;
-    }
-    if (!commitMessage.trim()) {
-      alertStore.add('warning', 'Commit message required before exporting.');
-      return;
-    }
+    if (!checkExportReady(hasIncomingChanges, selectedChanges.length, commitMessage)) return;
 
     previewing = true;
     previewError = null;
@@ -246,24 +222,13 @@
       const response = await requestExportPreview(opIds, filePaths, commitMessage);
 
       const result = await parseActionResult(response);
-
-      const isSuccess =
-        response.ok &&
-        (result?.type === 'success' || result?.type === 'redirect' || result?.data?.success || result?.success);
-      const errorMessage = result?.data?.error || result?.error;
-      const preview = result?.data?.preview ?? result?.preview;
+      const { isSuccess, errorMessage, preview } = interpretPreviewResult(response, result);
 
       if (isSuccess && preview) {
         previewData = preview;
         previewSelectionKey = preview.ok ? selectionKey : null;
-      } else if (isSuccess) {
-        const detail = 'Preview response missing data.';
-        previewError = detail;
-        alertStore.add('error', detail);
       } else {
-        const detail = errorMessage || `HTTP ${response.status}`;
-        previewError = detail;
-        alertStore.add('error', `Preview failed: ${detail}`);
+        reportPreviewFailure(!!isSuccess, errorMessage, response.status, (detail) => (previewError = detail));
       }
     } catch (err) {
       const detail = err instanceof Error ? err.message : 'Preview request failed.';
@@ -288,27 +253,11 @@
       const response = await requestExport(opIds, filePaths, commitMessage, previewData?.exportedAt);
 
       const result = await parseActionResult(response);
-
-      const isSuccess =
-        response.ok && (result?.type === 'success' || result?.type === 'redirect' || result?.data?.success);
+      const isSuccess = isActionSuccess(response, result);
       const errorMessage = result?.data?.error || result?.error;
 
       if (isSuccess) {
-        const droppedCount = result?.data?.dropped ?? opIds.length;
-        const fileCount = result?.data?.fileCount ?? filePaths.length;
-        const filename = result?.data?.filename;
-        const parts: string[] = [];
-        if (droppedCount > 0) {
-          const noun = droppedCount === 1 ? 'op' : 'ops';
-          parts.push(`${droppedCount} ${noun}`);
-        }
-        if (fileCount > 0) {
-          const noun = fileCount === 1 ? 'file' : 'files';
-          parts.push(`${fileCount} ${noun}`);
-        }
-        const summary = parts.length > 0 ? parts.join(' + ') : 'changes';
-        const label = filename ? ` (${filename})` : '';
-        alertStore.add('success', `Exported and pushed ${summary}${label}`);
+        alertStore.add('success', formatExportSuccess(result, opIds, filePaths));
         await fetchChanges();
         commitMessage = '';
         primarySelected = new Set();
@@ -316,8 +265,7 @@
         previewData = null;
         previewSelectionKey = null;
       } else {
-        const detail = errorMessage || `HTTP ${response.status}`;
-        alertStore.add('error', `Export failed: ${detail}`);
+        reportActionFailure('Export', errorMessage, response.status);
       }
     } finally {
       committing = false;
@@ -348,23 +296,15 @@
       const response = await requestDropChanges(opIds);
 
       const result = await parseActionResult(response);
-
-      const isSuccess =
-        response.ok && (result?.type === 'success' || result?.type === 'redirect' || result?.data?.success);
-      const droppedCount =
-        typeof result?.data?.dropped === 'number'
-          ? result.data.dropped
-          : typeof result?.dropped === 'number'
-            ? result.dropped
-            : opIds.size;
+      const isSuccess = isActionSuccess(response, result);
+      const droppedCount = resolveDroppedCount(result, opIds.size);
       const errorMessage = result?.data?.error || result?.error;
 
       if (isSuccess) {
         alertStore.add('success', `Dropped ${droppedCount} ops`);
         await fetchChanges();
       } else {
-        const detail = errorMessage || `HTTP ${response.status}`;
-        alertStore.add('error', `Drop failed: ${detail}`);
+        reportActionFailure('Drop', errorMessage, response.status);
       }
     } finally {
       dropping = false;
@@ -394,31 +334,15 @@
     pullWatcher = watcher;
     let tracking = false;
     try {
-      const response = await fetch('?/pull', {
-        method: 'POST',
-        body: new FormData(),
-        headers: { Accept: 'application/json' },
-      });
-
+      const response = await requestPull();
       const result = await parseActionResult(response);
-      const isSuccess = result?.type === 'success' || result?.type === 'redirect' || result?.data?.success;
-      const errorMsg = result?.data?.error || result?.error;
-      const alreadyRunning = result?.data?.alreadyRunning || result?.alreadyRunning;
-      const queued = result?.data?.queued || result?.queued;
-      const queuedJobId = result?.data?.job?.id ?? result?.job?.id;
-      const requestedAt = result?.data?.requestedAt ?? null;
+      const { isSuccess, errorMsg, alreadyRunning, queued, queuedJobId, requestedAt } = interpretPullResult(result);
       const jobId = Number(queuedJobId);
 
       if (isSuccess && !errorMsg) {
         incomingPreview = null;
         previewStale = false;
-        if (alreadyRunning) {
-          alertStore.add('info', 'Sync already running in background');
-        } else if (queued) {
-          alertStore.add('info', `Sync queued${queuedJobId ? ` (job #${queuedJobId})` : ''}`);
-        } else {
-          alertStore.add('success', 'Sync requested');
-        }
+        reportPullRequested(alreadyRunning, queued, queuedJobId);
         // A stopped stream (auth stop, session expiry) delivers no events, so refresh right away instead.
         const liveEvents = get(eventsStore.status) !== 'stopped';
         if (liveEvents && Number.isSafeInteger(jobId) && jobId > 0 && pullWatcher === watcher) {
@@ -462,9 +386,7 @@
     if (outcome === 'failure') {
       // Leave the Incoming list as it was and surface the run's safe error copy.
       const run = await requestPullResult(e.jobId, e.runId);
-      const detail = run?.error ?? 'Sync job failed';
-      const recovery = run?.recovery ? ` ${run.recovery}` : '';
-      alertStore.add('error', `Pull failed: ${detail}${recovery}`, 0);
+      reportPullRunFailure(run);
     }
   }
 
@@ -480,20 +402,7 @@
     previewLoading = true;
     previewStale = false;
     try {
-      const response = await fetch(`/api/v1/pcd/${data.database.id}/incoming/preview`, {
-        headers: { Accept: 'application/json' },
-      });
-
-      let body: { error?: string; code?: string } | null = null;
-      if (response.ok) {
-        body = await response.json();
-      } else {
-        try {
-          body = await response.json();
-        } catch {
-          body = null;
-        }
-      }
+      const { response, body } = await requestIncomingPreview(data.database.id);
 
       if (generation !== previewGeneration) {
         return;
@@ -504,22 +413,8 @@
         return;
       }
 
-      const code = body?.code;
-      const detail = body?.error || `HTTP ${response.status}`;
       incomingPreview = null;
-
-      if (response.status === 409 && code === 'preview_stale') {
-        previewStale = true;
-        alertStore.add('warning', 'Incoming preview was stale. Retry to get a current preview.');
-      } else if (response.status === 409 && code === 'sync_in_progress') {
-        alertStore.add('warning', 'A sync is already running. Try the preview again once it finishes.');
-      } else if (response.status === 502 && code === 'incoming_unavailable') {
-        alertStore.add('error', "Upstream content can't be previewed (it may fail to apply on pull).");
-      } else if (response.status === 502 && code === 'fetch_failed') {
-        alertStore.add('error', "Couldn't fetch from the remote.");
-      } else {
-        alertStore.add('error', `Preview failed: ${detail}`);
-      }
+      reportIncomingPreviewFailure(response.status, body, () => (previewStale = true));
     } catch (error) {
       if (generation === previewGeneration) {
         incomingPreview = null;
@@ -535,12 +430,7 @@
   async function handleRepair() {
     repairing = true;
     try {
-      const response = await fetch('?/repairExportBatches', {
-        method: 'POST',
-        body: new FormData(),
-        headers: { Accept: 'application/json' },
-      });
-
+      const response = await requestRepairExportBatches();
       const result = await parseActionResult(response);
       reportExportRepair(result);
     } finally {
