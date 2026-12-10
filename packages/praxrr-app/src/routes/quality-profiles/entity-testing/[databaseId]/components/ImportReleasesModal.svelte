@@ -1,19 +1,15 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
-  import { Film, Tv, Loader2, Check, Server, CircuitBoard, ArrowDownAZ, ArrowUpAZ } from 'lucide-svelte';
   import Modal from '#ui/modal/Modal.svelte';
-  import ActionsBar from '#ui/actions/ActionsBar.svelte';
-  import SearchAction from '#ui/actions/SearchAction.svelte';
-  import ActionButton from '#ui/actions/ActionButton.svelte';
-  import Dropdown from '#ui/dropdown/Dropdown.svelte';
-  import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
-  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
-  import Badge from '#ui/badge/Badge.svelte';
   import { getPersistentSearchStore, type SearchStore } from '#stores/search.ts';
   import { alertStore } from '#alerts/store.ts';
   import type { TestEntity } from '#shared/pcd/display.ts';
   import { page } from '#stores/page.ts';
+  import type { GroupedRelease, LibraryItem, SortDirection, SortField } from './importReleasesModal.ts';
+  import ImportEntityInfo from './importReleases/ImportEntityInfo.svelte';
+  import LibrarySelectionStep from './importReleases/LibrarySelectionStep.svelte';
+  import ReleaseSelectionStep from './importReleases/ReleaseSelectionStep.svelte';
 
   export let open = false;
   export let entity: TestEntity | null = null;
@@ -33,14 +29,6 @@
   let selectedInstanceId: number | null = null;
 
   // Library items
-  type LibraryItem = {
-    id: number;
-    title: string;
-    year?: number;
-    tmdbId?: number;
-    tvdbId?: number;
-    seasons?: number[]; // Available seasons for TV series
-  };
   let libraryItems: LibraryItem[] = [];
   let loadingLibrary = false;
 
@@ -52,14 +40,6 @@
   let selectedItem: LibraryItem | null = null;
 
   // Releases from search
-  type GroupedRelease = {
-    title: string;
-    size: number;
-    indexers: string[];
-    languages: string[];
-    flags: string[];
-    occurrences: number;
-  };
   let releases: GroupedRelease[] = [];
   let loadingReleases = false;
   let selectedReleases: Set<string> = new Set(); // Track by title
@@ -72,8 +52,6 @@
   let selectedSeason: number | null = null;
 
   // Sort state for releases
-  type SortField = 'title' | 'size' | 'indexers';
-  type SortDirection = 'asc' | 'desc';
   let sortField: SortField = 'size';
   let sortDirection: SortDirection = 'desc';
 
@@ -251,14 +229,6 @@
     return result;
   })();
 
-  function formatSize(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-  }
-
   async function handleConfirm() {
     if (step === 1) {
       if (!selectedItem) return;
@@ -347,291 +317,43 @@
   <div slot="body" class="space-y-4">
     <!-- Entity Info -->
     {#if entity}
-      <div class="flex items-center gap-3 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-800">
-        {#if entity.poster_path}
-          <img
-            src="https://image.tmdb.org/t/p/w92{entity.poster_path}"
-            alt={entity.title}
-            class="h-16 w-11 rounded object-cover"
-          />
-        {:else}
-          <div class="flex h-16 w-11 items-center justify-center rounded bg-neutral-200 dark:bg-neutral-700">
-            {#if entity.type === 'movie'}
-              <Film size={20} class="text-neutral-400" />
-            {:else}
-              <Tv size={20} class="text-neutral-400" />
-            {/if}
-          </div>
-        {/if}
-        <div>
-          <h3 class="font-medium text-neutral-900 dark:text-neutral-100">{entity.title}</h3>
-          <p class="text-sm text-neutral-500 dark:text-neutral-400">
-            {entity.type === 'movie' ? 'Movie' : 'TV Series'}
-            {#if entity.year}
-              • {entity.year}
-            {/if}
-          </p>
-        </div>
-      </div>
+      <ImportEntityInfo {entity} />
     {/if}
 
     {#if step === 1}
       <!-- Step 1: Select Library Item -->
-      {#if filteredInstances.length === 0}
-        <div class="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-800">
-          <p class="text-sm text-neutral-600 dark:text-neutral-300">
-            No {entity?.type === 'movie' ? 'Radarr' : 'Sonarr'} instances configured.
-            <a href="/settings/arr" class="text-accent-600 dark:text-accent-400 font-medium hover:underline">
-              Configure in Settings
-            </a>
-          </p>
-        </div>
-      {:else}
-        <ActionsBar>
-          <SearchAction {searchStore} placeholder="Search library..." />
-          <ActionButton
-            icon={Server}
-            hasDropdown={true}
-            dropdownPosition="right"
-            square={!selectedInstance}
-            label={selectedInstance ? `Instance: ${selectedInstance.name}` : 'Select instance'}
-          >
-            {#if selectedInstance}
-              <span class="ml-2 text-sm text-neutral-700 dark:text-neutral-300">{selectedInstance.name}</span>
-            {/if}
-            <svelte:fragment slot="dropdown" let:dropdownPosition>
-              <Dropdown position={dropdownPosition} role="menu" label="Select instance">
-                {#each filteredInstances as instance}
-                  <DropdownItem
-                    label={instance.name}
-                    role="menuitemradio"
-                    selected={selectedInstanceId === instance.id}
-                    on:click={() => selectInstance(instance.id)}
-                  />
-                {/each}
-              </Dropdown>
-            </svelte:fragment>
-          </ActionButton>
-        </ActionsBar>
-
-        <!-- Library Selection -->
-        {#if selectedInstanceId}
-          {#if loadingLibrary}
-            <div class="flex items-center justify-center p-8">
-              <Loader2 size={24} class="animate-spin text-neutral-400" />
-            </div>
-          {:else if libraryItems.length === 0}
-            <div class="rounded-lg border border-neutral-200 p-8 text-center dark:border-neutral-700">
-              <p class="text-neutral-500 dark:text-neutral-400">No items found in library.</p>
-            </div>
-          {:else}
-            <!-- Potential Matches -->
-            {#if potentialMatches.length > 0}
-              <div class="space-y-2">
-                <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Suggested Match</p>
-                <div class="overflow-y-auto rounded-lg border border-neutral-200 dark:border-neutral-700">
-                  <div class="divide-y divide-neutral-200 dark:divide-neutral-700">
-                    {#each potentialMatches as item}
-                      <button
-                        type="button"
-                        class="flex w-full cursor-pointer items-center justify-between gap-3 p-3 text-left transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-                        aria-pressed={selectedItem?.id === item.id}
-                        on:click={() => (selectedItem = selectedItem?.id === item.id ? null : item)}
-                      >
-                        <div class="min-w-0 flex-1">
-                          <p class="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
-                            {item.title}
-                          </p>
-                          {#if item.year}
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                              {item.year}
-                            </p>
-                          {/if}
-                        </div>
-                        <IconCheckbox decorative checked={selectedItem?.id === item.id} icon={Check} />
-                      </button>
-                    {/each}
-                  </div>
-                </div>
-              </div>
-            {:else}
-              <p class="text-xs text-neutral-500 italic dark:text-neutral-400">
-                This item might not be in your library. Select manually below.
-              </p>
-            {/if}
-
-            <!-- All Items -->
-            <div class="space-y-2">
-              {#if potentialMatches.length > 0}
-                <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400">All Items</p>
-              {/if}
-              <div class="overflow-y-auto rounded-lg border border-neutral-200 dark:border-neutral-700">
-                <div class="divide-y divide-neutral-200 dark:divide-neutral-700">
-                  {#each filteredLibrary as item}
-                    <button
-                      type="button"
-                      class="flex w-full cursor-pointer items-center justify-between gap-3 p-3 text-left transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-                      aria-pressed={selectedItem?.id === item.id}
-                      on:click={() => (selectedItem = selectedItem?.id === item.id ? null : item)}
-                    >
-                      <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
-                          {item.title}
-                        </p>
-                        {#if item.year}
-                          <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                            {item.year}
-                          </p>
-                        {/if}
-                      </div>
-                      <IconCheckbox decorative checked={selectedItem?.id === item.id} icon={Check} />
-                    </button>
-                  {/each}
-                </div>
-              </div>
-            </div>
-          {/if}
-        {:else}
-          <div class="rounded-lg border border-neutral-200 p-8 text-center dark:border-neutral-700">
-            <p class="text-neutral-500 dark:text-neutral-400">Select an instance to load library.</p>
-          </div>
-        {/if}
-      {/if}
+      <LibrarySelectionStep
+        {entity}
+        {filteredInstances}
+        {selectedInstance}
+        {selectedInstanceId}
+        {searchStore}
+        {loadingLibrary}
+        {libraryItems}
+        {potentialMatches}
+        {filteredLibrary}
+        bind:selectedItem
+        on:selectInstance={(e) => selectInstance(e.detail)}
+      />
     {:else}
       <!-- Step 2: Select Releases -->
-      {#if entity?.type === 'series' && selectedSeason === null}
-        <!-- Season Selection for TV Series -->
-        <div class="space-y-3">
-          <p class="text-sm text-neutral-600 dark:text-neutral-400">Select a season to search for releases:</p>
-          <div class="flex flex-wrap gap-2">
-            {#each selectedItem?.seasons || [] as season}
-              <button
-                type="button"
-                class="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-                on:click={() => changeSeason(season)}
-              >
-                Season {season}
-              </button>
-            {/each}
-          </div>
-        </div>
-      {:else if loadingReleases}
-        <div class="flex flex-col items-center justify-center gap-2 p-8">
-          <Loader2 size={24} class="animate-spin text-neutral-400" />
-          <p class="text-sm text-neutral-500 dark:text-neutral-400">
-            Searching indexers{entity?.type === 'series' ? ` for season ${selectedSeason}` : ''}...
-          </p>
-        </div>
-      {:else}
-        <!-- Season buttons for switching (TV series only) -->
-        {#if entity?.type === 'series' && selectedItem?.seasons}
-          <div class="flex flex-wrap gap-2">
-            {#each selectedItem.seasons as season}
-              <button
-                type="button"
-                class="rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors {selectedSeason === season
-                  ? 'border-accent-500 bg-accent-50 text-accent-700 dark:bg-accent-900/30 dark:text-accent-300'
-                  : 'border-neutral-200 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800'}"
-                on:click={() => changeSeason(season)}
-              >
-                S{season}
-              </button>
-            {/each}
-          </div>
-        {/if}
-
-        <ActionsBar>
-          <SearchAction searchStore={releaseSearchStore} placeholder="Search releases..." />
-          <ActionButton
-            icon={sortDirection === 'asc' ? ArrowUpAZ : ArrowDownAZ}
-            hasDropdown={true}
-            dropdownPosition="right"
-            label="Sort by"
-          >
-            <svelte:fragment slot="dropdown" let:dropdownPosition>
-              <Dropdown position={dropdownPosition} role="menu" label="Sort by">
-                <DropdownItem
-                  label="Title"
-                  role="menuitemradio"
-                  selected={sortField === 'title'}
-                  on:click={() => setSortField('title')}
-                />
-                <DropdownItem
-                  label="Size"
-                  role="menuitemradio"
-                  selected={sortField === 'size'}
-                  on:click={() => setSortField('size')}
-                />
-                <DropdownItem
-                  label="Indexers"
-                  role="menuitemradio"
-                  selected={sortField === 'indexers'}
-                  on:click={() => setSortField('indexers')}
-                />
-              </Dropdown>
-            </svelte:fragment>
-          </ActionButton>
-          <ActionButton icon={CircuitBoard} hasDropdown={true} dropdownPosition="right" label="Select releases">
-            <svelte:fragment slot="dropdown" let:dropdownPosition let:close>
-              <Dropdown position={dropdownPosition} role="menu" label="Select releases">
-                <DropdownItem
-                  label={allFilteredSelected ? 'Deselect All' : 'Select All'}
-                  role="menuitem"
-                  on:click={() => {
-                    close();
-                    selectAllReleases();
-                  }}
-                />
-              </Dropdown>
-            </svelte:fragment>
-          </ActionButton>
-        </ActionsBar>
-
-        {#if releases.length === 0}
-          <div class="rounded-lg border border-neutral-200 p-8 text-center dark:border-neutral-700">
-            <p class="text-neutral-500 dark:text-neutral-400">
-              No releases found{entity?.type === 'series' ? ` for season ${selectedSeason}` : ''}.
-            </p>
-          </div>
-        {:else}
-          <div class="overflow-y-auto rounded-lg border border-neutral-200 dark:border-neutral-700">
-            <div class="divide-y divide-neutral-200 dark:divide-neutral-700">
-              {#each filteredReleases as release}
-                <button
-                  type="button"
-                  class="flex w-full cursor-pointer items-center justify-between gap-3 p-3 text-left transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
-                  aria-pressed={selectedReleases.has(release.title)}
-                  on:click={() => toggleRelease(release.title)}
-                >
-                  <div class="min-w-0 flex-1">
-                    <p class="truncate font-mono text-xs text-neutral-900 dark:text-neutral-100">
-                      {release.title}
-                    </p>
-                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-                        {formatSize(release.size)}
-                      </span>
-                      {#if release.languages.length > 0}
-                        <span class="text-xs text-neutral-400">•</span>
-                        <span class="text-xs text-neutral-500 dark:text-neutral-400">
-                          {release.languages.join(', ')}
-                        </span>
-                      {/if}
-                      {#each release.indexers as indexer}
-                        <Badge variant="neutral">{indexer}</Badge>
-                      {/each}
-                      {#each release.flags as flag}
-                        <Badge variant="accent">{flag}</Badge>
-                      {/each}
-                    </div>
-                  </div>
-                  <IconCheckbox decorative checked={selectedReleases.has(release.title)} icon={Check} />
-                </button>
-              {/each}
-            </div>
-          </div>
-        {/if}
-      {/if}
+      <ReleaseSelectionStep
+        {entity}
+        {selectedItem}
+        {selectedSeason}
+        {loadingReleases}
+        {releaseSearchStore}
+        {sortField}
+        {sortDirection}
+        {allFilteredSelected}
+        {releases}
+        {filteredReleases}
+        {selectedReleases}
+        on:changeSeason={(e) => changeSeason(e.detail)}
+        on:setSortField={(e) => setSortField(e.detail)}
+        on:selectAllReleases={() => selectAllReleases()}
+        on:toggleRelease={(e) => toggleRelease(e.detail)}
+      />
     {/if}
 
     <!-- Hidden form for submission -->
