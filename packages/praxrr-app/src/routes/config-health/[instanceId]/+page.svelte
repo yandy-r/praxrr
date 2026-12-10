@@ -2,58 +2,22 @@
   import { afterNavigate } from '$app/navigation';
   import { onDestroy } from 'svelte';
   import { RefreshCw } from 'lucide-svelte';
-  import type { components } from '#api/v1.d.ts';
   import { alertStore } from '#alerts/store.ts';
-  import Card from '#ui/card/Card.svelte';
-  import CardGrid from '#ui/card/CardGrid.svelte';
   import Badge from '#ui/badge/Badge.svelte';
-  import CollapsibleCard from '#ui/card/CollapsibleCard.svelte';
-  import NarrationBlock from '#lib/client/ui/narration/NarrationBlock.svelte';
-  import { HEALTH_BAND_LABEL, HEALTH_BAND_TEXT_CLASS, bandVariant } from '#ui/health/healthStatus.ts';
-  import type { ConfigHealthDetailResponse, WireCriterion } from '#server/health/responses.ts';
+  import { HEALTH_BAND_LABEL, bandVariant } from '#ui/health/healthStatus.ts';
+  import type { ConfigHealthDetailResponse } from '#server/health/responses.ts';
   import TrendFilters, { type TrendFilterSelection } from './components/TrendFilters.svelte';
-  import HealthTrendChart from './components/HealthTrendChart.svelte';
-  import HealthTrendTable from './components/HealthTrendTable.svelte';
+  import HealthDetailSummary from './components/HealthDetailSummary.svelte';
+  import TrendEvidencePanel from './components/TrendEvidencePanel.svelte';
+  import {
+    DEFAULT_TREND_FILTER,
+    trendRequestUrl,
+    type ConfigHealthTrendsResponse,
+    type ErrorResponse,
+  } from './detailHelpers.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;
-
-  type ConfigHealthTrendsResponse = components['schemas']['ConfigHealthTrendsResponse'];
-  type ErrorResponse = { error: string };
-
-  const TREND_TIME_ZONE = 'UTC';
-  const DEFAULT_TREND_FILTER: TrendFilterSelection = {
-    range: '30',
-    days: 30,
-    from: null,
-    to: null,
-    profile: null,
-  };
-
-  function formatWhen(iso: string | null): string {
-    if (!iso) return 'Never';
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? 'Never' : parsed.toLocaleString();
-  }
-
-  function formatScore(score: number | null): string {
-    return score === null ? '—' : String(score);
-  }
-
-  function formatContribution(criterion: WireCriterion): string {
-    if (criterion.score === null) return 'Not evaluated';
-    return `+${criterion.contribution} pts`;
-  }
-
-  function trendRequestUrl(instanceId: number, filter: TrendFilterSelection): string {
-    const params = new URLSearchParams();
-    if (filter.days !== null) params.set('days', String(filter.days));
-    if (filter.range === 'custom' && filter.from !== null) params.set('from', filter.from);
-    if (filter.range === 'custom' && filter.to !== null) params.set('to', filter.to);
-    if (filter.profile !== null) params.set('profile', filter.profile);
-    const query = params.toString();
-    return `/api/v1/config-health/${instanceId}/trends${query ? `?${query}` : ''}`;
-  }
 
   function exportUrl(result: ConfigHealthTrendsResponse, format: 'json' | 'csv'): string | null {
     if (data.instanceId === null || result.instance.id !== data.instanceId) return null;
@@ -228,46 +192,6 @@
     });
   }
 
-  function appliedRangeText(result: ConfigHealthTrendsResponse, filter: TrendFilterSelection): string {
-    const from = result.normalizedFilter.from ?? 'earliest retained evidence';
-    const to = result.normalizedFilter.to;
-    if (filter.range === 'all') return `All retained history through ${to}`;
-    if (filter.days !== null) return `Last ${filter.days} days (${from} through ${to})`;
-    return `${from} through ${to}`;
-  }
-
-  function evidenceStateText(result: ConfigHealthTrendsResponse): string {
-    if (result.points.length === 0) {
-      return appliedTrendFilter.range === 'all'
-        ? 'No Config Health snapshots have been collected or remain retained for this instance.'
-        : 'No snapshots match the applied range. Try a wider range or All retained.';
-    }
-    if (result.points.length === 1)
-      return 'One persisted point is available; it does not establish a direction of change.';
-    if (result.counts.measured === 0) {
-      return `All ${result.counts.points} points are explicit unknown, missing, or not-recorded evidence gaps.`;
-    }
-    const gaps = result.counts.unknown + result.counts.missing;
-    return gaps > 0
-      ? `${result.counts.measured} measured point${result.counts.measured === 1 ? '' : 's'} and ${gaps} explicit evidence gap${gaps === 1 ? '' : 's'}.`
-      : `${result.counts.measured} measured points with no missing or unknown evidence in this selection.`;
-  }
-
-  function retentionText(result: ConfigHealthTrendsResponse): string {
-    const countPolicy =
-      result.retention.maxEntries > 0
-        ? `${result.retention.maxEntries} snapshots across all instances`
-        : 'no configured snapshot-count cap';
-    const earliest = result.retention.oldestAvailableAt ?? 'none in this selection';
-    return `Current policy retains up to ${result.retention.days} days and ${countPolicy}. Earliest evidence shown here: ${earliest}. Older evidence may have been pruned; this view cannot identify which policy removed it.`;
-  }
-
-  function engineContextText(result: ConfigHealthTrendsResponse): string {
-    const storedVersions = [...new Set(result.engineBoundaries.map((boundary) => boundary.engineVersion))];
-    const history = storedVersions.length > 0 ? storedVersions.map((version) => `v${version}`).join(', ') : 'none';
-    return `Current engine v${result.currentEngineVersion}. Stored versions in this selection: ${history}. Engine boundaries separate comparable runs; no cross-version delta is inferred.`;
-  }
-
   $: jsonExportHref = trendResult ? exportUrl(trendResult, 'json') : null;
   $: csvExportHref = trendResult ? exportUrl(trendResult, 'csv') : null;
 
@@ -386,88 +310,7 @@
     {/if}
 
     {#if detail}
-      <div class="flex flex-wrap items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400">
-        <span>
-          Overall score
-          <span class="ml-1 text-base font-bold {HEALTH_BAND_TEXT_CLASS[detail.overall.band]}">
-            {detail.overall.band === 'unknown' ? '—' : detail.overall.score}
-          </span>
-        </span>
-        <span>Engine v{detail.engineVersion}</span>
-        <span>Scored {formatWhen(detail.generatedAt)}</span>
-      </div>
-
-      <!-- Overall criteria contributions -->
-      <section class="space-y-3">
-        <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Overall breakdown</h2>
-        <CardGrid columns={4}>
-          {#each detail.overall.criteria as criterion (criterion.id)}
-            <Card>
-              <p class="text-xs font-medium tracking-wide text-neutral-500 uppercase dark:text-neutral-400">
-                {criterion.label}
-              </p>
-              <p class="mt-1 text-2xl font-bold text-neutral-900 dark:text-neutral-50">
-                {formatScore(criterion.score)}
-              </p>
-              <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{formatContribution(criterion)}</p>
-            </Card>
-          {/each}
-        </CardGrid>
-      </section>
-
-      <!-- Suggestions -->
-      {#if detail.overall.suggestions.length > 0}
-        <CollapsibleCard title="Suggestions" description="Non-judgemental remediation hints for this instance.">
-          <div class="space-y-3">
-            <div class="flex justify-end">
-              <button
-                type="button"
-                class="text-accent-600 dark:text-accent-500 text-xs font-medium hover:underline"
-                onclick={() => (verbose = !verbose)}
-              >
-                {verbose ? 'Hide details' : 'Show details'}
-              </button>
-            </div>
-            {#each detail.overall.suggestions as suggestion (suggestion.headline)}
-              <NarrationBlock line={suggestion} {verbose} />
-            {/each}
-          </div>
-        </CollapsibleCard>
-      {/if}
-
-      <!-- Per-profile breakdown -->
-      {#if detail.profiles.length > 0}
-        <section class="space-y-3">
-          <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-            Profiles <span class="text-neutral-500 dark:text-neutral-400">({detail.profiles.length})</span>
-          </h2>
-          <div class="space-y-3">
-            {#each detail.profiles as profile (profile.name)}
-              <Card>
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <div class="flex flex-wrap items-center gap-3">
-                    <span class="font-medium text-neutral-900 dark:text-neutral-100">{profile.name}</span>
-                    <Badge variant={bandVariant(profile.band)}>{HEALTH_BAND_LABEL[profile.band]}</Badge>
-                  </div>
-                  <span class="text-sm font-bold {HEALTH_BAND_TEXT_CLASS[profile.band]}">
-                    {profile.band === 'unknown' ? '—' : profile.score}
-                  </span>
-                </div>
-                <div class="mt-3 flex flex-wrap gap-2">
-                  {#each profile.criteria as criterion (criterion.id)}
-                    <span
-                      class="inline-flex items-center gap-1.5 rounded border border-neutral-200 px-2 py-1 text-xs text-neutral-600 dark:border-neutral-700 dark:text-neutral-300"
-                    >
-                      <span class="font-medium text-neutral-900 dark:text-neutral-100">{criterion.label}</span>
-                      <span class="text-neutral-500 dark:text-neutral-400">{formatContribution(criterion)}</span>
-                    </span>
-                  {/each}
-                </div>
-              </Card>
-            {/each}
-          </div>
-        </section>
-      {/if}
+      <HealthDetailSummary {detail} bind:verbose />
     {/if}
 
     <section
@@ -517,83 +360,15 @@
       {/if}
 
       {#if trendResult}
-        <div class="space-y-4" aria-busy={trendLoading}>
-          <div
-            class="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
-          >
-            <div class="min-w-0 space-y-1">
-              <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                Applied historical evidence
-              </h2>
-              <p class="text-sm break-words text-neutral-600 dark:text-neutral-300">
-                {appliedRangeText(trendResult, appliedTrendFilter)} · {trendResult.normalizedFilter.profile === null
-                  ? 'Overall health'
-                  : `Exact profile: ${trendResult.normalizedFilter.profile}`}
-              </p>
-              <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                {trendResult.counts.points} point{trendResult.counts.points === 1 ? '' : 's'} · Times shown in
-                {TREND_TIME_ZONE}
-              </p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button
-                type="button"
-                class="flex items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
-                onclick={refreshTrends}
-              >
-                <RefreshCw size={14} class={trendLoading ? 'animate-spin' : ''} />
-                Refresh history
-              </button>
-              {#if jsonExportHref && csvExportHref}
-                <a
-                  href={jsonExportHref}
-                  class="bg-accent-600 hover:bg-accent-700 dark:bg-accent-500 dark:hover:bg-accent-600 rounded-lg px-3 py-2 text-sm font-medium text-white"
-                >
-                  Export JSON
-                </a>
-                <a
-                  href={csvExportHref}
-                  class="rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
-                >
-                  Export CSV
-                </a>
-              {/if}
-            </div>
-          </div>
-
-          <div
-            class="rounded-lg border border-neutral-300 bg-neutral-50 p-3 text-sm text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900/60 dark:text-neutral-200"
-          >
-            <p>{evidenceStateText(trendResult)}</p>
-            {#if trendResult.points.length === 0 && appliedTrendFilter.range !== 'all'}
-              <button
-                type="button"
-                class="text-accent-600 dark:text-accent-400 mt-2 font-medium hover:underline"
-                onclick={showAllRetained}
-              >
-                Show all retained history
-              </button>
-            {/if}
-          </div>
-
-          <div class="grid gap-3 lg:grid-cols-2">
-            <div
-              class="rounded-lg border border-neutral-200 p-3 text-xs text-neutral-600 dark:border-neutral-800 dark:text-neutral-300"
-            >
-              <h3 class="font-semibold text-neutral-900 dark:text-neutral-100">Retention context</h3>
-              <p class="mt-1">{retentionText(trendResult)}</p>
-            </div>
-            <div
-              class="rounded-lg border border-neutral-200 p-3 text-xs text-neutral-600 dark:border-neutral-800 dark:text-neutral-300"
-            >
-              <h3 class="font-semibold text-neutral-900 dark:text-neutral-100">Engine context</h3>
-              <p class="mt-1">{engineContextText(trendResult)}</p>
-            </div>
-          </div>
-
-          <HealthTrendChart result={trendResult} />
-          <HealthTrendTable result={trendResult} timeZone={TREND_TIME_ZONE} />
-        </div>
+        <TrendEvidencePanel
+          {trendResult}
+          {trendLoading}
+          {appliedTrendFilter}
+          {jsonExportHref}
+          {csvExportHref}
+          {refreshTrends}
+          {showAllRetained}
+        />
       {/if}
     </section>
   {/if}
