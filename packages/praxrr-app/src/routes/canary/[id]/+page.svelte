@@ -10,12 +10,21 @@
     isMissingFieldChangeSide,
     type FieldChangeSide,
   } from '#ui/resolved/fieldChangeDisplay.ts';
-  import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
-  import type { EntityChange, SyncPreviewSummary } from '#sync/preview/types.ts';
-  import type { CanaryRolloutStatus } from '#sync/canary/types.ts';
+  import type { EntityChange } from '#sync/preview/types.ts';
   import type { PageData } from './$types';
   import { eventsStore } from '#stores/events.ts';
   import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
+  import {
+    actionVariant,
+    formatSection,
+    formatWhen,
+    mutationCount,
+    plannedEntities,
+    previewSummary,
+    sumPreviewTotals,
+  } from './canaryDetail.ts';
+  import CanaryRolloutSummary from './components/CanaryRolloutSummary.svelte';
+  import CanaryRolloutResults from './components/CanaryRolloutResults.svelte';
 
   export let data: PageData;
 
@@ -59,29 +68,6 @@
     };
   });
 
-  type BadgeVariant = 'success' | 'warning' | 'danger' | 'neutral' | 'info';
-
-  // Lifecycle-status presentation (distinct from the canary OUTCOME status, which reuses the
-  // shared sync-history helper). Kept inline so this page does not couple to the sibling
-  // `canaryStatus.ts` badge helper still being authored under $ui/canary.
-  const ROLLOUT_STATUS_LABEL: Record<CanaryRolloutStatus, string> = {
-    canary_running: 'Canary running',
-    awaiting_confirmation: 'Awaiting confirmation',
-    rolling_out: 'Rolling out',
-    completed: 'Completed',
-    aborted: 'Aborted',
-    failed: 'Failed',
-  };
-
-  const ROLLOUT_STATUS_VARIANT: Record<CanaryRolloutStatus, BadgeVariant> = {
-    canary_running: 'info',
-    awaiting_confirmation: 'warning',
-    rolling_out: 'info',
-    completed: 'success',
-    aborted: 'neutral',
-    failed: 'danger',
-  };
-
   let proceedOpen = false;
   let abortOpen = false;
   let submitting = false;
@@ -104,67 +90,6 @@
   $: partialPreviews = remainingPreview.availability === 'unavailable' ? remainingPreview.partialPreviews : [];
   $: previewTotals = sumPreviewTotals(availablePreviews);
   $: hasPlannedChanges = mutationCount(previewTotals) > 0;
-
-  function formatWhen(iso: string | null): string {
-    if (!iso) return '—';
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleString();
-  }
-
-  // camelCase section key → "Title Case" (e.g. qualityProfiles → "Quality Profiles").
-  function formatSection(section: string): string {
-    const spaced = section.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
-    return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-  }
-
-  function mutationCount(summary: SyncPreviewSummary): number {
-    return summary.totalCreates + summary.totalUpdates + summary.totalDeletes;
-  }
-
-  function sumPreviewTotals(previews: readonly GeneratePreviewResult[]): SyncPreviewSummary {
-    return previews.reduce<SyncPreviewSummary>(
-      (totals, preview) => ({
-        totalCreates: totals.totalCreates + preview.summary.totalCreates,
-        totalUpdates: totals.totalUpdates + preview.summary.totalUpdates,
-        totalDeletes: totals.totalDeletes + preview.summary.totalDeletes,
-        totalUnchanged: totals.totalUnchanged + preview.summary.totalUnchanged,
-      }),
-      { totalCreates: 0, totalUpdates: 0, totalDeletes: 0, totalUnchanged: 0 }
-    );
-  }
-
-  function previewSummary(preview: GeneratePreviewResult): string {
-    const { totalCreates, totalUpdates, totalDeletes, totalUnchanged } = preview.summary;
-    return `${totalCreates} create, ${totalUpdates} update, ${totalDeletes} delete, ${totalUnchanged} unchanged`;
-  }
-
-  function plannedEntities(preview: GeneratePreviewResult): Array<{ section: string; entity: EntityChange }> {
-    const entities: Array<{ section: string; entity: EntityChange }> = [];
-    const push = (section: string, values: readonly EntityChange[]) => {
-      for (const entity of values) entities.push({ section, entity });
-    };
-
-    if (preview.qualityProfiles) {
-      push('qualityProfiles', preview.qualityProfiles.customFormats);
-      push('qualityProfiles', preview.qualityProfiles.qualityProfiles);
-    }
-    if (preview.delayProfiles?.profile) push('delayProfiles', [preview.delayProfiles.profile]);
-    if (preview.mediaManagement) {
-      if (preview.mediaManagement.naming) push('mediaManagement', [preview.mediaManagement.naming]);
-      push('mediaManagement', preview.mediaManagement.qualityDefinitions);
-      if (preview.mediaManagement.mediaSettings) push('mediaManagement', [preview.mediaManagement.mediaSettings]);
-    }
-    if (preview.metadataProfiles?.profile) push('metadataProfiles', [preview.metadataProfiles.profile]);
-
-    return entities;
-  }
-
-  function actionVariant(action: EntityChange['action']): BadgeVariant {
-    if (action === 'create') return 'success';
-    if (action === 'update') return 'info';
-    if (action === 'delete') return 'danger';
-    return 'neutral';
-  }
 
   // The missing side of an added/removed field (explicit `null` or an absent key on older
   // stored rows) renders as the shared placeholder; a real `null` on a changed row stays `null`.
@@ -239,47 +164,7 @@
     </a>
   </div>
 
-  <div class="flex flex-wrap items-start justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-3">
-      <h1 class="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
-        {rollout.canaryInstanceName}
-      </h1>
-      <Badge variant={rollout.arrType}>{rollout.arrType}</Badge>
-      <Badge variant={ROLLOUT_STATUS_VARIANT[rollout.status]}>{ROLLOUT_STATUS_LABEL[rollout.status]}</Badge>
-      {#if rollout.canaryStatus}
-        <Badge variant={syncHistoryStatusVariant(rollout.canaryStatus)}>
-          Canary: {SYNC_HISTORY_STATUS_LABEL[rollout.canaryStatus]}
-        </Badge>
-      {/if}
-    </div>
-  </div>
-
-  <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-4">
-    <div>
-      <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Started</dt>
-      <dd class="text-neutral-900 dark:text-neutral-100">{formatWhen(rollout.startedAt)}</dd>
-    </div>
-    <div>
-      <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Finished</dt>
-      <dd class="text-neutral-900 dark:text-neutral-100">{formatWhen(rollout.finishedAt)}</dd>
-    </div>
-    <div>
-      <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Batch size</dt>
-      <dd class="text-neutral-900 dark:text-neutral-100">{rollout.maxBatchSize}</dd>
-    </div>
-    <div>
-      <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Partial policy</dt>
-      <dd class="text-neutral-900 dark:text-neutral-100">{rollout.partialPolicy}</dd>
-    </div>
-    <div>
-      <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Remaining</dt>
-      <dd class="text-neutral-900 dark:text-neutral-100">{remainingCount}</dd>
-    </div>
-    <div>
-      <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Trigger</dt>
-      <dd class="text-neutral-900 dark:text-neutral-100">{rollout.trigger}</dd>
-    </div>
-  </dl>
+  <CanaryRolloutSummary {rollout} {remainingCount} />
 
   {#if rollout.canaryError}
     <div
@@ -477,30 +362,7 @@
   </section>
 
   <!-- Rollout results — populated once the batched rollout job runs. -->
-  {#if rollout.rolloutResults.length > 0}
-    <section class="space-y-3">
-      <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-        Rollout results <span class="text-neutral-500 dark:text-neutral-400">({rollout.rolloutResults.length})</span>
-      </h2>
-      <ul class="space-y-2">
-        {#each rollout.rolloutResults as result (result.instanceId)}
-          <li
-            class="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 px-4 py-2 text-sm dark:border-neutral-800"
-          >
-            <span class="font-medium text-neutral-900 dark:text-neutral-100">{result.instanceName}</span>
-            <Badge
-              variant={result.status === 'success' ? 'success' : result.status === 'skipped' ? 'neutral' : 'danger'}
-            >
-              {result.status}
-            </Badge>
-            {#if result.error}
-              <span class="text-xs text-red-700 dark:text-red-300">{result.error}</span>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/if}
+  <CanaryRolloutResults {rollout} />
 
   <!-- Verification gate — only while awaiting confirmation. -->
   {#if atGate}
