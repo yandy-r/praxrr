@@ -16,7 +16,7 @@ volume at `/config` and leave the default in place.
 | ----------------- | --------------------------- |
 | `data/praxrr.db`  | Application SQLite database |
 | `data/databases/` | Linked PCD clones           |
-| `logs/app.log`    | Structured application log  |
+| `logs/`           | Structured application logs |
 | `backups/`        | Backup output               |
 
 `backup.create` puts a `VACUUM INTO` snapshot of `praxrr.db` in the archive and leaves out
@@ -57,6 +57,40 @@ must come from the socket for `AUTH=local` and `TRUSTED_PROXY` to be sound.
 
 Praxrr builds the parser URL as `http://{PARSER_HOST}:{PARSER_PORT}`. Omit the
 parser entirely when you do not need release-title testing.
+
+## Log files and rotation
+
+Praxrr writes JSON log lines to `logs/YYYY-MM-DD.log` (UTC dates). When a day's
+file reaches the size limit, logging continues in `YYYY-MM-DD.1.log`,
+`YYYY-MM-DD.2.log`, and so on. Old files are deleted whenever a new file starts
+and once a day by the `logs.cleanup` job. Praxrr keeps the newest files that
+stay within every limit below; the file being written is never deleted.
+
+| Variable                       | Default | Description                                   |
+| ------------------------------ | ------- | --------------------------------------------- |
+| `PRAXRR_LOG_MAX_FILE_SIZE_MB`  | `10`    | Start a new segment at this size (MB)         |
+| `PRAXRR_LOG_MAX_FILES`         | `10`    | Most log files to keep, including the current |
+| `PRAXRR_LOG_MAX_TOTAL_SIZE_MB` | `50`    | Most total log size to keep (MB)              |
+
+The age limit is **Settings → General → Logging Configuration → Retention (days)** (default 30). Each
+variable takes a positive integer, and the file size must not exceed the total
+size. Praxrr refuses to start on an invalid value.
+With the defaults, the log directory peaks near 60 MB: 50 MB of kept files
+plus the current file. The `/api/v1/health` logs check reports `degraded` above
+100 MB.
+
+Console output (stdout) is not rotated by Praxrr. In Docker, bound it with the
+logging driver, for example:
+
+```yaml
+services:
+  praxrr:
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+```
 
 ## PCD defaults
 

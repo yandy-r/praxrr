@@ -16,7 +16,7 @@ const logsCleanupHandler: JobHandler = async (job) => {
   const logsDir = config.paths.logs;
 
   try {
-    const result = await cleanupLogs(logsDir, retentionDays);
+    const result = await cleanupLogs(logsDir, retentionDays, config.logRotation);
     const message = `Cleanup completed: deleted ${result.deletedCount} file(s), ${result.errorCount} error(s)`;
     const nextRun = calculateNextRunFromSchedule('daily');
 
