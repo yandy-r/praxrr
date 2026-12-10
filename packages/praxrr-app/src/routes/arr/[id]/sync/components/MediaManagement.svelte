@@ -1,41 +1,18 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
-  import SearchDropdown from '#ui/form/SearchDropdown.svelte';
+  import MediaManagementSelectors from './MediaManagementSelectors.svelte';
   import SyncFooter from './SyncFooter.svelte';
   import { alertStore } from '#lib/client/alerts/store.ts';
   import { submitFormAction } from '#lib/client/utils/submitFormAction.ts';
   import type { SectionType } from '#sync/types.ts';
-  import type { TrashGuideSourceArrType } from '#shared/trashguide/types.ts';
   import type { SectionLiveStatus } from '../liveSync.ts';
-
-  interface ConfigOption {
-    name: string;
-  }
-
-  interface Database {
-    id: number;
-    name: string;
-    namingConfigs: ConfigOption[];
-    qualityDefinitionsConfigs: ConfigOption[];
-    mediaSettingsConfigs: ConfigOption[];
-  }
-
-  interface TrashGuideMediaManagementSource {
-    sourceId: number;
-    sourceName: string;
-    sourceArrType: TrashGuideSourceArrType;
-    namingEntities: string[];
-    qualitySizeEntities: string[];
-    selectedNaming: string | null;
-    selectedQualityDefinitions: string | null;
-  }
-
-  type SourceType = 'pcd' | 'trash';
-
-  type ParsedSelection =
-    | { sourceType: 'pcd'; databaseId: number; configName: string }
-    | { sourceType: 'trash'; sourceId: number; itemName: string }
-    | null;
+  import {
+    encodeValue,
+    parseSelectionValue,
+    type Database,
+    type SelectionOption,
+    type TrashGuideMediaManagementSource,
+  } from './mediaManagementSection.ts';
 
   export let databases: Database[];
   export let trashGuideSources: TrashGuideMediaManagementSource[] = [];
@@ -97,15 +74,6 @@
   $: hasTrashNaming = trashNamingSelection !== null;
   $: hasTrashQualityDefinitions = trashQualityDefinitionsSelection !== null;
 
-  type SelectionOption = {
-    value: string;
-    label: string;
-  };
-
-  function encodeValue(sourceType: SourceType, id: number, name: string): string {
-    return JSON.stringify([sourceType, id, name]);
-  }
-
   function getNamingOptions(): SelectionOption[] {
     const options: SelectionOption[] = [];
     for (const db of databases) {
@@ -164,42 +132,6 @@
   $: namingOptions = databases && trashGuideSources && getNamingOptions();
   $: qualityDefinitionsOptions = databases && trashGuideSources && getQualityDefinitionsOptions();
   $: mediaSettingsOptions = databases && getMediaSettingsOptions();
-
-  function parseSelectionValue(value: string): ParsedSelection {
-    if (!value) return null;
-    try {
-      const parsed = JSON.parse(value);
-      if (!Array.isArray(parsed)) return null;
-
-      // New 3-element format: [sourceType, id, name]
-      if (parsed.length === 3) {
-        const sourceType = parsed[0] as SourceType;
-        const id = Number(parsed[1]);
-        const name = String(parsed[2]);
-        if (Number.isNaN(id) || !name) return null;
-
-        if (sourceType === 'pcd') {
-          return { sourceType: 'pcd', databaseId: id, configName: name };
-        }
-        if (sourceType === 'trash') {
-          return { sourceType: 'trash', sourceId: id, itemName: name };
-        }
-        return null;
-      }
-
-      // Legacy 2-element format: [databaseId, configName]
-      if (parsed.length === 2) {
-        const databaseId = Number(parsed[0]);
-        const configName = String(parsed[1]);
-        if (!Number.isNaN(databaseId) && configName) {
-          return { sourceType: 'pcd', databaseId, configName };
-        }
-      }
-    } catch {
-      // Ignore malformed values and clear selection.
-    }
-    return null;
-  }
 
   $: namingValue = (() => {
     if (trashNamingSelection) {
@@ -449,52 +381,17 @@
   </div>
 
   <!-- Content -->
-  <div class="p-6">
-    <div class="grid gap-6 sm:grid-cols-3">
-      <!-- Naming -->
-      <SearchDropdown
-        label="Naming"
-        hideLabel={false}
-        fullWidth
-        options={namingOptions}
-        value={namingValue}
-        placeholder={namingOptions.length === 0 ? 'No naming configs available' : 'Select naming config...'}
-        disabled={namingOptions.length === 0}
-        description="Choose the naming config to sync. Clear to unset."
-        on:change={(e) => selectNaming(e.detail)}
-      />
-
-      <!-- Quality Definitions -->
-      <SearchDropdown
-        label="Quality Definitions"
-        hideLabel={false}
-        fullWidth
-        options={qualityDefinitionsOptions}
-        value={qualityDefinitionsValue}
-        placeholder={qualityDefinitionsOptions.length === 0
-          ? 'No quality definitions configs available'
-          : 'Select quality definitions config...'}
-        disabled={qualityDefinitionsOptions.length === 0}
-        description="Choose the quality definitions config to sync. Clear to unset."
-        on:change={(e) => selectQuality(e.detail)}
-      />
-
-      <!-- Media Settings -->
-      <SearchDropdown
-        label="Media Settings"
-        hideLabel={false}
-        fullWidth
-        options={mediaSettingsOptions}
-        value={mediaSettingsValue}
-        placeholder={mediaSettingsOptions.length === 0
-          ? 'No media settings configs available'
-          : 'Select media settings config...'}
-        disabled={mediaSettingsOptions.length === 0}
-        description="Choose the media settings config to sync. Clear to unset."
-        on:change={(e) => selectMedia(e.detail)}
-      />
-    </div>
-  </div>
+  <MediaManagementSelectors
+    {namingOptions}
+    {namingValue}
+    {qualityDefinitionsOptions}
+    {qualityDefinitionsValue}
+    {mediaSettingsOptions}
+    {mediaSettingsValue}
+    {selectNaming}
+    {selectQuality}
+    {selectMedia}
+  />
 
   <SyncFooter
     bind:syncTrigger
