@@ -106,6 +106,7 @@ jobs:
           name: praxrr-docs-site
           path: docs/site/dist
           if-no-files-found: error
+          retention-days: 1
 
   deploy:
     needs: build
