@@ -54,6 +54,13 @@ class LogSettingsManager {
   }
 
   /**
+   * Whether persisted settings have been loaded (otherwise `get()` returns defaults)
+   */
+  isLoaded(): boolean {
+    return this.initialized && this.settings !== null;
+  }
+
+  /**
    * Check if logging is enabled
    */
   isEnabled(): boolean {

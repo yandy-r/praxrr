@@ -292,3 +292,56 @@ Deno.test('Logger opens a new segment on resume when the next entry would pass t
     assertEquals(names(dir), [`${today}.1.log`, `${today}.log`]);
   });
 });
+
+Deno.test('pruneLogFiles with null retention days applies only count/size limits', async () => {
+  await withTempDir((dir) => {
+    writeSized(dir, `${daysAgo(0)}.log`, 10);
+    writeSized(dir, `${daysAgo(400)}.log`, 10);
+    pruneLogFiles(dir, policy({ retentionDays: null }), { now: NOW });
+    assertEquals(names(dir), [`${daysAgo(0)}.log`, `${daysAgo(400)}.log`]);
+  });
+});
+
+Deno.test('Logger defers age pruning until persisted log settings load', async () => {
+  // logSettings is never loaded in unit tests, so get() returns the 30-day default.
+  await withTempDir(async (dir) => {
+    const old = new Date(Date.now() - 40 * 86_400_000).toISOString().split('T')[0];
+    writeSized(dir, `${old}.log`, 10);
+    const logger = new Logger({ logsDir: dir, rotation: { maxFileBytes: 1000, maxFiles: 10, maxTotalBytes: 100_000 } });
+    const originalLog = console.log;
+    console.log = () => {};
+    try {
+      await logger.info('early startup write');
+    } finally {
+      console.log = originalLog;
+    }
+    assertEquals(names(dir), [`${todayUtc()}.log`, `${old}.log`]);
+  });
+});
+
+Deno.test({
+  name: 'pruneLogFiles reports files it cannot stat as errors',
+  ignore: Deno.build.os === 'windows',
+  fn: async () => {
+    await withTempDir(async (dir) => {
+      writeSized(dir, `${daysAgo(40)}.log`, 10);
+      await Deno.chmod(dir, 0o444); // listable, but entries cannot be stat-ed
+      try {
+        try {
+          Deno.statSync(`${dir}/${daysAgo(40)}.log`);
+          return; // Running as root: permissions are not enforced, nothing to test.
+        } catch {
+          // Expected: permission denied.
+        }
+        const result = pruneLogFiles(dir, policy(), { now: NOW });
+        assertEquals(result.deleted, []);
+        assertEquals(
+          result.errors.map((e) => e.file),
+          [`${daysAgo(40)}.log`]
+        );
+      } finally {
+        await Deno.chmod(dir, 0o755);
+      }
+    });
+  },
+});

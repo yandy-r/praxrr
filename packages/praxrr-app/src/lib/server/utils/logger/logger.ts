@@ -9,13 +9,7 @@ import { colors } from './colors.ts';
 import { logSettings } from './settings.ts';
 import { sanitizeLogMeta } from './sanitizer.ts';
 import type { LogEntry, LoggerConfig, LogLevel, LogOptions } from './types.ts';
-import {
-  DEFAULT_LOG_RETENTION_DAYS,
-  DEFAULT_LOG_ROTATION_LIMITS,
-  logFileName,
-  pruneLogFiles,
-  resolveActiveSegment,
-} from './rotation.ts';
+import { DEFAULT_LOG_ROTATION_LIMITS, logFileName, pruneLogFiles, resolveActiveSegment } from './rotation.ts';
 
 const encoder = new TextEncoder();
 
@@ -25,6 +19,8 @@ class Logger {
   private activeDate: string | null = null;
   private activeSegment = 0;
   private activeBytes = 0;
+  /** Age retention waits for persisted settings; until then only count/size limits apply. */
+  private ageRetentionPending = false;
 
   constructor(config?: LoggerConfig) {
     // Use provided config or sensible defaults
@@ -84,15 +80,23 @@ class Logger {
       this.activeSegment++;
       this.activeBytes = 0;
       this.enforceRetention();
+    } else if (this.ageRetentionPending && logSettings.isLoaded()) {
+      this.enforceRetention();
     }
 
     return this.activePath();
   }
 
-  /** Delete files outside the age/count/size policy, never the active file. */
+  /**
+   * Delete files outside the age/count/size policy, never the active file. Before persisted
+   * settings load (early startup), the default retention days could delete logs the saved
+   * setting keeps, so age pruning is deferred to the first write after they load.
+   */
   private enforceRetention(): void {
+    const settingsLoaded = logSettings.isLoaded();
+    this.ageRetentionPending = !settingsLoaded;
     try {
-      const retentionDays = logSettings.get().retention_days ?? DEFAULT_LOG_RETENTION_DAYS;
+      const retentionDays = settingsLoaded ? logSettings.get().retention_days : null;
       const result = pruneLogFiles(
         this.config.logsDir,
         { ...this.config.rotation, retentionDays },

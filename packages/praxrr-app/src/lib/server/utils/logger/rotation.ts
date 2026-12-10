@@ -24,8 +24,8 @@ export interface LogRotationLimits {
 }
 
 export interface LogRetentionPolicy extends LogRotationLimits {
-  /** Delete log files dated more than this many days ago. */
-  retentionDays: number;
+  /** Delete log files dated more than this many days ago; null skips the age limit. */
+  retentionDays: number | null;
 }
 
 export const DEFAULT_LOG_MAX_FILE_SIZE_MB = 10;
@@ -90,9 +90,10 @@ function compareNewestFirst(a: LogFileInfo, b: LogFileInfo): number {
 
 /**
  * List rotation-managed log files, newest first.
- * Throws when the directory cannot be read (callers decide whether that is fatal).
+ * Throws when the directory cannot be read (callers decide whether that is fatal). A file that
+ * vanished before it could be stat-ed is skipped; other stat failures go to `errors` when given.
  */
-export function listLogFiles(logsDir: string): LogFileInfo[] {
+export function listLogFiles(logsDir: string, errors?: Array<{ file: string; error: unknown }>): LogFileInfo[] {
   const files: LogFileInfo[] = [];
   for (const entry of Deno.readDirSync(logsDir)) {
     if (!entry.isFile) continue;
@@ -101,8 +102,9 @@ export function listLogFiles(logsDir: string): LogFileInfo[] {
     const path = `${logsDir}/${entry.name}`;
     try {
       files.push({ name: entry.name, path, ...parsed, size: Deno.statSync(path).size });
-    } catch {
-      // File vanished between readDir and stat.
+    } catch (error) {
+      // A file that vanished between readDir and stat is not an error.
+      if (!(error instanceof Deno.errors.NotFound)) errors?.push({ file: entry.name, error });
     }
   }
   return files.sort(compareNewestFirst);
@@ -148,13 +150,13 @@ export function pruneLogFiles(
   options: { now?: Date; protectedPath?: string } = {}
 ): PruneLogFilesResult {
   const now = options.now ?? new Date();
-  const cutoff = retentionCutoffDate(now, policy.retentionDays);
+  const cutoff = policy.retentionDays === null ? null : retentionCutoffDate(now, policy.retentionDays);
   const today = now.toISOString().split('T')[0];
-  const files = listLogFiles(logsDir);
-  // Expired: older than the age cutoff, or dated in the future (left behind by a clock jump).
-  const isExpired = (file: LogFileInfo) => file.date < cutoff || file.date > today;
   const deleted: string[] = [];
   const errors: Array<{ file: string; error: unknown }> = [];
+  const files = listLogFiles(logsDir, errors);
+  // Expired: older than the age cutoff, or dated in the future (left behind by a clock jump).
+  const isExpired = (file: LogFileInfo) => (cutoff !== null && file.date < cutoff) || file.date > today;
 
   // The protected file (the active one, or else the newest) is counted first and always kept,
   // even when it does not exist yet (a segment about to be opened still takes a slot).
