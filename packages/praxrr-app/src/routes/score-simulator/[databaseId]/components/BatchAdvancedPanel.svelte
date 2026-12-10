@@ -10,7 +10,7 @@
   import ProfileComparison from './ProfileComparison.svelte';
   import RankingTable from './RankingTable.svelte';
   import type { PresetCategory, RankedRelease, ScoreOverrideMap, SimulatorProfileOption } from '../helpers.ts';
-  import type { SimulateScoreResponse } from '../simulatorRequests.ts';
+  import type { SimulateScoreResponse } from '../simulatorUtils.ts';
 
   export let batchRawText: string;
   export let isSimulatingBatch: boolean;

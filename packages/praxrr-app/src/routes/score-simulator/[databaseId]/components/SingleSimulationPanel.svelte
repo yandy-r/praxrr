@@ -6,7 +6,7 @@
   import WhatIfOverridesBanner from './WhatIfOverridesBanner.svelte';
   import { createScoreOverrideEntry } from '../helpers.ts';
   import type { ComparisonResult, PresetCategory, ScoreOverrideMap, SimulatorProfileOption } from '../helpers.ts';
-  import type { SimulateProfileScore, SimulateScoreResponse } from '../simulatorRequests.ts';
+  import type { SimulateProfileScore, SimulateScoreResponse } from '../simulatorUtils.ts';
 
   export let releaseTitle: string;
   export let singleSampleCategory: PresetCategory;

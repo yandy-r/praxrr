@@ -13,34 +13,19 @@
     buildComparisonResult,
     resolveReleaseTypeForPresetCategory,
   } from './helpers';
-  import type {
-    ComparisonResult,
-    PresetCategory,
-    RankedRelease,
-    ScoreOverrideMap,
-    SimulatorProfileOption,
-  } from './helpers';
+  import type { ComparisonResult, RankedRelease, SimulatorProfileOption } from './helpers';
+  import type { ScoreOverrideMap } from './helpers';
   import SimulatorToolbar from './components/SimulatorToolbar.svelte';
   import SingleSimulationPanel from './components/SingleSimulationPanel.svelte';
   import BatchAdvancedPanel from './components/BatchAdvancedPanel.svelte';
   import { getRandomPresetTitleForCategory } from './presets';
   import type { PageData } from './$types';
-  import { parseUrlState } from './urlState';
+  import type { PresetCategory } from './helpers';
+  import { copyShareLink, parseUrlState } from './urlState';
   import type { ShareLinkMode, SimulatorUrlState } from './urlState';
-  import {
-    BATCH_SIMULATION_MESSAGES,
-    SINGLE_SIMULATION_MESSAGES,
-    SimulationRequestTracker,
-    generateReleaseId,
-    runScoreSimulation,
-  } from './simulatorRequests';
-  import type { ArrType, SimulateScoreResponse } from './simulatorRequests';
-  import {
-    copySimulatorShareLink,
-    fetchParserAvailability,
-    resolveProfileLabel,
-    resolveUrlStateHydration,
-  } from './simulatorSession';
+
+  import { SIMULATION_REQUEST_TIMEOUT_MS, generateReleaseId, resolveProfileLabel } from './simulatorUtils';
+  import type { ArrType, SimulateScoreResponse } from './simulatorUtils';
 
   export let data: PageData;
 
@@ -53,8 +38,10 @@
   let isSimulatingBatch = false;
   let singleSimulationStatus = '';
   let batchSimulationStatus = '';
-  const singleSimulationRequests = new SimulationRequestTracker();
-  const batchSimulationRequests = new SimulationRequestTracker();
+  let singleSimulationRequestToken = 0;
+  let batchSimulationRequestToken = 0;
+  let activeSingleSimulationAbortController: AbortController | null = null;
+  let activeBatchSimulationAbortController: AbortController | null = null;
   let parserAvailable = data.parserAvailable;
 
   // Phase 2 state
@@ -136,17 +123,54 @@
     if (!browser) return;
 
     const urlState = parseUrlState(new URLSearchParams($page.url.search));
-    const { hasAnyUrlState, hasTitleFromUrl, hasProfileFromUrl, ...hydration } = resolveUrlStateHydration(
-      urlState,
-      hasQualityProfile
-    );
-    if (hydration.releaseTitle !== undefined) releaseTitle = hydration.releaseTitle;
-    if (hydration.singleSampleCategory !== undefined) singleSampleCategory = hydration.singleSampleCategory;
-    if (hydration.selectedProfileName !== undefined) selectedProfileName = hydration.selectedProfileName;
-    if (hydration.comparisonProfileName !== undefined) comparisonProfileName = hydration.comparisonProfileName;
-    if (hydration.batchRawText !== undefined) batchRawText = hydration.batchRawText;
-    if (hydration.batchSampleCategory !== undefined) batchSampleCategory = hydration.batchSampleCategory;
-    if (hydration.scoreOverrides !== undefined) scoreOverrides = hydration.scoreOverrides;
+    let hasAnyUrlState = false;
+    let hasTitleFromUrl = false;
+    let hasProfileFromUrl = false;
+
+    if (urlState.title) {
+      releaseTitle = urlState.title;
+      hasAnyUrlState = true;
+      hasTitleFromUrl = true;
+    }
+
+    if (urlState.mediaType) {
+      singleSampleCategory = urlState.mediaType;
+      hasAnyUrlState = true;
+    }
+
+    if (urlState.profile) {
+      hasAnyUrlState = true;
+      if (hasQualityProfile(urlState.profile)) {
+        selectedProfileName = urlState.profile;
+        hasProfileFromUrl = true;
+      } else {
+        alertStore.add('warning', 'Profile from URL not found in this database.');
+      }
+    }
+
+    if (urlState.compare) {
+      hasAnyUrlState = true;
+      if (hasQualityProfile(urlState.compare)) {
+        comparisonProfileName = urlState.compare;
+      } else {
+        alertStore.add('warning', 'Comparison profile from URL not found in this database.');
+      }
+    }
+
+    if (urlState.batch) {
+      hasAnyUrlState = true;
+      batchRawText = urlState.batch.join('\n');
+    }
+
+    if (urlState.batchMediaType) {
+      hasAnyUrlState = true;
+      batchSampleCategory = urlState.batchMediaType;
+    }
+
+    if (urlState.overrides) {
+      hasAnyUrlState = true;
+      scoreOverrides = { ...urlState.overrides };
+    }
 
     const shouldSimulateFromUrl = hasTitleFromUrl && hasProfileFromUrl;
 
@@ -176,10 +200,10 @@
 
     return () => {
       destroyed = true;
-      singleSimulationRequests.token++;
-      batchSimulationRequests.token++;
-      singleSimulationRequests.cancel();
-      batchSimulationRequests.cancel();
+      singleSimulationRequestToken++;
+      batchSimulationRequestToken++;
+      cancelSingleSimulationRequest();
+      cancelBatchSimulationRequest();
       clearInterval(parserHealthInterval);
     };
   });
@@ -188,40 +212,63 @@
     const title = releaseTitle.trim();
     const profileNames = resolveSingleProfileNames();
     if (!title || !selectedProfileName) {
-      singleSimulationRequests.cancel();
+      cancelSingleSimulationRequest();
       isSimulatingSingle = false;
       singleSimulationResult = null;
       singleSimulationStatus = '';
       return;
     }
 
-    const requestContext = singleSimulationRequests.begin();
-    isSimulatingSingle = true;
+    const { requestToken, abortController, timeout } = createSingleSimulationRequestContext();
     singleSimulationResult = null;
     singleSimulationStatus = 'Simulation running…';
     const releaseType = resolveReleaseTypeForPresetCategory(singleSampleCategory);
     const arrType: ArrType = singleSampleCategory === 'movie' ? 'radarr' : 'sonarr';
 
-    await runScoreSimulation(
-      singleSimulationRequests,
-      requestContext,
-      () => ({
-        databaseId: data.currentDatabase.id,
-        releases: [{ id: generateReleaseId(), title, type: releaseType }],
-        profileNames,
-        arrType,
-      }),
-      SINGLE_SIMULATION_MESSAGES,
-      {
-        onResult: (result) => {
-          parserAvailable = result.parserAvailable;
-          singleSimulationResult = result;
-          singleSimulationStatus = 'Simulation complete.';
-        },
-        onError: (status) => (singleSimulationStatus = status),
-        onSettled: () => (isSimulatingSingle = false),
+    try {
+      const response = await fetch('/api/v1/simulate/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: abortController.signal,
+        body: JSON.stringify({
+          databaseId: data.currentDatabase.id,
+          releases: [{ id: generateReleaseId(), title, type: releaseType }],
+          profileNames,
+          arrType,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => null);
+        const message = errorBody?.error ?? `Simulation failed (HTTP ${response.status})`;
+        throw new Error(message);
       }
-    );
+
+      const result = (await response.json()) as SimulateScoreResponse;
+      if (requestToken !== singleSimulationRequestToken) {
+        return;
+      }
+
+      parserAvailable = result.parserAvailable;
+      singleSimulationResult = result;
+      singleSimulationStatus = 'Simulation complete.';
+    } catch (err) {
+      if (requestToken !== singleSimulationRequestToken) {
+        return;
+      }
+
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        singleSimulationStatus = 'Simulation timed out. Your input was preserved.';
+        alertStore.add('error', singleSimulationStatus);
+        return;
+      }
+
+      console.error('Score simulation failed:', err);
+      singleSimulationStatus = err instanceof Error ? err.message : 'Failed to run score simulation.';
+      alertStore.add('error', singleSimulationStatus);
+    } finally {
+      finalizeSingleSimulationRequest(requestToken, abortController, timeout);
+    }
   }
 
   async function simulateBatch(override?: { titles: ReturnType<typeof parseBatchTitles>; category: PresetCategory }) {
@@ -230,46 +277,162 @@
     const profileNames = resolveBatchProfileNames();
 
     if (profileNames.length === 0 || titles.length === 0) {
-      batchSimulationRequests.cancel();
+      cancelBatchSimulationRequest();
       isSimulatingBatch = false;
       batchSimulationResult = null;
       batchSimulationStatus = '';
       return;
     }
 
-    const requestContext = batchSimulationRequests.begin();
-    isSimulatingBatch = true;
+    const { requestToken, abortController, timeout } = createBatchSimulationRequestContext();
     batchSimulationResult = null;
     batchSimulationStatus = 'Batch simulation running…';
     selectedReleaseId = null;
     const arrType: ArrType = effectiveMediaType === 'movie' ? 'radarr' : 'sonarr';
 
-    await runScoreSimulation(
-      batchSimulationRequests,
-      requestContext,
-      () => ({
-        databaseId: data.currentDatabase.id,
-        releases: titles,
-        profileNames,
-        arrType,
-      }),
-      BATCH_SIMULATION_MESSAGES,
-      {
-        onResult: (result) => {
-          parserAvailable = result.parserAvailable;
-          batchSimulationResult = result;
-          batchSimulationStatus = 'Batch simulation complete.';
-        },
-        onError: (status) => (batchSimulationStatus = status),
-        onSettled: () => (isSimulatingBatch = false),
+    try {
+      const response = await fetch('/api/v1/simulate/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: abortController.signal,
+        body: JSON.stringify({
+          databaseId: data.currentDatabase.id,
+          releases: titles,
+          profileNames,
+          arrType,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => null);
+        const message = errorBody?.error ?? `Simulation failed (HTTP ${response.status})`;
+        throw new Error(message);
       }
-    );
+
+      const result = (await response.json()) as SimulateScoreResponse;
+      if (requestToken !== batchSimulationRequestToken) {
+        return;
+      }
+
+      parserAvailable = result.parserAvailable;
+      batchSimulationResult = result;
+      batchSimulationStatus = 'Batch simulation complete.';
+    } catch (err) {
+      if (requestToken !== batchSimulationRequestToken) {
+        return;
+      }
+
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        batchSimulationStatus = 'Batch simulation timed out. Your input was preserved.';
+        alertStore.add('error', batchSimulationStatus);
+        return;
+      }
+
+      console.error('Batch simulation failed:', err);
+      batchSimulationStatus = err instanceof Error ? err.message : 'Failed to run batch simulation.';
+      alertStore.add('error', batchSimulationStatus);
+    } finally {
+      finalizeBatchSimulationRequest(requestToken, abortController, timeout);
+    }
+  }
+
+  function cancelSingleSimulationRequest() {
+    if (!activeSingleSimulationAbortController) {
+      return;
+    }
+
+    activeSingleSimulationAbortController.abort();
+    activeSingleSimulationAbortController = null;
+  }
+
+  function cancelBatchSimulationRequest() {
+    if (!activeBatchSimulationAbortController) {
+      return;
+    }
+
+    activeBatchSimulationAbortController.abort();
+    activeBatchSimulationAbortController = null;
+  }
+
+  function createSingleSimulationRequestContext(): {
+    requestToken: number;
+    abortController: AbortController;
+    timeout: ReturnType<typeof setTimeout>;
+  } {
+    cancelSingleSimulationRequest();
+    const requestToken = ++singleSimulationRequestToken;
+    const abortController = new AbortController();
+    const timeout = setTimeout(() => {
+      abortController.abort();
+    }, SIMULATION_REQUEST_TIMEOUT_MS);
+
+    activeSingleSimulationAbortController = abortController;
+    isSimulatingSingle = true;
+
+    return { requestToken, abortController, timeout };
+  }
+
+  function createBatchSimulationRequestContext(): {
+    requestToken: number;
+    abortController: AbortController;
+    timeout: ReturnType<typeof setTimeout>;
+  } {
+    cancelBatchSimulationRequest();
+    const requestToken = ++batchSimulationRequestToken;
+    const abortController = new AbortController();
+    const timeout = setTimeout(() => {
+      abortController.abort();
+    }, SIMULATION_REQUEST_TIMEOUT_MS);
+
+    activeBatchSimulationAbortController = abortController;
+    isSimulatingBatch = true;
+
+    return { requestToken, abortController, timeout };
+  }
+
+  function finalizeSingleSimulationRequest(
+    requestToken: number,
+    abortController: AbortController,
+    timeout: ReturnType<typeof setTimeout>
+  ) {
+    clearTimeout(timeout);
+    if (activeSingleSimulationAbortController === abortController) {
+      activeSingleSimulationAbortController = null;
+    }
+
+    if (requestToken === singleSimulationRequestToken) {
+      isSimulatingSingle = false;
+    }
+  }
+
+  function finalizeBatchSimulationRequest(
+    requestToken: number,
+    abortController: AbortController,
+    timeout: ReturnType<typeof setTimeout>
+  ) {
+    clearTimeout(timeout);
+    if (activeBatchSimulationAbortController === abortController) {
+      activeBatchSimulationAbortController = null;
+    }
+
+    if (requestToken === batchSimulationRequestToken) {
+      isSimulatingBatch = false;
+    }
   }
 
   async function refreshParserAvailability() {
-    const available = await fetchParserAvailability();
-    if (available !== undefined) {
-      parserAvailable = available;
+    try {
+      const response = await fetch('/api/v1/parser/health');
+      if (!response.ok) {
+        return;
+      }
+
+      const payload = (await response.json()) as { parserAvailable?: boolean };
+      if (typeof payload.parserAvailable === 'boolean') {
+        parserAvailable = payload.parserAvailable;
+      }
+    } catch (err) {
+      console.debug('Parser health check failed:', err);
     }
   }
 
@@ -364,12 +527,34 @@
     };
   }
 
-  function handleCopyLink(mode: ShareLinkMode) {
-    return copySimulatorShareLink(mode, buildShareState, () => `${window.location.origin}${$page.url.pathname}`);
+  async function handleCopyLink(mode: ShareLinkMode) {
+    const copyLabel = mode === 'safe' ? 'Safe link' : 'Full link';
+    try {
+      const shareState: SimulatorUrlState = {
+        ...buildShareState(),
+      };
+
+      const { success, truncated } = await copyShareLink(shareState, `${window.location.origin}${$page.url.pathname}`, {
+        mode,
+      });
+      if (!success) {
+        alertStore.add('info', 'Could not copy to clipboard. Copy URL from the address bar.');
+        return;
+      }
+
+      if (truncated) {
+        alertStore.add('warning', `${copyLabel} copied. Some state was omitted to fit URL limits.`);
+        return;
+      }
+
+      alertStore.add('success', `${copyLabel} copied to clipboard.`);
+    } catch {
+      alertStore.add('error', `Failed to generate ${copyLabel.toLowerCase()}.`);
+    }
   }
 
   function clearMainSection() {
-    singleSimulationRequests.cancel();
+    cancelSingleSimulationRequest();
     releaseTitle = '';
     singleSampleCategory = 'movie';
     selectedProfileName = null;
@@ -380,7 +565,7 @@
   }
 
   function clearAdvancedSection() {
-    batchSimulationRequests.cancel();
+    cancelBatchSimulationRequest();
     batchRawText = '';
     batchSampleCategory = 'movie';
     batchSelectedProfileName = null;
