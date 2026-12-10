@@ -1,10 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Check, RefreshCw, RotateCw } from 'lucide-svelte';
   import { alertStore } from '#alerts/store.ts';
   import Button from '#ui/button/Button.svelte';
-  import IconCheckbox from '#ui/form/IconCheckbox.svelte';
   import PluginCard from './components/PluginCard.svelte';
+  import PluginComingSoon from './components/PluginComingSoon.svelte';
+  import PluginEcosystemDisabled from './components/PluginEcosystemDisabled.svelte';
+  import PluginRegistryControls from './components/PluginRegistryControls.svelte';
+  import PluginRegistryEmpty from './components/PluginRegistryEmpty.svelte';
+  import PluginReloadSummary from './components/PluginReloadSummary.svelte';
+  import PluginRegistryLoadError from './components/PluginRegistryLoadError.svelte';
+  import PluginRegistryLoading from './components/PluginRegistryLoading.svelte';
   import {
     isPluginListResponse,
     isPluginMutationResponse,
@@ -12,26 +17,18 @@
     isPluginSettingsResponse,
   } from './contract.ts';
   import {
+    responseError,
+    reloadStatus,
+    type LoadErrorKind,
+    type LoadOptions,
+    type ReloadSummary,
+  } from './pluginPageHelpers.ts';
+  import {
     pluginIdentityKey,
     pluginMutationUrl,
     sortPluginsForPresentation,
-    type PluginErrorResponse,
     type PluginRecord,
   } from './presentation.ts';
-
-  type LoadErrorKind = 'unauthorized' | 'request';
-
-  interface ReloadSummary {
-    discovered: number;
-    registered: number;
-    rejected: number;
-    missing: number;
-  }
-
-  interface LoadOptions {
-    preserveOnFailure?: boolean;
-    announceFailure?: boolean;
-  }
 
   let items: PluginRecord[] = [];
   let pluginsEnabled: boolean | null = null;
@@ -47,17 +44,6 @@
   let listRequestId = 0;
   let pendingIdentities = new Set<string>();
   let rowErrors: Record<string, string> = {};
-
-  function unauthorizedMessage(): string {
-    return 'Your session is no longer authorized. Sign in again, then retry.';
-  }
-
-  async function responseError(response: Response, fallback: string): Promise<string> {
-    if (response.status === 401) return unauthorizedMessage();
-
-    const body = (await response.json().catch(() => null)) as PluginErrorResponse | null;
-    return body && typeof body.error === 'string' && body.error.length > 0 ? body.error : fallback;
-  }
 
   function invalidateListRequest(): void {
     listRequestId += 1;
@@ -285,10 +271,6 @@
     }
   }
 
-  function reloadStatus(summary: ReloadSummary): string {
-    return `Reload committed: ${summary.discovered} discovered, ${summary.registered} registered, ${summary.rejected} rejected, ${summary.missing} missing.`;
-  }
-
   async function reloadPlugins(): Promise<void> {
     if (loading || reloadPending || settingsPending || pendingIdentities.size > 0 || pluginsEnabled !== true) return;
 
@@ -397,92 +379,24 @@
     </div>
 
     {#if pluginsEnabled === true}
-      <div class="flex shrink-0 flex-col items-stretch gap-3 sm:items-end">
-        <div class="flex items-center gap-3 rounded-lg border border-neutral-200 px-3 py-2 dark:border-neutral-700">
-          <IconCheckbox
-            label="Enable plugins"
-            icon={Check}
-            checked={true}
-            disabled={settingsPending || loading || reloadPending || pendingIdentities.size > 0}
-            title="Disable plugins"
-            on:click={() => setEcosystemEnabled(false)}
-          />
-          <div class="min-w-0">
-            <p class="text-sm font-medium text-neutral-900 dark:text-neutral-100">Plugins enabled</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">Turn off to pause scan and management</p>
-          </div>
-        </div>
-        <div class="flex shrink-0 flex-wrap gap-2">
-          <Button
-            text="Refresh registry"
-            variant="secondary"
-            size="sm"
-            icon={RefreshCw}
-            disabled={loading || reloadPending || settingsPending || pendingIdentities.size > 0}
-            aria-busy={loading}
-            onclick={refreshPlugins}
-          />
-          <Button
-            text="Reload plugins"
-            variant="primary"
-            size="sm"
-            icon={RotateCw}
-            disabled={loading || reloadPending || settingsPending || pendingIdentities.size > 0}
-            aria-busy={reloadPending}
-            onclick={reloadPlugins}
-          />
-        </div>
-      </div>
+      <PluginRegistryControls
+        {settingsPending}
+        {loading}
+        {reloadPending}
+        {pendingIdentities}
+        onDisable={() => setEcosystemEnabled(false)}
+        onRefresh={refreshPlugins}
+        onReload={reloadPlugins}
+      />
     {/if}
   </header>
 
-  <section
-    class="rounded-xl border border-violet-300 bg-violet-50 p-4 text-violet-950 dark:border-violet-900/60 dark:bg-violet-950/30 dark:text-violet-100"
-    aria-labelledby="plugin-coming-soon-title"
-    data-testid="plugin-coming-soon"
-  >
-    <h2 id="plugin-coming-soon-title" class="font-semibold">Coming soon: plugin execution</h2>
-    <p class="mt-1 text-sm leading-6">
-      Plugins cannot run yet. This build includes the plugin contract, capability model, and registry, so you can
-      discover and manage plugin manifests, but no plugin code executes until the plugin runtime ships in a future
-      release.
-    </p>
-  </section>
+  <PluginComingSoon />
 
   <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{statusMessage}</p>
 
   {#if reloadSummary}
-    <section
-      class="rounded-xl border p-4 {reloadSummary.rejected > 0
-        ? 'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100'
-        : 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100'}"
-      aria-labelledby="plugin-reload-summary"
-    >
-      <h2 id="plugin-reload-summary" class="font-semibold">Latest reload summary</h2>
-      <dl class="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-        <div>
-          <dt class="opacity-70">Discovered</dt>
-          <dd class="text-lg font-semibold">{reloadSummary.discovered}</dd>
-        </div>
-        <div>
-          <dt class="opacity-70">Registered</dt>
-          <dd class="text-lg font-semibold">{reloadSummary.registered}</dd>
-        </div>
-        <div>
-          <dt class="opacity-70">Rejected</dt>
-          <dd class="text-lg font-semibold">{reloadSummary.rejected}</dd>
-        </div>
-        <div>
-          <dt class="opacity-70">Missing</dt>
-          <dd class="text-lg font-semibold">{reloadSummary.missing}</dd>
-        </div>
-      </dl>
-      {#if reloadSummary.rejected > 0}
-        <p class="mt-3 text-sm">
-          Rejected entries are reported only as an aggregate. Review server logs for redacted validation diagnostics.
-        </p>
-      {/if}
-    </section>
+    <PluginReloadSummary {reloadSummary} />
   {/if}
 
   {#if reloadError && pluginsEnabled === true}
@@ -524,82 +438,13 @@
   {/if}
 
   {#if loading && pluginsEnabled === null && !loadError}
-    <section
-      class="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-8 text-center dark:border-neutral-700 dark:bg-neutral-900"
-      aria-busy="true"
-    >
-      <RefreshCw class="mx-auto animate-spin text-neutral-400" size={24} aria-hidden="true" />
-      <h2 class="mt-3 font-semibold text-neutral-900 dark:text-neutral-100">Loading plugin registry</h2>
-      <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Reading the redacted management inventory.</p>
-    </section>
+    <PluginRegistryLoading />
   {:else if loadError && pluginsEnabled === null}
-    <section
-      class="rounded-xl border border-red-300 bg-red-50 p-5 text-red-950 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100"
-      aria-labelledby="plugin-load-error"
-    >
-      <h2 id="plugin-load-error" class="font-semibold">
-        {loadErrorKind === 'unauthorized' ? 'Authentication required' : 'Plugin registry unavailable'}
-      </h2>
-      <p class="mt-2 text-sm break-words">{loadError}</p>
-      <div class="mt-4">
-        <Button text="Retry load" variant="secondary" size="sm" disabled={loading} onclick={refreshPlugins} />
-      </div>
-    </section>
+    <PluginRegistryLoadError {loading} {loadError} {loadErrorKind} onRetry={refreshPlugins} />
   {:else if pluginsEnabled === false}
-    <section
-      class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
-      aria-labelledby="plugin-disabled-title"
-    >
-      <h2 id="plugin-disabled-title" class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
-        Plugin ecosystem is off
-      </h2>
-      <p class="mt-2 max-w-3xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-        Enable plugins to scan
-        <code class="font-mono">PLUGINS_DIR</code>, register validated manifests, and manage each plugin's saved
-        enablement intent. Observe dispatch stays inactive until the ecosystem is on. Per-plugin toggles are separate
-        from this master switch.
-      </p>
-      <div class="mt-5 flex items-start gap-3">
-        <IconCheckbox
-          label="Enable plugins"
-          icon={Check}
-          checked={false}
-          disabled={settingsPending || loading}
-          title="Enable plugins"
-          on:click={() => setEcosystemEnabled(true)}
-        />
-        <div class="min-w-0 flex-1">
-          <p class="text-sm font-medium text-neutral-900 dark:text-neutral-50">Enable plugins</p>
-          <p class="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-            Turns on discovery and management without editing environment variables or restarting Praxrr.
-          </p>
-        </div>
-      </div>
-    </section>
+    <PluginEcosystemDisabled {settingsPending} {loading} onEnable={() => setEcosystemEnabled(true)} />
   {:else if pluginsEnabled === true && items.length === 0}
-    <section
-      class="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-8 text-center dark:border-neutral-700 dark:bg-neutral-900"
-      aria-labelledby="plugins-empty-title"
-    >
-      <h2 id="plugins-empty-title" class="font-semibold text-neutral-900 dark:text-neutral-100">
-        No plugins discovered
-      </h2>
-      <p class="mx-auto mt-2 max-w-xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-        The enabled registry contains no validated plugin records. Reload to rescan the configured
-        <code class="font-mono">PLUGINS_DIR</code>.
-      </p>
-      <div class="mt-4">
-        <Button
-          text="Reload plugins"
-          variant="primary"
-          size="sm"
-          icon={RotateCw}
-          disabled={loading || reloadPending || settingsPending}
-          aria-busy={reloadPending}
-          onclick={reloadPlugins}
-        />
-      </div>
-    </section>
+    <PluginRegistryEmpty {loading} {reloadPending} {settingsPending} onReload={reloadPlugins} />
   {:else if pluginsEnabled === true}
     <section class="space-y-4" aria-labelledby="plugin-records-title" aria-busy={loading || reloadPending}>
       <div class="flex flex-wrap items-center justify-between gap-2">
