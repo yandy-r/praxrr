@@ -10,13 +10,13 @@
     "sync:external-docs": "node scripts/import-external-docs.mjs"
   },
   "dependencies": {
-    "astro-mermaid": "^2.2.1",
+    "astro-mermaid": "^2.2.2",
     "@astrojs/starlight": "^0.43.2",
     "@astrojs/svelte": "^9.1.6",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.13",
-    "starlight-openapi": "^0.27.1",
-    "svelte": "^5.59.2",
+    "astro": "^7.4.14",
+    "starlight-openapi": "^0.27.2",
+    "svelte": "^5.60.2",
     "tailwindcss": "^4.1.13"
   },
   "devDependencies": {
