@@ -6856,6 +6856,7 @@ export interface components {
        */
       newestLog?: string | null;
     };
+    /** @description The release parser is optional. When it is unreachable and not configured (no PARSER_HOST set and no bundled binary auto-spawned), status is healthy with a "not configured" message and does not degrade overall health. When it is configured but unreachable, status is degraded. */
     ParserHealth: {
       /** @enum {string} */
       status: 'healthy' | 'degraded';
