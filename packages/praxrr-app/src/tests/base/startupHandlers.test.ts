@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows } from '@std/assert';
+import { assertEquals, assertRejects, assertThrows } from '@std/assert';
 import type { BaseArrClient } from '#arr/base.ts';
 import { HttpError } from '../../lib/server/utils/http/types.ts';
 import {
@@ -20,6 +20,7 @@ import {
   matchLidarrStartupResources,
 } from '../../lib/server/pull/startup/handlers/lidarr.ts';
 import type { StartupPullInstanceInput } from '../../lib/server/pull/startup/types.ts';
+import { describeErrorCauses, retryTransientStartupFetch } from '../../lib/server/pull/startup/handlers/fetchRetry.ts';
 
 function createThrowingClient(error: unknown): BaseArrClient {
   return {
@@ -97,6 +98,124 @@ Deno.test('Lidarr fetch failure classifies HTTP 504 as unreachable', async () =>
   }
   assertEquals(result.kind, 'unreachable');
   assertEquals(result.statusCode, 504);
+});
+
+function networkError(): HttpError {
+  const socketError = Object.assign(new Error('connect ECONNREFUSED 172.18.0.5:8686'), {
+    code: 'ECONNREFUSED',
+    errno: -111,
+    syscall: 'connect',
+    address: '172.18.0.5',
+    port: 8686,
+  });
+  const fetchError = new TypeError('fetch failed', { cause: socketError });
+  return new HttpError('fetch failed', 0, undefined, undefined, { cause: fetchError });
+}
+
+/** Lidarr client whose every call fails with `failures[n]` on attempt n, then succeeds. */
+function createFlakyLidarrClient(failures: readonly unknown[]): { client: BaseArrClient; attempts: () => number } {
+  let qualityProfileCalls = 0;
+  const failOrReturn = <T>(attempt: number, value: T): Promise<T> =>
+    attempt < failures.length ? Promise.reject(failures[attempt]) : Promise.resolve(value);
+  let attempt = 0;
+  const client = {
+    targetHost: 'lidarr:8686',
+    getQualityProfiles: () => {
+      attempt = qualityProfileCalls++;
+      return failOrReturn(attempt, [{ id: 1, name: 'Lossless' }]);
+    },
+    getDelayProfiles: () => failOrReturn(attempt, []),
+    getNamingConfig: () => failOrReturn(attempt, null),
+    getMediaManagementConfig: () => failOrReturn(attempt, null),
+    getQualityDefinitions: () => failOrReturn(attempt, []),
+    getMetadataProfiles: () => failOrReturn(attempt, []),
+  } as unknown as BaseArrClient;
+  return { client, attempts: () => qualityProfileCalls };
+}
+
+const noSleep = { sleep: () => Promise.resolve() };
+
+Deno.test('Lidarr startup fetch retries a request that never reached the instance', async () => {
+  const { client, attempts } = createFlakyLidarrClient([networkError()]);
+  const retries: Array<{ attempt: number; delayMs: number }> = [];
+  const result = await collectLidarrRemote(client, {
+    ...noSleep,
+    onRetry: (attempt, delayMs) => {
+      retries.push({ attempt, delayMs });
+    },
+  });
+
+  assertEquals(result.success, true);
+  assertEquals(attempts(), 2);
+  assertEquals(retries, [{ attempt: 1, delayMs: 1_000 }]);
+});
+
+Deno.test('Lidarr startup fetch gives up after the attempt limit and reports unreachable', async () => {
+  const { client, attempts } = createFlakyLidarrClient([networkError(), networkError(), networkError()]);
+  const result = await collectLidarrRemote(client, noSleep);
+
+  assertEquals(attempts(), 3);
+  assertEquals(result.success, false);
+  if (result.success) {
+    throw new Error('Expected failure result after exhausting retries');
+  }
+  assertEquals(result.kind, 'unreachable');
+  assertEquals(result.statusCode, 0);
+});
+
+Deno.test('Lidarr startup fetch does not retry an HTTP error response', async () => {
+  const { client, attempts } = createFlakyLidarrClient([new HttpError('unauthorized', 401)]);
+  const result = await collectLidarrRemote(client, noSleep);
+
+  assertEquals(attempts(), 1);
+  assertEquals(result.success, false);
+  if (result.success) {
+    throw new Error('Expected failure result for unauthorized response');
+  }
+  assertEquals(result.kind, 'auth');
+});
+
+Deno.test('describeErrorCauses keeps errno, code and target address behind "fetch failed"', () => {
+  assertEquals(describeErrorCauses(networkError()), [
+    { name: 'TypeError', message: 'fetch failed' },
+    {
+      name: 'Error',
+      message: 'connect ECONNREFUSED 172.18.0.5:8686',
+      code: 'ECONNREFUSED',
+      errno: -111,
+      syscall: 'connect',
+      address: '172.18.0.5',
+      port: 8686,
+    },
+  ]);
+  assertEquals(describeErrorCauses(new HttpError('unauthorized', 401)), []);
+});
+
+Deno.test('retryTransientStartupFetch backs off exponentially and rethrows the last error', async () => {
+  const delays: number[] = [];
+  const error = networkError();
+  let calls = 0;
+  await assertRejects(
+    () =>
+      retryTransientStartupFetch(
+        () => {
+          calls++;
+          return Promise.reject(error);
+        },
+        {
+          maxAttempts: 3,
+          baseDelayMs: 100,
+          sleep: (ms) => {
+            delays.push(ms);
+            return Promise.resolve();
+          },
+        }
+      ),
+    HttpError,
+    'fetch failed'
+  );
+  assertEquals(calls, 3);
+  assertEquals(delays, [100, 200]);
 });
 
 Deno.test('matchRadarrStartupResources increments counters as expected', () => {
