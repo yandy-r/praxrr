@@ -218,6 +218,31 @@ Deno.test('retryTransientStartupFetch backs off exponentially and rethrows the l
   assertEquals(delays, [100, 200]);
 });
 
+Deno.test('retryTransientStartupFetch stops retrying once the startup deadline passes', async () => {
+  const deadline = new AbortController();
+  let calls = 0;
+  await assertRejects(
+    () =>
+      retryTransientStartupFetch(
+        () => {
+          calls++;
+          return Promise.reject(networkError());
+        },
+        {
+          maxAttempts: 3,
+          signal: deadline.signal,
+          sleep: () => {
+            deadline.abort();
+            return Promise.resolve();
+          },
+        }
+      ),
+    HttpError,
+    'fetch failed'
+  );
+  assertEquals(calls, 1);
+});
+
 Deno.test('matchRadarrStartupResources increments counters as expected', () => {
   const input: StartupPullInstanceInput = {
     instanceId: 10,

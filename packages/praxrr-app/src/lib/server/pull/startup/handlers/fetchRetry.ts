@@ -86,6 +86,8 @@ export interface StartupFetchRetryOptions {
   maxAttempts?: number;
   baseDelayMs?: number;
   sleep?: (ms: number) => Promise<void>;
+  /** Aborted when the startup pipeline's deadline passes; no further attempt starts after that. */
+  signal?: AbortSignal;
   /** Called before each retry with the failed attempt number (1-based) and the delay. */
   onRetry?: (attempt: number, delayMs: number, error: unknown) => Promise<void> | void;
 }
@@ -108,13 +110,16 @@ export async function retryTransientStartupFetch<T>(
     try {
       return await operation();
     } catch (error) {
-      if (attempt >= maxAttempts || !isTransientStartupNetworkError(error)) {
+      if (attempt >= maxAttempts || options.signal?.aborted || !isTransientStartupNetworkError(error)) {
         throw error;
       }
 
       const delayMs = baseDelayMs * Math.pow(2, attempt - 1);
       await options.onRetry?.(attempt, delayMs, error);
       await sleep(delayMs);
+      if (options.signal?.aborted) {
+        throw error;
+      }
     }
   }
 }
