@@ -141,7 +141,10 @@ Key references:
 - `packages/praxrr-parser/testdata/golden/`
 
 The parser is an optional capability: startup and the main health surface do not
-depend on it. The entity-testing flow probes the parser directly and degrades to
+depend on it. `/api/v1/health` reports a parser that was never configured (no
+`PARSER_HOST`, no auto-spawned bundled binary) as `healthy` with a "not
+configured" message; only a configured parser that is unreachable reports
+`degraded`. The entity-testing flow probes the parser directly and degrades to
 `parserAvailable: false` without invoking parse, match, or cache writes when the
 service is unavailable.
 

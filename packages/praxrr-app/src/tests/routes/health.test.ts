@@ -12,6 +12,7 @@ import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
 import { forgetInstanceContacts } from '#arr/instanceContacts.ts';
 import { PCDCache } from '#pcd/database/cache.ts';
 import { clearAllCaches, setCache } from '#pcd/database/registry.ts';
+import { checkParser } from '#server/health/dependencies.ts';
 import { isHealthProbe } from '#server/health/probes.ts';
 import { pluginHost, withPluginsFeature } from '#server/plugins/index.ts';
 import { encryptArrInstanceApiKey } from '#server/utils/encryption/arr-credentials.ts';
@@ -31,7 +32,44 @@ Deno.test('the first-run probe exception matches only GET and HEAD on the two pr
   assertEquals(isHealthProbe('GET', '/api/v1/health'), false);
 });
 
-Deno.test('probes use local state and the diagnostic report degrades for unavailable optional components', async () => {
+/** Run `fn` with `PARSER_HOST` set to `value` (or unset when `undefined`), restoring it afterwards. */
+async function withParserHost<T>(value: string | undefined, fn: () => Promise<T>): Promise<T> {
+  const previous = Deno.env.get('PARSER_HOST');
+  if (value === undefined) Deno.env.delete('PARSER_HOST');
+  else Deno.env.set('PARSER_HOST', value);
+  try {
+    return await fn();
+  } finally {
+    if (previous === undefined) Deno.env.delete('PARSER_HOST');
+    else Deno.env.set('PARSER_HOST', previous);
+  }
+}
+
+Deno.test('a parser that was never configured reports healthy without degrading the report', async () => {
+  const originalFetch = globalThis.fetch;
+  let parserRequests = 0;
+  globalThis.fetch = () => {
+    parserRequests++;
+    return Promise.reject(new TypeError('Connection refused'));
+  };
+  try {
+    await withParserHost(undefined, async () => {
+      assertEquals(await checkParser(), { status: 'healthy', message: 'Release parser not configured' });
+    });
+    await withParserHost('parser', async () => {
+      assertEquals(await checkParser(), { status: 'degraded', message: 'Release parser unavailable' });
+    });
+    assertEquals(parserRequests, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test('probes use local state and the diagnostic report degrades for unavailable optional components', () =>
+  withParserHost('parser', probesAndDiagnosticReport)
+);
+
+async function probesAndDiagnosticReport() {
   const previousBase = config.paths.base;
   const base = await Deno.makeTempDir({ prefix: 'praxrr-health-' });
   const originalFetch = globalThis.fetch;
@@ -104,7 +142,7 @@ Deno.test('probes use local state and the diagnostic report degrades for unavail
     globalThis.fetch = originalFetch;
     await Deno.remove(base, { recursive: true });
   }
-});
+}
 
 Deno.test('the report returns timestamp-only contact evidence from the configured Arr clients', async () => {
   const previousBase = config.paths.base;
