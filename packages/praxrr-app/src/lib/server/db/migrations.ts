@@ -54,7 +54,6 @@ import { migration as migration049 } from './migrations/049_create_job_queue.ts'
 import { migration as migration050 } from './migrations/050_create_user_interface_preferences.ts';
 import { migration as migration20260215 } from './migrations/20260215_add_lidarr_media_management_entities.ts';
 import { migration as migration20260216ArrInstanceExternalUrl } from './migrations/20260216_add_arr_instance_external_url.ts';
-import { migration as migration20260216 } from './migrations/20260216_enforce_native_lidarr_quality_mappings.ts';
 import { migration as migration20260217 } from './migrations/20260217_set_lidarr_naming_defaults.ts';
 import { migration as migration20260218 } from './migrations/20260218_add_lidarr_metadata_profiles.ts';
 import { migration as migration20260219 } from './migrations/20260219_seed_default_lidarr_metadata_profile.ts';
@@ -225,6 +224,7 @@ class MigrationRunner {
    */
   async up(migrations: Migration[]): Promise<void> {
     this.initialize();
+    assertUniqueMigrationVersions(migrations);
 
     // Sort migrations by version
     const sortedMigrations = [...migrations].sort((a, b) => a.version - b.version);
@@ -376,8 +376,11 @@ export function loadMigrations(): Migration[] {
     migration049,
     migration050,
     migration20260215,
+    // 20260216 belongs to external_url only. A second 20260216 migration ("Enforce native Lidarr
+    // quality mappings") was always skipped because the runner keys applied migrations by version,
+    // and 20260225 deletes the pcd_op it would have inserted, so it was retired (ITC-2246).
+    // Do not reuse 20260216 or reintroduce that migration under a later version.
     migration20260216ArrInstanceExternalUrl,
-    migration20260216,
     migration20260217,
     migration20260218,
     migration20260219,
@@ -427,8 +430,30 @@ export function loadMigrations(): Migration[] {
     migration20261206DropArrSyncShouldSync,
   ];
 
+  assertUniqueMigrationVersions(migrations);
+
   // Sort by version number
   return migrations.sort((a, b) => a.version - b.version);
+}
+
+/**
+ * Fail fast when two migrations share a version. The runner records applied migrations by version
+ * alone, so a duplicate would make the second migration be skipped without any log line.
+ */
+export function assertUniqueMigrationVersions(migrations: readonly Migration[]): void {
+  const namesByVersion = new Map<number, string>();
+  const duplicates: string[] = [];
+  for (const migration of migrations) {
+    const existing = namesByVersion.get(migration.version);
+    if (existing !== undefined) {
+      duplicates.push(`${migration.version} ("${existing}" and "${migration.name}")`);
+      continue;
+    }
+    namesByVersion.set(migration.version, migration.name);
+  }
+  if (duplicates.length > 0) {
+    throw new Error(`Duplicate migration version(s): ${duplicates.join(', ')}`);
+  }
 }
 
 /**
