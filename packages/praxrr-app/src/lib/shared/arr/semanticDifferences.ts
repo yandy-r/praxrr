@@ -37,7 +37,7 @@ export const ARR_SEMANTIC_DIFFERENCES: ArrSemanticDifference[] = [
       "table, so the parity axis reports 'native' for all three - but the values are disjoint: a Lidarr " +
       'quality definition can never represent a video quality tier, and vice versa.',
     suggestion: 'Maintain Lidarr quality definitions independently; do not port Radarr/Sonarr resolution-based tiers.',
-    sourceRefs: ['$sync/mappings.ts (QUALITIES)', 'db/migrations/20260216_enforce_native_lidarr_quality_mappings.ts'],
+    sourceRefs: ['$sync/mappings.ts (QUALITIES)', 'db/migrations/20260215_add_lidarr_media_management_entities.ts'],
   },
   {
     scope: 'custom_formats',
