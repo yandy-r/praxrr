@@ -63,6 +63,9 @@ export const load: ServerLoad = async ({ locals, setHeaders }) => {
     sessions: principal ? sessionsQueries.listSummariesByUserId(principal.user.id, principal.sessionId) : [],
     apiTokens: apiTokensQueries.list(),
     hasLegacyApiToken: apiTokensQueries.hasActiveLegacy(),
+    // AUTH=off serves every request as the bypass principal before any token is read, so tokens
+    // are never checked there: the proxy in front of Praxrr is the only gate.
+    apiTokensIgnored: config.authMode === 'off',
     canManageSessions: !!principal,
     passwordEnabled: !!principal && !isOidcUser(principal.user),
     passkeys,

@@ -2,7 +2,7 @@
 /// <reference path="../../app.d.ts" />
 
 import { assert, assertEquals, assertFalse } from '@std/assert';
-import { config } from '#config';
+import { config, type AuthMode } from '#config';
 import { db } from '#db/db.ts';
 import { runMigrations } from '#db/migrations.ts';
 import { apiTokensQueries } from '#db/queries/apiTokens.ts';
@@ -171,4 +171,19 @@ migratedTest('token actions: non-interactive principals get 403', async () => {
     apiTokensQueries.list().map((t) => [t.name, t.status]),
     [['Keep', 'active']]
   );
+});
+
+migratedTest('load flags tokens as unchecked only under AUTH=off', async () => {
+  const original = config.authMode;
+  const setMode = (mode: AuthMode) =>
+    Object.defineProperty(config, 'authMode', { value: mode, configurable: true, writable: true });
+  try {
+    for (const mode of ['off', 'on', 'local', 'oidc'] as const) {
+      setMode(mode);
+      const payload = await loadPayload(localsOf(bypassPrincipal));
+      assertEquals(payload.apiTokensIgnored, mode === 'off', `AUTH=${mode}`);
+    }
+  } finally {
+    setMode(original);
+  }
 });

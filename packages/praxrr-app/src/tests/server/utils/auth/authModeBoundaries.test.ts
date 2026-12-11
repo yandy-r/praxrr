@@ -22,6 +22,7 @@ import {
 } from '#auth/middleware.ts';
 import { clearSessionCookie, clearSessionCookieOptions } from '#auth/sessionCookie.ts';
 import { hashPassword } from '#auth/password.ts';
+import { createApiToken } from '#auth/apiTokens.ts';
 import { GET as oidcCallbackGet } from '../../../../routes/auth/oidc/callback/+server.ts';
 import { actions as loginActions } from '../../../../routes/auth/login/+page.server.ts';
 import { actions as setupActions } from '../../../../routes/auth/setup/+page.server.ts';
@@ -82,13 +83,14 @@ function eventStub(opts: {
   cookies?: Record<string, string>;
   form?: Record<string, string>;
   ip?: string;
+  headers?: Record<string, string>;
 }): RequestEvent {
   const url = new URL(`http://praxrr.test${opts.path}`);
   const jar: Record<string, string> = { ...(opts.cookies ?? {}) };
   const body = opts.form ? new URLSearchParams(Object.entries(opts.form)).toString() : undefined;
   const request = new Request(url, {
     method: 'POST',
-    headers: body ? { 'content-type': 'application/x-www-form-urlencoded' } : {},
+    headers: { ...(body ? { 'content-type': 'application/x-www-form-urlencoded' } : {}), ...(opts.headers ?? {}) },
     body,
   });
   return {
@@ -434,4 +436,27 @@ migratedTest('clearSessionCookie: secure follows transport (plain http vs https)
   });
   assertEquals('expires' in opts, false);
   assertEquals(opts.secure, true);
+});
+
+migratedTest('AUTH=off serves /api/v1 as the bypass principal and never reads the presented token', async () => {
+  const { secret } = createApiToken({ name: 'reader', scopes: ['read'], expiresInDays: '' });
+  const presentations: Array<{ label: string; headers?: Record<string, string>; query?: string }> = [
+    { label: 'no token' },
+    { label: 'valid header token', headers: { 'X-Api-Key': secret } },
+    { label: 'unknown header token', headers: { 'X-Api-Key': 'not-a-real-token' } },
+    { label: 'unknown query token', query: '?apikey=not-a-real-token' },
+  ];
+
+  await withAuthMode('off', () => {
+    for (const { label, headers, query } of presentations) {
+      const state = getAuthState(eventStub({ path: `/api/v1/arr${query ?? ''}`, headers }));
+      assertEquals(state.skipAuth, true, `${label}: request skips auth`);
+      assertEquals(state.principal?.kind, 'bypass', `${label}: token is not resolved`);
+    }
+  });
+
+  await withAuthMode('on', () => {
+    const state = getAuthState(eventStub({ path: '/api/v1/arr', headers: { 'X-Api-Key': secret } }));
+    assertEquals(state.principal?.kind, 'token', 'the same token is resolved under AUTH=on');
+  });
 });

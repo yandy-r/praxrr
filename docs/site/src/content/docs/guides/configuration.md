@@ -198,10 +198,12 @@ who gets in. That has three consequences:
   Log Out item is hidden. Sign out through your proxy, for example authentik's
   `/outpost.goauthentik.io/sign_out` path on the app domain, or the provider's
   own logout page.
-- **API tokens still work.** Create them under Settings → Security once the
-  origin is configured. Scripts must still get past the proxy, so exempt
-  `/api/v1/` from forward-auth for token clients, or send the proxy's own
-  credentials. Per-user UI preferences (basic/advanced views) are not stored,
+- **API tokens are not checked.** Under `AUTH=off` every request is let in
+  with full access before any token is read. A token, a wrong token and no
+  token at all are treated the same. The proxy is the only gate, so keep it in
+  front of every path, `/api/v1/` included. Scripts must send the proxy's own
+  credentials. If you need token-only API access, use `AUTH=on` or `AUTH=oidc`
+  instead. Per-user UI preferences (basic/advanced views) are not stored,
   because there is no Praxrr user to store them against.
 
 OIDC requires `OIDC_DISCOVERY_URL`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET`.
