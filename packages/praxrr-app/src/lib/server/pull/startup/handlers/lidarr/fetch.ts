@@ -23,6 +23,7 @@ import { buildRemoteMetadataProfileSnapshot } from '../lidarrMetadata.ts';
 import type { StartupPullEntityDescriptor, StartupPullSection } from '../../types.ts';
 import { buildDelayProfileFingerprintFromArr, selectDefaultDelayProfileForStartup } from '../../profileMatching.ts';
 import type { LidarrStartupFetchResult, LidarrUnsupportedSection } from './types.ts';
+import { describeErrorCauses, retryTransientStartupFetch, type StartupFetchRetryOptions } from '../fetchRetry.ts';
 
 const LIDARR_SECTIONS: readonly StartupPullSection[] = [
   'qualityProfiles',
@@ -59,7 +60,15 @@ function sortDescriptorSnapshots(
   });
 }
 
-export async function collectRemoteSectionSnapshots(client: BaseArrClient): Promise<LidarrStartupFetchResult> {
+function getTargetHost(client: BaseArrClient): string | undefined {
+  const host = (client as { targetHost?: unknown }).targetHost;
+  return typeof host === 'string' && host.length > 0 ? host : undefined;
+}
+
+export async function collectRemoteSectionSnapshots(
+  client: BaseArrClient,
+  retryOptions: StartupFetchRetryOptions = {}
+): Promise<LidarrStartupFetchResult> {
   if (!isLidarrStartupClient(client)) {
     throw new Error('Cannot collect Lidarr startup snapshots: client is not a Lidarr client');
   }
@@ -80,28 +89,50 @@ export async function collectRemoteSectionSnapshots(client: BaseArrClient): Prom
     unsupportedSections.push({ section, reason });
   }
 
+  const targetHost = getTargetHost(lidarrClient);
+
   try {
     const [qualityProfiles, delayProfiles, naming, mediaSettings, qualityDefinitions, metadataProfiles] =
-      await Promise.all([
-        isStartupSectionSupported('lidarr', 'qualityProfiles')
-          ? lidarrClient.getQualityProfiles()
-          : Promise.resolve([] as const),
-        isStartupSectionSupported('lidarr', 'delayProfiles')
-          ? lidarrClient.getDelayProfiles()
-          : Promise.resolve([] as const),
-        isStartupSectionSupported('lidarr', 'naming')
-          ? lidarrClient.getNamingConfig()
-          : Promise.resolve(null as ArrNamingConfig | null),
-        isStartupSectionSupported('lidarr', 'mediaSettings')
-          ? lidarrClient.getMediaManagementConfig()
-          : Promise.resolve(null as ArrMediaManagementConfig | null),
-        isStartupSectionSupported('lidarr', 'qualityDefinitions')
-          ? lidarrClient.getQualityDefinitions()
-          : Promise.resolve([] as const),
-        isStartupSectionSupported('lidarr', 'metadataProfiles')
-          ? lidarrClient.getMetadataProfiles()
-          : Promise.resolve([] as const),
-      ]);
+      await retryTransientStartupFetch(
+        () =>
+          Promise.all([
+            isStartupSectionSupported('lidarr', 'qualityProfiles')
+              ? lidarrClient.getQualityProfiles()
+              : Promise.resolve([] as const),
+            isStartupSectionSupported('lidarr', 'delayProfiles')
+              ? lidarrClient.getDelayProfiles()
+              : Promise.resolve([] as const),
+            isStartupSectionSupported('lidarr', 'naming')
+              ? lidarrClient.getNamingConfig()
+              : Promise.resolve(null as ArrNamingConfig | null),
+            isStartupSectionSupported('lidarr', 'mediaSettings')
+              ? lidarrClient.getMediaManagementConfig()
+              : Promise.resolve(null as ArrMediaManagementConfig | null),
+            isStartupSectionSupported('lidarr', 'qualityDefinitions')
+              ? lidarrClient.getQualityDefinitions()
+              : Promise.resolve([] as const),
+            isStartupSectionSupported('lidarr', 'metadataProfiles')
+              ? lidarrClient.getMetadataProfiles()
+              : Promise.resolve([] as const),
+          ]),
+        {
+          ...retryOptions,
+          onRetry: async (attempt, delayMs, error) => {
+            await logger.warn('Lidarr startup snapshot request did not reach the instance; retrying', {
+              source: 'StartupPull',
+              meta: {
+                arrType: 'lidarr',
+                targetHost,
+                attempt,
+                delayMs,
+                error: error instanceof Error ? error.message : String(error),
+                causes: describeErrorCauses(error),
+              },
+            });
+            await retryOptions.onRetry?.(attempt, delayMs, error);
+          },
+        }
+      );
 
     const remoteQualityProfiles = sortDescriptorSnapshots(
       qualityProfiles.map((profile) => ({
@@ -167,7 +198,9 @@ export async function collectRemoteSectionSnapshots(client: BaseArrClient): Prom
         source: 'StartupPull',
         meta: {
           arrType: 'lidarr',
+          targetHost,
           error: error instanceof Error ? error.message : String(error),
+          causes: describeErrorCauses(error),
           stack: error instanceof Error ? error.stack : undefined,
         },
       }

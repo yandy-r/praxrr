@@ -26,6 +26,17 @@ export class BaseHttpClient {
   }
 
   /**
+   * Host (and port) this client talks to, for diagnostics. Never includes credentials or path.
+   */
+  get targetHost(): string {
+    try {
+      return new URL(this.baseUrl).host;
+    } catch {
+      return '';
+    }
+  }
+
+  /**
    * Sleep for specified milliseconds
    */
   protected sleep(ms: number): Promise<void> {
@@ -142,7 +153,9 @@ export class BaseHttpClient {
           }
 
           // Wrap other errors
-          throw new HttpError(error instanceof Error ? error.message : 'Unknown error', 0);
+          throw new HttpError(error instanceof Error ? error.message : 'Unknown error', 0, undefined, undefined, {
+            cause: error,
+          });
         }
       } catch (error) {
         // If it's not an HttpError or not retryable, throw immediately

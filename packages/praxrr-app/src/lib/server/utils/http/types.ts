@@ -25,9 +25,11 @@ export class HttpError extends Error {
     public status: number,
     public response?: unknown,
     /** Delay requested by the server via the `Retry-After` header, in milliseconds */
-    public retryAfterMs?: number
+    public retryAfterMs?: number,
+    /** Underlying error (for example the network failure behind a status-0 error) */
+    options?: { cause?: unknown }
   ) {
-    super(message);
+    super(message, options?.cause === undefined ? undefined : { cause: options.cause });
     this.name = 'HttpError';
   }
 }

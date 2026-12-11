@@ -3,6 +3,7 @@ import { assertStartupArrType, createAdapterResultEnvelope, incrementCounter } f
 import type { StartupPullInstanceInput } from '../types.ts';
 import type { LidarrStartupMatchRunResult } from './lidarr/types.ts';
 import { collectRemoteSectionSnapshots } from './lidarr/fetch.ts';
+import type { StartupFetchRetryOptions } from './fetchRetry.ts';
 import { collectLidarrStartupCandidates } from './lidarr/candidates.ts';
 import { matchLidarrStartupResources } from './lidarr/match.ts';
 
@@ -12,14 +13,16 @@ export { matchLidarrStartupResources } from './lidarr/match.ts';
 
 async function runLidarrStartupAdapter(
   input: StartupPullInstanceInput,
-  client: BaseArrClient
+  client: BaseArrClient,
+  options: { signal?: AbortSignal } = {}
 ): Promise<LidarrStartupMatchRunResult> {
   assertStartupArrType(input.arrType, 'lidarr', 'Cannot run non-Lidarr adapter');
   if (input.databaseIds.length === 0) {
     throw new Error('Cannot match startup resources with no database IDs');
   }
 
-  const fetchResult = await collectRemoteSectionSnapshots(client);
+  const retryOptions: StartupFetchRetryOptions = { signal: options.signal };
+  const fetchResult = await collectRemoteSectionSnapshots(client, retryOptions);
 
   if (!fetchResult.success) {
     const envelope = createAdapterResultEnvelope('failure');

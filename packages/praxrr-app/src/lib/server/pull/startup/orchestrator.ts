@@ -40,13 +40,16 @@ interface AdapterRunResult {
 type StartupProcessPipeline = (
   instance: ArrInstance,
   input: StartupPullInstanceInput,
-  timeoutMs?: number
+  timeoutMs?: number,
+  /** Aborted when `timeoutMs` elapses, so a late pipeline stops retrying and applies nothing. */
+  signal?: AbortSignal
 ) => Promise<StartupPullInstanceResult>;
 
 function runAdapterForType(
   arrType: StartupPullArrType,
   input: StartupPullInstanceInput,
-  client: BaseArrClient
+  client: BaseArrClient,
+  signal?: AbortSignal
 ): Promise<AdapterRunResult> {
   switch (arrType) {
     case 'radarr':
@@ -54,14 +57,17 @@ function runAdapterForType(
     case 'sonarr':
       return sonarrStartupAdapter.run(input, client);
     case 'lidarr':
-      return lidarrStartupAdapter.run(input, client);
+      return lidarrStartupAdapter.run(input, client, { signal });
   }
 }
 
-export async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+export async function withTimeout<T>(promise: Promise<T>, ms: number, onTimeout?: () => void): Promise<T> {
   let timeoutId: ReturnType<typeof setTimeout>;
   const timeout = new Promise<never>((_, reject) => {
-    timeoutId = setTimeout(() => reject(new Error(`Startup pull timed out after ${ms}ms`)), ms);
+    timeoutId = setTimeout(() => {
+      onTimeout?.();
+      reject(new Error(`Startup pull timed out after ${ms}ms`));
+    }, ms);
   });
 
   try {
@@ -87,11 +93,18 @@ function makeFailedInstanceResult(input: StartupPullInstanceInput): StartupPullI
 
 async function runInstancePipeline(
   instance: ArrInstance,
-  input: StartupPullInstanceInput
+  input: StartupPullInstanceInput,
+  _timeoutMs?: number,
+  signal?: AbortSignal
 ): Promise<StartupPullInstanceResult> {
   const { client } = await loadStartupInstanceAndClient(instance);
 
-  const adapterResult = await runAdapterForType(input.arrType, input, client);
+  const adapterResult = await runAdapterForType(input.arrType, input, client, signal);
+
+  // The run already reported this instance as timed out; never apply late results.
+  if (signal?.aborted) {
+    return makeFailedInstanceResult(input);
+  }
 
   if (adapterResult.envelope.status !== 'failure') {
     await applyStartupSelections(input.instanceId, input.arrType, adapterResult.matches);
@@ -109,8 +122,9 @@ export async function processInstance(
   markInstanceStartupPullActive(input.instanceId);
 
   try {
-    const task = processPipeline(instance, input, timeoutMs);
-    return timeoutMs != null ? await withTimeout(task, timeoutMs) : await task;
+    const deadline = new AbortController();
+    const task = processPipeline(instance, input, timeoutMs, deadline.signal);
+    return timeoutMs != null ? await withTimeout(task, timeoutMs, () => deadline.abort()) : await task;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await logger.error(`Startup pull failed for "${input.instanceName}"`, {
