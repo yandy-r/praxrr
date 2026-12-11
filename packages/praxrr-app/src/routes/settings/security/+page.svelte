@@ -337,6 +337,7 @@
     <ApiTokensCard
       tokens={data.apiTokens}
       hasLegacyToken={data.hasLegacyApiToken}
+      ignoredByAuthMode={data.apiTokensIgnored}
       created={form?.createdApiToken ?? null}
     />
 

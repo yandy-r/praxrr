@@ -21,6 +21,8 @@
 
   export let tokens: ApiTokenSummary[];
   export let hasLegacyToken: boolean;
+  /** True under AUTH=off: Praxrr checks no token, so tokens grant nothing and the proxy is the only gate. */
+  export let ignoredByAuthMode = false;
   /** The token returned by the last successful create action; its secret is shown exactly once. */
   export let created: { secret: string; token: ApiTokenSummary } | null = null;
 
@@ -88,6 +90,20 @@
     </p>
   </div>
   <div class="space-y-6 p-6">
+    {#if ignoredByAuthMode}
+      <div
+        role="alert"
+        data-testid="api-tokens-ignored"
+        class="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+      >
+        <AlertTriangle size={16} class="mt-0.5 shrink-0" />
+        <p>
+          Tokens are not checked while <code>AUTH=off</code>. Every request is allowed, so your reverse proxy is the
+          only gate. For token-only API access, use <code>AUTH=on</code> or <code>AUTH=oidc</code>.
+        </p>
+      </div>
+    {/if}
+
     {#if hasLegacyToken}
       <div
         role="alert"
