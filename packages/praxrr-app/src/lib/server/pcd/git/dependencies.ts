@@ -3,7 +3,7 @@
  * Handles cloning and managing PCD dependencies using git refs (tags or branches)
  */
 
-import { checkout, clone, fetch, fetchTags, getBranch } from '#utils/git/index.ts';
+import { checkout, clone, fetch, fetchTags, getBranch, isGitFetchError } from '#utils/git/index.ts';
 import { execGit, execGitSafe } from '#utils/git/exec.ts';
 import { getDependencyDirName, loadManifest, resolveSchemaDependencyUrl } from '../manifest/manifest.ts';
 import { DependencyError } from '../core/errors.ts';
@@ -152,31 +152,80 @@ async function cloneDependency(
   }
 }
 
+interface InstalledDependencyState {
+  /** Human-readable installed ref for logs: branch, exact tag, short commit, or manifest version. */
+  label: string | null;
+  /** Whether the checkout already sits on the required ref. */
+  atRequiredRef: boolean;
+}
+
+/** Resolve a ref to a commit id in the dependency clone, or null when it does not resolve locally. */
+async function resolveLocalCommit(depPath: string, ref: string): Promise<string | null> {
+  // Refs come from the manifest or PRAXRR_SCHEMA_REF; never let one be read as a git option.
+  if (ref.startsWith('-')) return null;
+  return await execGitSafe(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], depPath);
+}
+
+async function readManifestVersion(depPath: string): Promise<string | null> {
+  try {
+    const manifest = JSON.parse(await Deno.readTextFile(`${depPath}/pcd.json`));
+    return typeof manifest.version === 'string' ? manifest.version : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Get the installed ref of a dependency.
- * Prefers current branch name, falls back to dependency manifest version.
+ * Work out which ref a dependency is checked out at and whether it matches `requiredRef`.
+ *
+ * A dependency checked out at a tag is on a detached HEAD, so it has no branch name. Its `pcd.json`
+ * `version` is not a git ref, so instead compare the commit HEAD points at with the commit the
+ * required ref resolves to in the local clone (ITC-2248).
  */
-async function getInstalledVersion(depPath: string): Promise<string | null> {
+async function getInstalledDependencyState(depPath: string, requiredRef: string): Promise<InstalledDependencyState> {
   // Without its own .git, git would walk up and report the database clone's branch.
   if (await dirExists(`${depPath}/.git`)) {
     try {
       const currentBranch = await getBranch(depPath);
       if (currentBranch && currentBranch !== 'HEAD') {
-        return currentBranch;
+        return { label: currentBranch, atRequiredRef: currentBranch === requiredRef };
+      }
+
+      const headCommit = await resolveLocalCommit(depPath, 'HEAD');
+      if (headCommit) {
+        const requiredCommit = await resolveLocalCommit(depPath, requiredRef);
+        const exactTag = await execGitSafe(['describe', '--tags', '--exact-match', 'HEAD'], depPath);
+        return {
+          label: exactTag || headCommit.slice(0, 12),
+          atRequiredRef: requiredCommit !== null && requiredCommit === headCommit,
+        };
       }
     } catch {
       // Unreadable dependency repository; fall back to manifest check.
     }
   }
 
-  const depManifestPath = `${depPath}/pcd.json`;
-  try {
-    const content = await Deno.readTextFile(depManifestPath);
-    const manifest = JSON.parse(content);
-    return manifest.version ?? null;
-  } catch {
-    return null;
-  }
+  // Legacy dependency without its own clone: only the manifest version is available.
+  const manifestVersion = await readManifestVersion(depPath);
+  return { label: manifestVersion, atRequiredRef: manifestVersion === requiredRef };
+}
+
+/** Dependency context attached to a sync failure so the startup log can name what failed. */
+interface DependencyFailureContext {
+  repoName: string;
+  requiredRef: string;
+}
+
+const dependencyFailureContext = new WeakMap<object, DependencyFailureContext>();
+
+/** Log metadata for a dependency sync failure: kind and redacted git detail for fetch failures. */
+function describeDependencyFailure(error: unknown): Record<string, unknown> {
+  const context = typeof error === 'object' && error !== null ? dependencyFailureContext.get(error) : undefined;
+  return {
+    error: String(error),
+    ...(context ? { repoName: context.repoName, requiredRef: context.requiredRef } : {}),
+    ...(isGitFetchError(error) ? { fetchFailureKind: error.kind, fetchFailureDetail: error.detail } : {}),
+  };
 }
 
 /**
@@ -314,40 +363,62 @@ export async function syncDependencies(pcdPath: string, personalAccessToken?: st
       continue;
     }
 
-    const installedVersion = await getInstalledVersion(depPath);
-
-    // Already at correct version
-    if (installedVersion === requiredRef) {
-      continue;
-    }
-
-    // Check if dependency exists with .git folder
-    const hasGitFolder = await dirExists(`${depPath}/.git`);
-
-    if (hasGitFolder) {
-      // Fetch tags and checkout new version
-      await updateDependency(depPath, requiredRef, personalAccessToken);
-      await logger.info(`Updated dependency ${repoName}: ${installedVersion} -> ${requiredRef}`, {
-        source: 'PCDDependencies',
-        meta: { pcdPath, repoName, from: installedVersion, to: requiredRef, manifestRef },
-      });
-    } else {
-      // No .git folder (legacy or corrupted) - re-clone
-      try {
-        await Deno.remove(depPath, { recursive: true });
-      } catch {
-        // Didn't exist
+    try {
+      await syncDependencyTarget(
+        { repoUrl, manifestRef, repoName, depPath },
+        requiredRef,
+        pcdPath,
+        personalAccessToken
+      );
+    } catch (error) {
+      // Keep the original error (callers inspect GitFetchError) and remember which dependency failed.
+      if (typeof error === 'object' && error !== null) {
+        dependencyFailureContext.set(error, { repoName, requiredRef });
       }
-      await cloneDependency(depPath, repoUrl, requiredRef, personalAccessToken);
-      await logger.info(`Re-cloned dependency ${repoName}@${requiredRef}`, {
-        source: 'PCDDependencies',
-        meta: { pcdPath, repoName, manifestRef, resolvedRef: requiredRef },
-      });
+      throw error;
     }
-
-    // Validate the dependency's manifest
-    await loadManifest(depPath);
   }
+}
+
+async function syncDependencyTarget(
+  { repoUrl, manifestRef, repoName, depPath }: DependencyTarget,
+  requiredRef: string,
+  pcdPath: string,
+  personalAccessToken?: string
+): Promise<void> {
+  const { label: installedVersion, atRequiredRef } = await getInstalledDependencyState(depPath, requiredRef);
+
+  // Already at correct version
+  if (atRequiredRef) {
+    return;
+  }
+
+  // Check if dependency exists with .git folder
+  const hasGitFolder = await dirExists(`${depPath}/.git`);
+
+  if (hasGitFolder) {
+    // Fetch tags and checkout new version
+    await updateDependency(depPath, requiredRef, personalAccessToken);
+    await logger.info(`Updated dependency ${repoName}: ${installedVersion} -> ${requiredRef}`, {
+      source: 'PCDDependencies',
+      meta: { pcdPath, repoName, from: installedVersion, to: requiredRef, manifestRef },
+    });
+  } else {
+    // No .git folder (legacy or corrupted) - re-clone
+    try {
+      await Deno.remove(depPath, { recursive: true });
+    } catch {
+      // Didn't exist
+    }
+    await cloneDependency(depPath, repoUrl, requiredRef, personalAccessToken);
+    await logger.info(`Re-cloned dependency ${repoName}@${requiredRef}`, {
+      source: 'PCDDependencies',
+      meta: { pcdPath, repoName, manifestRef, resolvedRef: requiredRef },
+    });
+  }
+
+  // Validate the dependency's manifest
+  await loadManifest(depPath);
 }
 
 /**
@@ -397,8 +468,8 @@ export async function validateDependencies(pcdPath: string, personalAccessToken?
       }
 
       // Check version
-      const installedVersion = await getInstalledVersion(depPath);
-      if (installedVersion !== requiredRef) {
+      const { label: installedVersion, atRequiredRef } = await getInstalledDependencyState(depPath, requiredRef);
+      if (!atRequiredRef) {
         await logger.warn(`Dependency ${repoName} ref mismatch: ${installedVersion} != ${requiredRef}`, {
           source: 'PCDDependencies',
           meta: { pcdPath, repoName, installed: installedVersion, required: requiredRef, manifestRef },
@@ -427,7 +498,7 @@ export async function validateDependencies(pcdPath: string, personalAccessToken?
   } catch (error) {
     await logger.error('Failed to validate dependencies', {
       source: 'PCDDependencies',
-      meta: { pcdPath, error: String(error) },
+      meta: { pcdPath, ...describeDependencyFailure(error) },
     });
     return false;
   }
