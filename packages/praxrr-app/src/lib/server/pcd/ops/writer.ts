@@ -8,6 +8,7 @@ import { buildContentHash, pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { logger } from '#logger/logger.ts';
 import { compiledQueryToSql } from '../utils/sql.ts';
 import { compile } from '../database/compiler.ts';
+import { withDatabaseOverrideLock } from '../core/databaseLock.ts';
 import { getCache } from '../database/registry.ts';
 import type { OperationMetadata, OperationType, WriteOptions, WriteResult } from '../core/types.ts';
 import { uuid } from '#shared/utils/uuid.ts';
@@ -38,7 +39,13 @@ export {
  *   - local source: inserts a draft base op (origin=base, state=draft, source=local)
  * For user layer: inserts a published user op (origin=user, state=published)
  */
-async function writeOperationsFromSqlOperations(options: WriteSqlOperationsOptions): Promise<WriteResult> {
+function writeOperationsFromSqlOperations(options: WriteSqlOperationsOptions): Promise<WriteResult> {
+  // Serialize with the other per-database writers (sync, bundle import, override, revert,
+  // re-enable); re-entrant, so a write issued from inside one of them passes straight through.
+  return withDatabaseOverrideLock(options.databaseId, () => writeOperationsFromSqlOperationsLocked(options));
+}
+
+async function writeOperationsFromSqlOperationsLocked(options: WriteSqlOperationsOptions): Promise<WriteResult> {
   const { databaseId, layer, description } = options;
   const operations = options.operations;
   if (!operations || operations.length === 0) {

@@ -9,12 +9,13 @@
  * out while the database is being rebuilt. It is flipped to `enabled = 1` only after the compile
  * succeeds; on any failure it stays disabled and no cache is left registered.
  *
- * The run holds the per-database override lock (shared with bundle import / conflict override /
- * override revert) so it cannot interleave with another writer that snapshots and restores the op
- * table. Cache serving is NOT gated on `enabled` (`getCache` reads the registry directly), and a
- * failed build leaves the previously registered cache in place; the stale cache is therefore
- * invalidated up front so neither readers nor `importBaseOps` (which reads the registered cache
- * for entity presence checks) see pre-failure state.
+ * The run holds the per-database writer lock (shared with pull sync, operation writes, bundle
+ * import, conflict override and override revert) so it cannot interleave with another writer that
+ * snapshots and restores the op table. Cache serving is NOT gated on `enabled` (`getCache` reads
+ * the registry directly); instead every auto-disable drops the registered cache (`compile()`
+ * invalidates on a failed build). The cache is still invalidated up front so neither readers nor
+ * `importBaseOps` (which reads the registered cache for entity presence checks) see pre-rebuild
+ * state.
  */
 
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';

@@ -21,6 +21,12 @@ import { importBaseOps } from '../ops/importBaseOps.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 import { snapshotService } from '../snapshots/service.ts';
 import { PCDManagerLifecycle } from './managerLifecycle.ts';
+import { withDatabaseOverrideLock } from './databaseLock.ts';
+
+const DISABLED_SYNC_ERROR = 'Database is disabled; re-enable it before syncing';
+
+/** Outcome of the lock-held import + compile step that follows a pull. */
+type ApplyPulledResult = { applied: true } | { applied: false; error: string };
 
 export abstract class PCDManagerSync extends PCDManagerLifecycle {
   /**
@@ -30,6 +36,10 @@ export abstract class PCDManagerSync extends PCDManagerLifecycle {
     const instance = databaseInstancesQueries.getById(id);
     if (!instance) {
       throw new Error(`Database instance ${id} not found`);
+    }
+    // A disabled database is never imported or compiled here; re-enable owns its rebuild.
+    if (!instance.enabled) {
+      return { success: false, commitsBehind: 0, error: DISABLED_SYNC_ERROR };
     }
 
     try {
@@ -46,30 +56,10 @@ export abstract class PCDManagerSync extends PCDManagerLifecycle {
         const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(instance.id);
         await syncDependencies(instance.local_path, personalAccessToken);
 
-        let importedBaseOps = true;
-        let baseOpsError: string | undefined;
-        try {
-          await importBaseOps(id, instance.local_path);
-        } catch (error) {
-          importedBaseOps = false;
-          baseOpsError = error instanceof Error ? error.message : String(error);
-          await logger.error('Failed to import base ops after local-path sync', {
-            source: 'PCDManager',
-            meta: { error: String(error), databaseId: id },
-          });
+        const applied = await this.applyPulledChanges(id, 'Failed to import base ops after local-path sync');
+        if (!applied.applied) {
+          return { success: false, commitsBehind: 0, error: applied.error };
         }
-
-        if (!importedBaseOps) {
-          return {
-            success: false,
-            commitsBehind: 0,
-            error: `Base op import failed: ${baseOpsError ?? 'unknown error'}`,
-          };
-        }
-
-        await this.seedBuiltInBaseOpsWithOrchestration(id, 'sync');
-        databaseInstancesQueries.updateSyncedAt(id);
-        await this.compileIfEnabled(instance, instance.local_path, 'sync');
         await this.triggerPullSync(id);
 
         await logger.info('Synchronized local-path database source', {
@@ -122,34 +112,11 @@ export abstract class PCDManagerSync extends PCDManagerLifecycle {
       // Sync dependencies (schema, etc.) if versions changed
       await syncDependencies(instance.local_path, personalAccessToken);
 
-      let importedBaseOps = true;
-      let baseOpsError: string | undefined;
-      try {
-        await importBaseOps(id, instance.local_path);
-      } catch (error) {
-        importedBaseOps = false;
-        baseOpsError = error instanceof Error ? error.message : String(error);
-        await logger.error('Failed to import base ops after sync', {
-          source: 'PCDManager',
-          meta: { error: String(error), databaseId: id },
-        });
+      // Import, seed, mark synced and recompile; leaves the post-pull marker in place on failure.
+      const applied = await this.applyPulledChanges(id, 'Failed to import base ops after sync');
+      if (!applied.applied) {
+        return { success: false, commitsBehind: updateInfo.commitsBehind, error: applied.error };
       }
-
-      if (!importedBaseOps) {
-        return {
-          success: false,
-          commitsBehind: updateInfo.commitsBehind,
-          error: `Base op import failed: ${baseOpsError ?? 'unknown error'}`,
-        };
-      }
-
-      await this.seedBuiltInBaseOpsWithOrchestration(id, 'sync');
-
-      // Update last_synced_at
-      databaseInstancesQueries.updateSyncedAt(id);
-
-      // Recompile cache (only if enabled)
-      await this.compileIfEnabled(instance, instance.local_path, 'sync');
 
       // Trigger arr syncs for configs with on_pull trigger
       await this.triggerPullSync(id);
@@ -169,6 +136,38 @@ export abstract class PCDManagerSync extends PCDManagerLifecycle {
         ...(isPcdValidationError(error) ? { validationFailure: true } : {}),
       };
     }
+  }
+
+  /**
+   * Import base ops, seed built-ins, mark synced and recompile, under the per-database writer lock
+   * so a pull cannot overlap a bundle import, override, revert, re-enable or user write on the same
+   * database. Re-reads the instance inside the lock: one that was disabled (or removed) while this
+   * sync queued is skipped without importing or compiling.
+   */
+  private applyPulledChanges(id: number, importFailureLog: string): Promise<ApplyPulledResult> {
+    return withDatabaseOverrideLock(id, async (): Promise<ApplyPulledResult> => {
+      const current = databaseInstancesQueries.getById(id);
+      if (!current?.enabled) {
+        return { applied: false, error: DISABLED_SYNC_ERROR };
+      }
+
+      try {
+        await importBaseOps(id, current.local_path);
+      } catch (error) {
+        await logger.error(importFailureLog, {
+          source: 'PCDManager',
+          meta: { error: String(error), databaseId: id },
+        });
+        const message = error instanceof Error ? error.message : String(error);
+        return { applied: false, error: `Base op import failed: ${message}` };
+      }
+
+      await this.seedBuiltInBaseOpsWithOrchestration(id, 'sync');
+      databaseInstancesQueries.updateSyncedAt(id);
+      // Recompile cache (only if still enabled: a failed import rollback can disable it).
+      await this.compileIfEnabled(current, current.local_path, 'sync');
+      return { applied: true };
+    });
   }
 
   /**

@@ -1,4 +1,4 @@
-import { AsyncLocalStorage } from 'node:async_hooks';
+import { withDatabaseOverrideLock } from '../core/databaseLock.ts';
 import { withOpCreationRecorder, type CreatedOpRecord } from '#db/opCreationRecorder.ts';
 import { databaseInstancesQueries, disableDatabaseInstance } from '#db/queries/databaseInstances.ts';
 import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
@@ -116,37 +116,12 @@ async function overrideEntity(
 
 // ── Per-database serialization ──
 
-/** Database ids whose override lock the current async context already holds (re-entrancy). */
-const heldDatabaseLocks = new AsyncLocalStorage<ReadonlySet<number>>();
-/** Tail of each database's FIFO promise chain. */
-const databaseLockTails = new Map<number, Promise<void>>();
-
 /**
  * Serialize overrides per database: an override snapshots and restores the whole op table, so two
- * overlapping attempts would capture each other's writes. Re-entrant: a nested call from the same
- * async context (e.g. via a compile's auto-override) passes straight through instead of
- * deadlocking on itself.
+ * overlapping attempts would capture each other's writes. The lock is shared with every other
+ * per-database writer (see `core/databaseLock.ts`).
  */
-export async function withDatabaseOverrideLock<T>(databaseId: number, fn: () => Promise<T>): Promise<T> {
-  const held = heldDatabaseLocks.getStore();
-  if (held?.has(databaseId)) return fn();
-
-  const previous = databaseLockTails.get(databaseId) ?? Promise.resolve();
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  const tail = previous.then(() => gate);
-  databaseLockTails.set(databaseId, tail);
-
-  await previous;
-  try {
-    return await heldDatabaseLocks.run(new Set([...(held ?? []), databaseId]), fn);
-  } finally {
-    release();
-    if (databaseLockTails.get(databaseId) === tail) databaseLockTails.delete(databaseId);
-  }
-}
+export { withDatabaseOverrideLock };
 
 export function overrideConflict(input: { databaseId: number; opId: number }): Promise<OverrideConflictResult> {
   return withDatabaseOverrideLock(input.databaseId, () => overrideConflictLocked(input));
