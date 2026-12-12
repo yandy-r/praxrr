@@ -31,6 +31,8 @@ const jobSystemRunner = createJobSystemRunner({
   lease: jobSystemLeaseQueries,
   start: startJobSystem,
   stop: () => jobDispatcher.stop(),
+  // A follower's enqueue cannot wake this process's dispatcher; poll the queue each heartbeat.
+  onHeartbeat: () => jobDispatcher.pollQueue(),
   log: {
     info: (message, meta) => logger.info(message, { source: SOURCE, meta }),
     warn: (message, meta) => logger.warn(message, { source: SOURCE, meta }),

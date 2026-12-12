@@ -45,6 +45,23 @@ class JobDispatcher {
     this.nextWakeAt = null;
   }
 
+  /**
+   * Re-read the queue and arm an earlier wake if needed. The lease holder calls this on every
+   * heartbeat so work enqueued by another process sharing the database (which cannot notify this
+   * one) is picked up within one heartbeat interval.
+   */
+  pollQueue(): void {
+    if (!this.canDispatch() || this.running) return;
+    try {
+      const next = jobQueueQueries.getNextQueued();
+      if (!next) return;
+      const runAtMs = new Date(next.runAt).getTime();
+      if (this.nextWakeAt === null || runAtMs < this.nextWakeAt) this.armWakeAt(runAtMs);
+    } catch (error) {
+      void this.logError('Failed to poll the job queue', { error });
+    }
+  }
+
   notifyJobEnqueued(runAt: string): void {
     if (!this.canDispatch()) return;
     const runAtMs = new Date(runAt).getTime();

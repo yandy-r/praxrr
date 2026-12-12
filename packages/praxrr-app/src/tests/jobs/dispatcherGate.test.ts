@@ -92,3 +92,35 @@ gatedTest('dispatcher gate: an active drain claims no further job after the leas
   assertEquals(statusOf(second.id), 'queued');
   assertEquals(statusOf(first.id) === 'running', false);
 });
+
+gatedTest('dispatcher poll: the lease holder picks up work another process enqueued', async () => {
+  let runs = 0;
+  jobQueueRegistry.register('logs.cleanup', (() => {
+    runs++;
+    return Promise.resolve({ status: 'success', output: 'ok' });
+  }) as JobHandler);
+
+  // Another process inserts a due job; it cannot notify this process's dispatcher.
+  const id = jobQueueQueries.create({ jobType: 'logs.cleanup', runAt: new Date().toISOString(), source: 'manual' });
+  await tick();
+  assertEquals(runs, 0);
+
+  jobDispatcher.pollQueue(); // what the holder does on each heartbeat
+  await tick();
+  assertEquals(runs, 1);
+  assertEquals(statusOf(id) === 'queued', false);
+});
+
+gatedTest('dispatcher poll: a process without the lease does not pick up work', async (gate) => {
+  let runs = 0;
+  jobQueueRegistry.register('logs.cleanup', (() => {
+    runs++;
+    return Promise.resolve({ status: 'success', output: 'ok' });
+  }) as JobHandler);
+  gate.open = false;
+  const id = jobQueueQueries.create({ jobType: 'logs.cleanup', runAt: new Date().toISOString(), source: 'manual' });
+  jobDispatcher.pollQueue();
+  await tick();
+  assertEquals(runs, 0);
+  assertEquals(statusOf(id), 'queued');
+});

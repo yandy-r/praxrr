@@ -99,6 +99,9 @@ function harness(ownerId: string, store: { owner: string | null; heartbeat: numb
     stop: () => {
       events.push('stop');
     },
+    onHeartbeat: () => {
+      events.push('heartbeat');
+    },
     log: { info: () => Promise.resolve(), warn: () => Promise.resolve(), error: () => Promise.resolve() },
   });
   return {
@@ -132,6 +135,7 @@ Deno.test('job system runner: a second process does not recover while the first 
   await b.runner.initialize();
   assertEquals(a.events, ['start']);
   assertEquals(b.events, []); // B never runs startup recovery against A's live claims
+  a.events.length = 0;
 
   // A keeps heartbeating, so B keeps waiting.
   for (let i = 0; i < 8; i++) {
@@ -140,6 +144,8 @@ Deno.test('job system runner: a second process does not recover while the first 
     await b.advance(0);
   }
   assertEquals(b.events, []);
+  // Each successful heartbeat lets A poll for work B queued.
+  assertEquals(a.events, Array(8).fill('heartbeat'));
 
   // A shuts down cleanly: B takes over on its next tick and only then recovers and starts.
   a.runner.shutdown();

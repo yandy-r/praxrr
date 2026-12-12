@@ -27,6 +27,8 @@ export interface JobSystemRunnerDeps {
   start(): Promise<void>;
   /** Stop dispatching after the lease is lost. */
   stop(): void;
+  /** Called after each successful heartbeat by the holder (picks up work other processes queued). */
+  onHeartbeat?(): void;
   log: {
     info(message: string, meta?: Record<string, unknown>): Promise<void>;
     warn(message: string, meta?: Record<string, unknown>): Promise<void>;
@@ -105,7 +107,10 @@ export function createJobSystemRunner(deps: JobSystemRunnerDeps): JobSystemRunne
         await deps.log.error('Failed to renew the job system lease', { error: String(error) });
         return;
       }
-      if (held) return;
+      if (held) {
+        deps.onHeartbeat?.();
+        return;
+      }
       leader = false;
       deps.stop();
       await deps.log.warn('Lost the job system lease to another process; job dispatching stopped', { ownerId });
