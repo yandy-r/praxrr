@@ -57,7 +57,11 @@ migratedTest('job system lease: reacquiring keeps ownership; release frees it im
 });
 
 /** In-memory lease store mirroring the SQL semantics, with a controllable clock and timer. */
-function harness(ownerId: string, store: { owner: string | null; heartbeat: number }) {
+function harness(
+  ownerId: string,
+  store: { owner: string | null; heartbeat: number },
+  faults: { renewThrows?: boolean; startFailures?: number } = {}
+) {
   let clock = 0;
   let tickFn: (() => void) | null = null;
   const events: string[] = [];
@@ -71,6 +75,7 @@ function harness(ownerId: string, store: { owner: string | null; heartbeat: numb
       return false;
     },
     renew(owner, nowMs) {
+      if (faults.renewThrows) throw new Error('database is locked');
       if (store.owner !== owner) return false;
       store.heartbeat = nowMs;
       return true;
@@ -94,6 +99,10 @@ function harness(ownerId: string, store: { owner: string | null; heartbeat: numb
     },
     start: () => {
       events.push('start');
+      if ((faults.startFailures ?? 0) > 0) {
+        faults.startFailures!--;
+        return Promise.reject(new Error('recovery failed'));
+      }
       return Promise.resolve();
     },
     stop: () => {
@@ -107,6 +116,7 @@ function harness(ownerId: string, store: { owner: string | null; heartbeat: numb
   return {
     runner,
     events,
+    faults,
     advance: async (ms: number) => {
       clock += ms;
       tickFn?.();
@@ -175,4 +185,41 @@ Deno.test('job system runner: a crashed holder is replaced after the TTL; the ol
   assertEquals(a.runner.isLeader(), false);
   a.runner.shutdown();
   b.runner.shutdown();
+});
+
+Deno.test('job system runner: a holder that cannot renew stops dispatching before takeover is possible', async () => {
+  const store = { owner: null as string | null, heartbeat: 0 };
+  const a = harness('A', store);
+  const b = harness('B', store);
+  await a.runner.initialize();
+  await b.runner.initialize();
+
+  a.faults.renewThrows = true; // e.g. SQLite write contention on every heartbeat
+  await a.advance(15_000);
+  await a.advance(15_000);
+  assertEquals(a.runner.isLeader(), true); // 30s since the last renewal: still inside TTL - interval
+  await a.advance(15_000);
+  assertEquals(a.runner.isLeader(), false); // 45s: closed one interval before a takeover could happen
+  assertEquals(a.events, ['start', 'stop']);
+
+  // Only after that can B take over; A's gate was already closed.
+  b.setClock(TTL);
+  await b.advance(0);
+  assertEquals(b.events, ['start']);
+  a.runner.shutdown();
+  b.runner.shutdown();
+});
+
+Deno.test('job system runner: a failed start releases the lease and the full start is retried', async () => {
+  const store = { owner: null as string | null, heartbeat: 0 };
+  const a = harness('A', store, { startFailures: 1 });
+  await a.runner.initialize();
+  assertEquals(a.events, ['start', 'stop']); // failed start: dispatcher stopped, leadership dropped
+  assertEquals(a.runner.isLeader(), false);
+  assertEquals(store.owner, null); // released, so any process can retry recovery
+
+  await a.advance(15_000);
+  assertEquals(a.events, ['start', 'stop', 'start']);
+  assertEquals(a.runner.isLeader(), true);
+  a.runner.shutdown();
 });

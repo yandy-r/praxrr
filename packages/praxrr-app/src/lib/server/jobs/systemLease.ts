@@ -72,13 +72,30 @@ export function createJobSystemRunner(deps: JobSystemRunnerDeps): JobSystemRunne
 
   let initPromise: Promise<void> | null = null;
   let leader = false;
+  /** `now()` of the last successful acquire/renew; leadership expires locally from here. */
+  let lastRenewedAt = 0;
   let starting = false;
   let timerId: number | null = null;
   let waitingLogged = false;
 
+  /**
+   * Local leadership ends one interval before another process could take the lease over (its
+   * heartbeat reaching TTL age), so a holder that cannot renew stops dispatching first, even when
+   * renewal keeps throwing.
+   */
+  const leadershipValid = (): boolean => leader && now() - lastRenewedAt < ttlMs - intervalMs;
+
+  const stepDown = (): void => {
+    leader = false;
+    deps.stop();
+  };
+
   const tryAcquire = (): boolean => {
     try {
-      return deps.lease.tryAcquire(ownerId, now(), ttlMs);
+      const at = now();
+      const acquired = deps.lease.tryAcquire(ownerId, at, ttlMs);
+      if (acquired) lastRenewedAt = at;
+      return acquired;
     } catch (error) {
       void deps.log.error('Failed to acquire the job system lease', { error: String(error) });
       return false;
@@ -91,6 +108,19 @@ export function createJobSystemRunner(deps: JobSystemRunnerDeps): JobSystemRunne
     starting = true;
     try {
       await deps.start();
+    } catch (error) {
+      // Recovery/start failed: give the lease up so this process (next tick) or another one
+      // retries the whole recovery, instead of holding the lease with work left stuck.
+      stepDown();
+      try {
+        deps.lease.release(ownerId);
+      } catch {
+        // The lease then expires after the TTL.
+      }
+      await deps.log.error('Job system start failed; released the job system lease and will retry', {
+        ownerId,
+        error: String(error),
+      });
     } finally {
       starting = false;
     }
@@ -100,19 +130,27 @@ export function createJobSystemRunner(deps: JobSystemRunnerDeps): JobSystemRunne
     if (starting) return;
     if (leader) {
       let held = false;
+      const at = now();
       try {
-        held = deps.lease.renew(ownerId, now());
+        held = deps.lease.renew(ownerId, at);
       } catch (error) {
-        // A transient write failure is not proof another process took over; retry next tick.
+        // A transient write failure is not proof another process took over; retry next tick,
+        // unless leadership has already expired locally.
         await deps.log.error('Failed to renew the job system lease', { error: String(error) });
+        if (!leadershipValid()) {
+          stepDown();
+          await deps.log.warn('Job system lease could not be renewed before expiry; job dispatching stopped', {
+            ownerId,
+          });
+        }
         return;
       }
       if (held) {
+        lastRenewedAt = at;
         deps.onHeartbeat?.();
         return;
       }
-      leader = false;
-      deps.stop();
+      stepDown();
       await deps.log.warn('Lost the job system lease to another process; job dispatching stopped', { ownerId });
       return;
     }
@@ -155,6 +193,6 @@ export function createJobSystemRunner(deps: JobSystemRunnerDeps): JobSystemRunne
         // Best effort at shutdown: a stale lease expires after the TTL.
       }
     },
-    isLeader: () => leader,
+    isLeader: leadershipValid,
   };
 }
