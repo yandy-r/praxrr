@@ -578,11 +578,24 @@ CREATE TABLE arr_database_namespaces (
 
 CREATE TABLE arr_trash_guide_namespaces (
     instance_id     INTEGER NOT NULL,
-    source_id       INTEGER NOT NULL,       -- No FK: a deleted source keeps its index (never reassigned)
+    source_id       INTEGER NOT NULL,       -- No FK: a deleted source keeps its index until cleanup prunes it (never reassigned)
     namespace_index INTEGER NOT NULL CHECK (namespace_index >= 1),
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (instance_id, source_id),
     UNIQUE (instance_id, namespace_index),
+    FOREIGN KEY (instance_id) REFERENCES arr_instances(id) ON DELETE CASCADE
+);
+
+-- ==============================================================================
+-- TABLE: arr_trash_guide_namespace_high_water
+-- Purpose: Highest TRaSH namespace index ever pruned per Arr instance (indexes are never reused)
+-- Migration: 20261212_create_arr_trash_guide_namespace_high_water.ts
+-- ==============================================================================
+
+CREATE TABLE arr_trash_guide_namespace_high_water (
+    instance_id INTEGER PRIMARY KEY,
+    max_index   INTEGER NOT NULL CHECK (max_index >= 1),
+    updated_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (instance_id) REFERENCES arr_instances(id) ON DELETE CASCADE
 );
 
