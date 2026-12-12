@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { importEntityWithRollback } from '#pcd/bundles/index.ts';
+import { ImportRollbackIncompleteError, importEntityWithRollback } from '#pcd/bundles/index.ts';
 import { pcdManager, canWriteToBase, parseOperationLayer } from '#pcd/index.ts';
 import { type EntityType, validatePortableMigrationMetadata } from '#shared/pcd/portable.ts';
 import { BUNDLE_MAX_JSON_BYTES } from '#shared/pcd/bundle.ts';
@@ -10,6 +10,7 @@ import { handleBundleImport } from './bundleImport.ts';
 import { deserializeEntity } from './deserializeEntity.ts';
 import {
   IMPORT_FAILED_MESSAGE,
+  IMPORT_ROLLBACK_INCOMPLETE_MESSAGE,
   VALID_ENTITY_TYPES,
   concatChunks,
   getErrorMessage,
@@ -173,6 +174,14 @@ export const POST: RequestHandler = async ({ request }) => {
         error: message,
       },
     });
+    // Checked before the validation heuristic: the cause may read like a validation error, but the
+    // rollback left the database disabled or hybrid, so the client must be told to check its state.
+    if (err instanceof ImportRollbackIncompleteError) {
+      return json(
+        { error: IMPORT_ROLLBACK_INCOMPLETE_MESSAGE, code: 'import_failed', rollback: 'incomplete' },
+        { status: 500 }
+      );
+    }
     if (isValidationError(err)) {
       return json({ error: message }, { status: 400 });
     }

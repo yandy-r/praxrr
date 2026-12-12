@@ -7,6 +7,8 @@ export const VALID_ENTITY_TYPES: ReadonlySet<string> = new Set(ENTITY_TYPES);
 // Fixed 5xx messages: raw import errors can embed SQL, file paths or compile output, so detail
 // stays in the server log and the client gets a stable `code` instead.
 export const IMPORT_FAILED_MESSAGE = 'Import failed. Check the server logs for details.';
+export const IMPORT_ROLLBACK_INCOMPLETE_MESSAGE =
+  'Import failed and the rollback did not complete; the database may be disabled or partially imported. Check the database state and the server logs.';
 export const BUNDLE_IMPORT_FAILED_MESSAGE = 'Bundle import failed. Check the server logs for details.';
 export const BUNDLE_IMPORT_ROLLED_BACK_MESSAGE =
   'Bundle import failed and was rolled back; nothing was written. Check the server logs for details.';

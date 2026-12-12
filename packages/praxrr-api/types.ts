@@ -871,6 +871,11 @@ export interface paths {
      *     Name uniqueness is validated — importing an entity with a name that already
      *     exists will return a 400 error.
      *
+     *     A single-entity import that fails after writing rolls back every operation it
+     *     created and returns 500 with `code: import_failed`. If that rollback itself does
+     *     not complete, the 500 body also carries `rollback: incomplete`: the database may
+     *     be disabled or partially imported and should be checked.
+     *
      *     Bundle import: when the body contains a `bundle` key it is treated as a
      *     `PcdBundleImportRequest` (the legacy single-entity path is not used). All
      *     entities are written to the single requested `layer` as one undo unit.
@@ -7239,6 +7244,18 @@ export interface components {
       /** @description Present on HTTP 400 when references resolve neither in the bundle nor the target database. */
       missingReferences?: components['schemas']['PcdBundleMissingRef'][];
     };
+    /** @description HTTP 500 body of a single-entity import whose compensating rollback did not complete. */
+    PcdImportRollbackIncompleteResponse: {
+      /** @description Fixed, user-safe message. Raw detail is logged server-side only. */
+      error: string;
+      /** @enum {string} */
+      code: 'import_failed';
+      /**
+       * @description The single-entity import failed after writing and its rollback did not complete. The database may now be disabled or hold a partial import; check its state before continuing.
+       * @enum {string}
+       */
+      rollback: 'incomplete';
+    };
     /**
      * @description Closed result of bounded DNS evidence gathering for one stored Arr hostname.
      * @enum {string}
@@ -9329,14 +9346,16 @@ export interface operations {
           'application/json': components['schemas']['PcdBundleImportErrorResponse'];
         };
       };
-      /** @description Database cache not available, or bundle apply failed and was rolled back */
+      /** @description Database cache not available, single-entity import failed (with `rollback: incomplete` when its rollback did not complete), or bundle apply failed and was rolled back */
       500: {
         headers: {
           [name: string]: unknown;
         };
         content: {
           'application/json':
-            components['schemas']['PcdErrorResponse'] | components['schemas']['PcdBundleImportErrorResponse'];
+            | components['schemas']['PcdErrorResponse']
+            | components['schemas']['PcdImportRollbackIncompleteResponse']
+            | components['schemas']['PcdBundleImportErrorResponse'];
         };
       };
     };

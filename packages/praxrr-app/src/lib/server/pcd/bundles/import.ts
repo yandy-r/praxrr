@@ -55,7 +55,11 @@ export {
   type BundleOutcomeAction,
   type ImportedBundleEntity,
 } from './importPlan.ts';
-export { importEntityWithRollback, type BundleRollbackResult } from './importRollback.ts';
+export {
+  ImportRollbackIncompleteError,
+  importEntityWithRollback,
+  type BundleRollbackResult,
+} from './importRollback.ts';
 
 const ALL_LAYERS = new Set<'schema' | 'base' | 'tweaks' | 'user'>(['schema', 'base', 'tweaks', 'user']);
 
