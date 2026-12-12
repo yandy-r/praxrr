@@ -7,7 +7,32 @@ import { db } from '../db.ts';
  * Replaces the operator-facing `PLUGINS_ENABLED` environment master gate with a DB-backed
  * opt-in (default off). One-time seed: if legacy `PLUGINS_ENABLED` is truthy and the column
  * is still 0, set it to 1 so existing deployments do not silently flip off after upgrade.
+ *
+ * The runner commits `up` and records the version in separate transactions around `afterUp`, so a
+ * crash in between re-runs the migration on the next boot. A bare `ALTER TABLE ... ADD COLUMN`
+ * would then fail with "duplicate column name" forever. The column is therefore added from
+ * `afterUp`, only when `PRAGMA table_info` shows it missing, in one transaction with the seed.
  */
+function hasPluginsEnabledColumn(): boolean {
+  return db
+    .query<{ name: string }>('PRAGMA table_info(general_settings)')
+    .some((column) => column.name === 'plugins_enabled');
+}
+
+export async function addPluginsEnabledColumn(): Promise<void> {
+  await db.transaction(() => {
+    if (!hasPluginsEnabledColumn()) {
+      db.exec(
+        `ALTER TABLE general_settings
+			ADD COLUMN plugins_enabled INTEGER NOT NULL DEFAULT 0
+			CHECK (plugins_enabled IN (0, 1))`
+      );
+    }
+
+    seedPluginsEnabledFromLegacyEnv();
+  });
+}
+
 function seedPluginsEnabledFromLegacyEnv(): void {
   const raw = Deno.env.get('PLUGINS_ENABLED')?.trim().toLowerCase();
   if (!['1', 'true', 'yes', 'on'].includes(raw ?? '')) {
@@ -26,9 +51,8 @@ export const migration: Migration = {
   name: 'Add plugins_enabled to general_settings',
 
   up: `
-		ALTER TABLE general_settings
-			ADD COLUMN plugins_enabled INTEGER NOT NULL DEFAULT 0
-			CHECK (plugins_enabled IN (0, 1));
+		-- Column is added idempotently by the afterUp callback
+		SELECT 1;
 	`,
 
   down: `
@@ -46,5 +70,5 @@ export const migration: Migration = {
 		ALTER TABLE general_settings_rollback RENAME TO general_settings;
 	`,
 
-  afterUp: seedPluginsEnabledFromLegacyEnv,
+  afterUp: addPluginsEnabledColumn,
 };
