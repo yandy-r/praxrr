@@ -154,15 +154,24 @@ export async function compile(pcdPath: string, databaseInstanceId: number): Prom
   }
   // Build the new cache first so we don't leave a window with no usable cache.
   const existing = getRegisteredCache(databaseInstanceId);
-  let cache = new PCDCache(pcdPath, databaseInstanceId);
-  let stats = await cache.build();
-
-  // If a partial-application op was force-dropped during build, the in-memory
-  // DB has stale changes. Rebuild to get a clean state without the dropped op.
-  if (stats.needsRebuild) {
-    cache.close();
+  let cache: PCDCache;
+  let stats: CacheBuildStats;
+  try {
     cache = new PCDCache(pcdPath, databaseInstanceId);
     stats = await cache.build();
+
+    // If a partial-application op was force-dropped during build, the in-memory
+    // DB has stale changes. Rebuild to get a clean state without the dropped op.
+    if (stats.needsRebuild) {
+      cache.close();
+      cache = new PCDCache(pcdPath, databaseInstanceId);
+      stats = await cache.build();
+    }
+  } catch (error) {
+    // A failed build auto-disables the instance (PCDCache.build). Drop the previously registered
+    // cache too, so no reader keeps serving pre-failure state for a disabled database.
+    invalidate(databaseInstanceId);
+    throw error;
   }
 
   // Swap the cache in the registry, then close the old one.
