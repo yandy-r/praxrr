@@ -1,0 +1,59 @@
+name: API Contract
+
+# Fails when the published API package (packages/praxrr-api) or the generated
+# app types (v1.d.ts) drift from the OpenAPI source in docs/api/v1.
+
+on:
+  pull_request:
+    paths:
+      - 'docs/api/**'
+      - 'packages/praxrr-api/**'
+      - 'packages/praxrr-app/src/lib/api/v1.d.ts'
+      - 'scripts/bundle-api.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'deno.json'
+      - 'deno.lock'
+      - '.prettierrc'
+      - '.github/workflows/api-contract.yml'
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DENO_VERSION: '2.9.8'
+
+jobs:
+  bundle-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - name: Install dependencies
+        run: deno install --node-modules-dir
+      # Types first: bundle:api copies v1.d.ts into packages/praxrr-api/types.ts.
+      - name: Generate API types
+        run: deno task generate:api-types
+      - name: Bundle API package
+        run: deno task bundle:api
+      - name: Format generated files
+        run: npx prettier --write packages/praxrr-api packages/praxrr-app/src/lib/api/v1.d.ts
+      - name: Fail on drift
+        run: |
+          paths=(packages/praxrr-api packages/praxrr-app/src/lib/api/v1.d.ts)
+          if [ -n "$(git status --porcelain -- "${paths[@]}")" ]; then
+            git --no-pager diff --stat -- "${paths[@]}"
+            git status --porcelain -- "${paths[@]}"
+            echo "::error::Generated API artifacts are out of date with docs/api/v1. Run 'deno task generate:api-types', 'deno task bundle:api', then prettier on the outputs, and commit the result."
+            exit 1
+          fi
+          echo "API bundle and generated types match docs/api/v1."
