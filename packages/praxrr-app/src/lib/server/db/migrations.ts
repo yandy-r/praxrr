@@ -103,6 +103,7 @@ import { migration as migration20261205DropAuthSettingsApiKey } from './migratio
 import { migration as migration20261206DropArrSyncShouldSync } from './migrations/20261206_drop_arr_sync_should_sync.ts';
 import { migration as migration20261212CreateArrTrashGuideNamespaceHighWater } from './migrations/20261212_create_arr_trash_guide_namespace_high_water.ts';
 import { migration as migration20261213CreateJobSystemLease } from './migrations/20261213_create_job_system_lease.ts';
+import { migration as migration20261214ScrubGoalApplyJournalFailureReasons } from './migrations/20261214_scrub_goal_apply_journal_failure_reasons.ts';
 
 export interface Migration {
   version: number;
@@ -432,6 +433,7 @@ export function loadMigrations(): Migration[] {
     migration20261206DropArrSyncShouldSync,
     migration20261212CreateArrTrashGuideNamespaceHighWater,
     migration20261213CreateJobSystemLease,
+    migration20261214ScrubGoalApplyJournalFailureReasons,
   ];
 
   assertUniqueMigrationVersions(migrations);
