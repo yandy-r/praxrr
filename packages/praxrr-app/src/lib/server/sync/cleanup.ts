@@ -21,6 +21,7 @@ import type { SyncArrType } from './mappings.ts';
 import { HttpError } from '#http/types.ts';
 import { logger } from '#logger/logger.ts';
 import { sanitizeArrWriteError } from './sanitizeArrWriteError.ts';
+import { pruneOrphanedTrashNamespaces } from './trashNamespacePrune.ts';
 
 const SOURCE = 'Cleanup';
 
@@ -64,6 +65,20 @@ export async function scanForStaleItems(
 
   // 2. Fetch all CFs and QPs from the arr
   const [remoteCFs, remoteQPs] = await Promise.all([client.getCustomFormats(), client.getQualityProfiles()]);
+
+  // 2b. With the full remote name list in hand, drop namespace rows of deleted TRaSH sources whose
+  // suffix no Arr item carries any more. Bookkeeping only: a failure never fails the scan.
+  try {
+    await pruneOrphanedTrashNamespaces(instanceId, [
+      ...remoteCFs.map((cf) => cf.name),
+      ...remoteQPs.map((qp) => qp.name),
+    ]);
+  } catch (err) {
+    await logger.warn('Failed to prune TRaSH namespaces of deleted sources', {
+      source: SOURCE,
+      meta: { instanceId, error: err instanceof Error ? err.message : String(err) },
+    });
+  }
 
   // 3. Stale QPs = everything not expected and not in a kept namespace
   let staleQualityProfiles: StaleItem[] = [];
