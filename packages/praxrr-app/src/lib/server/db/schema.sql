@@ -600,6 +600,19 @@ CREATE TABLE arr_trash_guide_namespace_high_water (
 );
 
 -- ==============================================================================
+-- TABLE: job_system_lease
+-- Purpose: Single-row lease naming the process allowed to recover and run jobs
+-- Migration: 20261213_create_job_system_lease.ts
+-- ==============================================================================
+
+CREATE TABLE job_system_lease (
+    id           INTEGER PRIMARY KEY CHECK (id = 1),
+    owner_id     TEXT NOT NULL,
+    acquired_at  INTEGER NOT NULL,          -- epoch ms
+    heartbeat_at INTEGER NOT NULL           -- epoch ms; stale after the TTL (owner presumed dead)
+);
+
+-- ==============================================================================
 -- INDEXES
 -- Purpose: Improve query performance
 -- ==============================================================================
