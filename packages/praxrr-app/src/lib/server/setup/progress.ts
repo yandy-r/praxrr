@@ -118,7 +118,8 @@ export function resolveSetupChecklist(pathname: string): SetupChecklist | null {
 /**
  * Paths the wizard redirect gate must never touch: API calls (they 401 on their
  * own and must never be redirected), auth/public paths, SvelteKit internal
- * assets, and the wizard itself (avoid a redirect loop).
+ * assets, the wizard itself (avoid a redirect loop), and `/auth/logout` (so a
+ * signed-in user can still sign out before finishing or dismissing the wizard).
  */
 function isGateExemptPath(pathname: string): boolean {
   return (
@@ -126,6 +127,7 @@ function isGateExemptPath(pathname: string): boolean {
     pathname.startsWith('/setup') ||
     pathname.startsWith('/_app') ||
     pathname === '/favicon.ico' ||
+    pathname === '/auth/logout' ||
     isPublicPath(pathname)
   );
 }

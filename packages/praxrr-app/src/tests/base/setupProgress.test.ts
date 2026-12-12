@@ -279,6 +279,11 @@ class SetupProgressTest extends BaseTest {
       assertEquals(resolveWizardRedirect(buildNavigationEvent('/setup/welcome', 'GET')), null);
     });
 
+    this.test('resolveWizardRedirect lets GET /auth/logout through while the wizard is running', () => {
+      this.patch(setupStateQueries, 'wizardShouldRun', () => true);
+      assertEquals(resolveWizardRedirect(buildNavigationEvent('/auth/logout', 'GET')), null);
+    });
+
     this.test('resolveWizardRedirect only gates GET navigations', () => {
       this.patch(setupStateQueries, 'wizardShouldRun', () => true);
       assertEquals(resolveWizardRedirect(buildNavigationEvent('/', 'POST')), null);
