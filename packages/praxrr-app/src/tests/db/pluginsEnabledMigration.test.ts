@@ -75,8 +75,10 @@ tempDbTest('fresh install: plugins_enabled column exists and defaults to 0', asy
 
 tempDbTest('crash after column add but before version row: next boot re-runs cleanly', async () => {
   // Simulate the crash window: column committed, version row never written.
-  await runMigrations(loadMigrations().filter((m) => m.version < TARGET));
-  await addPluginsEnabledColumn();
+  await withPluginsEnabledEnv(undefined, async () => {
+    await runMigrations(loadMigrations().filter((m) => m.version < TARGET));
+    await addPluginsEnabledColumn();
+  });
   assertEquals(pluginsEnabledColumnCount(), 1);
   assertEquals(isApplied(TARGET), false);
 
@@ -88,8 +90,14 @@ tempDbTest('crash after column add but before version row: next boot re-runs cle
 });
 
 tempDbTest('legacy PLUGINS_ENABLED seed still applies on the re-run path', async () => {
-  await runMigrations(loadMigrations().filter((m) => m.version < TARGET));
-  await addPluginsEnabledColumn();
+  await withPluginsEnabledEnv(undefined, async () => {
+    await runMigrations(loadMigrations().filter((m) => m.version < TARGET));
+    await addPluginsEnabledColumn();
+  });
+  const before = db.queryFirst<{ plugins_enabled: number }>(
+    'SELECT plugins_enabled FROM general_settings WHERE id = 1'
+  );
+  assertEquals(before?.plugins_enabled, 0);
 
   await withPluginsEnabledEnv('true', () => runMigrations());
 
