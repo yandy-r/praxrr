@@ -395,6 +395,29 @@ PcdBundleImportErrorResponse:
       items:
         $ref: '#/PcdBundleMissingRef'
 
+PcdImportRollbackIncompleteResponse:
+  type: object
+  required:
+    - error
+    - code
+    - rollback
+  properties:
+    error:
+      type: string
+      description: Fixed, user-safe message. Raw detail is logged server-side only.
+    code:
+      type: string
+      enum:
+        - import_failed
+    rollback:
+      type: string
+      enum:
+        - incomplete
+      description: >-
+        The single-entity import failed after writing and its rollback did not complete. The
+        database may now be disabled or hold a partial import; check its state before continuing.
+  description: HTTP 500 body of a single-entity import whose compensating rollback did not complete.
+
 PcdErrorResponse:
   type: object
   required:

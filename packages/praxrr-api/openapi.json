@@ -2607,7 +2607,7 @@
       "post": {
         "operationId": "importEntity",
         "summary": "Import a portable entity or entity bundle",
-        "description": "Deserializes a portable entity into PCD operations, creating the entity\nin the target database and layer.\n\nThe request body matches the export response format (`entityType` + `data`),\nplus `databaseId` and `layer` to specify the target.\nOptional `migration` metadata (`format`, `version`, `source`) can be provided\nfor hybrid JSON/YAML ingestion flows.\n\nName uniqueness is validated — importing an entity with a name that already\nexists will return a 400 error.\n\nBundle import: when the body contains a `bundle` key it is treated as a\n`PcdBundleImportRequest` (the legacy single-entity path is not used). All\nentities are written to the single requested `layer` as one undo unit.\n\n- `dryRun: true` applies the bundle against an ephemeral cache and returns a\n  `PcdBundleImportReport` listing creates, collisions and missing references.\n  Nothing is written to `pcd_ops` or `pcd_op_history`.\n- `collisions` selects `skip`, `rename` or `overwrite` for entities whose name\n  already exists (case-insensitive), with an optional per-entity override keyed\n  `\"<entityType>:<name>\"`.\n- References (quality profile to custom format, custom format to regular\n  expression) must resolve inside the bundle or the target database. On a real\n  apply any unresolved reference returns 400 with the report before anything is\n  written.\n- A failure part-way through applying rolls back every operation the import\n  created and returns 500 with the report and `rolledBack: true`. If the rollback\n  itself failed, the database is disabled and `rolledBack` is false.\n- `expectedPlanDigest`: pass the `planDigest` returned by a dry run to reject the\n  apply with HTTP 409 when the database changed in between.\n- Limits: at most 1000 entities and a 5 MiB JSON body (400 otherwise).\n",
+        "description": "Deserializes a portable entity into PCD operations, creating the entity\nin the target database and layer.\n\nThe request body matches the export response format (`entityType` + `data`),\nplus `databaseId` and `layer` to specify the target.\nOptional `migration` metadata (`format`, `version`, `source`) can be provided\nfor hybrid JSON/YAML ingestion flows.\n\nName uniqueness is validated — importing an entity with a name that already\nexists will return a 400 error.\n\nA single-entity import that fails after writing rolls back every operation it\ncreated and returns 500 with `code: import_failed`. If that rollback itself does\nnot complete, the 500 body also carries `rollback: incomplete`: the database may\nbe disabled or partially imported and should be checked.\n\nBundle import: when the body contains a `bundle` key it is treated as a\n`PcdBundleImportRequest` (the legacy single-entity path is not used). All\nentities are written to the single requested `layer` as one undo unit.\n\n- `dryRun: true` applies the bundle against an ephemeral cache and returns a\n  `PcdBundleImportReport` listing creates, collisions and missing references.\n  Nothing is written to `pcd_ops` or `pcd_op_history`.\n- `collisions` selects `skip`, `rename` or `overwrite` for entities whose name\n  already exists (case-insensitive), with an optional per-entity override keyed\n  `\"<entityType>:<name>\"`.\n- References (quality profile to custom format, custom format to regular\n  expression) must resolve inside the bundle or the target database. On a real\n  apply any unresolved reference returns 400 with the report before anything is\n  written.\n- A failure part-way through applying rolls back every operation the import\n  created and returns 500 with the report and `rolledBack: true`. If the rollback\n  itself failed, the database is disabled and `rolledBack` is false.\n- `expectedPlanDigest`: pass the `planDigest` returned by a dry run to reject the\n  apply with HTTP 409 when the database changed in between.\n- Limits: at most 1000 entities and a 5 MiB JSON body (400 otherwise).\n",
         "tags": ["PCD"],
         "requestBody": {
           "required": true,
@@ -2682,13 +2682,16 @@
             }
           },
           "500": {
-            "description": "Database cache not available, or bundle apply failed and was rolled back",
+            "description": "Database cache not available, single-entity import failed (with `rollback: incomplete` when its rollback did not complete), or bundle apply failed and was rolled back",
             "content": {
               "application/json": {
                 "schema": {
                   "anyOf": [
                     {
                       "$ref": "#/components/schemas/PcdErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PcdImportRollbackIncompleteResponse"
                     },
                     {
                       "$ref": "#/components/schemas/PcdBundleImportErrorResponse"
@@ -15923,6 +15926,26 @@
             }
           }
         }
+      },
+      "PcdImportRollbackIncompleteResponse": {
+        "type": "object",
+        "required": ["error", "code", "rollback"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Fixed, user-safe message. Raw detail is logged server-side only."
+          },
+          "code": {
+            "type": "string",
+            "enum": ["import_failed"]
+          },
+          "rollback": {
+            "type": "string",
+            "enum": ["incomplete"],
+            "description": "The single-entity import failed after writing and its rollback did not complete. The database may now be disabled or hold a partial import; check its state before continuing."
+          }
+        },
+        "description": "HTTP 500 body of a single-entity import whose compensating rollback did not complete."
       },
       "PcdErrorResponse": {
         "type": "object",

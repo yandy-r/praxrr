@@ -1,6 +1,8 @@
 import { assert, assertEquals } from '@std/assert';
 import type { ConditionData } from '#shared/pcd/display.ts';
 import type { RequestEvent } from '@sveltejs/kit';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { POST as importPost } from '../../routes/api/v1/pcd/import/+server.ts';
 import { withWriterScope } from '#pcd/bundles/writerRedirect.ts';
 import type { WriteOptions, WriteResult } from '#pcd/core/types.ts';
@@ -181,4 +183,40 @@ bundleTest('pcd import: a CF conditions write failing after create is reported a
   assert(!String(body.error).includes('injected'));
   assertEquals(snapshotOps(databaseId), before);
   assertEquals(namesIn(liveCache(databaseId), 'custom_formats'), []);
+});
+
+bundleTest('pcd import: a rollback that cannot restore ops reports rollback incomplete', async () => {
+  const databaseId = await createPcd();
+  const originalRestore = pcdOpsQueries.restoreImportSnapshot;
+  pcdOpsQueries.restoreImportSnapshot = () => {
+    throw new Error('injected restore failure');
+  };
+  let response: Response;
+  try {
+    response = await withWriterScope(failingWrites('update-quality-profile-qualities-'), () =>
+      postImport(databaseId, 'quality_profile', qualityProfileData('QP One', []))
+    );
+  } finally {
+    pcdOpsQueries.restoreImportSnapshot = originalRestore;
+  }
+  const body = await response.json();
+
+  assertEquals(response.status, 500);
+  assertEquals(body.code, 'import_failed');
+  assertEquals(body.rollback, 'incomplete');
+  assert(!String(body.error).includes('injected'));
+  // A failed restore disables the database: the structured field tells the client to check it.
+  assertEquals(databaseInstancesQueries.getById(databaseId)?.enabled, 0);
+});
+
+bundleTest('pcd import: a fully rolled-back failure carries no rollback field', async () => {
+  const databaseId = await createPcd();
+
+  const response = await withWriterScope(failingWrites('update-quality-profile-qualities-'), () =>
+    postImport(databaseId, 'quality_profile', qualityProfileData('QP One', []))
+  );
+  const body = await response.json();
+
+  assertEquals(response.status, 500);
+  assertEquals(body.rollback, undefined);
 });

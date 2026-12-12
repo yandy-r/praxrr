@@ -17,12 +17,26 @@ export function describeIncompleteRollback(rollback: BundleRollbackResult): stri
 }
 
 /**
+ * A single-entity import failed after writing and its compensating rollback did not complete: the
+ * pre-import ops could not be restored, or the cache rebuild failed, so the database may be disabled
+ * or hold a hybrid of pre- and post-import rows. The message names the import's cause and what the
+ * rollback left behind.
+ */
+export class ImportRollbackIncompleteError extends Error {
+  constructor(cause: string, incomplete: string, options?: ErrorOptions) {
+    super(`${cause} — ${incomplete}`, options);
+    this.name = 'ImportRollbackIncompleteError';
+  }
+}
+
+/**
  * Single-entity import (the legacy `POST /api/v1/pcd/import` body): run `write` under the same
  * per-database override lock as a bundle import, recording every op/history row it creates. When
  * `write` throws or returns `{ success: false }` after writing anything, the bundle importer's
  * compensating rollback restores the pre-import `pcd_ops` snapshot and rebuilds the cache, so a
  * late step failure never leaves a partially imported entity behind. A failure before any write
- * (e.g. a reference pre-check) is returned or rethrown unchanged.
+ * (e.g. a reference pre-check) is returned or rethrown unchanged. When the rollback itself is
+ * incomplete, `ImportRollbackIncompleteError` is thrown instead of returning the failed result.
  */
 export function importEntityWithRollback<T>(databaseId: number, write: () => Promise<T>): Promise<T> {
   return withDatabaseOverrideLock(databaseId, async () => {
@@ -56,14 +70,14 @@ export function importEntityWithRollback<T>(databaseId: number, write: () => Pro
       if (!wrote()) throw error;
       const cause = error instanceof Error ? error.message : String(error);
       const incomplete = await rollback(cause);
-      if (incomplete) throw new Error(`${cause} — ${incomplete}`, { cause: error });
+      if (incomplete) throw new ImportRollbackIncompleteError(cause, incomplete, { cause: error });
       throw error;
     }
 
     if (isFailedWriteResult(result) && wrote()) {
       const cause = result.error || 'Import failed';
       const incomplete = await rollback(cause);
-      if (incomplete) return { ...result, error: `${cause} — ${incomplete}` };
+      if (incomplete) throw new ImportRollbackIncompleteError(cause, incomplete);
     }
     return result;
   });

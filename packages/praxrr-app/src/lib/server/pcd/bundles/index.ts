@@ -6,6 +6,7 @@ export {
   BundleImportFailedError,
   BundleInvalidError,
   BundlePlanMismatchError,
+  ImportRollbackIncompleteError,
   _bundleImportDependencies,
   importBundle,
   importEntityWithRollback,
