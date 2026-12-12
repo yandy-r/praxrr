@@ -21,6 +21,17 @@ class JobDispatcher {
   private timerId: number | null = null;
   private nextWakeAt: number | null = null;
   private running = false;
+  /** Whether this process may run jobs (it holds the job system lease). Default: always. */
+  private canDispatch: () => boolean = () => true;
+
+  /**
+   * Gate every wake and claim on `gate()`. While it returns false, enqueue notifications arm no
+   * timer and an active drain claims no further job, so a process without the job system lease
+   * never runs jobs alongside the holder.
+   */
+  setDispatchGate(gate: () => boolean): void {
+    this.canDispatch = gate;
+  }
 
   start(): void {
     this.scheduleNextWake();
@@ -35,6 +46,7 @@ class JobDispatcher {
   }
 
   notifyJobEnqueued(runAt: string): void {
+    if (!this.canDispatch()) return;
     const runAtMs = new Date(runAt).getTime();
     if (this.nextWakeAt === null || runAtMs < this.nextWakeAt) {
       this.scheduleNextWake();
@@ -42,6 +54,10 @@ class JobDispatcher {
   }
 
   private scheduleNextWake(): void {
+    if (!this.canDispatch()) {
+      this.stop();
+      return;
+    }
     try {
       const next = jobQueueQueries.getNextQueued();
       if (!next) {
@@ -88,6 +104,8 @@ class JobDispatcher {
 
     try {
       while (true) {
+        // Re-checked per job: a drain that outlives the lease must not claim more work.
+        if (!this.canDispatch()) break;
         let job: JobQueueRecord | undefined;
         try {
           job = jobQueueQueries.claimNextDue();
@@ -119,7 +137,7 @@ class JobDispatcher {
       }
     } finally {
       this.running = false;
-      if (claimFailed) {
+      if (claimFailed && this.canDispatch()) {
         this.armWakeAt(Date.now() + DISPATCHER_RETRY_DELAY_MS);
       } else {
         this.scheduleNextWake();

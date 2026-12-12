@@ -38,6 +38,9 @@ const jobSystemRunner = createJobSystemRunner({
   },
 });
 
+// Only the lease holder dispatches: enqueue notifications and active drains check ownership too.
+jobDispatcher.setDispatchGate(() => jobSystemRunner.isLeader());
+
 let shutdownHookInstalled = false;
 
 /**

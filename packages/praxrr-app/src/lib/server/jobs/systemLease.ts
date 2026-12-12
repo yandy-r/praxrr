@@ -7,6 +7,12 @@
  * (rolling restart, second replica) waits, retrying, until the lease is released or its heartbeat
  * goes stale, and only then recovers and starts. A process that loses the lease stops its
  * dispatcher and goes back to waiting.
+ *
+ * The dispatcher is gated on `isLeader()` (see `jobs/init.ts`), so a non-holder arms no wake on
+ * enqueue and a drain claims no further job once the lease is lost. In-flight work: handlers are
+ * async and the heartbeat runs on the same event loop, so the lease keeps renewing while a job
+ * awaits. A holder only loses it after being stalled for a full TTL; the job it was running
+ * finishes but nothing new is claimed, and the new holder's recovery re-queues that job.
  */
 
 export interface JobSystemLeaseStore {
