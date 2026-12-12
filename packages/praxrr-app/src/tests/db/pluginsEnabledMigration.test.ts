@@ -38,6 +38,19 @@ function tempDbTest(name: string, fn: () => Promise<void> | void): void {
   });
 }
 
+/** Run `fn` with `PLUGINS_ENABLED` set to `value` (or unset), restoring the caller's value after. */
+async function withPluginsEnabledEnv(value: string | undefined, fn: () => Promise<void>): Promise<void> {
+  const previous = Deno.env.get('PLUGINS_ENABLED');
+  if (value === undefined) Deno.env.delete('PLUGINS_ENABLED');
+  else Deno.env.set('PLUGINS_ENABLED', value);
+  try {
+    await fn();
+  } finally {
+    if (previous === undefined) Deno.env.delete('PLUGINS_ENABLED');
+    else Deno.env.set('PLUGINS_ENABLED', previous);
+  }
+}
+
 function pluginsEnabledColumnCount(): number {
   return db
     .query<{ name: string }>('PRAGMA table_info(general_settings)')
@@ -52,7 +65,7 @@ function isApplied(version: number): boolean {
 }
 
 tempDbTest('fresh install: plugins_enabled column exists and defaults to 0', async () => {
-  await runMigrations();
+  await withPluginsEnabledEnv(undefined, () => runMigrations());
 
   assertEquals(pluginsEnabledColumnCount(), 1);
   assertEquals(isApplied(TARGET), true);
@@ -78,14 +91,7 @@ tempDbTest('legacy PLUGINS_ENABLED seed still applies on the re-run path', async
   await runMigrations(loadMigrations().filter((m) => m.version < TARGET));
   await addPluginsEnabledColumn();
 
-  const previous = Deno.env.get('PLUGINS_ENABLED');
-  Deno.env.set('PLUGINS_ENABLED', 'true');
-  try {
-    await runMigrations();
-  } finally {
-    if (previous === undefined) Deno.env.delete('PLUGINS_ENABLED');
-    else Deno.env.set('PLUGINS_ENABLED', previous);
-  }
+  await withPluginsEnabledEnv('true', () => runMigrations());
 
   const row = db.queryFirst<{ plugins_enabled: number }>('SELECT plugins_enabled FROM general_settings WHERE id = 1');
   assertEquals(row?.plugins_enabled, 1);
