@@ -48,6 +48,8 @@ export function formatJobTypeLabel(jobType: JobType): string {
       return 'Config Health Snapshot';
     case 'config-health.cleanup':
       return 'Config Health Cleanup';
+    case 'history.cleanup':
+      return 'History Cleanup';
     case 'trashguide.sync':
       return 'TRaSH Sync';
     default:

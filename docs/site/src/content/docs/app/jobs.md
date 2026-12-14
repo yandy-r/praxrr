@@ -43,6 +43,7 @@ Defined in `queueTypes.ts`:
 | `logs.cleanup`                     | `{}`                                          |
 | `config-health.snapshot`           | `{}`                                          |
 | `config-health.cleanup`            | `{}`                                          |
+| `history.cleanup`                  | `{}`                                          |
 | `drift.check`                      | `{ sweepStartedAt?, cursor? }`                |
 | `drift.remediate`                  | `{ instanceId, driftSignature }`              |
 
@@ -82,6 +83,12 @@ sibling instances, change sweep progress, or activate the snapshot handler's fai
 `config-health.cleanup` prunes snapshots by retention age and then caps the rows that remain. The
 scheduled job recurs daily; a manual run performs one cleanup only. Both Config Health jobs cancel
 when Config Health scoring is disabled.
+
+`history.cleanup` prunes `job_run_history` and `notification_history` by retention age and then
+caps the rows that remain, using the limits in
+[History retention](/guides/configuration/#history-retention). The newest run of each recurring
+scheduled slot is always kept, so a scheduled job's last-run evidence survives. The scheduled job recurs daily; a manual run
+performs one cleanup only.
 
 ## Dispatcher
 

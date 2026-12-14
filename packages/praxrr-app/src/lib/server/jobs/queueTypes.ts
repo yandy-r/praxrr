@@ -27,6 +27,7 @@ export const JOB_TYPES = [
   'sync.canary.rollout',
   'config-health.snapshot',
   'config-health.cleanup',
+  'history.cleanup',
 ] as const;
 
 export type JobType = (typeof JOB_TYPES)[number];
@@ -212,6 +213,7 @@ export interface JobPayloadByType {
   'sync.canary.rollout': CanaryRolloutJobPayload;
   'config-health.snapshot': ArrSyncCleanupOnlyPayload;
   'config-health.cleanup': ArrSyncCleanupOnlyPayload;
+  'history.cleanup': ArrSyncCleanupOnlyPayload;
 }
 
 export type JobPayload<T extends JobType = JobType> = T extends JobType ? JobPayloadByType[T] : never;
