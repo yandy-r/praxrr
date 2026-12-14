@@ -88,6 +88,10 @@ can, and restrict access to those logs.
 Labels never include URLs, API keys, or secrets. `instance_name` is
 user-supplied text from instance settings.
 
+CI renders the endpoint against a seeded database and checks the output with a
+pinned `promtool check metrics`, so the exposition stays valid Prometheus text
+format.
+
 ### Counters and history retention
 
 The counters (`praxrr_job_runs_total`, `praxrr_sync_runs_total`,
