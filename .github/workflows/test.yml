@@ -9,6 +9,8 @@ on:
       - 'packages/praxrr-api/**'
       - 'docs/api/**'
       - 'scripts/test.ts'
+      - 'scripts/coverage-check.ts'
+      - 'scripts/coverage-floors.json'
       - 'scripts/dump-metrics.ts'
       - 'deno.json'
       - 'deno.lock'
@@ -46,8 +48,18 @@ jobs:
           fi
       - name: Sync SvelteKit types
         run: cd packages/praxrr-app && npx svelte-kit sync
-      - name: Run unit tests
-        run: deno task test
+      - name: Run unit tests (with coverage)
+        run: deno task test:coverage
+      - name: Coverage report and floors
+        run: deno task coverage:check
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-lcov
+          path: dist/coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 14
 
   metrics-exposition:
     name: metrics-exposition (promtool)

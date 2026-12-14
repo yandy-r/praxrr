@@ -6,6 +6,8 @@
  *   deno task test filters      # Run packages/praxrr-app/src/tests/upgrades/filters.test.ts
  *   deno task test upgrades     # Run all tests in packages/praxrr-app/src/tests/upgrades/
  *   deno task test logger       # Run all tests in packages/praxrr-app/src/tests/logger/
+ *   deno task test:coverage     # Run all tests and collect coverage into dist/coverage/raw
+ *                               # (then `deno task coverage:check` enforces the floors)
  */
 
 const aliases: Record<string, string> = {
@@ -66,8 +68,9 @@ const aliases: Record<string, string> = {
   upgrades: 'packages/praxrr-app/src/tests/upgrades',
 };
 
-// Get the test target from args
-const target = Deno.args[0];
+// Get the test target from args; `--coverage` collects V8 coverage into dist/coverage/raw.
+const collectCoverage = Deno.args.includes('--coverage');
+const target = Deno.args.find((arg) => arg !== '--coverage');
 const testPath = target ? (aliases[target] ?? target) : 'packages/praxrr-app/src/tests';
 const testPaths = testPath
   .split(',')
@@ -106,6 +109,7 @@ const cmd = new Deno.Command('deno', {
     '--allow-env',
     '--allow-ffi',
     '--allow-run',
+    ...(collectCoverage ? [`--coverage=${repoRoot}/dist/coverage/raw`, '--clean'] : []),
   ],
   env: {
     ARR_CREDENTIAL_MASTER_KEY: TEST_ARR_MASTER_KEY,
