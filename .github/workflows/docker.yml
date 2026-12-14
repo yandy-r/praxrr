@@ -21,6 +21,7 @@ jobs:
     uses: ./.github/workflows/parser-container-smoke.yml
     permissions:
       contents: read
+      security-events: write
 
   build:
     needs: parser-image-smoke
