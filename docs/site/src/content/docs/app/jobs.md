@@ -86,8 +86,8 @@ when Config Health scoring is disabled.
 
 `history.cleanup` prunes `job_run_history` and `notification_history` by retention age and then
 caps the rows that remain, using the limits in
-[History retention](/guides/configuration/#history-retention). The newest run of each queue row is
-always kept, so a job's last-run evidence survives. The scheduled job recurs daily; a manual run
+[History retention](/guides/configuration/#history-retention). The newest run of each recurring
+scheduled slot is always kept, so a scheduled job's last-run evidence survives. The scheduled job recurs daily; a manual run
 performs one cleanup only.
 
 ## Dispatcher

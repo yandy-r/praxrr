@@ -33,8 +33,16 @@ function rowToRecord(row: JobRunHistoryRow): JobRunHistoryRecord {
   };
 }
 
-/** Ids of the newest run per queue row; retention never deletes these. */
-const LATEST_RUN_PER_QUEUE_SQL = `SELECT MAX(id) FROM job_run_history WHERE queue_id IS NOT NULL GROUP BY queue_id`;
+/**
+ * Ids of the newest run of each recurring queue slot (a queue row with a `dedupe_key`, which
+ * scheduled jobs re-arm in place). Retention never deletes these, so a rare scheduled job keeps its
+ * last-run evidence. One-shot rows (manual runs get a fresh queue row each time) are not protected,
+ * so their history stays bounded.
+ */
+const LATEST_RUN_PER_QUEUE_SQL = `SELECT MAX(h.id) FROM job_run_history h
+			JOIN job_queue q ON q.id = h.queue_id
+			WHERE q.dedupe_key IS NOT NULL
+			GROUP BY h.queue_id`;
 
 export const jobRunHistoryQueries = {
   /**
@@ -93,8 +101,9 @@ export const jobRunHistoryQueries = {
   },
 
   /**
-   * Delete runs older than `days`. `days <= 0` disables age pruning. The newest run of each queue
-   * row is always kept, so a job's "last run" evidence survives even when it runs rarely.
+   * Delete runs older than `days`. `days <= 0` disables age pruning. The newest run of each
+   * recurring queue slot is always kept, so a scheduled job's "last run" evidence survives even when
+   * it runs rarely.
    * Returns rows deleted.
    */
   pruneOlderThan(days: number): number {
@@ -111,7 +120,8 @@ export const jobRunHistoryQueries = {
 
   /**
    * Keep only the newest `max` runs; delete the rest. `max <= 0` disables the cap. The newest run
-   * of each queue row is always kept, so the table can sit slightly above `max`. Returns rows deleted.
+   * of each recurring queue slot is always kept, so the table can sit slightly above `max`.
+   * Returns rows deleted.
    */
   pruneBeyondMaxEntries(max: number): number {
     if (max <= 0) {

@@ -77,8 +77,13 @@ function createCleanupJob(overrides: Partial<JobQueueRecord> = {}): JobQueueReco
   };
 }
 
-function seedQueueRow(): number {
-  db.execute(`INSERT INTO job_queue (job_type, run_at) VALUES ('backup.create', ?)`, new Date().toISOString());
+/** Seed a queue row: with a dedupe key it is a recurring slot, without one a one-shot (manual) row. */
+function seedQueueRow(dedupeKey: string | null): number {
+  db.execute(
+    `INSERT INTO job_queue (job_type, run_at, dedupe_key) VALUES ('backup.create', ?, ?)`,
+    new Date().toISOString(),
+    dedupeKey
+  );
   return db.queryFirst<{ id: number }>('SELECT last_insert_rowid() AS id')!.id;
 }
 
@@ -232,11 +237,16 @@ migratedTest('history.cleanup caps each table to its newest rows', async () => {
   );
 });
 
-migratedTest('history.cleanup keeps the newest run of each queue row past both limits', async () => {
+migratedTest('history.cleanup keeps the newest run of each recurring slot past both limits', async () => {
   setRetention({ jobRuns: { days: 1, maxEntries: 1 }, notifications: { days: 0, maxEntries: 0 } });
-  const rareQueueId = seedQueueRow();
+  const rareQueueId = seedQueueRow('backup.create');
   insertJobRun(rareQueueId, ANCIENT);
   insertJobRun(rareQueueId, '2000-02-01T00:00:00.000Z');
+  // One-shot (manual) runs each own a queue row; they get no protection and age out normally.
+  const oneShotIds = [seedQueueRow(null), seedQueueRow(null), seedQueueRow(null)];
+  for (const id of oneShotIds) {
+    insertJobRun(id, ANCIENT);
+  }
   insertJobRun(null, minutesAgo(1));
 
   const result = await getHandler()(createCleanupJob());
@@ -246,6 +256,9 @@ migratedTest('history.cleanup keeps the newest run of each queue row past both l
   const latest = jobRunHistoryQueries.getByQueueId(rareQueueId, 5);
   assertEquals(latest.length, 1);
   assertEquals(latest[0].startedAt, '2000-02-01T00:00:00.000Z');
+  for (const id of oneShotIds) {
+    assertEquals(jobRunHistoryQueries.getByQueueId(id, 5).length, 0);
+  }
   assertEquals(count('job_run_history'), 2);
 });
 
