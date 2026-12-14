@@ -154,19 +154,6 @@ export class QualityProfileSyncer extends QualityProfilePreviewSyncer {
       return { success: false, itemsSynced: 0, error: failure.message, outcomes };
     }
   }
-
-  // Base class abstract methods - implemented but not used since we override sync()
-  protected async fetchFromPcd(): Promise<unknown[]> {
-    return [];
-  }
-
-  protected transformToArr(_pcdData: unknown[]): unknown[] {
-    return [];
-  }
-
-  protected async pushToArr(_arrData: unknown[]): Promise<void> {
-    // Not used - logic is in sync()
-  }
 }
 
 export { mergePreviewFormatIdMap } from './syncerTypes.ts';

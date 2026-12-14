@@ -282,11 +282,6 @@ export class MetadataProfileSyncer extends BaseSyncer {
     );
   }
 
-  // Base class abstract methods - implemented but not used since we override sync()
-  protected async fetchFromPcd(): Promise<unknown[]> {
-    return [];
-  }
-
   private getMetadataProfilesSyncConfig(): {
     databaseId: number | null;
     profileName: string | null;
@@ -390,12 +385,6 @@ export class MetadataProfileSyncer extends BaseSyncer {
 
     return { success: true, itemsSynced: 1, outcomes: [writeOutcome] };
   }
-
-  protected transformToArr(_pcdData: unknown[]): unknown[] {
-    return [];
-  }
-
-  protected async pushToArr(_arrData: unknown[]): Promise<void> {}
 
   private getLidarrClient(): LidarrClient {
     if (!(this.client instanceof LidarrClient)) {

@@ -4,8 +4,6 @@
  */
 
 import type { BaseArrClient } from '#arr/base.ts';
-import { logger } from '#logger/logger.ts';
-import { classifySyncFailure } from './syncHistoryFailure.ts';
 import type { SyncResult } from './types.ts';
 import { omitUndefinedReviewProperties } from './preview/reviewBinding.ts';
 import type {
@@ -43,64 +41,11 @@ export abstract class BaseSyncer {
   protected abstract get syncType(): string;
 
   /**
-   * Fetch data from PCD based on sync config
+   * Run the section sync against the Arr instance. Each section owns its own plan/execute flow
+   * (including reviewed-preview prepared contexts), so there is no shared fetch/transform/push
+   * pipeline here.
    */
-  protected abstract fetchFromPcd(): Promise<unknown[]>;
-
-  /**
-   * Transform PCD data to arr API format
-   */
-  protected abstract transformToArr(pcdData: unknown[]): unknown[];
-
-  /**
-   * Push transformed data to arr instance
-   */
-  protected abstract pushToArr(arrData: unknown[]): Promise<void>;
-
-  /**
-   * Main sync method - orchestrates fetch, transform, push
-   */
-  async sync(): Promise<SyncResult> {
-    try {
-      await logger.info(`Starting ${this.syncType} sync for "${this.instanceName}"`, {
-        source: 'Syncer',
-        meta: { instanceId: this.instanceId, syncType: this.syncType },
-      });
-
-      // Fetch from PCD
-      const pcdData = await this.fetchFromPcd();
-
-      if (pcdData.length === 0) {
-        await logger.debug(`No ${this.syncType} to sync for "${this.instanceName}"`, {
-          source: 'Syncer',
-          meta: { instanceId: this.instanceId },
-        });
-        return { success: true, itemsSynced: 0, outcomes: [] };
-      }
-
-      // Transform to arr format
-      const arrData = this.transformToArr(pcdData);
-
-      // Push to arr
-      await this.pushToArr(arrData);
-
-      await logger.info(`Completed ${this.syncType} sync for "${this.instanceName}"`, {
-        source: 'Syncer',
-        meta: { instanceId: this.instanceId, itemsSynced: arrData.length },
-      });
-
-      return { success: true, itemsSynced: arrData.length, outcomes: [] };
-    } catch (error) {
-      const failure = classifySyncFailure(error);
-
-      await logger.error(`Failed ${this.syncType} sync for "${this.instanceName}"`, {
-        source: 'Syncer',
-        meta: { instanceId: this.instanceId, ...failure.protectedDetails },
-      });
-
-      return { success: false, itemsSynced: 0, error: failure.message, outcomes: [] };
-    }
-  }
+  abstract sync(): Promise<SyncResult>;
 
   protected getPreviewConfig(): unknown {
     return this.previewConfig;
