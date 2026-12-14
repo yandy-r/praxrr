@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Upload the Trivy SARIF report to code scanning (Security tab + PR annotations).
+      security-events: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -45,6 +47,30 @@ jobs:
         run: |
           wget -qO- https://raw.githubusercontent.com/aquasecurity/trivy/v0.75.0/contrib/install.sh | sh -s -- -b "$HOME/.local/bin" v0.75.0
           trivy --version
+
+      # Report-only pass: write HIGH/CRITICAL fixable findings as SARIF so they
+      # show up in the Security tab and as PR annotations. The gating scan below
+      # still decides pass/fail.
+      - name: Scan parser image with Trivy (SARIF report)
+        run: |
+          trivy image \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 0 \
+            --format sarif \
+            --output trivy-parser-image.sarif \
+            "${IMAGE_BASE}/praxrr-parser:smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+      - name: Upload Trivy SARIF to code scanning
+        # Fork and Dependabot PRs get a read-only token, so the upload would fail there.
+        if: >-
+          github.event_name != 'pull_request' ||
+          (github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]')
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: trivy-parser-image.sarif
+          category: trivy-parser-image
 
       - name: Scan parser image with Trivy
         run: |
