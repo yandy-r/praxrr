@@ -4001,7 +4001,8 @@ export interface components {
       | 'sync.history.cleanup'
       | 'sync.canary.rollout'
       | 'config-health.snapshot'
-      | 'config-health.cleanup';
+      | 'config-health.cleanup'
+      | 'history.cleanup';
     /**
      * @description Queue-row status after the event.
      * @enum {string}

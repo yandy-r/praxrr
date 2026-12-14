@@ -6,6 +6,7 @@ import { parseTrustedOrigins, parseTrustedProxy, type TrustedProxyConfig } from 
 import { parseOidcAllowlist, type OidcAllowlistPolicy } from '#auth/oidcAllowlist.ts';
 import type { CookieSecureMode } from '#shared/security/types.ts';
 import { logRotationLimitsFromMb, type LogRotationLimits } from '#logger/rotation.ts';
+import { parseHistoryRetention, type HistoryRetentionConfig } from './historyRetention.ts';
 
 export type AuthMode = 'on' | 'local' | 'off' | 'oidc';
 
@@ -37,6 +38,8 @@ class Config {
   public readonly driftMaxConcurrency: number | null;
   /** File-log rotation limits from PRAXRR_LOG_MAX_FILE_SIZE_MB / _MAX_FILES / _MAX_TOTAL_SIZE_MB. */
   public readonly logRotation: LogRotationLimits;
+  /** Age/row-cap limits for job run and notification history (enforced by `history.cleanup`). */
+  public readonly historyRetention: HistoryRetentionConfig;
   public readonly oidc: {
     discoveryUrl: string | null;
     clientId: string | null;
@@ -106,6 +109,7 @@ class Config {
       maxTotalSizeMb: Config.parsePositiveIntEnv('PRAXRR_LOG_MAX_TOTAL_SIZE_MB'),
     });
     this.driftMaxConcurrency = Config.parsePositiveIntEnv('DRIFT_MAX_CONCURRENCY');
+    this.historyRetention = parseHistoryRetention((name) => Deno.env.get(name));
 
     // OIDC configuration (only used when AUTH=oidc)
     this.oidc = {

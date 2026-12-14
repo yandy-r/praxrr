@@ -274,6 +274,18 @@ export function scheduleConfigHealthCleanup(): void {
   });
 }
 
+/** Schedule the daily job run and notification history retention cleanup. Always on; limits come from config. */
+export function scheduleHistoryCleanup(): void {
+  const runAt = calculateNextRunFromSchedule('daily');
+  upsertScheduledJob({
+    jobType: 'history.cleanup',
+    runAt,
+    payload: {},
+    source: 'schedule',
+    dedupeKey: 'history.cleanup',
+  });
+}
+
 export function scheduleAllJobs(): void {
   const arrInstances = arrInstancesQueries.getAll();
   for (const instance of arrInstances) {
@@ -294,4 +306,5 @@ export function scheduleAllJobs(): void {
   scheduleSyncHistoryCleanup();
   scheduleConfigHealthSnapshot();
   scheduleConfigHealthCleanup();
+  scheduleHistoryCleanup();
 }

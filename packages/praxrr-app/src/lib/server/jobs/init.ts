@@ -70,4 +70,5 @@ export {
   scheduleSyncHistoryCleanup,
   scheduleConfigHealthSnapshot,
   scheduleConfigHealthCleanup,
+  scheduleHistoryCleanup,
 } from './schedule.ts';

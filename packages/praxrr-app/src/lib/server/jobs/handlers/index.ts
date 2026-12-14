@@ -13,3 +13,4 @@ import './syncHistoryCleanup.ts';
 import './canaryRollout.ts';
 import './configHealthSnapshot.ts';
 import './configHealthCleanup.ts';
+import './historyCleanup.ts';

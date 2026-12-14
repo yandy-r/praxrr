@@ -148,6 +148,23 @@ works behind a reverse proxy without extra setup. Set these only to pin it:
 | `WEBAUTHN_RP_NAME`               | `Praxrr`       | Name shown in the browser's passkey prompt.                                                                      |
 | `WEBAUTHN_CHALLENGE_TTL_SECONDS` | `300`          | How long a registration or sign-in challenge stays valid. Invalid or non-positive values fall back to `300`.     |
 
+## History retention
+
+The daily `history.cleanup` job prunes job run history and notification
+history. Each table is pruned by age first, then capped to its newest rows. The
+newest run of each scheduled job is always kept.
+
+| Variable                                     | Default | Description                               |
+| -------------------------------------------- | ------- | ----------------------------------------- |
+| `PRAXRR_JOB_HISTORY_RETENTION_DAYS`          | `90`    | Delete job runs older than this many days |
+| `PRAXRR_JOB_HISTORY_MAX_ENTRIES`             | `10000` | Most job runs to keep                     |
+| `PRAXRR_NOTIFICATION_HISTORY_RETENTION_DAYS` | `90`    | Delete notifications older than this      |
+| `PRAXRR_NOTIFICATION_HISTORY_MAX_ENTRIES`    | `10000` | Most notification history entries to keep |
+
+Each variable takes a non-negative integer. `0` turns that limit off. Praxrr
+refuses to start on an invalid value. Sync history and config-health snapshots
+have their own retention settings in the app.
+
 ## Observability
 
 | Variable          | Default | Description                                        |

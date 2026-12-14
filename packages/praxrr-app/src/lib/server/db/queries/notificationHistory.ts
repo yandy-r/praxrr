@@ -130,4 +130,27 @@ export const notificationHistoryQueries = {
 
     return affected;
   },
+
+  /** Delete rows older than `days`. `days <= 0` disables age pruning. Returns rows deleted. */
+  pruneOlderThan(days: number): number {
+    if (days <= 0) {
+      return 0;
+    }
+    return db.execute(
+      `DELETE FROM notification_history WHERE datetime(sent_at) < datetime('now', '-' || ? || ' days')`,
+      days
+    );
+  },
+
+  /** Keep only the newest `max` rows; delete the rest. `max <= 0` disables the cap. Returns rows deleted. */
+  pruneBeyondMaxEntries(max: number): number {
+    if (max <= 0) {
+      return 0;
+    }
+    return db.execute(
+      `DELETE FROM notification_history
+			WHERE id NOT IN (SELECT id FROM notification_history ORDER BY sent_at DESC, id DESC LIMIT ?)`,
+      max
+    );
+  },
 };

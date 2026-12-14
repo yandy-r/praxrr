@@ -12912,7 +12912,8 @@
           "sync.history.cleanup",
           "sync.canary.rollout",
           "config-health.snapshot",
-          "config-health.cleanup"
+          "config-health.cleanup",
+          "history.cleanup"
         ],
         "description": "Job type of the queue row the event describes. Mirrors the server `JOB_TYPES` inventory."
       },
