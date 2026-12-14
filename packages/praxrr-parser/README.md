@@ -67,7 +67,7 @@ tests, and security rationale.
 
 ## Run and build
 
-Use the pinned Go 1.26.11 toolchain from the repository root:
+Use the pinned Go 1.26.12 toolchain from the repository root:
 
 ```bash
 mise install
