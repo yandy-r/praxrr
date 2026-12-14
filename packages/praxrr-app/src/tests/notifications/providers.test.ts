@@ -458,3 +458,15 @@ Deno.test('providers retry transient failures and report the attempt count', asy
     [() => new Response('busy', { status: 503 }), () => new Response('ok', { status: 200 })]
   );
 });
+
+Deno.test(
+  'descriptors: destinationField names a URL field on every provider that sends secrets to a configurable host',
+  () => {
+    const withDestination = notificationProviders.filter((provider) => provider.destinationField);
+    assertEquals(withDestination.map((provider) => provider.type).sort(), ['apprise', 'gotify', 'ntfy', 'webhook']);
+    for (const provider of withDestination) {
+      const field = provider.fields.find((candidate) => candidate.key === provider.destinationField);
+      assert(field, `${provider.type}.destinationField must name one of its fields`);
+    }
+  }
+);

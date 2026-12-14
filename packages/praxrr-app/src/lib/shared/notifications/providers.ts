@@ -25,6 +25,11 @@ export interface ProviderDescriptor {
   label: string;
   description: string;
   fields: ProviderField[];
+  /**
+   * Key of the field holding the URL that every other secret is sent to. When its origin changes on
+   * edit, blank secrets are rejected instead of kept, so stored credentials never reach a new host.
+   */
+  destinationField?: string;
 }
 
 export const notificationProviders: readonly ProviderDescriptor[] = [
@@ -69,6 +74,7 @@ export const notificationProviders: readonly ProviderDescriptor[] = [
     type: 'webhook',
     label: 'Webhook',
     description: 'Versioned JSON payload POSTed to any HTTP endpoint, optionally HMAC-signed.',
+    destinationField: 'url',
     fields: [
       {
         key: 'url',
@@ -100,6 +106,7 @@ export const notificationProviders: readonly ProviderDescriptor[] = [
     type: 'ntfy',
     label: 'ntfy',
     description: 'Push notifications through ntfy.sh or a self-hosted ntfy server.',
+    destinationField: 'server_url',
     fields: [
       {
         key: 'server_url',
@@ -143,6 +150,7 @@ export const notificationProviders: readonly ProviderDescriptor[] = [
     type: 'gotify',
     label: 'Gotify',
     description: 'Messages delivered to a self-hosted Gotify server.',
+    destinationField: 'server_url',
     fields: [
       {
         key: 'server_url',
@@ -248,6 +256,7 @@ export const notificationProviders: readonly ProviderDescriptor[] = [
     type: 'apprise',
     label: 'Apprise',
     description: 'Fan out to any service supported by an Apprise API server.',
+    destinationField: 'server_url',
     fields: [
       {
         key: 'server_url',

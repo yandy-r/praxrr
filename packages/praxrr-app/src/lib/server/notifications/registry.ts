@@ -6,7 +6,11 @@
  * `#shared/notifications/providers.ts`.
  */
 
-import { getProviderDescriptor, type NotificationProviderType } from '#shared/notifications/providers.ts';
+import {
+  getProviderDescriptor,
+  type NotificationProviderType,
+  type ProviderDescriptor,
+} from '#shared/notifications/providers.ts';
 import type { Notifier } from './base/Notifier.ts';
 import { discordProvider } from './notifiers/discord/provider.ts';
 import { webhookProvider } from './notifiers/webhook/provider.ts';
@@ -52,10 +56,56 @@ export function getProvider(type: string): ProviderDefinition | undefined {
   return Object.hasOwn(providers, type) ? providers[type as NotificationProviderType] : undefined;
 }
 
+/** Normalized origin of a destination URL; falls back to the trimmed, lowercased text if unparsable. */
+function destinationOrigin(value: unknown): string {
+  const text = typeof value === 'string' ? value.trim() : '';
+  try {
+    return new URL(text).origin.toLowerCase();
+  } catch {
+    return text.toLowerCase();
+  }
+}
+
+/**
+ * When an edit moves the provider's destination to a different origin, list the labels of secret
+ * fields that were left blank and would otherwise carry their stored value to the new host.
+ */
+function secretsKeptAcrossDestinationChange(
+  descriptor: ProviderDescriptor,
+  form: FormData,
+  input: ProviderFormInput,
+  existingConfig: Record<string, unknown>
+): string[] {
+  const destinationKey = descriptor.destinationField;
+  const destination = descriptor.fields.find((field) => field.key === destinationKey);
+  if (!destination) {
+    return [];
+  }
+
+  const fallback = typeof destination.defaultValue === 'string' ? destination.defaultValue : '';
+  const before = destinationOrigin(existingConfig[destination.key] || fallback);
+  const after = destinationOrigin(input[destination.key] || fallback);
+  if (before === after) {
+    return [];
+  }
+
+  return descriptor.fields
+    .filter((field) => field.secret && field.key !== destination.key)
+    .filter((field) => {
+      const raw = form.get(field.key);
+      const typed = typeof raw === 'string' && raw.trim() !== '';
+      const stored = existingConfig[field.key];
+      return !typed && typeof stored === 'string' && stored !== '' && input[field.key] === stored;
+    })
+    .map((field) => field.label);
+}
+
 /**
  * Read a provider's descriptor fields from submitted form data and validate them.
  * Blank secret fields keep the value from `existingConfig` (edit flow), unless the field is
  * optional and `<key>__clear=on` was submitted, in which case the stored value is dropped.
+ * If the edit changes the origin of the provider's destination URL, blank secrets are rejected
+ * instead, so a stored credential is never sent to a new host without being re-entered.
  */
 export function parseProviderForm(
   type: string,
@@ -79,6 +129,18 @@ export function parseProviderForm(
     const existing = existingConfig?.[field.key];
     const cleared = field.secret && !field.required && form.get(`${field.key}__clear`) === 'on';
     input[field.key] = value === '' && field.secret && !cleared && typeof existing === 'string' ? existing : value;
+  }
+
+  if (existingConfig) {
+    const mustReenter = secretsKeptAcrossDestinationChange(descriptor, form, input, existingConfig);
+    if (mustReenter.length > 0) {
+      const destinationLabel =
+        descriptor.fields.find((field) => field.key === descriptor.destinationField)?.label ?? 'Destination';
+      return {
+        ok: false,
+        error: `${destinationLabel} points to a different host. Re-enter ${mustReenter.join(', ')} (or clear optional ones) so stored credentials are not sent to the new host.`,
+      };
+    }
   }
 
   return provider.validate(input);

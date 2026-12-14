@@ -61,7 +61,8 @@ export const actions: Actions = {
       return fail(400, { error: 'A service with this name already exists' });
     }
 
-    // Service type cannot be changed; blank secret fields keep their stored values.
+    // Service type cannot be changed; blank secret fields keep their stored values unless the
+    // destination URL moved to a new host, in which case they must be re-entered.
     const parsed = parseProviderForm(service.service_type, formData, JSON.parse(service.config));
     if (!parsed.ok) {
       return fail(400, { error: parsed.error });
