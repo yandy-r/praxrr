@@ -362,18 +362,4 @@ export class MediaManagementSyncer extends MediaManagementQualityWriteSyncer {
 
     return result;
   }
-
-  protected async fetchFromPcd(): Promise<unknown[]> {
-    return [];
-  }
-
-  protected transformToArr(_pcdData: unknown[]): unknown[] {
-    void _pcdData;
-    return [];
-  }
-
-  protected async pushToArr(_arrData: unknown[]): Promise<void> {
-    void _arrData;
-    // Not used
-  }
 }

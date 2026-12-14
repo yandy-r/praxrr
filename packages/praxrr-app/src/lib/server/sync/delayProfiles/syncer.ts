@@ -485,15 +485,4 @@ export class DelayProfileSyncer extends BaseSyncer {
 
     return context;
   }
-
-  // Base class abstract methods - not used since we override sync()
-  protected async fetchFromPcd(): Promise<unknown[]> {
-    return [];
-  }
-
-  protected transformToArr(_pcdData: unknown[]): unknown[] {
-    return [];
-  }
-
-  protected async pushToArr(_arrData: unknown[]): Promise<void> {}
 }
