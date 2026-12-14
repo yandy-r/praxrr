@@ -22,7 +22,7 @@ import (
 const (
 	wantModulePath      = "github.com/yandy-r/praxrr/packages/praxrr-parser"
 	wantLanguageVersion = "1.25.0"
-	wantToolchain       = "go1.26.11"
+	wantToolchain       = "go1.26.12"
 	wantRegexp2Version  = "v2.14.0"
 	wantCorpusRecords   = 114
 )

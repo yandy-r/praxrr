@@ -13,7 +13,7 @@ Praxrr manages quality profiles, custom formats, and release profiles for Radarr
   `deno compile`), Svelte 5
 - **Database:** SQLite (app DB via Kysely) + in-memory SQLite (PCD cache)
 - **UI:** Tailwind CSS v4
-- **Parser:** Go microservice (Go 1.26.11 toolchain, optional for CF/profile testing)
+- **Parser:** Go microservice (Go 1.26.12 toolchain, optional for CF/profile testing)
 - **SCM:** Git (PCD repos + export flow)
 
 ## Commands
