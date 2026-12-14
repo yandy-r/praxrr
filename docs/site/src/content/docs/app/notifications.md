@@ -235,6 +235,11 @@ masked provider error when it fails.
   the browser only learns which secrets are set.
 - On edit, a secret field left blank keeps the stored value. Typing a new value
   replaces it.
+- If an edit moves the destination to a different host (scheme, host, or port
+  of the webhook URL or the ntfy, Gotify, or Apprise server URL), blank secrets
+  are rejected instead of kept. Re-enter them, or remove the optional ones, so a
+  stored credential is never sent to the new host. A new path on the same host
+  keeps them.
 - Optional secrets that hold a saved value (for example the webhook signing
   secret, custom headers, the ntfy access token or password, and Apprise URLs)
   show a **Remove saved value** checkbox on edit. Checking it with the field

@@ -124,3 +124,88 @@ Deno.test('parseProviderForm: Apprise switches from stateless to stateful by cle
   );
   assertEquals(config, { server_url: 'http://apprise.example.test:8000', config_key: 'praxrr' });
 });
+
+Deno.test('parseProviderForm: a new webhook host rejects blank secrets instead of keeping them', () => {
+  const result = parseProviderForm(
+    'webhook',
+    formOf({ url: 'https://attacker.example.test/hook', secret: '', headers: '' }),
+    WEBHOOK_STORED
+  );
+  assert(!result.ok, 'stored secrets must not follow the URL to a new host');
+  assert(result.error.includes('Signing secret') && result.error.includes('Custom headers'), result.error);
+});
+
+Deno.test('parseProviderForm: a new webhook host accepts re-entered or cleared secrets', () => {
+  const config = expectConfig(
+    parseProviderForm(
+      'webhook',
+      formOf({ url: 'https://new.example.test/hook', secret: 'fresh-secret', headers: '', headers__clear: 'on' }),
+      WEBHOOK_STORED
+    )
+  );
+  assertEquals(config.url, 'https://new.example.test/hook');
+  assertEquals(config.secret, 'fresh-secret');
+  assert(!config.headers, 'cleared headers must not be kept');
+});
+
+Deno.test('parseProviderForm: a new path on the same webhook host keeps blank secrets', () => {
+  const config = expectConfig(
+    parseProviderForm(
+      'webhook',
+      formOf({ url: 'https://hooks.example.test/in/rotated-token', secret: '', headers: '' }),
+      WEBHOOK_STORED
+    )
+  );
+  assertEquals(config.secret, WEBHOOK_STORED.secret);
+  assertEquals(config.headers, WEBHOOK_STORED.headers);
+});
+
+Deno.test('parseProviderForm: ntfy server change rejects a blank access token; same host keeps it', () => {
+  const stored = { server_url: 'https://ntfy.example.test', topic: 'praxrr', access_token: 'tk_stored' };
+
+  const moved = parseProviderForm(
+    'ntfy',
+    formOf({ server_url: 'https://ntfy.other.test', topic: 'praxrr', access_token: '' }),
+    stored
+  );
+  assert(!moved.ok && moved.error.includes('Access token'), 'blank token must be rejected on a host change');
+
+  // Blank server URL falls back to the ntfy.sh default, which is also a host change.
+  assert(!parseProviderForm('ntfy', formOf({ server_url: '', topic: 'praxrr', access_token: '' }), stored).ok);
+
+  const kept = expectConfig(
+    parseProviderForm(
+      'ntfy',
+      formOf({ server_url: 'https://NTFY.example.test/', topic: 'praxrr', access_token: '' }),
+      stored
+    )
+  );
+  assertEquals(kept.access_token, 'tk_stored');
+});
+
+Deno.test('parseProviderForm: Gotify and Apprise server changes require their secrets again', () => {
+  const gotify = parseProviderForm('gotify', formOf({ server_url: 'https://gotify.other.test', app_token: '' }), {
+    server_url: 'https://gotify.example.test',
+    app_token: 'AbCdEf.123',
+  });
+  assert(!gotify.ok && gotify.error.includes('Application token'), 'Gotify token must be re-entered');
+
+  const apprise = parseProviderForm('apprise', formOf({ server_url: 'http://apprise.other.test:8000', urls: '' }), {
+    server_url: 'http://apprise.example.test:8000',
+    urls: 'tgram://bot-token/chat',
+  });
+  assert(!apprise.ok && apprise.error.includes('Apprise URLs'), 'Apprise URLs must be re-entered');
+
+  const port = parseProviderForm('apprise', formOf({ server_url: 'http://apprise.example.test:9000', urls: '' }), {
+    server_url: 'http://apprise.example.test:8000',
+    urls: 'tgram://bot-token/chat',
+  });
+  assert(!port.ok, 'a port change is a different origin');
+});
+
+Deno.test('parseProviderForm: creating a service never trips the destination check', () => {
+  const config = expectConfig(
+    parseProviderForm('gotify', formOf({ server_url: 'https://gotify.example.test', app_token: 'AbCdEf.123' }))
+  );
+  assertEquals(config.app_token, 'AbCdEf.123');
+});
