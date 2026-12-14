@@ -59,6 +59,8 @@
     "check:client": "cd packages/praxrr-app && npx svelte-check --tsconfig ../../tsconfig.json",
     "compat:check": "deno run -A scripts/compat-check.ts",
     "test": "deno run -A scripts/test.ts",
+    "test:coverage": "deno run -A scripts/test.ts --coverage",
+    "coverage:check": "deno run --allow-read --allow-write --allow-run --allow-env scripts/coverage-check.ts",
     "test:watch": "APP_BASE_PATH=$PWD/dist/test deno test packages/praxrr-app/src/tests --allow-read --allow-write --allow-env --watch",
     "generate:api-types": "npx openapi-typescript docs/api/v1/openapi.yaml -o packages/praxrr-app/src/lib/api/v1.d.ts",
     "generate:pcd-types": "deno run -A scripts/generate-pcd-types.ts",

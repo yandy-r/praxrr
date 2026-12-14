@@ -52,6 +52,8 @@ deno task test             # Run all unit tests
 deno task test filters     # Run specific test by alias
 deno task test upgrades    # Run test directory by alias
 deno task test:watch       # Watch mode
+deno task test:coverage    # All unit tests with coverage (dist/coverage/raw)
+deno task coverage:check   # LCOV report + per-directory floors (scripts/coverage-floors.json)
 deno task test:e2e         # Playwright e2e tests (requires running server)
 deno task test:e2e:headed  # E2e with browser visible
 deno task test:e2e:reset   # Reset e2e test state
@@ -61,6 +63,12 @@ deno task test:e2e:reset   # Reset e2e test state
 `upgrades`, `jobs`, `resolvedConfig`, `security-posture`); the table is the source of truth. An unknown target is
 used as a file or directory path, so `deno task test packages/praxrr-app/src/tests/pcd/graph` also works. Add an
 alias only for a cross-directory group you run often.
+
+CI runs `test:coverage` then `coverage:check`, which fails when a path drops below its line-coverage floor in
+`scripts/coverage-floors.json`. Floors only ratchet upward: after raising coverage, run
+`deno task coverage:check --update` and commit the new floors; never lower a floor to make CI pass.
+`src/tests/db/migrationHarness.test.ts` applies every migration from zero (empty and seeded) and checks schema
+invariants, so a new migration must be registered in `loadMigrations()` with a version matching its filename.
 
 Shared test helpers live in `packages/praxrr-app/src/tests/helpers/` (in-memory PCD cache fixture, no-op logger, linkedom DOM for client utilities,
 Arr instance and job records) and Playwright helpers in `packages/praxrr-app/src/tests/e2e/helpers/` (auth, quality
