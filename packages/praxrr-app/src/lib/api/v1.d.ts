@@ -691,6 +691,37 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/arr/adopt': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * List or adopt Arr entities created before the ownership ledger
+     * @description Adds existing Arr entities to the ownership ledger so they can be pruned later. Nothing is
+     *     written to the Arr instance.
+     *
+     *     Two actions are supported via the `action` field in the request body:
+     *     - `scan`: Lists candidates with the source each one comes from. A candidate is a live entity
+     *       whose exact name, including its namespace suffix, is expected by the current sync
+     *       selections and that the ledger does not hold. Entities without a namespace suffix are
+     *       never listed.
+     *     - `execute`: Re-scans server-side and adopts only the requested items whose `entityType`,
+     *       `id` and `name` all match a current candidate. Others are returned in `skipped`.
+     *
+     *     Covers custom formats and quality profiles, plus metadata profiles on Lidarr.
+     */
+    post: operations['arrAdopt'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/trash-guide/sources/{id}/entities/{trashId}': {
     parameters: {
       query?: never;
@@ -2924,7 +2955,8 @@ export interface components {
        * @description Stable machine-readable code present on 5xx responses; `error` is a fixed user-safe message, raw detail is logged server-side only
        * @enum {string}
        */
-      code?: 'cleanup_failed' | 'library_fetch_failed' | 'episodes_fetch_failed' | 'releases_fetch_failed';
+      code?:
+        'cleanup_failed' | 'adopt_failed' | 'library_fetch_failed' | 'episodes_fetch_failed' | 'releases_fetch_failed';
     };
     RadarrLibraryItem: {
       /** @description Radarr movie ID */
@@ -3187,6 +3219,65 @@ export interface components {
       skippedQualityProfiles: components['schemas']['SkippedItem'][];
       /** @description Custom formats that were not deleted (no longer stale at execute time, or the delete failed) */
       failedCustomFormats: components['schemas']['SkippedItem'][];
+    };
+    AdoptItem: {
+      /**
+       * @description Arr entity type; `metadataProfile` exists only on Lidarr
+       * @enum {string}
+       */
+      entityType: 'customFormat' | 'qualityProfile' | 'metadataProfile';
+      /** @description Arr entity ID */
+      id: number;
+      /** @description Full name including namespace suffix */
+      name: string;
+    };
+    AdoptCandidate: {
+      /**
+       * @description Arr entity type; `metadataProfile` exists only on Lidarr
+       * @enum {string}
+       */
+      entityType: 'customFormat' | 'qualityProfile' | 'metadataProfile';
+      /** @description Arr entity ID */
+      id: number;
+      /** @description Full name including namespace suffix */
+      name: string;
+      /** @description Name in the linked source, without the namespace suffix */
+      strippedName: string;
+      /**
+       * @description Whether the entity comes from a PCD database or a TRaSH Guide source
+       * @enum {string}
+       */
+      sourceKind: 'pcd' | 'trash';
+      /** @description PCD database id or TRaSH source id, depending on `sourceKind` */
+      databaseId: number;
+      /** @description Display name of the linked database or TRaSH source */
+      sourceName: string;
+    };
+    AdoptScanRequest: {
+      /** @description Arr instance ID */
+      instanceId: number;
+      /** @enum {string} */
+      action: 'scan';
+    };
+    AdoptExecuteRequest: {
+      /** @description Arr instance ID */
+      instanceId: number;
+      /** @enum {string} */
+      action: 'execute';
+      /** @description Candidates the user chose to adopt */
+      items: components['schemas']['AdoptItem'][];
+    };
+    AdoptScanResult: {
+      candidates: components['schemas']['AdoptCandidate'][];
+    };
+    AdoptResult: {
+      /** @description Entities now recorded in the ownership ledger */
+      adopted: components['schemas']['AdoptCandidate'][];
+      skipped: {
+        item: components['schemas']['AdoptItem'];
+        /** @description Fixed reason, currently always "No longer a candidate; not adopted" */
+        reason: string;
+      }[];
     };
     SyncPreviewCreateRequest: {
       /** @description Arr instance ID to preview */
@@ -8955,6 +9046,57 @@ export interface operations {
         };
       };
       /** @description Failed to perform cleanup (fixed message with code `cleanup_failed`; raw error logged server-side) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  arrAdopt: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdoptScanRequest'] | components['schemas']['AdoptExecuteRequest'];
+      };
+    };
+    responses: {
+      /** @description Candidates (scan) or adoption result (execute) */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdoptScanResult'] | components['schemas']['AdoptResult'];
+        };
+      };
+      /** @description Invalid request (malformed JSON or non-object body, missing instanceId, invalid action, or missing/malformed items for execute) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Instance not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Failed to scan or adopt (fixed message with code `adopt_failed`; raw error logged server-side) */
       500: {
         headers: {
           [name: string]: unknown;

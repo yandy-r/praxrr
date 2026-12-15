@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Save, Trash2, Eraser } from 'lucide-svelte';
+  import { Save, Trash2, Eraser, Link } from 'lucide-svelte';
   import Button from '#ui/button/Button.svelte';
   import StickyCard from '#ui/card/StickyCard.svelte';
 
@@ -12,6 +12,7 @@
   export let canSubmit: boolean;
   export let onDelete: () => void;
   export let onCleanup: () => void;
+  export let onAdopt: () => void;
   export let onSave: () => void;
 </script>
 
@@ -35,6 +36,13 @@
         iconColor="text-amber-600 dark:text-amber-400"
         disabled={saving || deleting}
         on:click={onCleanup}
+      />
+      <Button
+        text="Adopt"
+        icon={Link}
+        iconColor="text-emerald-600 dark:text-emerald-400"
+        disabled={saving || deleting}
+        on:click={onAdopt}
       />
     {/if}
     <Button

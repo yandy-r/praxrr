@@ -337,6 +337,8 @@ paths:
     $ref: './paths/arr.yaml#/releases'
   /arr/cleanup:
     $ref: './paths/arr.yaml#/cleanup'
+  /arr/adopt:
+    $ref: './paths/arr.yaml#/adopt'
   /trash-guide/sources/{id}/entities/{trashId}:
     get:
       operationId: getTrashGuideSourceEntity
@@ -964,6 +966,19 @@ components:
       $ref: './schemas/arr.yaml#/CleanupScanResult'
     CleanupDeleteResult:
       $ref: './schemas/arr.yaml#/CleanupDeleteResult'
+    # Arr - Adopt
+    AdoptItem:
+      $ref: './schemas/arr.yaml#/AdoptItem'
+    AdoptCandidate:
+      $ref: './schemas/arr.yaml#/AdoptCandidate'
+    AdoptScanRequest:
+      $ref: './schemas/arr.yaml#/AdoptScanRequest'
+    AdoptExecuteRequest:
+      $ref: './schemas/arr.yaml#/AdoptExecuteRequest'
+    AdoptScanResult:
+      $ref: './schemas/arr.yaml#/AdoptScanResult'
+    AdoptResult:
+      $ref: './schemas/arr.yaml#/AdoptResult'
     # Sync - Preview
     SyncPreviewCreateRequest:
       $ref: './schemas/sync.yaml#/SyncPreviewCreateRequest'

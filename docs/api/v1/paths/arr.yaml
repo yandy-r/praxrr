@@ -290,6 +290,63 @@ cleanup:
             schema:
               $ref: '../schemas/arr.yaml#/ErrorResponse'
 
+adopt:
+  post:
+    operationId: arrAdopt
+    summary: List or adopt Arr entities created before the ownership ledger
+    description: |
+      Adds existing Arr entities to the ownership ledger so they can be pruned later. Nothing is
+      written to the Arr instance.
+
+      Two actions are supported via the `action` field in the request body:
+      - `scan`: Lists candidates with the source each one comes from. A candidate is a live entity
+        whose exact name, including its namespace suffix, is expected by the current sync
+        selections and that the ledger does not hold. Entities without a namespace suffix are
+        never listed.
+      - `execute`: Re-scans server-side and adopts only the requested items whose `entityType`,
+        `id` and `name` all match a current candidate. Others are returned in `skipped`.
+
+      Covers custom formats and quality profiles, plus metadata profiles on Lidarr.
+    tags:
+      - Arr
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '../schemas/arr.yaml#/AdoptScanRequest'
+              - $ref: '../schemas/arr.yaml#/AdoptExecuteRequest'
+    responses:
+      '200':
+        description: Candidates (scan) or adoption result (execute)
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '../schemas/arr.yaml#/AdoptScanResult'
+                - $ref: '../schemas/arr.yaml#/AdoptResult'
+      '400':
+        description: >-
+          Invalid request (malformed JSON or non-object body, missing instanceId, invalid action,
+          or missing/malformed items for execute)
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '404':
+        description: Instance not found
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '500':
+        description: Failed to scan or adopt (fixed message with code `adopt_failed`; raw error logged server-side)
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+
 test:
   post:
     operationId: testArrConnection

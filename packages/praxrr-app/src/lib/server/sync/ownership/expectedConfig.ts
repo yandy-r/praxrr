@@ -20,14 +20,30 @@ import { getCache } from '#pcd/index.ts';
 import { getReferencedCustomFormatNames } from '../qualityProfiles/transformer.ts';
 import { resolveTrashSourceProfiles } from '../trashSourceProfiles.ts';
 import type { SyncArrType } from '../mappings.ts';
+import type { ManagedSourceKind } from '#db/queries/arrManagedEntities.ts';
 import { logger } from '#logger/logger.ts';
 
 /** Same source label as cleanup.ts so moved warnings stay byte-identical. */
 const SOURCE = 'Cleanup';
 
+/** Which linked source an expected name comes from. */
+export interface ExpectedProvenance {
+  readonly sourceKind: ManagedSourceKind;
+  /** Positive PCD database id or TRaSH source id. */
+  readonly databaseId: number;
+  /** Name in the source, without the namespace suffix. */
+  readonly pcdName: string;
+}
+
 interface ExpectedArrConfig {
   expectedQPNames: Set<string>;
   expectedCFNames: Set<string>;
+  /**
+   * Provenance by suffixed name, only for names confirmed in their source. A selected profile whose
+   * PCD cache or row is missing is in `expectedQPNames` but not here.
+   */
+  qualityProfileProvenance: Map<string, ExpectedProvenance>;
+  customFormatProvenance: Map<string, ExpectedProvenance>;
   isKept(name: string): boolean;
   /** PCD selections included in the cleanup "Scan complete" log. */
   expectedProfiles: { profileName: string; databaseId: number; namespaceIndex: number }[];
@@ -53,6 +69,8 @@ export async function resolveExpectedArrConfig(
   const { selections } = arrSyncQueries.getQualityProfilesSync(instanceId);
   const expectedQPNames = new Set<string>();
   const expectedCFNames = new Set<string>();
+  const qualityProfileProvenance = new Map<string, ExpectedProvenance>();
+  const customFormatProvenance = new Map<string, ExpectedProvenance>();
   const expectedProfiles: { profileName: string; databaseId: number; namespaceIndex: number }[] = [];
   // Exact trailing suffix runs whose items must all be kept: a selected DB whose cache is
   // unavailable, or a TRaSH source with a selected profile that no longer resolves.
@@ -91,9 +109,12 @@ export async function resolveExpectedArrConfig(
       });
       continue;
     }
+    const pcdSource = { sourceKind: 'pcd', databaseId: sel.databaseId } as const;
+    qualityProfileProvenance.set(sel.profileName + suffix, { ...pcdSource, pcdName: sel.profileName });
     const cfNames = await getReferencedCustomFormatNames(cache, sel.profileName, instanceType);
     for (const name of cfNames) {
       expectedCFNames.add(name + suffix);
+      customFormatProvenance.set(name + suffix, { ...pcdSource, pcdName: name });
     }
   }
 
@@ -162,15 +183,19 @@ export async function resolveExpectedArrConfig(
       });
     }
 
+    const trashSource = { sourceKind: 'trash', databaseId: resolution.source.id } as const;
     for (const profileName of resolution.resolvedProfileNames) {
       const portable = resolution.portableProfilesByName.get(profileName);
       if (!portable) continue;
 
       expectedQPNames.add(profileName + trashSuffix);
+      qualityProfileProvenance.set(profileName + trashSuffix, { ...trashSource, pcdName: profileName });
 
       for (const score of portable.customFormatScores) {
         if (score.arrType === instanceType || score.arrType === 'all') {
-          expectedCFNames.add(score.customFormatName + trashSuffix);
+          const arrName = score.customFormatName + trashSuffix;
+          expectedCFNames.add(arrName);
+          customFormatProvenance.set(arrName, { ...trashSource, pcdName: score.customFormatName });
         }
       }
     }
@@ -192,6 +217,8 @@ export async function resolveExpectedArrConfig(
   return {
     expectedQPNames,
     expectedCFNames,
+    qualityProfileProvenance,
+    customFormatProvenance,
     isKept,
     expectedProfiles,
     keptNamespaces: keepSuffixes.size,

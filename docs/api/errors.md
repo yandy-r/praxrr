@@ -80,7 +80,7 @@ Metadata profile guard failure:
 
 ## Arr failures
 
-Library, episode, release, and cleanup `500` responses use a fixed `error` string and a
+Library, episode, release, cleanup, and adopt `500` responses use a fixed `error` string and a
 `code`. They do not include the Arr response body.
 
 | Route                              | `code`                  | `error`                                                               |
@@ -89,6 +89,7 @@ Library, episode, release, and cleanup `500` responses use a fixed `error` strin
 | `GET /api/v1/arr/library/episodes` | `episodes_fetch_failed` | `Failed to fetch episode details. Check the server logs for details.` |
 | `GET /api/v1/arr/releases`         | `releases_fetch_failed` | `Failed to fetch releases. Check the server logs for details.`        |
 | `POST /api/v1/arr/cleanup`         | `cleanup_failed`        | `Cleanup failed. Check the server logs for details.`                  |
+| `POST /api/v1/arr/adopt`           | `adopt_failed`          | `Adoption failed. Check the server logs for details.`                 |
 
 Cleanup item reasons are a closed set. Examples: `Profile is assigned to media`,
 `No longer stale; not deleted`, `The Arr instance rejected the request (HTTP 400).`,

@@ -37,6 +37,7 @@ This page is a reader-oriented companion to `docs/api/v1/openapi.yaml`.
 | GET    | `/arr/library/episodes`                                  | Sonarr-only series episode details       |
 | GET    | `/arr/releases`                                          | Interactive release search               |
 | POST   | `/arr/cleanup`                                           | Scan/execute stale config cleanup        |
+| POST   | `/arr/adopt`                                             | List/adopt pre-ledger Arr entities       |
 | GET    | `/pcd/export`                                            | Export portable entity or bundle         |
 | POST   | `/pcd/import`                                            | Import portable entity or bundle         |
 | GET    | `/pcd/{databaseId}/lidarr-metadata-profiles`             | List metadata profiles                   |
@@ -728,6 +729,21 @@ curl -sS \
   ]
 }
 ```
+
+### `POST /arr/adopt`
+
+Adds entities that Praxrr created before the ownership ledger existed to the
+ledger. It never writes to the Arr instance.
+
+- Scan: `{ "instanceId": 1, "action": "scan" }` returns `candidates`, each with
+  its `sourceKind`, `databaseId`, and `sourceName`.
+- Execute: `{ "instanceId": 1, "action": "execute", "items": [{ "entityType": "customFormat", "id": 14, "name": "..." }] }`
+  returns `adopted` and `skipped`.
+
+Send each `name` exactly as the scan returned it: it ends in invisible namespace
+characters. Execute scans the instance again and adopts an item only when its
+`entityType`, `id`, and `name` still match a candidate. API tokens need the
+`admin` scope.
 
 ### `POST /arr/cleanup`
 

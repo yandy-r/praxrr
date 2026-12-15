@@ -99,10 +99,26 @@ Praxrr keeps an **ownership ledger** per instance. A row is written only when a 
 merely refreshes the existing row — it never adopts an entity Praxrr did not create.
 Anything you made by hand in Arr is never recorded and never pruned.
 
-The ledger starts empty and there is **no backfill**: custom formats and profiles
-that already existed in Arr before this feature (or before you connected the
-instance) stay _unmanaged_ forever. To find and remove those, use the instance's
-**Cleanup** tool with **Include unmanaged items** turned on.
+The ledger starts empty and there is **no automatic backfill**: custom formats and
+profiles that already existed in Arr before this feature (or before you connected the
+instance) stay _unmanaged_ until you adopt them.
+
+### Adopting entities synced earlier
+
+Open **Arr → {instance} → Settings** and choose **Adopt**. Praxrr lists the custom
+formats, quality profiles, and Lidarr metadata profiles that:
+
+- carry the invisible suffix Praxrr adds to the names it syncs,
+- match a name your current sync selections expect, and
+- are not in the ledger yet.
+
+Each item shows the database or TRaSH source it comes from. Nothing is selected for you.
+Adopting changes nothing in Arr; it only marks the items you pick as Praxrr-managed, so
+they can be pruned or cleaned up once you stop syncing them. Entities you made by hand
+have no suffix and are never offered.
+
+Adopt before you deselect a profile. Items your selections no longer expect are not
+offered; remove those with the **Cleanup** tool and **Include unmanaged items** turned on.
 
 ### Enabling pruning
 

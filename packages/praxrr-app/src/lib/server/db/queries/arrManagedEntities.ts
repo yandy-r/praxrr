@@ -28,7 +28,10 @@ const managedEntitySelect = `
     FROM arr_managed_entities`;
 
 export const arrManagedEntitiesQueries = {
-  /** Only confirmed creates may establish ownership. Preserve the first creation timestamp. */
+  /**
+   * Only a confirmed create or an explicit user adoption may establish ownership. Preserve the first
+   * recorded timestamp.
+   */
   recordCreated(row: Omit<ArrManagedEntity, 'firstSyncedAt' | 'lastSyncedAt'> & { at: string }): void {
     db.execute(
       `INSERT INTO arr_managed_entities

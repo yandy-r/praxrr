@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { enhance } from '$app/forms';
+  import AdoptModal from './AdoptModal.svelte';
   import CleanupModal from './CleanupModal.svelte';
   import InstanceFormHeader from './InstanceFormHeader.svelte';
   import InstanceTypeField from './InstanceTypeField.svelte';
@@ -95,6 +96,7 @@
   let deleting = false;
   let showDeleteModal = false;
   let showCleanupModal = false;
+  let showAdoptModal = false;
   let activeRevealedApiKey = '';
   let revealSubmitButton: HTMLButtonElement | null = null;
   let revealInProgress = false;
@@ -338,6 +340,7 @@
     {canSubmit}
     onDelete={() => (showDeleteModal = true)}
     onCleanup={() => (showCleanupModal = true)}
+    onAdopt={() => (showAdoptModal = true)}
     onSave={handleSave}
   />
 
@@ -471,7 +474,8 @@
 
 <DirtyModal />
 
-<!-- Cleanup Modal (edit mode only) -->
+<!-- Cleanup and Adopt Modals (edit mode only) -->
 {#if mode === 'edit' && instance}
   <CleanupModal bind:open={showCleanupModal} instanceId={instance.id} />
+  <AdoptModal bind:open={showAdoptModal} instanceId={instance.id} />
 {/if}
