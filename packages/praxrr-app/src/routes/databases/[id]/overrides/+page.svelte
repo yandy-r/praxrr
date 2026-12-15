@@ -15,18 +15,10 @@
   import type { components } from '#api/v1.d.ts';
   import type { Column } from '#ui/table/types.ts';
   import type { PageData } from './$types';
-  import {
-    ENTITY_TYPE_LABELS,
-    KIND_META,
-    entityKey,
-    arrVariant,
-    formatWhen,
-    lastChange,
-    type OverrideEntity,
-    type EntityRef,
-    type RevertTarget,
-  } from './overridesDisplay.ts';
-  import RevertOverridesModal from './components/RevertOverridesModal.svelte';
+  import { ENTITY_TYPE_LABELS, entityKey, type EntityRef, type RevertTarget } from '#ui/overrides/overrideTarget.ts';
+  import { revertedMessage, revertOverrides } from '#lib/client/overrides/api.ts';
+  import RevertOverridesModal from '#ui/overrides/RevertOverridesModal.svelte';
+  import { KIND_META, arrVariant, formatWhen, lastChange, type OverrideEntity } from './overridesDisplay.ts';
   import UndoLastChangeModal from './components/UndoLastChangeModal.svelte';
 
   type ErrorResponse = components['schemas']['PcdOverrideErrorResponse'];
@@ -114,53 +106,24 @@
     revertTarget = null;
   }
 
-  function revertUrl(entity: EntityRef): string {
-    const query = entity.arrType ? `?arrType=${encodeURIComponent(entity.arrType)}` : '';
-    return (
-      `/api/v1/pcd/${data.databaseId}/overrides/${entity.entityType}/` +
-      `${encodeURIComponent(entity.name)}/revert${query}`
-    );
-  }
-
   async function executeRevert(target: RevertTarget) {
     reverting = true;
     try {
-      const body: components['schemas']['PcdOverrideRevertRequest'] = {
-        cascadeGroup: target.cascadeGroup,
-      };
-      if (target.opIds) body.opIds = target.opIds;
-      const response = await fetch(revertUrl(target.entity), {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      if (!response.ok) {
-        const err = (await response.json().catch(() => null)) as ErrorResponse | null;
-        if (response.status === 409 && err?.reason === 'group_dependency') {
-          groupEntities = err.entities ?? [];
-          revertTarget = { ...target, cascadeGroup: true };
-          alertStore.add(
-            'warning',
-            err.error ?? 'These operations are grouped with other entities. Revert the group together to continue.'
-          );
-          return;
-        }
-        const message = err?.error ?? `Failed to revert (HTTP ${response.status})`;
-        const blockingOps = err?.blockingOpIds?.length
-          ? ` Blocking operation IDs: ${err.blockingOpIds.join(', ')}.`
-          : '';
-        alertStore.add('error', `${message}${blockingOps}`);
-        revertTarget = null;
-        if (response.status === 404 || response.status === 409) await invalidateAll();
+      const outcome = await revertOverrides(data.databaseId, target);
+      if (outcome.type === 'group') {
+        groupEntities = outcome.entities;
+        revertTarget = { ...target, cascadeGroup: true };
+        alertStore.add('warning', outcome.message);
         return;
       }
-      const result = (await response.json()) as components['schemas']['PcdOverrideRevertResult'];
-      selectedOps = { ...selectedOps, [entityKey(target.entity)]: [] };
       revertTarget = null;
-      alertStore.add(
-        'success',
-        `Reverted ${result.revertedOpIds.length} operation${result.revertedOpIds.length === 1 ? '' : 's'} for "${target.entity.name}"`
-      );
+      if (outcome.type === 'rejected') {
+        alertStore.add('error', outcome.message);
+        if (outcome.status === 404 || outcome.status === 409) await invalidateAll();
+        return;
+      }
+      selectedOps = { ...selectedOps, [entityKey(target.entity)]: [] };
+      alertStore.add('success', revertedMessage(target.entity.name, outcome.result));
       await invalidateAll();
     } catch (error) {
       alertStore.add('error', error instanceof Error ? error.message : 'Failed to revert');

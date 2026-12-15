@@ -1,5 +1,5 @@
 import { error, redirect, fail, type Actions, type ServerLoad } from '@sveltejs/kit';
-import { canWriteToBase } from '#pcd/index.ts';
+import { canWriteToBase, getEditPageOverride } from '#pcd/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import {
   getAvailableQualities,
@@ -44,6 +44,12 @@ export const load = (async ({ params, parent }) => {
   return {
     arrType: target.arrType,
     qualityDefinitionsConfig,
+    localOverride: getEditPageOverride(
+      target.databaseId,
+      'qualityDefinitions',
+      target.arrType,
+      qualityDefinitionsConfig.name
+    ),
     availableQualities,
     canWriteToBase: parentData.canWriteToBase,
   };

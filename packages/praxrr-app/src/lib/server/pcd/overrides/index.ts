@@ -15,6 +15,8 @@ export type {
 } from './types.ts';
 export { actionKeyOf, resolveUserOpEntities } from './identity.ts';
 export { buildLocallyModifiedLookup, listLocallyModifiedEntities } from './modified.ts';
+export { getEditPageOverride } from './editPage.ts';
+export type { EditPageOverride } from './editPage.ts';
 export { listOverrides } from './read.ts';
 export { isOverrideRevertError, OverrideRevertError, revertEntityOverrides, undoLastAction } from './revert.ts';
 export type {

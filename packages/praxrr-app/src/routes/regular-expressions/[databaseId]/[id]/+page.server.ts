@@ -1,7 +1,7 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
 import { pcdManager } from '#pcd/index.ts';
-import { canWriteToBase, getImpact } from '#pcd/index.ts';
+import { canWriteToBase, getEditPageOverride, getImpact } from '#pcd/index.ts';
 import { sanitizeBigInts } from '#http/sanitizeBigInts.ts';
 import * as regularExpressionQueries from '#pcd/entities/regularExpressions/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
@@ -61,6 +61,7 @@ export const load: ServerLoad = async ({ params }) => {
     currentDatabase,
     regularExpression,
     impact,
+    localOverride: getEditPageOverride(currentDatabaseId, 'regularExpression', undefined, regularExpression.name),
     canWriteToBase: canWriteToBase(currentDatabaseId),
   };
 };

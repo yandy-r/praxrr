@@ -1,6 +1,6 @@
 import { error, redirect, fail, type Actions, type ServerLoad } from '@sveltejs/kit';
 import type { OperationLayer, PCDCache, WriteResult } from '#pcd/index.ts';
-import { canWriteToBase } from '#pcd/index.ts';
+import { canWriteToBase, getEditPageOverride } from '#pcd/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import {
   getLidarrByName,
@@ -83,6 +83,7 @@ export const load = (async ({ params, parent, locals }) => {
   return {
     arrType: target.arrType,
     mediaSettingsConfig: found.config,
+    localOverride: getEditPageOverride(target.databaseId, 'mediaSettings', target.arrType, found.config.name),
     canWriteToBase: parentData.canWriteToBase,
     mediaSettingsSectionModes,
   };

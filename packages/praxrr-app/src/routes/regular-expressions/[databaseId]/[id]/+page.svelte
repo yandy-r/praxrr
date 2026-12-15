@@ -7,6 +7,18 @@
 
   export let data: PageData;
 
+  $: localOverride = data.localOverride && {
+    ...data.localOverride,
+    afterRevertHref:
+      data.localOverride.upstreamName === null
+        ? `/regular-expressions/${data.currentDatabase.id}`
+        : `/regular-expressions/${data.currentDatabase.id}/${data.regularExpression.id}`,
+  };
+
+  // The form reads its data on mount only, so a revert remounts it.
+  let revision = 0;
+  const handleReverted = () => (revision += 1);
+
   $: initialData = {
     name: data.regularExpression.name,
     tags: data.regularExpression.tags.map((t) => t.name),
@@ -30,17 +42,21 @@
       databaseId={data.currentDatabase.id}
       entityType={'regular_expression'}
       name={data.regularExpression.name}
+      {localOverride}
+      on:reverted={handleReverted}
     />
   </div>
-  <RegularExpressionForm
-    mode="edit"
-    databaseName={data.currentDatabase.name}
-    canWriteToBase={data.canWriteToBase}
-    actionUrl="?/update"
-    {initialData}
-    impact={data.impact}
-    onCancel={handleCancel}
-  />
+  {#key revision}
+    <RegularExpressionForm
+      mode="edit"
+      databaseName={data.currentDatabase.name}
+      canWriteToBase={data.canWriteToBase}
+      actionUrl="?/update"
+      {initialData}
+      impact={data.impact}
+      onCancel={handleCancel}
+    />
+  {/key}
 </div>
 
 <DirtyModal />

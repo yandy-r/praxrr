@@ -7,6 +7,18 @@
 
   export let data: PageData;
 
+  $: localOverride = data.localOverride && {
+    ...data.localOverride,
+    afterRevertHref:
+      data.localOverride.upstreamName === null
+        ? `/delay-profiles/${data.currentDatabase.id}`
+        : `/delay-profiles/${data.currentDatabase.id}/${encodeURIComponent(data.localOverride.upstreamName)}`,
+  };
+
+  // The form reads its data on mount only, so a revert remounts it.
+  let revision = 0;
+  const handleReverted = () => (revision += 1);
+
   $: initialData = {
     name: data.delayProfile.name,
     preferredProtocol: data.delayProfile.preferred_protocol,
@@ -32,16 +44,20 @@
       databaseId={data.currentDatabase.id}
       entityType={'delay_profile'}
       name={data.delayProfile.name}
+      {localOverride}
+      on:reverted={handleReverted}
     />
   </div>
-  <DelayProfileForm
-    mode="edit"
-    databaseName={data.currentDatabase.name}
-    canWriteToBase={data.canWriteToBase}
-    actionUrl="?/update"
-    {initialData}
-    onCancel={handleCancel}
-  />
+  {#key revision}
+    <DelayProfileForm
+      mode="edit"
+      databaseName={data.currentDatabase.name}
+      canWriteToBase={data.canWriteToBase}
+      actionUrl="?/update"
+      {initialData}
+      onCancel={handleCancel}
+    />
+  {/key}
 </div>
 
 <DirtyModal />

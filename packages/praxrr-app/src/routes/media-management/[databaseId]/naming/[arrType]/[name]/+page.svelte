@@ -10,6 +10,18 @@
 
   export let data: PageData;
 
+  $: localOverride = data.localOverride && {
+    ...data.localOverride,
+    afterRevertHref:
+      data.localOverride.upstreamName === null
+        ? `/media-management/${data.currentDatabase.id}/naming`
+        : `/media-management/${data.currentDatabase.id}/naming/${data.naming.arrType}/${encodeURIComponent(data.localOverride.upstreamName)}`,
+  };
+
+  // The form reads its data on mount only, so a revert remounts it.
+  let revision = 0;
+  const handleReverted = () => (revision += 1);
+
   $: naming = data.naming;
 </script>
 
@@ -19,35 +31,39 @@
   databaseId={data.currentDatabase.id}
   entityType={`${naming.arrType}_naming`}
   name={naming.config.name}
+  {localOverride}
+  on:reverted={handleReverted}
 />
 
 <!-- One page serves every Arr and config; remount the form when the target changes so it never keeps the previous config's state. -->
-{#key `${naming.arrType}:${naming.config.name}`}
-  {#if naming.arrType === 'radarr'}
-    <RadarrNamingForm
-      mode="edit"
-      databaseName={data.currentDatabase.name}
-      canWriteToBase={data.canWriteToBase}
-      actionUrl="?/update"
-      initialData={naming.config}
-    />
-  {:else if naming.arrType === 'sonarr'}
-    <SonarrNamingForm
-      mode="edit"
-      databaseName={data.currentDatabase.name}
-      canWriteToBase={data.canWriteToBase}
-      actionUrl="?/update"
-      initialData={naming.config}
-    />
-  {:else}
-    <LidarrNamingForm
-      mode="edit"
-      databaseName={data.currentDatabase.name}
-      canWriteToBase={data.canWriteToBase}
-      actionUrl="?/update"
-      initialData={naming.config}
-    />
-  {/if}
+{#key revision}
+  {#key `${naming.arrType}:${naming.config.name}`}
+    {#if naming.arrType === 'radarr'}
+      <RadarrNamingForm
+        mode="edit"
+        databaseName={data.currentDatabase.name}
+        canWriteToBase={data.canWriteToBase}
+        actionUrl="?/update"
+        initialData={naming.config}
+      />
+    {:else if naming.arrType === 'sonarr'}
+      <SonarrNamingForm
+        mode="edit"
+        databaseName={data.currentDatabase.name}
+        canWriteToBase={data.canWriteToBase}
+        actionUrl="?/update"
+        initialData={naming.config}
+      />
+    {:else}
+      <LidarrNamingForm
+        mode="edit"
+        databaseName={data.currentDatabase.name}
+        canWriteToBase={data.canWriteToBase}
+        actionUrl="?/update"
+        initialData={naming.config}
+      />
+    {/if}
+  {/key}
 {/key}
 
 <DirtyModal />

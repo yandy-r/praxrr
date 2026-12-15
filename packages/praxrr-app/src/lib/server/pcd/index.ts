@@ -121,6 +121,7 @@ export type {
 export {
   actionKeyOf,
   buildLocallyModifiedLookup,
+  getEditPageOverride,
   isOverrideRevertError,
   listLocallyModifiedEntities,
   listOverrides,
@@ -138,6 +139,7 @@ export type {
   UndoResult,
 } from './overrides/index.ts';
 export type {
+  EditPageOverride,
   EntityGroup,
   EntityRef,
   LastAction,
