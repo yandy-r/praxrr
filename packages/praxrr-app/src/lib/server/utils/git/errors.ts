@@ -68,6 +68,7 @@ const NETWORK_FAILURE_PATTERNS = [
   'connection timed out',
   'operation timed out',
   'timed out',
+  'operation too slow',
   'network is unreachable',
   'connection reset',
   'ssl',
