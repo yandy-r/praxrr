@@ -13,6 +13,7 @@ import { restore } from './rollback/restore.ts';
 import type {
   CreateAutoSnapshotInput,
   CreateManualSnapshotInput,
+  CreateOverrideRevertSnapshotInput,
   PcdSnapshotDetail,
   PcdSnapshotFullDetail,
   PcdSnapshotListOptions,
@@ -102,6 +103,28 @@ function isDuplicate(
   return elapsedSeconds <= DEDUP_WINDOW_SECONDS;
 }
 
+/** Apply auto-snapshot retention. Best-effort: failures are logged, never thrown. */
+async function pruneAutoSnapshots(databaseId: number): Promise<void> {
+  try {
+    const pruned = pcdSnapshotQueries.pruneAutoSnapshots(databaseId, MAX_AUTO_SNAPSHOTS, MAX_AUTO_AGE_DAYS);
+    if (pruned > 0) {
+      await logger.debug('Auto snapshots pruned', {
+        source: 'SnapshotService',
+        meta: { databaseId, pruned },
+      });
+    }
+  } catch (error) {
+    await logger.error('Failed to prune auto snapshots', {
+      source: 'SnapshotService',
+      meta: {
+        databaseId,
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      },
+    });
+  }
+}
+
 /**
  * Create an automatic (pre-risk) snapshot.
  *
@@ -145,24 +168,7 @@ async function createAutoSnapshot(input: CreateAutoSnapshotInput): Promise<PcdSn
       },
     });
 
-    try {
-      const pruned = pcdSnapshotQueries.pruneAutoSnapshots(databaseId, MAX_AUTO_SNAPSHOTS, MAX_AUTO_AGE_DAYS);
-      if (pruned > 0) {
-        await logger.debug('Auto snapshots pruned', {
-          source: 'SnapshotService',
-          meta: { databaseId, pruned },
-        });
-      }
-    } catch (pruneError) {
-      await logger.error('Failed to prune auto snapshots', {
-        source: 'SnapshotService',
-        meta: {
-          databaseId,
-          error: pruneError instanceof Error ? pruneError.message : String(pruneError),
-          stack: pruneError instanceof Error ? pruneError.stack : undefined,
-        },
-      });
-    }
+    await pruneAutoSnapshots(databaseId);
 
     return snapshot;
   } catch (error) {
@@ -177,6 +183,31 @@ async function createAutoSnapshot(input: CreateAutoSnapshotInput): Promise<PcdSn
     });
     return null;
   }
+}
+
+/**
+ * Create the snapshot taken before a local override revert or undo.
+ *
+ * Unlike `createAutoSnapshot` it never skips a duplicate and errors propagate, so the caller can
+ * refuse to write without a snapshot. It is still an auto snapshot for retention, but pruning is
+ * left to the caller: a revert that fails deletes its snapshot and must not evict older ones.
+ */
+async function createOverrideRevertSnapshot(input: CreateOverrideRevertSnapshotInput): Promise<PcdSnapshotDetail> {
+  const { databaseId, description } = input;
+
+  const { opsSequenceMaxId, opsCountBase, opsCountUser } = computeOpsMetadata(databaseId);
+  const cacheStateHash = await computeStateHash(databaseId);
+  return pcdSnapshotQueries.create({
+    databaseId,
+    type: 'auto',
+    trigger: 'override_revert',
+    description,
+    opsSequenceMaxId,
+    opsCountBase,
+    opsCountUser,
+    cacheStateHash,
+    publishedOpIds: computePublishedOpIds(databaseId),
+  });
 }
 
 /**
@@ -261,6 +292,8 @@ function deleteSnapshot(snapshotId: number): boolean {
 export const snapshotService = {
   createAutoSnapshot,
   createManualSnapshot,
+  createOverrideRevertSnapshot,
+  pruneAutoSnapshots,
   list,
   getDetail,
   getFullDetail,

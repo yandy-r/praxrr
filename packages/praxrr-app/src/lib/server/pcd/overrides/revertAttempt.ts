@@ -13,6 +13,7 @@ import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { logger } from '#logger/logger.ts';
 import { dropOp } from '../conflicts/overrideUtils.ts';
 import { compile, invalidate, withAutoOverrideSuppressed } from '../database/compiler.ts';
+import { snapshotService } from '../snapshots/service.ts';
 import { listPublishedUserOps, sortedUnique } from './revertHelpers.ts';
 import { OverrideRevertError } from './revertTypes.ts';
 
@@ -25,6 +26,8 @@ export interface AttemptInput {
   reactivateIds: readonly number[];
   previouslyConflictedIds?: ReadonlySet<number>;
   batchId: string;
+  /** Describes the revert or undo in the Snapshots tab. */
+  snapshotDescription: string;
 }
 
 /** Ops whose latest history is a conflict or an `error` (a published op that silently stopped applying). */
@@ -40,6 +43,9 @@ function latestConflictedOpIds(databaseId: number): Set<number> {
  * Drops `dropIds`, reactivates `reactivateIds`, recompiles and verifies. On any failure the
  * op table is restored to its pre-attempt state (same pattern as `conflicts/override.ts`).
  *
+ * A PCD snapshot is captured before the first write; if that fails nothing is written. It is kept
+ * when the attempt succeeds, or when the op rows could not be restored, and deleted otherwise.
+ *
  * @throws OverrideRevertError 409 `collateral_ops` | `conflict_after_revert` after a restore.
  */
 export async function runAttempt(input: AttemptInput): Promise<void> {
@@ -53,6 +59,11 @@ export async function runAttempt(input: AttemptInput): Promise<void> {
   const expectedPublished = new Set(beforePublished);
   for (const id of dropIds) expectedPublished.delete(id);
   for (const id of reactivateIds) expectedPublished.add(id);
+
+  const pcdSnapshot = await snapshotService.createOverrideRevertSnapshot({
+    databaseId,
+    description: input.snapshotDescription,
+  });
 
   const created: CreatedOpRecord = { opIds: [], historyIds: [], updatedOpIds: [] };
 
@@ -92,6 +103,16 @@ export async function runAttempt(input: AttemptInput): Promise<void> {
         meta: { databaseId, disabled, error: String(restoreError) },
       });
       return true;
+    }
+
+    // Nothing changed, so the snapshot would only be noise in the Snapshots tab.
+    try {
+      snapshotService.deleteSnapshot(pcdSnapshot.id);
+    } catch (deleteError) {
+      await logger.warn('Failed to delete the snapshot of a failed override revert', {
+        source: 'PCDOverrides',
+        meta: { databaseId, snapshotId: pcdSnapshot.id, error: String(deleteError) },
+      });
     }
 
     if (wroteNothing) return false;
@@ -183,4 +204,6 @@ export async function runAttempt(input: AttemptInput): Promise<void> {
     if (await restore(failure.message)) throw restoreFailedError(failure);
     throw failure;
   }
+
+  await snapshotService.pruneAutoSnapshots(databaseId);
 }

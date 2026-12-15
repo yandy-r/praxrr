@@ -1111,8 +1111,9 @@ error bodies are never returned), `503` with `code` `ai_not_configured`.
 ## PCD Local Overrides
 
 Review and remove published user-layer operations without changing upstream base
-data. Revert and undo soft-drop operation records and recompile the PCD; they do
-not create automatic snapshots. For the UI workflow and limitations, see
+data. Revert and undo soft-drop operation records and recompile the PCD. Each
+successful call keeps an automatic PCD snapshot, taken before the first write,
+with trigger `override_revert`. For the UI workflow and limitations, see
 [Local Overrides](../features/local-overrides.md).
 
 ### `GET /pcd/{databaseId}/overrides`

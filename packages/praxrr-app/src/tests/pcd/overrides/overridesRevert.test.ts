@@ -1,7 +1,10 @@
 import { assert, assertEquals, assertExists, assertRejects } from '@std/assert';
 import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
 import { compile } from '#pcd/index.ts';
+import { snapshotService } from '#pcd/snapshots/service.ts';
+import { computeStateHash } from '#pcd/snapshots/fingerprint.ts';
 import {
   isOverrideRevertError,
   listOverrides,
@@ -525,6 +528,8 @@ overridesTest('revert: post-recompile conflict rolls pcd_ops back unchanged (fai
 
   assertEquals(pcdOpsQueries.listByDatabase(fixture.databaseId), before);
   assertEquals(publishedUserOpIds(fixture), [x, y]);
+  // A rejected revert leaves no snapshot behind.
+  assertEquals(snapshotService.list(fixture.databaseId).total, 0);
   // The cache was rebuilt from the restored rows: X is in effect again.
   const resolved = await readResolvedEntity(fixture.cache(), 'regularExpression', undefined, BASE_REGEX_NAME);
   assertEquals(patternOf(resolved), 'x1');
@@ -739,3 +744,58 @@ overridesTest(
     });
   }
 );
+
+overridesTest('revert and undo: each keeps a restorable snapshot of the state before it', async (fixture) => {
+  const { databaseId } = fixture;
+  await updateRegex(fixture, BASE_REGEX_NAME, { pattern: 'edited-pattern' });
+  await updateRegex(fixture, DOOMED_REGEX_NAME, { pattern: 'other-pattern' });
+  const opsBeforeRevert = publishedUserOpIds(fixture);
+
+  await revertEntityOverrides({ databaseId, entityType: 'regularExpression', name: BASE_REGEX_NAME });
+  const opsBeforeUndo = publishedUserOpIds(fixture);
+  await undoLastAction({ databaseId });
+  assertEquals(publishedUserOpIds(fixture), []);
+
+  const { snapshots } = snapshotService.list(databaseId);
+  assertEquals(
+    snapshots.map((row) => [row.type, row.trigger, row.description, row.opsCountUser]),
+    [
+      ['auto', 'override_revert', 'Before undoing the latest local action', opsBeforeUndo.length],
+      [
+        'auto',
+        'override_revert',
+        `Before reverting local overrides of regularExpression "${BASE_REGEX_NAME}"`,
+        opsBeforeRevert.length,
+      ],
+    ]
+  );
+
+  const beforeRevert = snapshots[1];
+  assertEquals((await snapshotService.getFullDetail(beforeRevert.id))?.isRestorable, true);
+  await snapshotService.restore(beforeRevert.id, (await computeStateHash(databaseId)) ?? '');
+  assertEquals(publishedUserOpIds(fixture), opsBeforeRevert);
+  const resolved = await readResolvedEntity(fixture.cache(), 'regularExpression', undefined, BASE_REGEX_NAME);
+  assertEquals(patternOf(resolved), 'edited-pattern');
+});
+
+overridesTest('revert and undo: write nothing when the snapshot cannot be captured', async (fixture) => {
+  const { databaseId } = fixture;
+  await updateRegex(fixture, BASE_REGEX_NAME, { pattern: 'edited-pattern' });
+  const before = pcdOpsQueries.listByDatabase(databaseId);
+
+  const originalCreate = pcdSnapshotQueries.create;
+  pcdSnapshotQueries.create = () => {
+    throw new Error('disk full');
+  };
+  try {
+    await assertRejects(
+      () => revertEntityOverrides({ databaseId, entityType: 'regularExpression', name: BASE_REGEX_NAME }),
+      Error,
+      'disk full'
+    );
+    await assertRejects(() => undoLastAction({ databaseId }), Error, 'disk full');
+  } finally {
+    pcdSnapshotQueries.create = originalCreate;
+  }
+  assertEquals(pcdOpsQueries.listByDatabase(databaseId), before);
+});

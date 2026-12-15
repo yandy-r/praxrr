@@ -10,6 +10,7 @@ import * as customFormats from '#pcd/entities/customFormats/index.ts';
 import { GET as GET_LIST } from '../../routes/api/v1/pcd/[databaseId]/overrides/+server.ts';
 import { POST as POST_UNDO } from '../../routes/api/v1/pcd/[databaseId]/overrides/undo/+server.ts';
 import { POST as POST_REVERT } from '../../routes/api/v1/pcd/[databaseId]/overrides/[entityType]/[name]/revert/+server.ts';
+import { GET as GET_SNAPSHOTS } from '../../routes/api/v1/pcd/[databaseId]/snapshots/+server.ts';
 import { GET as GET_NAMED } from '../../routes/api/v1/pcd/[databaseId]/resolved/[entityType]/[name]/+server.ts';
 import {
   BASE_CUSTOM_FORMAT_NAME,
@@ -24,11 +25,13 @@ import {
 type ListEvent = Parameters<typeof GET_LIST>[0];
 type UndoEvent = Parameters<typeof POST_UNDO>[0];
 type RevertEvent = Parameters<typeof POST_REVERT>[0];
+type SnapshotsEvent = Parameters<typeof GET_SNAPSHOTS>[0];
 type NamedEvent = Parameters<typeof GET_NAMED>[0];
 type PcdOverridesResponse = components['schemas']['PcdOverridesResponse'];
 type PcdOverrideRevertResult = components['schemas']['PcdOverrideRevertResult'];
 type PcdOverrideUndoResult = components['schemas']['PcdOverrideUndoResult'];
 type PcdOverrideErrorResponse = components['schemas']['PcdOverrideErrorResponse'];
+type PcdSnapshotListResponse = components['schemas']['PcdSnapshotListResponse'];
 type ResolvedEntityState = components['schemas']['ResolvedEntityState'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
 
@@ -451,3 +454,38 @@ overridesTest(
   },
   { baseOps: [...DEFAULT_BASE_OPS, SLASH_REGEX_BASE_OP] }
 );
+
+overridesTest('POST revert and undo add override_revert snapshots to the snapshots list', async (fixture) => {
+  const id = String(fixture.databaseId);
+  const listSnapshots = async (): Promise<PcdSnapshotListResponse> => {
+    const event: Partial<SnapshotsEvent> = {
+      url: new URL(`http://localhost/api/v1/pcd/${id}/snapshots`),
+      params: { databaseId: id },
+      locals: buildLocals(true),
+    };
+    const response = await GET_SNAPSHOTS(event as SnapshotsEvent);
+    assertEquals(response.status, 200);
+    return (await response.json()) as PcdSnapshotListResponse;
+  };
+
+  await updateRegex(fixture, BASE_REGEX_NAME, 'edited-pattern');
+  await updateRegex(fixture, DOOMED_REGEX_NAME, 'other-edit');
+
+  // Rejected requests leave nothing in the list.
+  assertEquals((await POST_UNDO(undoEvent(id, { expectedActionId: 'stale' }))).status, 409);
+  assertEquals((await POST_REVERT(revertEvent(id, 'regularExpression', 'No Such Regex', '', {}))).status, 404);
+  assertEquals((await listSnapshots()).total, 0);
+
+  assertEquals((await POST_REVERT(revertEvent(id, 'regularExpression', BASE_REGEX_NAME, '', {}))).status, 200);
+  assertEquals((await POST_UNDO(undoEvent(id, {}))).status, 200);
+
+  const { snapshots, total } = await listSnapshots();
+  assertEquals(total, 2);
+  assertEquals(
+    snapshots.map((row) => [row.type, row.trigger, row.opsCountUser]),
+    [
+      ['auto', 'override_revert', 1],
+      ['auto', 'override_revert', 2],
+    ]
+  );
+});

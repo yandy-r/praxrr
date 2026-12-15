@@ -15,8 +15,9 @@ export type SnapshotType = 'auto' | 'manual';
  * - manual: user-initiated via API
  * - rollback: system pre-rollback auto-capture taken before a Point-in-Time Restore
  *   rewinds the op log, so the restore is itself reversible
+ * - override_revert: before a local override is reverted or the latest local action is undone
  */
-export type SnapshotTrigger = 'pull' | 'sync' | 'manual' | 'rollback';
+export type SnapshotTrigger = 'pull' | 'sync' | 'manual' | 'rollback' | 'override_revert';
 
 /**
  * Input for creating an automatic (pre-risk) snapshot
@@ -28,6 +29,16 @@ export interface CreateAutoSnapshotInput {
   trigger: Exclude<SnapshotTrigger, 'manual'>;
   /** Optional target Arr instance IDs for sync context */
   targetInstanceIds?: number[] | null;
+}
+
+/**
+ * Input for the snapshot taken before a local override revert or undo
+ */
+export interface CreateOverrideRevertSnapshotInput {
+  /** The database instance to snapshot */
+  databaseId: number;
+  /** What is about to be reverted, shown in the Snapshots tab */
+  description: string;
 }
 
 /**

@@ -3633,7 +3633,7 @@
       "post": {
         "operationId": "undoPcdOverride",
         "summary": "Undo the latest local PCD change",
-        "description": "Soft-drops exactly the latest published user-action unit and recompiles the PCD.\nEvery mutating HTTP request is one action_id unit; a scheduled or manual job run is\nits own unit, and each automatic conflict override applied during recompilation is\na separate unit. Legacy ops fall back to group_id, then a single op. Previously\napplied edits superseded by this action are reactivated when undoing it; undoing a\nmanual or automatic conflict override reactivates the original published op it\nreplaced, and its previously pending conflict may return after the recompile. No\nautomatic snapshot is created. API tokens require admin scope. The request body is\nlimited to 8 KB.\nsnapshot is created. API tokens require admin scope. The request body is limited to 8 KB.\n",
+        "description": "Soft-drops exactly the latest published user-action unit and recompiles the PCD.\nEvery mutating HTTP request is one action_id unit; a scheduled or manual job run is\nits own unit, and each automatic conflict override applied during recompilation is\na separate unit. Legacy ops fall back to group_id, then a single op. Previously\napplied edits superseded by this action are reactivated when undoing it; undoing a\nmanual or automatic conflict override reactivates the original published op it\nreplaced, and its previously pending conflict may return after the recompile. An\nautomatic PCD snapshot with trigger override_revert is captured before anything is\nwritten, and kept only if the undo succeeds. If the snapshot cannot be captured,\nnothing is undone. API tokens require admin scope. The request body is limited to 8 KB.\n",
         "tags": ["Local Overrides"],
         "parameters": [
           {
@@ -3735,7 +3735,7 @@
       "post": {
         "operationId": "revertPcdOverride",
         "summary": "Revert an entity's local PCD overrides",
-        "description": "Soft-drops all or selected published user ops for the entity and recompiles the PCD.\nOperation rows are retained; no automatic snapshot is created. Revert is fail-closed:\ndependent or conflicting changes are not silently dropped. Only cascadeGroup explicitly\npermits including other entities in a required group. API tokens require admin scope.\nThe request body is limited to 8 KB.\n",
+        "description": "Soft-drops all or selected published user ops for the entity and recompiles the PCD.\nOperation rows are retained. An automatic PCD snapshot with trigger override_revert is\ncaptured before anything is written, and kept only if the revert succeeds. If the\nsnapshot cannot be captured, nothing is reverted. Revert is fail-closed:\ndependent or conflicting changes are not silently dropped. Only cascadeGroup explicitly\npermits including other entities in a required group. API tokens require admin scope.\nThe request body is limited to 8 KB.\n",
         "tags": ["Local Overrides"],
         "parameters": [
           {
@@ -16842,8 +16842,8 @@
       },
       "SnapshotTrigger": {
         "type": "string",
-        "enum": ["pull", "sync", "manual", "rollback"],
-        "description": "What event triggered the snapshot creation.\n- pull: before a PCD repository pull/refresh\n- sync: before an Arr instance sync\n- manual: user-initiated via API\n- rollback: system pre-rollback auto-capture taken before a restore rewinds the op log\n"
+        "enum": ["pull", "sync", "manual", "rollback", "override_revert"],
+        "description": "What event triggered the snapshot creation.\n- pull: before a PCD repository pull/refresh\n- sync: before an Arr instance sync\n- manual: user-initiated via API\n- rollback: system pre-rollback auto-capture taken before a restore rewinds the op log\n- override_revert: before a local override revert or undo\n"
       },
       "PcdSnapshotDetail": {
         "type": "object",

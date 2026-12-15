@@ -12,12 +12,14 @@ SnapshotTrigger:
     - sync
     - manual
     - rollback
+    - override_revert
   description: |
     What event triggered the snapshot creation.
     - pull: before a PCD repository pull/refresh
     - sync: before an Arr instance sync
     - manual: user-initiated via API
     - rollback: system pre-rollback auto-capture taken before a restore rewinds the op log
+    - override_revert: before a local override revert or undo
 
 PcdSnapshotDetail:
   type: object

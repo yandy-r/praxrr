@@ -54,7 +54,7 @@ Spot local PCD edits with the **Locally modified** badge and filter, then open a
 **Local overrides** tab to compare values with upstream. Revert selected operations, discard an
 entity's overrides, or undo the latest local action with dependency checks before changes apply.
 See the [Local Overrides guide](https://github.com/yandy-r/praxrr/blob/main/docs/features/local-overrides.md)
-for the workflow, legacy undo behavior, and snapshot limitations.
+for the workflow, legacy undo behavior, and the snapshot taken before each revert or undo.
 
 ## Sync
 
