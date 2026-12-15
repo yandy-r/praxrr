@@ -70,7 +70,6 @@ export async function previewDraftOps(
     return { success: false, error: filePathError };
   }
 
-  // Build ops plan if there are ops
   let plan: ExportPlan | null = null;
   if (opIds.length > 0) {
     const planResult = await buildExportPlan(databaseId, opIds, trimmedMessage, database.local_path);
@@ -135,7 +134,6 @@ export async function exportDraftOps(
     return { success: false, error: filePathError };
   }
 
-  // Build ops plan if there are ops
   let plan: ExportPlan | null = null;
   if (opIds.length > 0) {
     const planResult = await buildExportPlan(
@@ -189,7 +187,6 @@ export async function exportDraftOps(
 
       const toStage: string[] = [];
 
-      // Write SQL file if there are ops
       if (plan) {
         const filepath = `${repoDir}/${EXPORTED_SQL_DIR}/${plan.filename}`;
         await Deno.mkdir(`${repoDir}/${EXPORTED_SQL_DIR}`, { recursive: true });

@@ -57,7 +57,6 @@ export async function update(options: UpdateDelayProfileOptions) {
   // minimum_custom_format_score must be NULL if bypass_if_above_custom_format_score is false
   const minimumCfScore = input.bypassIfAboveCfScore ? input.minimumCfScore : null;
 
-  // Update the delay profile with value guards
   const setValues: Record<string, unknown> = {};
 
   if (current.name !== input.name) {
@@ -168,7 +167,6 @@ export async function update(options: UpdateDelayProfileOptions) {
     },
   });
 
-  // Write the operation with metadata
   const isRename = input.name !== current.name;
   const changedFields = Object.keys(changes);
   const desiredState: Record<string, unknown> = {};

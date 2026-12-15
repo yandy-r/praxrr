@@ -112,7 +112,6 @@ export abstract class QualityProfileFetchSyncer extends QualityProfileSyncerCore
       const customFormats = new Map<string, PcdCustomFormat>();
 
       for (const selection of selections) {
-        // Fetch the quality profile
         const pcdProfile = await fetchQualityProfileFromPcd(cache, selection.profileName, this.instanceType);
         if (!pcdProfile) {
           await logger.warn(`Quality profile "${selection.profileName}" not found in database ${databaseId}`, {
@@ -126,7 +125,6 @@ export abstract class QualityProfileFetchSyncer extends QualityProfileSyncerCore
           continue;
         }
 
-        // Get referenced custom format names
         const referencedFormatNames = await getReferencedCustomFormatNames(
           cache,
           selection.profileName,

@@ -15,7 +15,6 @@
   let confirmPassword = '';
   let authInfoOpen = false;
 
-  // Show errors via alert system
   $: if (form?.error) {
     alertStore.add('error', form.error);
   }

@@ -65,7 +65,6 @@ export async function create(options: CreateRegularExpressionOptions) {
 
   // 2. Insert tags (create if not exist, then link)
   for (const tagName of uniqueTags) {
-    // Insert tag if not exists
     const insertTag = db
       .insertInto('tags')
       .values({ name: tagName })
@@ -84,7 +83,6 @@ export async function create(options: CreateRegularExpressionOptions) {
     queries.push(linkTag);
   }
 
-  // Write the operation
   const result = await writeOperation({
     databaseId,
     layer,

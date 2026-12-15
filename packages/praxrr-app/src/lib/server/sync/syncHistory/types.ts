@@ -4,7 +4,7 @@
  * Sync history records one durable, append-only audit entry per Arr sync run
  * (per instance): timestamp, trigger, target instance, per-section outcomes,
  * entity change detail (before/after), success/partial/failure status, error, and
- * timing. It is the operational sibling of Drift Detection (#15) and reuses the
+ * timing. It is the operational sibling of Drift Detection and reuses the
  * same {@link EntityChange}/{@link FieldChange} diff shapes.
  *
  * Diff direction (load-bearing — never invert): `FieldChange.current` is the live

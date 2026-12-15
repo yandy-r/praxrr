@@ -33,7 +33,6 @@
   const originalTitle = initialData.title;
   const originalType = initialData.type;
 
-  // Initialize dirty tracking
   onMount(() => {
     const formData = { title, type, shouldMatch, description };
     if (mode === 'create') {
@@ -44,7 +43,6 @@
     return () => clear();
   });
 
-  // Update dirty store when fields change
   $: update('title', title);
   $: update('type', type);
   $: update('shouldMatch', shouldMatch);

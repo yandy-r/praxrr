@@ -67,7 +67,6 @@ class PCDManager extends PCDManagerSync {
       await this.seedBuiltInBaseOpsWithOrchestration(instance.id, `initialize:${instance.name}`);
     }
 
-    // Validate dependencies for all instances first
     for (const instance of enabledInstances) {
       try {
         const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(instance.id);

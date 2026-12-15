@@ -23,7 +23,6 @@
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export let data: any = undefined;
 
-  // Initialize dirty tracking on mount
   onMount(() => {
     if (mode === 'edit' && instance) {
       initEdit({
@@ -54,7 +53,6 @@
     return () => clear();
   });
 
-  // Read current values from dirty store
   $: name = ($current.name ?? '') as string;
   $: repositoryUrl = ($current.repositoryUrl ?? '') as string;
   $: branch = ($current.branch ?? '') as string;
@@ -188,7 +186,6 @@
     (mode === 'edit' || !!repositoryUrl) &&
     (!requiresGitIdentity || (!!gitUserName && !!gitUserEmail));
 
-  // Handle form response
   let lastFormId: unknown = null;
   $: if (form && form !== lastFormId) {
     lastFormId = form;

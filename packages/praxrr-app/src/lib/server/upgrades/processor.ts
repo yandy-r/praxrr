@@ -37,7 +37,6 @@ function getDryRunExclusions(instanceId: number): Set<number> {
   const entry = dryRunExclusions.get(instanceId);
   if (!entry) return new Set();
 
-  // Clear if expired
   if (Date.now() - entry.timestamp > DRY_RUN_EXCLUSION_TTL_MS) {
     dryRunExclusions.delete(instanceId);
     return new Set();
@@ -403,7 +402,6 @@ export async function processUpgradeConfig(
 
     await logUpgradeRun(log);
 
-    // Send notification
     await sendUpgradeNotification(log, manual);
 
     return log;

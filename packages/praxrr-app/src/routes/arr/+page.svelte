@@ -18,7 +18,6 @@
 
   export let data: PageData;
 
-  // Initialize data page store
   const buildDisplayInstances = (instances: typeof data.instances) =>
     instances.map((instance) => ({
       ...instance,
@@ -30,7 +29,6 @@
     searchKeys: ['name', 'url', 'type'],
   });
 
-  // Update items when data changes
   $: setItems(buildDisplayInstances(data.instances));
 
   // Modal state
@@ -39,7 +37,6 @@
   let selectedInstance: ArrInstance | null = null;
   let deleteFormElement: HTMLFormElement;
 
-  // Handle delete from view components
   function handleDelete(event: CustomEvent<ArrInstance>) {
     selectedInstance = event.detail;
     showDeleteModal = true;

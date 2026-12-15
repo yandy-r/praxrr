@@ -118,7 +118,6 @@ export const notificationServicesQueries = {
       return false;
     }
 
-    // Add updated_at
     updates.push('updated_at = CURRENT_TIMESTAMP');
     params.push(id); // id for WHERE clause
 

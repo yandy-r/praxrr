@@ -60,7 +60,6 @@ export const aiSettingsQueries = {
       return false;
     }
 
-    // Add updated_at
     updates.push('updated_at = CURRENT_TIMESTAMP');
     params.push(1); // id is always 1
 

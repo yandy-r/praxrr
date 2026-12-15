@@ -248,7 +248,6 @@ export function getLanguagesWithSupport(): LanguageWithSupport[] {
   // Combine all language names
   const allNames = new Set([...radarrLangs, ...sonarrLangs]);
 
-  // Build result with support flags
   const result: LanguageWithSupport[] = [];
   for (const name of allNames) {
     result.push({

@@ -11,7 +11,6 @@ import type { QualityProfileGeneral, QualityProfileLanguages } from '#shared/pcd
 export async function general(cache: PCDCache, profileId: number): Promise<QualityProfileGeneral | null> {
   const db = cache.kb;
 
-  // Get the quality profile
   const profile = await db
     .selectFrom('quality_profiles')
     .select(['id', 'name', 'description'])
@@ -20,7 +19,6 @@ export async function general(cache: PCDCache, profileId: number): Promise<Quali
 
   if (!profile) return null;
 
-  // Get tags for this profile
   const tags = await db
     .selectFrom('quality_profile_tags as qpt')
     .innerJoin('tags as t', 't.name', 'qpt.tag_name')

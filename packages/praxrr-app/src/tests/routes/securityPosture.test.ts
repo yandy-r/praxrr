@@ -364,7 +364,7 @@ migratedTest(
   async () => {
     const { status, body } = await getSummary();
     assertEquals(status, 200);
-    // Report surface: '3' proxy trust (#228) → '4' DNS transport evidence (#229) → '5' API tokens → '6' OIDC allowlist → '7' OIDC endpoint transport.
+    // Report surface: '3' proxy trust → '4' DNS transport evidence → '5' API tokens → '6' OIDC allowlist → '7' OIDC endpoint transport.
     assertEquals(body.engineVersion, '7');
 
     // A no-context ({}) event cannot observe transport, so it is reported unknown and never assumed safe.

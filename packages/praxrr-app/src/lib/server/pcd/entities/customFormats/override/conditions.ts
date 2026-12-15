@@ -72,7 +72,6 @@ export async function overrideConditions(
 
   const currentConditions = await getConditionsForEvaluation(cache, formatName);
 
-  // Parse the desired diff
   const conditionsDiff = desiredState.conditions as
     | {
         added?: Record<string, unknown>[];

@@ -24,7 +24,7 @@ import type { GoalQualityFact, GoalQualityLadder } from './ladder.ts';
 export const GOALS_ENGINE_VERSION = '2';
 
 /**
- * Arr apps the engine can APPLY to. Radarr/Sonarr use the video-domain policy; Lidarr (#222) uses the
+ * Arr apps the engine can APPLY to. Radarr/Sonarr use the video-domain policy; Lidarr uses the
  * audio-domain policy (`LIDARR_AUDIO_POLICY`) reached only when `arrType === 'lidarr'`.
  */
 export type GoalArrType = 'radarr' | 'sonarr' | 'lidarr';

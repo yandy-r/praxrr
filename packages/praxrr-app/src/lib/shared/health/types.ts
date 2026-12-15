@@ -29,7 +29,7 @@ export type HealthArrType = 'radarr' | 'sonarr' | 'lidarr';
 
 /**
  * Closed, versioned set of scoring criteria. Adding/removing/renaming a member is a breaking change —
- * bump {@link CONFIG_HEALTH_ENGINE_VERSION}. `trash_alignment` is registered but disabled in Phase 1.
+ * bump {@link CONFIG_HEALTH_ENGINE_VERSION}. `trash_alignment` is registered but disabled.
  */
 export type CriterionId = 'completeness' | 'drift' | 'coherence' | 'compatibility' | 'trash_alignment';
 
@@ -109,7 +109,7 @@ export interface ProfileFacts {
   readonly assignedCfCount: number;
   /** Custom-format population for this arr_type (the completeness denominator ceiling). */
   readonly totalCfCount: number;
-  /** Recommended custom formats to assign; Phase 1 == totalCfCount (no curated TRaSH set yet). */
+  /** Recommended custom formats to assign; == totalCfCount (no curated TRaSH set yet). */
   readonly recommendedCfCount: number;
   /** `null` when the profile's scoring row could not be read (coherence then skips, not scores 0). */
   readonly thresholds: HealthThresholds | null;

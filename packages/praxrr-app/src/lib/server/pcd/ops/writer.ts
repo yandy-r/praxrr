@@ -78,7 +78,6 @@ async function writeOperationsFromSqlOperationsLocked(options: WriteSqlOperation
     const fastPathRepoImport = layer === 'base' && source === 'repo' && !!context?.repoImport;
     const deferCompile = context?.deferCompile === true;
 
-    // Validate against current cache
     const cache = getCache(databaseId);
     if (cache) {
       const validation = cache.validateSql(sqlStatements);

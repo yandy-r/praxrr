@@ -83,7 +83,6 @@
     }
   }
 
-  // Initialize data page store
   const { search, view, filtered, setItems } = createDataPageStore(data.delayProfiles, {
     storageKey: 'delayProfilesView',
     searchKeys: ['name'],
@@ -96,7 +95,6 @@
   $: locallyModifiedCount = countLocallyModified(data.delayProfiles);
   $: filteredProfiles = filterLocallyModified($filtered, onlyLocal);
 
-  // Map databases to tabs
   $: tabs = data.databases.map((db) => ({
     label: db.name,
     href: `/delay-profiles/${db.id}`,

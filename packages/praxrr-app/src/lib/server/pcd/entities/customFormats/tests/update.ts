@@ -138,7 +138,6 @@ export async function updateTest(options: UpdateTestOptions) {
     return { success: true };
   }
 
-  // Write the operation
   const result = await writeOperation({
     databaseId,
     layer,

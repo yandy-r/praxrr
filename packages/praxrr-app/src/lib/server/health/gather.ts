@@ -187,7 +187,7 @@ async function buildProfileFacts(
     hasCutoff,
     assignedCfCount,
     totalCfCount,
-    recommendedCfCount: totalCfCount, // Phase 1: assigned-vs-available (no curated TRaSH set yet)
+    recommendedCfCount: totalCfCount, // assigned-vs-available (no curated TRaSH set yet)
     thresholds,
     cfScores,
   };

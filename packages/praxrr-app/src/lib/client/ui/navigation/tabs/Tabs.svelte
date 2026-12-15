@@ -74,7 +74,6 @@
 
   $: useMobileMode = responsive && isMobile;
 
-  // Get current active tab
   $: activeTab = tabs.find((t) => t.active) ?? tabs[0];
 
   function handleTabSelect(href: string) {

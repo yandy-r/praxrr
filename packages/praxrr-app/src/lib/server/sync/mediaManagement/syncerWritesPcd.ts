@@ -90,7 +90,6 @@ export abstract class MediaManagementPcdWriteSyncer extends MediaManagementQuali
 
     const mediaSettingsEntity = mediaSettingsSource.entityType;
 
-    // Fetch from PCD by config name
     let mediaSettings: RadarrMediaSettingsRow | SonarrMediaSettingsRow | LidarrMediaSettingsRow | null = null;
     mediaSettings = await mediaSettingsSource.getByName(cache, configName);
 

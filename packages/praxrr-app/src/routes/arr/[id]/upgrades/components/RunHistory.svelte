@@ -23,15 +23,12 @@
 
   export let runs: UpgradeJobLog[] = [];
 
-  // Filter state
   let dateFilter: 'all' | 'today' | 'yesterday' | 'week' | 'month' = 'all';
   let filterFilter: string = 'all';
   let statusFilter: 'all' | 'success' | 'partial' | 'failed' | 'skipped' = 'all';
 
-  // Get unique filter names from runs
   $: uniqueFilters = [...new Set(runs.map((r) => r.config.selectedFilter).filter(Boolean))];
 
-  // Filter runs based on all criteria
   $: filteredRuns = filterRuns(runs, $debouncedQuery, dateFilter, filterFilter, statusFilter);
 
   function filterRuns(
@@ -81,7 +78,6 @@
       });
     }
 
-    // Filter name filter
     if (filter !== 'all') {
       result = result.filter((item) => item.config.selectedFilter === filter);
     }
@@ -94,7 +90,6 @@
     return result;
   }
 
-  // Check if any filters are active
   $: hasActiveFilters = dateFilter !== 'all' || filterFilter !== 'all' || statusFilter !== 'all';
 
   let expandedIds: Set<string> = new Set();

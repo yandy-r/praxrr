@@ -31,7 +31,7 @@ export const load: ServerLoad = async ({ params }) => {
   const pcdProfiles = await qualityProfileQueries.select(cache);
 
   // Per-profile Arr compatibility (enabled-quality basis, no sibling fallback) so the editor can scope
-  // the target dropdown to profiles the selected Arr app can actually apply — including Lidarr (#222).
+  // the target dropdown to profiles the selected Arr app can actually apply — including Lidarr.
   const compatibility = await computeProfileCompatibility(cache);
   const compatibleArrTypesByName = new Map(compatibility.map((entry) => [entry.name, entry.compatibleArrTypes]));
 

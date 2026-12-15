@@ -49,7 +49,6 @@ export async function remove(options: RemoveQualityProfileOptions) {
     .where('quality_profile_name', '=', profileName)
     .executeTakeFirst();
 
-  // Delete associated tags
   const deleteProfileTags = db
     .deleteFrom('quality_profile_tags')
     .where('quality_profile_name', '=', profileName)
@@ -57,7 +56,6 @@ export async function remove(options: RemoveQualityProfileOptions) {
 
   queries.push(deleteProfileTags);
 
-  // Delete associated languages
   const deleteProfileLanguages = db
     .deleteFrom('quality_profile_languages')
     .where('quality_profile_name', '=', profileName)
@@ -65,7 +63,6 @@ export async function remove(options: RemoveQualityProfileOptions) {
 
   queries.push(deleteProfileLanguages);
 
-  // Delete associated qualities
   const deleteProfileQualities = db
     .deleteFrom('quality_profile_qualities')
     .where('quality_profile_name', '=', profileName)
@@ -73,7 +70,6 @@ export async function remove(options: RemoveQualityProfileOptions) {
 
   queries.push(deleteProfileQualities);
 
-  // Delete associated custom formats
   const deleteProfileCustomFormats = db
     .deleteFrom('quality_profile_custom_formats')
     .where('quality_profile_name', '=', profileName)
@@ -81,17 +77,14 @@ export async function remove(options: RemoveQualityProfileOptions) {
 
   queries.push(deleteProfileCustomFormats);
 
-  // Delete quality groups for this profile
   const deleteQualityGroups = db.deleteFrom('quality_groups').where('quality_profile_name', '=', profileName).compile();
 
   queries.push(deleteQualityGroups);
 
-  // Delete the quality profile itself
   const deleteProfile = db.deleteFrom('quality_profiles').where('name', '=', profileName).compile();
 
   queries.push(deleteProfile);
 
-  // Write the operation
   const result = await writeOperation({
     databaseId,
     layer,

@@ -227,7 +227,6 @@ export const arrInstancesQueries = {
         source
       );
 
-      // Get the last inserted ID
       const result = db.queryFirst<{ id: number }>('SELECT last_insert_rowid() as id');
       if (!result) {
         throw new Error('Failed to create arr instance');

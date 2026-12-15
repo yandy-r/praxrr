@@ -47,7 +47,6 @@ export async function remove(options: DeleteEntityOptions) {
     .where('entity_tmdb_id', '=', entityTmdbId)
     .compile();
 
-  // Delete the entity using stable composite key
   let deleteEntity = db
     .deleteFrom('test_entities')
     .where('type', '=', entityType)

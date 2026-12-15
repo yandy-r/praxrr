@@ -181,7 +181,6 @@ export const upgrade = ({ log, manual = false }: UpgradeNotificationParams) => {
       .discord((d) => d.embed(embed));
   }
 
-  // Build content fields - one field per item
   const contentFields: { name: string; value: string }[] = [];
 
   for (const item of log.selection.items) {

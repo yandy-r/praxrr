@@ -8,7 +8,6 @@
   import Table from '#ui/table/Table.svelte';
   import type { Column } from '#ui/table/types.ts';
 
-  // Filter fields with type labels
   const typeLabels: Record<string, string> = {
     boolean: 'Yes/No',
     select: 'Selection',
@@ -48,7 +47,6 @@
     { key: 'description', header: 'Description', sortable: false },
   ];
 
-  // Filter modes table
   const modeColumns: Column<(typeof filterModes)[0]>[] = [
     { key: 'label', header: 'Mode', sortable: false },
     { key: 'description', header: 'Description', sortable: false },

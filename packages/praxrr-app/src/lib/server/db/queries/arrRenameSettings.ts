@@ -108,7 +108,6 @@ export const arrRenameSettingsQueries = {
       return this.getByInstanceId(arrInstanceId)!;
     }
 
-    // Create new with defaults
     const dryRun = input.dryRun !== undefined ? (input.dryRun ? 1 : 0) : 1;
     const renameFolders = input.renameFolders !== undefined ? (input.renameFolders ? 1 : 0) : 0;
     const ignoreTag = input.ignoreTag ?? null;

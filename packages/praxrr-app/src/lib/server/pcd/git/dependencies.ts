@@ -397,7 +397,6 @@ async function syncDependencyTarget(
   const hasGitFolder = await dirExists(`${depPath}/.git`);
 
   if (hasGitFolder) {
-    // Fetch tags and checkout new version
     await updateDependency(depPath, requiredRef, personalAccessToken);
     await logger.info(`Updated dependency ${repoName}: ${installedVersion} -> ${requiredRef}`, {
       source: 'PCDDependencies',
@@ -457,7 +456,6 @@ export async function validateDependencies(pcdPath: string, personalAccessToken?
         continue;
       }
 
-      // Check if dependency exists
       if (!(await dirExists(depPath))) {
         await logger.warn(`Missing dependency ${repoName}, will install`, {
           source: 'PCDDependencies',
@@ -467,7 +465,6 @@ export async function validateDependencies(pcdPath: string, personalAccessToken?
         continue;
       }
 
-      // Check version
       const { label: installedVersion, atRequiredRef } = await getInstalledDependencyState(depPath, requiredRef);
       if (!atRequiredRef) {
         await logger.warn(`Dependency ${repoName} ref mismatch: ${installedVersion} != ${requiredRef}`, {
@@ -477,7 +474,6 @@ export async function validateDependencies(pcdPath: string, personalAccessToken?
         allValid = false;
       }
 
-      // Validate manifest
       try {
         await loadManifest(depPath);
       } catch {

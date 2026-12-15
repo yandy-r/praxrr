@@ -22,7 +22,6 @@ export function normalizeRadarrItem(
   cutoffPercent: number,
   tagMap?: Map<number, string>
 ): UpgradeItem {
-  // Calculate current score
   const currentScore = movieFile?.customFormatScore ?? 0;
 
   // Calculate cutoff threshold based on profile and filter's cutoff percent
@@ -32,10 +31,8 @@ export function normalizeRadarrItem(
   // Determine if cutoff is met
   const cutoffMet = currentScore >= cutoffThreshold;
 
-  // Convert size to GB
   const sizeOnDiskGB = (movie.sizeOnDisk ?? 0) / (1024 * 1024 * 1024);
 
-  // Extract ratings with fallbacks
   const tmdbRating = movie.ratings?.tmdb?.value ?? 0;
   const imdbRating = movie.ratings?.imdb?.value ?? 0;
   const tomatoRating = movie.ratings?.rottenTomatoes?.value ?? 0;
@@ -48,7 +45,6 @@ export function normalizeRadarrItem(
   const digitalRelease = movie.digitalRelease ?? null;
   const physicalRelease = movie.physicalRelease ?? null;
 
-  // Convert tag IDs to labels
   const tags = (movie.tags ?? [])
     .map((tagId) => tagMap?.get(tagId) ?? '')
     .filter(Boolean)

@@ -79,7 +79,6 @@ async function updateQualityDefinitions(
           .execute()
       : current.entries;
 
-  // Delete existing entries with value guards
   for (const entry of entriesToDelete) {
     if (storageType === 'radarr') {
       queries.push(
@@ -117,7 +116,6 @@ async function updateQualityDefinitions(
     }
   }
 
-  // Insert all new entries
   for (const entry of input.entries) {
     if (storageType === 'radarr') {
       queries.push(

@@ -66,7 +66,7 @@ export const CATEGORY_POLICY: Readonly<Record<Exclude<GoalCategory, 'unwanted' |
 };
 
 /**
- * Explicit AUDIO-domain policy for Lidarr (#222). Deliberately separate from the video-tuned
+ * Explicit AUDIO-domain policy for Lidarr. Deliberately separate from the video-tuned
  * `CATEGORY_POLICY` — Lidarr goals must NEVER borrow video magnitudes (cross-Arr guardrail). Only the
  * categories that survive `LIDARR_EXCLUDED_CATEGORIES` need a row; a Lidarr score for any other
  * category is a bug and fails fast in `scoreCategory` rather than silently using a video row.

@@ -51,7 +51,6 @@
   // Season selection for TV series (null = not selected yet)
   let selectedSeason: number | null = null;
 
-  // Sort state for releases
   let sortField: SortField = 'size';
   let sortDirection: SortDirection = 'desc';
 
@@ -69,12 +68,10 @@
     await loadReleases();
   }
 
-  // Filter instances by entity type
   $: filteredInstances = arrInstances.filter((i) =>
     entity?.type === 'movie' ? i.type === 'radarr' : i.type === 'sonarr'
   );
 
-  // Get selected instance name
   $: selectedInstance = filteredInstances.find((i) => i.id === selectedInstanceId);
 
   // Auto-select first matching instance
@@ -82,7 +79,6 @@
     selectedInstanceId = filteredInstances[0].id;
   }
 
-  // Load library when instance is selected
   $: if (selectedInstanceId && step === 1) {
     loadLibrary();
   }
@@ -137,7 +133,6 @@
         instanceId: String(selectedInstanceId),
         itemId: String(selectedItem.id),
       });
-      // Add season for TV series
       if (entity?.type === 'series' && selectedSeason !== null) {
         params.set('season', String(selectedSeason));
       }
@@ -195,7 +190,6 @@
       })
     : [];
 
-  // Get IDs of matches for filtering
   $: matchIds = new Set(potentialMatches.map((m) => m.id));
 
   // Filter and sort library items (excluding matches)
@@ -207,13 +201,11 @@
       : libraryItems.filter((item) => !matchIds.has(item.id))
   ).sort((a, b) => a.title.localeCompare(b.title));
 
-  // Filter and sort releases
   $: filteredReleases = (() => {
     let result = $releaseSearchStore.query
       ? releases.filter((r) => r.title.toLowerCase().includes($releaseSearchStore.query.toLowerCase()))
       : [...releases];
 
-    // Sort
     result.sort((a, b) => {
       let cmp = 0;
       if (sortField === 'title') {
@@ -288,7 +280,6 @@
         ? 'Select Season'
         : 'Select Releases';
 
-  // Build the releases JSON for form submission
   $: releasesJson = JSON.stringify(
     releases
       .filter((r) => selectedReleases.has(r.title))

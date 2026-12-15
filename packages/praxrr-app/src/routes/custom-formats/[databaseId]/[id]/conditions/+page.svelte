@@ -32,7 +32,6 @@
     draftConditions: [] as KeyedCondition[],
   };
 
-  // Initialize dirty tracking
   $: initEdit(initialData);
 
   // Loading state
@@ -166,7 +165,6 @@
   }
 
   function confirmDraft(draft: KeyedCondition) {
-    // Remove from drafts and add to main conditions
     update(
       'draftConditions',
       draftConditions.filter((d) => d._key !== draft._key)

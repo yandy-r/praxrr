@@ -19,6 +19,5 @@ export { updateScoring } from './scoring/index.ts';
 export { availableQualityCandidates, qualities } from './qualities/index.ts';
 export { updateQualities } from './qualities/index.ts';
 
-// Create and delete
 export { create } from './create.ts';
 export { remove } from './delete.ts';

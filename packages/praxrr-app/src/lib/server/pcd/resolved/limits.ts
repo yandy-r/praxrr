@@ -1,5 +1,5 @@
 /**
- * Fan-out limits for the resolved-config cross-instance comparison surface (W3).
+ * Fan-out limits for the resolved-config cross-instance comparison surface.
  *
  * `/compare` fans a single request out to N Arr instances (readers dispatch + optional
  * live preview per instance). Without a cap that fan-out is unbounded per request, and

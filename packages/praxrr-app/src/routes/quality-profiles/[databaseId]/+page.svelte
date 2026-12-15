@@ -106,7 +106,6 @@
     return pcdProfile as QualityProfileTableRow;
   }
 
-  // Initialize data page store
   const {
     search,
     view,
@@ -192,7 +191,6 @@
     localStorage.setItem(sourceFilterStorageKey, JSON.stringify(selectedSourceKeys));
   }
 
-  // Map databases to tabs
   $: tabs = data.databases.map((db) => ({
     label: db.name,
     href: `/quality-profiles/${db.id}`,

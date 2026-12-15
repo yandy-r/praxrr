@@ -20,14 +20,14 @@
  *    `computeLiveDiff`'s own short-circuit), which is a normal `includeLive` outcome, not
  *    a `compatible: false` gate.
  * 2. `CompareReason` is a LOCAL closed union, deliberately duplicated rather than
- *    imported from `liveDiff.ts` (per the parallel-plan's task-independence mandate). It
+ *    imported from `liveDiff.ts`. It
  *    is a superset of the already-authored OpenAPI `ResolvedInstanceState.error` enum
  *    (`unreachable|timeout|unauthorized|invalid_response|unsupported|not_found`) plus
  *    `not_configured` (mirrors `liveDiff.ts`'s `LiveDiffReason` -- a live section with no
  *    sync configuration on the instance) and three comparison-specific values this module
  *    also needs (`incompatible` -- unrecognized `arr_type`; `rate-limited` -- per-instance
  *    live fetch throttled; `error` -- unexpected failure, detail logged not surfaced). The
- *    route layer (Task 3.3) owns reconciling this superset with the wire enum.
+ *    route layer owns reconciling this superset with the wire enum.
  * 3. `actual` on a compatible+present instance is the located `EntityChange` returned by
  *    `computeLiveDiff` (its `.fields` is already the live-vs-desired diff) -- NOT the raw
  *    upstream Arr payload the OpenAPI schema's free-form `additionalProperties: true`

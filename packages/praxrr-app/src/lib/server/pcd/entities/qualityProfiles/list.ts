@@ -126,7 +126,6 @@ export async function list(cache: PCDCache, arrType?: ArrAppType): Promise<Quali
     .where('qpl.quality_profile_name', 'in', profileNames)
     .execute();
 
-  // Build maps for efficient lookup
   const tagsMap = new Map<string, Tag[]>();
   for (const tag of allTags) {
     if (!tagsMap.has(tag.quality_profile_name)) {
@@ -171,7 +170,6 @@ export async function list(cache: PCDCache, arrType?: ArrAppType): Promise<Quali
     });
   }
 
-  // Build the final result
   const results = profiles.map((profile) => {
     const counts = formatCountsMap.get(profile.name) || createEmptyCustomFormatCounts();
     const totalCount = counts.all + ARR_APP_TYPES.reduce((sum, arrType) => sum + (counts[arrType] ?? 0), 0);

@@ -24,10 +24,8 @@
     meta?: unknown;
   }
 
-  // Initialize search store
   const searchStore = getPersistentSearchStore('settingsLogsSearch', { debounceMs: 300 });
 
-  // Filter state
   let selectedLevel: 'ALL' | 'DEBUG' | 'INFO' | 'WARN' | 'ERROR' = 'ALL';
   let selectedSources: Set<string> = new Set();
   let isRefreshing = false;
@@ -254,7 +252,6 @@
   // Sorted ordering for pagination and display
   $: sortedLogs = sortLogs(filteredLogs, sortState, defaultSortDirection);
 
-  // Reset to page 1 when filters change
   $: if (selectedLevel || selectedSources || $searchStore.query) {
     currentPage = 1;
   }

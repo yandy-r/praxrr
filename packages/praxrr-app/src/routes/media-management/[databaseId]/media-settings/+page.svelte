@@ -125,14 +125,12 @@
     }
   }
 
-  // Initialize data page store
   const { search, view, filtered, setItems } = createDataPageStore(data.mediaSettingsConfigs, {
     storageKey: 'mediaSettingsView',
     searchKeys: ['name', 'arr_type'],
     searchKey: `mediaSettingsConfigsSearch:${data.currentDatabase.id}`,
   });
 
-  // Update items when data changes
   $: setItems(data.mediaSettingsConfigs);
 
   const LOCAL_ONLY_STORAGE_PREFIX = 'mediaSettingsLocalOnly';

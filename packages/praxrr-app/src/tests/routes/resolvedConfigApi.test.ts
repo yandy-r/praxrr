@@ -4,7 +4,7 @@
 import { assert, assertEquals } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
-// Value import (not `import type`) -- Task 3.1's layer=base/user fixtures patch
+// Value import (not `import type`) -- the layer=base/user fixtures patch
 // `PCDCache.prototype.buildReadOnly`, which needs the class itself, not just its type.
 import { PCDCache, COMPARE_MAX_INSTANCES } from '#pcd/index.ts';
 import type { CompareAcrossInstancesInput } from '#pcd/index.ts';
@@ -222,7 +222,7 @@ INSERT INTO radarr_naming (name, movie_format, movie_folder_format) VALUES
   ('Default', '{Movie Title} ({Release Year})', '{Movie Title} ({Release Year})');
 `;
 
-// PATCH-AND-RESTORE (Task 3.1) -- established codebase idiom, see
+// PATCH-AND-RESTORE -- established codebase idiom, see
 // tests/pcd/resolved/layers.test.ts and tests/pcd/resolved/cacheBuildReadOnly.test.ts.
 
 type Restore = () => void;
@@ -458,11 +458,6 @@ Deno.test('list resolved entities: invalid arrType returns 400', async () => {
   });
 });
 
-// Superseded by Task 3.1: layer=base/user are now wired via `resolveLayerState` /
-// `withBaseOnlyCache` instead of rejected with the "not yet supported" stub -- updated
-// in place (not appended alongside) since the original assertion (400, stub message)
-// describes behavior that no longer exists once this task lands, per the plan's own
-// note that Task 3.1 supersedes it.
 Deno.test(
   'list resolved entities: layer=base returns 200 with the base-layer entity list, built once per request',
   async () => {
@@ -643,8 +638,6 @@ Deno.test('get resolved entity: invalid arrType returns 400', async () => {
   });
 });
 
-// Superseded by Task 3.1 -- see the matching note on the list endpoint's equivalent
-// test above.
 Deno.test('get resolved entity: layer=user returns 200 with the field-level override diff', async () => {
   await withLayerDivergenceFixture(async (databaseId) => {
     const response = await GET_NAMED(

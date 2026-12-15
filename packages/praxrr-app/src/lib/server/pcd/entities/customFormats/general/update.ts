@@ -123,7 +123,6 @@ export async function updateGeneral(options: UpdateGeneralOptions) {
   // Tags to add
   const tagsToAdd = newTagNames.filter((t) => !currentTagNames.includes(t));
   for (const tagName of tagsToAdd) {
-    // Insert tag if not exists
     const insertTag = db
       .insertInto('tags')
       .values({ name: tagName })

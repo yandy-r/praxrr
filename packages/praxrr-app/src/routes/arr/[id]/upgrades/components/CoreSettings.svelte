@@ -27,7 +27,6 @@
     { value: '1440', label: '24 hours' },
   ];
 
-  // Map filterModes to DropdownSelect format
   $: modeOptions = filterModes.map((m) => ({ value: m.id, label: m.label }));
 
   // Cooldown tracking driven by the shared clock

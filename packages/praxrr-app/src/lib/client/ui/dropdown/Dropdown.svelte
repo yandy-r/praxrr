@@ -123,7 +123,6 @@
     applyRovingTabIndex();
     if (fixed && triggerEl) {
       updateFixedPosition();
-      // Update position on scroll/resize
       window.addEventListener('scroll', updateFixedPosition, true);
       window.addEventListener('resize', updateFixedPosition);
       return () => {

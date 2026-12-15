@@ -36,7 +36,6 @@ export abstract class PCDManagerLifecycle extends PCDManagerBase {
       },
     });
 
-    // Generate UUID for storage
     const uuid = crypto.randomUUID();
     const localPath = getPCDPath(uuid);
     let createdDatabaseId: number | null = null;
@@ -56,7 +55,6 @@ export abstract class PCDManagerLifecycle extends PCDManagerBase {
         encryptedPersonalAccessToken = await encryptDatabasePersonalAccessToken(options.personalAccessToken);
       }
 
-      // Insert into database
       const id = databaseInstancesQueries.create(
         {
           uuid,
@@ -82,7 +80,6 @@ export abstract class PCDManagerLifecycle extends PCDManagerBase {
       );
       createdDatabaseId = id;
 
-      // Get and return the created instance
       const instance = databaseInstancesQueries.getById(id);
       if (!instance) {
         throw new Error('Failed to retrieve created database instance');
@@ -131,10 +128,8 @@ export abstract class PCDManagerLifecycle extends PCDManagerBase {
     // Invalidate cache first
     invalidate(id);
 
-    // Remove queued/scheduled jobs for this database
     cleanupJobsForDatabase(id);
 
-    // Delete from database
     databaseInstancesQueries.delete(id);
 
     // Then cleanup filesystem

@@ -97,7 +97,6 @@ function buildItemFields(
     }
   }
 
-  // Sort seasons
   const seasons = Array.from(bySeasonMap.keys()).sort((a, b) => a - b);
 
   for (const season of seasons) {
@@ -113,7 +112,6 @@ function buildItemFields(
     }
   }
 
-  // Handle files without season info
   if (noSeason.length > 0) {
     const chunks = splitFilesIntoChunks(noSeason);
     for (let i = 0; i < chunks.length; i++) {
@@ -219,7 +217,6 @@ function buildSummaryNotification(log: RenameJobLog) {
     }
   }
 
-  // Add sample if there are renamed items
   if (log.renamedItems.length > 0) {
     const sample = log.renamedItems[0];
     const sampleFile = sample.files[0];
@@ -265,7 +262,6 @@ function buildRichNotification(log: RenameJobLog) {
       });
   }
 
-  // Build content fields for each renamed item
   const isSonarr = log.instanceType === 'sonarr';
   const contentFields: { name: string; value: string }[] = [];
   for (const item of log.renamedItems) {

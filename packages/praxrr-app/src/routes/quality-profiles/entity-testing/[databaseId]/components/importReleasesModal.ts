@@ -18,7 +18,6 @@ export type GroupedRelease = {
   occurrences: number;
 };
 
-// Sort state for releases
 export type SortField = 'title' | 'size' | 'indexers';
 export type SortDirection = 'asc' | 'desc';
 

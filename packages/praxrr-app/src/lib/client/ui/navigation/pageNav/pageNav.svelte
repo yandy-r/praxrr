@@ -113,7 +113,6 @@
   const shouldOpenItem = (groupId: string, itemId: string, item: ScopeAwareNavItem): boolean =>
     isInitiallyOpen(groupId, itemId) || isItemActive(item);
 
-  // Close mobile nav when page changes
   $: if ($page.url.pathname) {
     mobileNavOpen.close();
   }

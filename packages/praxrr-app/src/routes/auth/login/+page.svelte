@@ -22,7 +22,6 @@
     canUseWebAuthn = supportsWebAuthn();
   });
 
-  // Show errors via alert system
   $: if (form?.error) {
     alertStore.add('error', form.error);
   }
