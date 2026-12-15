@@ -22,6 +22,7 @@
     sync: 'Sync',
     manual: 'Manual',
     rollback: 'Rollback',
+    override_revert: 'Override revert',
   };
 
   let detail: PcdSnapshotFullDetail | null = null;

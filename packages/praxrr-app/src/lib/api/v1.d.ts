@@ -1148,10 +1148,10 @@ export interface paths {
      *     a separate unit. Legacy ops fall back to group_id, then a single op. Previously
      *     applied edits superseded by this action are reactivated when undoing it; undoing a
      *     manual or automatic conflict override reactivates the original published op it
-     *     replaced, and its previously pending conflict may return after the recompile. No
-     *     automatic snapshot is created. API tokens require admin scope. The request body is
-     *     limited to 8 KB.
-     *     snapshot is created. API tokens require admin scope. The request body is limited to 8 KB.
+     *     replaced, and its previously pending conflict may return after the recompile. An
+     *     automatic PCD snapshot with trigger override_revert is captured before anything is
+     *     written, and kept only if the undo succeeds. If the snapshot cannot be captured,
+     *     nothing is undone. API tokens require admin scope. The request body is limited to 8 KB.
      */
     post: operations['undoPcdOverride'];
     delete?: never;
@@ -1172,7 +1172,9 @@ export interface paths {
     /**
      * Revert an entity's local PCD overrides
      * @description Soft-drops all or selected published user ops for the entity and recompiles the PCD.
-     *     Operation rows are retained; no automatic snapshot is created. Revert is fail-closed:
+     *     Operation rows are retained. An automatic PCD snapshot with trigger override_revert is
+     *     captured before anything is written, and kept only if the revert succeeds. If the
+     *     snapshot cannot be captured, nothing is reverted. Revert is fail-closed:
      *     dependent or conflicting changes are not silently dropped. Only cascadeGroup explicitly
      *     permits including other entities in a required group. API tokens require admin scope.
      *     The request body is limited to 8 KB.
@@ -5209,9 +5211,10 @@ export interface components {
      *     - sync: before an Arr instance sync
      *     - manual: user-initiated via API
      *     - rollback: system pre-rollback auto-capture taken before a restore rewinds the op log
+     *     - override_revert: before a local override revert or undo
      * @enum {string}
      */
-    SnapshotTrigger: 'pull' | 'sync' | 'manual' | 'rollback';
+    SnapshotTrigger: 'pull' | 'sync' | 'manual' | 'rollback' | 'override_revert';
     PcdSnapshotDetail: {
       id: number;
       databaseId: number;

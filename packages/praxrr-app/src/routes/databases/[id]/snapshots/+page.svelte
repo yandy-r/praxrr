@@ -25,6 +25,7 @@
     sync: 'Sync',
     manual: 'Manual',
     rollback: 'Rollback',
+    override_revert: 'Override revert',
   };
 
   // --- Badge rendering (Table cells accept html strings only) -----------------
@@ -223,8 +224,8 @@
         <div>
           <h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">No snapshots yet</h2>
           <p class="mx-auto mt-1 max-w-md text-sm text-neutral-600 dark:text-neutral-400">
-            Snapshots are captured automatically before risky operations (pulls, syncs, rollbacks) and can be created
-            manually. Create the first one to enable point-in-time restore.
+            Snapshots are captured automatically before risky operations (pulls, syncs, rollbacks, override reverts) and
+            can be created manually. Create the first one to enable point-in-time restore.
           </p>
         </div>
         <Button text="Create snapshot" icon={Plus} variant="primary" disabled={creating} on:click={createSnapshot} />

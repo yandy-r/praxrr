@@ -5,10 +5,10 @@
  * batch id) followed by a recompile, executed as one all-or-nothing attempt under the
  * per-database override lock:
  *
- * 1. Snapshot every op of the database.
+ * 1. Capture a PCD snapshot (kept only if the attempt succeeds) and read every op of the database.
  * 2. Drop (and, for undo, reactivate) ops and recompile with auto-override suppressed.
  * 3. Verify the published user op set is exactly the expected one and no remaining op became
- *    newly `conflicted`. Otherwise restore the snapshot and fail closed with a 409.
+ *    newly `conflicted`. Otherwise restore those ops and fail closed with a 409.
  */
 
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
@@ -80,7 +80,14 @@ export function revertEntityOverrides(input: RevertEntityOverridesInput): Promis
     const instance = requireReadyDatabase(databaseId);
     const plan = planRevert(databaseId, input, listPublishedUserOps(databaseId));
 
-    await runAttempt({ databaseId, instance, dropIds: plan.dropIds, reactivateIds: [], batchId: uuid() });
+    await runAttempt({
+      databaseId,
+      instance,
+      dropIds: plan.dropIds,
+      reactivateIds: [],
+      batchId: uuid(),
+      snapshotDescription: `Before reverting local overrides of ${input.entityType} "${input.name}"`,
+    });
 
     await logger.info('Reverted local overrides', {
       source: 'PCDOverrides',
@@ -180,7 +187,15 @@ export function undoLastAction(input: UndoLastActionInput): Promise<UndoResult> 
       .filter((group) => group.ops.some((op) => dropSet.has(op.id)))
       .map((group) => group.ref);
 
-    await runAttempt({ databaseId, instance, dropIds, reactivateIds, previouslyConflictedIds, batchId: uuid() });
+    await runAttempt({
+      databaseId,
+      instance,
+      dropIds,
+      reactivateIds,
+      previouslyConflictedIds,
+      batchId: uuid(),
+      snapshotDescription: 'Before undoing the latest local action',
+    });
 
     await logger.info('Undid last local action', {
       source: 'PCDOverrides',

@@ -182,8 +182,11 @@ See the [endpoint reference](../api/endpoints.md#pcd-local-overrides),
 - **Create/delete cancellation cannot be undone.** When the writer cancels a local create with a
   later delete, it drops the create without writing a delete operation (`cancelOutCreate`). There is
   no published delete action for Undo to reverse.
-- **No automatic snapshot is created** by revert or undo. If you need a recoverable checkpoint,
-  create a manual snapshot in the database's Snapshots tab first.
+- **Revert and undo take an automatic snapshot first.** It appears in the database's Snapshots tab
+  with the **Override revert** trigger, and you can restore it from there. If the snapshot cannot be
+  taken, nothing is changed. A revert or undo that is rejected or rolled back leaves no snapshot.
+- **These snapshots are pruned like other automatic ones** (the newest 50 per database, up to 30
+  days). Create a manual snapshot if you need a checkpoint that stays.
 - **Promoting local edits to upstream/base is not supported here.** This manager reviews and removes
   user operations; it does not turn them into base drafts or repository commits.
 - **Revert is a PCD change, not an Arr rollback.** Review the resulting configuration and use your

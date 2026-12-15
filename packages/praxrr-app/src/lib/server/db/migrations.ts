@@ -107,6 +107,7 @@ import { migration as migration20261214ScrubGoalApplyJournalFailureReasons } fro
 import { migration as migration20261215CreateDbMaintenanceSettings } from './migrations/20261215_create_db_maintenance_settings.ts';
 import { migration as migration20261216AllowMetadataProfilesInArrManagedEntities } from './migrations/20261216_allow_metadata_profiles_in_arr_managed_entities.ts';
 import { migration as migration20261217BackfillSetupWizardCompleted } from './migrations/20261217_backfill_setup_wizard_completed.ts';
+import { migration as migration20261218ExtendPcdSnapshotTriggerOverrideRevert } from './migrations/20261218_extend_pcd_snapshot_trigger_override_revert.ts';
 
 export interface Migration {
   version: number;
@@ -431,6 +432,7 @@ export function loadMigrations(): Migration[] {
     migration20261215CreateDbMaintenanceSettings,
     migration20261216AllowMetadataProfilesInArrManagedEntities,
     migration20261217BackfillSetupWizardCompleted,
+    migration20261218ExtendPcdSnapshotTriggerOverrideRevert,
   ];
 
   assertUniqueMigrationVersions(migrations);
