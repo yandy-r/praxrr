@@ -1,0 +1,25 @@
+PcdCommitMessageRequest:
+  type: object
+  description: The selected changes. Both lists are optional, but at least one must be non-empty.
+  properties:
+    opIds:
+      type: array
+      description: IDs of the selected draft ops
+      items:
+        type: integer
+        minimum: 1
+    files:
+      type: array
+      description: Paths of the selected working-tree files, relative to the database's clone
+      items:
+        type: string
+        minLength: 1
+
+PcdCommitMessageResponse:
+  type: object
+  required:
+    - message
+  properties:
+    message:
+      type: string
+      description: Suggested commit message

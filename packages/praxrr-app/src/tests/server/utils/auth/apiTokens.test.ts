@@ -290,7 +290,7 @@ Deno.test('requiredScopeFor maps routes to scopes and fails closed', () => {
     ['POST', '/api/v1/drift/7/reconcile/extra', 'admin'],
     ['PUT', '/api/v1/drift/7/reconcile', 'admin'],
     ['POST', '/api/v1/unknown', 'admin'],
-    ['POST', '/api/databases/1/generate-commit-message', 'admin'],
+    ['POST', '/api/v1/pcd/1/commit-message', 'admin'],
   ];
   for (const [method, path, scope] of cases) {
     assertEquals(requiredScopeFor(method, path), scope, `${method} ${path}`);

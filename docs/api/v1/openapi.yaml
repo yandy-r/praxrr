@@ -417,6 +417,8 @@ paths:
     $ref: './paths/pcd-snapshots.yaml#/snapshotRollback'
   /pcd/{databaseId}/incoming/preview:
     $ref: './paths/pcd-incoming.yaml#/preview'
+  /pcd/{databaseId}/commit-message:
+    $ref: './paths/pcd-commit-message.yaml#/generate'
   /pcd/{databaseId}/overrides:
     $ref: './paths/pcd-overrides.yaml#/list'
   /pcd/{databaseId}/overrides/undo:
@@ -1429,6 +1431,11 @@ components:
       $ref: './schemas/pcd-incoming.yaml#/PredictedError'
     IncomingPreview:
       $ref: './schemas/pcd-incoming.yaml#/IncomingPreview'
+    # Commit Message
+    PcdCommitMessageRequest:
+      $ref: './schemas/pcd-commit-message.yaml#/PcdCommitMessageRequest'
+    PcdCommitMessageResponse:
+      $ref: './schemas/pcd-commit-message.yaml#/PcdCommitMessageResponse'
     # Local Overrides
     PcdOverrideEntityRef:
       $ref: './schemas/pcd-overrides.yaml#/PcdOverrideEntityRef'

@@ -44,6 +44,7 @@ This page is a reader-oriented companion to `docs/api/v1/openapi.yaml`.
 | GET    | `/pcd/{databaseId}/lidarr-metadata-profiles/{id}`        | Read metadata profile                    |
 | PUT    | `/pcd/{databaseId}/lidarr-metadata-profiles/{id}`        | Update metadata profile                  |
 | DELETE | `/pcd/{databaseId}/lidarr-metadata-profiles/{id}`        | Delete metadata profile                  |
+| POST   | `/pcd/{databaseId}/commit-message`                       | Generate a commit message with AI        |
 | GET    | `/pcd/{databaseId}/overrides`                            | List local overrides and latest action   |
 | POST   | `/pcd/{databaseId}/overrides/{entityType}/{name}/revert` | Revert an entity's local operations      |
 | POST   | `/pcd/{databaseId}/overrides/undo`                       | Undo the latest local action             |
@@ -1060,6 +1061,36 @@ Errors: `400` invalid id, `404` unknown database, `409` with `code`
 `sync_in_progress` or `preview_stale` (local state changed mid-build; re-run),
 `502` with `code` `fetch_failed` or `incoming_unavailable` (fetch, archive,
 dependency, or entity-file failure — no partial preview).
+
+## PCD Commit Message
+
+### `POST /pcd/{databaseId}/commit-message`
+
+Requires a session or a token with `admin` scope, and AI enabled in Settings >
+General. Drafts a commit message for the selected changes; it never commits or
+changes anything. The description of the selected draft ops and the Git diff of
+the selected files are sent to the configured AI provider.
+
+Request fields (at least one list must be non-empty):
+
+- `opIds` (optional array of draft op IDs)
+- `files` (optional array of file paths relative to the database's clone)
+
+```bash
+curl -sS -X POST \
+  -H 'Content-Type: application/json' \
+  -H 'X-Api-Key: <token>' \
+  -d '{ "opIds": [12, 13] }' \
+  http://localhost:5173/api/v1/pcd/1/commit-message | jq
+```
+
+```json
+{ "message": "create(custom-format): HDR" }
+```
+
+Errors: `400` invalid id or body, nothing to describe, or `files` on a non-Git
+source, `404` unknown database, `502` with `code` `ai_request_failed` (provider
+error bodies are never returned), `503` with `code` `ai_not_configured`.
 
 ## PCD Local Overrides
 

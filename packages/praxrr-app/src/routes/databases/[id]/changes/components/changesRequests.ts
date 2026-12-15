@@ -1,6 +1,12 @@
 import { deserialize } from '$app/forms';
+import type { components } from '#api/v1.d.ts';
 import { alertStore } from '#alerts/store.ts';
 import type { ActionResult } from './exportTypes';
+
+type CommitMessageRequest = components['schemas']['PcdCommitMessageRequest'];
+type CommitMessageBody = Partial<
+  components['schemas']['PcdCommitMessageResponse'] & components['schemas']['PcdErrorResponse']
+>;
 
 export async function parseActionResult(response: Response): Promise<ActionResult | null> {
   const text = await response.text();
@@ -42,20 +48,21 @@ export async function requestGeneratedCommitMessage(
   opIds: number[],
   filePaths: string[]
 ): Promise<string> {
-  const response = await fetch(`/api/databases/${databaseId}/generate-commit-message`, {
+  const payload: CommitMessageRequest = { opIds, files: filePaths };
+  const response = await fetch(`/api/v1/pcd/${databaseId}/commit-message`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ opIds, files: filePaths }),
+    body: JSON.stringify(payload),
   });
-  const body = (await response.json().catch(() => null)) as { message?: unknown } | null;
-  const message = typeof body?.message === 'string' ? body.message : '';
+  const body = (await response.json().catch(() => null)) as CommitMessageBody | null;
   if (!response.ok) {
-    throw new Error(message || `HTTP ${response.status}`);
+    throw new Error(body?.error || `HTTP ${response.status}`);
   }
-  if (!message.trim()) {
+  const message = body?.message?.trim();
+  if (!message) {
     throw new Error('The AI returned an empty commit message');
   }
-  return message.trim();
+  return message;
 }
 
 export function requestExport(
