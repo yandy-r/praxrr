@@ -28,7 +28,7 @@ import { registerPreviewCreateAttempt } from '#sync/preview/limits.ts';
 import { SYNC_SECTION_ORDER, resolveSyncSectionAvailability, type SyncArrType } from '#sync/mappings.ts';
 import type { SectionType } from '#sync/types.ts';
 import { isSyncPreviewArrType } from '#sync/preview/types.ts';
-import type { EntityChange, SyncPreviewArrType, SyncPreviewSection } from '#sync/preview/types.ts';
+import type { BlockedPrune, EntityChange, SyncPreviewArrType, SyncPreviewSection } from '#sync/preview/types.ts';
 import type { DriftCategory, DriftEntityChange, HeartbeatResult, InstanceDriftResult } from './types.ts';
 
 const SOURCE = 'DriftCheck';
@@ -145,6 +145,10 @@ function blockedPruneKey(entityType: string, remoteId: number): string {
   return `${entityType}:${remoteId}`;
 }
 
+function blockedPruneKeySet(blocked: readonly BlockedPrune[] | undefined): ReadonlySet<string> {
+  return new Set((blocked ?? []).map(({ entityType, remoteId }) => blockedPruneKey(entityType, remoteId)));
+}
+
 function toDriftChange(
   section: SyncPreviewSection,
   entity: EntityChange,
@@ -215,11 +219,7 @@ export function aggregateDrift(
   const changes: DriftEntityChange[] = [];
 
   if (availableSections.has('qualityProfiles') && preview.qualityProfiles) {
-    const blockedPruneKeys = new Set(
-      (preview.qualityProfiles.blockedPrunes ?? []).map((blocked) =>
-        blockedPruneKey(blocked.entityType, blocked.remoteId)
-      )
-    );
+    const blockedPruneKeys = blockedPruneKeySet(preview.qualityProfiles.blockedPrunes);
     collectSection('qualityProfiles', preview.qualityProfiles.customFormats, changes, blockedPruneKeys);
     collectSection('qualityProfiles', preview.qualityProfiles.qualityProfiles, changes, blockedPruneKeys);
   }
@@ -232,7 +232,9 @@ export function aggregateDrift(
     collectSection('mediaManagement', preview.mediaManagement.qualityDefinitions, changes);
   }
   if (availableSections.has('metadataProfiles') && preview.metadataProfiles) {
-    collectSection('metadataProfiles', [preview.metadataProfiles.profile], changes);
+    const { profile, removedProfiles, blockedPrunes } = preview.metadataProfiles;
+    collectSection('metadataProfiles', [profile], changes);
+    collectSection('metadataProfiles', removedProfiles, changes, blockedPruneKeySet(blockedPrunes));
   }
 
   const counts = { drifted: 0, missing: 0, unmanaged: 0, prune: 0 };

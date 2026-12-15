@@ -2,6 +2,7 @@ import { assertEquals, assertThrows } from '@std/assert';
 import { Database } from '@jsr/db__sqlite';
 import { db } from '#db/db.ts';
 import { migration } from '#db/migrations/20261025_create_arr_managed_entities.ts';
+import { migration as metadataMigration } from '#db/migrations/20261216_allow_metadata_profiles_in_arr_managed_entities.ts';
 import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
 import { arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
 import type { ArrManagedEntity, ManagedEntityType } from '#db/queries/arrManagedEntities.ts';
@@ -205,4 +206,29 @@ ledgerTest('managed entities: schema rejects invalid ids and rollback drops tabl
     false
   );
   assertEquals(db.queryFirst('SELECT name FROM sqlite_master WHERE name = ?', 'arr_managed_entities'), undefined);
+});
+
+ledgerTest('managed entities: the metadata profile migration keeps rows and pairs each type with its section', () => {
+  const instanceId = createInstance('Music', 'lidarr');
+  arrManagedEntitiesQueries.recordCreated(createdRow(instanceId));
+  arrManagedEntitiesQueries.recordCreated(createdRow(instanceId, 'qualityProfile'));
+  const before = arrManagedEntitiesQueries.listForInstance(instanceId);
+  const metadataRow = { ...createdRow(instanceId, 'metadataProfile'), section: 'metadataProfiles' as const };
+  assertThrows(() => arrManagedEntitiesQueries.recordCreated(metadataRow));
+
+  db.exec(metadataMigration.up);
+  assertEquals(arrManagedEntitiesQueries.listForInstance(instanceId), before);
+  arrManagedEntitiesQueries.recordCreated(metadataRow);
+  assertEquals(arrManagedEntitiesQueries.listForSection(instanceId, 'metadataProfiles').length, 1);
+  assertEquals(arrManagedEntitiesQueries.listForSection(instanceId, 'qualityProfiles'), before);
+  assertThrows(() => arrManagedEntitiesQueries.recordCreated({ ...metadataRow, section: 'qualityProfiles' }));
+  assertThrows(() =>
+    arrManagedEntitiesQueries.recordCreated({ ...createdRow(instanceId), section: 'metadataProfiles' })
+  );
+
+  db.exec(metadataMigration.down!);
+  assertEquals(arrManagedEntitiesQueries.listForInstance(instanceId), before);
+  db.exec(metadataMigration.up);
+  arrInstancesQueries.delete(instanceId);
+  assertEquals(arrManagedEntitiesQueries.listForInstance(instanceId), []);
 });

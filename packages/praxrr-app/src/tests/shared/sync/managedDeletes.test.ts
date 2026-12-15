@@ -92,3 +92,20 @@ Deno.test('countManagedDeletes treats a missing managed flag as not a delete', (
   assertEquals(countManagedDeletes(preview), 0);
   assertEquals(sectionsIncludeManagedDelete(preview, ['qualityProfiles', 'delayProfiles']), false);
 });
+
+Deno.test('a removed metadata profile counts only when it is managed', () => {
+  const preview = snapshot({
+    metadataProfiles: {
+      section: 'metadataProfiles',
+      profile: null,
+      removedProfiles: [
+        entity('delete', true, 1, 'metadataProfile'),
+        entity('delete', undefined, 2, 'metadataProfile'),
+      ],
+    },
+  });
+
+  assertEquals(countManagedDeletes(preview), 1);
+  assertEquals(sectionsIncludeManagedDelete(preview, ['metadataProfiles']), true);
+  assertEquals(sectionsIncludeManagedDelete(preview, ['qualityProfiles']), false);
+});

@@ -87,15 +87,15 @@ concurrent edits, coordinate them and generate a fresh preview immediately befor
 
 ## Pruning removed entities
 
-When you remove a custom format or quality profile from your database, sync normally
-just stops pushing it — the copy already in Arr stays behind. **Pruning** is an
+When you remove a custom format or quality profile from your database, or select a
+different Lidarr metadata profile, sync normally just stops pushing it — the copy already in Arr stays behind. **Pruning** is an
 opt-in, per-instance policy that deletes those leftovers, but only the ones Praxrr
 itself created.
 
 ### What the ownership ledger records
 
 Praxrr keeps an **ownership ledger** per instance. A row is written only when a sync
-**creates** a custom format or quality profile on that instance. A successful update
+**creates** a custom format, quality profile or Lidarr metadata profile on that instance. A successful update
 merely refreshes the existing row — it never adopts an entity Praxrr did not create.
 Anything you made by hand in Arr is never recorded and never pruned.
 
@@ -116,7 +116,7 @@ exact list of deletions first:
 
 - Ledger-owned items that will be removed appear as **Managed — will be deleted**.
 - Items Praxrr did not create appear as **Left in Arr**. They are not removed.
-- A quality profile that is still in use, or whose use could not be checked,
+- A quality or metadata profile that is still in use, or whose use could not be checked,
   appears as **Managed — kept (in use)** and is listed under
   **Kept (in use)**.
 
@@ -133,6 +133,9 @@ reviewed preview it checks these places before planning that delete:
 - **Radarr**: movies, import lists, and collections
 - **Sonarr**: series and import lists
 - **Lidarr**: artists, import lists, and root-folder defaults
+
+Lidarr metadata profiles are checked the same way, against artists, import lists, and
+root-folder defaults. The preview lists only the metadata profiles Praxrr created.
 
 If any of these cannot be read, the profile is kept. Drift checks and other
 non-reviewed previews skip this check; those profiles stay listed as kept because
@@ -157,11 +160,12 @@ as done.
   remote ids no longer refer to the same server. Pruning starts fresh from the next
   creates.
 - Planned managed deletions also show on the **Drift** pages as **Pending removal**. This
-  includes Praxrr-created quality profiles that are blocked because they are still
+  includes Praxrr-created quality and metadata profiles that are blocked because they are still
   in use or because their usage could not be verified. They are not deleted
   until a reviewed preview confirms they are unused.
 - The **Cleanup** tool scans only ledger-managed items by default; toggle
-  **Include unmanaged items** to scan everything.
+  **Include unmanaged items** to scan everything. It covers custom formats and quality
+  profiles, not metadata profiles.
 
 ## Run a sync
 

@@ -105,6 +105,7 @@ import { migration as migration20261212CreateArrTrashGuideNamespaceHighWater } f
 import { migration as migration20261213CreateJobSystemLease } from './migrations/20261213_create_job_system_lease.ts';
 import { migration as migration20261214ScrubGoalApplyJournalFailureReasons } from './migrations/20261214_scrub_goal_apply_journal_failure_reasons.ts';
 import { migration as migration20261215CreateDbMaintenanceSettings } from './migrations/20261215_create_db_maintenance_settings.ts';
+import { migration as migration20261216AllowMetadataProfilesInArrManagedEntities } from './migrations/20261216_allow_metadata_profiles_in_arr_managed_entities.ts';
 
 export interface Migration {
   version: number;
@@ -427,6 +428,7 @@ export function loadMigrations(): Migration[] {
     migration20261213CreateJobSystemLease,
     migration20261214ScrubGoalApplyJournalFailureReasons,
     migration20261215CreateDbMaintenanceSettings,
+    migration20261216AllowMetadataProfilesInArrManagedEntities,
   ];
 
   assertUniqueMigrationVersions(migrations);

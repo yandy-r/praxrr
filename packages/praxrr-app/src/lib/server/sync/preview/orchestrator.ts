@@ -263,6 +263,7 @@ function accumulateSectionSummary(summary: SyncPreviewSummary, sectionResult: Sy
       return;
     case 'metadataProfiles':
       accumulateEntityChanges(summary, sectionResult.profile ? [sectionResult.profile] : null);
+      accumulateEntityChanges(summary, sectionResult.removedProfiles ?? null);
       return;
   }
 }

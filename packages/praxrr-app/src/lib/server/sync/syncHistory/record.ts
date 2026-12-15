@@ -118,6 +118,7 @@ export function flattenSyncPreviewChanges(preview: GeneratePreviewResult): SyncE
         'metadataProfiles'
       )
     );
+    out.push(...tag(preview.metadataProfiles.removedProfiles ?? null, 'metadataProfiles', 'metadataProfiles'));
   }
 
   return out;

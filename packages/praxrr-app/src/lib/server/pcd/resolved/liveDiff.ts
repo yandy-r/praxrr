@@ -223,7 +223,9 @@ function locateEntityChange(
       if (entityType === 'qualityDefinitions') return findByNamespace(sectionResult.qualityDefinitions, name);
       return null;
     case 'metadataProfiles':
-      return matchesSingleton(sectionResult.profile, name);
+      return (
+        matchesSingleton(sectionResult.profile, name) ?? findByNamespace(sectionResult.removedProfiles ?? [], name)
+      );
   }
 }
 

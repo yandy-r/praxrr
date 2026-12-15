@@ -5,6 +5,7 @@ import { runMigrations } from '#db/migrations.ts';
 import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
 import { canaryRolloutQueries, type InsertCanaryRolloutInput } from '#db/queries/canaryRollouts.ts';
 import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
+import { decodePreviews } from '#db/queries/canaryRollouts/previewDecoders.ts';
 import type {
   CanaryInstanceResult,
   CanaryRemainingPreviewEvidence,
@@ -294,6 +295,36 @@ migratedTest('remaining preview round-trips managed deletes and blocked prunes',
   const id = insertRollout({ remainingTargets: [target] });
   moveToGate(id, 'tok-managed', evidence);
   assertEquals(canaryRolloutQueries.getById(id)?.remainingPreview, evidence);
+});
+
+Deno.test("metadata profile removals round-trip and reject another section's entity type", () => {
+  const target = { instanceId: 11, instanceName: 'Lidarr B' };
+  const base = zeroChangePreview(target, { arrType: 'lidarr', sections: ['metadataProfiles'] });
+  const decode = (blockedType: string) =>
+    decodePreviews(
+      [
+        {
+          ...base,
+          metadataProfiles: {
+            section: 'metadataProfiles',
+            profile: null,
+            removedProfiles: [
+              { entityType: 'metadataProfile', name: 'Old', action: 'delete', remoteId: 4, managed: false, fields: [] },
+            ],
+            blockedPrunes: [{ entityType: blockedType, remoteId: 4, name: 'Old', reason: 'Not verified' }],
+          },
+        },
+      ],
+      'lidarr',
+      [target]
+    );
+
+  const metadataProfiles = decode('metadataProfile')?.previews[0].metadataProfiles;
+  assertEquals(metadataProfiles?.removedProfiles?.[0].remoteId, 4);
+  assertEquals(metadataProfiles?.blockedPrunes, [
+    { entityType: 'metadataProfile', remoteId: 4, name: 'Old', reason: 'Not verified' },
+  ]);
+  assertEquals(decode('qualityProfile'), null);
 });
 
 migratedTest('non-boolean managed and invalid blocked prunes fail closed', () => {

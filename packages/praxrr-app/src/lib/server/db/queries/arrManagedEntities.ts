@@ -1,11 +1,15 @@
 import { db } from '../db.ts';
 
-export type ManagedEntityType = 'customFormat' | 'qualityProfile';
+/** Ledger entity types written by the quality profiles section (every Arr app). */
+export type QualitySectionEntityType = 'customFormat' | 'qualityProfile';
+/** `metadataProfile` rows exist only for Lidarr instances. */
+export type ManagedEntityType = QualitySectionEntityType | 'metadataProfile';
+export type ManagedSection = 'qualityProfiles' | 'metadataProfiles';
 export type ManagedSourceKind = 'pcd' | 'trash';
 
 export interface ArrManagedEntity {
   instanceId: number;
-  section: 'qualityProfiles';
+  section: ManagedSection;
   entityType: ManagedEntityType;
   remoteId: number;
   arrName: string;
@@ -75,6 +79,14 @@ export const arrManagedEntitiesQueries = {
     return db.query<ArrManagedEntity>(
       `${managedEntitySelect} WHERE instance_id = ? ORDER BY entity_type, remote_id`,
       instanceId
+    );
+  },
+
+  listForSection(instanceId: number, section: ManagedSection): ArrManagedEntity[] {
+    return db.query<ArrManagedEntity>(
+      `${managedEntitySelect} WHERE instance_id = ? AND section = ? ORDER BY entity_type, remote_id`,
+      instanceId,
+      section
     );
   },
 

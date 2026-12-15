@@ -55,7 +55,7 @@ export const qualityProfilesHandler: SectionHandler = {
     // selection was dropped, so the section must still be reviewable. Unreviewed syncs with empty
     // selections remain no-ops (they never prune).
     if (arrInstancesQueries.isPruneRemovedManagedEnabled(instanceId)) {
-      return arrManagedEntitiesQueries.listForInstance(instanceId).length > 0;
+      return arrManagedEntitiesQueries.listForSection(instanceId, 'qualityProfiles').length > 0;
     }
     return false;
   },

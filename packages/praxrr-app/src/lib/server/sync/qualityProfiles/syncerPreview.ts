@@ -57,7 +57,7 @@ export abstract class QualityProfilePreviewSyncer extends QualityProfileWriteSyn
       // review. Evidence binds both the policy and the ledger the plan was derived from.
       const pruneEnabled = arrInstancesQueries.isPruneRemovedManagedEnabled(this.instanceId);
       this.recordPreviewEvidence('qualityProfiles', 'pcd', 'pruneEnabled', pruneEnabled);
-      const ledger = pruneEnabled ? arrManagedEntitiesQueries.listForInstance(this.instanceId) : [];
+      const ledger = pruneEnabled ? arrManagedEntitiesQueries.listForSection(this.instanceId, 'qualityProfiles') : [];
       if (pruneEnabled) {
         // Timestamps change on every confirmed write; only identity fields bind the review.
         this.recordPreviewEvidence(

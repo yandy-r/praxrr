@@ -1,7 +1,7 @@
 /**
  * Preview deletes that reviewed apply will actually remove.
  *
- * A delete counts only when `managed === true`. Blocked quality profiles stay in
+ * A delete counts only when `managed === true`. Blocked profiles stay in
  * `blockedPrunes` and are matched by remote id plus entity type.
  */
 
@@ -32,6 +32,7 @@ export function countManagedDeletes(snapshot: ManagedDeleteSnapshot): number {
     for (const entity of media.qualityDefinitions) if (isManagedDelete(entity)) count += 1;
   }
   if (isManagedDelete(snapshot.metadataProfiles?.profile)) count += 1;
+  count += (snapshot.metadataProfiles?.removedProfiles ?? []).filter(isManagedDelete).length;
   return count;
 }
 
@@ -58,13 +59,16 @@ export function sectionsIncludeManagedDelete(snapshot: ManagedDeleteSnapshot, se
       return true;
     }
   }
-  if (selected.has('metadataProfiles') && isManagedDelete(snapshot.metadataProfiles?.profile)) {
-    return true;
+  if (selected.has('metadataProfiles')) {
+    const metadata = snapshot.metadataProfiles;
+    if (isManagedDelete(metadata?.profile) || (metadata?.removedProfiles?.some(isManagedDelete) ?? false)) {
+      return true;
+    }
   }
   return false;
 }
 
-/** Ledger-owned quality-profile rows that preview blocked instead of planning a delete. */
+/** Ledger-owned profile rows that preview blocked instead of planning a delete. */
 export function isBlockedPruneRow(
   entity: Pick<EntityChange, 'action' | 'remoteId' | 'entityType'>,
   blocked: readonly { readonly remoteId: number; readonly entityType: string }[] | undefined

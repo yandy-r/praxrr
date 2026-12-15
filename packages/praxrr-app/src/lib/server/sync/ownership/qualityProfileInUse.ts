@@ -19,6 +19,7 @@ import { LidarrClient } from '#arr/clients/lidarr.ts';
 import { RadarrClient } from '#arr/clients/radarr.ts';
 import { SonarrClient } from '#arr/clients/sonarr.ts';
 import { logger } from '#logger/logger.ts';
+import { collectProfileIds } from './profileIds.ts';
 
 export async function loadInUseQualityProfileIds(client: BaseArrClient, arrType: string): Promise<Set<number> | null> {
   try {
@@ -29,12 +30,18 @@ export async function loadInUseQualityProfileIds(client: BaseArrClient, arrType:
         client.getImportLists(),
         client.getCollections(),
       ]);
-      return collectProfileIds([...movies, ...importLists, ...collections].map((item) => item.qualityProfileId));
+      return collectProfileIds(
+        [...movies, ...importLists, ...collections].map((item) => item.qualityProfileId),
+        'quality'
+      );
     }
     if (arrType === 'sonarr') {
       if (!(client instanceof SonarrClient)) return null;
       const [series, importLists] = await Promise.all([client.getAllSeries(), client.getImportLists()]);
-      return collectProfileIds([...series, ...importLists].map((item) => item.qualityProfileId));
+      return collectProfileIds(
+        [...series, ...importLists].map((item) => item.qualityProfileId),
+        'quality'
+      );
     }
     if (arrType === 'lidarr') {
       if (!(client instanceof LidarrClient)) return null;
@@ -43,10 +50,13 @@ export async function loadInUseQualityProfileIds(client: BaseArrClient, arrType:
         client.getImportLists(),
         client.getRootFolders(),
       ]);
-      return collectProfileIds([
-        ...[...artists, ...importLists].map((item) => item.qualityProfileId),
-        ...rootFolders.map((folder) => folder.defaultQualityProfileId),
-      ]);
+      return collectProfileIds(
+        [
+          ...[...artists, ...importLists].map((item) => item.qualityProfileId),
+          ...rootFolders.map((folder) => folder.defaultQualityProfileId),
+        ],
+        'quality'
+      );
     }
     return null;
   } catch (error) {
@@ -59,16 +69,4 @@ export async function loadInUseQualityProfileIds(client: BaseArrClient, arrType:
     });
     return null;
   }
-}
-
-/** Arr sends 0 for "no profile"; a missing or non-integer id means the payload cannot be trusted. */
-function collectProfileIds(ids: readonly unknown[]): Set<number> {
-  const inUse = new Set<number>();
-  for (const id of ids) {
-    if (typeof id !== 'number' || !Number.isInteger(id)) {
-      throw new Error('Arr response is missing a quality profile id');
-    }
-    if (id > 0) inUse.add(id);
-  }
-  return inUse;
 }
