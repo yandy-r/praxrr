@@ -1,9 +1,14 @@
 import type { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import type { getStatus } from '#utils/git/read.ts';
 
+/**
+ * A failed export or preview. `error` is always safe to show: `rejected` failures say what the user
+ * must change, `internal` ones carry a fixed message and the raw error is in the server log.
+ */
+export type ExportFailure = { success: false; kind: 'rejected' | 'internal'; error: string };
+
 export type ExportResult =
-  | { success: true; filename: string | null; opId: number | null; dropped: number; fileCount: number }
-  | { success: false; error: string };
+  { success: true; filename: string | null; opId: number | null; dropped: number; fileCount: number } | ExportFailure;
 
 export type ExportPreflightChecks = {
   repoExists: boolean;
@@ -57,7 +62,7 @@ type ExportPreview = {
   gitIdentity?: { name: string; email: string };
 };
 
-export type PreviewResult = { success: true; preview: ExportPreview } | { success: false; error: string };
+export type PreviewResult = { success: true; preview: ExportPreview } | ExportFailure;
 
 export type ParsedMetadata = {
   operation?: string;

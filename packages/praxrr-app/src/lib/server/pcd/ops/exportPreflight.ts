@@ -3,7 +3,9 @@ import { logger } from '#logger/logger.ts';
 import { isGitRepositoryRoot } from '#utils/git/write.ts';
 import { execGit, type GitExecOptions } from '#utils/git/exec.ts';
 import { getBranch, getStatus } from '#utils/git/read.ts';
+import { classifyGitFetchFailure, GIT_FETCH_FAILURE_MESSAGES } from '#utils/git/errors.ts';
 import { canWriteToBase } from './writer.ts';
+import { isPcdValidationError } from '#pcd/core/errors.ts';
 import { loadManifest } from '#pcd/manifest/manifest.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 import type { ExportPreflight, ExportPreflightChecks, ExportPreflightStatus } from './exportTypes.ts';
@@ -114,8 +116,11 @@ export async function runPreflight(databaseId: number): Promise<ExportPreflight>
   try {
     personalAccessToken = await getDecryptedDatabasePersonalAccessToken(databaseId);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    errors.push(`Failed to load personal access token: ${detail}`);
+    errors.push('Failed to load personal access token. Check the server logs for details.');
+    await logger.warn('Failed to load personal access token for export preflight', {
+      source: 'PCDExporter',
+      meta: { databaseId, error: String(error) },
+    });
   }
 
   if (!database) {
@@ -161,7 +166,11 @@ export async function runPreflight(databaseId: number): Promise<ExportPreflight>
     await loadManifest(database.local_path);
     checks.manifestValid = true;
   } catch (error) {
-    errors.push(error instanceof Error ? error.message : 'Manifest validation failed.');
+    errors.push(isPcdValidationError(error) ? error.message : 'Manifest validation failed.');
+    await logger.warn('Manifest preflight check failed', {
+      source: 'PCDExporter',
+      meta: { databaseId, error: String(error) },
+    });
   }
 
   try {
@@ -194,7 +203,7 @@ export async function runPreflight(databaseId: number): Promise<ExportPreflight>
     }
   } catch (error) {
     const details = error instanceof Error ? error.message : String(error);
-    errors.push(`Failed to reach remote repository: ${details}`);
+    errors.push(GIT_FETCH_FAILURE_MESSAGES[classifyGitFetchFailure(details)]);
     await logger.warn('Remote repository preflight check failed', {
       source: 'PCDExporter',
       meta: { databaseId, path: database.local_path, error: details },

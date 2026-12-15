@@ -5,6 +5,7 @@ import { logger } from '#logger/logger.ts';
 import { stage, commit, configureIdentity } from '#utils/git/write.ts';
 import { execGit } from '#utils/git/exec.ts';
 import { getStatus } from '#utils/git/read.ts';
+import { classifyGitFetchFailure } from '#utils/git/errors.ts';
 import { compile } from '../database/compiler.ts';
 import { buildExportSnapshotCache, deriveEntityChanges, loadOpMetadatas } from './exportSnapshot.ts';
 import { removeSnapshotEntityYaml, writeSnapshotEntityYaml } from './snapshotEntityFiles.ts';
@@ -12,17 +13,39 @@ import { uuid } from '#shared/utils/uuid.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 import { runPreflight, validateExportFilePaths } from './exportPreflight.ts';
 import { buildExportPlan, EXPORTED_SQL_DIR } from './exportPlan.ts';
-import type { ExportPlan, ExportResult, PreviewResult } from './exportTypes.ts';
+import type { ExportFailure, ExportPlan, ExportResult, PreviewResult } from './exportTypes.ts';
 
 export { fetchRemoteBranch, getAheadBehind, validateExportFilePaths } from './exportPreflight.ts';
 export { nextExportOpNumber } from './exportPlan.ts';
+
+const EXPORT_FAILED_MESSAGE = 'Failed to export changes. Check the server logs for details.';
+
+const PUSH_FAILURE_MESSAGES = {
+  auth:
+    'Git push failed: the remote repository rejected the credentials or denied write access. ' +
+    'Check the personal access token in the database settings.',
+  network: 'Git push failed: the remote repository could not be reached. Check network access and try again.',
+};
+
+/** A push the user can fix. `message` is pre-authored; `cause` is the raw git error for the log. */
+class ExportPushError extends Error {}
+
+function rejected(error: string): ExportFailure {
+  return { success: false, kind: 'rejected', error };
+}
 
 async function cloneForExport(sourcePath: string, targetPath: string, workdir: string): Promise<void> {
   await execGit(['clone', '--quiet', sourcePath, targetPath], workdir);
 }
 
 async function pushHeadToBranch(repoPath: string, branch: string, personalAccessToken?: string): Promise<void> {
-  await execGit(['push', 'origin', `HEAD:refs/heads/${branch}`], repoPath, { personalAccessToken });
+  try {
+    await execGit(['push', 'origin', `HEAD:refs/heads/${branch}`], repoPath, { personalAccessToken });
+  } catch (error) {
+    const kind = classifyGitFetchFailure(error instanceof Error ? error.message : String(error));
+    if (kind === 'unknown') throw error;
+    throw new ExportPushError(PUSH_FAILURE_MESSAGES[kind], { cause: error });
+  }
 }
 
 export async function previewDraftOps(
@@ -33,16 +56,16 @@ export async function previewDraftOps(
 ): Promise<PreviewResult> {
   const database = databaseInstancesQueries.getById(databaseId);
   if (!database) {
-    return { success: false, error: 'Database not found' };
+    return rejected('Database not found');
   }
 
   if (opIds.length === 0 && filePaths.length === 0) {
-    return { success: false, error: 'No changes selected' };
+    return rejected('No changes selected');
   }
 
   const trimmedMessage = message.trim();
   if (!trimmedMessage) {
-    return { success: false, error: 'Commit message is required' };
+    return rejected('Commit message is required');
   }
 
   const preflight = await runPreflight(databaseId);
@@ -67,14 +90,14 @@ export async function previewDraftOps(
 
   const filePathError = await validateExportFilePaths(database.local_path, filePaths, preflight.status);
   if (filePathError) {
-    return { success: false, error: filePathError };
+    return rejected(filePathError);
   }
 
   let plan: ExportPlan | null = null;
   if (opIds.length > 0) {
     const planResult = await buildExportPlan(databaseId, opIds, trimmedMessage, database.local_path);
     if (!planResult.success) {
-      return { success: false, error: planResult.error };
+      return rejected(planResult.error);
     }
     plan = planResult.plan;
   }
@@ -109,29 +132,26 @@ export async function exportDraftOps(
 ): Promise<ExportResult> {
   const database = databaseInstancesQueries.getById(databaseId);
   if (!database) {
-    return { success: false, error: 'Database not found' };
+    return rejected('Database not found');
   }
 
   const trimmedMessage = message.trim();
   if (!trimmedMessage) {
-    return { success: false, error: 'Commit message is required' };
+    return rejected('Commit message is required');
   }
 
   if (opIds.length === 0 && filePaths.length === 0) {
-    return { success: false, error: 'No changes selected' };
+    return rejected('No changes selected');
   }
 
   const preflight = await runPreflight(databaseId);
   if (!preflight.ok) {
-    return {
-      success: false,
-      error: preflight.errors.length > 0 ? preflight.errors[0] : 'Export preflight failed',
-    };
+    return rejected(preflight.errors.length > 0 ? preflight.errors[0] : 'Export preflight failed');
   }
 
   const filePathError = await validateExportFilePaths(database.local_path, filePaths, preflight.status);
   if (filePathError) {
-    return { success: false, error: filePathError };
+    return rejected(filePathError);
   }
 
   let plan: ExportPlan | null = null;
@@ -144,7 +164,7 @@ export async function exportDraftOps(
       exportedAtOverride
     );
     if (!planResult.success) {
-      return { success: false, error: planResult.error };
+      return rejected(planResult.error);
     }
     plan = planResult.plan;
   }
@@ -156,10 +176,10 @@ export async function exportDraftOps(
   try {
     personalAccessToken = await getDecryptedDatabasePersonalAccessToken(databaseId);
   } catch {
-    return { success: false, error: 'Failed to load personal access token' };
+    return rejected('Failed to load personal access token');
   }
   if (!branch) {
-    return { success: false, error: 'Repository is not on a branch.' };
+    return rejected('Repository is not on a branch.');
   }
 
   try {
@@ -350,8 +370,12 @@ export async function exportDraftOps(
   } catch (error) {
     await logger.error('Failed to export changes', {
       source: 'PCDExporter',
-      meta: { databaseId, error: String(error) },
+      meta: { databaseId, error: String(error instanceof ExportPushError ? error.cause : error) },
     });
-    return { success: false, error: String(error) };
+    return {
+      success: false,
+      kind: error instanceof ExportPushError ? 'rejected' : 'internal',
+      error: error instanceof ExportPushError ? error.message : EXPORT_FAILED_MESSAGE,
+    };
   }
 }

@@ -284,3 +284,64 @@ migratedTest('exportDraftOps: rename removes the old YAML file from the export c
     await Deno.remove(root, { recursive: true }).catch(() => {});
   }
 });
+
+/** Seed a linked database with one untracked file to export; `preReceive` is the remote's push hook. */
+async function exportThroughHook(root: string, preReceive: string) {
+  const remote = `${root}/remote.git`;
+  const localPath = `${root}/local`;
+  await Deno.mkdir(remote, { recursive: true });
+  await git(['init', '--bare', '--initial-branch=main'], remote);
+  await git(['clone', remote, localPath], root);
+  await git(['config', 'user.name', 'Praxrr Test'], localPath);
+  await git(['config', 'user.email', 'praxrr@example.invalid'], localPath);
+  await Deno.writeTextFile(`${localPath}/pcd.json`, MANIFEST);
+  await git(['add', '-A'], localPath);
+  await git(['commit', '-m', 'seed'], localPath);
+  await git(['push', 'origin', 'HEAD:main'], localPath);
+  await Deno.writeTextFile(`${remote}/hooks/pre-receive`, preReceive, { mode: 0o755 });
+  await Deno.writeTextFile(`${localPath}/README.md`, 'new file\n');
+
+  const databaseId = databaseInstancesQueries.create({
+    uuid: crypto.randomUUID(),
+    name: `export-failure-${crypto.randomUUID()}`,
+    repositoryUrl: remote,
+    localPath,
+  });
+  await seedDatabasePat(databaseId);
+  db.execute(
+    `UPDATE database_instances
+			SET git_user_name = 'Praxrr Test', git_user_email = 'praxrr@example.invalid'
+			WHERE id = ?`,
+    databaseId
+  );
+  return { remote, result: await exportDraftOps(databaseId, [], 'export: readme', null, ['README.md']), databaseId };
+}
+
+migratedTest('exportDraftOps: failures never return raw git output or paths', async () => {
+  const root = `/tmp/praxrr-tests/export-failure-${crypto.randomUUID()}`;
+  try {
+    // An unexpected push failure is internal and returns fixed copy.
+    const unexpected = await exportThroughHook(`${root}/a`, '#!/bin/sh\necho "hook detail" >&2\nexit 1\n');
+    assertEquals(unexpected.result, {
+      success: false,
+      kind: 'internal',
+      error: 'Failed to export changes. Check the server logs for details.',
+    });
+
+    // Denied write access is something the user can fix, so it keeps a pre-authored message.
+    const denied = await exportThroughHook(`${root}/b`, '#!/bin/sh\necho "Permission to x denied" >&2\nexit 1\n');
+    assert(!denied.result.success);
+    assertEquals(denied.result.kind, 'rejected');
+    assert(denied.result.error.startsWith('Git push failed: the remote repository rejected the credentials'));
+
+    // An unreachable remote fails the preflight without exposing the remote path.
+    await Deno.remove(denied.remote, { recursive: true });
+    const unreachable = await exportDraftOps(denied.databaseId, [], 'export: readme', null, ['README.md']);
+    assert(!unreachable.success);
+    assertEquals(unreachable.kind, 'rejected');
+    assert(unreachable.error.startsWith('Git fetch failed:'), unreachable.error);
+    assert(!unreachable.error.includes(root));
+  } finally {
+    await Deno.remove(root, { recursive: true }).catch(() => {});
+  }
+});

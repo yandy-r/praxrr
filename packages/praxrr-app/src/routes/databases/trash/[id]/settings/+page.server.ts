@@ -6,6 +6,7 @@ import {
   TrashGuideSourceNotFoundError,
   TrashGuideSourceValidationError,
 } from '#lib/server/trashguide/manager.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 import { logger } from '#logger/logger.ts';
 import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '#jobs/scheduleUtils.ts';
 
@@ -57,13 +58,10 @@ export const actions = {
         return fail(422, { error: error.message });
       }
 
-      await logger.error('Failed to update TRaSH source', {
+      return internalActionFailure(error, {
+        message: 'Failed to update source',
         source: 'databases/trash/settings',
-        meta: { id, error: error instanceof Error ? error.message : String(error) },
-      });
-
-      return fail(500, {
-        error: error instanceof Error ? error.message : 'Failed to update source',
+        meta: { id },
       });
     }
   },
@@ -88,13 +86,14 @@ export const actions = {
         throw error;
       }
 
-      await logger.error('Failed to delete TRaSH source', {
-        source: 'databases/trash/settings',
-        meta: { id, error: error instanceof Error ? error.message : String(error) },
-      });
+      if (error instanceof TrashGuideSourceNotFoundError) {
+        return fail(404, { error: 'Source not found' });
+      }
 
-      return fail(500, {
-        error: error instanceof Error ? error.message : 'Failed to delete source',
+      return internalActionFailure(error, {
+        message: 'Failed to delete source',
+        source: 'databases/trash/settings',
+        meta: { id },
       });
     }
   },
