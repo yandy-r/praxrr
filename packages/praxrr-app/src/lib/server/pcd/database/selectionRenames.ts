@@ -10,8 +10,9 @@
  * became C), is touched, and only when its successor is unambiguous:
  *   1. the profile created by the same op (same upstream entity file, or same local create op) now
  *      has another name; or
- *   2. exactly one newly added profile has identical content. An export names entity files after the
- *      entity, so a published rename usually arrives as a removed file plus an added one.
+ *   2. exactly one newly added profile has identical content, and no other removed selection matches
+ *      it. An export names entity files after the entity, so a published rename usually arrives as a
+ *      removed file plus an added one.
  * Anything else is treated as an intentional removal: the selection stays and sync reports the skip.
  *
  * Comparison needs the previously registered cache, so a rename picked up by the first compile after
@@ -95,35 +96,49 @@ async function captureSelectedProfiles(databaseId: number): Promise<KindSnapshot
   return snapshots;
 }
 
-/** Whether `name` still exists but now belongs to a profile that had another name before. */
-function isNameTakenOver(
-  name: string,
-  before: ReadonlyMap<string, number | null>,
-  after: ReadonlyMap<string, number | null>
-): boolean {
+type Origins = ReadonlyMap<string, number | null>;
+
+/** Whether the profile now called `name` is one that existed before under another name. */
+function isRenamedProfile(name: string, before: Origins, after: Origins): boolean {
   const originOpId = after.get(name) ?? null;
   if (originOpId === null || originOpId === before.get(name)) return false;
   return [...before.values()].includes(originOpId);
 }
 
-async function findSuccessor(
+/** Old name to new name for every selected profile whose successor is unambiguous. */
+async function findRenames(
   cache: PCDCache,
-  snapshot: KindSnapshot,
-  profile: SelectedProfile,
-  origins: ReadonlyMap<string, number | null>
-): Promise<string | null> {
-  if (profile.originOpId !== null) {
-    for (const [name, originOpId] of origins) {
-      if (originOpId === profile.originOpId) return name;
-    }
+  { kind, selected, origins: before }: KindSnapshot,
+  after: Origins
+): Promise<{ renames: Map<string, string>; removed: string[] }> {
+  const renames = new Map<string, string>();
+  const unmatched: SelectedProfile[] = [];
+  for (const profile of selected) {
+    if (after.has(profile.name) && !isRenamedProfile(profile.name, before, after)) continue;
+    const successor =
+      profile.originOpId === null
+        ? undefined
+        : [...after].find(([, originOpId]) => originOpId === profile.originOpId)?.[0];
+    if (successor === undefined) unmatched.push(profile);
+    else renames.set(profile.name, successor);
+  }
+  if (unmatched.length === 0) return { renames, removed: [] };
+
+  const addedByContent = new Map<string, string[]>();
+  for (const name of after.keys()) {
+    if (before.has(name) || isRenamedProfile(name, before, after)) continue;
+    const content = await profileContent(cache, kind, name);
+    addedByContent.set(content, [...(addedByContent.get(content) ?? []), name]);
   }
 
-  const matches: string[] = [];
-  for (const name of origins.keys()) {
-    if (snapshot.origins.has(name)) continue;
-    if ((await profileContent(cache, snapshot.kind, name)) === profile.content) matches.push(name);
+  const removed: string[] = [];
+  for (const profile of unmatched) {
+    const candidates = addedByContent.get(profile.content) ?? [];
+    const claims = unmatched.filter((other) => other.content === profile.content).length;
+    if (candidates.length === 1 && claims === 1) renames.set(profile.name, candidates[0]);
+    else removed.push(profile.name);
   }
-  return matches.length === 1 ? matches[0] : null;
+  return { renames, removed };
 }
 
 async function followRenames(databaseId: number, snapshots: readonly KindSnapshot[]): Promise<void> {
@@ -132,20 +147,12 @@ async function followRenames(databaseId: number, snapshots: readonly KindSnapsho
 
   for (const snapshot of snapshots) {
     const { kind } = snapshot;
-    const origins = cache.getProfileOrigins(kind.table);
-    const renames = new Map<string, string>();
-    for (const profile of snapshot.selected) {
-      if (origins.has(profile.name) && !isNameTakenOver(profile.name, snapshot.origins, origins)) continue;
-
-      const newName = await findSuccessor(cache, snapshot, profile, origins);
-      if (newName === null) {
-        await logger.warn('Selected profile was removed from its database; its sync selection was not changed', {
-          source: 'PCDSelectionRenames',
-          meta: { databaseId, entity: kind.entityType, name: profile.name },
-        });
-        continue;
-      }
-      renames.set(profile.name, newName);
+    const { renames, removed } = await findRenames(cache, snapshot, cache.getProfileOrigins(kind.table));
+    if (removed.length > 0) {
+      await logger.warn('Selected profiles were removed from their database; their sync selections were not changed', {
+        source: 'PCDSelectionRenames',
+        meta: { databaseId, entity: kind.entityType, names: removed },
+      });
     }
     if (renames.size === 0) continue;
 

@@ -225,6 +225,34 @@ fixtureTest('pull: a removal or an ambiguous replacement leaves the selection al
   assertEquals(selectedDelayProfile(), 'Standard');
 });
 
+const TWIN_SEED = {
+  [`${QP_DIR}/a.yaml`]: qpYaml('A', 'same'),
+  [`${QP_DIR}/b.yaml`]: qpYaml('B', 'same'),
+};
+
+fixtureTest('pull: a removed profile never claims the rename of an identical one', TWIN_SEED, async (fixture) => {
+  const { databaseId, upstreamPath } = fixture;
+  select(databaseId, ['A', 'B'], null);
+
+  await Deno.remove(`${upstreamPath}/entities/${QP_DIR}/a.yaml`);
+  await writeEntity(upstreamPath, `${QP_DIR}/b.yaml`, qpYaml('C', 'same'));
+  await pull(fixture);
+
+  assertEquals(selectedQualityProfiles(databaseId), ['A', 'C']);
+});
+
+fixtureTest('pull: two removed profiles do not merge into one identical addition', TWIN_SEED, async (fixture) => {
+  const { databaseId, upstreamPath } = fixture;
+  select(databaseId, ['A', 'B'], null);
+
+  await Deno.remove(`${upstreamPath}/entities/${QP_DIR}/a.yaml`);
+  await Deno.remove(`${upstreamPath}/entities/${QP_DIR}/b.yaml`);
+  await writeEntity(upstreamPath, `${QP_DIR}/c.yaml`, qpYaml('C', 'same'));
+  await pull(fixture);
+
+  assertEquals(selectedQualityProfiles(databaseId), ['A', 'B']);
+});
+
 /**
  * Local renames left in conflict under the `ask` strategy. The quality profile's upstream rename is
  * an update op (the shape `followRenameChain` resolves); the delay profile's local op also edits a
