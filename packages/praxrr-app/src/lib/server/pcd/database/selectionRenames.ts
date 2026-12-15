@@ -10,8 +10,8 @@
  * became C), is touched, and only when its successor is unambiguous:
  *   1. the profile created by the same op (same upstream entity file, or same local create op) now
  *      has another name; or
- *   2. exactly one newly added profile has identical content, and no other removed selection matches
- *      it. An export names entity files after the entity, so a published rename usually arrives as a
+ *   2. exactly one newly added profile has identical content, and no other removed profile (selected
+ *      or not) matches it. An export names entity files after the entity, so a published rename usually arrives as a
  *      removed file plus an added one.
  * Anything else is treated as an intentional removal: the selection stays and sync reports the skip.
  *
@@ -48,8 +48,9 @@ const PROFILE_KINDS: readonly ProfileKind[] = [
   },
 ];
 
-interface SelectedProfile {
+interface ProfileState {
   name: string;
+  selected: boolean;
   originOpId: number | null;
   content: string;
 }
@@ -58,7 +59,7 @@ interface KindSnapshot {
   kind: ProfileKind;
   /** Every profile in the cache with its creating op, to recognise added and renamed ones later. */
   origins: ReadonlyMap<string, number | null>;
-  selected: SelectedProfile[];
+  profiles: ProfileState[];
 }
 
 /** Database ids whose change is already being observed by an outer scope in this async context. */
@@ -72,26 +73,22 @@ async function profileContent(cache: PCDCache, kind: ProfileKind, name: string):
   return JSON.stringify(content);
 }
 
-async function captureSelectedProfiles(databaseId: number): Promise<KindSnapshot[]> {
+async function captureProfiles(databaseId: number): Promise<KindSnapshot[]> {
   const cache = getRegisteredCache(databaseId);
   if (!cache?.isBuilt()) return [];
 
   const snapshots: KindSnapshot[] = [];
   for (const kind of PROFILE_KINDS) {
-    const selectedNames = kind.listSelected(databaseId);
-    if (selectedNames.length === 0) continue;
-
+    const selectedNames = new Set(kind.listSelected(databaseId));
     const origins = cache.getProfileOrigins(kind.table);
-    const selected: SelectedProfile[] = [];
-    for (const name of selectedNames) {
-      if (!origins.has(name)) continue;
-      selected.push({
-        name,
-        originOpId: origins.get(name) ?? null,
-        content: await profileContent(cache, kind, name),
-      });
+    if (![...origins.keys()].some((name) => selectedNames.has(name))) continue;
+
+    const profiles: ProfileState[] = [];
+    for (const [name, originOpId] of origins) {
+      const content = await profileContent(cache, kind, name);
+      profiles.push({ name, selected: selectedNames.has(name), originOpId, content });
     }
-    if (selected.length > 0) snapshots.push({ kind, origins, selected });
+    snapshots.push({ kind, origins, profiles });
   }
   return snapshots;
 }
@@ -108,21 +105,21 @@ function isRenamedProfile(name: string, before: Origins, after: Origins): boolea
 /** Old name to new name for every selected profile whose successor is unambiguous. */
 async function findRenames(
   cache: PCDCache,
-  { kind, selected, origins: before }: KindSnapshot,
+  { kind, profiles, origins: before }: KindSnapshot,
   after: Origins
 ): Promise<{ renames: Map<string, string>; removed: string[] }> {
   const renames = new Map<string, string>();
-  const unmatched: SelectedProfile[] = [];
-  for (const profile of selected) {
+  const unmatched: ProfileState[] = [];
+  for (const profile of profiles) {
     if (after.has(profile.name) && !isRenamedProfile(profile.name, before, after)) continue;
     const successor =
       profile.originOpId === null
         ? undefined
         : [...after].find(([, originOpId]) => originOpId === profile.originOpId)?.[0];
     if (successor === undefined) unmatched.push(profile);
-    else renames.set(profile.name, successor);
+    else if (profile.selected) renames.set(profile.name, successor);
   }
-  if (unmatched.length === 0) return { renames, removed: [] };
+  if (!unmatched.some((profile) => profile.selected)) return { renames, removed: [] };
 
   const addedByContent = new Map<string, string[]>();
   for (const name of after.keys()) {
@@ -133,6 +130,7 @@ async function findRenames(
 
   const removed: string[] = [];
   for (const profile of unmatched) {
+    if (!profile.selected) continue;
     const candidates = addedByContent.get(profile.content) ?? [];
     const claims = unmatched.filter((other) => other.content === profile.content).length;
     if (candidates.length === 1 && claims === 1) renames.set(profile.name, candidates[0]);
@@ -182,7 +180,7 @@ export async function withSelectionRenames<T>(databaseId: number, fn: () => Prom
 
   let snapshots: KindSnapshot[] = [];
   try {
-    snapshots = await captureSelectedProfiles(databaseId);
+    snapshots = await captureProfiles(databaseId);
   } catch (error) {
     await logFailure(error);
   }
