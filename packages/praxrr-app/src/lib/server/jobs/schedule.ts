@@ -9,9 +9,10 @@ import { backupSettingsQueries } from '#db/queries/backupSettings.ts';
 import { logSettingsQueries } from '#db/queries/logSettings.ts';
 import { driftSettingsQueries } from '#db/queries/driftSettings.ts';
 import { syncHistorySettingsQueries } from '#db/queries/syncHistorySettings.ts';
+import { dbMaintenanceSettingsQueries } from '#db/queries/dbMaintenanceSettings.ts';
 import { configHealthSettingsQueries } from '#db/queries/configHealthSettings.ts';
 import { calculateNextRun } from '#lib/server/sync/utils.ts';
-import { calculateNextRunFromMinutes, calculateNextRunFromSchedule } from './scheduleUtils.ts';
+import { calculateNextRunFromMinutes, calculateNextRunFromSchedule, DB_MAINTENANCE_SCHEDULE } from './scheduleUtils.ts';
 import { jobDispatcher } from './dispatcher.ts';
 import { upsertScheduledJob } from './queueService.ts';
 import { publishJobsCancelled } from '#lib/server/events/publish.ts';
@@ -286,6 +287,22 @@ export function scheduleHistoryCleanup(): void {
   });
 }
 
+/** Schedule (or cancel) the nightly app database maintenance. */
+export function scheduleDbMaintenance(): void {
+  if (!dbMaintenanceSettingsQueries.get().enabled) {
+    publishJobsCancelled(jobQueueQueries.cancelByDedupeKey('db.maintenance'));
+    return;
+  }
+
+  upsertScheduledJob({
+    jobType: 'db.maintenance',
+    runAt: calculateNextRunFromSchedule(DB_MAINTENANCE_SCHEDULE),
+    payload: {},
+    source: 'schedule',
+    dedupeKey: 'db.maintenance',
+  });
+}
+
 export function scheduleAllJobs(): void {
   const arrInstances = arrInstancesQueries.getAll();
   for (const instance of arrInstances) {
@@ -307,4 +324,5 @@ export function scheduleAllJobs(): void {
   scheduleConfigHealthSnapshot();
   scheduleConfigHealthCleanup();
   scheduleHistoryCleanup();
+  scheduleDbMaintenance();
 }

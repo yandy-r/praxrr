@@ -152,6 +152,7 @@ export const JOB_EVIDENCE_DESCRIPTORS: JobEvidenceDescriptors = {
   'config-health.snapshot': { resolveTarget: () => null },
   'config-health.cleanup': { resolveTarget: () => null },
   'history.cleanup': { resolveTarget: () => null },
+  'db.maintenance': { resolveTarget: () => null },
 };
 
 function resolveTargetForJob(job: JobQueueRecord): string | null {

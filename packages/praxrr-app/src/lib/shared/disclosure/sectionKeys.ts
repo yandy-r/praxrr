@@ -44,6 +44,7 @@ export const SETTINGS_LOGGING = 'settings:general:logging' as const;
 export const SETTINGS_AI = 'settings:general:ai' as const;
 export const SETTINGS_TMDB = 'settings:general:tmdb' as const;
 export const SETTINGS_BACKUP = 'settings:general:backup' as const;
+export const SETTINGS_DB_MAINTENANCE = 'settings:general:db-maintenance' as const;
 
 // -- Settings: Security --
 export const SETTINGS_SECURITY_SESSIONS = 'settings:security:sessions' as const;
@@ -74,6 +75,7 @@ const SECTION_KEYS = [
   SETTINGS_AI,
   SETTINGS_TMDB,
   SETTINGS_BACKUP,
+  SETTINGS_DB_MAINTENANCE,
   SETTINGS_SECURITY_SESSIONS,
   REGEX_METADATA,
   MP_TYPE_SELECTION,

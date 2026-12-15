@@ -195,6 +195,24 @@ Each variable takes a non-negative integer. `0` turns that limit off. Praxrr
 refuses to start on an invalid value. Sync history and config-health snapshots
 have their own retention settings in the app.
 
+### Database maintenance
+
+The nightly `db.maintenance` job keeps the app database from growing without
+limit. Configure it under **Settings → General → Database Maintenance**:
+
+| Setting                     | Default | Description                                              |
+| --------------------------- | ------- | -------------------------------------------------------- |
+| Enable Nightly Maintenance  | On      | Run the job at 03:00 server time                         |
+| Retention Period (days)     | `30`    | How long to keep operation history and inactive ops      |
+| Reclaim Disk Space (VACUUM) | Off     | Shrink the database file when at least 10% of it is free |
+
+Praxrr does not respond while VACUUM runs, and VACUUM needs free disk space of
+up to twice the database size. With it off, SQLite reuses the freed space but
+the file does not shrink.
+
+Conflicts, errors, each operation's latest result, and anything a snapshot or
+undo needs are kept past the retention period.
+
 ## Observability
 
 | Variable          | Default | Description                                        |

@@ -224,4 +224,49 @@ export const pcdOpHistoryQueries = {
     );
     return new Map(rows.map((row) => [row.database_id, row.conflict_count]));
   },
+
+  /**
+   * Delete up to `limit` history rows older than `days` for one database and return how many went.
+   * Call repeatedly until it returns 0; the kept set does not depend on the batch size.
+   *
+   * Always kept, whatever their age:
+   * - conflict and error rows
+   * - each op's newest row, which conflict views, lineage and the next compile read as its status
+   * - for superseded ops, the two newest rows that are not `superseded`: undo reads them to decide
+   *   whether the op was applied (or a dropped conflict) before it was replaced
+   */
+  pruneBatch(databaseId: number, days: number, limit: number): number {
+    return db.execute(
+      `DELETE FROM pcd_op_history WHERE id IN (
+				SELECT h.id
+				FROM pcd_op_history h
+				JOIN pcd_ops op ON op.id = h.op_id
+				WHERE h.database_id = ?
+					AND h.status IN ('applied', 'skipped', 'dropped', 'superseded')
+					AND h.applied_at < datetime('now', '-' || ? || ' days')
+					AND EXISTS (
+						SELECT 1 FROM pcd_op_history newer
+						WHERE newer.op_id = h.op_id
+							AND (newer.applied_at, newer.id) > (h.applied_at, h.id)
+					)
+					AND (
+						op.state <> 'superseded'
+						OR h.status = 'superseded'
+						OR (
+							SELECT COUNT(*) FROM (
+								SELECT 1 FROM pcd_op_history newer
+								WHERE newer.op_id = h.op_id
+									AND newer.status <> 'superseded'
+									AND (newer.applied_at, newer.id) > (h.applied_at, h.id)
+								LIMIT 2
+							)
+						) = 2
+					)
+				LIMIT ?
+			)`,
+      databaseId,
+      days,
+      limit
+    );
+  },
 };

@@ -404,6 +404,9 @@ CREATE UNIQUE INDEX idx_pcd_ops_base_filename
 CREATE INDEX idx_pcd_ops_hash
     ON pcd_ops(database_id, origin, content_hash);
 
+CREATE INDEX idx_pcd_ops_superseded_by
+    ON pcd_ops(superseded_by_op_id);
+
 -- ==============================================================================
 -- TABLE: pcd_op_history
 -- Purpose: Track per-op apply status and conflicts
@@ -1255,4 +1258,20 @@ CREATE TABLE oidc_allowlist_state (
     fingerprint TEXT NOT NULL CHECK (length(fingerprint) = 64),  -- SHA-256 hex of the canonical allowlist policy
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- TABLE: db_maintenance_settings
+-- Purpose: Nightly db.maintenance settings and the result of its last run (singleton pattern with id=1)
+-- Migration: 20261215_create_db_maintenance_settings.ts
+-- ==============================================================================
+
+CREATE TABLE db_maintenance_settings (
+    id              INTEGER PRIMARY KEY CHECK (id = 1),
+    enabled         INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+    retention_days  INTEGER NOT NULL DEFAULT 30 CHECK (retention_days BETWEEN 1 AND 365),
+    vacuum_enabled  INTEGER NOT NULL DEFAULT 0 CHECK (vacuum_enabled IN (0, 1)),
+    last_run_result TEXT,  -- JSON DbMaintenanceRunResult; NULL until the first run
+    created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

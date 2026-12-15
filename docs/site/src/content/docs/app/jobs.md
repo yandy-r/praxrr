@@ -44,6 +44,7 @@ Defined in `queueTypes.ts`:
 | `config-health.snapshot`           | `{}`                                          |
 | `config-health.cleanup`            | `{}`                                          |
 | `history.cleanup`                  | `{}`                                          |
+| `db.maintenance`                   | `{}`                                          |
 | `drift.check`                      | `{ sweepStartedAt?, cursor? }`                |
 | `drift.remediate`                  | `{ instanceId, driftSignature }`              |
 
@@ -89,6 +90,25 @@ caps the rows that remain, using the limits in
 [History retention](/guides/configuration/#history-retention). The newest run of each recurring
 scheduled slot is always kept, so a scheduled job's last-run evidence survives. The scheduled job recurs daily; a manual run
 performs one cleanup only.
+
+## Database Maintenance
+
+`db.maintenance` runs nightly at 03:00 server time. It takes each linked database's writer lock,
+so a pull, revert or compile never sees rows disappear midway, and then:
+
+1. Deletes `dropped` and `superseded` ops that last changed before both the retention window and the
+   oldest restorable snapshot. Ops listed in any snapshot manifest stay. So do ops that undo could
+   bring back. Deleting an op also deletes its history.
+2. Deletes `pcd_op_history` rows older than the retention window. Conflict and error rows stay, and
+   so does each op's newest row. A superseded op keeps the two rows that undo reads.
+3. Runs `PRAGMA optimize` and `wal_checkpoint(TRUNCATE)`.
+4. Runs `VACUUM` if it is turned on and at least 10% of the file is free.
+
+Snapshots taken by hand and before a rollback are never pruned automatically, so an old one keeps
+every op that changed after it. Delete snapshots you no longer need to let pruning move forward.
+
+Settings, current sizes and the last result are under **Settings → General → Database Maintenance**.
+See [Database maintenance](/guides/configuration/#database-maintenance).
 
 ## Dispatcher
 

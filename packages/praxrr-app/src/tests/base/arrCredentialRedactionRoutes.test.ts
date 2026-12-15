@@ -14,6 +14,8 @@ import { apiTokensQueries } from '../../lib/server/db/queries/apiTokens.ts';
 import type { ApiTokenSummary } from '../../lib/shared/auth/apiTokenScopes.ts';
 import { backupSettingsQueries } from '../../lib/server/db/queries/backupSettings.ts';
 import { databaseInstancesQueries } from '../../lib/server/db/queries/databaseInstances.ts';
+import { db } from '../../lib/server/db/db.ts';
+import { dbMaintenanceSettingsQueries } from '../../lib/server/db/queries/dbMaintenanceSettings.ts';
 import { generalSettingsQueries } from '../../lib/server/db/queries/generalSettings.ts';
 import { logSettingsQueries } from '../../lib/server/db/queries/logSettings.ts';
 import { pcdOpHistoryQueries } from '../../lib/server/db/queries/pcdOpHistory.ts';
@@ -216,6 +218,15 @@ class ArrCredentialRedactionRoutesTest extends BaseTest {
       }),
       this.restoreStack
     );
+
+    this.installPatch(
+      dbMaintenanceSettingsQueries,
+      'get',
+      () => ({ enabled: true, retentionDays: 30, vacuumEnabled: false, lastRun: null }),
+      this.restoreStack
+    );
+    // The storage stats are the only direct queries left in this load.
+    this.installPatch(db, 'queryFirst', () => undefined, this.restoreStack);
 
     this.installPatch(
       tmdbSettingsQueries,

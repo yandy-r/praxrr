@@ -149,6 +149,21 @@ export const pcdSnapshotQueries = {
   },
 
   /**
+   * Every op id listed in any snapshot manifest of a database. Those rows must not be deleted, or the
+   * snapshot can no longer be restored.
+   */
+  listManifestOpIds(databaseId: number): number[] {
+    return db
+      .query<{ op_id: number }>(
+        `SELECT DISTINCT manifest.value AS op_id
+				FROM pcd_snapshots s, json_each(CASE WHEN json_valid(s.published_op_ids) THEN s.published_op_ids END) manifest
+				WHERE s.database_id = ?`,
+        databaseId
+      )
+      .map((row) => row.op_id);
+  },
+
+  /**
    * List snapshots for a database with optional filtering and pagination
    */
   listByDatabase(databaseId: number, options?: PcdSnapshotListOptions): PcdSnapshotListResponse {

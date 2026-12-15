@@ -87,6 +87,12 @@ export function isValidBackupSchedule(schedule: string): boolean {
   return (VALID_BACKUP_SCHEDULES as readonly string[]).includes(schedule);
 }
 
+/**
+ * When `db.maintenance` runs: 03:00 server time. Off-hours because VACUUM blocks the app, and clear
+ * of the midnight cleanup and backup jobs.
+ */
+export const DB_MAINTENANCE_SCHEDULE = '0 3 * * *';
+
 export function calculateNextRunFromSchedule(schedule: string): string {
   const now = new Date();
 
