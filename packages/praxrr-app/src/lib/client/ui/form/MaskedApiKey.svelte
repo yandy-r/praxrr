@@ -8,12 +8,12 @@
   export let maskedValue = '';
   export let value = '';
   export let hasValue = false;
-  export let revealTimeoutMs = 30_000;
   export let disabled = false;
   export let revealLabel = 'Reveal';
   export let hideLabel = 'Hide';
   export let copyLabel = 'Copy';
 
+  const REVEAL_TIMEOUT_MS = 30_000;
   const COPY_FEEDBACK_VISIBLE_MS = 2_000;
   const noValueLabel = 'No API key configured';
 
@@ -86,7 +86,7 @@
   function revealByTimeout() {
     autoHideTimer = setTimeout(() => {
       hideValue('timeout');
-    }, revealTimeoutMs);
+    }, REVEAL_TIMEOUT_MS);
   }
 
   function hideValue(reason: 'manual' | 'timeout') {
@@ -119,9 +119,7 @@
     clearAutoHideTimer();
     clearFeedback();
     dispatch('revealChange', { revealed: true, reason: 'manual' });
-    if (revealTimeoutMs > 0) {
-      revealByTimeout();
-    }
+    revealByTimeout();
     publishStatus('API key visible', 'info', 1500);
   }
 

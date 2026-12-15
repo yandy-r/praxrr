@@ -6,11 +6,10 @@
   import type { ViewMode } from '#lib/client/stores/dataPage.ts';
 
   export let value: ViewMode = 'table';
-  export let position: 'left' | 'right' | 'middle' = 'right';
 </script>
 
-<ActionButton icon={Eye} label="Choose view" hasDropdown={true} dropdownPosition={position}>
-  <Dropdown slot="dropdown" label="View" {position}>
+<ActionButton icon={Eye} label="Choose view" hasDropdown={true} dropdownPosition="right">
+  <Dropdown slot="dropdown" label="View" position="right">
     <DropdownItem
       role="menuitemradio"
       icon={LayoutGrid}

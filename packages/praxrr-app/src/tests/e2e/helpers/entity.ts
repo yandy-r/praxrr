@@ -7,7 +7,7 @@
  * - Description fields use MarkdownInput; helper handles both edit and preview modes
  * - Save button in edit mode reads "Save Changes" (not "Save")
  * - Regex pattern label is "Regular Expression *" — use #pattern id instead
- * - Entity list rows are <tr> with onRowClick, not <a> links
+ * - Entity list rows are <tr> whose cells hold rowHref overlay links
  */
 import type { Page, Locator } from '@playwright/test';
 import { expect } from '@playwright/test';

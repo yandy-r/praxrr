@@ -15,7 +15,6 @@
   export let qualityProfiles: SimulatorProfileOption[];
   export let primaryProfileName: string | null;
   export let comparisonProfileName: string | null = null;
-  export let disabled: boolean = false;
 
   const dispatch = createEventDispatcher<ProfileComparisonEvents>();
 
@@ -23,7 +22,7 @@
   const dropdownId = uniqueId('comparison-profile-dropdown');
   let triggerEl: HTMLButtonElement | undefined;
 
-  $: isDisabled = disabled || !primaryProfileName;
+  $: isDisabled = !primaryProfileName;
   $: selectedLabel =
     qualityProfiles.find((p) => p.value === comparisonProfileName)?.displayName ??
     qualityProfiles.find((p) => p.value === comparisonProfileName)?.name ??

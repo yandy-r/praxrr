@@ -1,6 +1,5 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import type { ComponentType } from 'svelte';
   import { Check } from 'lucide-svelte';
   import IconCheckbox from '#lib/client/ui/form/IconCheckbox.svelte';
 
@@ -10,15 +9,10 @@
   export let ariaLabel: string = 'Toggle';
   // Legacy color prop (mapped to IconCheckbox color)
   export let color: 'accent' | 'amber' | 'green' | 'red' | 'neutral' = 'accent';
-  // IconCheckbox passthrough props
-  export let icon: ComponentType = Check;
   export let checkboxColor: 'accent' | 'blue' | 'green' | 'red' | 'neutral' | `#${string}` | `var(--${string})` | '' =
     '';
-  export let shape: 'square' | 'circle' | 'rounded' = 'circle';
-  export let variant: 'filled' | 'outline' = 'filled';
-  export let iconColor: string = '';
 
-  const dispatch = createEventDispatcher<{ change: boolean; checked: boolean }>();
+  const dispatch = createEventDispatcher<{ change: boolean }>();
 
   $: resolvedLabel = label || ariaLabel;
   $: resolvedCheckboxColor = checkboxColor ? checkboxColor : color === 'amber' ? '#F59E0B' : color;
@@ -26,7 +20,6 @@
   function handleToggle() {
     if (disabled) return;
     checked = !checked;
-    dispatch('checked', checked);
     dispatch('change', checked);
   }
 </script>
@@ -53,14 +46,5 @@
     <span class="truncate">{label}</span>
   {/if}
   <!-- The wrapper is the switch; the checkbox is visual only so it is not a second, unnamed control. -->
-  <IconCheckbox
-    decorative
-    {checked}
-    {icon}
-    color={resolvedCheckboxColor || 'accent'}
-    {shape}
-    {variant}
-    {iconColor}
-    {disabled}
-  />
+  <IconCheckbox decorative {checked} icon={Check} color={resolvedCheckboxColor || 'accent'} shape="circle" {disabled} />
 </div>

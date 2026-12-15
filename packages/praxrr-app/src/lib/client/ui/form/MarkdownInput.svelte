@@ -10,7 +10,6 @@
   export let rows: number = 6;
   export let multiline: boolean = true;
   export let markdown: boolean = true;
-  export let required: boolean = false;
   export let disabled: boolean = false;
   export let name: string = '';
   export let id: string = name;
@@ -145,9 +144,6 @@
   {#if label}
     <label for={id} class="block text-sm font-medium text-neutral-900 dark:text-neutral-100">
       {label}
-      {#if required}
-        <span class="text-red-500">*</span>
-      {/if}
     </label>
   {/if}
 
@@ -220,7 +216,6 @@
         {placeholder}
         {rows}
         {disabled}
-        {required}
         oninput={handleInput}
         onkeydown={handleKeydown}
         class="{markdown
@@ -237,7 +232,6 @@
         {value}
         {placeholder}
         {disabled}
-        {required}
         oninput={handleInput}
         onkeydown={handleKeydown}
         class="{markdown

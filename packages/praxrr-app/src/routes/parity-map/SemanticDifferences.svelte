@@ -8,9 +8,6 @@
   import { PARITY_ENTITY_LABELS } from '#shared/arr/parity.ts';
   import Badge from '#ui/badge/Badge.svelte';
 
-  /** Defaults to the full catalog; accepted as a prop so callers can filter/test in isolation. */
-  export let differences: ArrSemanticDifference[] = ARR_SEMANTIC_DIFFERENCES;
-
   /**
    * Group heading per scope. Entity labels are reused from the single-source
    * `PARITY_ENTITY_LABELS`; only the workflow-surface labels are authored here.
@@ -47,7 +44,7 @@
     return groups;
   }
 
-  $: scopeGroups = groupByScope(differences);
+  const scopeGroups = groupByScope(ARR_SEMANTIC_DIFFERENCES);
 </script>
 
 <div class="space-y-6">

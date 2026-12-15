@@ -9,8 +9,7 @@
   import sonarrLogo from '#lib/client/assets/Sonarr.svg';
   import lidarrLogo from '#lib/client/assets/Lidarr.png';
 
-  /** Matrix rows - pure/computed by default; override only for tests/composition. */
-  export let rows: ParityRow[] = buildParityRows();
+  const rows: ParityRow[] = buildParityRows();
 
   // Logo assets keyed by app type. ArrAppMetadata carries label/iconKey only,
   // never a logo path, so the images are imported directly here.

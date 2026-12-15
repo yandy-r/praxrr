@@ -12,7 +12,6 @@
   export let hoverable: boolean = true;
   export let compact: boolean = false;
   export let emptyMessage: string = 'No data available';
-  export let onRowClick: ((row: T) => void) | undefined = undefined;
   export let rowHref: ((row: T) => string | null | undefined) | undefined = undefined;
   // Accessible name for a linked row; required with rowHref so each row exposes one named link.
   export let rowLabel: ((row: T) => string) | undefined = undefined;
@@ -183,13 +182,10 @@
     {:else}
       {#each displayData as row, rowIndex}
         {@const rowUrl = rowHref?.(row) ?? null}
-        <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -- mouse convenience only; keyboard users activate the labelled full-card overlay link. -->
         <div
-          class="group/row relative overflow-hidden rounded-xl border border-neutral-300 bg-white dark:border-neutral-700/60 dark:bg-neutral-800/50 {onRowClick ||
-          rowUrl
+          class="group/row relative overflow-hidden rounded-xl border border-neutral-300 bg-white dark:border-neutral-700/60 dark:bg-neutral-800/50 {rowUrl
             ? 'cursor-pointer'
             : ''}"
-          on:click={() => onRowClick && onRowClick(row)}
         >
           {#if rowUrl}
             <a href={rowUrl} class="absolute inset-0 z-10" aria-label={rowLinkLabel(row, rowIndex)}></a>
@@ -340,8 +336,7 @@
             <tr
               class="group/row {hoverable
                 ? 'transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800'
-                : ''} {onRowClick || rowUrl ? 'cursor-pointer' : ''}"
-              on:click={() => onRowClick && onRowClick(row)}
+                : ''} {rowUrl ? 'cursor-pointer' : ''}"
             >
               {#each columns as column, colIndex}
                 <td
