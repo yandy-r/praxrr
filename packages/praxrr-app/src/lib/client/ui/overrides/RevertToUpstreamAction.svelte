@@ -1,7 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
-  import { page } from '#stores/page.ts';
   import { alertStore } from '#alerts/store.ts';
   import Button from '#ui/button/Button.svelte';
   import { revertedMessage, revertOverrides } from '#lib/client/overrides/api.ts';
@@ -72,8 +71,8 @@
       if (outcome.type === 'rejected') {
         const hint = outcome.status === 409 ? " Review them in the database's Local overrides tab." : '';
         alertStore.add('error', `${outcome.message}${hint}`);
-        // 404: the overrides are already gone, so this page is stale.
-        if (outcome.status === 404 && stillHere) await reload($page.url.pathname);
+        // 404: already reverted elsewhere, so the entity is where this revert would have left it.
+        if (outcome.status === 404 && stillHere) await reload(afterRevertHref);
         return;
       }
       alertStore.add('success', revertedMessage(current.entity.name, outcome.result));

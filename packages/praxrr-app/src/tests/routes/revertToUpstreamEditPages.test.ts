@@ -51,4 +51,5 @@ Deno.test('the revert dialog closes when the page switches to another entity or 
   assertStringIncludes(source, '$: pageKey = override && `${databaseId}|${entityKey(override)}`;');
   assertStringIncludes(source, '$: closeDialog(pageKey);');
   assertStringIncludes(source, 'if (stillHere) await reload(afterRevertHref);');
+  assertStringIncludes(source, 'if (outcome.status === 404 && stillHere) await reload(afterRevertHref);');
 });
