@@ -64,3 +64,11 @@ updates:
       docker-images:
         patterns:
           - '*'
+    ignore:
+      # The parser builder's Go version is pinned with the CI, parity and release
+      # toolchain (scripts/check-parser-go.sh). Bump every pin together by hand.
+      - dependency-name: 'golang'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'

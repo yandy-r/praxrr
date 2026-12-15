@@ -35,6 +35,25 @@ actual_go_version="$(go env GOVERSION)"
 	fail "Go toolchain is ${actual_go_version}; expected ${EXPECTED_GO_VERSION}"
 printf 'Using %s\n' "${actual_go_version}"
 
+section "Go version pins"
+expected_go_number="${EXPECTED_GO_VERSION#go}"
+
+check_pin() {
+	local source="$1" actual="$2"
+	[[ "${actual}" == "${expected_go_number}" ]] ||
+		fail "${source} pins Go '${actual}'; expected ${expected_go_number}"
+	printf '%s: %s\n' "${source}" "${actual}"
+}
+
+check_pin 'packages/praxrr-parser/go.mod toolchain' \
+	"$(sed -n 's/^toolchain go\([0-9.]*\)$/\1/p' "${PARSER_DIR}/go.mod")"
+check_pin 'Dockerfile.parser builder image' \
+	"$(sed -n 's/^FROM golang:\([0-9.]*\)-.* AS builder$/\1/p' "${REPO_ROOT}/Dockerfile.parser")"
+for workflow in compatibility release; do
+	check_pin ".github/workflows/${workflow}.yml GO_VERSION" \
+		"$(sed -n "s/^  GO_VERSION: '\([0-9.]*\)'$/\1/p" "${REPO_ROOT}/.github/workflows/${workflow}.yml")"
+done
+
 section "Immutable oracle corpus"
 unset PRAXRR_LEGACY_PARSER_URL
 deno run --allow-read "${REPO_ROOT}/scripts/capture-parser-goldens.ts" --validate
