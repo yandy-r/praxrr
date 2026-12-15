@@ -16,7 +16,7 @@ import {
   type ApiTokenSummary,
 } from '#shared/auth/apiTokenScopes.ts';
 
-export const API_TOKEN_SECRET_PREFIX = 'prx_';
+const API_TOKEN_SECRET_PREFIX = 'prx_';
 
 /** Characters of the secret kept as the non-secret display prefix (e.g. `prx_ab12`). */
 const DISPLAY_PREFIX_LENGTH = 8;
@@ -36,7 +36,7 @@ export function hashApiToken(secret: string): string {
 }
 
 /** `prx_` followed by 64 lowercase hex characters (32 random bytes). */
-export function generateApiTokenSecret(): string {
+function generateApiTokenSecret(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(SECRET_RANDOM_BYTES));
   return API_TOKEN_SECRET_PREFIX + Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }

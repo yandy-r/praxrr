@@ -1,9 +1,9 @@
-export interface ParsedHttpUrl {
+interface ParsedHttpUrl {
   value: string | null;
   isValid: boolean;
 }
 
-export const ALLOWED_HTTP_SCHEMES = ['http:', 'https:'] as const;
+const ALLOWED_HTTP_SCHEMES = ['http:', 'https:'] as const;
 
 export function parseOptionalAbsoluteHttpUrl(rawUrl: string | null | undefined): ParsedHttpUrl {
   const value = rawUrl?.trim() || null;
@@ -26,7 +26,7 @@ export function parseOptionalAbsoluteHttpUrl(rawUrl: string | null | undefined):
 
 export type GitRepositoryUrlError = 'invalid_url' | 'local_path' | 'not_https' | 'has_credentials';
 
-export interface GitRepositoryUrlValidation {
+interface GitRepositoryUrlValidation {
   isValid: boolean;
   error?: GitRepositoryUrlError;
 }

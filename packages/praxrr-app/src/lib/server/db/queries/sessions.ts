@@ -15,7 +15,7 @@ export function hashSessionToken(token: string): string {
 }
 
 /** 64 lowercase hex characters from 32 random bytes; used as the raw `session` cookie value. */
-export function generateSessionToken(): string {
+function generateSessionToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(SESSION_TOKEN_BYTES));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -43,7 +43,7 @@ export interface Session {
 /**
  * Metadata-only session row safe to serialize to the browser (no bearer id)
  */
-export interface SessionSummary {
+interface SessionSummary {
   public_id: string;
   created_at: string;
   expires_at: string;
@@ -58,7 +58,7 @@ export interface SessionSummary {
 /**
  * Metadata to capture when creating a session
  */
-export interface SessionMetadata {
+interface SessionMetadata {
   ipAddress?: string;
   userAgent?: string;
   browser?: string;

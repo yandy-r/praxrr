@@ -9,7 +9,7 @@ import { firstForwardedValue } from '#http/forwardedHeader.ts';
  * between the id/origin used to create options and the ones passed to verify silently fails the
  * ceremony, so this is deliberately a single pure function.
  */
-export interface WebAuthnRp {
+interface WebAuthnRp {
   /** Registrable domain (host only, no scheme/port) — WebAuthn `expectedRPID`. */
   rpID: string;
   /** Display name shown by the authenticator. */

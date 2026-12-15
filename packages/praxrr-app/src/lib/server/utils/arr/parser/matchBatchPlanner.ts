@@ -14,12 +14,12 @@ import {
   runeLength,
 } from './limits.ts';
 
-export interface MatchBatchRequest {
+interface MatchBatchRequest {
   texts: string[];
   patterns: string[];
 }
 
-export interface MatchBatchPlan {
+interface MatchBatchPlan {
   /** Every accepted (text, pattern) pair appears in exactly one request. */
   requests: MatchBatchRequest[];
   /** Unique texts the parser would reject as oversized; they are never sent. */

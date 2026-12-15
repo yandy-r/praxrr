@@ -84,7 +84,7 @@ export function parseTagsFromEnv(value?: string | null): string[] {
 /**
  * Coerce optional external URL and clear invalid/empty values to NULL.
  */
-export function parseExternalUrlFromEnv(value?: string | null): string | null {
+function parseExternalUrlFromEnv(value?: string | null): string | null {
   const parsed = parseOptionalAbsoluteHttpUrl(value?.trim());
   if (!parsed.isValid) {
     return null;

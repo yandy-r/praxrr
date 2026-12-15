@@ -4,7 +4,7 @@
 
 import { isSecureOidcEndpoint } from '#shared/security/oidcEndpoint.ts';
 
-export interface DiscoveryDocument {
+interface DiscoveryDocument {
   issuer: string;
   authorization_endpoint: string;
   token_endpoint: string;

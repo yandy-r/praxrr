@@ -22,7 +22,7 @@ const COMMON_ATTACK_USERNAMES = [
 /**
  * Check if a username is commonly used in brute force attacks
  */
-export function isCommonAttackUsername(username: string): boolean {
+function isCommonAttackUsername(username: string): boolean {
   return COMMON_ATTACK_USERNAMES.includes(username.toLowerCase());
 }
 
@@ -60,7 +60,7 @@ function levenshteinDistance(a: string, b: string): number {
  * Find a similar username from the list of existing usernames
  * Returns the similar username if found (within 2 edits), null otherwise
  */
-export function findSimilarUsername(attempted: string, existingUsernames: string[]): string | null {
+function findSimilarUsername(attempted: string, existingUsernames: string[]): string | null {
   const attemptedLower = attempted.toLowerCase();
 
   for (const existing of existingUsernames) {
@@ -74,7 +74,7 @@ export function findSimilarUsername(attempted: string, existingUsernames: string
   return null;
 }
 
-export interface LoginFailureAnalysis {
+interface LoginFailureAnalysis {
   reason: 'user_not_found' | 'invalid_password';
   similarUser: string | null;
   isCommonAttack: boolean;

@@ -17,7 +17,7 @@ export function withDeadline<T>(ms: number, fn: () => Promise<T>): () => Promise
   };
 }
 
-export interface Degradable<T> {
+interface Degradable<T> {
   value: T;
   /** True when the source threw and `value` is the fallback. */
   failed: boolean;

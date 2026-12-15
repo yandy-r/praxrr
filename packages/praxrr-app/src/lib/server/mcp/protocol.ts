@@ -22,14 +22,14 @@ const INSTRUCTIONS =
  * Echo the client's requested protocol version when supported; otherwise (absent, unsupported, or a
  * newer value) advertise the latest version and let the client decide whether to proceed.
  */
-export function negotiateProtocolVersion(clientVersion: unknown): string {
+function negotiateProtocolVersion(clientVersion: unknown): string {
   return typeof clientVersion === 'string' && SUPPORTED.includes(clientVersion)
     ? clientVersion
     : LATEST_PROTOCOL_VERSION;
 }
 
 /** Minimal, honest capabilities — no sub-features (no subscribe/listChanged/logging/completions). */
-export function buildServerCapabilities(): ServerCapabilities {
+function buildServerCapabilities(): ServerCapabilities {
   return { tools: {}, resources: {}, prompts: {} };
 }
 

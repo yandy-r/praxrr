@@ -1,7 +1,7 @@
 import { canaryRolloutReadQueries } from './canaryRollouts/readQueries.ts';
 import { canaryRolloutTransitionQueries } from './canaryRollouts/transitionQueries.ts';
 
-export type { InsertCanaryRolloutInput, RecordCanaryOutcomeInput } from './canaryRollouts/types.ts';
+export type { InsertCanaryRolloutInput } from './canaryRollouts/types.ts';
 
 /**
  * Queries for `canary_rollouts`. A rollout is scoped to exactly one

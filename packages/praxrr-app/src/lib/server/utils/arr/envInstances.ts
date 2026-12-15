@@ -10,16 +10,10 @@ import {
 } from '#arr/envInstanceParsing.ts';
 import { selectEnvDescriptor } from '#arr/envInstanceDeclarations.ts';
 
-export {
-  parseArrInstanceEnvVars,
-  parseEnabledFromEnv,
-  parseExternalUrlFromEnv,
-  parseTagsFromEnv,
-  type ParsedEnvInstanceDescriptor,
-} from '#arr/envInstanceParsing.ts';
+export { parseArrInstanceEnvVars, parseEnabledFromEnv, parseTagsFromEnv } from '#arr/envInstanceParsing.ts';
 export { buildEnvInstanceDeclarationMatcher, isEnvInstanceDeclared } from '#arr/envInstanceDeclarations.ts';
 
-export interface ReconcileEnvInstancesResult {
+interface ReconcileEnvInstancesResult {
   created: number;
   updated: number;
   disabled: number;

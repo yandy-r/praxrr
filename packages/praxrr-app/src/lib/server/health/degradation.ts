@@ -33,12 +33,8 @@ export {
 export type {
   HealthDegradationAssessment,
   HealthDegradationCriterionSnapshot,
-  HealthDegradationIncomparableReason,
   HealthDegradationSnapshot,
-  HealthDegradedCriterionContext,
   HealthDegradedEvent,
-  HealthDegradedNotificationProjection,
-  MeasurableHealthBand,
 } from './degradationTypes.ts';
 export { buildHealthDegradedNotification } from './degradationNotification.ts';
 

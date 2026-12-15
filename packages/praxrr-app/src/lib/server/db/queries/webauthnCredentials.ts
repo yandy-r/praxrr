@@ -21,7 +21,7 @@ export interface WebAuthnCredentialRow {
 /**
  * Input for persisting a newly registered credential.
  */
-export interface CreateWebAuthnCredentialInput {
+interface CreateWebAuthnCredentialInput {
   id: string;
   userId: number;
   publicKey: string;

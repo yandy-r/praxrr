@@ -29,7 +29,7 @@ export interface JsonRpcSuccess {
   result: unknown;
 }
 
-export interface JsonRpcErrorObject {
+interface JsonRpcErrorObject {
   code: number;
   message: string;
   data?: unknown;
@@ -43,7 +43,7 @@ export interface JsonRpcErrorResponse {
 
 export type JsonRpcResponse = JsonRpcSuccess | JsonRpcErrorResponse;
 
-export interface TextContent {
+interface TextContent {
   type: 'text';
   text: string;
 }
@@ -90,7 +90,7 @@ export interface ResourceTemplate {
   mimeType: string;
 }
 
-export interface ResourceContents {
+interface ResourceContents {
   uri: string;
   mimeType: string;
   text: string;
@@ -100,7 +100,7 @@ export interface ResourceReadResult {
   contents: ResourceContents[];
 }
 
-export interface PromptArgument {
+interface PromptArgument {
   name: string;
   description?: string;
   required?: boolean;
@@ -128,7 +128,7 @@ export interface ServerCapabilities {
   prompts: Record<never, never>;
 }
 
-export interface ServerInfo {
+interface ServerInfo {
   name: string;
   version: string;
 }

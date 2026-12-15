@@ -29,7 +29,7 @@ import { compareArrVersionToBoundary, parseArrVersion } from './version.ts';
 export type ArrSupportTier = 'supported' | 'degraded' | 'unsupported' | 'unknown';
 
 /** Structured reason codes layered on the coarse tier (drive UI messaging). */
-export type ArrCompatibilityWarningCode =
+type ArrCompatibilityWarningCode =
   | 'not_detected'
   | 'unparseable'
   | 'unknown_arr_type'
@@ -39,14 +39,14 @@ export type ArrCompatibilityWarningCode =
   | 'untested_newer'
   | 'untested_major';
 
-export interface ArrCompatibilityWarning {
+interface ArrCompatibilityWarning {
   code: ArrCompatibilityWarningCode;
   message: string;
   docsHref?: string;
 }
 
 /** Resolved availability of a single feature under a detected version. */
-export type FeatureAvailabilityStatus = 'available' | 'degraded' | 'unavailable';
+type FeatureAvailabilityStatus = 'available' | 'degraded' | 'unavailable';
 
 export interface ArrFeatureAvailability {
   feature: ArrFeature;
@@ -98,7 +98,7 @@ export interface ArrCompatibilityResult {
  * the design's open questions) — tune without code changes; the resolver is
  * data-driven. Every `breakingAtOrAbove` is deliberately undefined.
  */
-export const ARR_SUPPORT_RANGES: Record<ArrAppType, ArrSupportRange> = {
+const ARR_SUPPORT_RANGES: Record<ArrAppType, ArrSupportRange> = {
   radarr: {
     minimumSupported: '4.0.0.0',
     minimumRecommended: '5.0.0.0',
@@ -287,18 +287,18 @@ export function resolveArrCompatibility(
 
 const ALL_TIERS: readonly ArrSupportTier[] = ['supported', 'degraded', 'unsupported', 'unknown'];
 
-export interface VersionSupportedFeature {
+interface VersionSupportedFeature {
   feature: ArrFeature;
   tiers: Record<ArrSupportTier, FeatureAvailabilityStatus>;
 }
 
-export interface ArrVersionCompatibility {
+interface ArrVersionCompatibility {
   arrType: ArrAppType;
   range: ArrSupportRange;
   features: VersionSupportedFeature[];
 }
 
-export interface VersionCompatibilityMatrix {
+interface VersionCompatibilityMatrix {
   apps: ArrVersionCompatibility[];
 }
 

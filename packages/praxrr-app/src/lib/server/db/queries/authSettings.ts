@@ -3,14 +3,14 @@ import { db } from '../db.ts';
 /**
  * Types for auth_settings table
  */
-export interface AuthSettings {
+interface AuthSettings {
   id: number;
   session_duration_hours: number;
   created_at: string;
   updated_at: string;
 }
 
-export interface UpdateAuthSettingsInput {
+interface UpdateAuthSettingsInput {
   sessionDurationHours?: number;
 }
 

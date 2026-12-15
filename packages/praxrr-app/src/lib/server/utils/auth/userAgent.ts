@@ -5,7 +5,7 @@
  * from user agent strings. No heavy libraries - just pattern matching.
  */
 
-export interface ParsedUserAgent {
+interface ParsedUserAgent {
   browser: string; // "Chrome 120", "Firefox 121", "Safari 17"
   os: string; // "Windows 11", "macOS 14", "Ubuntu", "iOS 17"
   deviceType: string; // "Desktop", "Mobile", "Tablet"

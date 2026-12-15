@@ -40,7 +40,7 @@ const HTTP_STATUS_FAILURES: readonly {
   { matches: () => true, describe: () => ({ code: 'internal', reason: 'The Arr instance write failed.' }) },
 ];
 
-export interface SanitizedArrWriteError {
+interface SanitizedArrWriteError {
   /** Stable, closed-vocabulary, user-facing reason. Never the raw Arr body. */
   reason: string;
   /** Diagnostics for protected server logs only — never surfaced to users. */

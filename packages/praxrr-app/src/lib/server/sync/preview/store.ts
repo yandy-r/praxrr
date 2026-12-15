@@ -39,31 +39,18 @@ import type {
 } from './types.ts';
 
 export {
-  DEFAULT_PREVIEW_TTL_MS,
-  derivePreviewStatus,
   evaluatePreviewStaleness,
-  PREVIEW_STALE_BLOCK_MS,
-  PREVIEW_STALE_WARNING_MS,
   PREVIEW_STATUS_APPLIED,
   PREVIEW_STATUS_APPLYING,
   PREVIEW_STATUS_EXPIRED,
   PREVIEW_STATUS_FAILED,
   PREVIEW_STATUS_GENERATING,
   PREVIEW_STATUS_READY,
-  PREVIEW_STATUS_TRANSITIONS,
 } from './storeContract.ts';
 export type {
-  PreviewStalenessState,
-  SyncPreviewApplyClaimFailure,
   SyncPreviewApplyClaimReceipt,
-  SyncPreviewApplyClaimResult,
-  SyncPreviewApplyClaimSuccess,
-  SyncPreviewApplyCompletion,
   SyncPreviewCreateInput,
   SyncPreviewGenerationPatch,
-  SyncPreviewStoreApi,
-  SyncPreviewStoreOptions,
-  SyncPreviewUpdatePatch,
 } from './storeContract.ts';
 
 interface StoredPreview {

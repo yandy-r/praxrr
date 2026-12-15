@@ -110,7 +110,7 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-export interface McpTool {
+interface McpTool {
   name: string;
   description: string;
   inputSchema: JsonSchema;
@@ -123,7 +123,7 @@ export interface McpTool {
 const arrTypeProp = { type: 'string', enum: [...ARR_TYPE_VALUES] };
 const entityTypeProp = { type: 'string', enum: [...RESOLVED_ENTITY_TYPE_VALUES] };
 
-export const TOOLS: readonly McpTool[] = [
+const TOOLS: readonly McpTool[] = [
   {
     name: 'list_instances',
     description: 'List configured Radarr/Sonarr/Lidarr instances (credentials redacted to a fingerprint).',

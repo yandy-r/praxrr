@@ -31,7 +31,7 @@ interface EpisodeResponse {
   releaseType: string;
 }
 
-export interface ParseResponse {
+interface ParseResponse {
   title: string;
   type: MediaType;
   source: string;

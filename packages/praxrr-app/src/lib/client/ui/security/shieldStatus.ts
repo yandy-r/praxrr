@@ -13,7 +13,7 @@ type TransportTier = SecuritySchemas['SecurityTransportTier'];
  * `/security-posture` dashboard. Mirrors `#ui/health/healthStatus.ts`. Colour is never the only signal
  * (every badge carries a label), keeping the surface colourblind-safe.
  */
-export type ShieldBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral' | 'info';
+type ShieldBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral' | 'info';
 
 export const SHIELD_BAND_LABEL: Record<ShieldBand, string> = {
   hardened: 'Hardened',

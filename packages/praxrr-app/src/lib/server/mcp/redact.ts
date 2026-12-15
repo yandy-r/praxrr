@@ -13,7 +13,7 @@
  * Keys whose (string) values are replaced with a placeholder. Anchored to the end of the key name;
  * `password(_hash)?` also catches `password_hash`/`passwordHash`.
  */
-export const SECRET_KEY_PATTERN = /(api[_-]?key|token|secret|password(?:[_-]?hash)?|passwd|credential|authorization)$/i;
+const SECRET_KEY_PATTERN = /(api[_-]?key|token|secret|password(?:[_-]?hash)?|passwd|credential|authorization)$/i;
 
 /** Keys that must never be redacted even if they otherwise match (fingerprints are safe to expose). */
 const FINGERPRINT_KEY_PATTERN = /_fingerprint$/i;

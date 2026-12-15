@@ -1,6 +1,6 @@
 import { db } from '../db.ts';
 
-export interface DatabaseInstanceCredential {
+interface DatabaseInstanceCredential {
   instance_id: number;
   ciphertext: string;
   nonce: string;
@@ -9,7 +9,7 @@ export interface DatabaseInstanceCredential {
   updated_at: string;
 }
 
-export interface CreateDatabaseInstanceCredentialInput {
+interface CreateDatabaseInstanceCredentialInput {
   instanceId: number;
   ciphertext: string;
   nonce: string;

@@ -9,7 +9,7 @@
 import type { ArrInstance } from '#db/queries/arrInstances.ts';
 import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
 
-export interface McpInstance {
+interface McpInstance {
   id: number;
   name: string;
   type: string;
@@ -45,7 +45,7 @@ export function toMcpInstance(instance: ArrInstance): McpInstance {
   };
 }
 
-export interface McpDatabase {
+interface McpDatabase {
   id: number;
   uuid: string;
   name: string;

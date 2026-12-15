@@ -68,7 +68,7 @@ export function isSyncPreviewArrType(value: string): value is SyncPreviewArrType
   return value === 'radarr' || value === 'sonarr' || value === 'lidarr';
 }
 
-export interface SyncPreviewSectionMetadata {
+interface SyncPreviewSectionMetadata {
   readonly section: SyncPreviewSection;
 }
 
