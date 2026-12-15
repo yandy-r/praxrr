@@ -170,6 +170,8 @@ const languageByNormalizedName = (() => {
       language
     );
   }
+  // Sync language tables and the conditions UI name this language "Portuguese (Brazil)".
+  map.set(normalizeConditionToken('Portuguese (Brazil)'), Language.PortugueseBR);
 
   return map;
 })();

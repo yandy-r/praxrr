@@ -6,6 +6,14 @@ import type {
   TrashGuideParsedEntity,
 } from '../types.ts';
 import { TrashGuideTransformError } from '../transformerErrors.ts';
+import {
+  resolveIndexerFlagValue,
+  resolveLanguageValue,
+  resolveQualityModifierValue,
+  resolveReleaseTypeValue,
+  resolveResolutionValue,
+  resolveSourceValue,
+} from './conditionValues.ts';
 
 export function toPortableCustomFormat(entity: TrashGuideParsedEntity): PortableCustomFormat {
   if (entity.entity_type !== 'custom_format') {
@@ -24,7 +32,11 @@ export function toPortableCustomFormat(entity: TrashGuideParsedEntity): Portable
   };
 }
 
-function toConditionData(
+/**
+ * Convert one TRaSH specification to condition data. Shared by the TRaSH import/sync transform
+ * and the score simulator so both read numeric enum values the same way.
+ */
+export function toConditionData(
   entity: TrashGuideCustomFormatEntity,
   spec: TrashGuideCustomFormatSpecification
 ): ConditionData {
@@ -36,6 +48,9 @@ function toConditionData(
     negate: spec.negate,
     required: spec.required,
   };
+  const context = `${entity.name}:${spec.name}`;
+  // Enum conditions fall back to the spec name when TRaSH omits the value.
+  const readEnumValue = (): string => readRequiredStringField(spec.fields, ['value'], context, spec.name);
 
   switch (normalizedType) {
     case 'release_title':
@@ -46,7 +61,7 @@ function toConditionData(
         patterns: [
           {
             name: spec.name,
-            pattern: readRequiredStringField(spec.fields, ['value', 'pattern', 'regex'], `${entity.name}:${spec.name}`),
+            pattern: readRequiredStringField(spec.fields, ['value', 'pattern', 'regex'], context),
           },
         ],
       };
@@ -55,36 +70,21 @@ function toConditionData(
         ...base,
         languages: [
           {
-            name: readRequiredStringField(spec.fields, ['value'], `${entity.name}:${spec.name}`, spec.name),
+            name: resolveLanguageValue(readEnumValue(), entity.arr_type),
             except: readOptionalBooleanField(spec.fields, ['exceptLanguage'], false),
           },
         ],
       };
     case 'source':
-      return {
-        ...base,
-        sources: [readRequiredStringField(spec.fields, ['value'], `${entity.name}:${spec.name}`, spec.name)],
-      };
+      return { ...base, sources: [resolveSourceValue(readEnumValue(), entity.arr_type)] };
     case 'resolution':
-      return {
-        ...base,
-        resolutions: [readRequiredStringField(spec.fields, ['value'], `${entity.name}:${spec.name}`, spec.name)],
-      };
+      return { ...base, resolutions: [resolveResolutionValue(readEnumValue())] };
     case 'quality_modifier':
-      return {
-        ...base,
-        qualityModifiers: [readRequiredStringField(spec.fields, ['value'], `${entity.name}:${spec.name}`, spec.name)],
-      };
+      return { ...base, qualityModifiers: [resolveQualityModifierValue(readEnumValue())] };
     case 'release_type':
-      return {
-        ...base,
-        releaseTypes: [readRequiredStringField(spec.fields, ['value'], `${entity.name}:${spec.name}`, spec.name)],
-      };
+      return { ...base, releaseTypes: [resolveReleaseTypeValue(readEnumValue())] };
     case 'indexer_flag':
-      return {
-        ...base,
-        indexerFlags: [readRequiredStringField(spec.fields, ['value'], `${entity.name}:${spec.name}`, spec.name)],
-      };
+      return { ...base, indexerFlags: [resolveIndexerFlagValue(readEnumValue(), entity.arr_type)] };
     case 'size':
       return {
         ...base,
@@ -162,6 +162,10 @@ function readOptionalStringField(fields: Readonly<Record<string, unknown>>, keys
     const value = fields[key];
     if (typeof value === 'string' && value.trim().length > 0) {
       return value;
+    }
+    // TRaSH stores enum conditions as numeric Arr ids.
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return String(value);
     }
   }
   return null;

@@ -4,6 +4,7 @@ import { trashIdMappingsQueries } from '#db/queries/trashIdMappings.ts';
 import { parseCachedEntity } from '#lib/server/trashguide/displayTransform.ts';
 import { discoverTrashGuideFiles } from '#lib/server/trashguide/fetcher.ts';
 import { parseTrashGuideEntities } from '#lib/server/trashguide/parser.ts';
+import { toConditionData } from '#lib/server/trashguide/transformers/customFormats.ts';
 import type { TrashGuideSourceResponse } from '#lib/server/trashguide/managerTypes.ts';
 import { cache } from '#cache/cache.ts';
 import { logger } from '#logger/logger.ts';
@@ -13,7 +14,6 @@ import type {
   TrashGuideCustomFormatSpecification,
 } from '#lib/server/trashguide/types.ts';
 import type { CustomFormatWithConditions } from '#shared/pcd/display.ts';
-import { toConditionData } from './trashConditions.ts';
 import type { ResolvedProfile, ResolvedTrashProfile, SimulateScoreRequest } from './types.ts';
 
 const FALLBACK_CF_GROUPS_TTL = 600; // 10 minutes
