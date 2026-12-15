@@ -310,7 +310,13 @@ export const load: ServerLoad = async ({ params, url, depends }) => {
     hasPrunableMetadataProfiles:
       canLoadMetadataProfiles &&
       arrInstancesQueries.isPruneRemovedManagedEnabled(id) &&
-      arrManagedEntitiesQueries.listForSection(id, 'metadataProfiles').length > 0,
+      arrManagedEntitiesQueries
+        .listForSection(id, 'metadataProfiles')
+        .some(
+          (row) =>
+            row.databaseId !== syncData.metadataProfiles.databaseId ||
+            row.pcdName !== syncData.metadataProfiles.profileName
+        ),
     syncPreview,
     sectionStatus: deriveSectionStatus(id, {
       qualityProfiles: configStatus.qualityProfiles.syncStatus,
