@@ -2,11 +2,13 @@ import { BaseArrClient } from '../base.ts';
 import type {
   LidarrAlbum,
   LidarrArtist,
+  LidarrImportList,
   LidarrLibraryItem,
   LidarrProfileJoinResult,
   LidarrProfileLookup,
   LidarrProfileLookupItem,
   LidarrRelease,
+  LidarrRootFolder,
   LidarrMetadataProfileGetResponse,
   LidarrMetadataProfileCreatePayload,
   LidarrMetadataProfileListResponse,
@@ -27,6 +29,20 @@ export class LidarrClient extends BaseArrClient {
    */
   getArtists(): Promise<LidarrArtist[]> {
     return this.get<LidarrArtist[]>(`/api/${this.apiVersion}/artist`);
+  }
+
+  /**
+   * Get all import lists, enabled or not
+   */
+  getImportLists(): Promise<LidarrImportList[]> {
+    return this.get<LidarrImportList[]>(`/api/${this.apiVersion}/importlist`);
+  }
+
+  /**
+   * Get all root folders, including their default quality profile
+   */
+  getRootFolders(): Promise<LidarrRootFolder[]> {
+    return this.get<LidarrRootFolder[]>(`/api/${this.apiVersion}/rootfolder`);
   }
 
   /**

@@ -116,8 +116,8 @@ exact list of deletions first:
 
 - Ledger-owned items that will be removed appear as **Managed — will be deleted**.
 - Items Praxrr did not create appear as **Left in Arr**. They are not removed.
-- A quality profile that is still assigned to media, or whose media use could not
-  be checked, appears as **Managed — kept (in use)** and is listed under
+- A quality profile that is still in use, or whose use could not be checked,
+  appears as **Managed — kept (in use)** and is listed under
   **Kept (in use)**.
 
 Scheduled, `on_pull`, `on_change`, and canary syncs never delete. Applying the
@@ -127,10 +127,19 @@ preview.
 
 ### What is kept
 
-Praxrr does not delete a quality profile that is still assigned to media. On a
-reviewed preview it checks the library before planning that delete. Drift checks
-and other non-reviewed previews do not download the library; those profiles stay
-listed as kept because their use was not verified.
+Praxrr does not delete a quality profile that the Arr instance still uses. On a
+reviewed preview it checks these places before planning that delete:
+
+- **Radarr**: movies, import lists, and collections
+- **Sonarr**: series and import lists
+- **Lidarr**: artists, import lists, and root-folder defaults
+
+If any of these cannot be read, the profile is kept. Drift checks and other
+non-reviewed previews skip this check; those profiles stay listed as kept because
+their use was not verified.
+
+To let Praxrr remove a kept profile, switch everything that uses it to another
+profile in the Arr instance, then open a new preview.
 
 A custom format that any remaining quality profile still scores is kept. It is
 not listed under **Kept (in use)**; it is simply not deleted. That includes a
@@ -149,7 +158,7 @@ as done.
   creates.
 - Planned managed deletions also show on the **Drift** pages as **Pending removal**. This
   includes Praxrr-created quality profiles that are blocked because they are still
-  assigned to media or because their usage could not be verified. They are not deleted
+  in use or because their usage could not be verified. They are not deleted
   until a reviewed preview confirms they are unused.
 - The **Cleanup** tool scans only ledger-managed items by default; toggle
   **Include unmanaged items** to scan everything.

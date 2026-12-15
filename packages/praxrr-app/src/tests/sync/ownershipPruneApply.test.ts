@@ -19,6 +19,7 @@ import type {
   SyncPreviewSection,
   SyncPreviewEvidenceClass,
 } from '#sync/preview/types.ts';
+import { QP_IN_USE_REASON } from '#sync/ownership/planPrunes.ts';
 import { qualityProfilesHandler } from '#sync/qualityProfiles/handler.ts';
 import { QualityProfileSyncer } from '#sync/qualityProfiles/syncer.ts';
 import type { PcdQualityProfile } from '#sync/qualityProfiles/transformer.ts';
@@ -517,6 +518,8 @@ migratedTest('unreviewed drift-style preview never fetches media; reviewed previ
       mediaReads++;
       return [];
     },
+    getImportLists: async () => [],
+    getCollections: async () => [],
   });
   const drift = new QualityProfileSyncer(client, instanceId, 'Prune', 'radarr');
   stubBatches(drift, []);
@@ -533,6 +536,35 @@ migratedTest('unreviewed drift-style preview never fetches media; reviewed previ
   assertEquals(mediaReads, 2);
 });
 
+for (const source of ['getImportLists', 'getCollections']) {
+  migratedTest(`a profile referenced only through ${source} is kept in use and never deleted`, async () => {
+    const instanceId = seedInstance(true);
+    seedLedger(instanceId, 'qualityProfile', 20, 'Old Profile');
+    const state = newState();
+    const client = Object.assign(new RadarrClient('http://localhost:7878', 'key'), makeClient(state), {
+      getQualityProfiles: async () => [{ id: 20, name: `Old Profile${SUFFIX}`, formatItems: [] }],
+      getMovies: async () => [],
+      getImportLists: async () => [],
+      getCollections: async () => [],
+      [source]: async () => [{ qualityProfileId: 20 }],
+    });
+
+    const { preview, context } = await previewWithContext(instanceId, client, []);
+    assertEquals(
+      preview.blockedPrunes?.map(({ remoteId, reason }) => [remoteId, reason]),
+      [[20, QP_IN_USE_REASON]]
+    );
+    assertEquals(plannedPrunes(context), []);
+
+    const apply = new QualityProfileSyncer(client, instanceId, 'Prune', 'radarr');
+    apply.setPreparedExecutionContext(context);
+    const result = await apply.sync();
+    assertEquals(result.success, true);
+    assertEquals(state.deletedQualityProfiles, []);
+    assertEquals(arrManagedEntitiesQueries.listForInstance(instanceId).length, 1);
+  });
+}
+
 migratedTest('reviewed apply keeps formats scored by a profile whose deletion fails', async () => {
   const instanceId = seedInstance(true);
   seedLedger(instanceId, 'qualityProfile', 20, 'Old Profile');
@@ -543,6 +575,8 @@ migratedTest('reviewed apply keeps formats scored by a profile whose deletion fa
     getQualityProfiles: async () => [profile],
     getQualityProfile: async () => profile,
     getMovies: async () => [],
+    getImportLists: async () => [],
+    getCollections: async () => [],
     deleteQualityProfile: async () => {
       throw new Error('profile in use by import list');
     },

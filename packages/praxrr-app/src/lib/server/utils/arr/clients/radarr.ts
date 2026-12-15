@@ -1,5 +1,7 @@
 import { BaseArrClient } from '../base.ts';
 import type {
+  RadarrCollection,
+  RadarrImportList,
   RadarrMovie,
   RadarrMovieFile,
   RadarrQualityProfile,
@@ -21,6 +23,20 @@ export class RadarrClient extends BaseArrClient {
    */
   getMovies(): Promise<RadarrMovie[]> {
     return this.get<RadarrMovie[]>(`/api/${this.apiVersion}/movie`);
+  }
+
+  /**
+   * Get all import lists, enabled or not
+   */
+  getImportLists(): Promise<RadarrImportList[]> {
+    return this.get<RadarrImportList[]>(`/api/${this.apiVersion}/importlist`);
+  }
+
+  /**
+   * Get all movie collections
+   */
+  getCollections(): Promise<RadarrCollection[]> {
+    return this.get<RadarrCollection[]>(`/api/${this.apiVersion}/collection`);
   }
 
   /**
