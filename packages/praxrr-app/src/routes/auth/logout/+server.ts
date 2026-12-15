@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import type { RequestHandler } from './$types';
+import type { RequestHandler } from '@sveltejs/kit';
 import { sessionsQueries } from '#db/queries/sessions.ts';
 import { usersQueries } from '#db/queries/users.ts';
 import { clearSessionCookie } from '#auth/sessionCookie.ts';
@@ -9,7 +9,8 @@ import { logger } from '#logger/logger.ts';
  * GET /auth/logout
  *
  * Clear the current session cookie and remove the matching session from storage.
- * Redirects the user to the login page afterward.
+ * Redirects the user to the login page afterward. Public, so an expired or wrong-mode session can
+ * be logged out too; only the session whose token is presented is removed.
  */
 export const GET: RequestHandler = async (event) => {
   const { cookies } = event;

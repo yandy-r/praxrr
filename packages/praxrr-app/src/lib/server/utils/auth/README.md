@@ -329,7 +329,7 @@ Only allowlisted identities may obtain a Praxrr account or session:
 | --------------------- | -------------------------------------- |
 | `/auth/setup`         | First-run setup (create admin account) |
 | `/auth/login`         | Login page (form or OIDC button)       |
-| `/auth/logout`        | Logout (clear session)                 |
+| `/auth/logout`        | Logout (public; clears any session)    |
 | `/auth/oidc/login`    | Initiate OIDC flow                     |
 | `/auth/oidc/callback` | Handle OIDC provider response          |
 | `/settings/security`  | Manage sessions, API tokens, password  |

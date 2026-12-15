@@ -30,19 +30,28 @@ export interface AuthState {
  * A session cookie is stale when the request didn't authenticate a session: expired, revoked,
  * or belonging to a user of the other auth mode. Bypass and API-token requests never resolve
  * a session, so their cookie (if any) is left alone.
+ *
+ * Logout is left alone too: once the cookie is deleted, `cookies.get()` no longer returns the token,
+ * and the handler needs it to delete the session row before clearing the cookie itself. During
+ * first-run setup the request is redirected before that handler runs, so the cookie is cleared here.
  */
-export function shouldClearSessionCookie(auth: AuthState, hasCookie: boolean): boolean {
+export function shouldClearSessionCookie(auth: AuthState, hasCookie: boolean, pathname: string): boolean {
+  if (pathname === LOGOUT_PATH && !auth.needsSetup) return false;
   return hasCookie && !auth.skipAuth && !auth.principal;
 }
 
 const BYPASS_PRINCIPAL: AuthPrincipal = { kind: 'bypass', scopes: API_TOKEN_SCOPES };
 const SESSION_PRINCIPAL: AuthPrincipal = { kind: 'session', scopes: API_TOKEN_SCOPES };
 
+const LOGOUT_PATH = '/auth/logout';
+
 /**
  * Paths that don't require authentication
  */
 const PUBLIC_PATHS = [
   '/auth/login',
+  // Lets an expired or wrong-mode session be logged out; only removes the presented session.
+  LOGOUT_PATH,
   '/auth/setup',
   '/auth/oidc',
   '/api/v1/health',
