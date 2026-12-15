@@ -53,7 +53,7 @@ export type ParityStatus = 'native' | 'shared' | 'unsupported';
  * table ('shared'). Whether an app supports the entity at all ('unsupported')
  * is never authored here - it is derived from supportsArrSyncSurface instead.
  */
-export const NATIVE_ENTITY_APPS: Record<ParityEntity, readonly ArrAppType[]> = {
+const NATIVE_ENTITY_APPS: Record<ParityEntity, readonly ArrAppType[]> = {
   custom_formats: [], // shared arr_type-discriminated table
   quality_profiles: [], // shared arr_type-discriminated table
   quality_definitions: ARR_APP_TYPES, // per-app *_quality_definitions tables

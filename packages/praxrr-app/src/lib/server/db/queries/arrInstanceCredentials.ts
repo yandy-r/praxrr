@@ -26,7 +26,7 @@ export interface ArrInstanceCredential {
   updated_at: string;
 }
 
-export interface CreateArrInstanceCredentialInput {
+interface CreateArrInstanceCredentialInput {
   instanceId: number;
   ciphertext: string;
   nonce: string;
@@ -36,7 +36,7 @@ export interface CreateArrInstanceCredentialInput {
 
 export type ArrInstanceCredentialWriteInput = Omit<CreateArrInstanceCredentialInput, 'instanceId'>;
 
-export interface UpdateArrInstanceCredentialInput {
+interface UpdateArrInstanceCredentialInput {
   ciphertext?: string;
   nonce?: string;
   keyVersion?: string;

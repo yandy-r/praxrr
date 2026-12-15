@@ -2,7 +2,7 @@ import { json } from '@sveltejs/kit';
 import { logger } from '#logger/logger.ts';
 
 /** Options for {@link internalErrorResponse}. */
-export interface InternalErrorResponseOptions {
+interface InternalErrorResponseOptions {
   /** Fixed, user-safe message returned to the client. Never derived from the thrown value. */
   message: string;
   /** Stable machine-readable code returned to the client. */

@@ -2,7 +2,7 @@ import { db } from '../db.ts';
 import { userInterfacePreferencesQueries } from './user_interface_preferences.ts';
 
 /** Username prefix marking an OIDC-sourced identity (exact lowercase, as written by getOrCreateOidcUser). */
-export const OIDC_USERNAME_PREFIX = 'oidc:';
+const OIDC_USERNAME_PREFIX = 'oidc:';
 
 /** Password hash placeholder marking a passwordless OIDC account. */
 export const OIDC_PASSWORD_PLACEHOLDER = 'OIDC_NO_PASSWORD';
@@ -20,7 +20,7 @@ export class OidcIdentityConflictError extends Error {
 }
 
 /** True only for usernames written by getOrCreateOidcUser (case-sensitive). */
-export function isOidcUsername(username: string): boolean {
+function isOidcUsername(username: string): boolean {
   return username.startsWith(OIDC_USERNAME_PREFIX);
 }
 

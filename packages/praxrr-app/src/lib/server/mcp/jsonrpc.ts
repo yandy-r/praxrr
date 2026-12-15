@@ -19,7 +19,7 @@ export const ERROR_CODES = {
   FORBIDDEN: -32003,
 } as const;
 
-export type ParseResult =
+type ParseResult =
   | { ok: true; message: JsonRpcRequest | JsonRpcNotification }
   | { ok: false; id: JsonRpcId | null; code: number; message: string };
 

@@ -12,11 +12,11 @@ export const TEST_DISCOVERY_URL = `${TEST_ISSUER}/.well-known/openid-configurati
 export const TEST_JWKS_URI = `${TEST_ISSUER}/jwks`;
 export const TEST_TOKEN_ENDPOINT = `${TEST_ISSUER}/token`;
 export const TEST_CLIENT_ID = 'praxrr-client';
-export const TEST_CLIENT_SECRET = 'praxrr-secret';
+const TEST_CLIENT_SECRET = 'praxrr-secret';
 export const TEST_NONCE = 'test-nonce-value';
 export const TEST_CODE_VERIFIER = 'test-code-verifier-0123456789-0123456789-abcdef';
 
-export type TestAlg = 'RS256' | 'ES256';
+type TestAlg = 'RS256' | 'ES256';
 
 export interface TestKey {
   kid: string;

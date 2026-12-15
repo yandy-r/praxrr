@@ -21,7 +21,7 @@ export interface McpContext {
  * does not depend on the ambient `App.Locals` augmentation, which lives in `src/app.d.ts` — outside
  * the `check:server` type-check glob. A real `RequestEvent` satisfies this shape.
  */
-export interface McpRequestEvent {
+interface McpRequestEvent {
   locals: {
     user: { id: number; username: string } | null;
     authBypass: boolean;

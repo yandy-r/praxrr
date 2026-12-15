@@ -51,7 +51,7 @@ export interface SyncPreviewSectionReviewEvidenceInput {
   readonly plan: unknown;
 }
 
-export interface BuildSyncPreviewReviewBindingInput {
+interface BuildSyncPreviewReviewBindingInput {
   readonly instanceId: number;
   readonly arrType: SyncPreviewArrType;
   readonly target: SyncPreviewReviewTargetInput;

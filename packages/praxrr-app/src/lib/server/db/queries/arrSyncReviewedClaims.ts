@@ -8,9 +8,9 @@ import { GENERIC_SYNC_ERROR_TEXT, toSafeSyncErrorText } from '#sync/syncHistoryF
 import type { SectionType } from '#lib/server/sync/types.ts';
 import type { ReviewedSyncClaim } from './arrSyncTypes.ts';
 
-export type SyncStatus = 'idle' | 'pending' | 'in_progress' | 'failed';
+type SyncStatus = 'idle' | 'pending' | 'in_progress' | 'failed';
 
-export interface ReviewedSyncClaimRecord {
+interface ReviewedSyncClaimRecord {
   readonly claim: ReviewedSyncClaim;
   readonly instanceId: number;
   readonly sections: readonly SectionType[];
@@ -23,19 +23,19 @@ export interface ReviewedSyncClaimRecord {
   readonly rerunRequested: Set<SectionType>;
 }
 
-export interface ReviewedSyncSectionConfig {
+interface ReviewedSyncSectionConfig {
   readonly table: string;
   readonly instanceScopeSql: string;
 }
 
-export const REVIEWED_SYNC_SECTION_ORDER: readonly SectionType[] = [
+const REVIEWED_SYNC_SECTION_ORDER: readonly SectionType[] = [
   'qualityProfiles',
   'delayProfiles',
   'mediaManagement',
   'metadataProfiles',
 ];
 
-export const REVIEWED_SYNC_SECTION_CONFIG: Record<SectionType, ReviewedSyncSectionConfig> = {
+const REVIEWED_SYNC_SECTION_CONFIG: Record<SectionType, ReviewedSyncSectionConfig> = {
   qualityProfiles: {
     table: 'arr_sync_quality_profiles_config',
     instanceScopeSql: 'instance_id = ?',
@@ -54,16 +54,16 @@ export const REVIEWED_SYNC_SECTION_CONFIG: Record<SectionType, ReviewedSyncSecti
   },
 };
 
-export const reviewedSyncClaimRecords = new WeakMap<ReviewedSyncClaim, ReviewedSyncClaimRecord>();
+const reviewedSyncClaimRecords = new WeakMap<ReviewedSyncClaim, ReviewedSyncClaimRecord>();
 export const reviewedSyncClaimRows = new Map<string, ReviewedSyncClaimRecord>();
 
-export class ReviewedSyncClaimConflict extends Error {}
+class ReviewedSyncClaimConflict extends Error {}
 
-export function reviewedSyncRowKey(instanceId: number, section: SectionType): string {
+function reviewedSyncRowKey(instanceId: number, section: SectionType): string {
   return `${instanceId}:${section}`;
 }
 
-export function normalizeReviewedSyncSections(sections: readonly SectionType[]): readonly SectionType[] {
+function normalizeReviewedSyncSections(sections: readonly SectionType[]): readonly SectionType[] {
   const requested = new Set(sections);
   const normalized = REVIEWED_SYNC_SECTION_ORDER.filter((section) => requested.has(section));
 
@@ -78,11 +78,11 @@ export function normalizeReviewedSyncSections(sections: readonly SectionType[]):
   return Object.freeze(normalized);
 }
 
-export function isSyncStatus(value: string): value is SyncStatus {
+function isSyncStatus(value: string): value is SyncStatus {
   return value === 'idle' || value === 'pending' || value === 'in_progress' || value === 'failed';
 }
 
-export function runReviewedSyncSavepoint<T>(operation: () => T): T {
+function runReviewedSyncSavepoint<T>(operation: () => T): T {
   db.exec('SAVEPOINT reviewed_sync_claim');
   try {
     const result = operation();
@@ -95,7 +95,7 @@ export function runReviewedSyncSavepoint<T>(operation: () => T): T {
   }
 }
 
-export function getReviewedSyncClaimRecord(claim: ReviewedSyncClaim): ReviewedSyncClaimRecord | null {
+function getReviewedSyncClaimRecord(claim: ReviewedSyncClaim): ReviewedSyncClaimRecord | null {
   const record = reviewedSyncClaimRecords.get(claim);
   if (!record) {
     return null;
@@ -119,7 +119,7 @@ export function requestReviewedSyncRerun(instanceId: number, section: SectionTyp
   reviewedSyncClaimRows.get(reviewedSyncRowKey(instanceId, section))?.rerunRequested.add(section);
 }
 
-export function forgetReviewedSyncClaim(record: ReviewedSyncClaimRecord): void {
+function forgetReviewedSyncClaim(record: ReviewedSyncClaimRecord): void {
   reviewedSyncClaimRecords.delete(record.claim);
   for (const section of record.sections) {
     const key = reviewedSyncRowKey(record.instanceId, section);
@@ -190,7 +190,7 @@ WHERE ${sectionConfig.instanceScopeSql} AND sync_status = ?`,
   return claim;
 }
 
-export type ReviewedSyncFinalizeMode = 'release' | 'complete' | 'fail';
+type ReviewedSyncFinalizeMode = 'release' | 'complete' | 'fail';
 
 export function finalizeReviewedSyncSections(
   claim: ReviewedSyncClaim,

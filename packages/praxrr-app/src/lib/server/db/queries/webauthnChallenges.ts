@@ -1,11 +1,11 @@
 import { db } from '../db.ts';
 
-export type WebAuthnChallengePurpose = 'register' | 'authenticate';
+type WebAuthnChallengePurpose = 'register' | 'authenticate';
 
 /**
  * A short-lived, single-use WebAuthn challenge (webauthn_challenges).
  */
-export interface WebAuthnChallengeRow {
+interface WebAuthnChallengeRow {
   id: string;
   challenge: string;
   purpose: WebAuthnChallengePurpose;

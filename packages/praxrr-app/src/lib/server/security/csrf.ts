@@ -36,7 +36,7 @@ import { isTrustedProxyPeer, normalizeOrigin, type TrustedProxyConfig } from '#s
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-export interface ExpectedOriginsInput {
+interface ExpectedOriginsInput {
   /** Listener origin of the request URL (`event.url.origin`). */
   urlOrigin: string;
   /** First token of `X-Forwarded-Proto`, if any. */
@@ -69,7 +69,7 @@ export function resolveExpectedOrigins(input: ExpectedOriginsInput): string[] {
   return origins;
 }
 
-export interface CrossOriginMutationInput {
+interface CrossOriginMutationInput {
   method: string;
   origin: string | null;
   expectedOrigins: readonly string[];
@@ -132,7 +132,7 @@ function safeClientAddress(event: { getClientAddress: () => string }): string {
 }
 
 /** Build the expected-origins set for an incoming request from live config + request headers. */
-export function expectedOriginsForEvent(
+function expectedOriginsForEvent(
   event: {
     url: URL;
     request: Request;

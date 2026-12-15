@@ -10,7 +10,7 @@ import { apiTokensQueries } from '#db/queries/apiTokens.ts';
 import { sessionsQueries } from '#db/queries/sessions.ts';
 import type { AuthPrincipal } from '#auth/principal.ts';
 
-export interface EventStreamLocals {
+interface EventStreamLocals {
   session: { id: string } | null;
   principal: AuthPrincipal | null;
 }

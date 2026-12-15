@@ -4,7 +4,7 @@
 
 import type { GitStatus } from '#utils/git/types.ts';
 
-export type ExportPreflightChecks = {
+type ExportPreflightChecks = {
   repoExists: boolean;
   manifestValid: boolean;
   remoteReachable: boolean;

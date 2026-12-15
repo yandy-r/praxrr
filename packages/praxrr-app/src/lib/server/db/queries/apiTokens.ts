@@ -18,7 +18,7 @@ interface ApiTokenRow {
   revoked_at: string | null;
 }
 
-export interface CreateApiTokenInput {
+interface CreateApiTokenInput {
   name: string;
   tokenHash: string;
   prefix: string;

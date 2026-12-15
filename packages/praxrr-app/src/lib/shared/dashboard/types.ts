@@ -8,15 +8,15 @@
 /** Arr types that support sync/drift/health (mirrors `SyncPreviewArrType`). */
 export type DashboardArrType = 'radarr' | 'sonarr' | 'lidarr';
 
-export type DashboardHealthBand = 'healthy' | 'attention' | 'needs-review' | 'unknown';
+type DashboardHealthBand = 'healthy' | 'attention' | 'needs-review' | 'unknown';
 
-export type DashboardDriftStatus = 'in-sync' | 'drifted' | 'unreachable' | 'unauthorized' | 'error' | 'never-checked';
+type DashboardDriftStatus = 'in-sync' | 'drifted' | 'unreachable' | 'unauthorized' | 'error' | 'never-checked';
 
-export type DashboardDriftSuppression = 'none' | 'acknowledged' | 'snoozed' | 'partially_acknowledged';
+type DashboardDriftSuppression = 'none' | 'acknowledged' | 'snoozed' | 'partially_acknowledged';
 
-export type DashboardSyncStatus = 'success' | 'partial' | 'failed' | 'skipped';
+type DashboardSyncStatus = 'success' | 'partial' | 'failed' | 'skipped';
 
-export type DashboardShieldBand = 'hardened' | 'guarded' | 'exposed' | 'unknown';
+type DashboardShieldBand = 'hardened' | 'guarded' | 'exposed' | 'unknown';
 
 /** Latest stored Config Health snapshot for an instance (never recomputed live on `/`). */
 export interface DashboardInstanceHealth {

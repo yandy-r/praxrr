@@ -15,7 +15,7 @@ import type { SessionRequestContext, SessionTransport } from '#shared/security/i
 import { computeShield } from './service.ts';
 import { resolveSessionTransport } from './sessionTransport.ts';
 
-export interface CachedShieldValue {
+interface CachedShieldValue {
   score: number;
   band: 'hardened' | 'guarded' | 'exposed' | 'unknown';
 }
@@ -25,13 +25,13 @@ interface ShieldCacheEntry {
   at: number;
 }
 
-export const SHIELD_CACHE_TTL_MS = 60_000;
+const SHIELD_CACHE_TTL_MS = 60_000;
 
 const shieldCache = new Map<SessionTransport, ShieldCacheEntry>();
 const shieldInFlight = new Map<SessionTransport, Promise<CachedShieldValue>>();
 
 /** Short failure cooldown: a failing computation is not retried per scrape/page load. */
-export const SHIELD_FAILURE_COOLDOWN_MS = 5_000;
+const SHIELD_FAILURE_COOLDOWN_MS = 5_000;
 const shieldFailures = new Map<SessionTransport, { error: unknown; at: number }>();
 
 let compute: typeof computeShield = computeShield;

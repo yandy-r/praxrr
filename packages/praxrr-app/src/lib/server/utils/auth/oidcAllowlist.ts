@@ -34,7 +34,7 @@ export interface OidcAllowlistPolicy {
   readonly usableEntryCount: number;
 }
 
-export type OidcAllowlistDecision =
+type OidcAllowlistDecision =
   | {
       readonly allowed: true;
       readonly matchedBy: 'subject' | 'email' | 'email-domain' | 'group' | 'allow-all';

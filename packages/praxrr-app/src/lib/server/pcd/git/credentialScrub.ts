@@ -18,7 +18,7 @@ async function isGitClone(path: string): Promise<boolean> {
   return stat !== null;
 }
 
-export interface GitCredentialScrubResult {
+interface GitCredentialScrubResult {
   /** Clones whose remote URL was rewritten. */
   scrubbed: number;
   /** Clones that could not be checked or rewritten (may still hold a token). */

@@ -33,7 +33,7 @@ export interface FingerprintOpRow {
   metadata: string | null;
 }
 
-export interface OpsMetadata {
+interface OpsMetadata {
   opsSequenceMaxId: number;
   opsCountBase: number;
   opsCountUser: number;

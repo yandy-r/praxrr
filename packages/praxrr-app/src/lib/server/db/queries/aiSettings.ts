@@ -3,7 +3,7 @@ import { db } from '../db.ts';
 /**
  * Types for ai_settings table
  */
-export interface AISettings {
+interface AISettings {
   id: number;
   enabled: number;
   api_url: string;
@@ -13,7 +13,7 @@ export interface AISettings {
   updated_at: string;
 }
 
-export interface UpdateAISettingsInput {
+interface UpdateAISettingsInput {
   enabled?: boolean;
   apiUrl?: string;
   apiKey?: string;

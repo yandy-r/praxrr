@@ -52,7 +52,7 @@ export interface ApplyReviewedPreviewInput {
   readonly principal: AuthPrincipal | null;
 }
 
-export type ApplyReviewedPreviewErrorBody =
+type ApplyReviewedPreviewErrorBody =
   ErrorResponse | ScopeForbiddenResponse | SyncPreviewApplyErrorResponse | SyncPreviewApplyInvalidatedResponse;
 
 export type ApplyReviewedPreviewOutcome =

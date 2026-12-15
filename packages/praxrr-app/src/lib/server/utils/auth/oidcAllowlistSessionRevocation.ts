@@ -6,7 +6,7 @@ import { OIDC_USER_SQL, OIDC_USER_SQL_PARAMS } from '#db/queries/users.ts';
 import { logger } from '#logger/logger.ts';
 import type { OidcAllowlistPolicy } from './oidcAllowlist.ts';
 
-export interface OidcAllowlistRevocationResult {
+interface OidcAllowlistRevocationResult {
   changed: boolean;
   deletedSessions: number;
 }

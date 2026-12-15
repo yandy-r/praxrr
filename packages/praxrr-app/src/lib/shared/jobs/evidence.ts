@@ -38,7 +38,7 @@ export type JobFailureCode =
   | 'internalError';
 
 /** Typed, closed, safe failure evidence. `message` is pre-authored copy, never raw text. */
-export interface SafeJobFailure {
+interface SafeJobFailure {
   readonly code: JobFailureCode;
   readonly message: string;
 }

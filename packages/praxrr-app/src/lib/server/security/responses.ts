@@ -46,7 +46,7 @@ export interface WireRecommendation {
   fix: WireFix;
 }
 
-export interface WireCheck {
+interface WireCheck {
   id: SecurityCheckId;
   label: string;
   score: number | null;
@@ -59,7 +59,7 @@ export interface WireCheck {
   recommendations: WireRecommendation[];
 }
 
-export interface WireDnsAddressClassCounts {
+interface WireDnsAddressClassCounts {
   loopback: number;
   private: number;
   linkLocal: number;
@@ -79,7 +79,7 @@ export interface WireDnsTransportEvidence {
   addressClassesChanged: boolean;
 }
 
-export interface WireTransportRow {
+interface WireTransportRow {
   instanceId: number;
   instanceName: string;
   arrType: ShieldArrType;
@@ -92,21 +92,21 @@ export interface WireTransportRow {
   fix: WireFix;
 }
 
-export interface WireAssurance {
+interface WireAssurance {
   id: string;
   label: string;
   verified: boolean;
   note: string;
 }
 
-export interface WireAdvisory {
+interface WireAdvisory {
   id: string;
   label: string;
   detail: string[];
   fix: WireFix;
 }
 
-export interface WireTopAction {
+interface WireTopAction {
   checkId: SecurityCheckId;
   headline: string;
   tone: NarrationTone;

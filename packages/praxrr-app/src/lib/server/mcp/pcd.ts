@@ -22,7 +22,7 @@ export function isKnownResolvedEntityType(value: string): value is ResolvedEntit
   return RESOLVED_ENTITY_TYPES.has(value);
 }
 
-export type CacheLookup = { ok: true; cache: PcdCache } | { ok: false; reason: string };
+type CacheLookup = { ok: true; cache: PcdCache } | { ok: false; reason: string };
 
 /**
  * Resolve a database's compiled cache. Distinguishes "no such database" from "cache not ready"

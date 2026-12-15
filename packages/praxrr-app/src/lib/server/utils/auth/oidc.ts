@@ -9,17 +9,16 @@
 import { base64UrlEncode, decodeJwtSegment } from './oidcBase64Url.ts';
 import { OIDC_FETCH_TIMEOUT_MS } from './oidcDiscovery.ts';
 
-export { base64UrlDecode, base64UrlEncode } from './oidcBase64Url.ts';
+export { base64UrlDecode } from './oidcBase64Url.ts';
 export {
   clearDiscoveryCache,
   getDiscoveryDocument,
   getLastDiscoveryEndpoints,
-  type DiscoveryDocument,
   type OidcDiscoveryEndpoints,
 } from './oidcDiscovery.ts';
 export { clearJwksCache, verifyIdTokenSignature } from './oidcJwks.ts';
 
-export interface TokenResponse {
+interface TokenResponse {
   access_token: string;
   id_token: string;
   token_type: string;

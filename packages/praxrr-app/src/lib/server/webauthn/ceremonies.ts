@@ -4,7 +4,7 @@ import type { WebAuthnCredentialRow } from '#db/queries/webauthnCredentials.ts';
 /**
  * Client-safe view of a stored credential (no key material) for the management UI.
  */
-export interface WebAuthnCredentialSummary {
+interface WebAuthnCredentialSummary {
   id: string;
   name: string;
   createdAt: string;

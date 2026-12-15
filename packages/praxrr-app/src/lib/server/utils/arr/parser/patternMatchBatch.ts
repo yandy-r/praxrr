@@ -7,7 +7,7 @@ import { logger } from '#logger/logger.ts';
 import { HttpError } from '../../http/types.ts';
 import { planMatchBatches } from './matchBatchPlanner.ts';
 
-export type MatchBatchRequester = (
+type MatchBatchRequester = (
   texts: string[],
   patterns: string[]
 ) => Promise<{ results: Record<string, Record<string, boolean>> }>;

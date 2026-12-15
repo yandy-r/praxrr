@@ -3,14 +3,14 @@ import { db } from '../db.ts';
 /**
  * Types for tmdb_settings table
  */
-export interface TMDBSettings {
+interface TMDBSettings {
   id: number;
   api_key: string;
   created_at: string;
   updated_at: string;
 }
 
-export interface UpdateTMDBSettingsInput {
+interface UpdateTMDBSettingsInput {
   apiKey?: string;
 }
 

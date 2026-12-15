@@ -11,8 +11,8 @@ import type {
 } from './types.ts';
 
 export const DEFAULT_PREVIEW_TTL_MS = 10 * 60 * 1000;
-export const PREVIEW_STALE_WARNING_MS = 5 * 60 * 1000;
-export const PREVIEW_STALE_BLOCK_MS = 30 * 60 * 1000;
+const PREVIEW_STALE_WARNING_MS = 5 * 60 * 1000;
+const PREVIEW_STALE_BLOCK_MS = 30 * 60 * 1000;
 
 export const PREVIEW_STATUS_GENERATING = 'generating';
 export const PREVIEW_STATUS_READY = 'ready';
@@ -55,7 +55,7 @@ export function derivePreviewStatus(snapshot: SyncPreviewResult, nowMs: number =
   return snapshot.status;
 }
 
-export interface PreviewStalenessState {
+interface PreviewStalenessState {
   ageMs: number;
   shouldWarn: boolean;
   shouldBlock: boolean;
@@ -91,7 +91,7 @@ export type SyncPreviewApplyClaimReceipt = Readonly<{
   readonly [APPLY_CLAIM_RECEIPT_BRAND]: true;
 }>;
 
-export type SyncPreviewApplyClaimFailure =
+type SyncPreviewApplyClaimFailure =
   | { readonly ok: false; readonly reason: 'not_found' }
   | { readonly ok: false; readonly reason: 'expired' }
   | {
@@ -102,7 +102,7 @@ export type SyncPreviewApplyClaimFailure =
   | { readonly ok: false; readonly reason: 'unverifiable_review' }
   | { readonly ok: false; readonly reason: 'scope_drift' };
 
-export interface SyncPreviewApplyClaimSuccess {
+interface SyncPreviewApplyClaimSuccess {
   readonly ok: true;
   readonly snapshot: SyncPreviewResult;
   readonly binding: SyncPreviewReviewBinding;

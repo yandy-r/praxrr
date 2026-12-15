@@ -137,7 +137,7 @@ export class BundleImportFailedError extends Error {
  * computed from (each op's id, state and content hash). A changed digest means the dry-run
  * preview no longer reflects the database.
  */
-export function computeBundlePlanDigest(
+function computeBundlePlanDigest(
   plan: BundlePlan,
   snapshot: ReadonlyArray<PcdOp>,
   databaseId: number,
