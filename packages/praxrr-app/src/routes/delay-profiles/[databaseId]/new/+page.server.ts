@@ -8,6 +8,7 @@ import type { PreferredProtocol } from '#shared/pcd/display.ts';
 import { logger } from '#logger/logger.ts';
 import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
 import { DP_BYPASS_CONDITIONS } from '#shared/disclosure/sectionKeys.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = ({ params, locals }) => {
   const { databaseId } = params;
@@ -107,11 +108,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to create delay profile',
+        source: 'delay-profiles/[databaseId]/new',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to create delay profile' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to create delay profile',
+        source: 'delay-profiles/[databaseId]/new',
+      });
     }
 
     throw redirect(303, `/delay-profiles/${databaseId}`);

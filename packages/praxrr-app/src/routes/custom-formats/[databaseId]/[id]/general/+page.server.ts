@@ -8,6 +8,7 @@ import { loadSectionTiers } from '#lib/server/complexity/loadSectionTiers.ts';
 import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
 import { CUSTOM_FORMAT_KEYS } from '#shared/disclosure/sectionKeys.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params, locals }) => {
   const { databaseId, id } = params;
@@ -146,11 +147,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update custom format',
+        source: 'custom-formats/[databaseId]/[id]/general',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update custom format' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update custom format',
+        source: 'custom-formats/[databaseId]/[id]/general',
+      });
     }
 
     throw redirect(303, `/custom-formats/${databaseId}/${id}/general`);
@@ -200,7 +207,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete custom format' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete custom format',
+        source: 'custom-formats/[databaseId]/[id]/general',
+      });
     }
 
     throw redirect(303, `/custom-formats/${databaseId}`);

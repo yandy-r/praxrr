@@ -6,6 +6,7 @@ import * as customFormatQueries from '#pcd/entities/customFormats/index.ts';
 import type { ConditionResult, ParsedInfo } from '#shared/pcd/display.ts';
 import { parse, isParserHealthy, matchPatternsBatch } from '#lib/server/utils/arr/parser/client.ts';
 import type { MediaType } from '#lib/server/utils/arr/parser/types.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export type TestResult = 'pass' | 'fail' | 'unknown';
 
@@ -191,7 +192,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete test' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete test',
+        source: 'custom-formats/[databaseId]/[id]/testing',
+      });
     }
 
     return { success: true };

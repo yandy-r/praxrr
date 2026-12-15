@@ -16,6 +16,7 @@ import {
 import type { ArrAppType } from '#shared/pcd/types.ts';
 import { validateNamingFormat } from '#shared/pcd/namingTokens.ts';
 import { logger } from '#logger/logger.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 const SUPPORTED_NAMING_ARR_TYPES = ['radarr', 'sonarr', 'lidarr'] as const;
 
@@ -148,11 +149,17 @@ export const actions: Actions = {
         if (message.includes('already exists')) {
           return fail(400, { error: message });
         }
-        return fail(500, { error: message });
+        return internalActionFailure(err, {
+          message: 'Failed to create radarr naming config',
+          source: 'media-management/[databaseId]/naming/new',
+        });
       }
 
       if (!result.success) {
-        return fail(500, { error: result.error || 'Failed to create radarr naming config' });
+        return internalActionFailure(result.error, {
+          message: 'Failed to create radarr naming config',
+          source: 'media-management/[databaseId]/naming/new',
+        });
       }
     } else if (arrType === 'sonarr') {
       const rename = formData.get('rename') === 'true';
@@ -214,11 +221,17 @@ export const actions: Actions = {
         if (message.includes('already exists')) {
           return fail(400, { error: message });
         }
-        return fail(500, { error: message });
+        return internalActionFailure(err, {
+          message: 'Failed to create sonarr naming config',
+          source: 'media-management/[databaseId]/naming/new',
+        });
       }
 
       if (!result.success) {
-        return fail(500, { error: result.error || 'Failed to create sonarr naming config' });
+        return internalActionFailure(result.error, {
+          message: 'Failed to create sonarr naming config',
+          source: 'media-management/[databaseId]/naming/new',
+        });
       }
     } else if (arrType === 'lidarr') {
       const rename = formData.get('rename') === 'true';
@@ -272,11 +285,17 @@ export const actions: Actions = {
         if (message.includes('already exists')) {
           return fail(400, { error: message });
         }
-        return fail(500, { error: message });
+        return internalActionFailure(err, {
+          message: 'Failed to create lidarr naming config',
+          source: 'media-management/[databaseId]/naming/new',
+        });
       }
 
       if (!result.success) {
-        return fail(500, { error: result.error || 'Failed to create lidarr naming config' });
+        return internalActionFailure(result.error, {
+          message: 'Failed to create lidarr naming config',
+          source: 'media-management/[databaseId]/naming/new',
+        });
       }
     }
 

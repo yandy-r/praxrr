@@ -6,6 +6,7 @@ import { sanitizeBigInts } from '#http/sanitizeBigInts.ts';
 import * as regularExpressionQueries from '#pcd/entities/regularExpressions/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import { logger } from '#logger/logger.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId, id } = params;
@@ -143,11 +144,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update regular expression',
+        source: 'regular-expressions/[databaseId]/[id]',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update regular expression' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update regular expression',
+        source: 'regular-expressions/[databaseId]/[id]',
+      });
     }
 
     throw redirect(303, `/regular-expressions/${databaseId}`);
@@ -207,7 +214,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete regular expression' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete regular expression',
+        source: 'regular-expressions/[databaseId]/[id]',
+      });
     }
 
     throw redirect(303, `/regular-expressions/${databaseId}`);

@@ -4,6 +4,7 @@ import { pcdManager } from '#pcd/index.ts';
 import { canWriteToBase } from '#pcd/index.ts';
 import * as customFormatQueries from '#pcd/entities/customFormats/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = ({ params }) => {
   const { databaseId } = params;
@@ -93,11 +94,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to create custom format',
+        source: 'custom-formats/[databaseId]/new',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to create custom format' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to create custom format',
+        source: 'custom-formats/[databaseId]/new',
+      });
     }
 
     // Get fresh cache after create (compile creates a new cache instance)

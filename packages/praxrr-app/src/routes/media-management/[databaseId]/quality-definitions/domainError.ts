@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { internalActionFailure } from '#http/actionFailure.ts';
 import {
   QUALITY_DEFINITION_UNMAPPED_ERROR_PREFIX,
   type QualityDefinitionsBadRequestCode,
@@ -38,7 +39,12 @@ function getQualityDefinitionsBadRequestCode(message: string): QualityDefinition
   return null;
 }
 
-export function failWithDomainError(errorValue: unknown, fallbackMessage: string) {
+/**
+ * Map a quality-definitions domain error to a 400 with its message and code. Anything else is
+ * logged and returned as a 500 with the fixed `fallbackMessage`, so raw exception text never
+ * reaches the client.
+ */
+export async function failWithDomainError(errorValue: unknown, fallbackMessage: string, source: string) {
   const message = errorValue instanceof Error ? errorValue.message : fallbackMessage;
   const code = isQualityDefinitionsBadRequestError(errorValue)
     ? errorValue.code
@@ -53,9 +59,5 @@ export function failWithDomainError(errorValue: unknown, fallbackMessage: string
     });
   }
 
-  return fail(500, {
-    status: 500,
-    message,
-    error: message,
-  });
+  return internalActionFailure(errorValue, { message: fallbackMessage, source });
 }

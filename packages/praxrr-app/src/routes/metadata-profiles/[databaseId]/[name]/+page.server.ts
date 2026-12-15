@@ -3,6 +3,7 @@ import type { ServerLoad, Actions } from '@sveltejs/kit';
 import { canWriteToBase, pcdManager } from '#pcd/index.ts';
 import * as metadataProfileQueries from '#pcd/entities/metadataProfiles/index.ts';
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 interface MetadataProfileFormType {
   id: number;
@@ -254,8 +255,9 @@ export const actions: Actions = {
         body: JSON.stringify(parsed.payload),
       });
     } catch (err) {
-      return fail(500, {
-        error: err instanceof Error ? err.message : 'Failed to update metadata profile',
+      return internalActionFailure(err, {
+        message: 'Failed to update metadata profile',
+        source: 'metadata-profiles/[databaseId]/[name]',
       });
     }
 
@@ -312,8 +314,9 @@ export const actions: Actions = {
         body: JSON.stringify({ layer, name: currentProfile.name }),
       });
     } catch (err) {
-      return fail(500, {
-        error: err instanceof Error ? err.message : 'Failed to delete metadata profile',
+      return internalActionFailure(err, {
+        message: 'Failed to delete metadata profile',
+        source: 'metadata-profiles/[databaseId]/[name]',
       });
     }
 

@@ -9,6 +9,7 @@ import { logger } from '#logger/logger.ts';
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
 import { DP_BYPASS_CONDITIONS } from '#shared/disclosure/sectionKeys.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params, locals }) => {
   const { databaseId, name } = params;
@@ -117,11 +118,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update delay profile',
+        source: 'delay-profiles/[databaseId]/[name]',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update delay profile' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update delay profile',
+        source: 'delay-profiles/[databaseId]/[name]',
+      });
     }
 
     const newName = name.trim();
@@ -192,7 +199,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete delay profile' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete delay profile',
+        source: 'delay-profiles/[databaseId]/[name]',
+      });
     }
 
     throw redirect(303, `/delay-profiles/${databaseId}`);
