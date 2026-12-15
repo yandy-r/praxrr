@@ -2,10 +2,7 @@
  * GitHub API repository validation
  */
 
-type GitHubApiError = {
-  message: string;
-  rateLimited: boolean;
-};
+import { RepositoryAccessError } from './errors.ts';
 
 async function parseGitHubErrorResponse(response: Response): Promise<{
   message: string;
@@ -64,62 +61,47 @@ function formatRateLimitMessage(
 async function classifyGitHubResponseError(
   response: Response,
   context: 'authenticated' | 'unauthenticated'
-): Promise<GitHubApiError> {
+): Promise<Error> {
   const parsed = await parseGitHubErrorResponse(response);
 
   // Prioritize explicit auth failures so invalid/expired tokens are not mislabeled as rate limits.
   if (context === 'authenticated' && response.status === 401) {
-    return {
-      message: 'Unable to access repository. Please check your Personal Access Token.',
-      rateLimited: false,
-    };
+    return new RepositoryAccessError('Unable to access repository. Please check your Personal Access Token.');
   }
 
   if (parsed.rateLimited) {
-    return {
-      message: formatRateLimitMessage(context, parsed.retryAfterSeconds, parsed.resetAtEpoch),
-      rateLimited: true,
-    };
+    return new RepositoryAccessError(formatRateLimitMessage(context, parsed.retryAfterSeconds, parsed.resetAtEpoch));
   }
 
   if (context === 'authenticated') {
     if (response.status === 404) {
-      return {
-        message:
-          'Repository not found or inaccessible with this Personal Access Token. Verify the URL and token permissions.',
-        rateLimited: false,
-      };
+      return new RepositoryAccessError(
+        'Repository not found or inaccessible with this Personal Access Token. Verify the URL and token permissions.'
+      );
     }
 
     if (response.status === 403) {
-      return {
-        message:
-          'GitHub denied access to this repository with the supplied Personal Access Token. Check token permissions.',
-        rateLimited: false,
-      };
+      return new RepositoryAccessError(
+        'GitHub denied access to this repository with the supplied Personal Access Token. Check token permissions.'
+      );
     }
   } else {
     if (response.status === 404) {
-      return {
-        message: 'Repository not found. If this repository is private, provide a Personal Access Token.',
-        rateLimited: false,
-      };
+      return new RepositoryAccessError(
+        'Repository not found. If this repository is private, provide a Personal Access Token.'
+      );
     }
 
     if (response.status === 403) {
-      return {
-        message:
-          'GitHub denied unauthenticated access to this repository. It may be private or access-restricted. Provide a Personal Access Token.',
-        rateLimited: false,
-      };
+      return new RepositoryAccessError(
+        'GitHub denied unauthenticated access to this repository. It may be private or access-restricted. Provide a Personal Access Token.'
+      );
     }
   }
 
   const suffix = parsed.message ? ` (${parsed.message})` : '';
-  return {
-    message: `GitHub API error: ${response.status}${suffix}`,
-    rateLimited: false,
-  };
+  // Carries upstream text, so it stays an untyped error that callers must not show.
+  return new Error(`GitHub API error: ${response.status}${suffix}`);
 }
 
 /**
@@ -131,7 +113,9 @@ export async function validateRepository(repositoryUrl: string, personalAccessTo
   const match = normalizedUrl.match(githubPattern);
 
   if (!match) {
-    throw new Error('Repository URL must be a valid GitHub repository (https://github.com/username/repo)');
+    throw new RepositoryAccessError(
+      'Repository URL must be a valid GitHub repository (https://github.com/username/repo)'
+    );
   }
 
   const [, owner, repo] = match;
@@ -154,8 +138,7 @@ export async function validateRepository(repositoryUrl: string, personalAccessTo
       return data.private === true;
     }
 
-    const classified = await classifyGitHubResponseError(authResponse, 'authenticated');
-    throw new Error(classified.message);
+    throw await classifyGitHubResponseError(authResponse, 'authenticated');
   }
 
   // No PAT — try unauthenticated
@@ -166,6 +149,5 @@ export async function validateRepository(repositoryUrl: string, personalAccessTo
     return data.private === true;
   }
 
-  const classified = await classifyGitHubResponseError(response, 'unauthenticated');
-  throw new Error(classified.message);
+  throw await classifyGitHubResponseError(response, 'unauthenticated');
 }

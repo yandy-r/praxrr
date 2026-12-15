@@ -9,7 +9,11 @@ import {
   type Manifest,
   syncDependencies,
   compile,
+  ManifestValidationError,
 } from '#pcd/index.ts';
+import { repositoryErrorMessage } from '#pcd/core/repositoryErrors.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
+import { logger } from '#logger/logger.ts';
 import { parseMarkdown } from '#utils/markdown/markdown.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
@@ -70,23 +74,43 @@ export const actions: Actions = {
         const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(id);
         await syncDependencies(database.local_path, personalAccessToken);
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        return fail(500, { error: `Failed to sync dependencies: ${message}` });
+        const knownError = repositoryErrorMessage(error);
+        if (knownError) {
+          await logger.warn('Dependency sync rejected', { source: 'databases/[id]/config', meta: { id, error } });
+          return fail(400, { error: `Failed to sync dependencies: ${knownError}` });
+        }
+        return internalActionFailure(error, {
+          message: 'Failed to sync dependencies. Check the server logs for details.',
+          source: 'databases/[id]/config',
+          meta: { id },
+        });
       }
 
       if (database.enabled) {
         try {
           await compile(database.local_path, id);
         } catch (error) {
-          const message = error instanceof Error ? error.message : String(error);
-          return fail(500, { error: `Failed to rebuild cache: ${message}` });
+          return internalActionFailure(error, {
+            message: 'Failed to rebuild cache. Check the server logs for details.',
+            source: 'databases/[id]/config',
+            meta: { id },
+          });
         }
       }
 
       return { success: true };
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      return fail(400, { error: message });
+      if (err instanceof SyntaxError) {
+        return fail(400, { error: 'Manifest is not valid JSON' });
+      }
+      if (err instanceof ManifestValidationError) {
+        return fail(400, { error: err.message });
+      }
+      return internalActionFailure(err, {
+        message: 'Failed to save config',
+        source: 'databases/[id]/config',
+        meta: { id },
+      });
     }
   },
 };

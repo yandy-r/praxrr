@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
 import { pcdManager } from '#pcd/index.ts';
+import { repositoryErrorMessage } from '#pcd/core/repositoryErrors.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { logger } from '#logger/logger.ts';
 import { schedulePcdSyncForDatabase } from '#lib/server/jobs/init.ts';
@@ -171,10 +172,23 @@ export const actions = {
         throw error;
       }
 
+      const knownError = repositoryErrorMessage(error);
+      if (knownError) {
+        await logger.warn('Rejected database link', {
+          source: 'databases/new/custom',
+          meta: { error, name, repositoryUrl },
+        });
+
+        return fail(400, {
+          error: knownError,
+          values: { name, repository_url: repositoryUrl },
+        });
+      }
+
       await logger.error('Failed to link database', {
         source: 'databases/new/custom',
         meta: {
-          error: error instanceof Error ? error.message : String(error),
+          error,
           name,
           repositoryUrl,
           hasPersonalAccessToken: !!personalAccessToken,
@@ -182,7 +196,7 @@ export const actions = {
       });
 
       return fail(500, {
-        error: error instanceof Error ? error.message : 'Failed to link database',
+        error: 'Failed to link database. Check the repository URL, branch and credentials, then try again.',
         values: { name, repository_url: repositoryUrl },
       });
     }

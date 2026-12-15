@@ -3,6 +3,7 @@ import type { Actions, ServerLoad } from '@sveltejs/kit';
 import { arrInstancesQueries, type ArrInstance, type ArrInstanceSource } from '#db/queries/arrInstances.ts';
 import { deleteArrInstance, ENV_MANAGED_DELETE_ERROR } from '#arr/deleteInstance.ts';
 import { buildEnvInstanceDeclarationMatcher } from '#arr/envInstances.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 import { logger } from '#logger/logger.ts';
 
 type ArrInstanceListItem = ArrInstance & {
@@ -81,14 +82,7 @@ export const actions = {
         throw error;
       }
 
-      await logger.error('Failed to delete arr instance', {
-        source: 'arr',
-        meta: { error: error instanceof Error ? error.message : String(error) },
-      });
-
-      return fail(500, {
-        error: error instanceof Error ? error.message : 'Failed to delete instance',
-      });
+      return internalActionFailure(error, { message: 'Failed to delete instance', source: 'arr', meta: { id } });
     }
   },
 } satisfies Actions;

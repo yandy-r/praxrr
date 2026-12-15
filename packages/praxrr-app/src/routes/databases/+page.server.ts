@@ -1,7 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, ServerLoad } from '@sveltejs/kit';
 import { pcdManager, getCache } from '#pcd/index.ts';
+import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { trashGuideManager } from '#lib/server/trashguide/index.ts';
+import { TrashGuideSourceNotFoundError } from '#lib/server/trashguide/manager.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 import { logger } from '#logger/logger.ts';
 
 export const load: ServerLoad = () => {
@@ -38,6 +41,10 @@ export const actions = {
     }
 
     try {
+      if (!databaseInstancesQueries.getById(id)) {
+        return fail(404, { error: 'Database not found' });
+      }
+
       await pcdManager.unlink(id);
 
       await logger.info(`Unlinked database: ${id}`, {
@@ -52,14 +59,7 @@ export const actions = {
         throw error;
       }
 
-      await logger.error('Failed to unlink database', {
-        source: 'databases',
-        meta: { error: error instanceof Error ? error.message : String(error) },
-      });
-
-      return fail(500, {
-        error: error instanceof Error ? error.message : 'Failed to unlink database',
-      });
+      return internalActionFailure(error, { message: 'Failed to unlink database', source: 'databases', meta: { id } });
     }
   },
 
@@ -91,13 +91,14 @@ export const actions = {
         throw error;
       }
 
-      await logger.error('Failed to unlink TRaSH source', {
-        source: 'databases',
-        meta: { error: error instanceof Error ? error.message : String(error) },
-      });
+      if (error instanceof TrashGuideSourceNotFoundError) {
+        return fail(404, { error: 'Source not found' });
+      }
 
-      return fail(500, {
-        error: error instanceof Error ? error.message : 'Failed to unlink TRaSH source',
+      return internalActionFailure(error, {
+        message: 'Failed to unlink TRaSH source',
+        source: 'databases',
+        meta: { id },
       });
     }
   },

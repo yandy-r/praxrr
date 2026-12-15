@@ -3,6 +3,7 @@ import type { PageServerLoad, Actions } from './$types';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 import { logger } from '#logger/logger.ts';
 import { compile } from '#pcd/index.ts';
 import { listDraftEntityChanges } from '#pcd/ops/draftChanges.ts';
@@ -140,14 +141,11 @@ export const actions: Actions = {
       });
       return { success: true, dropped: droppedCount };
     } catch (err) {
-      await logger.error('Failed to drop changes', {
+      return internalActionFailure(err, {
+        message: 'Failed to drop changes',
         source: 'changes',
-        meta: { databaseId: id, error: String(err) },
+        meta: { databaseId: id },
       });
-      return {
-        success: false,
-        error: err instanceof Error ? err.message : 'Failed to drop changes',
-      };
     }
   },
   commit: async ({ request, params }) => {
@@ -175,7 +173,7 @@ export const actions: Actions = {
 
     const result = await exportDraftOps(id, opIds, message, exportedAt, filePaths);
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to export changes' });
+      return fail(result.kind === 'internal' ? 500 : 400, { error: result.error });
     }
 
     return {
@@ -210,7 +208,7 @@ export const actions: Actions = {
 
     const result = await previewDraftOps(id, opIds, message, filePaths);
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to preview export' });
+      return fail(result.kind === 'internal' ? 500 : 400, { error: result.error });
     }
 
     return {
@@ -255,14 +253,11 @@ export const actions: Actions = {
         requestedAt,
       };
     } catch (err) {
-      await logger.error('Failed to pull changes', {
+      return internalActionFailure(err, {
+        message: 'Failed to pull changes',
         source: 'changes',
-        meta: { databaseId: id, error: String(err) },
+        meta: { databaseId: id },
       });
-      return {
-        success: false,
-        error: err instanceof Error ? err.message : 'Failed to pull',
-      };
     }
   },
   pullResult: async ({ request, params }) => {
@@ -297,14 +292,11 @@ export const actions: Actions = {
       }
       return { success: true, message };
     } catch (err) {
-      await logger.error('Failed to repair export batches', {
+      return internalActionFailure(err, {
+        message: 'Failed to repair export batches',
         source: 'changes',
-        meta: { databaseId: id, error: String(err) },
+        meta: { databaseId: id },
       });
-      return {
-        success: false,
-        error: err instanceof Error ? err.message : 'Failed to repair export batches',
-      };
     }
   },
 };

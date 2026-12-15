@@ -3,7 +3,7 @@
  */
 
 import { buildGitEnv, execGit, execGitSafe, redactGitOutput, type GitExecOptions } from './exec.ts';
-import { GitFetchError, classifyGitFetchFailure, isNotGitRepositoryError } from './errors.ts';
+import { GitFetchError, RepositoryAccessError, classifyGitFetchFailure, isNotGitRepositoryError } from './errors.ts';
 import type { RepoInfo } from './types.ts';
 import { getCachedRepoInfo } from '../github/cache.ts';
 import { logger } from '#logger/logger.ts';
@@ -28,7 +28,7 @@ export async function clone(
   if (localRepositoryPath) {
     const sourceStat = await Deno.stat(localRepositoryPath).catch(() => null);
     if (!sourceStat || !sourceStat.isDirectory) {
-      throw new Error(`Local repository path does not exist or is not a directory: ${localRepositoryPath}`);
+      throw new RepositoryAccessError('Local repository path does not exist or is not a directory');
     }
 
     if (await isGitRepositoryRoot(localRepositoryPath)) {

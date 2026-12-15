@@ -7,6 +7,17 @@ export class NotGitRepositoryError extends Error {
   }
 }
 
+/**
+ * A repository cannot be used as given (not found, access denied, bad URL or path). `message` is
+ * pre-authored, safe to show to the user, and tells them what to change.
+ */
+export class RepositoryAccessError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RepositoryAccessError';
+  }
+}
+
 function getErrorMessage(input: unknown): string {
   if (input instanceof Error) {
     return input.message;
