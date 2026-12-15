@@ -1,4 +1,4 @@
-import { assert, assertEquals, assertRejects } from '@std/assert';
+import { assert, assertEquals, assertMatch, assertRejects } from '@std/assert';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
 import {
@@ -428,11 +428,11 @@ bundleTest('bundle import: a large synthetic bundle applies well under the 30s t
   assert(elapsed < 30_000, `expected well under 30s, took ${elapsed.toFixed(0)} ms`);
 });
 
-bundleTest('bundle import: a base-layer QP scoring a user-only CF fails final compile and rolls back', async () => {
+bundleTest('bundle import: a base-layer QP scoring a user-only CF fails its base replay and rolls back', async () => {
   const databaseId = await createPcd({ withToken: true });
   // The CF exists only in the user layer. Base ops replay before user ops, so a base-layer QP
-  // scoring it passes per-write validation against the merged live cache but cannot survive the
-  // final rebuild.
+  // scoring it passes per-write validation against the merged cache but fails in its real replay
+  // position.
   await seedEntity(databaseId, 'regular_expression', regexData('Rx User'));
   await seedEntity(databaseId, 'custom_format', customFormatData('CF User Only', 'Rx User'));
   const before = snapshotOps(databaseId);
@@ -449,6 +449,7 @@ bundleTest('bundle import: a base-layer QP scoring a user-only CF fails final co
     BundleImportFailedError
   );
 
+  assertMatch(error.message, /in base layer: .*FOREIGN KEY constraint failed/);
   assertEquals(error.report.applied, false);
   assertEquals(error.report.rolledBack, true);
   assertEquals(snapshotOps(databaseId), before);

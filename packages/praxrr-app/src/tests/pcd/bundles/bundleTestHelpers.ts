@@ -61,14 +61,17 @@ export async function createPcd(options: { withToken?: boolean } = {}): Promise<
       await Deno.copyFile(new URL(entry.name, SCHEMA_OPS_DIR), `${schemaDir}/${entry.name}`);
     }
   }
-  const id = databaseInstancesQueries.create({
-    uuid: crypto.randomUUID(),
-    name: `bundle-test-${crypto.randomUUID()}`,
-    repositoryUrl: 'https://example.com/db.git',
-    localPath,
-    personalAccessToken: options.withToken ? 'token' : undefined,
-    localOpsEnabled: false,
-  });
+  const id = databaseInstancesQueries.create(
+    {
+      uuid: crypto.randomUUID(),
+      name: `bundle-test-${crypto.randomUUID()}`,
+      repositoryUrl: 'https://example.com/db.git',
+      localPath,
+      localOpsEnabled: false,
+    },
+    // Only the presence of a stored credential matters here; it is never decrypted.
+    options.withToken ? { ciphertext: 'test', nonce: 'test', keyVersion: 'test' } : undefined
+  );
   createdPcdIds.get(config.paths.base)?.push(id);
   await compile(localPath, id);
   return id;

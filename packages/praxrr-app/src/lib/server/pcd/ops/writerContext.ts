@@ -6,6 +6,8 @@
 import type { PcdOpSource } from '#db/queries/pcdOps.ts';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { OperationLayer } from '../core/types.ts';
+import type { BaseReplayCache } from '../database/baseReplayCache.ts';
+import { withScopedCache } from '../database/registry.ts';
 import type { MigrationSqlOperation } from './writerSerialize.ts';
 
 interface RepoImportWriteContext {
@@ -41,6 +43,11 @@ interface WriteContextFrame {
    * single final compile. Only the bundle importer sets this.
    */
   deferCompile?: boolean;
+  /**
+   * Set with `deferCompile` for base-layer writes: the scoped cache that applies each persisted
+   * draft below tweaks and user ops instead of on top of them.
+   */
+  baseReplay?: BaseReplayCache;
 }
 
 const writeContextStorage = new AsyncLocalStorage<WriteContextFrame[]>();
@@ -146,4 +153,29 @@ export async function withDeferredCompile<T>(callback: () => Promise<T>): Promis
   const parent = writeContextStorage.getStore() ?? [];
   const frame: WriteContextFrame = { ...(parent[parent.length - 1] ?? {}), deferCompile: true };
   return writeContextStorage.run([...parent, frame], callback);
+}
+
+/**
+ * Base-layer variant of `withDeferredCompile`. Inside `callback`, `getCache` answers with an
+ * ephemeral `BaseReplayCache`, so every read, validation and value guard sees what a full compile
+ * of the ops written so far would produce. The registered cache is untouched; the caller runs the
+ * final compile.
+ */
+export async function withDeferredBaseCompile<T>(
+  databaseId: number,
+  replay: BaseReplayCache,
+  callback: () => Promise<T>
+): Promise<T> {
+  try {
+    await replay.rebuild();
+    const parent = writeContextStorage.getStore() ?? [];
+    const frame: WriteContextFrame = {
+      ...(parent[parent.length - 1] ?? {}),
+      deferCompile: true,
+      baseReplay: replay,
+    };
+    return await withScopedCache(databaseId, replay, () => writeContextStorage.run([...parent, frame], callback));
+  } finally {
+    replay.close();
+  }
 }
