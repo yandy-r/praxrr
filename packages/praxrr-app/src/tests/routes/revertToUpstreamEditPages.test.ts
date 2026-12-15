@@ -45,3 +45,10 @@ Deno.test('the revert action is hidden without overrides and blocked while the f
   assertStringIncludes(source, 'disabled={reverting || $isDirty}');
   assertStringIncludes(source, '<RevertOverridesModal');
 });
+
+Deno.test('the revert dialog closes when the page switches to another entity or database', async () => {
+  const source = await Deno.readTextFile(new URL('../lib/client/ui/overrides/RevertToUpstreamAction.svelte', ROUTES));
+  assertStringIncludes(source, '$: pageKey = override && `${databaseId}|${entityKey(override)}`;');
+  assertStringIncludes(source, '$: closeDialog(pageKey);');
+  assertStringIncludes(source, 'if (stillHere) await reload(afterRevertHref);');
+});

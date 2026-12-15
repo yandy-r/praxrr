@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '#stores/page.ts';
   import { alertStore } from '#alerts/store.ts';
@@ -8,7 +8,7 @@
   import { isDirty } from '#lib/client/stores/dirty.ts';
   import { RotateCcw } from 'lucide-svelte';
   import RevertOverridesModal from './RevertOverridesModal.svelte';
-  import type { EditPageRevert, EntityRef, RevertTarget } from './overrideTarget.ts';
+  import { entityKey, type EditPageRevert, type EntityRef, type RevertTarget } from './overrideTarget.ts';
 
   /**
    * "Revert to upstream" for an entity edit page. Keep it mounted with `override` null when the entity
@@ -23,6 +23,18 @@
   let target: RevertTarget | null = null;
   let groupEntities: EntityRef[] = [];
   let reverting = false;
+
+  // History navigation can reuse this component for another entity or database while the dialog is open.
+  // Close it then, so a confirmation never applies to a different page than the one it was opened on.
+  let pageKey: string | null = null;
+  $: pageKey = override && `${databaseId}|${entityKey(override)}`;
+  $: closeDialog(pageKey);
+  onDestroy(() => (pageKey = null));
+
+  function closeDialog(_pageKey: string | null) {
+    target = null;
+    groupEntities = [];
+  }
 
   function open() {
     if (!override || $isDirty) return;
@@ -44,10 +56,13 @@
     if (!target || !override || reverting) return;
     const current = target;
     const { afterRevertHref } = override;
+    const startedOn = pageKey;
     reverting = true;
     try {
       const outcome = await revertOverrides(databaseId, current);
+      const stillHere = pageKey === startedOn;
       if (outcome.type === 'group') {
+        if (!stillHere) return;
         groupEntities = outcome.entities;
         target = { ...current, cascadeGroup: true };
         alertStore.add('warning', outcome.message);
@@ -58,11 +73,12 @@
         const hint = outcome.status === 409 ? " Review them in the database's Local overrides tab." : '';
         alertStore.add('error', `${outcome.message}${hint}`);
         // 404: the overrides are already gone, so this page is stale.
-        if (outcome.status === 404) await reload($page.url.pathname);
+        if (outcome.status === 404 && stillHere) await reload($page.url.pathname);
         return;
       }
       alertStore.add('success', revertedMessage(current.entity.name, outcome.result));
-      await reload(afterRevertHref);
+      // Do not pull the user back if they navigated away while the revert was running.
+      if (stillHere) await reload(afterRevertHref);
     } catch (error) {
       target = null;
       alertStore.add('error', error instanceof Error ? error.message : 'Failed to revert');
