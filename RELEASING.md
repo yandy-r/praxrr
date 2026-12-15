@@ -65,15 +65,16 @@ release that flips them.
 
 ## Releasing
 
-Tags follow `app/vX.Y.Z`, `db/vX.Y.Z`, and `schema/vX.Y.Z`. Version files: `package.json`, `packages/praxrr-app/deno.json`, `packages/praxrr-db/deno.json`, `packages/praxrr-schema/deno.json`, `.release-please-manifest.json`. Changelog: none yet. `deno task publish:app|db|schema <version>` bumps, commits, tags, and pushes each component; `.github/workflows/publish-release.yml` publishes app artifacts on `app/v*` tags.
+Tags follow `app/vX.Y.Z`, `db/vX.Y.Z`, and `schema/vX.Y.Z`. Version files: `package.json`, `packages/praxrr-app/deno.json`, `packages/praxrr-api/deno.json` (always the app version), `packages/praxrr-db/deno.json`, `packages/praxrr-schema/deno.json`, `.release-please-manifest.json`. Changelog: none yet. `deno task publish:app|db|schema <version>` bumps, commits, tags, and pushes each component; `.github/workflows/publish-release.yml` publishes app artifacts on `app/v*` tags, and `.github/workflows/publish-api.yml` publishes `packages/praxrr-api` to JSR on the same tags.
 
 ### Every release — from `main`
 
 1. On `main`, run `deno task publish:app <version>` (or `publish:db` / `publish:schema`)
    to bump the selected component, commit, and push its tag.
 2. For app tags, `.github/workflows/publish-release.yml` builds artifacts and publishes
-   GitHub release notes; check the workflow result. For db and schema, check their
-   respective publish workflows.
+   GitHub release notes, and `.github/workflows/publish-api.yml` publishes the API package
+   to JSR; check both workflow results. For db and schema, check their respective publish
+   workflows.
 
 `scripts/version.ts` handles version bumps and tags; `/releaser` checks the branch and prepares release steps.
 

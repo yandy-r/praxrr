@@ -2,7 +2,8 @@
  * Version Management Script
  *
  * Centralizes version bumps across the monorepo. Each package (app, db, schema)
- * is versioned independently; --target selects the scope. Updates the relevant
+ * is versioned independently; --target selects the scope. The API package
+ * (praxrr-api) always carries the app version. Updates the relevant
  * deno.json / package.json and .release-please-manifest.json entries, commits the
  * bump as "chore(release): ...", then optionally creates and pushes the matching
  * git tags (tag points at the release commit, working tree left clean).
@@ -19,6 +20,7 @@
 const VERSION_FILES = {
   packageJson: 'package.json',
   appDenoJson: 'packages/praxrr-app/deno.json',
+  apiDenoJson: 'packages/praxrr-api/deno.json',
   dbDenoJson: 'packages/praxrr-db/deno.json',
   schemaDenoJson: 'packages/praxrr-schema/deno.json',
   releaseManifest: '.release-please-manifest.json',
@@ -121,7 +123,8 @@ ORDER OF OPERATIONS (with --create-git-tags):
   working tree stays clean. Only bumped version files are staged.
 
 TARGET SCOPE:
-  app     Bumps package.json, packages/praxrr-app/deno.json, manifest "."; tags app/v*
+  app     Bumps package.json, packages/praxrr-app/deno.json,
+          packages/praxrr-api/deno.json, manifest "."; tags app/v*
   db      Bumps packages/praxrr-db/deno.json, manifest db; tags db/v*
   schema  Bumps packages/praxrr-schema/deno.json, manifest schema; tags schema/v*
   all     All three. The positional version applies to every package unless a
@@ -198,6 +201,18 @@ async function collectChanges(
       });
     }
 
+    // praxrr-api/deno.json — published to JSR on app/v* tags, tracks app version
+    const apiDeno = await readJson(VERSION_FILES.apiDenoJson);
+    const apiDenoOld = apiDeno.version as string;
+    if (apiDenoOld !== appVersion) {
+      changes.push({
+        file: VERSION_FILES.apiDenoJson,
+        field: 'version',
+        oldVersion: apiDenoOld,
+        newVersion: appVersion,
+      });
+    }
+
     // .release-please-manifest.json — root entry
     const manifestRootOld = manifest['.'] as string;
     if (manifestRootOld !== appVersion) {
@@ -270,6 +285,11 @@ async function applyChanges(
     const appDeno = await readJson(VERSION_FILES.appDenoJson);
     appDeno.version = appVersion;
     await writeJson(VERSION_FILES.appDenoJson, appDeno, dryRun);
+
+    // praxrr-api/deno.json
+    const apiDeno = await readJson(VERSION_FILES.apiDenoJson);
+    apiDeno.version = appVersion;
+    await writeJson(VERSION_FILES.apiDenoJson, apiDeno, dryRun);
   }
 
   // .release-please-manifest.json
