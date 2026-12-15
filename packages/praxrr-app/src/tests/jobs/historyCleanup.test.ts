@@ -4,6 +4,9 @@ import { db } from '#db/db.ts';
 import { runMigrations } from '#db/migrations.ts';
 import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
 import { notificationHistoryQueries } from '#db/queries/notificationHistory.ts';
+import { renameRunsQueries } from '#db/queries/renameRuns.ts';
+import { startupPullQueries } from '#db/queries/startupPull.ts';
+import { upgradeRunsQueries } from '#db/queries/upgradeRuns.ts';
 import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
 import type { JobHandler, JobQueueRecord } from '#jobs/queueTypes.ts';
 import {
@@ -116,8 +119,66 @@ function insertNotification(serviceId: string, sentAt: string): void {
   );
 }
 
-function count(table: 'job_run_history' | 'notification_history'): number {
+type HistoryTable =
+  | 'job_run_history'
+  | 'notification_history'
+  | 'upgrade_runs'
+  | 'rename_runs'
+  | 'startup_pull_runs'
+  | 'startup_pull_instance_outcomes';
+
+function count(table: HistoryTable): number {
   return db.queryFirst<{ count: number }>(`SELECT COUNT(*) AS count FROM ${table}`)!.count;
+}
+
+function seedInstance(name: string): number {
+  db.execute(
+    `INSERT INTO arr_instances (name, type, url, api_key, api_key_fingerprint, enabled, source)
+		 VALUES (?, 'radarr', 'http://localhost:7878', '', ?, 1, 'ui')`,
+    name,
+    `fingerprint-${name}`
+  );
+  return db.queryFirst<{ id: number }>('SELECT last_insert_rowid() AS id')!.id;
+}
+
+function insertUpgradeRun(instanceId: number, startedAt: string): void {
+  db.execute(
+    `INSERT INTO upgrade_runs (
+			id, instance_id, started_at, completed_at, status, schedule, filter_mode, filter_name,
+			library_total, library_fetch_ms, matched_count, after_cooldown, cooldown_hours,
+			selection_method, selection_requested, selected_count, searches_triggered, successful, failed
+		) VALUES (?, ?, ?, ?, 'success', 60, 'round_robin', 'F', 0, 0, 0, 0, 0, 'random', 0, 0, 0, 0, 0)`,
+    crypto.randomUUID(),
+    instanceId,
+    startedAt,
+    startedAt
+  );
+}
+
+function insertRenameRun(instanceId: number, startedAt: string): void {
+  db.execute(
+    `INSERT INTO rename_runs (
+			id, instance_id, started_at, completed_at, status, library_total, library_fetch_ms,
+			after_ignore_tag, skipped_by_tag, files_needing_rename, files_renamed, folders_renamed,
+			commands_triggered, commands_completed, commands_failed
+		) VALUES (?, ?, ?, ?, 'success', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)`,
+    crypto.randomUUID(),
+    instanceId,
+    startedAt,
+    startedAt
+  );
+}
+
+function insertStartupPullRun(startedAt: string, instanceId: number): string {
+  const id = crypto.randomUUID();
+  db.execute(`INSERT INTO startup_pull_runs (id, status, started_at) VALUES (?, 'success', ?)`, id, startedAt);
+  db.execute(
+    `INSERT INTO startup_pull_instance_outcomes (run_id, instance_id, instance_name, arr_type, status)
+		 VALUES (?, ?, 'R', 'radarr', 'success')`,
+    id,
+    instanceId
+  );
+  return id;
 }
 
 const ANCIENT = '2000-01-01T00:00:00.000Z';
@@ -206,7 +267,7 @@ migratedTest('history.cleanup returns skipped when there is nothing to prune', a
   const result = await getHandler()(createCleanupJob({ source: 'schedule' }));
 
   assertEquals(result.status, 'skipped');
-  assertStringIncludes(result.decision!, 'No job run or notification history rows to prune');
+  assertStringIncludes(result.decision!, 'No history rows to prune');
   assertExists(result.rescheduleAt, 'a scheduled skip must still reschedule');
   assertEquals(count('job_run_history'), 1);
   assertEquals(count('notification_history'), 1);
@@ -262,14 +323,94 @@ migratedTest('history.cleanup keeps the newest run of each recurring slot past b
   assertEquals(count('job_run_history'), 2);
 });
 
-migratedTest('history.cleanup leaves both tables alone when every limit is 0', async () => {
+migratedTest('history.cleanup leaves every table alone when every limit is 0', async () => {
   setRetention({ jobRuns: { days: 0, maxEntries: 0 }, notifications: { days: 0, maxEntries: 0 } });
   insertJobRun(null, ANCIENT);
   insertNotification(seedNotificationService(), ANCIENT_SQL);
+  const instanceId = seedInstance('Radarr');
+  insertUpgradeRun(instanceId, ANCIENT);
+  insertUpgradeRun(instanceId, ANCIENT);
+  insertRenameRun(instanceId, ANCIENT);
+  insertRenameRun(instanceId, ANCIENT);
+  insertStartupPullRun(ANCIENT, instanceId);
+  insertStartupPullRun(ANCIENT, instanceId);
 
   const result = await getHandler()(createCleanupJob());
 
   assertEquals(result.status, 'skipped');
   assertEquals(count('job_run_history'), 1);
   assertEquals(count('notification_history'), 1);
+  assertEquals(count('upgrade_runs'), 2);
+  assertEquals(count('rename_runs'), 2);
+  assertEquals(count('startup_pull_runs'), 2);
+});
+
+migratedTest(
+  'history.cleanup prunes aged upgrade, rename and startup pull runs but keeps the newest of each',
+  async () => {
+    setRetention({ jobRuns: { days: 90, maxEntries: 0 }, notifications: { days: 0, maxEntries: 0 } });
+    const busy = seedInstance('Busy');
+    const idle = seedInstance('Idle');
+    const recent = minutesAgo(1);
+    for (const insertRun of [insertUpgradeRun, insertRenameRun]) {
+      insertRun(busy, ANCIENT);
+      insertRun(busy, recent);
+      // An instance that has not run in years still keeps its last run.
+      insertRun(idle, ANCIENT);
+      insertRun(idle, '2000-02-01T00:00:00.000Z');
+    }
+    insertStartupPullRun(ANCIENT, busy);
+    const latestPull = insertStartupPullRun('2000-02-01T00:00:00.000Z', busy);
+
+    const result = await getHandler()(createCleanupJob());
+
+    assertEquals(result.status, 'success');
+    assertStringIncludes(result.output!, '2 (age) + 0 (cap) upgrade run row(s)');
+    assertStringIncludes(result.output!, '2 (age) + 0 (cap) rename run row(s)');
+    assertStringIncludes(result.output!, '1 (age) + 0 (cap) startup pull run row(s)');
+    assertEquals(
+      upgradeRunsQueries.getByInstanceId(busy).map((run) => run.startedAt),
+      [recent]
+    );
+    assertEquals(
+      upgradeRunsQueries.getByInstanceId(idle).map((run) => run.startedAt),
+      ['2000-02-01T00:00:00.000Z']
+    );
+    assertEquals(
+      renameRunsQueries.getByInstanceId(idle).map((run) => run.startedAt),
+      ['2000-02-01T00:00:00.000Z']
+    );
+    assertEquals(count('rename_runs'), 2);
+    assertEquals(startupPullQueries.getLatest()?.id, latestPull);
+    assertEquals(count('startup_pull_runs'), 1);
+    // Deleting a startup pull run cascades to its per-instance outcomes.
+    assertEquals(count('startup_pull_instance_outcomes'), 1);
+  }
+);
+
+migratedTest('history.cleanup caps the run tables to their newest rows', async () => {
+  setRetention({ jobRuns: { days: 0, maxEntries: 2 }, notifications: { days: 0, maxEntries: 0 } });
+  const busy = seedInstance('Busy');
+  const idle = seedInstance('Idle');
+  insertUpgradeRun(idle, ANCIENT);
+  const stamps = [4, 3, 2, 1].map(minutesAgo);
+  for (const stamp of stamps) {
+    insertUpgradeRun(busy, stamp);
+    insertStartupPullRun(stamp, busy);
+  }
+
+  const result = await getHandler()(createCleanupJob());
+
+  assertEquals(result.status, 'success');
+  // The newest two survive, plus the idle instance's only run.
+  assertEquals(
+    upgradeRunsQueries.getByInstanceId(busy).map((run) => run.startedAt),
+    [stamps[3], stamps[2]]
+  );
+  assertEquals(upgradeRunsQueries.getByInstanceId(idle).length, 1);
+  assertEquals(
+    startupPullQueries.getRecent(10).map((run) => run.startedAt),
+    [stamps[3], stamps[2]]
+  );
+  assertEquals(count('startup_pull_instance_outcomes'), 2);
 });

@@ -38,7 +38,7 @@ class Config {
   public readonly driftMaxConcurrency: number | null;
   /** File-log rotation limits from PRAXRR_LOG_MAX_FILE_SIZE_MB / _MAX_FILES / _MAX_TOTAL_SIZE_MB. */
   public readonly logRotation: LogRotationLimits;
-  /** Age/row-cap limits for job run and notification history (enforced by `history.cleanup`). */
+  /** Age/row-cap limits for job run, run detail and notification history (enforced by `history.cleanup`). */
   public readonly historyRetention: HistoryRetentionConfig;
   public readonly oidc: {
     discoveryUrl: string | null;

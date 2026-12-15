@@ -1,5 +1,8 @@
 import { db } from '../db.ts';
+import { pruneRunsBeyondMaxEntries, pruneRunsOlderThan, type RunRetentionTarget } from './runRetention.ts';
 import type { UpgradeJobLog, UpgradeSelectionItem } from '#lib/server/upgrades/types.ts';
+
+const UPGRADE_RUNS_RETENTION: RunRetentionTarget = { table: 'upgrade_runs', keepLatestPer: 'instance_id' };
 
 /**
  * Database row type for upgrade_runs table
@@ -165,16 +168,14 @@ export const upgradeRunsQueries = {
     return rows.map(rowToLog);
   },
 
-  /**
-   * Delete old runs (for retention policy)
-   * Returns number of rows deleted
-   */
-  deleteOlderThan(days: number): number {
-    return db.execute(
-      `DELETE FROM upgrade_runs
-			WHERE datetime(started_at) < datetime('now', '-' || ? || ' days')`,
-      days
-    );
+  /** Delete runs older than `days` days for `history.cleanup` (the newest run of each instance is kept). Returns rows deleted. */
+  pruneOlderThan(days: number): number {
+    return pruneRunsOlderThan(UPGRADE_RUNS_RETENTION, days);
+  },
+
+  /** Keep only the newest `max` runs for `history.cleanup` (the newest run of each instance is kept). Returns rows deleted. */
+  pruneBeyondMaxEntries(max: number): number {
+    return pruneRunsBeyondMaxEntries(UPGRADE_RUNS_RETENTION, max);
   },
 
   /**
