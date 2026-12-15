@@ -69,6 +69,11 @@ Tags follow `app/vX.Y.Z`, `db/vX.Y.Z`, and `schema/vX.Y.Z`. Version files: `pack
 
 ### Every release — from `main`
 
+One-time setup before the first app release that publishes the API package (YAN-3544):
+create `@yandy-r/praxrr-api` on [JSR](https://jsr.io) and link it to the `yandy-r/praxrr`
+repository in the package settings. Until then `publish-api.yml` fails; the app and Docker
+releases are not affected. Remove this note once it is done.
+
 1. On `main`, run `deno task publish:app <version>` (or `publish:db` / `publish:schema`)
    to bump the selected component, commit, and push its tag.
 2. For app tags, `.github/workflows/publish-release.yml` builds artifacts and publishes
