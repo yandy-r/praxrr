@@ -24,6 +24,11 @@ function toOperation(op: PcdOp, layer: 'base' | 'user', orderOffset = 0): Operat
   };
 }
 
+/** Replay order of a base draft among all base ops (drafts run after every published base op). */
+export function draftReplayOrder(op: Pick<PcdOp, 'id' | 'sequence'>): number {
+  return replayOrderForSequence(op.sequence ?? op.id) + DRAFT_SEQUENCE_BASE;
+}
+
 function parseOpIdFromFilepath(filepath: string): number {
   return Number(filepath.slice('pcd_ops:'.length));
 }

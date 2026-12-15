@@ -20,11 +20,12 @@ import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { pcdOpsQueries, type PcdOp } from '#db/queries/pcdOps.ts';
 import { logger } from '#logger/logger.ts';
 import { withDatabaseOverrideLock } from '../conflicts/override.ts';
+import { BaseReplayCache } from '../database/baseReplayCache.ts';
 import { PCDCache } from '../database/cache.ts';
 import { compile, withAutoOverrideSuppressed } from '../database/compiler.ts';
 import { getCache, withScopedCache } from '../database/registry.ts';
 import { withNewUserOpAction } from '../ops/actionContext.ts';
-import { withDeferredCompile } from '../ops/writer.ts';
+import { withDeferredBaseCompile, withDeferredCompile } from '../ops/writer.ts';
 import type { OperationLayer, WriteOptions, WriteResult } from '../core/types.ts';
 import { compiledQueryToSql } from '../utils/sql.ts';
 import {
@@ -333,8 +334,8 @@ async function applyPlanLive(
   let current: PlannedEntity | null = null;
 
   try {
-    // Defer the per-write compile for user-layer bundles only; base-layer writes keep their
-    // per-write compile so every step's validation runs against the fully recompiled cache.
+    // Defer the per-write compile. User ops replay last, so they apply on top of the live cache;
+    // base drafts replay before tweaks and user ops, so they go through a scoped replay cache.
     const runPlan = () =>
       withOpCreationRecorder(created, () =>
         withNewUserOpAction(async () => {
@@ -349,7 +350,11 @@ async function applyPlanLive(
           }
         })
       );
-    await withAutoOverrideSuppressed(databaseId, () => (layer === 'user' ? withDeferredCompile(runPlan) : runPlan()));
+    await withAutoOverrideSuppressed(databaseId, () =>
+      layer === 'user'
+        ? withDeferredCompile(runPlan)
+        : withDeferredBaseCompile(databaseId, new BaseReplayCache(instance.local_path, databaseId), runPlan)
+    );
   } catch (error) {
     const failed = current as PlannedEntity | null;
     const cause = error instanceof Error ? error.message : String(error);
@@ -383,7 +388,7 @@ async function applyPlanLive(
   }
 
   // One final compile outside the auto-override suppression so remaining pre-existing conflicts
-  // resolve normally. The per-write compiles above are suppressed; this one is not. A failure to
+  // resolve normally. The writes above ran with it suppressed; this one does not. A failure to
   // compile — or any entity missing from the rebuilt cache — means the ops the import persisted do
   // not hold together, so roll back the whole import and surface the real rollback outcome.
   let finalCache: PCDCache | undefined;

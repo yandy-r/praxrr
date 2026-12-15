@@ -27,6 +27,7 @@ import { supersedePriorUserOps } from './writerSupersede.ts';
 export {
   type CapturedBaseOp,
   withBaseOpCapture,
+  withDeferredBaseCompile,
   withDeferredCompile,
   withRepoImportWriteContext,
 } from './writerContext.ts';
@@ -77,6 +78,10 @@ async function writeOperationsFromSqlOperationsLocked(options: WriteSqlOperation
     const sqlStatements = operations.map((operation) => normalizeSql(operation.sql));
     const fastPathRepoImport = layer === 'base' && source === 'repo' && !!context?.repoImport;
     const deferCompile = context?.deferCompile === true;
+    const baseReplay = context?.baseReplay;
+    if (baseReplay && layer !== 'base') {
+      throw new Error('A deferred base-layer apply only accepts base-layer writes');
+    }
 
     const cache = getCache(databaseId);
     if (cache) {
@@ -163,7 +168,10 @@ async function writeOperationsFromSqlOperationsLocked(options: WriteSqlOperation
         // The cancelled-out op never lands in pcd_ops, so the deferred/final recompile would never
         // replay its DELETE. Apply the delete to the live cache now so a mid-sequence refetch sees
         // the row gone.
-        if ((fastPathRepoImport || deferCompile) && cache) {
+        if (baseReplay) {
+          // The dropped create sits below later drafts, tweaks and user ops: replay without it.
+          await baseReplay.rebuild();
+        } else if ((fastPathRepoImport || deferCompile) && cache) {
           const rawDb = cache.getRawDb();
           if (rawDb) rawDb.exec(operation.sql);
         }
@@ -244,7 +252,9 @@ async function writeOperationsFromSqlOperationsLocked(options: WriteSqlOperation
         await supersedePriorUserOps(databaseId, opId, operation.metadata, operation.desiredState);
       }
 
-      if ((fastPathRepoImport || deferCompile) && cache) {
+      if (baseReplay) {
+        await baseReplay.appendDraft(opId, sql);
+      } else if ((fastPathRepoImport || deferCompile) && cache) {
         const rawDb = cache.getRawDb();
         if (!rawDb) {
           throw new Error('Cache not built for repo import fast-path apply');
