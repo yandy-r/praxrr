@@ -1038,7 +1038,8 @@ CREATE INDEX idx_api_tokens_revoked_at ON api_tokens(revoked_at);
 -- TABLE: setup_state
 -- Purpose: Track one-time setup operations (singleton pattern with id=1)
 -- Migrations: 039_create_setup_state.ts, 20260707_add_setup_wizard_state.ts,
---             20261020_add_setup_checklist_dismissed_at.ts
+--             20261020_add_setup_checklist_dismissed_at.ts,
+--             20261217_backfill_setup_wizard_completed.ts (data only)
 -- ==============================================================================
 
 CREATE TABLE setup_state (
