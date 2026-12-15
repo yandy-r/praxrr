@@ -135,7 +135,8 @@ detect_go_project() {
 docs_track_uses_json_files() {
   local target_dir="${1:-$DOCS_PROJECT_DIR}"
 
-  ! detect_ts_project "$target_dir"
+  # JSON belongs to the TS track only when that track can run (it needs package.json).
+  ! detect_ts_project "$target_dir" || [[ ! -f "$TS_PROJECT_DIR/package.json" ]]
 }
 
 docs_track_label() {
