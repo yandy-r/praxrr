@@ -6,6 +6,7 @@ import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
 import { getRadarrLanguages } from '#lib/server/sync/mappings.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import { ARR_APP_TYPES, type ArrAppType } from '#shared/arr/capabilities.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = ({ params }) => {
   const { databaseId } = params;
@@ -109,11 +110,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to create quality profile',
+        source: 'quality-profiles/[databaseId]/new',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to create quality profile' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to create quality profile',
+        source: 'quality-profiles/[databaseId]/new',
+      });
     }
 
     // Get fresh cache after create (compile creates a new cache instance)

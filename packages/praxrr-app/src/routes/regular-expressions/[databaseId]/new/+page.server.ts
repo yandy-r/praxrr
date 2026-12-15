@@ -5,6 +5,7 @@ import { canWriteToBase } from '#pcd/index.ts';
 import * as regularExpressionQueries from '#pcd/entities/regularExpressions/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import { logger } from '#logger/logger.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = ({ params, url }) => {
   const { databaseId } = params;
@@ -131,11 +132,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to create regular expression',
+        source: 'regular-expressions/[databaseId]/new',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to create regular expression' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to create regular expression',
+        source: 'regular-expressions/[databaseId]/new',
+      });
     }
 
     throw redirect(303, `/regular-expressions/${databaseId}`);

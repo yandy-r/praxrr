@@ -9,6 +9,7 @@ import {
   removeRadarrQualityDefinitions,
 } from '#pcd/entities/mediaManagement/quality-definitions/index.ts';
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
   const { databaseId, name } = params;
@@ -109,11 +110,17 @@ export const actions: Actions = {
       if (message.includes('already exists') || message.toLowerCase().includes('duplicate')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update quality definitions config',
+        source: 'media-management/[databaseId]/quality-definitions/radarr/[name]',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update quality definitions config' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update quality definitions config',
+        source: 'media-management/[databaseId]/quality-definitions/radarr/[name]',
+      });
     }
 
     if (newName.trim() !== decodedName) {
@@ -168,7 +175,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete quality definitions config' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete quality definitions config',
+        source: 'media-management/[databaseId]/quality-definitions/radarr/[name]',
+      });
     }
 
     throw redirect(303, `/media-management/${databaseId}/quality-definitions`);

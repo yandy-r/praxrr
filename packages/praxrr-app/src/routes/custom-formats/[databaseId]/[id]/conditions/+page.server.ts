@@ -8,6 +8,7 @@ import { getLanguagesWithSupport } from '#lib/server/sync/mappings.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import type { ConditionData } from '#shared/pcd/display.ts';
 import { isArrType } from '#shared/pcd/types.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId, id } = params;
@@ -131,11 +132,17 @@ export const actions: Actions = {
       if (message.toLowerCase().includes('condition')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update conditions',
+        source: 'custom-formats/[databaseId]/[id]/conditions',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update conditions' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update conditions',
+        source: 'custom-formats/[databaseId]/[id]/conditions',
+      });
     }
 
     throw redirect(303, `/custom-formats/${databaseId}/${id}/conditions`);

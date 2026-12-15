@@ -3,6 +3,7 @@ import type { ServerLoad, Actions } from '@sveltejs/kit';
 import { pcdManager } from '#pcd/index.ts';
 import { canWriteToBase, parseOperationLayer } from '#pcd/index.ts';
 import * as customFormatQueries from '#pcd/entities/customFormats/index.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params, url }) => {
   const { databaseId, id } = params;
@@ -126,11 +127,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update test',
+        source: 'custom-formats/[databaseId]/[id]/testing/[testId]',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update test' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update test',
+        source: 'custom-formats/[databaseId]/[id]/testing/[testId]',
+      });
     }
 
     throw redirect(303, `/custom-formats/${databaseId}/${id}/testing`);
@@ -188,7 +195,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete test' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete test',
+        source: 'custom-formats/[databaseId]/[id]/testing/[testId]',
+      });
     }
 
     throw redirect(303, `/custom-formats/${databaseId}/${id}/testing`);

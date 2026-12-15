@@ -8,6 +8,7 @@ import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { logger } from '#logger/logger.ts';
 import type { RadarrNamingRow } from '#shared/pcd/display.ts';
 import { validateNamingFormat } from '#shared/pcd/namingTokens.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params, parent }) => {
   const { databaseId, name } = params;
@@ -123,11 +124,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update naming config',
+        source: 'media-management/[databaseId]/naming/radarr/[name]',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update naming config' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update naming config',
+        source: 'media-management/[databaseId]/naming/radarr/[name]',
+      });
     }
 
     if (newName.trim() !== decodedName) {
@@ -203,11 +210,17 @@ export const actions: Actions = {
           error: err instanceof Error ? err.message : String(err),
         },
       });
-      return fail(500, { error: err instanceof Error ? err.message : 'Failed to delete naming config' });
+      return internalActionFailure(err, {
+        message: 'Failed to delete naming config',
+        source: 'media-management/[databaseId]/naming/radarr/[name]',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete naming config' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete naming config',
+        source: 'media-management/[databaseId]/naming/radarr/[name]',
+      });
     }
 
     throw redirect(303, `/media-management/${databaseId}/naming`);

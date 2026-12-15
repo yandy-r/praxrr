@@ -12,6 +12,7 @@ import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import type { PropersRepacks } from '#shared/pcd/mediaManagement.ts';
 import { loadSectionModes } from '#lib/server/disclosure/loadSectionModes.ts';
 import { MEDIA_SETTINGS_KEYS } from '#shared/disclosure/sectionKeys.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: PageServerLoad = async ({ params, parent, locals }) => {
   const { databaseId, name } = params;
@@ -108,11 +109,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update media settings config',
+        source: 'media-management/[databaseId]/media-settings/radarr/[name]',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update media settings config' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update media settings config',
+        source: 'media-management/[databaseId]/media-settings/radarr/[name]',
+      });
     }
 
     if (newName.trim() !== decodedName) {
@@ -167,7 +174,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete media settings config' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete media settings config',
+        source: 'media-management/[databaseId]/media-settings/radarr/[name]',
+      });
     }
 
     throw redirect(303, `/media-management/${databaseId}/media-settings`);

@@ -8,6 +8,7 @@ import * as entityTestQueries from '#pcd/entities/qualityProfiles/entityTests/in
 import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
 import { isParserHealthy } from '#lib/server/utils/arr/parser/index.ts';
 import { logger } from '#logger/logger.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const loadStart = performance.now();
@@ -140,7 +141,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to add entities' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to add entities',
+        source: 'quality-profiles/entity-testing/[databaseId]',
+      });
     }
 
     return {
@@ -198,7 +202,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete entity' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete entity',
+        source: 'quality-profiles/entity-testing/[databaseId]',
+      });
     }
 
     return { success: true };
@@ -260,7 +267,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to create release' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to create release',
+        source: 'quality-profiles/entity-testing/[databaseId]',
+      });
     }
 
     return { success: true };
@@ -337,7 +347,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update release' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update release',
+        source: 'quality-profiles/entity-testing/[databaseId]',
+      });
     }
 
     return { success: true };
@@ -388,7 +401,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete release' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete release',
+        source: 'quality-profiles/entity-testing/[databaseId]',
+      });
     }
 
     return { success: true };
@@ -450,7 +466,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to import releases' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to import releases',
+        source: 'quality-profiles/entity-testing/[databaseId]',
+      });
     }
 
     return {

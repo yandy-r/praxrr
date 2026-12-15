@@ -7,6 +7,7 @@ import { getRadarrLanguages } from '#lib/server/sync/mappings.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { logger } from '#logger/logger.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId, id } = params;
@@ -126,11 +127,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update quality profile',
+        source: 'quality-profiles/[databaseId]/[id]/general',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update quality profile' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update quality profile',
+        source: 'quality-profiles/[databaseId]/[id]/general',
+      });
     }
 
     const newName = name.trim();
@@ -193,7 +200,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete quality profile' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete quality profile',
+        source: 'quality-profiles/[databaseId]/[id]/general',
+      });
     }
 
     throw redirect(303, `/quality-profiles/${databaseId}`);

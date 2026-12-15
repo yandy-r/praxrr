@@ -8,6 +8,7 @@ import { removeLidarrQualityDefinitions } from '#pcd/entities/mediaManagement/qu
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { resolveByRouteName } from '../../../resolveByRouteName.ts';
 import { failWithDomainError } from '../../domainError.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params, parent }) => {
   const { databaseId, name } = params;
@@ -103,12 +104,18 @@ export const actions: Actions = {
         },
       });
     } catch (err) {
-      return failWithDomainError(err, 'Failed to update quality definitions config');
+      return failWithDomainError(
+        err,
+        'Failed to update quality definitions config',
+        'media-management/[databaseId]/quality-definitions/lidarr/[name]'
+      );
     }
 
     if (!result.success) {
-      const message = result.error || 'Failed to update quality definitions config';
-      return fail(500, { status: 500, message, error: message });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update quality definitions config',
+        source: 'media-management/[databaseId]/quality-definitions/lidarr/[name]',
+      });
     }
 
     if (newName.trim() !== resolvedName) {
@@ -168,7 +175,10 @@ export const actions: Actions = {
     });
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to delete quality definitions config' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to delete quality definitions config',
+        source: 'media-management/[databaseId]/quality-definitions/lidarr/[name]',
+      });
     }
 
     throw redirect(303, `/media-management/${databaseId}/quality-definitions`);

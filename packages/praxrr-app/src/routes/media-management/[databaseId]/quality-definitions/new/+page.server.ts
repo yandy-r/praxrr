@@ -9,6 +9,7 @@ import {
   createRadarrQualityDefinitions,
   createSonarrQualityDefinitions,
 } from '#pcd/entities/mediaManagement/quality-definitions/create.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 import { failWithDomainError } from '../domainError.ts';
 
 const SUPPORTED_QUALITY_DEFINITION_ARR_TYPES = ['radarr', 'sonarr', 'lidarr'] as const;
@@ -119,12 +120,18 @@ export const actions: Actions = {
         },
       });
     } catch (err) {
-      return failWithDomainError(err, `Failed to create ${arrType} quality definitions`);
+      return failWithDomainError(
+        err,
+        `Failed to create ${arrType} quality definitions`,
+        'media-management/[databaseId]/quality-definitions/new'
+      );
     }
 
     if (!result.success) {
-      const message = result.error || `Failed to create ${arrType} quality definitions`;
-      return fail(500, { status: 500, message, error: message });
+      return internalActionFailure(result.error, {
+        message: `Failed to create ${arrType} quality definitions`,
+        source: 'media-management/[databaseId]/quality-definitions/new',
+      });
     }
 
     throw redirect(303, `/media-management/${databaseId}/quality-definitions`);

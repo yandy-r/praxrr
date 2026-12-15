@@ -2,6 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
 import { canWriteToBase, pcdManager } from '#pcd/index.ts';
 import * as metadataProfileQueries from '#pcd/entities/metadataProfiles/index.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 interface MetadataProfileFormType {
   id: number;
@@ -335,8 +336,9 @@ export const actions: Actions = {
 
       return redirect(303, `/metadata-profiles/${currentDatabaseId}`);
     } catch (err) {
-      return fail(500, {
-        error: err instanceof Error ? err.message : 'Failed to create metadata profile',
+      return internalActionFailure(err, {
+        message: 'Failed to create metadata profile',
+        source: 'metadata-profiles/[databaseId]/new',
       });
     }
   },
