@@ -7,7 +7,7 @@
  */
 
 import type { BaseArrClient } from '#arr/base.ts';
-import type { ArrManagedEntity, ManagedEntityType } from '#db/queries/arrManagedEntities.ts';
+import type { ArrManagedEntity, QualitySectionEntityType } from '#db/queries/arrManagedEntities.ts';
 import type { SyncArrType } from '../mappings.ts';
 import type { BlockedPrune, EntityChange } from '../preview/types.ts';
 import { resolveExpectedArrConfig } from './expectedConfig.ts';
@@ -92,7 +92,7 @@ export async function planPreviewPrunes(input: PreviewPrunePlanInput): Promise<P
  */
 export function markManagedDeletes(
   changes: readonly EntityChange[],
-  entityType: ManagedEntityType,
+  entityType: QualitySectionEntityType,
   prunes: readonly PrunePlanItem[]
 ): EntityChange[] {
   const planned = new Set(prunes.filter((item) => item.entityType === entityType).map((item) => item.remoteId));

@@ -327,21 +327,20 @@
                       section={sectionGroup.section}
                       level={narrationLevel}
                       defaultExpanded={entity.action !== 'unchanged'}
-                      keptInUse={sectionGroup.section === 'qualityProfiles' &&
-                        isBlockedPruneRow(entity, preview.qualityProfiles?.blockedPrunes)}
+                      keptInUse={isBlockedPruneRow(entity, sectionGroup.blockedPrunes)}
                     />
                   {/each}
                 </div>
-                {#if sectionGroup.section === 'qualityProfiles' && (preview.qualityProfiles?.blockedPrunes?.length ?? 0) > 0}
+                {#if sectionGroup.blockedPrunes.length > 0}
                   <div class="mt-3 space-y-2">
                     <h4 class="text-sm font-medium text-neutral-900 dark:text-neutral-100">
                       Kept (in use)
                       <span class="text-neutral-500 dark:text-neutral-400">
-                        ({preview.qualityProfiles?.blockedPrunes?.length ?? 0})
+                        ({sectionGroup.blockedPrunes.length})
                       </span>
                     </h4>
                     <ul class="space-y-1">
-                      {#each preview.qualityProfiles?.blockedPrunes ?? [] as blocked (`${blocked.entityType}:${blocked.remoteId}`)}
+                      {#each sectionGroup.blockedPrunes as blocked (`${blocked.entityType}:${blocked.remoteId}`)}
                         <li
                           class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-100"
                         >

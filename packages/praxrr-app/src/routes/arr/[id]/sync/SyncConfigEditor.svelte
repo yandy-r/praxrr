@@ -125,7 +125,10 @@
   });
   $: metadataProfilesDirty = metadataProfilesSupported && metadataProfileCurrentState !== metadataProfileSavedState;
   $: {
-    if (!metadataProfileSelectionKey) {
+    if (data.hasPrunableMetadataProfiles) {
+      // A deselected profile is only removed through a reviewed preview, so keep it reachable.
+      metadataProfilesPreviewEnabled = true;
+    } else if (!metadataProfileSelectionKey) {
       metadataProfilesPreviewEnabled = false;
     } else if (metadataProfilesDirty) {
       metadataProfilesPreviewEnabled = true;

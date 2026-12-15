@@ -39,6 +39,15 @@ import { _handleSyncPreviewApplyRequest } from '../../routes/api/v1/sync/preview
 import '#jobs/handlers/arrSync.ts';
 import '#sync/metadataProfiles/handler.ts';
 
+/** These tests run without the policy column; pruning is covered in tests/sync/metadataProfilePrunes.test.ts. */
+function stubPrunePolicyOff(): () => void {
+  const original = arrInstancesQueries.isPruneRemovedManagedEnabled;
+  arrInstancesQueries.isPruneRemovedManagedEnabled = () => false;
+  return () => {
+    arrInstancesQueries.isPruneRemovedManagedEnabled = original;
+  };
+}
+
 interface MetadataProfileConfigRow {
   sync_status: string;
   last_error: string | null;
@@ -280,6 +289,7 @@ Deno.test(
   async () => {
     const rows = metadataRows();
     setCache(REVIEW_DATABASE_ID, metadataReviewCache(rows));
+    const restorePolicy = stubPrunePolicyOff();
     const originalGetOrCreate = arrNamespaceQueries.getOrCreate;
     const originalGetSyncConfig = arrSyncQueries.getMetadataProfilesSync;
     arrNamespaceQueries.getOrCreate = (instanceId, databaseId) => {
@@ -403,6 +413,7 @@ Deno.test(
     } finally {
       previewClient.close();
       clearAllCaches();
+      restorePolicy();
       arrNamespaceQueries.getOrCreate = originalGetOrCreate;
       arrSyncQueries.getMetadataProfilesSync = originalGetSyncConfig;
     }
@@ -411,6 +422,7 @@ Deno.test(
 
 Deno.test('reviewed Lidarr metadata profile create preview builds its evidence binding', async () => {
   setCache(REVIEW_DATABASE_ID, metadataReviewCache(metadataRows()));
+  const restorePolicy = stubPrunePolicyOff();
   const originalGetOrCreate = arrNamespaceQueries.getOrCreate;
   arrNamespaceQueries.getOrCreate = () => 2;
   const client = new LidarrClient('http://lidarr.test', 'key', { retries: 0 });
@@ -449,6 +461,7 @@ Deno.test('reviewed Lidarr metadata profile create preview builds its evidence b
   } finally {
     client.close();
     clearAllCaches();
+    restorePolicy();
     arrNamespaceQueries.getOrCreate = originalGetOrCreate;
   }
 });
@@ -474,6 +487,7 @@ Deno.test('empty transient metadata selection is skipped and cannot reach review
   resetPreviewCreateRateLimitForTests();
   const instance = createInstance(703, 'lidarr');
   const client = new LidarrClient('http://lidarr.test', 'key', { retries: 0 });
+  const restorePolicy = stubPrunePolicyOff();
   const originalHasConfig = metadataProfilesHandler.hasConfig;
   let arrReads = 0;
   let arrWrites = 0;
@@ -570,6 +584,7 @@ Deno.test('empty transient metadata selection is skipped and cannot reach review
   } finally {
     if (previewId) previewStore.delete(previewId);
     resetPreviewCreateRateLimitForTests();
+    restorePolicy();
     metadataProfilesHandler.hasConfig = originalHasConfig;
     client.close();
   }
@@ -631,6 +646,7 @@ Deno.test({
     const originalGetDelayProfilesSync = arrSyncQueries.getDelayProfilesSync;
     const originalGetMediaManagementSync = arrSyncQueries.getMediaManagementSync;
 
+    const restorePolicy = stubPrunePolicyOff();
     arrInstancesQueries.getById = (id: number) => instances.get(id);
     arrSyncQueries.getSyncConfigStatus = () => baselineSyncConfigStatus();
     arrSyncQueries.getQualityProfilesSync = () => ({
@@ -682,6 +698,7 @@ Deno.test({
         'metadataProfiles: skipped (Section metadataProfiles is not supported for sonarr)'
       );
     } finally {
+      restorePolicy();
       arrInstancesQueries.getById = originalGetById;
       arrSyncQueries.getSyncConfigStatus = originalGetSyncConfigStatus;
       arrSyncQueries.getMetadataProfilesSync = originalGetMetadataProfilesSync;

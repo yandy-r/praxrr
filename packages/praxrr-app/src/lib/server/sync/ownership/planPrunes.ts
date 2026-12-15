@@ -11,12 +11,12 @@
  * desired-name sets, so "expected" and "desired" collapse into one check here.
  */
 
-import type { ArrManagedEntity, ManagedEntityType, ManagedSourceKind } from '#db/queries/arrManagedEntities.ts';
+import type { ArrManagedEntity, ManagedSourceKind, QualitySectionEntityType } from '#db/queries/arrManagedEntities.ts';
 import type { BlockedPrune } from '../preview/types.ts';
 
 /** One ledger-owned entity scheduled for deletion on reviewed apply. */
 export interface PrunePlanItem {
-  readonly entityType: ManagedEntityType;
+  readonly entityType: QualitySectionEntityType;
   readonly remoteId: number;
   readonly arrName: string;
   readonly pcdName: string;
@@ -93,7 +93,7 @@ export function planPrunes(input: PlanPrunesInput): PrunePlan {
       });
       continue;
     }
-    prunes.push(toPlanItem(row));
+    prunes.push(toPlanItem(row, 'qualityProfile'));
   }
   const prunedProfileIds = new Set(prunes.map((item) => item.remoteId));
   for (const profile of input.liveQualityProfiles) {
@@ -110,7 +110,7 @@ export function planPrunes(input: PlanPrunesInput): PrunePlan {
     if (input.referencedCustomFormatNames.has(row.arrName)) continue;
     if (survivingQPFormatIds.has(row.remoteId) || survivingQPFormatNames.has(row.arrName)) continue;
 
-    prunes.push(toPlanItem(row));
+    prunes.push(toPlanItem(row, 'customFormat'));
   }
 
   return { prunes, blocked };
@@ -133,9 +133,9 @@ function collectScoredFormatRefs(live: PruneLiveEntity, ids: Set<number>, names:
   }
 }
 
-function toPlanItem(row: ArrManagedEntity): PrunePlanItem {
+function toPlanItem(row: ArrManagedEntity, entityType: QualitySectionEntityType): PrunePlanItem {
   return {
-    entityType: row.entityType,
+    entityType,
     remoteId: row.remoteId,
     arrName: row.arrName,
     pcdName: row.pcdName,

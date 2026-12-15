@@ -1229,14 +1229,15 @@ CREATE TABLE canary_settings (
 
 -- ==============================================================================
 -- TABLE: arr_managed_entities
--- Purpose: Track custom formats and quality profiles Praxrr created in each Arr instance
--- Migration: 20261025_create_arr_managed_entities.ts (no backfill of existing Arr entities)
+-- Purpose: Track custom formats, quality profiles and Lidarr metadata profiles Praxrr created in each Arr instance
+-- Migration: 20261025_create_arr_managed_entities.ts (no backfill of existing Arr entities),
+--            20261216_allow_metadata_profiles_in_arr_managed_entities.ts
 -- ==============================================================================
 
 CREATE TABLE arr_managed_entities (
     instance_id INTEGER NOT NULL REFERENCES arr_instances(id) ON DELETE CASCADE,
-    section TEXT NOT NULL CHECK (section = 'qualityProfiles'),
-    entity_type TEXT NOT NULL CHECK (entity_type IN ('customFormat', 'qualityProfile')),
+    section TEXT NOT NULL,
+    entity_type TEXT NOT NULL,
     remote_id INTEGER NOT NULL CHECK (remote_id > 0),
     arr_name TEXT NOT NULL,
     pcd_name TEXT NOT NULL,
@@ -1244,7 +1245,11 @@ CREATE TABLE arr_managed_entities (
     source_kind TEXT NOT NULL CHECK (source_kind IN ('pcd', 'trash')),
     first_synced_at TEXT NOT NULL,
     last_synced_at TEXT NOT NULL,
-    PRIMARY KEY (instance_id, entity_type, remote_id)
+    PRIMARY KEY (instance_id, entity_type, remote_id),
+    CHECK (
+        (section = 'qualityProfiles' AND entity_type IN ('customFormat', 'qualityProfile'))
+        OR (section = 'metadataProfiles' AND entity_type = 'metadataProfile')
+    )
 );
 
 -- ==============================================================================

@@ -75,6 +75,7 @@ export function plannedEntities(preview: GeneratePreviewResult): Array<{ section
     if (preview.mediaManagement.mediaSettings) push('mediaManagement', [preview.mediaManagement.mediaSettings]);
   }
   if (preview.metadataProfiles?.profile) push('metadataProfiles', [preview.metadataProfiles.profile]);
+  push('metadataProfiles', preview.metadataProfiles?.removedProfiles ?? []);
 
   return entities;
 }

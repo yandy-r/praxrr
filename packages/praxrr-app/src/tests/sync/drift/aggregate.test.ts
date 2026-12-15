@@ -536,3 +536,22 @@ Deno.test('blocked QP prunes map to prune (not unmanaged) and stay out of the si
   assertEquals(result.counts, { drifted: 1, missing: 0, unmanaged: 2, prune: 2 });
   assertEquals(driftSignature(result.changes), driftSignature([alerting]));
 });
+
+Deno.test('removed metadata profiles map to prune whether managed or blocked', () => {
+  const result = aggregateDrift(
+    makePreview({
+      metadataProfiles: {
+        section: 'metadataProfiles',
+        profile: null,
+        removedProfiles: [
+          entity('delete', { entityType: 'metadataProfile', name: 'Planned', remoteId: 1, managed: true }),
+          entity('delete', { entityType: 'metadataProfile', name: 'Unverified', remoteId: 2 }),
+        ],
+        blockedPrunes: [{ entityType: 'metadataProfile', remoteId: 2, name: 'Unverified', reason: 'Not verified' }],
+      },
+    }),
+    new Set(['metadataProfiles'])
+  );
+  assertEquals(result.counts, { drifted: 0, missing: 0, unmanaged: 0, prune: 2 });
+  assertEquals(driftSignature(result.changes), null);
+});

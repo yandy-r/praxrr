@@ -41,8 +41,9 @@
       on:change={(event) => update('pruneRemovedManaged', event.detail)}
     />
     <p class="text-xs text-neutral-500 dark:text-neutral-400">
-      When on, reviewed syncs delete custom formats and quality profiles that Praxrr created and that are no longer in
-      your database. You always see deletions in the preview first. Items you made in Arr are never touched.
+      When on, reviewed syncs delete custom formats, quality profiles and Lidarr metadata profiles that Praxrr created
+      and that are no longer synced. You always see deletions in the preview first. Items you made in Arr are never
+      touched.
     </p>
   </div>
 {/if}

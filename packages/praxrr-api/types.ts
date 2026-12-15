@@ -3468,8 +3468,11 @@ export interface components {
       blockedPrunes?: components['schemas']['BlockedPrune'][];
     };
     BlockedPrune: {
-      /** @enum {string} */
-      entityType: 'customFormat' | 'qualityProfile';
+      /**
+       * @description `metadataProfile` appears only in the Lidarr metadata profiles section.
+       * @enum {string}
+       */
+      entityType: 'customFormat' | 'qualityProfile' | 'metadataProfile';
       remoteId: number;
       name: string;
       reason: string;
@@ -3495,6 +3498,10 @@ export interface components {
       section: 'metadataProfiles';
       /** @description Lidarr metadata profile singleton diff */
       profile: components['schemas']['EntityChange'] | Record<string, never>;
+      /** @description Ledger-owned metadata profiles that are no longer selected. Present only when pruning is on and there are some. Rows with `managed: true` are deleted on reviewed apply; the rest are kept and listed in `blockedPrunes`. */
+      removedProfiles?: components['schemas']['EntityChange'][];
+      /** @description Ledger-owned metadata profiles kept because pruning is blocked. */
+      blockedPrunes?: components['schemas']['BlockedPrune'][];
     };
     SyncPreviewSummary: {
       /** @description Number of create actions */

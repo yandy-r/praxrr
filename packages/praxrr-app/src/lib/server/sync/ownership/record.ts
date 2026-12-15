@@ -3,10 +3,15 @@
  *
  * Only a confirmed `create` establishes ownership. A confirmed `update` merely refreshes an
  * already-recorded row, so a same-name foreign entity that Praxrr updated is never adopted.
+ * Metadata profiles are recorded for Lidarr outcomes only.
  */
 
 import { logger } from '#logger/logger.ts';
-import { arrManagedEntitiesQueries, type ManagedEntityType } from '#db/queries/arrManagedEntities.ts';
+import {
+  arrManagedEntitiesQueries,
+  type ManagedEntityType,
+  type ManagedSection,
+} from '#db/queries/arrManagedEntities.ts';
 import type { SyncEntityOutcome } from '../types.ts';
 
 interface ManagedWriteProvenance {
@@ -17,7 +22,21 @@ interface ManagedWriteProvenance {
   readonly arrName: string;
 }
 
-/** Record a confirmed CF/QP write in the ownership ledger. Never throws. */
+/** Ledger identity of an outcome, or null when its section, entity type or Arr app is not ledger-tracked. */
+function resolveLedgerTarget(
+  outcome: SyncEntityOutcome
+): { section: ManagedSection; entityType: ManagedEntityType } | null {
+  const { section, entityType, arrType } = outcome;
+  if (section === 'qualityProfiles' && (entityType === 'customFormat' || entityType === 'qualityProfile')) {
+    return { section, entityType };
+  }
+  if (section === 'metadataProfiles' && entityType === 'metadataProfile' && arrType === 'lidarr') {
+    return { section, entityType };
+  }
+  return null;
+}
+
+/** Record a confirmed CF, QP or Lidarr metadata profile write in the ownership ledger. Never throws. */
 export function recordConfirmedWrite(
   instanceId: number,
   outcome: SyncEntityOutcome,
@@ -25,7 +44,8 @@ export function recordConfirmedWrite(
 ): void {
   try {
     if (outcome.status !== 'success') return;
-    if (outcome.entityType !== 'customFormat' && outcome.entityType !== 'qualityProfile') return;
+    const target = resolveLedgerTarget(outcome);
+    if (!target) return;
     if (outcome.action !== 'create' && outcome.action !== 'update') return;
 
     const remoteId = outcome.remoteId === null ? NaN : Number(outcome.remoteId);
@@ -34,13 +54,13 @@ export function recordConfirmedWrite(
     const databaseId = Math.abs(provenance.databaseId);
     if (!Number.isInteger(databaseId) || databaseId <= 0) return;
 
-    const entityType: ManagedEntityType = outcome.entityType;
+    const { section, entityType } = target;
     const at = new Date().toISOString();
 
     if (outcome.action === 'create') {
       arrManagedEntitiesQueries.recordCreated({
         instanceId,
-        section: 'qualityProfiles',
+        section,
         entityType,
         remoteId,
         arrName: provenance.arrName,

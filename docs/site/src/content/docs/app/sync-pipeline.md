@@ -128,14 +128,15 @@ calling the existing writers. Jobs and matched reviewed applies perform the actu
 ## Ownership Ledger and Pruning
 
 The `arr_managed_entities` table is a per-instance **ownership ledger**. Only a
-confirmed `create` outcome for a custom format or quality profile inserts a row;
+confirmed `create` outcome for a custom format, quality profile or Lidarr metadata
+profile inserts a row;
 a confirmed `update` refreshes `last_synced_at`/`arr_name` on an existing row but
 never adopts a same-named foreign entity (`sync/ownership/record.ts`). There is no
 backfill: entities that predate the ledger stay unmanaged and are reachable only
 through cleanup with `includeUnmanaged`.
 
-When an instance has `prune_removed_managed = 1`, the quality-profiles section plans
-deletions for ledger-owned entities that are no longer in the expected configuration
+When an instance has `prune_removed_managed = 1`, the quality-profiles section (and,
+on Lidarr, the metadata-profiles section) plans deletions for ledger-owned entities that are no longer in the expected configuration
 (`sync/ownership/planPrunes.ts`):
 
 - A ledger row becomes a prune candidate only when the live entity with the same
@@ -159,6 +160,19 @@ deletions for ledger-owned entities that are no longer in the expected configura
   preview → apply path. Scheduled, `on_pull`, `on_change`, and canary syncs never
   delete.
 
+Lidarr metadata profiles follow the same rules through their own code path
+(`sync/ownership/metadataProfilePrunes.ts`), which accepts only a Lidarr client:
+
+- A ledger-owned profile that is neither the previewed nor the saved selection is a
+  candidate. With no profile selected, the section stays reviewable while the ledger
+  still holds metadata profiles.
+- A profile used by an artist, an import list, or a root-folder default is kept, as is
+  every candidate when one of those reads fails.
+- Candidates appear in the section's `removedProfiles`; kept ones are also listed in its
+  `blockedPrunes`. Metadata profiles that Praxrr did not create are not listed.
+- Reviewed deletes run after the selected profile is written and are skipped if that
+  write fails.
+
 On a matched apply, `sync/ownership/executePrunes.ts` deletes quality profiles
 before custom formats. Each item is re-read with a fresh GET immediately before
 DELETE. A name that no longer matches is skipped (`Arr entity changed since review;
@@ -171,12 +185,12 @@ managed deletes requires the `admin` scope for API tokens.
 
 Confirmed prune deletes flow into Sync History like other outcomes, and planned
 managed deletes appear in drift under the `prune` category. That includes ledger-owned
-quality profiles listed in the preview's `blockedPrunes` (in use, or in-use status
+quality and metadata profiles listed in the preview's `blockedPrunes` (in use, or in-use status
 unverified): drift classifies their delete rows as `prune`, not `unmanaged`, even though
 they will not be deleted until a reviewed preview verifies them. Changing an instance's
 `url` or `type` clears its ledger rows. The cleanup API (`POST /api/v1/arr/cleanup`)
 scans ledger-managed items by default; `includeUnmanaged: true` restores the legacy
-full scan.
+full scan. It covers custom formats and quality profiles, not metadata profiles.
 
 ## Drift Remediation
 
@@ -413,6 +427,7 @@ Session principals pass through as on every other route. CSRF protection is glob
 - `packages/praxrr-app/src/lib/server/utils/auth/scopePolicy.ts`
 - `packages/praxrr-app/src/lib/server/sync/ownership/planPrunes.ts`
 - `packages/praxrr-app/src/lib/server/sync/ownership/executePrunes.ts`
+- `packages/praxrr-app/src/lib/server/sync/ownership/metadataProfilePrunes.ts`
 - `packages/praxrr-app/src/lib/server/db/queries/arrManagedEntities.ts`
 - `packages/praxrr-app/src/lib/server/jobs/handlers/arrSync.ts`
 

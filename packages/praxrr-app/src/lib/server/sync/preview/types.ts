@@ -90,7 +90,7 @@ export interface EntityChange {
 }
 
 export interface BlockedPrune {
-  readonly entityType: 'customFormat' | 'qualityProfile';
+  readonly entityType: 'customFormat' | 'qualityProfile' | 'metadataProfile';
   readonly remoteId: number;
   readonly name: string;
   readonly reason: string;
@@ -118,6 +118,9 @@ export interface MediaManagementPreview extends SyncPreviewSectionMetadata {
 export interface MetadataProfilesPreview extends SyncPreviewSectionMetadata {
   readonly section: 'metadataProfiles';
   readonly profile: EntityChange | null;
+  /** Ledger-owned profiles that are no longer selected. Only `managed` rows delete on reviewed apply. */
+  readonly removedProfiles?: readonly EntityChange[];
+  readonly blockedPrunes?: readonly BlockedPrune[];
 }
 
 export type SyncPreviewSectionResult =

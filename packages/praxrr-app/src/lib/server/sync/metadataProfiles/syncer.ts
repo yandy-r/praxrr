@@ -9,6 +9,8 @@ import type { SyncEntityOutcome } from '../types.ts';
 import { sanitizeArrWriteError } from '../sanitizeArrWriteError.ts';
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { arrNamespaceQueries } from '#db/queries/arrNamespaces.ts';
+import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { type ArrManagedEntity, arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
 import type {
   LidarrMetadataProfile,
   LidarrMetadataProfileCreatePayload,
@@ -21,9 +23,33 @@ import { diffSingletonEntity, METADATA_PROFILE_ARRAY_KEY_STRATEGIES } from '../p
 import { parseNamedProfilePreviewConfig } from '../preview/sectionConfigs.ts';
 import { SyncPreviewSectionSkipped } from '../preview/sectionSkip.ts';
 import type { MetadataProfilesPreview, SyncPreviewSectionResult } from '../preview/types.ts';
-import type { MetadataProfilePreparedExecutionContext } from './preparedContext.ts';
+import { blockedPrunesField } from '../ownership/previewPrunes.ts';
+import { recordConfirmedWrite } from '../ownership/record.ts';
+import { type MetadataProfilePrunePlan, planMetadataProfilePrunes } from '../ownership/metadataProfilePrunes.ts';
+import { applyReviewedPrunes } from './reviewedPrunes.ts';
+import type {
+  MetadataProfilePreparedExecutionContext,
+  MetadataProfilePruneExecutionContext,
+  MetadataProfileWriteExecutionContext,
+} from './preparedContext.ts';
 import { buildPayload, normalizeSchema } from './payload.ts';
 import { findMatchingRemoteProfile, getMetadataProfileFromCache, readErrorDetails } from './helpers.ts';
+
+function isPruneOnlyExecution(
+  context: Readonly<MetadataProfilePreparedExecutionContext>
+): context is Readonly<MetadataProfilePruneExecutionContext> {
+  return context.desired === null;
+}
+
+/** Prune fields belong in the result only when there is something to show. */
+function prunePreviewFields(
+  plan: MetadataProfilePrunePlan
+): Pick<MetadataProfilesPreview, 'removedProfiles' | 'blockedPrunes'> {
+  return {
+    ...(plan.removedProfiles.length > 0 ? { removedProfiles: plan.removedProfiles } : {}),
+    ...blockedPrunesField(plan.blocked),
+  };
+}
 
 export class MetadataProfileSyncer extends BaseSyncer {
   protected get syncType(): string {
@@ -43,7 +69,13 @@ export class MetadataProfileSyncer extends BaseSyncer {
       profileName: syncConfig.profileName,
     });
 
+    // Read fresh for every preview so a policy change takes effect, and invalidates an open review.
+    const pruneLedger = this.readPruneLedger();
+
     if (!syncConfig.databaseId || !syncConfig.profileName) {
+      if (pruneLedger.length > 0) {
+        return await this.generatePruneOnlyPreview(lidarrClient, pruneLedger);
+      }
       await logger.debug('No metadata profile configured for preview', {
         source: 'Preview:MetadataProfile',
         meta: { instanceId: this.instanceId },
@@ -117,6 +149,12 @@ export class MetadataProfileSyncer extends BaseSyncer {
       remoteId: existingProfile?.id ?? null,
       action: existingProfile ? 'update' : 'create',
     });
+    const { plan: prunePlan, managedProfiles } = await this.planPrunes(
+      lidarrClient,
+      pruneLedger,
+      suffixedProfileName,
+      remoteProfiles
+    );
     this.preparePreviewExecution({
       section: 'metadataProfiles',
       config: {
@@ -132,11 +170,13 @@ export class MetadataProfileSyncer extends BaseSyncer {
         schemaAvailable: metadataSchema !== null,
         action: existingProfile ? 'update' : 'create',
         targetRemoteId: existingProfile?.id ?? null,
+        prunes: prunePlan.prunes,
       },
       currentGuards: {
         targetProfile: existingProfile ?? null,
+        managedProfiles,
       },
-    } satisfies MetadataProfilePreparedExecutionContext);
+    } satisfies MetadataProfileWriteExecutionContext);
 
     const profileChange = diffSingletonEntity({
       entityType: 'metadataProfile',
@@ -162,9 +202,71 @@ export class MetadataProfileSyncer extends BaseSyncer {
     const result: MetadataProfilesPreview = {
       section: 'metadataProfiles',
       profile: profileChange,
+      ...prunePreviewFields(prunePlan),
     };
 
     return result;
+  }
+
+  /** The instance's ledger rows when the opt-in pruning policy is on, otherwise none. */
+  private readPruneLedger(): ArrManagedEntity[] {
+    const pruneEnabled = arrInstancesQueries.isPruneRemovedManagedEnabled(this.instanceId);
+    this.recordPreviewEvidence('metadataProfiles', 'pcd', 'pruneEnabled', pruneEnabled);
+    if (!pruneEnabled) return [];
+
+    const ledger = arrManagedEntitiesQueries.listForSection(this.instanceId, 'metadataProfiles');
+    // Timestamps change on every confirmed write; only identity fields bind the review.
+    this.recordPreviewEvidence(
+      'metadataProfiles',
+      'pcd',
+      'managedLedger',
+      ledger.map(({ remoteId, arrName, pcdName, databaseId }) => ({ remoteId, arrName, pcdName, databaseId }))
+    );
+    return ledger;
+  }
+
+  private async planPrunes(
+    lidarrClient: LidarrClient,
+    ledger: readonly ArrManagedEntity[],
+    desiredName: string | null,
+    liveProfiles: readonly LidarrMetadataProfile[]
+  ): Promise<{ plan: MetadataProfilePrunePlan; managedProfiles: LidarrMetadataProfile[] }> {
+    const ledgerIds = new Set(ledger.map((row) => row.remoteId));
+    const managedProfiles = liveProfiles.filter((profile) => ledgerIds.has(profile.id));
+    if (ledger.length > 0) {
+      this.recordPreviewEvidence('metadataProfiles', 'arr', 'managedProfiles', managedProfiles);
+    }
+    const plan = await planMetadataProfilePrunes({
+      client: lidarrClient,
+      instanceId: this.instanceId,
+      reviewed: this.hasPreviewReviewRecorder(),
+      ledger,
+      desiredName,
+      liveProfiles,
+    });
+    return { plan, managedProfiles };
+  }
+
+  /** Nothing is selected, but profiles Praxrr created may still need removal. */
+  private async generatePruneOnlyPreview(
+    lidarrClient: LidarrClient,
+    ledger: readonly ArrManagedEntity[]
+  ): Promise<MetadataProfilesPreview> {
+    const { plan, managedProfiles } = await this.planPrunes(
+      lidarrClient,
+      ledger,
+      null,
+      await lidarrClient.getMetadataProfiles()
+    );
+    this.preparePreviewExecution({
+      section: 'metadataProfiles',
+      config: { databaseId: null, profileName: null },
+      desired: null,
+      materialPlan: { arrType: 'lidarr', prunes: plan.prunes },
+      currentGuards: { managedProfiles },
+    } satisfies MetadataProfilePruneExecutionContext);
+
+    return { section: 'metadataProfiles', profile: null, ...prunePreviewFields(plan) };
   }
 
   override async sync(): Promise<SyncResult> {
@@ -179,6 +281,13 @@ export class MetadataProfileSyncer extends BaseSyncer {
   private async syncOnce(): Promise<SyncResult> {
     const lidarrClient = this.getLidarrClient();
     const prepared = this.getPreparedMetadataProfileExecution();
+    if (prepared && isPruneOnlyExecution(prepared)) {
+      return await applyReviewedPrunes(lidarrClient, { id: this.instanceId, name: this.instanceName }, prepared, {
+        success: true,
+        itemsSynced: 0,
+        outcomes: [],
+      });
+    }
     const syncConfig = prepared?.config ?? this.getMetadataProfilesSyncConfig();
 
     if (!syncConfig.databaseId || !syncConfig.profileName) {
@@ -209,12 +318,19 @@ export class MetadataProfileSyncer extends BaseSyncer {
     });
 
     if (prepared) {
-      return await this.writeMetadataProfile(
+      const written = await this.writeMetadataProfile(
         lidarrClient,
         prepared.materialPlan.sourceProfileName,
+        prepared.config.databaseId,
         structuredClone(prepared.desired),
         prepared.currentGuards.targetProfile,
         outcome
+      );
+      return await applyReviewedPrunes(
+        lidarrClient,
+        { id: this.instanceId, name: this.instanceName },
+        prepared,
+        written
       );
     }
 
@@ -276,6 +392,7 @@ export class MetadataProfileSyncer extends BaseSyncer {
     return await this.writeMetadataProfile(
       lidarrClient,
       profile.name,
+      syncConfig.databaseId,
       normalizedPayload,
       existingProfile ?? null,
       outcome
@@ -303,6 +420,21 @@ export class MetadataProfileSyncer extends BaseSyncer {
       return null;
     }
 
+    if (
+      context.section !== 'metadataProfiles' ||
+      context.materialPlan.arrType !== 'lidarr' ||
+      !Array.isArray(context.materialPlan.prunes) ||
+      !Array.isArray(context.currentGuards.managedProfiles)
+    ) {
+      throw new TypeError('Invalid reviewed metadata profile execution context');
+    }
+    if (isPruneOnlyExecution(context)) {
+      if (context.config.databaseId !== null || context.config.profileName !== null) {
+        throw new TypeError('Invalid reviewed metadata profile execution context');
+      }
+      return context;
+    }
+
     const target = context.currentGuards.targetProfile;
     const validTarget =
       context.materialPlan.action === 'create'
@@ -311,8 +443,6 @@ export class MetadataProfileSyncer extends BaseSyncer {
           target.id === context.materialPlan.targetRemoteId &&
           target.name === context.materialPlan.targetProfileName;
     if (
-      context.section !== 'metadataProfiles' ||
-      context.materialPlan.arrType !== 'lidarr' ||
       context.config.databaseId <= 0 ||
       context.config.profileName.length === 0 ||
       context.materialPlan.sourceProfileName !== context.config.profileName ||
@@ -330,6 +460,7 @@ export class MetadataProfileSyncer extends BaseSyncer {
   private async writeMetadataProfile(
     lidarrClient: LidarrClient,
     sourceProfileName: string,
+    sourceDatabaseId: number,
     desired: LidarrMetadataProfileCreatePayload,
     target: LidarrMetadataProfile | null,
     outcome: (
@@ -383,6 +514,11 @@ export class MetadataProfileSyncer extends BaseSyncer {
       };
     }
 
+    recordConfirmedWrite(this.instanceId, writeOutcome, {
+      sourceKind: 'pcd',
+      databaseId: sourceDatabaseId,
+      arrName: desired.name,
+    });
     return { success: true, itemsSynced: 1, outcomes: [writeOutcome] };
   }
 

@@ -602,6 +602,8 @@ BlockedPrune:
       enum:
         - customFormat
         - qualityProfile
+        - metadataProfile
+      description: '`metadataProfile` appears only in the Lidarr metadata profiles section.'
     remoteId:
       type: integer
     name:
@@ -668,6 +670,19 @@ MetadataProfilesPreview:
         - $ref: '#/EntityChange'
         - type: null
       description: Lidarr metadata profile singleton diff
+    removedProfiles:
+      type: array
+      items:
+        $ref: '#/EntityChange'
+      description: >-
+        Ledger-owned metadata profiles that are no longer selected. Present only when pruning is
+        on and there are some. Rows with `managed: true` are deleted on reviewed apply; the rest
+        are kept and listed in `blockedPrunes`.
+    blockedPrunes:
+      type: array
+      description: Ledger-owned metadata profiles kept because pruning is blocked.
+      items:
+        $ref: '#/BlockedPrune'
 
 SyncPreviewSummary:
   type: object

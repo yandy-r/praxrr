@@ -22,6 +22,7 @@ export interface LidarrArtist {
   artistName?: string | null;
   foreignArtistId?: string | null;
   qualityProfileId: number;
+  metadataProfileId: number;
   monitored: boolean;
   status?: string;
   added?: string;
@@ -202,14 +203,16 @@ export interface LidarrImportList {
   id: number;
   name?: string | null;
   qualityProfileId: number;
+  metadataProfileId: number;
 }
 
 /**
  * Root folder from /api/v1/rootfolder (only the fields Praxrr reads).
- * Unlike Radarr and Sonarr, a Lidarr root folder carries a default quality profile.
+ * Unlike Radarr and Sonarr, a Lidarr root folder carries default quality and metadata profiles.
  */
 export interface LidarrRootFolder {
   id: number;
   path?: string | null;
   defaultQualityProfileId: number;
+  defaultMetadataProfileId: number;
 }

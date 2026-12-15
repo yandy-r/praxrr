@@ -39,7 +39,7 @@ export class LidarrClient extends BaseArrClient {
   }
 
   /**
-   * Get all root folders, including their default quality profile
+   * Get all root folders, including their default quality and metadata profiles
    */
   getRootFolders(): Promise<LidarrRootFolder[]> {
     return this.get<LidarrRootFolder[]>(`/api/${this.apiVersion}/rootfolder`);
@@ -136,6 +136,13 @@ export class LidarrClient extends BaseArrClient {
   }
 
   /**
+   * Get one metadata profile by ID
+   */
+  getMetadataProfile(id: number): Promise<LidarrMetadataProfileGetResponse> {
+    return this.get<LidarrMetadataProfileGetResponse>(`/api/${this.apiVersion}/metadataprofile/${id}`);
+  }
+
+  /**
    * Get metadata profile schema defaults
    */
   getMetadataProfileSchema(): Promise<LidarrMetadataProfileSchema> {
@@ -171,6 +178,13 @@ export class LidarrClient extends BaseArrClient {
       ...profile,
       id,
     });
+  }
+
+  /**
+   * Delete a metadata profile. Lidarr refuses while an artist, import list or root folder uses it.
+   */
+  deleteMetadataProfile(id: number): Promise<void> {
+    return this.delete(`/api/${this.apiVersion}/metadataprofile/${id}`);
   }
 
   /**

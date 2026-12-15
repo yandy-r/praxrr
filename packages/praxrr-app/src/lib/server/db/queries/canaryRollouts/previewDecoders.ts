@@ -126,10 +126,14 @@ function decodeNullableEntity(value: unknown): EntityChange | null | undefined {
   return value === null ? null : (decodeEntityChange(value) ?? undefined);
 }
 
-function decodeBlockedPrune(value: unknown): BlockedPrune | null {
+const QUALITY_SECTION_PRUNE_TYPES: readonly BlockedPrune['entityType'][] = ['customFormat', 'qualityProfile'];
+const METADATA_SECTION_PRUNE_TYPES: readonly BlockedPrune['entityType'][] = ['metadataProfile'];
+
+function decodeBlockedPrune(value: unknown, allowedTypes: readonly BlockedPrune['entityType'][]): BlockedPrune | null {
+  if (!isRecord(value)) return null;
+  const entityType = allowedTypes.find((type) => type === value.entityType);
   if (
-    !isRecord(value) ||
-    (value.entityType !== 'customFormat' && value.entityType !== 'qualityProfile') ||
+    entityType === undefined ||
     !Number.isSafeInteger(value.remoteId) ||
     typeof value.name !== 'string' ||
     typeof value.reason !== 'string'
@@ -137,19 +141,22 @@ function decodeBlockedPrune(value: unknown): BlockedPrune | null {
     return null;
   }
   return {
-    entityType: value.entityType,
+    entityType,
     remoteId: value.remoteId as number,
     name: value.name,
     reason: value.reason,
   };
 }
 
-function decodeBlockedPrunes(value: unknown): readonly BlockedPrune[] | null | undefined {
+function decodeBlockedPrunes(
+  value: unknown,
+  allowedTypes: readonly BlockedPrune['entityType'][]
+): readonly BlockedPrune[] | null | undefined {
   if (value === undefined) return undefined;
   if (!Array.isArray(value)) return null;
   const blocked: BlockedPrune[] = [];
   for (const item of value) {
-    const decoded = decodeBlockedPrune(item);
+    const decoded = decodeBlockedPrune(item, allowedTypes);
     if (decoded === null) return null;
     blocked.push(decoded);
   }
@@ -161,7 +168,7 @@ function decodeQualityProfiles(value: unknown): QualityProfilesPreview | null | 
   if (!isRecord(value) || value.section !== 'qualityProfiles') return undefined;
   const customFormats = decodeEntities(value.customFormats);
   const qualityProfiles = decodeEntities(value.qualityProfiles);
-  const blockedPrunes = decodeBlockedPrunes(value.blockedPrunes);
+  const blockedPrunes = decodeBlockedPrunes(value.blockedPrunes, QUALITY_SECTION_PRUNE_TYPES);
   if (!customFormats || !qualityProfiles || blockedPrunes === null) return undefined;
   if (blockedPrunes === undefined) {
     return { section: 'qualityProfiles', customFormats, qualityProfiles };
@@ -191,7 +198,15 @@ function decodeMetadataProfiles(value: unknown): MetadataProfilesPreview | null 
   if (value === null) return null;
   if (!isRecord(value) || value.section !== 'metadataProfiles') return undefined;
   const profile = decodeNullableEntity(value.profile);
-  return profile !== undefined ? { section: 'metadataProfiles', profile } : undefined;
+  const removedProfiles = value.removedProfiles === undefined ? undefined : decodeEntities(value.removedProfiles);
+  const blockedPrunes = decodeBlockedPrunes(value.blockedPrunes, METADATA_SECTION_PRUNE_TYPES);
+  if (profile === undefined || removedProfiles === null || blockedPrunes === null) return undefined;
+  return {
+    section: 'metadataProfiles',
+    profile,
+    ...(removedProfiles ? { removedProfiles } : {}),
+    ...(blockedPrunes ? { blockedPrunes } : {}),
+  };
 }
 
 function decodeSummary(value: unknown): SyncPreviewSummary | null {

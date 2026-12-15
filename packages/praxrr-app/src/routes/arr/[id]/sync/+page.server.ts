@@ -1,6 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
 import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
+import { arrManagedEntitiesQueries } from '#db/queries/arrManagedEntities.ts';
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
 import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.ts';
 import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
@@ -306,6 +307,16 @@ export const load: ServerLoad = async ({ params, url, depends }) => {
     trashGuideQualityProfilesBySource,
     trashGuideMediaManagementBySource,
     metadataProfilesSupported: canLoadMetadataProfiles,
+    hasPrunableMetadataProfiles:
+      canLoadMetadataProfiles &&
+      arrInstancesQueries.isPruneRemovedManagedEnabled(id) &&
+      arrManagedEntitiesQueries
+        .listForSection(id, 'metadataProfiles')
+        .some(
+          (row) =>
+            row.databaseId !== syncData.metadataProfiles.databaseId ||
+            row.pcdName !== syncData.metadataProfiles.profileName
+        ),
     syncPreview,
     sectionStatus: deriveSectionStatus(id, {
       qualityProfiles: configStatus.qualityProfiles.syncStatus,

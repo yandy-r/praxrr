@@ -1,5 +1,11 @@
 import type { components } from '#api/v1.d.ts';
-import type { EntityChange, SyncPreviewResult, SyncPreviewSection, SyncPreviewSummary } from '#sync/preview/types.ts';
+import type {
+  BlockedPrune,
+  EntityChange,
+  SyncPreviewResult,
+  SyncPreviewSection,
+  SyncPreviewSummary,
+} from '#sync/preview/types.ts';
 
 type SyncPreviewTriggerStatus = 'idle' | 'generating' | 'error' | 'ready';
 export type SyncPreviewApplyInvalidationCode = components['schemas']['SyncPreviewApplyInvalidationCode'];
@@ -29,6 +35,8 @@ export type SectionGroup = {
   section: SyncPreviewSection;
   title: string;
   entities: readonly EntityChange[];
+  /** Ledger-owned entities this section keeps because they are, or may be, in use. */
+  blockedPrunes: readonly BlockedPrune[];
   actionSummary: {
     total: number;
     create: number;
@@ -138,12 +146,13 @@ export function collectSectionGroups(snapshot: SyncPreviewResult): SectionGroup[
 
   if (snapshot.qualityProfiles) {
     const entities = [...snapshot.qualityProfiles.customFormats, ...snapshot.qualityProfiles.qualityProfiles];
-    const blockedCount = snapshot.qualityProfiles.blockedPrunes?.length ?? 0;
-    if (entities.length > 0 || blockedCount > 0) {
+    const blockedPrunes = snapshot.qualityProfiles.blockedPrunes ?? [];
+    if (entities.length > 0 || blockedPrunes.length > 0) {
       groups.push({
         section: 'qualityProfiles',
         title: sectionLabels.qualityProfiles,
         entities,
+        blockedPrunes,
         actionSummary: countByAction(entities),
       });
     }
@@ -156,6 +165,7 @@ export function collectSectionGroups(snapshot: SyncPreviewResult): SectionGroup[
         section: 'delayProfiles',
         title: sectionLabels.delayProfiles,
         entities,
+        blockedPrunes: [],
         actionSummary: countByAction(entities),
       });
     }
@@ -172,18 +182,24 @@ export function collectSectionGroups(snapshot: SyncPreviewResult): SectionGroup[
         section: 'mediaManagement',
         title: sectionLabels.mediaManagement,
         entities,
+        blockedPrunes: [],
         actionSummary: countByAction(entities),
       });
     }
   }
 
   if (snapshot.metadataProfiles) {
-    const entities = flattenSectionEntities(snapshot.metadataProfiles.profile);
-    if (entities.length > 0) {
+    const entities = [
+      ...flattenSectionEntities(snapshot.metadataProfiles.profile),
+      ...(snapshot.metadataProfiles.removedProfiles ?? []),
+    ];
+    const blockedPrunes = snapshot.metadataProfiles.blockedPrunes ?? [];
+    if (entities.length > 0 || blockedPrunes.length > 0) {
       groups.push({
         section: 'metadataProfiles',
         title: sectionLabels.metadataProfiles,
         entities,
+        blockedPrunes,
         actionSummary: countByAction(entities),
       });
     }
