@@ -88,6 +88,10 @@ Deno.test('classifyGitFetchFailure separates auth, network and unknown failures'
   assertEquals(classifyGitFetchFailure("fatal: could not read Username for 'https://github.com'"), 'auth');
   assertEquals(classifyGitFetchFailure('fatal: unable to access: Could not resolve host: github.com'), 'network');
   assertEquals(classifyGitFetchFailure('Failed to connect to github.com port 443'), 'network');
+  assertEquals(
+    classifyGitFetchFailure('Operation too slow. Less than 1 bytes/sec transferred the last 60 seconds'),
+    'network'
+  );
   assertEquals(classifyGitFetchFailure("fatal: '/gone' does not appear to be a git repository"), 'unknown');
 });
 

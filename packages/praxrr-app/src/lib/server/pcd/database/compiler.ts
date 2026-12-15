@@ -5,6 +5,7 @@
 
 import { PCDCache } from './cache.ts';
 import { setCache, getRegisteredCache, deleteCache, getCachedDatabaseIds, isCacheScoped } from './registry.ts';
+import { withDatabaseOverrideLock } from '../core/databaseLock.ts';
 import type { CacheBuildStats } from '../core/types.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
@@ -145,10 +146,13 @@ export async function autoResolveOverrideConflicts(databaseInstanceId: number): 
 
 /**
  * Compile a PCD into an in-memory cache, then carry profile renames over to the sync selections.
- * Returns build stats for logging
+ * Runs under the per-database writer lock: a build records op history, can auto-align user ops, and
+ * swaps the registered cache. Returns build stats for logging
  */
 export function compile(pcdPath: string, databaseInstanceId: number): Promise<CacheBuildStats> {
-  return withSelectionRenames(databaseInstanceId, () => compileAndSwap(pcdPath, databaseInstanceId));
+  return withDatabaseOverrideLock(databaseInstanceId, () =>
+    withSelectionRenames(databaseInstanceId, () => compileAndSwap(pcdPath, databaseInstanceId))
+  );
 }
 
 async function compileAndSwap(pcdPath: string, databaseInstanceId: number): Promise<CacheBuildStats> {

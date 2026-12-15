@@ -8,6 +8,7 @@ import { PCDCache as PCDCacheImpl } from '../database/cache.ts';
 import { getRegisteredCache, withScopedCache } from '../database/registry.ts';
 import { readMigrationEntitySources } from '#pcd/migration/reader.ts';
 import { sortMigrationCandidatesByImportOrder } from '#pcd/migration/migrationImportUtils.ts';
+import { withDatabaseOverrideLock } from '../core/databaseLock.ts';
 import { compile, invalidate } from '../database/compiler.ts';
 import { getCache } from '../database/registry.ts';
 import { withRepoImportWriteContext } from './writer.ts';
@@ -118,7 +119,15 @@ async function rollbackFailedImport(
   }
 }
 
-export async function importBaseOps(databaseId: number, pcdPath: string): Promise<ImportBaseOpsResult> {
+/**
+ * Import the repo's base entities, then compile. Holds the per-database writer lock throughout, so a
+ * failed import's rollback cannot revert an edit made while it ran.
+ */
+export function importBaseOps(databaseId: number, pcdPath: string): Promise<ImportBaseOpsResult> {
+  return withDatabaseOverrideLock(databaseId, () => importBaseOpsLocked(databaseId, pcdPath));
+}
+
+async function importBaseOpsLocked(databaseId: number, pcdPath: string): Promise<ImportBaseOpsResult> {
   const deps = __testOnly_importBaseOpsDeps;
   const migrationReaderResult = await deps.readMigrationEntitySources(pcdPath);
 

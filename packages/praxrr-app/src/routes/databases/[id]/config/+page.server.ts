@@ -15,6 +15,7 @@ import { repositoryErrorMessage } from '#pcd/core/repositoryErrors.ts';
 import { internalActionFailure } from '#http/actionFailure.ts';
 import { logger } from '#logger/logger.ts';
 import { parseMarkdown } from '#utils/markdown/markdown.ts';
+import { withDatabaseOverrideLock } from '#pcd/core/databaseLock.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 
@@ -88,7 +89,10 @@ export const actions: Actions = {
 
       if (database.enabled) {
         try {
-          await compile(database.local_path, id);
+          await withDatabaseOverrideLock(id, async () => {
+            // Re-read inside the lock: the writer this queued behind may have disabled the database.
+            if (databaseInstancesQueries.getById(id)?.enabled) await compile(database.local_path, id);
+          });
         } catch (error) {
           return internalActionFailure(error, {
             message: 'Failed to rebuild cache. Check the server logs for details.',

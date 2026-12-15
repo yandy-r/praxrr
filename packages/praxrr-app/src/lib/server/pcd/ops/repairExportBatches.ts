@@ -9,6 +9,7 @@ import { pcdOpsQueries, EXPORT_BATCH_METADATA_KEY, type PcdOp } from '#db/querie
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { logger } from '#logger/logger.ts';
 import type { PCDCache } from '#pcd/index.ts';
+import { withDatabaseOverrideLock } from '#pcd/core/databaseLock.ts';
 import { formatDeterministicYaml } from '#pcd/migration/yamlFormatter.ts';
 import { serializeEntityPortable } from '#pcd/migration/converter.ts';
 import { buildExportSnapshotCache, parseOpMetadata } from './exportSnapshot.ts';
@@ -62,7 +63,11 @@ async function findDivergedEntity(
   return null;
 }
 
-export async function repairExportBatchOps(databaseId: number): Promise<RepairExportBatchesResult> {
+export function repairExportBatchOps(databaseId: number): Promise<RepairExportBatchesResult> {
+  return withDatabaseOverrideLock(databaseId, () => repairExportBatchOpsLocked(databaseId));
+}
+
+async function repairExportBatchOpsLocked(databaseId: number): Promise<RepairExportBatchesResult> {
   const result: RepairExportBatchesResult = { flagged: 0, republished: 0, skipped: [], inspected: 0 };
   const instance = databaseInstancesQueries.getById(databaseId);
   if (!instance) {

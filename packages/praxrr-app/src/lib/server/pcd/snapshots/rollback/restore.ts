@@ -19,6 +19,7 @@ import { rollbackQueries } from '#db/queries/pcdRollbacks.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { logger } from '#logger/logger.ts';
 import { uuid } from '#shared/utils/uuid.ts';
+import { withDatabaseOverrideLock } from '../../core/databaseLock.ts';
 import { compile } from '../../database/compiler.ts';
 import { computeOpsMetadata, computePublishedOpIds, computeStateHash } from '../fingerprint.ts';
 import { snapshotPublishedOpIds, verifySnapshot } from '../reconstruct.ts';
@@ -138,15 +139,30 @@ function applyRewind(
  * - {@link RollbackUnverifiableError} when the snapshot cannot be reconstructed/verified.
  * - {@link RollbackStaleError} when the live state no longer matches `expectedCurrentStateHash`.
  * - {@link RollbackPostVerifyError} when the recompiled state does not match the snapshot.
+ *
+ * Holds the per-database writer lock, so the from-state guard still holds when the rewind runs.
  */
 export async function restore(
   snapshotId: number,
   expectedCurrentStateHash: string,
   options: RestoreOptions = {}
 ): Promise<RollbackResult> {
+  const databaseId = pcdSnapshotQueries.getById(snapshotId)?.databaseId;
+  if (databaseId === undefined) {
+    throw new Error(`Snapshot ${snapshotId} not found`);
+  }
+  return await withDatabaseOverrideLock(databaseId, () => restoreLocked(snapshotId, expectedCurrentStateHash, options));
+}
+
+async function restoreLocked(
+  snapshotId: number,
+  expectedCurrentStateHash: string,
+  options: RestoreOptions
+): Promise<RollbackResult> {
   const recovery = options.recovery ?? false;
   const deps = options.deps ?? defaultDeps;
 
+  // Read inside the lock: the snapshot may have been pruned while this restore queued.
   const snapshot = pcdSnapshotQueries.getById(snapshotId);
   if (!snapshot) {
     throw new Error(`Snapshot ${snapshotId} not found`);

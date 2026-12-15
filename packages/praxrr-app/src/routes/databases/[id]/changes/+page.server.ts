@@ -1,17 +1,14 @@
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
-import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
-import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
 import { internalActionFailure } from '#http/actionFailure.ts';
 import { logger } from '#logger/logger.ts';
-import { compile } from '#pcd/index.ts';
 import { listDraftEntityChanges } from '#pcd/ops/draftChanges.ts';
+import { dropDraftOps } from '#pcd/ops/dropDraftOps.ts';
 import { exportDraftOps, previewDraftOps } from '#pcd/ops/exporter.ts';
 import { repairExportBatchOps } from '#pcd/ops/repairExportBatches.ts';
 import { enqueueManualPcdSync } from '#jobs/helpers/pcdSyncQueue.ts';
 import { getPcdSyncRunResult } from '#jobs/helpers/pcdSyncRunResult.ts';
-import { uuid } from '#shared/utils/uuid.ts';
 import { isAIEnabled } from '#utils/ai/client.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
@@ -93,21 +90,7 @@ export const actions: Actions = {
         return { success: false, error: 'No operations to drop' };
       }
 
-      const batchId = uuid();
-      let droppedCount = 0;
-      for (const opId of opIds) {
-        const op = pcdOpsQueries.getById(opId);
-        if (!op || op.database_id !== id || op.state !== 'draft') continue;
-        const updated = pcdOpsQueries.update(opId, { state: 'dropped' });
-        if (!updated) continue;
-        pcdOpHistoryQueries.create({
-          opId,
-          databaseId: id,
-          batchId,
-          status: 'dropped',
-        });
-        droppedCount += 1;
-      }
+      const { batchId, dropped: droppedCount } = await dropDraftOps(id, opIds);
 
       if (droppedCount === 0) {
         await logger.warn('Drop requested but no draft ops matched', {
@@ -115,17 +98,6 @@ export const actions: Actions = {
           meta: { databaseId: id, requested: opIds.size },
         });
         return { success: false, error: 'No operations to drop' };
-      }
-
-      if (database.enabled) {
-        try {
-          await compile(database.local_path, id);
-        } catch (err) {
-          await logger.error('Failed to recompile cache after drop', {
-            source: 'changes',
-            meta: { databaseId: id, error: String(err) },
-          });
-        }
       }
 
       await logger.info('Dropped draft operations', {

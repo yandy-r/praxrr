@@ -10,6 +10,12 @@ import { loadManifest } from '#pcd/manifest/manifest.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 import type { ExportPreflight, ExportPreflightChecks, ExportPreflightStatus } from './exportTypes.ts';
 
+/**
+ * Make git give up on an HTTP remote that sends nothing for a minute. An export holds the database's
+ * writer lock across its remote calls, so a stalled connection would otherwise block every write.
+ */
+export const GIT_STALL_LIMIT_ARGS = ['-c', 'http.lowSpeedLimit=1', '-c', 'http.lowSpeedTime=60'] as const;
+
 function isCleanEnough(status: ExportPreflightStatus): boolean {
   if (!status.isDirty) return true;
   // Staged files indicate a manual git operation in progress — block export
@@ -80,7 +86,14 @@ export async function fetchRemoteBranch(
   options: GitExecOptions = {}
 ): Promise<void> {
   await execGit(
-    ['fetch', '--quiet', '--no-prune', remoteUrl, `refs/heads/${branch}:refs/remotes/origin/${branch}`],
+    [
+      ...GIT_STALL_LIMIT_ARGS,
+      'fetch',
+      '--quiet',
+      '--no-prune',
+      remoteUrl,
+      `refs/heads/${branch}:refs/remotes/origin/${branch}`,
+    ],
     repoPath,
     options
   );
