@@ -50,6 +50,8 @@ export function formatJobTypeLabel(jobType: JobType): string {
       return 'Config Health Cleanup';
     case 'history.cleanup':
       return 'History Cleanup';
+    case 'db.maintenance':
+      return 'Database Maintenance';
     case 'trashguide.sync':
       return 'TRaSH Sync';
     default:

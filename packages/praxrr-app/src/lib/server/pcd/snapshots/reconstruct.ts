@@ -5,8 +5,9 @@
  * `state='published'` at capture time (`published_op_ids`). Rollback replays THIS manifest —
  * it never derives historical membership from the mutable op-state columns (`state`,
  * `superseded_by_op_id`), because a later supersede/reactivate cycle rewrites those columns
- * and would corrupt the reconstruction of any snapshot taken across it. Because op rows are
- * never hard-deleted at runtime, a manifest id always resolves to its original immutable SQL.
+ * and would corrupt the reconstruction of any snapshot taken across it. `db.maintenance` is the
+ * only runtime path that deletes old op rows, and it never deletes one listed in a manifest
+ * (`pcd/ops/pruneOps.ts`), so a manifest id always resolves to its original immutable SQL.
  *
  * `verifySnapshot` is the fail-closed gate: it replays the manifest, recomputes the canonical
  * fingerprint, and only reports `reconstructable` when it matches the stored

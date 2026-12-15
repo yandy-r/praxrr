@@ -28,6 +28,7 @@ export const JOB_TYPES = [
   'config-health.snapshot',
   'config-health.cleanup',
   'history.cleanup',
+  'db.maintenance',
 ] as const;
 
 export type JobType = (typeof JOB_TYPES)[number];
@@ -214,6 +215,7 @@ export interface JobPayloadByType {
   'config-health.snapshot': ArrSyncCleanupOnlyPayload;
   'config-health.cleanup': ArrSyncCleanupOnlyPayload;
   'history.cleanup': ArrSyncCleanupOnlyPayload;
+  'db.maintenance': ArrSyncCleanupOnlyPayload;
 }
 
 export type JobPayload<T extends JobType = JobType> = T extends JobType ? JobPayloadByType[T] : never;

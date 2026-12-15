@@ -5,10 +5,13 @@ import { backupSettingsQueries } from '#db/queries/backupSettings.ts';
 import { aiSettingsQueries } from '#db/queries/aiSettings.ts';
 import { tmdbSettingsQueries } from '#db/queries/tmdbSettings.ts';
 import { generalSettingsQueries } from '#db/queries/generalSettings.ts';
+import { dbMaintenanceSettingsQueries } from '#db/queries/dbMaintenanceSettings.ts';
+import { getStorageStats } from '#db/storage.ts';
 import { logSettings } from '#logger/settings.ts';
 import { logger } from '#logger/logger.ts';
-import { scheduleBackupJobs, scheduleLogCleanup } from '#lib/server/jobs/init.ts';
+import { scheduleBackupJobs, scheduleDbMaintenance, scheduleLogCleanup } from '#lib/server/jobs/init.ts';
 import { isValidBackupSchedule } from '#jobs/scheduleUtils.ts';
+import { DB_MAINTENANCE_RETENTION_DAYS } from '#shared/maintenance/types.ts';
 import { maskApiKey } from '#shared/utils/masking.ts';
 
 export const load = () => {
@@ -66,6 +69,10 @@ export const load = () => {
     },
     generalSettings: {
       apply_default_delay_profiles: generalSetting.apply_default_delay_profiles === 1,
+    },
+    dbMaintenance: {
+      settings: dbMaintenanceSettingsQueries.get(),
+      storage: getStorageStats(),
     },
   };
 };
@@ -187,6 +194,35 @@ export const actions: Actions = {
     });
 
     scheduleBackupJobs();
+
+    return { success: true };
+  },
+
+  updateDbMaintenance: async ({ request }: RequestEvent) => {
+    const formData = await request.formData();
+
+    const retentionDays = Number(formData.get('retention_days') || NaN);
+    const enabled = formData.get('enabled') === 'on';
+    const vacuumEnabled = formData.get('vacuum_enabled') === 'on';
+
+    const { min, max } = DB_MAINTENANCE_RETENTION_DAYS;
+    if (!Number.isInteger(retentionDays) || retentionDays < min || retentionDays > max) {
+      return fail(400, { error: `Retention days must be between ${min} and ${max}` });
+    }
+
+    if (!dbMaintenanceSettingsQueries.update({ enabled, retentionDays, vacuumEnabled })) {
+      await logger.error('Failed to update database maintenance settings', {
+        source: 'settings/general',
+      });
+      return fail(500, { error: 'Failed to update settings' });
+    }
+
+    scheduleDbMaintenance();
+
+    await logger.info('Database maintenance settings updated', {
+      source: 'settings/general',
+      meta: { enabled, retentionDays, vacuumEnabled },
+    });
 
     return { success: true };
   },

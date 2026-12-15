@@ -21,6 +21,7 @@ LiveJobType:
     - config-health.snapshot
     - config-health.cleanup
     - history.cleanup
+    - db.maintenance
   description: Job type of the queue row the event describes. Mirrors the server `JOB_TYPES` inventory.
 
 LiveJobStatus:

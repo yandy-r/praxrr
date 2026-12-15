@@ -14,3 +14,4 @@ import './canaryRollout.ts';
 import './configHealthSnapshot.ts';
 import './configHealthCleanup.ts';
 import './historyCleanup.ts';
+import './dbMaintenance.ts';

@@ -1,6 +1,7 @@
 <script lang="ts">
   import LoggingSettings from './components/LoggingSettings.svelte';
   import BackupSettings from './components/BackupSettings.svelte';
+  import DbMaintenanceSettings from './components/DbMaintenanceSettings.svelte';
   import AISettings from './components/AISettings.svelte';
   import TMDBSettings from './components/TMDBSettings.svelte';
   import UISettings from './components/UISettings.svelte';
@@ -8,7 +9,13 @@
   import SetupGuideSettings from './components/SetupGuideSettings.svelte';
   import CollapsibleCard from '#ui/card/CollapsibleCard.svelte';
   import PageTitle from '#ui/meta/PageTitle.svelte';
-  import { SETTINGS_LOGGING, SETTINGS_AI, SETTINGS_TMDB, SETTINGS_BACKUP } from '#shared/disclosure/sectionKeys.ts';
+  import {
+    SETTINGS_LOGGING,
+    SETTINGS_AI,
+    SETTINGS_TMDB,
+    SETTINGS_BACKUP,
+    SETTINGS_DB_MAINTENANCE,
+  } from '#shared/disclosure/sectionKeys.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;
@@ -40,6 +47,15 @@
       sectionKey={SETTINGS_BACKUP}
     >
       <BackupSettings settings={data.backupSettings} />
+    </CollapsibleCard>
+
+    <!-- Database Maintenance -->
+    <CollapsibleCard
+      title="Database Maintenance"
+      description="Nightly cleanup of the app database, with its current size and last result"
+      sectionKey={SETTINGS_DB_MAINTENANCE}
+    >
+      <DbMaintenanceSettings settings={data.dbMaintenance.settings} storage={data.dbMaintenance.storage} />
     </CollapsibleCard>
 
     <!-- Logging Configuration -->
