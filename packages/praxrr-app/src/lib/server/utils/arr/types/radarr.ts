@@ -186,3 +186,21 @@ export interface RadarrRelease {
   magnetUrl: string | null;
   infoHash: string | null;
 }
+
+/**
+ * Import list from /api/v3/importlist (only the fields Praxrr reads)
+ */
+export interface RadarrImportList {
+  id: number;
+  name?: string | null;
+  qualityProfileId: number;
+}
+
+/**
+ * Movie collection from /api/v3/collection (only the fields Praxrr reads)
+ */
+export interface RadarrCollection {
+  id: number;
+  title?: string | null;
+  qualityProfileId: number;
+}

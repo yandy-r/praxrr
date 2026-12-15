@@ -194,3 +194,22 @@ export interface LidarrProfileJoinResult {
   qualityProfileName: string;
   isPraxrrProfile: boolean;
 }
+
+/**
+ * Import list from /api/v1/importlist (only the fields Praxrr reads)
+ */
+export interface LidarrImportList {
+  id: number;
+  name?: string | null;
+  qualityProfileId: number;
+}
+
+/**
+ * Root folder from /api/v1/rootfolder (only the fields Praxrr reads).
+ * Unlike Radarr and Sonarr, a Lidarr root folder carries a default quality profile.
+ */
+export interface LidarrRootFolder {
+  id: number;
+  path?: string | null;
+  defaultQualityProfileId: number;
+}

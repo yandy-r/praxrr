@@ -140,11 +140,15 @@ deletions for ledger-owned entities that are no longer in the expected configura
 
 - A ledger row becomes a prune candidate only when the live entity with the same
   remote id still carries the exact recorded `arr_name` (guards against id reuse).
-- Quality profiles still assigned to media are blocked and listed as
-  **Kept (in use)**. That media lookup runs only while building a reviewed
-  preview or re-materializing it for apply. Drift checks, sync-history
-  capture, MCP previews, and canary previews do not download the library;
-  those quality profiles stay blocked as unverified and are not deleted.
+- Quality profiles still in use are blocked and listed as **Kept (in use)**.
+  The sources are read per Arr type (`sync/ownership/qualityProfileInUse.ts`):
+  movies, import lists and collections on Radarr; series and import lists on
+  Sonarr; artists, import lists and root-folder defaults on Lidarr. If any of
+  these reads fails, every candidate profile is kept as unverified.
+- That lookup runs only while building a reviewed preview or re-materializing
+  it for apply. Drift checks, sync-history capture, MCP previews, and canary
+  previews skip it; those quality profiles stay blocked as unverified and are
+  not deleted.
 - A custom format scored by any surviving live quality profile, or by any
   desired profile, is kept. It is not listed under Kept (in use). A blocked
   or skipped quality-profile delete also keeps the formats that profile scores.

@@ -144,3 +144,12 @@ export interface SonarrEpisodeFile {
   customFormatScore: number;
   qualityCutoffNotMet: boolean;
 }
+
+/**
+ * Import list from /api/v3/importlist (only the fields Praxrr reads)
+ */
+export interface SonarrImportList {
+  id: number;
+  name?: string | null;
+  qualityProfileId: number;
+}

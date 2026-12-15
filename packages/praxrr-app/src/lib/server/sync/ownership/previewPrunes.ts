@@ -31,7 +31,7 @@ interface PreviewPrunePlanInput {
   readonly liveQualityProfiles: readonly PruneLiveEntity[];
 }
 
-/** Only reviewed previews verify candidate QPs against the media library; others fail closed. */
+/** Only reviewed previews verify whether candidate QPs are in use on the Arr instance; others fail closed. */
 export async function planPreviewPrunes(input: PreviewPrunePlanInput): Promise<PrunePlan> {
   const expected = await resolveExpectedArrConfig(input.instanceId, input.instanceType);
 

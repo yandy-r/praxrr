@@ -1,5 +1,6 @@
 import { BaseArrClient } from '../base.ts';
 import type {
+  SonarrImportList,
   SonarrSeries,
   SonarrRelease,
   SonarrEpisode,
@@ -21,6 +22,13 @@ export class SonarrClient extends BaseArrClient {
    */
   getAllSeries(): Promise<SonarrSeries[]> {
     return this.get<SonarrSeries[]>(`/api/${this.apiVersion}/series`);
+  }
+
+  /**
+   * Get all import lists, enabled or not
+   */
+  getImportLists(): Promise<SonarrImportList[]> {
+    return this.get<SonarrImportList[]>(`/api/${this.apiVersion}/importlist`);
   }
 
   /**

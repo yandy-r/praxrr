@@ -44,7 +44,7 @@ interface PlanPrunesInput {
   readonly referencedCustomFormatNames: ReadonlySet<string>;
   readonly liveCustomFormats: readonly PruneLiveEntity[];
   readonly liveQualityProfiles: readonly PruneLiveEntity[];
-  /** Profile ids assigned to media, or null when that could not be verified. */
+  /** Profile ids the Arr instance still uses, or null when that could not be verified. */
   readonly inUseQualityProfileIds: ReadonlySet<number> | null;
 }
 
@@ -56,8 +56,8 @@ export interface PrunePlan {
 
 /** Blocked-prune reason when the in-use check could not run (fail closed). */
 export const IN_USE_UNVERIFIED_REASON = 'Could not verify that the quality profile is unused';
-/** Blocked-prune reason when a quality profile is still assigned to media. */
-export const QP_IN_USE_REASON = 'Quality profile is still assigned to media';
+/** Blocked-prune reason when media, or another Arr setting such as an import list, still uses the profile. */
+export const QP_IN_USE_REASON = 'Quality profile is still used by media or other settings in the Arr instance';
 
 export function planPrunes(input: PlanPrunesInput): PrunePlan {
   const liveCFById = indexById(input.liveCustomFormats);

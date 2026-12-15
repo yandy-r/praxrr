@@ -13,6 +13,8 @@ export type {
   ScoreBreakdownItem,
 } from './types/common.ts';
 export type {
+  RadarrCollection,
+  RadarrImportList,
   RadarrMovie,
   RadarrMovieFile,
   RadarrQualityProfile,
@@ -20,10 +22,18 @@ export type {
   RadarrRelease,
   RadarrTag,
 } from './types/radarr.ts';
-export type { SonarrEpisode, SonarrEpisodeFile, SonarrRelease, SonarrSeason, SonarrSeries } from './types/sonarr.ts';
+export type {
+  SonarrEpisode,
+  SonarrEpisodeFile,
+  SonarrImportList,
+  SonarrRelease,
+  SonarrSeason,
+  SonarrSeries,
+} from './types/sonarr.ts';
 export type {
   LidarrAlbum,
   LidarrArtist,
+  LidarrImportList,
   LidarrMetadataProfile,
   LidarrMetadataProfileCreatePayload,
   LidarrMetadataProfileGetResponse,
@@ -37,6 +47,7 @@ export type {
   LidarrProfileReleaseStatusItem,
   LidarrProfileSecondaryAlbumTypeItem,
   LidarrRelease,
+  LidarrRootFolder,
 } from './types/lidarr.ts';
 export type {
   LidarrLibraryItem,

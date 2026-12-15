@@ -1,7 +1,6 @@
 import { assertEquals, assertRejects } from '@std/assert';
 import { HttpError } from '#http/types.ts';
 import type { BaseArrClient } from '#utils/arr/base.ts';
-import type { RadarrMovie, SonarrSeries, LidarrArtist } from '#utils/arr/types.ts';
 import { RadarrClient } from '#utils/arr/clients/radarr.ts';
 import { SonarrClient } from '#utils/arr/clients/sonarr.ts';
 import { LidarrClient } from '#utils/arr/clients/lidarr.ts';
@@ -532,41 +531,74 @@ Deno.test('executePrunes: a fresh GET 404 drops ownership without issuing DELETE
   }
 });
 
-Deno.test('loadInUseQualityProfileIds: radarr collects movie profile ids', async () => {
-  const client = new RadarrClient('http://localhost:7878', 'key');
-  // Only the profile-id field matters here; the rest of the media shape is stubbed away.
-  client.getMovies = () =>
-    Promise.resolve([
-      { qualityProfileId: 5 },
-      { qualityProfileId: 5 },
-      { qualityProfileId: 0 },
-    ] as unknown as RadarrMovie[]);
-  assertEquals(await loadInUseQualityProfileIds(client, 'radarr'), new Set([5]));
-});
+/** Serve GETs from a path -> payload map; an unlisted path or an Error payload rejects. */
+function withRoutes<T extends BaseArrClient>(client: T, routes: Record<string, unknown>): T {
+  return Object.assign(client, {
+    get: (path: string) => {
+      const payload = routes[path];
+      if (payload === undefined) return Promise.reject(new Error(`unexpected GET ${path}`));
+      return payload instanceof Error ? Promise.reject(payload) : Promise.resolve(payload);
+    },
+  });
+}
 
-Deno.test('loadInUseQualityProfileIds: sonarr collects series profile ids', async () => {
-  const client = new SonarrClient('http://localhost:8989', 'key');
-  client.getAllSeries = () =>
-    Promise.resolve([{ qualityProfileId: 3 }, { qualityProfileId: 8 }] as unknown as SonarrSeries[]);
-  assertEquals(await loadInUseQualityProfileIds(client, 'sonarr'), new Set([3, 8]));
-});
+/** Every GET the in-use check needs per app; each returns no references unless overridden. */
+const IN_USE_APPS = {
+  radarr: {
+    client: () => new RadarrClient('http://localhost:7878', 'key'),
+    sources: {
+      '/api/v3/movie': 'qualityProfileId',
+      '/api/v3/importlist': 'qualityProfileId',
+      '/api/v3/collection': 'qualityProfileId',
+    },
+  },
+  sonarr: {
+    client: () => new SonarrClient('http://localhost:8989', 'key'),
+    sources: {
+      '/api/v3/series': 'qualityProfileId',
+      '/api/v3/importlist': 'qualityProfileId',
+    },
+  },
+  lidarr: {
+    client: () => new LidarrClient('http://localhost:8686', 'key'),
+    sources: {
+      '/api/v1/artist': 'qualityProfileId',
+      '/api/v1/importlist': 'qualityProfileId',
+      '/api/v1/rootfolder': 'defaultQualityProfileId',
+    },
+  },
+} as const;
 
-Deno.test('loadInUseQualityProfileIds: lidarr collects artist profile ids', async () => {
-  const client = new LidarrClient('http://localhost:8686', 'key');
-  client.getArtists = () => Promise.resolve([{ qualityProfileId: 2 }] as unknown as LidarrArtist[]);
-  assertEquals(await loadInUseQualityProfileIds(client, 'lidarr'), new Set([2]));
-});
+for (const [arrType, app] of Object.entries(IN_USE_APPS)) {
+  const load = (overrides: Record<string, unknown>) => {
+    const empty = Object.fromEntries(Object.keys(app.sources).map((path) => [path, []]));
+    return loadInUseQualityProfileIds(withRoutes(app.client(), { ...empty, ...overrides }), arrType);
+  };
+
+  Deno.test(`loadInUseQualityProfileIds: ${arrType} with no references returns an empty set`, async () => {
+    assertEquals(await load({}), new Set());
+  });
+
+  for (const [path, field] of Object.entries(app.sources)) {
+    Deno.test(`loadInUseQualityProfileIds: ${arrType} collects ids referenced only by ${path}`, async () => {
+      // 0 means "no profile" and repeats collapse.
+      assertEquals(await load({ [path]: [{ [field]: 5 }, { [field]: 5 }, { [field]: 0 }] }), new Set([5]));
+    });
+
+    Deno.test(`loadInUseQualityProfileIds: ${arrType} fails closed when ${path} cannot be read`, async () => {
+      assertEquals(await load({ [path]: new Error('boom') }), null);
+    });
+
+    Deno.test(`loadInUseQualityProfileIds: ${arrType} fails closed when ${path} omits ${field}`, async () => {
+      assertEquals(await load({ [path]: [{ [field]: 5 }, { id: 1 }] }), null);
+    });
+  }
+}
 
 Deno.test('loadInUseQualityProfileIds: a wrong concrete client or unknown type returns null', async () => {
-  const sonarrOnly = new SonarrClient('http://localhost:8989', 'key');
-  sonarrOnly.getAllSeries = () => Promise.resolve([{ qualityProfileId: 3 }] as unknown as SonarrSeries[]);
+  const sonarrOnly = withRoutes(IN_USE_APPS.sonarr.client(), { '/api/v3/series': [], '/api/v3/importlist': [] });
   assertEquals(await loadInUseQualityProfileIds(sonarrOnly, 'radarr'), null);
+  assertEquals(await loadInUseQualityProfileIds(sonarrOnly, 'lidarr'), null);
   assertEquals(await loadInUseQualityProfileIds(sonarrOnly, 'chaptarr'), null);
   assertEquals(await loadInUseQualityProfileIds(sonarrOnly, 'unknown'), null);
-});
-
-Deno.test('loadInUseQualityProfileIds: any fetch error returns null', async () => {
-  const failing = new RadarrClient('http://localhost:7878', 'key');
-  failing.getMovies = () => Promise.reject(new Error('boom'));
-  assertEquals(await loadInUseQualityProfileIds(failing, 'radarr'), null);
 });
