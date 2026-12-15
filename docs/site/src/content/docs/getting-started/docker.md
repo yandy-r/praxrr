@@ -239,6 +239,6 @@ startup. Useful in CI or after rotating API keys.
 
 ## Next steps
 
-- [Installation](./installation/) — binary and source paths
-- [Configuration](../guides/configuration/) — full environment reference
-- [Connecting Arr Instances](../guides/connecting-arr-instances/) — URL modes
+- [Installation](/getting-started/installation/) — binary and source paths
+- [Configuration](/guides/configuration/) — full environment reference
+- [Connecting Arr Instances](/guides/connecting-arr-instances/) — URL modes

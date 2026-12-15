@@ -99,7 +99,7 @@ The counters (`praxrr_job_runs_total`, `praxrr_sync_runs_total`,
 tables is pruned daily to a configurable age and row cap: sync history through
 its Sync History settings, and job run and notification history through the
 `history.cleanup` job (see
-[History retention](./configuration/#history-retention)). The counters drop
+[History retention](/guides/configuration/#history-retention)). The counters drop
 when pruning deletes old rows. A prune looks like a counter
 reset: query them with `rate()` or `increase()` (Prometheus handles resets),
 and avoid alerting on raw counter decreases. Values reflect only the rows still

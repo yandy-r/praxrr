@@ -93,11 +93,11 @@ release.
 
 1. Open the instance → **Sync** to choose profiles and triggers.
 2. Run **Preview** before the first full sync.
-3. See [Syncing Profiles](./syncing-profiles/) for trigger modes and conflict
+3. See [Syncing Profiles](/guides/syncing-profiles/) for trigger modes and conflict
    handling.
 
 ## Next steps
 
-- [Quick Start](../getting-started/quick-start/) — end-to-end first sync
-- [Configuration](./configuration/) — credential and env reference
-- [Troubleshooting](./troubleshooting/) — connection failures
+- [Quick Start](/getting-started/quick-start/) — end-to-end first sync
+- [Configuration](/guides/configuration/) — credential and env reference
+- [Troubleshooting](/guides/troubleshooting/) — connection failures

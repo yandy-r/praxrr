@@ -816,7 +816,7 @@ Every PCD repository contains a `pcd.json` manifest at the root. For the Schema 
 ```
 
 The manifest declares the PCD's identity, supported arr types, and the minimum Praxrr version
-required for compatibility. See [`docs/manifest.md`](manifest.md) for the full specification,
+required for compatibility. See [`docs/manifest.md`](/schema/manifest/) for the full specification,
 including required fields, validation rules, and versioning guidelines.
 
 ---
@@ -2153,7 +2153,7 @@ graph TD
 ```
 
 Dependencies would be declared in `pcd.json` and resolved at recompose time. The manifest would gain
-a `dependencies` field (see [`docs/manifest.md`](manifest.md) for the full specification):
+a `dependencies` field (see [`docs/manifest.md`](/schema/manifest/) for the full specification):
 
 ```json
 {
@@ -2193,9 +2193,9 @@ This will be built when the need justifies the complexity.
 
 | Document                                | Description                                      |
 | --------------------------------------- | ------------------------------------------------ |
-| [`docs/manifest.md`](manifest.md)       | Full `pcd.json` specification with all fields    |
-| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Contribution process and discussion requirements |
-| [`CHANGELOG.md`](../CHANGELOG.md)       | Version history and schema change documentation  |
-| [`README.md`](../README.md)             | Project overview and quick start                 |
+| [`docs/manifest.md`](/schema/manifest/)       | Full `pcd.json` specification with all fields    |
+| [`CONTRIBUTING.md`](https://github.com/yandy-r/praxrr-schema/blob/main/CONTRIBUTING.md) | Contribution process and discussion requirements |
+| [`CHANGELOG.md`](https://github.com/yandy-r/praxrr-schema/blob/main/CHANGELOG.md)       | Version history and schema change documentation  |
+| [`README.md`](https://github.com/yandy-r/praxrr-schema/blob/main/README.md)             | Project overview and quick start                 |
 
 ---

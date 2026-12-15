@@ -172,7 +172,7 @@ have their own retention settings in the app.
 | `METRICS_ENABLED` | `false` | Expose `/api/v1/metrics` (Prometheus text format). |
 
 Accepts `1`, `true`, `yes`, or `on`. When disabled, `/api/v1/metrics`
-returns 404. See [Metrics](./metrics/).
+returns 404. See [Metrics](/guides/metrics/).
 
 ## Startup behavior
 
@@ -418,10 +418,10 @@ RADARR_INSTANCE_EXTERNAL_URL_1=https://radarr.example.com
 ```
 
 Equivalent indexed variables exist for Sonarr and Lidarr. See
-[Connecting Arr Instances](./connecting-arr-instances/).
+[Connecting Arr Instances](/guides/connecting-arr-instances/).
 
 ## Next steps
 
-- [Docker](../getting-started/docker/) — compose examples
-- [Syncing Profiles](./syncing-profiles/) — triggers and preview
-- [Troubleshooting](./troubleshooting/) — misconfiguration symptoms
+- [Docker](/getting-started/docker/) — compose examples
+- [Syncing Profiles](/guides/syncing-profiles/) — triggers and preview
+- [Troubleshooting](/guides/troubleshooting/) — misconfiguration symptoms

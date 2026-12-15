@@ -86,7 +86,7 @@ Before downgrading below that migration, run `DELETE FROM sessions`. Older build
 ## OIDC sign-in
 
 `AUTH=oidc` refuses a new sign-in unless an allowlist is set or `OIDC_ALLOW_ALL_USERS` is
-enabled. See [Configuration](./configuration/). The first OIDC boot on this behavior, and
+enabled. See [Configuration](/guides/configuration/). The first OIDC boot on this behavior, and
 any later change to the effective allowlist, signs out OIDC sessions. API tokens are
 separate; review them in **Settings → Security** before upgrading.
 
@@ -136,6 +136,6 @@ If an upgrade fails:
 
 ## Next steps
 
-- [Configuration](./configuration/) — environment reference
-- [Troubleshooting](./troubleshooting/) — post-upgrade errors
+- [Configuration](/guides/configuration/) — environment reference
+- [Troubleshooting](/guides/troubleshooting/) — post-upgrade errors
 - [Architecture Overview](/app/architecture/) — startup sequence detail

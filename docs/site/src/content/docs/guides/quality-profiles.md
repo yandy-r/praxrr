@@ -84,6 +84,6 @@ local adjustments.
 
 ## Next steps
 
-- [Custom Formats](./custom-formats/) — define formats referenced in scoring
-- [Syncing Profiles](./syncing-profiles/) — preview and conflict handling
-- [Upgrading](./upgrading/) — schema migration notes
+- [Custom Formats](/guides/custom-formats/) — define formats referenced in scoring
+- [Syncing Profiles](/guides/syncing-profiles/) — preview and conflict handling
+- [Upgrading](/guides/upgrading/) — schema migration notes

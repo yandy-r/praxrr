@@ -8,21 +8,21 @@ configuration database, connect Arr instances, and sync quality profiles.
 
 ## Install and Run
 
-- [Feature Tour](./tour/) — a visual walkthrough of what Praxrr does
-- [Installation](./installation/) — Docker, binary, and from-source setup
-- [Quick Start](./quick-start/) — link a PCD, bridge Arr, and sync end-to-end
-- [Docker](./docker/) — compose files, volumes, networking, parser opt-in
+- [Feature Tour](/getting-started/tour/) — a visual walkthrough of what Praxrr does
+- [Installation](/getting-started/installation/) — Docker, binary, and from-source setup
+- [Quick Start](/getting-started/quick-start/) — link a PCD, bridge Arr, and sync end-to-end
+- [Docker](/getting-started/docker/) — compose files, volumes, networking, parser opt-in
 
 ## Guides
 
-- [Configuration](../guides/configuration/) — environment variables and auth modes
-- [Connecting Arr Instances](../guides/connecting-arr-instances/) — URLs, API keys,
+- [Configuration](/guides/configuration/) — environment variables and auth modes
+- [Connecting Arr Instances](/guides/connecting-arr-instances/) — URLs, API keys,
   external links
-- [Syncing Profiles](../guides/syncing-profiles/) — preview, triggers, user ops
-- [Custom Formats](../guides/custom-formats/) — formats and shared regex entities
-- [Quality Profiles](../guides/quality-profiles/) — qualities and scoring
-- [Upgrading](../guides/upgrading/) — release channels and migrations
-- [Troubleshooting](../guides/troubleshooting/) — common errors
+- [Syncing Profiles](/guides/syncing-profiles/) — preview, triggers, user ops
+- [Custom Formats](/guides/custom-formats/) — formats and shared regex entities
+- [Quality Profiles](/guides/quality-profiles/) — qualities and scoring
+- [Upgrading](/guides/upgrading/) — release channels and migrations
+- [Troubleshooting](/guides/troubleshooting/) — common errors
 
 ## Contributor Docs
 

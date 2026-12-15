@@ -78,6 +78,6 @@ When the PCD repository publishes CF changes:
 
 ## Next steps
 
-- [Quality Profiles](./quality-profiles/) — assign CF scores to profiles
-- [Syncing Profiles](./syncing-profiles/) — preview and triggers
+- [Quality Profiles](/guides/quality-profiles/) — assign CF scores to profiles
+- [Syncing Profiles](/guides/syncing-profiles/) — preview and triggers
 - [PCD Schema Overview](/schema/) — portable entity model

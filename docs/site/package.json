@@ -5,16 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "npm run sync:external-docs && astro dev --root .",
-    "build": "npm run sync:external-docs && node scripts/build-versions.mjs",
+    "build": "npm run sync:external-docs && npm run check:links && node scripts/build-versions.mjs",
     "preview": "astro preview --root .",
-    "sync:external-docs": "node scripts/import-external-docs.mjs"
+    "sync:external-docs": "node scripts/import-external-docs.mjs",
+    "check:links": "node scripts/check-links.mjs"
   },
   "dependencies": {
-    "astro-mermaid": "^2.2.2",
+    "@astrojs/markdown-satteri": "^0.4.7",
     "@astrojs/starlight": "^0.43.2",
     "@astrojs/svelte": "^9.1.6",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
+    "astro-mermaid": "^2.2.2",
+    "satteri": "^0.10.5",
     "starlight-openapi": "^0.27.2",
     "svelte": "^5.60.2",
     "tailwindcss": "^4.1.13"
