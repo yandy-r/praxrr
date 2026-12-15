@@ -1,6 +1,5 @@
 <script lang="ts">
   import { Binoculars } from 'lucide-svelte';
-  import { createEventDispatcher } from 'svelte';
   import ActionButton from '#ui/actions/ActionButton.svelte';
   import Dropdown from '#ui/dropdown/Dropdown.svelte';
   import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
@@ -8,11 +7,8 @@
 
   export let options: { key: string; label: string; enabled: boolean }[] = [];
 
-  const dispatch = createEventDispatcher<{ change: { key: string; enabled: boolean }[] }>();
-
   function toggleOption(key: string) {
     options = options.map((opt) => (opt.key === key ? { ...opt, enabled: !opt.enabled } : opt));
-    dispatch('change', options);
   }
 
   $: enabledCount = options.filter((o) => o.enabled).length;
