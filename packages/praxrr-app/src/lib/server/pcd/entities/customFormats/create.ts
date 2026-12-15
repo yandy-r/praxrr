@@ -58,7 +58,6 @@ export async function create(options: CreateCustomFormatOptions) {
   // 2. Insert tags (create if not exist, then link) as a separate op
   const tagQueries = [];
   for (const tagName of uniqueTags) {
-    // Insert tag if not exists
     const insertTag = db
       .insertInto('tags')
       .values({ name: tagName })
@@ -76,7 +75,6 @@ export async function create(options: CreateCustomFormatOptions) {
     tagQueries.push(linkTag);
   }
 
-  // Write the general create operation
   const createResult = await writeOperation({
     databaseId,
     layer,

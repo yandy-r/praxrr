@@ -58,7 +58,6 @@ export async function createTest(options: CreateTestOptions) {
     query: {} as never,
   };
 
-  // Write the operation
   const result = await writeOperation({
     databaseId,
     layer,

@@ -43,7 +43,6 @@
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export let form: any = undefined;
 
-  // Initialize dirty tracking on mount
   onMount(() => {
     if (mode === 'edit' && instance) {
       initEdit({
@@ -72,7 +71,6 @@
     return () => clear();
   });
 
-  // Read current values from dirty store
   $: name = ($current.name ?? '') as string;
   $: type = ($current.type ?? '') as string;
   $: url = ($current.url ?? '') as string;
@@ -230,7 +228,6 @@
     await copyApiKeyToClipboard(activeRevealedApiKey);
   }
 
-  // Handle form response
   let lastFormId: unknown = null;
   $: if (form && form !== lastFormId) {
     lastFormId = form;

@@ -292,7 +292,7 @@ export async function applyReviewedPreview(
 
     // The aggregate job error string is opaque and may carry raw Arr/exception text, so it is
     // never reclassified by substring nor transported. Surface a typed `executionFailed` reason;
-    // the granular, already-sanitized per-entity `outcomes[].reason` (#232) carry the detail.
+    // the granular, already-sanitized per-entity `outcomes[].reason` carry the detail.
     const failure = buildPreviewFailure('executionFailed', snapshot.arrType);
     previewStore.completeApplyClaim(claim.receipt, { status: PREVIEW_STATUS_FAILED, failure }, dependencies.now());
     await logger.error('Sync preview apply run reported failure', {

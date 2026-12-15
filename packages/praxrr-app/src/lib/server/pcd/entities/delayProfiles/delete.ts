@@ -22,7 +22,6 @@ export async function remove(options: DeleteDelayProfileOptions) {
   const { databaseId, cache, layer, current } = options;
   const db = cache.kb;
 
-  // Delete the delay profile with value guards
   let deleteProfile = db
     .deleteFrom('delay_profiles')
     // Value guard - ensure this is the profile we expect

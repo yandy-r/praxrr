@@ -38,7 +38,6 @@ class LogSettingsManager {
    */
   get(): LogSettings {
     if (!this.initialized || !this.settings) {
-      // Return defaults if not initialized
       return {
         id: 1,
         retention_days: 30,

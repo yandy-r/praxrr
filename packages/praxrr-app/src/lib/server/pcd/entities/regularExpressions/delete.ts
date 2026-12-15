@@ -150,7 +150,6 @@ export async function remove(options: DeleteRegularExpressionOptions) {
   // 5. Delete the regular expression with value guards
   queries.push(deleteRegex);
 
-  // Write the operation
   const result = await writeOperation({
     databaseId,
     layer,

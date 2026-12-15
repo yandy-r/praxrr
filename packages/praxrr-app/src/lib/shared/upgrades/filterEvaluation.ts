@@ -26,7 +26,6 @@ export function evaluateRule(item: Record<string, unknown>, rule: FilterRule): b
   const fieldValue = item[rule.field];
   const ruleValue = rule.value;
 
-  // Handle null/undefined field values
   if (fieldValue === null || fieldValue === undefined) {
     // For 'is_not' or negation operators, null means "not equal" so return true
     if (['is_not', 'neq', 'not_contains'].includes(rule.operator)) {
@@ -77,7 +76,6 @@ export function evaluateRule(item: Record<string, unknown>, rule: FilterRule): b
 
     // Ordinal operators (for fields like minimum_availability)
     case 'gte': {
-      // Check if this is an ordinal field
       if (rule.field === 'minimum_availability') {
         const fieldOrdinal = availabilityOrder[fieldValue as string] ?? -1;
         const ruleOrdinal = availabilityOrder[ruleValue as string] ?? -1;

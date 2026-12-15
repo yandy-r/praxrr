@@ -11,7 +11,6 @@ import type { Tag, RegularExpressionWithTags } from '#shared/pcd/display.ts';
 export async function list(cache: PCDCache): Promise<RegularExpressionWithTags[]> {
   const db = cache.kb;
 
-  // Get all regular expressions
   const expressions = await db
     .selectFrom('regular_expressions')
     .select(['id', 'name', 'pattern', 'regex101_id', 'description', 'created_at', 'updated_at'])
@@ -22,7 +21,6 @@ export async function list(cache: PCDCache): Promise<RegularExpressionWithTags[]
 
   const expressionNames = expressions.map((e) => e.name);
 
-  // Get all tags for all expressions
   const allTags = await db
     .selectFrom('regular_expression_tags as ret')
     .innerJoin('tags as t', 't.name', 'ret.tag_name')
@@ -32,7 +30,6 @@ export async function list(cache: PCDCache): Promise<RegularExpressionWithTags[]
     .orderBy('t.name')
     .execute();
 
-  // Build tags map
   const tagsMap = new Map<string, Tag[]>();
   for (const tag of allTags) {
     if (!tagsMap.has(tag.regular_expression_name)) {
@@ -44,7 +41,6 @@ export async function list(cache: PCDCache): Promise<RegularExpressionWithTags[]
     });
   }
 
-  // Build the final result
   return expressions.map((expression) => ({
     ...expression,
     tags: tagsMap.get(expression.name) || [],
@@ -57,7 +53,6 @@ export async function list(cache: PCDCache): Promise<RegularExpressionWithTags[]
 export async function get(cache: PCDCache, id: number): Promise<RegularExpressionWithTags | null> {
   const db = cache.kb;
 
-  // Get the regular expression
   const regex = await db
     .selectFrom('regular_expressions')
     .select(['id', 'name', 'pattern', 'regex101_id', 'description', 'created_at', 'updated_at'])
@@ -68,7 +63,6 @@ export async function get(cache: PCDCache, id: number): Promise<RegularExpressio
     return null;
   }
 
-  // Get tags for this regular expression
   const tags = await db
     .selectFrom('regular_expression_tags as ret')
     .innerJoin('tags as t', 't.name', 'ret.tag_name')

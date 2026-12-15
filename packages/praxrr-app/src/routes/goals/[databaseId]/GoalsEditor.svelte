@@ -44,7 +44,7 @@
   let loadingPreview = false;
   let binding: GoalBinding | null = null;
   // Latest apply-journal outcome for the target — surfaces a failed/pending apply (even one that never
-  // wrote a binding) and drives the recovery affordance (#236).
+  // wrote a binding) and drives the recovery affordance.
   let applyStatus: GoalApplyStatus | null = null;
   let applying = false;
   let reconciling = false;
@@ -58,9 +58,9 @@
 
   $: changeCount = preview?.configDiff[0]?.changes.length ?? 0;
   $: bindingStale = binding !== null && binding.engineVersion !== engineVersion;
-  // A failed/pending apply needs recovery — offer the deterministic reconcile action (#236).
+  // A failed/pending apply needs recovery — offer the deterministic reconcile action.
   $: needsRecovery = applyStatus !== null && applyStatus.status !== 'succeeded';
-  // Only profiles the selected Arr app can apply to (no sibling fallback) are offered as targets (#222).
+  // Only profiles the selected Arr app can apply to (no sibling fallback) are offered as targets.
   $: compatibleProfiles = data.qualityProfiles.filter((profile) => profile.compatibleArrTypes.includes(arrType));
 
   function onDatabaseChange(event: Event): void {
@@ -133,7 +133,7 @@
     if (requestId !== bindingRequestId) return;
     binding = body.binding;
     // The binding response carries the latest apply outcome even when `binding` is null, so a failed
-    // first apply with no binding row still surfaces its recovery badge (#236).
+    // first apply with no binding row still surfaces its recovery badge.
     applyStatus = body.applyStatus ?? null;
     // Restore the governed profile's goal so the sliders/preset reflect what's applied. Skip when the
     // binding was produced by a different engine version (weights may not map cleanly — prompt re-apply).
@@ -220,7 +220,7 @@
     }
   }
 
-  /** Recover a failed or pending apply by re-driving the recorded intent idempotently (#236). */
+  /** Recover a failed or pending apply by re-driving the recorded intent idempotently. */
   async function reconcile(): Promise<void> {
     if (!profileName || reconciling) return;
     const target = profileName;

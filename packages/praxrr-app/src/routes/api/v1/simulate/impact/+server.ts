@@ -194,7 +194,7 @@ export const POST: RequestHandler = async ({ request }) => {
   }
 
   // Precompute parse + patterns once against the current cache (conditions are
-  // invariant across the sandbox in Phase-2, so both passes share them).
+  // invariant across the sandbox, so both passes share them).
   const formats = await getAllConditionsForEvaluation(currentCache);
   const parseResults = parserAvailable
     ? await parseWithCacheBatch(releases.map((release) => ({ title: release.title, type: release.type })))

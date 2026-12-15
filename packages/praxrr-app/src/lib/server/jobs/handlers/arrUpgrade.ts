@@ -96,7 +96,6 @@ const upgradeRunHandler: JobHandler = async (job) => {
       upgradeConfigsQueries.incrementFilterIndex(config.arrInstanceId);
     }
 
-    // Update last run timestamp
     upgradeConfigsQueries.updateLastRun(config.arrInstanceId);
 
     const nextRunAt = calculateNextRunFromMinutes(new Date().toISOString(), config.schedule);

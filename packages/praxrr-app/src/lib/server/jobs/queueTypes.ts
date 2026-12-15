@@ -77,7 +77,7 @@ export interface TrashGuideSyncJobPayload {
    * per-run identity therefore remains `job_run_history.id`, which the token narrows to but never replaces.
    */
   runToken?: string;
-  /** Durable source-identity snapshot so a since-deleted/disabled source stays identifiable (#238). */
+  /** Durable source-identity snapshot so a since-deleted/disabled source stays identifiable. */
   sourceName?: string;
   sourceArrType?: TrashGuideSupportedArrType;
 }

@@ -46,7 +46,6 @@
     const evaluation = evaluations[releaseId];
     if (!evaluation || !evaluation.cfMatches || !selectedProfileId) return [];
 
-    // Convert profile ID to name for lookup
     const profile = qualityProfiles.find((p) => p.id === selectedProfileId);
     if (!profile) return [];
 

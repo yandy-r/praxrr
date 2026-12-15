@@ -77,7 +77,6 @@ async function createQualityDefinitions(
   ensureUniqueEntries(input.entries);
   await ensureMappedEntries(cache, qualityDefinitionsType, input.entries);
 
-  // Check if name already exists
   const existing = await findNameConflict(cache, `${storageType}_quality_definitions`, input.name);
 
   if (existing) {

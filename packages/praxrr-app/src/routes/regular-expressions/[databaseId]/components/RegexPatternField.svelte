@@ -33,10 +33,8 @@
   let error: string | null = null;
   let lastFetchedId: string | null = null;
 
-  // Build regex101 URL
   $: regex101Url = regex101Id ? `https://regex101.com/r/${regex101Id}` : '';
 
-  // Fetch unit tests when regex101Id changes
   $: if (regex101Id && regex101Id !== lastFetchedId) {
     fetchUnitTests(regex101Id);
   } else if (!regex101Id) {

@@ -98,12 +98,10 @@ export abstract class MediaManagementQualityWriteSyncer extends MediaManagementP
       }
     }
 
-    // Update ARR definitions with PCD values
     let updatedCount = 0;
     const missingMappingEntries: string[] = [];
     const missingDefinitionEntries: string[] = [];
     for (const entry of qualityDefsConfig.entries) {
-      // Get the API name for this quality
       const apiName = apiMappings.get(entry.quality_name.toLowerCase());
       if (!apiName) {
         missingMappingEntries.push(entry.quality_name);
@@ -119,7 +117,6 @@ export abstract class MediaManagementQualityWriteSyncer extends MediaManagementP
         continue;
       }
 
-      // Find matching ARR definition
       const arrDef = arrDefMap.get(apiName.toLowerCase());
       if (!arrDef) {
         missingDefinitionEntries.push(entry.quality_name);

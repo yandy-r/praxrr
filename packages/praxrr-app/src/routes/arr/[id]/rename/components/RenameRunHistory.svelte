@@ -22,11 +22,9 @@
 
   export let runs: RenameJobLog[] = [];
 
-  // Filter state
   let dateFilter: 'all' | 'today' | 'yesterday' | 'week' | 'month' = 'all';
   let statusFilter: 'all' | 'success' | 'partial' | 'failed' | 'skipped' = 'all';
 
-  // Filter runs based on all criteria
   $: filteredRuns = filterRuns(runs, $debouncedQuery, dateFilter, statusFilter);
 
   function filterRuns(
@@ -83,7 +81,6 @@
     return result;
   }
 
-  // Check if any filters are active
   $: hasActiveFilters = dateFilter !== 'all' || statusFilter !== 'all';
 
   let expandedIds: Set<string> = new Set();

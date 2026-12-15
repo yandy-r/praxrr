@@ -9,7 +9,7 @@
  * matched-but-zero custom format's score change (0 -> N) actually move the total.
  *
  * Conditions are read once by the caller (they are invariant across the current
- * and sandbox caches in Phase-2, which only changes scores/thresholds) and
+ * and sandbox caches, which only change scores/thresholds) and
  * passed in via {@link SimulateScoreContext.formats}. Scores and thresholds are
  * read per-cache via {@link scoring}. PCD profiles only — TRaSH resolution lives
  * in the score route.
@@ -37,7 +37,7 @@ export interface SimulateScoreContext {
   parseResults: Map<string, ParseResult | null>;
   /** Pattern-match results keyed by release title, then pattern. */
   patternMatches: Map<string, Map<string, boolean>> | null;
-  /** All PCD custom formats with conditions (cache-invariant in Phase-2). */
+  /** All PCD custom formats with conditions (cache-invariant). */
   formats: CustomFormatWithConditions[];
 }
 
@@ -53,7 +53,7 @@ interface SimulatedProfileScore {
 interface SimulateReleaseScoreResult {
   id?: string;
   title: string;
-  /** Parsed release info (source-inferred for anime); invariant across caches in Phase-2. */
+  /** Parsed release info (source-inferred for anime); invariant across caches. */
   parsed: ReturnType<typeof getParsedInfo> | null;
   profiles: SimulatedProfileScore[];
 }

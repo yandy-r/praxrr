@@ -95,7 +95,6 @@ export async function getCachedRepoInfo(repositoryUrl: string, pat?: string | nu
   const { owner, repo } = parsed;
   const cacheKey = `repo:${owner}/${repo}`;
 
-  // Check cache
   const cached = githubCacheQueries.get(cacheKey);
   if (cached) {
     return JSON.parse(cached.data) as RepoInfo;
@@ -106,7 +105,6 @@ export async function getCachedRepoInfo(repositoryUrl: string, pat?: string | nu
     meta: { cacheKey },
   });
 
-  // Fetch from API
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}`;
   const headers = getHeaders(pat);
 
@@ -194,7 +192,6 @@ export async function getCachedAvatar(owner: string, fetchFn: FetchFn = globalTh
   const cached = githubCacheQueries.getStale(cacheKey);
 
   if (cached) {
-    // Check if data is expired
     const isExpired = githubCacheQueries.isExpired(cacheKey);
 
     if (isExpired) {
@@ -230,7 +227,6 @@ export async function getCachedReleases(
 ): Promise<GitHubRelease[]> {
   const cacheKey = `releases:${owner}/${repo}`;
 
-  // Check cache
   const cached = githubCacheQueries.get(cacheKey);
   if (cached) {
     return JSON.parse(cached.data) as GitHubRelease[];
@@ -241,7 +237,6 @@ export async function getCachedReleases(
     meta: { owner, repo },
   });
 
-  // Fetch from API
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}/releases`;
   const headers = getHeaders();
 

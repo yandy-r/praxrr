@@ -188,7 +188,6 @@ export function validateNamingFormat(format: string, arrType: 'radarr' | 'sonarr
     return { valid: true, errors };
   }
 
-  // Check balanced braces
   let depth = 0;
   for (const ch of format) {
     if (ch === '{') depth++;
@@ -206,7 +205,6 @@ export function validateNamingFormat(format: string, arrType: 'radarr' | 'sonarr
     return { valid: false, errors };
   }
 
-  // Extract tokens and validate each one
   const validNames = getValidTokenNames(arrType);
   const tokenRegex = /\{[-[( ._]*([A-Za-z][A-Za-z0-9 :+-]*)[-\]) ._]*\}/g;
   let match;

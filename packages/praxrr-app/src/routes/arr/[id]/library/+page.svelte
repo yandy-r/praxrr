@@ -192,7 +192,6 @@
       libraryCache.invalidate(instanceId);
     }
 
-    // Fetch from API
     try {
       if (force) {
         await fetch(`${requestUrl}`, { method: 'DELETE' });
@@ -257,7 +256,6 @@
 
     refreshing = true;
     libraryCache.invalidate(instanceId);
-    // Clear episode cache on refresh too
     if (isSonarr) {
       episodeCache = new Map();
       episodeLoadingSet = new Set();

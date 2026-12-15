@@ -41,7 +41,6 @@
     },
   ];
 
-  // Filter out seasons with no episodes
   $: visibleSeasons = seasons.filter((s) => s.totalEpisodeCount > 0).sort((a, b) => a.seasonNumber - b.seasonNumber);
 </script>
 

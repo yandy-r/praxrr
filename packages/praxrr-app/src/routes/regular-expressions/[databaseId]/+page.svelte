@@ -118,7 +118,6 @@
 
   let searchOptions = loadSearchOptions();
 
-  // Save to localStorage when options change
   $: if (browser) {
     const enabledMap = searchOptions.map((opt) => [opt.key, opt.enabled] as [string, boolean]);
     localStorage.setItem(SEARCH_FILTER_STORAGE_KEY, JSON.stringify(enabledMap));
@@ -169,7 +168,6 @@
     });
   }
 
-  // Map databases to tabs
   $: tabs = data.databases.map((db) => ({
     label: db.name,
     href: `/regular-expressions/${db.id}`,

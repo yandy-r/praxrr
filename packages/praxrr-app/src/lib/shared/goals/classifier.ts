@@ -83,7 +83,7 @@ export const CATEGORY_RULES: readonly ClassifierRule[] = [
     matchName: ['tier'],
   },
   { ruleId: 'rule.remux', category: 'remux', matchTags: [], matchName: ['remux'] },
-  // Lidarr-only audio matchers (#222), grounded in QUALITIES.lidarr + the real Lidarr CFs (FLAC/AAC/
+  // Lidarr-only audio matchers, grounded in QUALITIES.lidarr + the real Lidarr CFs (FLAC/AAC/
   // Opus). They run before the shared audio rules so Lidarr classification uses audio-domain tokens;
   // `arrScope: 'lidarr'` keeps radarr/sonarr rule evaluation byte-identical.
   {
@@ -136,7 +136,7 @@ export const CATEGORY_RULES: readonly ClassifierRule[] = [
 export const FALLBACK_RULE_ID = 'rule.fallback.no-match';
 
 /**
- * Distinguishes a CF dropped by the Lidarr video-only exclusion filter (#222) from one that simply
+ * Distinguishes a CF dropped by the Lidarr video-only exclusion filter from one that simply
  * matched no rule. The engine maps this ruleId to the user-facing `excluded.video-only-on-lidarr`
  * reason so the UI can explain the skip instead of showing it as a coverage gap.
  */

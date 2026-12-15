@@ -194,7 +194,6 @@ export abstract class PCDCacheBase {
         this.db!.exec('RELEASE SAVEPOINT validation_check');
       }
     } catch (error) {
-      // Parse the error to provide a helpful message
       const errorStr = String(error);
 
       // Common SQLite constraint errors

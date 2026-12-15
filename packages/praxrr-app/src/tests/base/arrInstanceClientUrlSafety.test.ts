@@ -3,7 +3,7 @@ import { arrInstanceCredentialsQueries } from '#db/queries/arrInstanceCredential
 import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
 
 /**
- * Task 1.5 (W1): getArrInstanceClient() must call assertSafeArrUrl(url) before
+ * getArrInstanceClient() must call assertSafeArrUrl(url) before
  * any credential resolution — this is the single choke point that guards
  * every existing Arr-fetch path (sync preview, arr/library, releases,
  * upgrades) against SSRF via cloud-metadata / link-local URLs.

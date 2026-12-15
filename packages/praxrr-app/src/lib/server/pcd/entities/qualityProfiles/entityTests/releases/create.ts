@@ -115,7 +115,6 @@ export async function createReleases(options: CreateReleasesOptions) {
     .executeTakeFirst();
   const entityTitle = entityRow?.title ?? `${entityType}:${entityTmdbId}`;
 
-  // Check for existing releases for this entity
   const existingReleases = await db
     .selectFrom('test_releases')
     .select(['title'])
@@ -125,7 +124,6 @@ export async function createReleases(options: CreateReleasesOptions) {
 
   const existingTitles = new Set(existingReleases.map((r) => r.title));
 
-  // Filter out duplicates
   const newInputs = inputs.filter((input) => !existingTitles.has(input.title));
 
   const skippedCount = inputs.length - newInputs.length;

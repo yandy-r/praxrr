@@ -128,7 +128,7 @@ export function buildJobDisplayName(
       return base;
     }
 
-    // Resolve identity live first, then fall back to the durable payload snapshot (#238) so a
+    // Resolve identity live first, then fall back to the durable payload snapshot so a
     // since-deleted source still shows a name rather than a bare id.
     const snapshotName =
       typeof payload.sourceName === 'string' && payload.sourceName !== '' ? payload.sourceName : null;

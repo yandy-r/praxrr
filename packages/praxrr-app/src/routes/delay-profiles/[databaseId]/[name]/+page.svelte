@@ -7,7 +7,6 @@
 
   export let data: PageData;
 
-  // Build initial data from server
   $: initialData = {
     name: data.delayProfile.name,
     preferredProtocol: data.delayProfile.preferred_protocol,

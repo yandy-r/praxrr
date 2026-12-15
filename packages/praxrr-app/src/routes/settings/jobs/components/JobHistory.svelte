@@ -23,7 +23,6 @@
 
   export let jobRuns: JobRun[];
 
-  // Filter state - hide skipped by default
   let showSkipped = false;
 
   let expandedIds: Set<number> = new Set();
@@ -42,7 +41,6 @@
     { key: 'summary', header: 'Summary' },
   ];
 
-  // Format duration in ms to human readable
   function formatDuration(ms: number): string {
     if (ms < 1000) return `${ms}ms`;
     if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;

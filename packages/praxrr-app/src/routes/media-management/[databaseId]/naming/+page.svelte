@@ -151,14 +151,12 @@
     }
   }
 
-  // Initialize data page store
   const { search, view, filtered, setItems } = createDataPageStore(data.namingConfigs, {
     storageKey: 'namingSettingsView',
     searchKeys: namingSearchKeys,
     searchKey: `namingConfigsSearch:${data.currentDatabase.id}`,
   });
 
-  // Update items when data changes
   $: setItems(data.namingConfigs);
   $: availableSources = data.sourceContext.availableSources;
   $: sourceFilterDisabledReason = data.sourceContext.filterDisabledReason;

@@ -25,7 +25,6 @@ function createThemeStore() {
 
   const { subscribe, update } = writable<Theme>(initialTheme);
 
-  // Apply theme on initialization
   if (browser) {
     applyTheme(initialTheme);
   }

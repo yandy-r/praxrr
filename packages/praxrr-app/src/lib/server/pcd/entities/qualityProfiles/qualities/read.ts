@@ -29,7 +29,6 @@ export async function qualities(cache: PCDCache, _databaseId: number, profileNam
     .select(['quality_group_members.quality_group_name', 'qualities.name as quality_name'])
     .execute();
 
-  // Build groups with members
   const groupsMap = new Map<string, QualitiesGroup>();
   for (const group of groups) {
     groupsMap.set(group.name, {
@@ -69,7 +68,6 @@ export async function qualities(cache: PCDCache, _databaseId: number, profileNam
     .orderBy('quality_profile_qualities.position')
     .execute();
 
-  // Build ordered items
   const orderedItems: OrderedItem[] = orderedList.map((item) => {
     const isGroup = item.quality_group_name !== null;
     const name = isGroup ? item.group_name! : item.quality_name!;

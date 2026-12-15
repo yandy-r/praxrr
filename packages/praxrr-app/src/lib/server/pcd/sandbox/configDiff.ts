@@ -2,7 +2,7 @@
  * Shared current-vs-sandbox quality-profile config diff.
  *
  * Extracted from the impact-simulator route so both the impact simulator and Quality Goals preview
- * (#20) build the authoritative "what apply will write" diff through ONE implementation. Must be
+ * build the authoritative "what apply will write" diff through ONE implementation. Must be
  * called inside a `withSandboxCache` closure, before the sandbox cache is closed. Quality profiles
  * are arr-agnostic, so the resolved reads pass `arrType: undefined`.
  */

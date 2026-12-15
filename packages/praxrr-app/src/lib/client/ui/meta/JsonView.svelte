@@ -12,10 +12,8 @@
   $: hasQueries =
     data && typeof data === 'object' && 'queries' in data && Array.isArray((data as Record<string, unknown>).queries);
 
-  // Extract queries separately for SQL highlighting
   $: queries = hasQueries ? ((data as Record<string, unknown>).queries as string[]) : [];
 
-  // Create data without queries for JSON display
   $: dataWithoutQueries = hasQueries
     ? Object.fromEntries(Object.entries(data as Record<string, unknown>).filter(([k]) => k !== 'queries'))
     : data;

@@ -1,7 +1,7 @@
 import { db } from '../db.ts';
 
 /**
- * Row shape of `quality_goal_bindings` — intent metadata for a goal-governed quality profile (#20).
+ * Row shape of `quality_goal_bindings` — intent metadata for a goal-governed quality profile.
  * `weights_json` is a serialized `GoalWeights`. The actual scores live in `pcd_ops`, never here.
  */
 export interface QualityGoalBindingRow {

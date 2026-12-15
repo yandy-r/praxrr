@@ -35,7 +35,6 @@ export async function logUpgradeRun(log: UpgradeJobLog): Promise<void> {
 
   funnel.selected = log.selection.actualCount;
 
-  // Format items with score comparisons
   const formattedItems = log.selection.items.map((item) => {
     if (item.upgrade) {
       const delta = item.scoreDelta ?? 0;
@@ -85,7 +84,6 @@ export async function logUpgradeRun(log: UpgradeJobLog): Promise<void> {
     await logger.error(summary, logOptions);
   }
 
-  // Save full structured data to database
   try {
     upgradeRunsQueries.insert(log);
   } catch (err) {

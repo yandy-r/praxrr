@@ -89,8 +89,7 @@ export abstract class QualityProfileWriteSyncer extends QualityProfileFetchSynce
 
       // Reviewed formatItems carry planned ids: real Arr ids (kept as is) or plan-unique synthetic
       // ids for CFs created here. Their names mix bare PCD names (explicit scores) and Arr names
-      // (zero-score filler), so a name can resolve to a different CF; resolve by planned id only
-      // (#343).
+      // (zero-score filler), so a name can resolve to a different CF; resolve by planned id only.
       const createdFormatIds = new Map<number, number>();
       for (const batch of context.desired.batches) {
         for (const prepared of batch.customFormats) {

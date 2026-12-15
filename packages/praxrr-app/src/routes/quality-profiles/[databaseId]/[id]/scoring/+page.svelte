@@ -34,10 +34,8 @@
   let showInfoModal = false;
   let showOptionsInfoModal = false;
 
-  // Build initial data from server
   $: initialData = buildInitialData(data.scoring);
 
-  // Initialize dirty tracking
   $: initEdit(initialData);
 
   // Reactive getters for current values
@@ -47,7 +45,6 @@
   $: customFormatScores = ($current.customFormatScores ?? {}) as Record<string, Record<string, number | null>>;
   $: customFormatEnabled = ($current.customFormatEnabled ?? {}) as Record<string, Record<string, boolean>>;
 
-  // Save state
   let isSaving = false;
   let saveError: string | null = null;
   let selectedLayer: 'user' | 'base' = data.canWriteToBase ? 'base' : 'user';
@@ -119,7 +116,6 @@
   const PROFILES_STORAGE_KEY = 'scoring-profiles';
 
   onMount(() => {
-    // Load custom groups from localStorage
     const savedCustomGroups = localStorage.getItem(CUSTOM_GROUPS_STORAGE_KEY);
     if (savedCustomGroups) {
       try {
@@ -133,7 +129,6 @@
       }
     }
 
-    // Load grouping preference from localStorage
     const saved = localStorage.getItem(GROUPING_STORAGE_KEY);
     if (saved) {
       try {
@@ -144,7 +139,6 @@
       }
     }
 
-    // Load tiling preference from localStorage
     const savedTiling = localStorage.getItem(TILING_STORAGE_KEY);
     if (savedTiling) {
       const parsed = parseInt(savedTiling, 10);
@@ -159,7 +153,6 @@
       hideUnscoredFormats = true;
     }
 
-    // Load profiles from localStorage
     const savedProfiles = localStorage.getItem(PROFILES_STORAGE_KEY);
     if (savedProfiles) {
       try {
@@ -212,7 +205,6 @@
 
   function deleteCustomGroup(key: string) {
     customGroups = customGroups.filter((g) => g.key !== key);
-    // Remove from selected groups if it was selected
     selectedGroups.delete(key);
     selectedGroups = selectedGroups;
     saveCustomGroups();
@@ -243,7 +235,6 @@
 
     isLoadingProfile = true;
 
-    // Apply profile settings
     searchStore.setQuery(profile.searchQuery);
     sortState = profile.sortState as { key: SortKey; direction: SortDirection } | null;
     selectedGroups = new Set(profile.selectedGroups);
@@ -251,7 +242,6 @@
     tileColumns = profile.tileColumns;
     hideUnscoredFormats = profile.hideUnscoredFormats;
 
-    // Save to individual storage keys
     saveGroupingPreference();
     saveCustomGroups();
     localStorage.setItem(TILING_STORAGE_KEY, tileColumns.toString());
@@ -279,7 +269,6 @@
   function loadDefaultProfile() {
     isLoadingProfile = true;
 
-    // Apply default settings
     searchStore.setQuery('');
     sortState = { key: getDefaultSortKey(data.scoring?.arrTypes ?? []), direction: 'desc' };
     selectedGroups = new Set();
@@ -287,7 +276,6 @@
     tileColumns = 1;
     hideUnscoredFormats = false;
 
-    // Save to individual storage keys
     saveGroupingPreference();
     saveCustomGroups();
     localStorage.setItem(TILING_STORAGE_KEY, tileColumns.toString());
@@ -298,7 +286,6 @@
   }
 
   $: scoring = data.scoring;
-  // Compute filtered and sorted formats
   $: searchQuery = ($searchStore.query ?? '').trim().toLowerCase();
   $: filteredCustomFormats =
     scoring?.customFormats.filter((format) => {
@@ -315,7 +302,6 @@
   $: sortedCustomFormats = sortFormats(filteredCustomFormats, initialData.customFormatScores, sortState);
   $: groupedFormats = groupFormats(sortedCustomFormats, selectedGroups);
 
-  // Apply default sort
   $: if (scoring && !sortState) {
     sortState = { key: getDefaultSortKey(scoring.arrTypes), direction: 'desc' };
   }
@@ -349,7 +335,6 @@
 
   function toggleSort(key: SortKey, defaultDirection: SortDirection = 'asc') {
     if (sortState?.key === key) {
-      // Toggle direction
       sortState = { key, direction: sortState.direction === 'asc' ? 'desc' : 'asc' };
     } else {
       // New sort key
@@ -366,7 +351,6 @@
     const result: { name: string | null; formats: CustomFormatScoring[] }[] = [];
     const assigned = new Set<string>();
 
-    // Process each group in order
     for (const group of groups) {
       if (!selectedGroups.has(group.key)) continue;
 

@@ -327,7 +327,6 @@ export async function list(cache: PCDCache): Promise<QualityDefinitionListItem[]
   await pushListRows(cache, lidarrRows, 'lidarr', lidarrMappings.qualityToApiName, result);
   await pushListRows(cache, sonarrRows, 'sonarr', sonarrMappings.qualityToApiName, result);
 
-  // Sort by updated_at desc
   result.sort((a, b) => {
     const timestampOrder = b.updated_at.localeCompare(a.updated_at);
     if (timestampOrder !== 0) {

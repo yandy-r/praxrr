@@ -122,7 +122,6 @@ export async function overrideQualities(
     return { success: false, error: 'Quality profile not found for qualities override' };
   }
 
-  // Read current qualities to compare
   const currentData = await readQualities(cache, databaseId, profileName);
   const patch = resolveOrderedItemsPatch(desiredState);
 

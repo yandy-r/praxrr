@@ -2,7 +2,7 @@ import { db } from '../db.ts';
 
 /**
  * Row shape of `quality_goal_apply_journal` — a durable breadcrumb per Quality Goals apply/reconcile
- * attempt (#236). Written `pending` before any scoring write, then settled to `succeeded` or `failed`.
+ * attempt. Written `pending` before any scoring write, then settled to `succeeded` or `failed`.
  * The actual scores live in `pcd_ops` and the intent in `quality_goal_bindings`; this table only
  * records the OUTCOME so a partial write is precisely reportable and deterministically recoverable.
  */

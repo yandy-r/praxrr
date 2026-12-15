@@ -70,22 +70,16 @@ export class RadarrClient extends BaseArrClient {
    * @param praxrrProfileNames - Set of profile names from Praxrr databases
    */
   async getLibrary(praxrrProfileNames?: Set<string>): Promise<RadarrLibraryItem[]> {
-    // Fetch movies and profiles in parallel
     const [movies, profiles] = await Promise.all([this.getMovies(), this.getQualityProfiles()]);
 
-    // Create profile lookup map
     const profileMap = new Map(profiles.map((p) => [p.id, p]));
 
-    // Get movie IDs that have files
     const movieIdsWithFiles = movies.filter((m) => m.hasFile).map((m) => m.id);
 
-    // Fetch movie files in batch
     const movieFiles = await this.getMovieFiles(movieIdsWithFiles);
 
-    // Create movie file lookup by movieId
     const movieFileMap = new Map(movieFiles.map((mf) => [mf.movieId, mf]));
 
-    // Build library items
     const libraryItems: RadarrLibraryItem[] = movies.map((movie) => {
       const profile = profileMap.get(movie.qualityProfileId);
       const movieFile = movieFileMap.get(movie.id);
@@ -95,7 +89,6 @@ export class RadarrClient extends BaseArrClient {
       const cutoffScore = profile?.cutoffFormatScore ?? 0;
       const minScore = profile?.minFormatScore ?? 0;
 
-      // Compute score breakdown
       const scoreBreakdown = profile ? this.computeScoreBreakdown(customFormats, profile.formatItems) : [];
 
       // Calculate progress (0 to 1+, where 1 = cutoff met)

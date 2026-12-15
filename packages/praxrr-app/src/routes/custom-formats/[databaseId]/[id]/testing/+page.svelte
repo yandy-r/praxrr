@@ -37,7 +37,6 @@
     goto(`/custom-formats/${$page.params.databaseId}/${$page.params.id}/testing/new`);
   }
 
-  // Delete modal state
   let showDeleteModal = false;
   let testToDelete: Test | null = null;
   let deleteForm: HTMLFormElement | null = null;

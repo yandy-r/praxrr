@@ -75,7 +75,6 @@ export async function updateConditions(options: UpdateConditionsOptions) {
     }
   }
 
-  // Get names of conditions to keep
   const newConditionNames = new Set(conditions.map((c) => c.name));
   const originalConditionNames = new Set(originalConditions.map((c) => c.name));
 
@@ -159,7 +158,6 @@ export async function updateConditions(options: UpdateConditionsOptions) {
   for (const condition of newConditions) {
     const insertQueries: Array<{ sql: string; parameters: unknown[]; query: never }> = [];
 
-    // Insert the base condition
     insertQueries.push({
       sql: `INSERT INTO custom_format_conditions (custom_format_name, name, type, arr_type, negate, required)
 VALUES ('${esc(formatName)}', '${esc(condition.name)}', '${esc(condition.type)}', '${esc(condition.arrType ?? 'all')}', ${condition.negate ? 1 : 0}, ${condition.required ? 1 : 0})`,
@@ -167,7 +165,6 @@ VALUES ('${esc(formatName)}', '${esc(condition.name)}', '${esc(condition.type)}'
       query: {} as never,
     });
 
-    // Insert type-specific data
     const valueSqls = generateConditionValueSql(formatName, condition.name, condition);
     for (const sql of valueSqls) {
       insertQueries.push({
@@ -215,7 +212,6 @@ VALUES ('${esc(formatName)}', '${esc(condition.name)}', '${esc(condition.type)}'
     const originalArrType = normalizeArrType(original);
     const nextArrType = normalizeArrType(condition);
 
-    // Check if base condition changed
     const baseChanged =
       original.type !== condition.type ||
       originalArrType !== nextArrType ||
@@ -277,7 +273,6 @@ WHERE custom_format_name = '${esc(formatName)}'
         });
       }
 
-      // Insert new type-specific data
       const valueSqls = generateConditionValueSql(formatName, condition.name, condition);
       for (const sql of valueSqls) {
         updateQueries.push({

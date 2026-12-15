@@ -1,5 +1,5 @@
 /**
- * Redaction/CORS/preview-equivalence regression sweep (Task 4.4).
+ * Redaction/CORS/preview-equivalence regression sweep.
  *
  * Two small, focused checks that complement the endpoint-behavior coverage in
  * `resolvedConfigApi.test.ts` and the credential sweep in `arrCredentialRedactionRoutes.test.ts`:

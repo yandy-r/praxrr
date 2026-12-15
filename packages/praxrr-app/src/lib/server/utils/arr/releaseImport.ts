@@ -24,7 +24,6 @@ export function decodeSonarrFlags(bitmask: number): string[] {
 
   for (const [name, value] of Object.entries(sonarrFlags)) {
     if (bitmask & value) {
-      // Convert snake_case to readable format
       flags.push(name.replace(/_/g, ' '));
     }
   }
@@ -64,11 +63,9 @@ export function titleSimilarity(title1: string, title2: string): number {
 
   if (norm1 === norm2) return 1;
 
-  // Create bigrams
   const bigrams1 = getBigrams(norm1);
   const bigrams2 = getBigrams(norm2);
 
-  // Calculate intersection
   const intersection = new Set([...bigrams1].filter((b) => bigrams2.has(b)));
 
   // Dice coefficient: 2 * |intersection| / (|set1| + |set2|)

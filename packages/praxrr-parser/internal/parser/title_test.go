@@ -305,8 +305,7 @@ func TestTitleExtensionAndExactDefaults(t *testing.T) {
 	unknown := parseMovieTitle("Movie.2020.rar", false)
 	assertParsedMovieInfo(t, unknown, &parsedMovieInfo{MovieTitles: []string{"Movie"}, Year: 2020})
 
-	// The movie parser represents a domain miss as nil. Task 3.1 is responsible
-	// for projecting that to movieTitles=[], zero IDs/year, and nil optionals.
+	// The movie parser represents a domain miss as nil.
 	if got := parseMovieTitle("Unparseable Title", false); got != nil {
 		t.Fatalf("parseMovieTitle() = %#v; want nil legacy movie defaults", got)
 	}

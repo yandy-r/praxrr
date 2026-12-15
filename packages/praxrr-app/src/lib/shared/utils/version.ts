@@ -34,7 +34,6 @@ function detectPlatform(): Platform {
     const platform = navigator.platform.toLowerCase();
     if (platform.includes('win')) return 'windows-amd64';
     if (platform.includes('mac')) {
-      // Check for user agent for architecture hints
       const ua = navigator.userAgent || '';
       if (ua.includes('Intel')) return 'macos-amd64';
       return 'macos-arm64';

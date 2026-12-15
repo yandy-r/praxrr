@@ -37,7 +37,6 @@
     popularity: number;
   };
 
-  // Sort state
   type SortField = 'popularity' | 'rating' | 'title' | 'year';
   type SortDirection = 'asc' | 'desc';
   let sortField: SortField = 'popularity';
@@ -93,7 +92,6 @@
     selectedKeys = selectedKeys;
   }
 
-  // Filter state
   let moviesSelected = true;
   let seriesSelected = true;
 

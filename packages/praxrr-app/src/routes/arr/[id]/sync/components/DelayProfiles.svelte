@@ -86,7 +86,6 @@
 
       if (result.ok) {
         alertStore.add('success', 'Delay profile sync config saved');
-        // Update saved state to current
         savedState = JSON.stringify({ state, syncTrigger, cronExpression });
         await invalidateAll().catch(() => undefined);
         return true;

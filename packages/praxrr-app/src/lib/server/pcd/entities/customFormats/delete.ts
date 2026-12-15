@@ -126,7 +126,6 @@ export async function remove(options: DeleteCustomFormatOptions) {
   // - custom_format_tests
   queries.push(deleteFormat);
 
-  // Write the operation
   const result = await writeOperation({
     databaseId,
     layer,

@@ -41,7 +41,6 @@ export async function list(cache: PCDCache): Promise<TestEntity[]> {
     .orderBy('title')
     .execute();
 
-  // Build releases map using composite key
   const releasesMap = new Map<string, typeof allReleases>();
   for (const release of allReleases) {
     const key = `${release.entity_type}-${release.entity_tmdb_id}`;
@@ -51,7 +50,6 @@ export async function list(cache: PCDCache): Promise<TestEntity[]> {
     releasesMap.get(key)!.push(release);
   }
 
-  // Build the final result
   return entities.map((entity) => ({
     ...entity,
     type: entity.type as 'movie' | 'series',

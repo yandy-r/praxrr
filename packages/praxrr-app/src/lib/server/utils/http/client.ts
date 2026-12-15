@@ -76,7 +76,6 @@ export class BaseHttpClient {
         const url = `${this.baseUrl}${path}`;
         const timeout = options?.timeout ?? this.timeout;
 
-        // Create abort controller for timeout
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), timeout);
 
@@ -99,7 +98,6 @@ export class BaseHttpClient {
 
           clearTimeout(timeoutId);
 
-          // Parse response based on responseType
           const text = await response.text();
           const responseType = options?.responseType ?? 'json';
           let data: unknown = null;
@@ -113,7 +111,6 @@ export class BaseHttpClient {
             }
           }
 
-          // Check for HTTP errors
           if (!response.ok) {
             const details = typeof data === 'string' ? data : data === null ? '' : JSON.stringify(data);
             const errorMessage =
@@ -142,7 +139,6 @@ export class BaseHttpClient {
         } catch (error) {
           clearTimeout(timeoutId);
 
-          // Handle abort/timeout
           if (error instanceof Error && error.name === 'AbortError') {
             throw new HttpError('Request timeout', 408);
           }

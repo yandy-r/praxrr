@@ -31,7 +31,6 @@
   // Track enabled types state
   let enabledTypesState: Record<string, boolean> = {};
 
-  // Initialize enabled types from initialData
   $: {
     for (const [, types] of Object.entries(groupedTypes)) {
       for (const type of types) {

@@ -77,7 +77,6 @@ export abstract class PCDManagerSync extends PCDManagerLifecycle {
 
       const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(instance.id);
 
-      // Check for updates first
       const updateInfo = await checkForUpdates(instance.local_path, { personalAccessToken });
 
       // A previous sync pulled but failed before finishing (e.g. a dependency fetch failed); the

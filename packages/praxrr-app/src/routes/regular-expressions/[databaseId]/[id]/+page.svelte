@@ -7,7 +7,6 @@
 
   export let data: PageData;
 
-  // Build initial data from server
   $: initialData = {
     name: data.regularExpression.name,
     tags: data.regularExpression.tags.map((t) => t.name),

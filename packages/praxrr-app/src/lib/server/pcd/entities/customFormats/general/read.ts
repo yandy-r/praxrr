@@ -11,7 +11,6 @@ import type { CustomFormatGeneral } from '#shared/pcd/display.ts';
 export async function general(cache: PCDCache, formatId: number): Promise<CustomFormatGeneral | null> {
   const db = cache.kb;
 
-  // Get the custom format
   const format = await db
     .selectFrom('custom_formats')
     .select(['id', 'name', 'description', 'include_in_rename'])
@@ -20,7 +19,6 @@ export async function general(cache: PCDCache, formatId: number): Promise<Custom
 
   if (!format) return null;
 
-  // Get tags for this format
   const tags = await db
     .selectFrom('custom_format_tags as cft')
     .innerJoin('tags as t', 't.name', 'cft.tag_name')

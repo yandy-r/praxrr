@@ -44,7 +44,6 @@ export async function logRenameRun(log: RenameJobLog): Promise<void> {
     },
   });
 
-  // Save full structured data to database
   try {
     renameRunsQueries.insert(log);
   } catch (err) {

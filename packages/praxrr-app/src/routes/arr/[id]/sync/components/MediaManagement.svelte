@@ -36,7 +36,6 @@
   let trashNamingSelection: { sourceId: number; itemName: string } | null = null;
   let trashQualityDefinitionsSelection: { sourceId: number; itemName: string } | null = null;
 
-  // Initialize TRaSH selections from server data
   $: {
     if (trashNamingSelection === null) {
       for (const source of trashGuideSources) {
