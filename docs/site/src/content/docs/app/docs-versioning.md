@@ -28,6 +28,9 @@ orchestrator.
   `DOCS_VERSION=<id>` set. `astro.config.mjs` reads `DOCS_VERSION` and sets the Astro
   `base`, output directory, and edit-link ref, registers the per-version `Sidebar` and
   `Banner` component overrides, and marks `development` versions `noindex`.
+- Write content links and splash `hero.actions` links root-relative without a version
+  prefix (e.g. `/guides/configuration/`). `src/plugins/version-base-links.mjs` and
+  `src/route-data.mjs` add the active version's base at build time.
 - Each build produces its own pages, its own Pagefind search index, and its own OpenAPI
   reference under its base. The orchestrator then assembles them: the default version at
   `dist/`, every other version under `dist/<id>/`. A guard verifies the assembled output

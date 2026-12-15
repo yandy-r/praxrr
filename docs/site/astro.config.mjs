@@ -39,6 +39,8 @@ export default defineConfig({
       // In-development versions render the same content as the stable root, so keep them
       // out of search indexes to avoid duplicate-content competition with the canonical docs.
       head: activeVersion.development ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }] : [],
+      // Keep the splash page's hero buttons inside the version being built.
+      routeMiddleware: './src/route-data.mjs',
       components: {
         Sidebar: './src/components/VersionedSidebar.astro',
         Banner: './src/components/VersionBanner.astro',
