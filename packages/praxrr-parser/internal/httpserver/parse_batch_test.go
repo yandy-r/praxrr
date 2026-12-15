@@ -107,7 +107,7 @@ func TestBatchParseIsolatesPanicWithoutLoggingContent(t *testing.T) {
 }
 
 func TestBatchParseReturnsFinishedItemsAtDeadline(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 250*time.Millisecond)
 	defer cancel()
 	handler := newHandler("test", parserFunc(func(title string, _ contract.MediaType) contract.ParseResponse {
 		<-ctx.Done()

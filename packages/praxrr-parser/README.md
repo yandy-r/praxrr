@@ -39,8 +39,8 @@ affect its siblings:
 | `request_timeout` | The 25-second request budget expired before the title started |
 | `internal`        | Parsing the title failed unexpectedly                         |
 
-Only batch-wide problems reject the request: `400` when `items` is missing or empty, and `413`
-when the item count, total title characters, or body size exceeds the envelope. Batches share one
+Problems with the request itself reject the whole batch: `400` when the JSON is malformed, a field
+has the wrong JSON type, or `items` is missing or empty, and `413` when the item count, total title characters, or body size exceeds the envelope. Batches share one
 pool of at most eight parse workers, sized by the available CPUs.
 
 The private `/health` response includes `limits.admissionLimit` for non-health requests,

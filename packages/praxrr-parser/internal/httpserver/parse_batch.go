@@ -91,11 +91,13 @@ func (handler *Handler) parseItems(ctx context.Context, items []contract.ParseRe
 }
 
 func (handler *Handler) acquireParseWorker(ctx context.Context) bool {
-	if ctx.Err() != nil {
-		return false
-	}
 	select {
 	case handler.parseWorkers <- struct{}{}:
+		// select picks randomly when a slot and the deadline are both ready.
+		if ctx.Err() != nil {
+			<-handler.parseWorkers
+			return false
+		}
 		return true
 	case <-ctx.Done():
 		return false
