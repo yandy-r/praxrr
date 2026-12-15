@@ -1,7 +1,8 @@
 /**
  * Ownership ledger writes from confirmed Arr outcomes.
  *
- * Only a confirmed `create` establishes ownership. A confirmed `update` merely refreshes an
+ * On the sync path only a confirmed `create` establishes ownership (users can also adopt entities
+ * explicitly, see `adopt.ts`). A confirmed `update` merely refreshes an
  * already-recorded row, so a same-name foreign entity that Praxrr updated is never adopted.
  * Metadata profiles are recorded for Lidarr outcomes only.
  */

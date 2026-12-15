@@ -528,6 +528,7 @@ ErrorResponse:
       type: string
       enum:
         - cleanup_failed
+        - adopt_failed
         - library_fetch_failed
         - episodes_fetch_failed
         - releases_fetch_failed
@@ -652,3 +653,138 @@ CleanupDeleteResult:
       items:
         $ref: '#/SkippedItem'
       description: Custom formats that were not deleted (no longer stale at execute time, or the delete failed)
+
+# Adopt endpoint types
+AdoptItem:
+  type: object
+  required:
+    - entityType
+    - id
+    - name
+  properties:
+    entityType:
+      type: string
+      enum:
+        - customFormat
+        - qualityProfile
+        - metadataProfile
+      description: Arr entity type; `metadataProfile` exists only on Lidarr
+    id:
+      type: integer
+      minimum: 1
+      description: Arr entity ID
+    name:
+      type: string
+      description: Full name including namespace suffix
+
+AdoptCandidate:
+  type: object
+  required:
+    - entityType
+    - id
+    - name
+    - strippedName
+    - sourceKind
+    - databaseId
+    - sourceName
+  properties:
+    entityType:
+      type: string
+      enum:
+        - customFormat
+        - qualityProfile
+        - metadataProfile
+      description: Arr entity type; `metadataProfile` exists only on Lidarr
+    id:
+      type: integer
+      minimum: 1
+      description: Arr entity ID
+    name:
+      type: string
+      description: Full name including namespace suffix
+    strippedName:
+      type: string
+      description: Name in the linked source, without the namespace suffix
+    sourceKind:
+      type: string
+      enum:
+        - pcd
+        - trash
+      description: Whether the entity comes from a PCD database or a TRaSH Guide source
+    databaseId:
+      type: integer
+      description: PCD database id or TRaSH source id, depending on `sourceKind`
+    sourceName:
+      type: string
+      description: Display name of the linked database or TRaSH source
+
+AdoptScanRequest:
+  type: object
+  required:
+    - instanceId
+    - action
+  properties:
+    instanceId:
+      type: integer
+      description: Arr instance ID
+    action:
+      type: string
+      enum:
+        - scan
+
+AdoptExecuteRequest:
+  type: object
+  required:
+    - instanceId
+    - action
+    - items
+  properties:
+    instanceId:
+      type: integer
+      description: Arr instance ID
+    action:
+      type: string
+      enum:
+        - execute
+    items:
+      type: array
+      minItems: 1
+      maxItems: 10000
+      items:
+        $ref: '#/AdoptItem'
+      description: Candidates the user chose to adopt
+
+AdoptScanResult:
+  type: object
+  required:
+    - candidates
+  properties:
+    candidates:
+      type: array
+      items:
+        $ref: '#/AdoptCandidate'
+
+AdoptResult:
+  type: object
+  required:
+    - adopted
+    - skipped
+  properties:
+    adopted:
+      type: array
+      items:
+        $ref: '#/AdoptCandidate'
+      description: Entities now recorded in the ownership ledger
+    skipped:
+      type: array
+      items:
+        type: object
+        required:
+          - item
+          - reason
+        properties:
+          item:
+            $ref: '#/AdoptItem'
+          reason:
+            type: string
+            description: Fixed reason, currently always "No longer a candidate; not adopted"

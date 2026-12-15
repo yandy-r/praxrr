@@ -2106,6 +2106,80 @@
         }
       }
     },
+    "/arr/adopt": {
+      "post": {
+        "operationId": "arrAdopt",
+        "summary": "List or adopt Arr entities created before the ownership ledger",
+        "description": "Adds existing Arr entities to the ownership ledger so they can be pruned later. Nothing is\nwritten to the Arr instance.\n\nTwo actions are supported via the `action` field in the request body:\n- `scan`: Lists candidates with the source each one comes from. A candidate is a live entity\n  whose exact name, including its namespace suffix, is expected by the current sync\n  selections and that the ledger does not hold. Entities without a namespace suffix are\n  never listed.\n- `execute`: Re-scans server-side and adopts only the requested items whose `entityType`,\n  `id` and `name` all match a current candidate. Others are returned in `skipped`.\n\nCovers custom formats and quality profiles, plus metadata profiles on Lidarr.\n",
+        "tags": ["Arr"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AdoptScanRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AdoptExecuteRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Candidates (scan) or adoption result (execute)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AdoptScanResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdoptResult"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request (malformed JSON or non-object body, missing instanceId, invalid action, or missing/malformed items for execute)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Instance not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to scan or adopt (fixed message with code `adopt_failed`; raw error logged server-side)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/trash-guide/sources/{id}/entities/{trashId}": {
       "get": {
         "operationId": "getTrashGuideSourceEntity",
@@ -10554,7 +10628,13 @@
           },
           "code": {
             "type": "string",
-            "enum": ["cleanup_failed", "library_fetch_failed", "episodes_fetch_failed", "releases_fetch_failed"],
+            "enum": [
+              "cleanup_failed",
+              "adopt_failed",
+              "library_fetch_failed",
+              "episodes_fetch_failed",
+              "releases_fetch_failed"
+            ],
             "description": "Stable machine-readable code present on 5xx responses; `error` is a fixed user-safe message, raw detail is logged server-side only"
           }
         }
@@ -10680,6 +10760,141 @@
               "$ref": "#/components/schemas/SkippedItem"
             },
             "description": "Custom formats that were not deleted (no longer stale at execute time, or the delete failed)"
+          }
+        }
+      },
+      "AdoptItem": {
+        "type": "object",
+        "required": ["entityType", "id", "name"],
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "enum": ["customFormat", "qualityProfile", "metadataProfile"],
+            "description": "Arr entity type; `metadataProfile` exists only on Lidarr"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Arr entity ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Full name including namespace suffix"
+          }
+        }
+      },
+      "AdoptCandidate": {
+        "type": "object",
+        "required": ["entityType", "id", "name", "strippedName", "sourceKind", "databaseId", "sourceName"],
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "enum": ["customFormat", "qualityProfile", "metadataProfile"],
+            "description": "Arr entity type; `metadataProfile` exists only on Lidarr"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Arr entity ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Full name including namespace suffix"
+          },
+          "strippedName": {
+            "type": "string",
+            "description": "Name in the linked source, without the namespace suffix"
+          },
+          "sourceKind": {
+            "type": "string",
+            "enum": ["pcd", "trash"],
+            "description": "Whether the entity comes from a PCD database or a TRaSH Guide source"
+          },
+          "databaseId": {
+            "type": "integer",
+            "description": "PCD database id or TRaSH source id, depending on `sourceKind`"
+          },
+          "sourceName": {
+            "type": "string",
+            "description": "Display name of the linked database or TRaSH source"
+          }
+        }
+      },
+      "AdoptScanRequest": {
+        "type": "object",
+        "required": ["instanceId", "action"],
+        "properties": {
+          "instanceId": {
+            "type": "integer",
+            "description": "Arr instance ID"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["scan"]
+          }
+        }
+      },
+      "AdoptExecuteRequest": {
+        "type": "object",
+        "required": ["instanceId", "action", "items"],
+        "properties": {
+          "instanceId": {
+            "type": "integer",
+            "description": "Arr instance ID"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["execute"]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10000,
+            "items": {
+              "$ref": "#/components/schemas/AdoptItem"
+            },
+            "description": "Candidates the user chose to adopt"
+          }
+        }
+      },
+      "AdoptScanResult": {
+        "type": "object",
+        "required": ["candidates"],
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdoptCandidate"
+            }
+          }
+        }
+      },
+      "AdoptResult": {
+        "type": "object",
+        "required": ["adopted", "skipped"],
+        "properties": {
+          "adopted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdoptCandidate"
+            },
+            "description": "Entities now recorded in the ownership ledger"
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["item", "reason"],
+              "properties": {
+                "item": {
+                  "$ref": "#/components/schemas/AdoptItem"
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Fixed reason, currently always \"No longer a candidate; not adopted\""
+                }
+              }
+            }
           }
         }
       },

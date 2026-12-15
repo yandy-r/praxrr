@@ -192,6 +192,11 @@ they will not be deleted until a reviewed preview verifies them. Changing an ins
 scans ledger-managed items by default; `includeUnmanaged: true` restores the legacy
 full scan. It covers custom formats and quality profiles, not metadata profiles.
 
+`POST /api/v1/arr/adopt` (`sync/ownership/adopt.ts`) is the only other way to add ledger
+rows. It lists live entities whose exact suffixed name the current selections expect and
+the ledger lacks, then records the ones the user picks after a fresh scan. It never writes
+to the Arr instance.
+
 ## Drift Remediation
 
 Drift detection compares each instance's live configuration with the compiled PCD state
