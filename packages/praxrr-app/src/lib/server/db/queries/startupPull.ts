@@ -232,9 +232,4 @@ export const startupPullQueries = {
       days
     );
   },
-
-  getCount(): number {
-    const result = db.queryFirst<{ count: number }>('SELECT COUNT(*) as count FROM startup_pull_runs');
-    return result?.count ?? 0;
-  },
 };

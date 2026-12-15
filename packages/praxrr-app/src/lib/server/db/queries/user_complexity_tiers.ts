@@ -84,13 +84,6 @@ function clampCount(value: number | undefined): number {
 
 export const userComplexityTiersQueries = {
   /**
-   * Validate a section key against the canonical route-family key format.
-   */
-  isValidSectionKey(sectionKey: string): boolean {
-    return SECTION_KEY_PATTERN.test(sectionKey);
-  },
-
-  /**
    * Get a single complexity tier for a user and section key.
    */
   getByUserIdAndSectionKey(userId: number, sectionKey: SectionKey): UserComplexityTier | undefined {

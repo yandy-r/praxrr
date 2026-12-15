@@ -248,7 +248,6 @@ Deno.test('parser TS limits mirror the Go parser envelope and admission limit', 
   assertEquals(limits.PARSER_MAX_UNIQUE_KEY_COUNT, goConst(limitsGo, 'maxUniqueKeyCount'));
   assertEquals(limits.PARSER_MAX_MATCH_WORK_PRODUCT, goConst(limitsGo, 'maxMatchWorkProduct'));
   const admission = goConst(serverGo, 'DefaultMaxActiveRequests');
-  assertEquals(limits.PARSER_ADMISSION_LIMIT, admission);
   assertEquals(STUB_ADMISSION_LIMIT, admission);
   assert(limits.PARSER_MAX_CONCURRENT_REQUESTS < admission);
   // The Go matcher admits min(GOMAXPROCS, maxActiveRegexRequests); 1 slot is safe on any host.

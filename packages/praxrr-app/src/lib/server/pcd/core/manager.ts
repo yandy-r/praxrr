@@ -2,7 +2,6 @@
  * PCD Manager - High-level orchestration for PCD lifecycle
  */
 
-import { getStatus, type GitStatus } from '#utils/git/index.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import type { DatabaseInstance } from '#db/queries/databaseInstances.ts';
 import { validateDependencies } from '../git/dependencies.ts';
@@ -18,18 +17,6 @@ import { PCDManagerSync } from './managerSync.ts';
  * PCD Manager - Manages the lifecycle of Praxrr Compliant Databases
  */
 class PCDManager extends PCDManagerSync {
-  /**
-   * Get git status for a PCD
-   */
-  async getStatus(id: number): Promise<GitStatus> {
-    const instance = databaseInstancesQueries.getById(id);
-    if (!instance) {
-      throw new Error(`Database instance ${id} not found`);
-    }
-
-    return await getStatus(instance.local_path);
-  }
-
   /**
    * Get all PCDs
    */

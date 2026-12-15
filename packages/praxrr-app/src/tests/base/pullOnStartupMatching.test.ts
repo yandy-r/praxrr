@@ -1,17 +1,15 @@
 /**
  * Unit tests for deterministic startup matching logic.
  *
- * Tests exercise matchStartupEntity and matchStartupEntityBatch from
+ * Tests exercise matchStartupEntity from
  * matching.ts using fixtures from pullOnStartupFixtures.ts.
  * Coverage: exact name priority, fingerprint fallback, no-match,
- * conflicted/ambiguous, case sensitivity, per-arr_type isolation,
- * and batch result aggregation.
+ * conflicted/ambiguous, case sensitivity, and per-arr_type isolation.
  */
 
-import { assertEquals, assertThrows } from '@std/assert';
+import { assertEquals } from '@std/assert';
 import {
   matchStartupEntity,
-  matchStartupEntityBatch,
   normalizeStartupName,
   makeStartupMatchNoMatchResult,
 } from '#lib/server/pull/startup/matching.ts';
@@ -317,65 +315,6 @@ Deno.test('matchStartupEntity: radarr remote does not match sonarr candidate wit
   assertEquals(result.arrType, 'radarr');
   // This verifies that arr_type isolation is a caller responsibility,
   // and the matcher correctly stamps the request's arrType on the result.
-});
-
-Deno.test('matchStartupEntityBatch: aggregates mixed outcomes correctly', () => {
-  const exactMatch = buildExactNameMatchScenario('radarr', 'qualityProfiles', 'Profile A');
-  const noMatch = buildNoMatchScenario('radarr', 'qualityProfiles');
-  const ambiguous = buildAmbiguousMatchScenario('radarr', 'qualityProfiles', 'Ambiguous Profile');
-
-  const requests: StartupPullMatchRequest[] = [exactMatch.request, noMatch.request, ambiguous.request];
-
-  const batchResult = matchStartupEntityBatch(requests);
-
-  assertEquals(batchResult.section, 'qualityProfiles');
-  assertEquals(batchResult.arrType, 'radarr');
-  assertEquals(batchResult.matched, 1);
-  assertEquals(batchResult.noMatch, 1);
-  assertEquals(batchResult.conflicted, 1);
-  assertEquals(batchResult.skipped, 0);
-  assertEquals(batchResult.results.length, 3);
-});
-
-Deno.test('matchStartupEntityBatch: empty requests returns zero counters', () => {
-  const call = () => matchStartupEntityBatch([]);
-
-  assertThrows(call, Error, 'matchStartupEntityBatch called with empty requests');
-});
-
-Deno.test('matchStartupEntityBatch: all-matched batch counts correctly', () => {
-  const matchA = buildExactNameMatchScenario('sonarr', 'delayProfiles', 'Delay A');
-  const matchB = buildExactNameMatchScenario('sonarr', 'delayProfiles', 'Delay B');
-
-  const batchResult = matchStartupEntityBatch([matchA.request, matchB.request]);
-
-  assertEquals(batchResult.matched, 2);
-  assertEquals(batchResult.noMatch, 0);
-  assertEquals(batchResult.conflicted, 0);
-});
-
-Deno.test('matchStartupEntityBatch: totalCandidates sums across all requests', () => {
-  const remote = buildEntityDescriptor('radarr', 'qualityProfiles', {
-    id: 50,
-    name: 'Profile X',
-  });
-  const candidatesA = [
-    buildEntityDescriptor('radarr', 'qualityProfiles', { id: 1, name: 'A' }),
-    buildEntityDescriptor('radarr', 'qualityProfiles', { id: 2, name: 'B' }),
-  ];
-  const candidatesB = [buildEntityDescriptor('radarr', 'qualityProfiles', { id: 3, name: 'C' })];
-  const reqA = buildMatchRequest('radarr', 'qualityProfiles', {
-    remote,
-    candidates: candidatesA,
-  });
-  const reqB = buildMatchRequest('radarr', 'qualityProfiles', {
-    remote: { ...remote, id: 51, name: 'Profile Y' },
-    candidates: candidatesB,
-  });
-
-  const batchResult = matchStartupEntityBatch([reqA, reqB]);
-
-  assertEquals(batchResult.totalCandidates, 3);
 });
 
 Deno.test('makeStartupMatchNoMatchResult: creates proper no_match result', () => {

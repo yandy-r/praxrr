@@ -9,9 +9,4 @@ export interface Notifier {
    * @throws {NotificationDeliveryError} on failure (message already masked of secrets)
    */
   notify(notification: Notification, options?: DeliveryOptions): Promise<DeliveryResult>;
-
-  /**
-   * Get the service name for logging purposes
-   */
-  getName(): string;
 }

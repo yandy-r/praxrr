@@ -3,7 +3,7 @@ import { config } from '#config';
 import { db } from '#db/db.ts';
 import { runMigrations } from '#db/migrations.ts';
 import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
-import { getAllSections } from '#sync/registry.ts';
+import { getSection, type SectionType } from '#sync/registry.ts';
 import { isCanaryResolutionError, resolveCanary, resolveSyncArrType } from '#sync/canary/selection.ts';
 import type { CanarySettings, CanaryStartInput } from '#sync/canary/types.ts';
 
@@ -75,7 +75,8 @@ function settings(overrides: Partial<CanarySettings> = {}): CanarySettings {
  */
 function patchConfiguredSectionCounts(restores: Restore[]): (instanceId: number, count: number) => void {
   const countByInstance = new Map<number, number>();
-  const handlers = getAllSections();
+  const sectionTypes: SectionType[] = ['qualityProfiles', 'delayProfiles', 'mediaManagement', 'metadataProfiles'];
+  const handlers = sectionTypes.map((sectionType) => getSection(sectionType));
 
   handlers.forEach((handler, index) => {
     const original = handler.hasConfig;

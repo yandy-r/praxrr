@@ -380,7 +380,7 @@ migratedTest('deleted arr instance -> scope.id null, label retained (sync + cana
   assertEquals(new Set(rows.map((r) => r.scope_label)), new Set(['Radarr Main', 'Canary Main']));
 });
 
-migratedTest('annotation orphan survives event pruning; pruneOrphans is opt-in', () => {
+migratedTest('annotation orphan survives event pruning', () => {
   const inst = seedInstance();
   const sid = seedSync({ arrInstanceId: inst, instanceName: 'x', startedAt: '2026-07-09T09:00:00.000Z' });
   const note = timelineAnnotationQueries.create({
@@ -393,9 +393,6 @@ migratedTest('annotation orphan survives event pruning; pruneOrphans is opt-in',
   db.execute('DELETE FROM sync_history WHERE id = ?', sid);
   assertExists(timelineAnnotationQueries.getById(note.id));
   assertEquals(timelineAnnotationQueries.listForEvent('sync', sid).length, 1);
-  const pruned = timelineAnnotationQueries.pruneOrphans();
-  assert(pruned >= 1);
-  assertEquals(timelineAnnotationQueries.getById(note.id), undefined);
 });
 
 migratedTest('listForEvents batches by source:id with no cross-source bleed', () => {

@@ -47,13 +47,6 @@ function assertSectionKey(sectionKey: string): void {
 
 export const userInterfacePreferencesQueries = {
   /**
-   * Validate a section key against the canonical route-family key format.
-   */
-  isValidSectionKey(sectionKey: string): boolean {
-    return SECTION_KEY_PATTERN.test(sectionKey);
-  },
-
-  /**
    * Get a single preference for a user and section key.
    */
   getByUserIdAndSectionKey(userId: number, sectionKey: SectionKey): UserInterfacePreference | undefined {

@@ -161,22 +161,6 @@ export const renameRunsQueries = {
   },
 
   /**
-   * Get runs by status for an instance
-   */
-  getByStatus(instanceId: number, status: string, limit = 50): RenameJobLog[] {
-    const rows = db.query<RenameRunRow>(
-      `SELECT * FROM rename_runs
-			WHERE instance_id = ? AND status = ?
-			ORDER BY started_at DESC
-			LIMIT ?`,
-      instanceId,
-      status,
-      limit
-    );
-    return rows.map(rowToLog);
-  },
-
-  /**
    * Delete old runs (for retention policy)
    * Returns number of rows deleted
    */
@@ -186,24 +170,6 @@ export const renameRunsQueries = {
 			WHERE datetime(started_at) < datetime('now', '-' || ? || ' days')`,
       days
     );
-  },
-
-  /**
-   * Delete all runs for an instance
-   */
-  deleteByInstanceId(instanceId: number): number {
-    return db.execute('DELETE FROM rename_runs WHERE instance_id = ?', instanceId);
-  },
-
-  /**
-   * Get count of runs for an instance
-   */
-  getCount(instanceId: number): number {
-    const result = db.queryFirst<{ count: number }>(
-      'SELECT COUNT(*) as count FROM rename_runs WHERE instance_id = ?',
-      instanceId
-    );
-    return result?.count ?? 0;
   },
 
   /**

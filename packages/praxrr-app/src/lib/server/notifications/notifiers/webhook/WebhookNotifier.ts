@@ -15,10 +15,6 @@ export class WebhookNotifier implements Notifier {
     private readonly secrets: readonly string[]
   ) {}
 
-  getName(): string {
-    return 'Webhook';
-  }
-
   async notify(notification: Notification, options?: DeliveryOptions): Promise<DeliveryResult> {
     assertSafeDeliveryUrl(this.config.url, 'Webhook');
 

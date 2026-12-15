@@ -28,7 +28,6 @@ import {
   resolveNoPlannedChangesPhrase,
   resolvePlannedActionCountPhrase,
   resolvePreviewErrorDetail,
-  resolvePreviewErrorHeadline,
   resolvePreviewSectionOutcomePhrase,
   resolveReasonExplanation,
 } from './templates.ts';
@@ -174,20 +173,6 @@ export function narrateSyncSectionOutcome(outcome: SyncPreviewSectionOutcome, le
     headline: resolvePreviewSectionOutcomePhrase(outcome),
     detail,
     tone: failed ? 'warning' : 'neutral',
-    templateVersion: NARRATION_TEMPLATE_VERSION,
-  };
-}
-
-/**
- * Frame an arbitrary preview error without classifying or rendering vendor-specific free text.
- * The input remains part of the upstream contract, but narration deliberately emits only a closed
- * safe explanation and recovery action.
- */
-export function narrateSyncPreviewError(_error: string | null | undefined, level: NarrationLevel): NarrationLine {
-  return {
-    headline: resolvePreviewErrorHeadline(),
-    detail: level === 'verbose' ? [resolvePreviewErrorDetail()] : [],
-    tone: 'danger',
     templateVersion: NARRATION_TEMPLATE_VERSION,
   };
 }

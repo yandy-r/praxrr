@@ -77,13 +77,6 @@ export function hasConfiguredSection(instanceId: number, sectionType: SectionTyp
 }
 
 /**
- * Get all registered section handlers
- */
-export function getAllSections(): SectionHandler[] {
-  return Array.from(sectionRegistry.values());
-}
-
-/**
  * Get all section types
  */
 function getAllSectionTypes(): SectionType[] {

@@ -31,7 +31,6 @@ export interface LogRetentionPolicy extends LogRotationLimits {
 export const DEFAULT_LOG_MAX_FILE_SIZE_MB = 10;
 export const DEFAULT_LOG_MAX_FILES = 10;
 export const DEFAULT_LOG_MAX_TOTAL_SIZE_MB = 50;
-export const DEFAULT_LOG_RETENTION_DAYS = 30;
 
 /** Build byte limits from megabyte settings, falling back to the defaults for unset values. */
 export function logRotationLimitsFromMb(settings: {

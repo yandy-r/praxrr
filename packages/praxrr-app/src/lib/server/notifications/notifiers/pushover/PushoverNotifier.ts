@@ -17,10 +17,6 @@ export class PushoverNotifier implements Notifier {
     private readonly secrets: readonly string[]
   ) {}
 
-  getName(): string {
-    return 'Pushover';
-  }
-
   async notify(notification: Notification, options?: DeliveryOptions): Promise<DeliveryResult> {
     const { title, message } = renderText(notification);
     const body: Record<string, string | number> = {

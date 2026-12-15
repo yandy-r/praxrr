@@ -30,7 +30,6 @@ import type {
   StartupPullRunSummary,
 } from '#lib/server/pull/startup/types.ts';
 import type { StartupAdapterResultEnvelope } from '#lib/server/pull/startup/handlers/shared.ts';
-import type { StartupMatchBatchResult } from '#lib/server/pull/startup/matching.ts';
 import type { StartupDefaultFilterDecision } from '#lib/server/pull/startup/defaultFilters.ts';
 import type {
   ApplySectionOutcome,
@@ -648,46 +647,6 @@ export function buildApplySelectionsResult(overrides: Partial<ApplySelectionsRes
     delayProfiles: overrides.delayProfiles ?? buildNoMatchesOutcome(),
     mediaManagement: overrides.mediaManagement ?? buildNoMatchesOutcome(),
     metadataProfiles: overrides.metadataProfiles ?? buildNoMatchesOutcome(),
-  };
-}
-
-export function buildBatchResult(
-  section: StartupPullSection,
-  arrType: StartupPullArrType,
-  results: readonly StartupPullMatchResult[]
-): StartupMatchBatchResult {
-  let matched = 0;
-  let noMatch = 0;
-  let conflicted = 0;
-  let skipped = 0;
-  let totalCandidates = 0;
-
-  for (const result of results) {
-    totalCandidates += result.candidatesChecked;
-    switch (result.status) {
-      case 'matched':
-        matched += 1;
-        break;
-      case 'conflicted':
-        conflicted += 1;
-        break;
-      case 'no_match':
-        noMatch += 1;
-        break;
-      default:
-        skipped += 1;
-    }
-  }
-
-  return {
-    section,
-    arrType,
-    totalCandidates,
-    matched,
-    noMatch,
-    conflicted,
-    skipped,
-    results,
   };
 }
 

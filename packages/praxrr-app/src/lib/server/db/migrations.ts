@@ -308,15 +308,6 @@ class MigrationRunner {
   async reset(migrations: Migration[]): Promise<void> {
     await this.down(migrations, 0);
   }
-
-  /**
-   * Fresh migration (reset and reapply all)
-   */
-  async fresh(migrations: Migration[]): Promise<void> {
-    await logger.warn('Resetting database', { source: 'DatabaseMigrations' });
-    await this.reset(migrations);
-    await this.up(migrations);
-  }
 }
 
 // Export singleton instance
