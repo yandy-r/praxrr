@@ -196,20 +196,4 @@ export const arrRenameSettingsQueries = {
       arrInstanceId
     );
   },
-
-  /**
-   * Get all enabled configs that are due to run
-   * A config is due if: last_run_at is null OR (now - last_run_at) >= schedule minutes
-   */
-  getDueConfigs(): RenameSettings[] {
-    const rows = db.query<RenameSettingsRow>(`
-			SELECT * FROM arr_rename_settings
-			WHERE enabled = 1
-			AND (
-				last_run_at IS NULL
-				OR (julianday('now') - julianday(replace(replace(last_run_at, 'T', ' '), 'Z', ''))) * 24 * 60 >= schedule
-			)
-		`);
-    return rows.map(rowToSettings);
-  },
 };

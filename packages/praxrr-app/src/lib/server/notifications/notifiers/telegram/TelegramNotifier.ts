@@ -16,10 +16,6 @@ export class TelegramNotifier implements Notifier {
     private readonly secrets: readonly string[]
   ) {}
 
-  getName(): string {
-    return 'Telegram';
-  }
-
   async notify(notification: Notification, options?: DeliveryOptions): Promise<DeliveryResult> {
     const { title, message } = renderText(notification);
     const body: Record<string, string | number | boolean> = {

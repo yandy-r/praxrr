@@ -70,11 +70,6 @@ export function resolvePreviewSectionOutcomePhrase(outcome: SyncPreviewSectionOu
   return `${label} was included in preview generation.`;
 }
 
-/** Generic failure headline for free-form preview errors. */
-export function resolvePreviewErrorHeadline(): string {
-  return 'A trustworthy preview could not be generated.';
-}
-
 /**
  * Closed user-facing explanation for an upstream preview error. This narration boundary does not
  * render the free-form error retained by the upstream preview contract; issue #235 still owns that

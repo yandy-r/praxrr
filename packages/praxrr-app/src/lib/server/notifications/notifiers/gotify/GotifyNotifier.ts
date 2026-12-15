@@ -17,10 +17,6 @@ export class GotifyNotifier implements Notifier {
     private readonly secrets: readonly string[]
   ) {}
 
-  getName(): string {
-    return 'Gotify';
-  }
-
   async notify(notification: Notification, options?: DeliveryOptions): Promise<DeliveryResult> {
     assertSafeDeliveryUrl(this.config.server_url, 'Gotify server');
 

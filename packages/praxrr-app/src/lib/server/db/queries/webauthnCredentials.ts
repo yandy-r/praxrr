@@ -85,17 +85,6 @@ export const webauthnCredentialsQueries = {
   },
 
   /**
-   * Count credentials for a user.
-   */
-  countByUserId(userId: number): number {
-    const result = db.queryFirst<{ count: number }>(
-      'SELECT COUNT(*) as count FROM webauthn_credentials WHERE user_id = ?',
-      userId
-    );
-    return result?.count ?? 0;
-  },
-
-  /**
    * Count all credentials (single-user "does any passkey exist?" gate for the login page).
    */
   count(): number {

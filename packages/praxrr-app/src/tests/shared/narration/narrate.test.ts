@@ -20,7 +20,6 @@ import {
   narrateDriftEntity,
   narrateDriftReason,
   narrateEntityChange,
-  narrateSyncPreviewError,
   narrateSyncPreviewSummary,
   narrateSyncSectionOutcome,
 } from '../../../lib/shared/narration/index.ts';
@@ -280,8 +279,6 @@ Deno.test('sync preview narration never renders secret-shaped upstream error tex
     'Preview generation reported an error. Review the instance connection and configuration, then regenerate the preview.';
 
   for (const upstreamError of upstreamErrors) {
-    // The free-form-string helper deliberately ignores its input and emits only closed copy.
-    const previewError = narrateSyncPreviewError(upstreamError, 'verbose');
     // Section outcomes can no longer carry raw text — `failure` is a typed, closed reason — so
     // narration renders the generic safe detail regardless of what upstream failed.
     const sectionError = narrateSyncSectionOutcome(
@@ -289,14 +286,9 @@ Deno.test('sync preview narration never renders secret-shaped upstream error tex
       'verbose'
     );
 
-    assertEquals(previewError.headline, 'A trustworthy preview could not be generated.');
-    assertEquals(previewError.detail, [safeDetail]);
     assertEquals(sectionError.detail[0], safeDetail);
-    assert(!JSON.stringify([previewError, sectionError]).includes(upstreamError));
+    assert(!JSON.stringify(sectionError).includes(upstreamError));
   }
-
-  assertEquals(narrateSyncPreviewError(null, 'verbose').detail, [safeDetail]);
-  assertEquals(narrateSyncPreviewError('hidden in summary', 'summary').detail, []);
 });
 
 // --- narrateDriftEntity (delegates to the core, reframes by category) --------------------
@@ -467,7 +459,6 @@ Deno.test('every NarrationLine stamps the current template version', () => {
     narrateEntityChange(entity, 'radarr', 'qualityProfiles', 'summary'),
     narrateSyncPreviewSummary({ totalCreates: 1, totalUpdates: 0, totalDeletes: 0, totalUnchanged: 0 }, 'summary'),
     narrateSyncSectionOutcome({ section: 'qualityProfiles', skipped: false, failure: null }, 'verbose'),
-    narrateSyncPreviewError('opaque detail', 'verbose'),
     narrateDriftEntity(drift, 'radarr', 'verbose'),
     narrateDriftReason('drifted', null, 'summary'),
     narrateDriftCounts({ drifted: 1, missing: 0, unmanaged: 0, prune: 0 }, 'drifted', 'verbose'),

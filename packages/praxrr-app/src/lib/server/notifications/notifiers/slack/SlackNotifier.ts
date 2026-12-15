@@ -19,10 +19,6 @@ export class SlackNotifier implements Notifier {
     private readonly secrets: readonly string[]
   ) {}
 
-  getName(): string {
-    return 'Slack';
-  }
-
   async notify(notification: Notification, options?: DeliveryOptions): Promise<DeliveryResult> {
     assertSafeDeliveryUrl(this.config.webhook_url, 'Slack webhook');
 

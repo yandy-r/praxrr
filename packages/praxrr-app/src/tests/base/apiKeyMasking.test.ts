@@ -1,6 +1,6 @@
 import { assertEquals, assertFalse } from '@std/assert';
 import { sanitizeLogMeta } from '../../lib/server/utils/logger/sanitizer.ts';
-import { isMaskedValue, maskApiKey } from '../../lib/shared/utils/masking.ts';
+import { maskApiKey } from '../../lib/shared/utils/masking.ts';
 
 Deno.test('maskApiKey handles null keys', () => {
   assertEquals(maskApiKey(null), '');
@@ -22,13 +22,6 @@ Deno.test('maskApiKey handles short keys', () => {
 Deno.test('maskApiKey handles normal keys', () => {
   assertEquals(maskApiKey('abcdefghijklmnopqrstuvwxyz'), '••••••••wxyz');
   assertEquals(maskApiKey('abcdefghijklmnopqrst', 6), '••••••••opqrst');
-});
-
-Deno.test('isMaskedValue detects masked values', () => {
-  assertEquals(isMaskedValue('••••••••wxyz'), true);
-  assertEquals(isMaskedValue('••••••••'), true);
-  assertEquals(isMaskedValue(''), false);
-  assertEquals(isMaskedValue('not-masked'), false);
 });
 
 Deno.test('sanitizeLogMeta redacts nested metadata values', () => {

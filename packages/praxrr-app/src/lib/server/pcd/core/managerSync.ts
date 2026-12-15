@@ -1,10 +1,9 @@
 /**
- * PCD Manager sync - pull updates, update checks, and branch switching
+ * PCD Manager sync - pull updates and update checks
  */
 
 import {
   checkForUpdates,
-  checkout,
   refreshLocalRepositoryClone,
   isGitFetchError,
   isLocalRepositorySource,
@@ -203,34 +202,5 @@ export abstract class PCDManagerSync extends PCDManagerLifecycle {
 
     const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(instance.id);
     return await checkForUpdates(instance.local_path, { personalAccessToken });
-  }
-
-  /**
-   * Switch branch for a PCD
-   */
-  async switchBranch(id: number, branch: string): Promise<boolean> {
-    const instance = databaseInstancesQueries.getById(id);
-    if (!instance) {
-      throw new Error(`Database instance ${id} not found`);
-    }
-
-    await checkout(instance.local_path, branch);
-    const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(instance.id);
-    await pull(instance.local_path, { personalAccessToken });
-    try {
-      await importBaseOps(id, instance.local_path);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      await logger.error('Failed to import base ops after branch switch', {
-        source: 'PCDManager',
-        meta: { error: message, databaseId: id },
-      });
-      throw new Error(`Failed to import base ops after branch switch: ${message}`);
-    }
-
-    await this.seedBuiltInBaseOpsWithOrchestration(id, 'switchBranch');
-    databaseInstancesQueries.updateSyncedAt(id);
-
-    return true;
   }
 }

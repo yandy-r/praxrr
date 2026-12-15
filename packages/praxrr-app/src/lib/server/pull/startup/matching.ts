@@ -17,17 +17,6 @@ interface StartupMatchOptions {
   normalizeName?: StartupNameNormalizer;
 }
 
-export interface StartupMatchBatchResult {
-  readonly section: StartupPullSection;
-  readonly arrType: StartupPullMatchRequest['arrType'];
-  readonly totalCandidates: number;
-  readonly matched: number;
-  readonly noMatch: number;
-  readonly conflicted: number;
-  readonly skipped: number;
-  readonly results: readonly StartupPullMatchResult[];
-}
-
 export function normalizeStartupName(name: string): string {
   return name.toLocaleLowerCase();
 }
@@ -136,53 +125,6 @@ export function matchStartupEntity(
     reason: 'no_match',
     matchMethod: 'metadata_fingerprint',
     candidatesChecked: candidateCount,
-  };
-}
-
-export function matchStartupEntityBatch(
-  requests: readonly StartupPullMatchRequest[],
-  options: StartupMatchOptions = {}
-): StartupMatchBatchResult {
-  if (requests.length === 0) {
-    throw new Error('matchStartupEntityBatch called with empty requests');
-  }
-
-  const results = requests.map((request) => matchStartupEntity(request, options));
-
-  let matched = 0;
-  let noMatch = 0;
-  let conflicted = 0;
-  let skipped = 0;
-  let totalCandidates = 0;
-
-  for (const result of results) {
-    totalCandidates += result.candidatesChecked;
-    switch (result.status) {
-      case 'matched':
-        matched += 1;
-        break;
-      case 'conflicted':
-        conflicted += 1;
-        break;
-      case 'no_match':
-        noMatch += 1;
-        break;
-      default:
-        skipped += 1;
-    }
-  }
-
-  const first = requests[0];
-
-  return {
-    section: first?.section ?? 'qualityProfiles',
-    arrType: first?.arrType ?? 'radarr',
-    totalCandidates,
-    matched,
-    noMatch,
-    conflicted,
-    skipped,
-    results,
   };
 }
 

@@ -538,19 +538,6 @@ Deno.test({
         const afterFail = getMetadataProfilesRow(11);
         assertEquals(afterFail.database_id, 1101);
         assertEquals(afterFail.profile_name, 'Scoped Metadata');
-
-        arrSyncQueries.removeDatabaseReferences(1101);
-        const cleanedLidarr = getMetadataProfilesRow(11);
-        assertEquals(cleanedLidarr.database_id, null);
-        assertEquals(cleanedLidarr.profile_name, null);
-
-        const cleanedRadarr = db.queryFirst<{ database_id: number | null; profile_name: string | null }>(
-          'SELECT database_id, profile_name FROM arr_sync_metadata_profiles_config WHERE instance_id = ?',
-          12
-        );
-        assertExists(cleanedRadarr);
-        assertEquals(cleanedRadarr.database_id, 1101);
-        assertEquals(cleanedRadarr.profile_name, 'Radarr Metadata');
       });
 
       await t.step('metadata profile aggregate selectors and lifecycle helpers stay lidarr-scoped', () => {

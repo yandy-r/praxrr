@@ -158,13 +158,6 @@ export class LidarrClient extends BaseArrClient {
   }
 
   /**
-   * Delete a metadata profile
-   */
-  deleteMetadataProfile(id: number): Promise<void> {
-    return this.delete(`/api/${this.apiVersion}/metadataprofile/${id}`);
-  }
-
-  /**
    * Resolve the quality profile ID for an album.
    * Lidarr stores profile assignment at the artist level (qualityProfileId),
    * but albums may carry a profileId override.

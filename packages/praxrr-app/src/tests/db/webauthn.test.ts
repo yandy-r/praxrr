@@ -119,15 +119,13 @@ migratedTest('listByUserId is per-user, ordered by created_at then id', () => {
   );
 });
 
-migratedTest('countByUserId and count', () => {
+migratedTest('count', () => {
   const user1 = seedUser('admin');
   const user2 = seedUser('other');
   webauthnCredentialsQueries.create(makeCredentialInput(user1, { id: 'c1', name: 'One' }));
   webauthnCredentialsQueries.create(makeCredentialInput(user1, { id: 'c2', name: 'Two' }));
   webauthnCredentialsQueries.create(makeCredentialInput(user2, { id: 'c3', name: 'Three' }));
 
-  assertEquals(webauthnCredentialsQueries.countByUserId(user1), 2);
-  assertEquals(webauthnCredentialsQueries.countByUserId(user2), 1);
   assertEquals(webauthnCredentialsQueries.count(), 3);
 });
 
@@ -144,7 +142,7 @@ migratedTest('credential names are unique per user, case-insensitively', () => {
 
   // Same name is allowed for a different user.
   webauthnCredentialsQueries.create(makeCredentialInput(otherId, { id: 'c3', name: 'MyKey' }));
-  assertEquals(webauthnCredentialsQueries.countByUserId(otherId), 1);
+  assertEquals(webauthnCredentialsQueries.listByUserId(otherId).length, 1);
 });
 
 migratedTest('rename is scoped to the owner', () => {

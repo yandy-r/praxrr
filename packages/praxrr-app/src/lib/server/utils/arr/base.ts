@@ -376,11 +376,4 @@ export class BaseArrClient extends BaseHttpClient {
 
     return this.get<ArrLogResponse>(url);
   }
-
-  /**
-   * Get list of available log files
-   */
-  getLogFiles(): Promise<ArrLogFile[]> {
-    return this.get<ArrLogFile[]>(`/api/${this.apiVersion}/log/file`);
-  }
 }

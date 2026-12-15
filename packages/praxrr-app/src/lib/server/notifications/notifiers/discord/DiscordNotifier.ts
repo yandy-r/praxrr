@@ -21,10 +21,6 @@ const SEVERITY_COLORS = {
 export class DiscordNotifier implements Notifier {
   constructor(private config: DiscordConfig) {}
 
-  getName(): string {
-    return 'Discord';
-  }
-
   async notify(notification: Notification, options?: DeliveryOptions): Promise<DeliveryResult> {
     assertSafeDeliveryUrl(this.config.webhook_url, 'Discord webhook');
 

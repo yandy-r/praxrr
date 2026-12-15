@@ -55,9 +55,4 @@ export const databaseInstanceCredentialsQueries = {
       input.keyVersion
     );
   },
-
-  deleteByInstanceId(instanceId: number): boolean {
-    const affected = db.execute('DELETE FROM database_instance_credentials WHERE instance_id = ?', instanceId);
-    return affected > 0;
-  },
 };

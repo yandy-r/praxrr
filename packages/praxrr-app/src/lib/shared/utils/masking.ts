@@ -20,13 +20,3 @@ export function maskApiKey(key: string | null | undefined, visibleChars = 4): st
 
   return MASK_CHARACTER.repeat(MASK_LENGTH) + key.slice(-visibleChars);
 }
-
-/**
- * Check whether a value is in masked display form.
- *
- * @param value - Value to classify
- * @returns True when value begins with the masked-prefix marker
- */
-export function isMaskedValue(value: string): boolean {
-  return value.startsWith(MASK_CHARACTER);
-}

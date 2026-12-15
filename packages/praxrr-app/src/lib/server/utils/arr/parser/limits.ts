@@ -23,8 +23,6 @@ export const PARSER_MAX_PATTERN_COUNT = 910;
 export const PARSER_MAX_UNIQUE_KEY_COUNT = 1010;
 /** Maximum unique texts * unique patterns per request. */
 export const PARSER_MAX_MATCH_WORK_PRODUCT = 45500;
-/** Non-health requests the parser admits concurrently before answering `503`. */
-export const PARSER_ADMISSION_LIMIT = 8;
 
 /** App ceiling for non-health requests, also used as the legacy fallback. */
 export const PARSER_MAX_CONCURRENT_REQUESTS = 4;

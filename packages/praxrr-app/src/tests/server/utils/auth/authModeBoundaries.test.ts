@@ -334,11 +334,9 @@ migratedTest('getOrCreateOidcUser refuses a username owned by a local account', 
   assertEquals(usersQueries.getByUsername('oidc:taken')!.password_hash === OIDC_PASSWORD_PLACEHOLDER, false);
 });
 
-migratedTest('usersQueries.create/updateUsername reject the reserved oidc: prefix (any case)', async () => {
-  const adminId = usersQueries.create('admin', 'hash');
+migratedTest('usersQueries.create rejects the reserved oidc: prefix (any case)', () => {
   for (const username of ['oidc:x', 'OIDC:x', 'Oidc:x', 'oIdC:x']) {
     assertThrows(() => usersQueries.create(username, 'hash'), Error, 'oidc:', username);
-    assertThrows(() => usersQueries.updateUsername(adminId, username), Error, 'oidc:', username);
   }
 });
 

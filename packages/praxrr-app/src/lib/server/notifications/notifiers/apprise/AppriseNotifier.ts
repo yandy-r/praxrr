@@ -22,10 +22,6 @@ export class AppriseNotifier implements Notifier {
     private readonly secrets: readonly string[]
   ) {}
 
-  getName(): string {
-    return 'Apprise';
-  }
-
   async notify(notification: Notification, options?: DeliveryOptions): Promise<DeliveryResult> {
     assertSafeDeliveryUrl(this.config.server_url, 'Apprise API');
 

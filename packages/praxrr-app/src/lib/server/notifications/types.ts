@@ -16,10 +16,6 @@ import type { AppriseConfig } from './notifiers/apprise/provider.ts';
  * Type-safe notification type constants
  */
 export const NotificationTypes = {
-  // Jobs (dynamic - constructed with job name)
-  jobSuccess: (jobName: string) => `job.${jobName}.success` as const,
-  jobFailed: (jobName: string) => `job.${jobName}.failed` as const,
-
   // PCD / Databases
   PCD_LINKED: 'pcd.linked',
   PCD_UNLINKED: 'pcd.unlinked',

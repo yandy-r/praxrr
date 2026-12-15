@@ -118,19 +118,6 @@ export const notificationHistoryQueries = {
     };
   },
 
-  /**
-   * Delete old notification history records
-   */
-  deleteOlderThan(days: number): number {
-    const affected = db.execute(
-      `DELETE FROM notification_history
-			WHERE sent_at < datetime('now', '-' || ? || ' days')`,
-      days
-    );
-
-    return affected;
-  },
-
   /** Delete rows older than `days`. `days <= 0` disables age pruning. Returns rows deleted. */
   pruneOlderThan(days: number): number {
     if (days <= 0) {

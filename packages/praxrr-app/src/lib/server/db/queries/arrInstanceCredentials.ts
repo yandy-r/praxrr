@@ -140,9 +140,4 @@ export const arrInstanceCredentialsQueries = {
     );
     return affected > 0;
   },
-
-  deleteByInstanceId(instanceId: number): boolean {
-    const affected = db.execute('DELETE FROM arr_instance_credentials WHERE instance_id = ?', instanceId);
-    return affected > 0;
-  },
 };

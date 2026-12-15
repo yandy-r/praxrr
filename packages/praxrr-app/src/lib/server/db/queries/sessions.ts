@@ -217,18 +217,6 @@ export const sessionsQueries = {
     );
     return affected > 0 ? expiresAt : null;
   },
-
-  /**
-   * Count active sessions for a user
-   */
-  countByUserId(userId: number): number {
-    const result = db.queryFirst<{ count: number }>(
-      `SELECT COUNT(*) as count FROM sessions
-			 WHERE user_id = ? AND datetime(expires_at) > datetime('now')`,
-      userId
-    );
-    return result?.count ?? 0;
-  },
 };
 
 /** Expiry instant for a session created or extended right now with the given duration. */

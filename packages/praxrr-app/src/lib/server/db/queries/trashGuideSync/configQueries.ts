@@ -1,13 +1,6 @@
 import { db } from '../../db.ts';
 import { GENERIC_SYNC_ERROR_TEXT, toSafeSyncErrorText } from '#sync/syncHistoryFailure.ts';
-import {
-  assertScope,
-  replaceSelections,
-  rowToConfig,
-  toDbBoolean,
-  triggerPlaceholders,
-  upsertConfig,
-} from './helpers.ts';
+import { assertScope, replaceSelections, rowToConfig, triggerPlaceholders, upsertConfig } from './helpers.ts';
 import type {
   TrashGuideSyncConfig,
   TrashGuideSyncConfigInput,
@@ -72,20 +65,6 @@ export const trashGuideSyncConfigQueries = {
   },
 
   /**
-   * Set should_sync for one config row.
-   */
-  setShouldSync(instanceId: number, sourceId: number, shouldSync: boolean): void {
-    assertScope(instanceId, sourceId);
-
-    db.execute(
-      'UPDATE trash_guide_sync_config SET should_sync = ? WHERE instance_id = ? AND source_id = ?',
-      toDbBoolean(shouldSync),
-      instanceId,
-      sourceId
-    );
-  },
-
-  /**
    * Mark all configs for one source as pending and set should_sync.
    */
   setStatusPendingBySource(sourceId: number): number {
@@ -129,32 +108,6 @@ export const trashGuideSyncConfigQueries = {
       instanceId,
       sourceId
     );
-  },
-
-  /**
-   * Get all scheduled configs.
-   */
-  getScheduledConfigs(): TrashGuideSyncConfig[] {
-    return db
-      .query<TrashGuideSyncConfigRow>(
-        `SELECT tgsync.instance_id,
-                tgsync.source_id,
-                tgsync.trigger,
-                tgsync.cron,
-                tgsync.next_run_at,
-                tgsync.sync_status,
-                tgsync.last_error,
-                tgsync.last_synced_at,
-                tgsync.should_sync,
-                ai.type AS instance_type,
-                s.arr_type AS source_arr_type
-           FROM trash_guide_sync_config tgsync
-           JOIN arr_instances ai ON ai.id = tgsync.instance_id
-           JOIN trash_guide_sources s ON s.id = tgsync.source_id
-          WHERE tgsync.trigger = 'schedule'
-            AND ai.type = s.arr_type`
-      )
-      .map(rowToConfig);
   },
 
   /**

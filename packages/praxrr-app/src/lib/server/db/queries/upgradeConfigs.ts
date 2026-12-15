@@ -203,21 +203,4 @@ export const upgradeConfigsQueries = {
       arrInstanceId
     );
   },
-
-  /**
-   * Get all enabled configs that are due to run
-   * A config is due if: last_run_at is null OR (now - last_run_at) >= schedule minutes
-   * Note: last_run_at may be stored as ISO string with T and Z, normalize for julianday
-   */
-  getDueConfigs(): UpgradeConfig[] {
-    const rows = db.query<UpgradeConfigRow>(`
-			SELECT * FROM upgrade_configs
-			WHERE enabled = 1
-			AND (
-				last_run_at IS NULL
-				OR (julianday('now') - julianday(replace(replace(last_run_at, 'T', ' '), 'Z', ''))) * 24 * 60 >= schedule
-			)
-		`);
-    return rows.map(rowToConfig);
-  },
 };

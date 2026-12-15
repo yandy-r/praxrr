@@ -7,9 +7,8 @@ import type { TimelineAnnotation, TimelineSource } from '#lib/server/timeline/ty
  *
  * Annotations hold a SOFT (event_source, event_id) reference into one of the four source tables;
  * there is no cross-table FK, so a note is never cascaded away when its source event is
- * retention-pruned. `pruneOrphans` exists for completeness but is intentionally not wired into
- * any cleanup job: preserving the "why" of a pruned event is the point of an archaeology
- * timeline, and the read path only hydrates notes for events currently in the feed, so orphans
+ * retention-pruned. Orphans are intentionally kept: preserving the "why" of a pruned event is the
+ * point of an archaeology timeline, and the read path only hydrates notes for events currently in the feed, so orphans
  * are invisible by construction.
  *
  * Raw SQL (mirrors syncHistoryQueries): `db.query`/`db.queryFirst`/`db.execute`.
@@ -142,19 +141,5 @@ export const timelineAnnotationQueries = {
   /** Delete a note; returns the number of rows removed (0 if absent). */
   remove(id: number): number {
     return db.execute('DELETE FROM timeline_annotations WHERE id = ?', id);
-  },
-
-  /**
-   * Delete annotations whose referenced source event no longer exists. NOT wired into any
-   * cleanup job — orphans are preserved by default; this exists for explicit administrative use.
-   */
-  pruneOrphans(): number {
-    return db.execute(`
-			DELETE FROM timeline_annotations
-			WHERE (event_source = 'sync'     AND event_id NOT IN (SELECT id FROM sync_history))
-			   OR (event_source = 'canary'   AND event_id NOT IN (SELECT id FROM canary_rollouts))
-			   OR (event_source = 'snapshot' AND event_id NOT IN (SELECT id FROM pcd_snapshots))
-			   OR (event_source = 'rollback' AND event_id NOT IN (SELECT id FROM pcd_rollbacks))
-		`);
   },
 };

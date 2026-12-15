@@ -124,23 +124,6 @@ export const usersQueries = {
   },
 
   /**
-   * Update username
-   * Rejects usernames that claim the reserved oidc: prefix in any casing
-   */
-  updateUsername(id: number, username: string): boolean {
-    if (isReservedLocalUsername(username)) {
-      throw new Error('Username uses the reserved oidc: prefix');
-    }
-
-    const affected = db.execute(
-      'UPDATE users SET username = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-      username,
-      id
-    );
-    return affected > 0;
-  },
-
-  /**
    * Get or create OIDC user
    * OIDC users have no password (placeholder hash); refuses to reuse a local account's username
    */
