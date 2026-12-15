@@ -17,6 +17,7 @@ import { sessionsQueries, hashSessionToken } from '#db/queries/sessions.ts';
 import {
   getAuthState,
   cleanupModeMismatchedSessions,
+  isPublicPath,
   shouldClearSessionCookie,
   type AuthState,
 } from '#auth/middleware.ts';
@@ -24,6 +25,7 @@ import { clearSessionCookie, clearSessionCookieOptions } from '#auth/sessionCook
 import { hashPassword } from '#auth/password.ts';
 import { createApiToken } from '#auth/apiTokens.ts';
 import { GET as oidcCallbackGet } from '../../../../routes/auth/oidc/callback/+server.ts';
+import { GET as logoutGet } from '../../../../routes/auth/logout/+server.ts';
 import { actions as loginActions } from '../../../../routes/auth/login/+page.server.ts';
 import { actions as setupActions } from '../../../../routes/auth/setup/+page.server.ts';
 
@@ -408,8 +410,73 @@ migratedTest('shouldClearSessionCookie: only unauthenticated non-bypass requests
     [base, false, false], // no cookie at all
   ];
   for (const [state, hasCookie, expected] of cases) {
-    assertEquals(shouldClearSessionCookie(state, hasCookie), expected);
+    assertEquals(shouldClearSessionCookie(state, hasCookie, '/settings/security'), expected);
   }
+
+  // Logout reads the token to delete its row, so the handler clears the cookie instead of the hook...
+  assertEquals(shouldClearSessionCookie(base, true, '/auth/logout'), false);
+  // ...unless first-run setup redirects before the handler can run.
+  assertEquals(shouldClearSessionCookie({ ...base, needsSetup: true }, true, '/auth/logout'), true);
+});
+
+/**
+ * GET /auth/logout through the same steps as `authHandle` in hooks.server.ts (which runs the full
+ * startup lifecycle on import, so it can't be loaded here).
+ */
+async function requestLogout(event: RequestEvent): Promise<void> {
+  const auth = getAuthState(event);
+  assertEquals(auth.user, null, 'precondition: the request is unauthenticated');
+  assertEquals(auth.needsSetup, false, 'precondition: setup is done');
+  if (shouldClearSessionCookie(auth, !!event.cookies.get('session'), event.url.pathname)) {
+    clearSessionCookie(event, event.cookies);
+  }
+  assert(isPublicPath(event.url.pathname), 'the hook must let an unauthenticated logout through');
+
+  let thrown: unknown;
+  try {
+    await logoutGet(event as unknown as Parameters<typeof logoutGet>[0]);
+  } catch (err) {
+    thrown = err;
+  }
+  assert(isRedirect(thrown), 'logout must redirect');
+  assertEquals(thrown.status, 303);
+  assertEquals(thrown.location, '/auth/login');
+  assertEquals(event.cookies.get('session'), undefined, 'cookie cleared');
+}
+
+migratedTest('logout with an expired session deletes its row and clears the cookie', async () => {
+  const localId = usersQueries.create('admin', await hashPassword('admin-pass-123'));
+  const other = hashSessionToken(sessionsQueries.create(localId, 1));
+  const token = sessionsQueries.create(localId, -1);
+
+  await withAuthMode('on', () => requestLogout(eventStub({ path: '/auth/logout', cookies: { session: token } })));
+  assertEquals(sessionIds(), [other], 'only the presented session is deleted');
+});
+
+migratedTest('logout with a wrong-mode session deletes its row and clears the cookie', async () => {
+  const localId = usersQueries.create('admin', await hashPassword('admin-pass-123'));
+  const oidcId = usersQueries.getOrCreateOidcUser('sub1');
+
+  for (const [mode, userId] of [
+    ['on', oidcId],
+    ['local', oidcId],
+    ['oidc', localId],
+  ] as const) {
+    const token = sessionsQueries.create(userId, 1);
+    await withAuthMode(mode, () => requestLogout(eventStub({ path: '/auth/logout', cookies: { session: token } })));
+    assertEquals(sessionIds(), [], mode);
+  }
+});
+
+migratedTest('logout with an unknown or missing session cookie still redirects to login', async () => {
+  const localId = usersQueries.create('admin', await hashPassword('admin-pass-123'));
+  const kept = hashSessionToken(sessionsQueries.create(localId, 1));
+
+  await withAuthMode('on', async () => {
+    await requestLogout(eventStub({ path: '/auth/logout', cookies: { session: 'not-a-session' } }));
+    await requestLogout(eventStub({ path: '/auth/logout' }));
+  });
+  assertEquals(sessionIds(), [kept], 'other sessions untouched');
 });
 
 migratedTest('clearSessionCookie: secure follows transport (plain http vs https)', () => {

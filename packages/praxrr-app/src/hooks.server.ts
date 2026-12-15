@@ -290,8 +290,9 @@ const authHandle: Handle = async ({ event, resolve }) => {
   event.locals.principal = auth.principal;
 
   // A session cookie on an unauthenticated request (expired or wrong-mode user) is stale: drop it.
-  // Bypass and API-token requests never resolve a session, so leave their cookies alone.
-  const clearCookie = shouldClearSessionCookie(auth, !!event.cookies.get('session'));
+  // Bypass and API-token requests never resolve a session, so leave their cookies alone. The logout
+  // handler needs the token, so it clears its own cookie.
+  const clearCookie = shouldClearSessionCookie(auth, !!event.cookies.get('session'), event.url.pathname);
   if (clearCookie) {
     clearSessionCookie(event, event.cookies);
   }
