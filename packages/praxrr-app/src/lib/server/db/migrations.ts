@@ -106,6 +106,7 @@ import { migration as migration20261213CreateJobSystemLease } from './migrations
 import { migration as migration20261214ScrubGoalApplyJournalFailureReasons } from './migrations/20261214_scrub_goal_apply_journal_failure_reasons.ts';
 import { migration as migration20261215CreateDbMaintenanceSettings } from './migrations/20261215_create_db_maintenance_settings.ts';
 import { migration as migration20261216AllowMetadataProfilesInArrManagedEntities } from './migrations/20261216_allow_metadata_profiles_in_arr_managed_entities.ts';
+import { migration as migration20261217BackfillSetupWizardCompleted } from './migrations/20261217_backfill_setup_wizard_completed.ts';
 
 export interface Migration {
   version: number;
@@ -429,6 +430,7 @@ export function loadMigrations(): Migration[] {
     migration20261214ScrubGoalApplyJournalFailureReasons,
     migration20261215CreateDbMaintenanceSettings,
     migration20261216AllowMetadataProfilesInArrManagedEntities,
+    migration20261217BackfillSetupWizardCompleted,
   ];
 
   assertUniqueMigrationVersions(migrations);
