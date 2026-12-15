@@ -106,6 +106,17 @@ if (!statSync(path.join(distDir, 'pagefind')).isDirectory()) {
   throw new Error('guard: dist/pagefind must be a directory');
 }
 
+// Splash links must stay inside their version. The development banner's link to the default
+// version's root is the one intended exit.
+for (const v of nonDefault) {
+  const html = readFileSync(path.join(distDir, v.id, 'index.html'), 'utf8');
+  const hrefs = [...html.matchAll(/<a\s[^>]*?\bhref="(\/(?!\/)[^"]*)"/g)].map((match) => match[1]);
+  const escaped = hrefs.filter((href) => !`${href}/`.startsWith(v.base) && href !== defaultVersion.base);
+  if (escaped.length > 0) {
+    throw new Error(`guard: version "${v.id}" splash page links leave ${v.base}: ${escaped.join(', ')}`);
+  }
+}
+
 const total = countHtml(distDir);
 const perVersion = {};
 for (const v of nonDefault) {
