@@ -21,7 +21,6 @@ import { validateOperations } from '../utils/operations.ts';
 import { PCDCache } from './cache.ts';
 
 const TAIL_SAVEPOINT = 'base_replay_tail';
-const ALIGN_SAVEPOINT = 'base_replay_align';
 
 export class BaseReplayCache extends PCDCache {
   private tail: Operation[] = [];
@@ -71,18 +70,45 @@ export class BaseReplayCache extends PCDCache {
     this.replayTail();
   }
 
+  /**
+   * Replay tweaks and user ops as a compile would. Under `align` a compile runs the whole tail,
+   * drops the conflicting user ops, and rebuilds without them if any of them partly applied.
+   * The drops stay local to this pass: the next draft reconsiders every user op.
+   */
   private replayTail(): void {
     this.db!.exec(`SAVEPOINT ${TAIL_SAVEPOINT}`);
+    const { dropped, needsRebuild } = this.execTail(new Set());
+    if (needsRebuild) {
+      this.db!.exec(`ROLLBACK TO ${TAIL_SAVEPOINT}`);
+      this.execTail(dropped);
+    }
+  }
+
+  private execTail(skipped: ReadonlySet<number>): { dropped: Set<number>; needsRebuild: boolean } {
+    const dropped = new Set<number>();
+    let needsRebuild = false;
     for (const operation of this.tail) {
       const userOp = this.userOpsByFilepath.get(operation.filepath);
       if (!userOp) {
         this.execOrThrow(operation);
-      } else if (this.alignConflicts) {
-        this.execAligned(userOp);
-      } else {
-        this.execUserOp(userOp);
+        continue;
       }
+      if (skipped.has(userOp.id)) continue;
+      const beforeChanges = this.db!.totalChanges;
+      if (!this.execUserOp(userOp) || !this.alignConflicts) continue;
+      const decision = evaluateValueGuardApply({
+        db: this.db!,
+        conflictStrategy: 'align',
+        isUserOp: true,
+        rowcount: this.db!.totalChanges - beforeChanges,
+        metadataJson: userOp.metadata,
+        desiredStateJson: userOp.desired_state,
+        priorConflictReason: null,
+      });
+      if (decision.shouldAttemptAutoDrop) dropped.add(userOp.id);
+      if (decision.needsRebuild) needsRebuild = true;
     }
+    return { dropped, needsRebuild };
   }
 
   /** Schema, base and tweaks failures abort a compile, so they abort the apply too. */
@@ -104,25 +130,5 @@ export class BaseReplayCache extends PCDCache {
     } catch {
       return false;
     }
-  }
-
-  /** `align` compiles drop a partially applied user op and rebuild without it; undo it in place. */
-  private execAligned(op: PcdOp): void {
-    const db = this.db!;
-    db.exec(`SAVEPOINT ${ALIGN_SAVEPOINT}`);
-    const beforeChanges = db.totalChanges;
-    if (this.execUserOp(op)) {
-      const { needsRebuild } = evaluateValueGuardApply({
-        db,
-        conflictStrategy: 'align',
-        isUserOp: true,
-        rowcount: db.totalChanges - beforeChanges,
-        metadataJson: op.metadata,
-        desiredStateJson: op.desired_state,
-        priorConflictReason: null,
-      });
-      if (needsRebuild) db.exec(`ROLLBACK TO ${ALIGN_SAVEPOINT}`);
-    }
-    db.exec(`RELEASE ${ALIGN_SAVEPOINT}`);
   }
 }

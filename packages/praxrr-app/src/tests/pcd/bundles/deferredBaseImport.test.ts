@@ -75,6 +75,7 @@ async function createLayeredPcd(conflictStrategy: ConflictStrategy): Promise<num
   databaseInstancesQueries.update(databaseId, { conflictStrategy });
   await seedEntity(databaseId, 'regular_expression', regexData('Rx Base', 'base'), 'base');
   await seedEntity(databaseId, 'regular_expression', regexData('Rx Kept', 'kept'), 'base');
+  await seedEntity(databaseId, 'regular_expression', regexData('Rx Cascade', 'cascade'), 'base');
   await seedEntity(
     databaseId,
     'custom_format',
@@ -97,14 +98,23 @@ async function createLayeredPcd(conflictStrategy: ConflictStrategy): Promise<num
     'Rx Kept',
     { pattern: { from: 'kept', to: 'user' } }
   );
-  // The import sets the regex101 id this op guards on, so afterwards only its second statement
-  // still applies: a partial conflict, which `align` has to undo.
+  // The import sets the regex101 id this op guards on, so afterwards only its later statements
+  // apply: a partial conflict, which `align` has to undo. The last one then also blocks the next op,
+  // so an `align` compile drops both.
   await userSql(
     databaseId,
     `UPDATE regular_expressions SET pattern = 'mine' WHERE name = 'Rx Base' AND pattern = 'base' AND regex101_id IS NULL;
-UPDATE regular_expressions SET description = 'partial' WHERE name = 'Rx Kept';`,
+UPDATE regular_expressions SET description = 'partial' WHERE name = 'Rx Kept';
+UPDATE regular_expressions SET regex101_id = 'partial' WHERE name = 'Rx Cascade'
+  AND EXISTS (SELECT 1 FROM regular_expressions WHERE name = 'Rx Base' AND regex101_id IS NOT NULL);`,
     'Rx Base',
     { pattern: { from: 'base', to: 'mine' } }
+  );
+  await userSql(
+    databaseId,
+    `UPDATE regular_expressions SET regex101_id = 'next' WHERE name = 'Rx Cascade' AND regex101_id IS NULL;`,
+    'Rx Cascade',
+    { regex101_id: { from: null, to: 'next' } }
   );
   await seedEntity(databaseId, 'custom_format', customFormatData('CF User', 'Rx Kept'));
   return databaseId;
@@ -113,6 +123,7 @@ UPDATE regular_expressions SET description = 'partial' WHERE name = 'Rx Kept';`,
 function layeredBundle(): PcdBundle {
   return bundleOf(
     ['regular_expression', { ...regexData('Rx Base', 'mine'), regex101Id: 'imported/1' } as PortableEntityData],
+    ['regular_expression', { ...regexData('Rx Cascade', 'cascade'), regex101Id: 'imported/2' } as PortableEntityData],
     ['regular_expression', regexData('Rx Kept', 'kept-imported')],
     ['regular_expression', regexData('Rx New', 'new')],
     ['custom_format', withTests(customFormatData('CF Base', 'Rx New'), 'Keep.Me', 'Added')],
