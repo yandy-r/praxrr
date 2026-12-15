@@ -4,6 +4,7 @@ import { databaseInstancesQueries, disableDatabaseInstance } from '#db/queries/d
 import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { compile, invalidate } from '#pcd/index.ts';
 import { withAutoOverrideSuppressed } from '#pcd/database/compiler.ts';
+import { withSelectionRenames } from '#pcd/database/selectionRenames.ts';
 import type { WriteResult } from '#pcd/index.ts';
 import { logger } from '#logger/logger.ts';
 import {
@@ -124,7 +125,10 @@ async function overrideEntity(
 export { withDatabaseOverrideLock };
 
 export function overrideConflict(input: { databaseId: number; opId: number }): Promise<OverrideConflictResult> {
-  return withDatabaseOverrideLock(input.databaseId, () => overrideConflictLocked(input));
+  // One rename scope for the attempt: it recompiles with the op dropped before re-applying it.
+  return withDatabaseOverrideLock(input.databaseId, () =>
+    withSelectionRenames(input.databaseId, () => overrideConflictLocked(input))
+  );
 }
 
 async function overrideConflictLocked(input: { databaseId: number; opId: number }): Promise<OverrideConflictResult> {

@@ -3,11 +3,23 @@
  * Extended by `PCDCache` in `./cache.ts`, which adds the `build()` / `buildReadOnly()` replay paths.
  */
 
-import { Database } from '@jsr/db__sqlite';
+import { Database, type Statement } from '@jsr/db__sqlite';
 import { Kysely } from 'kysely';
 import { DenoSqlite3Dialect } from '@soapbox/kysely-deno-sqlite';
 import type { PCDDatabase } from '#shared/pcd/types.ts';
 import type { ValidationResult } from '../core/types.ts';
+
+/** Profile tables whose rows Arr sync selections reference by name. */
+export type SelectableProfileTable = 'quality_profiles' | 'delay_profiles';
+
+const SELECTABLE_PROFILE_TABLES: readonly SelectableProfileTable[] = ['quality_profiles', 'delay_profiles'];
+
+interface ProfileOriginTracker {
+  /** Prepared once the schema layer has created the table. */
+  newRows: Statement | null;
+  lastId: number;
+  opIdByRowId: Map<number, number>;
+}
 
 /**
  * PCDCacheBase - Manages the in-memory compiled database lifecycle for a single PCD
@@ -18,6 +30,9 @@ export abstract class PCDCacheBase {
   protected pcdPath: string;
   protected databaseInstanceId: number;
   protected built = false;
+  private readonly profileOrigins = new Map<SelectableProfileTable, ProfileOriginTracker>(
+    SELECTABLE_PROFILE_TABLES.map((table) => [table, { newRows: null, lastId: 0, opIdByRowId: new Map() }])
+  );
 
   constructor(pcdPath: string, databaseInstanceId: number) {
     this.pcdPath = pcdPath;
@@ -96,6 +111,38 @@ export abstract class PCDCacheBase {
       }
       return result.id;
     });
+  }
+
+  /**
+   * Attribute profile rows inserted since the last call to the op that just ran (`null` for file
+   * ops). The creating op outlives renames, so it identifies a profile across rebuilds. An op that
+   * inserts several profiles cannot tell them apart, so those rows get no origin.
+   */
+  protected recordProfileOrigins(opId: number | null): void {
+    for (const [table, tracker] of this.profileOrigins) {
+      if (!tracker.newRows) {
+        if (!this.hasTable(table)) continue;
+        tracker.newRows = this.db!.prepare(`SELECT id FROM ${table} WHERE id > ? ORDER BY id`);
+      }
+      const rows = tracker.newRows.all(tracker.lastId) as { id: number }[];
+      if (rows.length === 0) continue;
+      tracker.lastId = rows[rows.length - 1].id;
+      if (opId !== null && rows.length === 1) tracker.opIdByRowId.set(rows[0].id, opId);
+    }
+  }
+
+  private hasTable(table: string): boolean {
+    return (
+      this.db!.prepare("SELECT 1 AS found FROM sqlite_master WHERE type = 'table' AND name = ?").get(table) !==
+      undefined
+    );
+  }
+
+  /** Every profile name in `table`, mapped to the id of the op that created it (`null` if unknown). */
+  getProfileOrigins(table: SelectableProfileTable): Map<string, number | null> {
+    const { opIdByRowId } = this.profileOrigins.get(table)!;
+    const rows = this.query<{ id: number; name: string }>(`SELECT id, name FROM ${table}`);
+    return new Map(rows.map((row) => [row.name, opIdByRowId.get(row.id) ?? null]));
   }
 
   /**

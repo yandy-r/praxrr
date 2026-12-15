@@ -257,6 +257,89 @@ export const arrSyncConfigQueries = {
     };
   },
 
+  /** Distinct quality profile names any instance selects from `databaseId`. */
+  listSelectedQualityProfileNames(databaseId: number): string[] {
+    return db
+      .query<{ profile_name: string }>(
+        'SELECT DISTINCT profile_name FROM arr_sync_quality_profiles WHERE database_id = ? ORDER BY profile_name',
+        databaseId
+      )
+      .map((row) => row.profile_name);
+  },
+
+  /** Distinct delay profile names any instance selects from `databaseId`. */
+  listSelectedDelayProfileNames(databaseId: number): string[] {
+    return db
+      .query<{ profile_name: string }>(
+        `SELECT DISTINCT profile_name FROM arr_sync_delay_profiles_config
+			 WHERE database_id = ? AND profile_name IS NOT NULL ORDER BY profile_name`,
+        databaseId
+      )
+      .map((row) => row.profile_name);
+  },
+
+  /**
+   * Apply several quality profile renames of one database at once. Every rename reads the original
+   * names, so chains (A to B, B to C) and swaps keep selections apart.
+   */
+  renameSelectedQualityProfiles(databaseId: number, renames: ReadonlyMap<string, string>): number {
+    db.beginTransaction();
+    try {
+      const rows = db
+        .query<{ instance_id: number; profile_name: string }>(
+          'SELECT instance_id, profile_name FROM arr_sync_quality_profiles WHERE database_id = ?',
+          databaseId
+        )
+        .filter((row) => renames.has(row.profile_name));
+      for (const row of rows) {
+        db.execute(
+          'DELETE FROM arr_sync_quality_profiles WHERE instance_id = ? AND database_id = ? AND profile_name = ?',
+          row.instance_id,
+          databaseId,
+          row.profile_name
+        );
+      }
+      for (const row of rows) {
+        db.execute(
+          'INSERT OR IGNORE INTO arr_sync_quality_profiles (instance_id, database_id, profile_name) VALUES (?, ?, ?)',
+          row.instance_id,
+          databaseId,
+          renames.get(row.profile_name)!
+        );
+      }
+      db.commit();
+      return rows.length;
+    } catch (error) {
+      db.rollback();
+      throw error;
+    }
+  },
+
+  /** Delay profile counterpart of `renameSelectedQualityProfiles`. */
+  renameSelectedDelayProfiles(databaseId: number, renames: ReadonlyMap<string, string>): number {
+    db.beginTransaction();
+    try {
+      const rows = db
+        .query<{ instance_id: number; profile_name: string | null }>(
+          'SELECT instance_id, profile_name FROM arr_sync_delay_profiles_config WHERE database_id = ?',
+          databaseId
+        )
+        .filter((row) => row.profile_name !== null && renames.has(row.profile_name));
+      for (const row of rows) {
+        db.execute(
+          'UPDATE arr_sync_delay_profiles_config SET profile_name = ? WHERE instance_id = ?',
+          renames.get(row.profile_name!)!,
+          row.instance_id
+        );
+      }
+      db.commit();
+      return rows.length;
+    } catch (error) {
+      db.rollback();
+      throw error;
+    }
+  },
+
   /**
    * Propagate a quality profile rename to sync selections of the owning database only.
    * Instances that already select `newName` in that database are merged (old row dropped).

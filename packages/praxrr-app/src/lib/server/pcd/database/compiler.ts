@@ -10,6 +10,7 @@ import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
 import { logger } from '#logger/logger.ts';
 import { withNewUserOpAction } from '../ops/actionContext.ts';
+import { withSelectionRenames } from './selectionRenames.ts';
 
 const AUTO_OVERRIDE_MAX_ROUNDS = 10;
 /** Per-database count of active suppressors (auto-resolve runs and restore compiles). */
@@ -143,10 +144,14 @@ export async function autoResolveOverrideConflicts(databaseInstanceId: number): 
 }
 
 /**
- * Compile a PCD into an in-memory cache
+ * Compile a PCD into an in-memory cache, then carry profile renames over to the sync selections.
  * Returns build stats for logging
  */
-export async function compile(pcdPath: string, databaseInstanceId: number): Promise<CacheBuildStats> {
+export function compile(pcdPath: string, databaseInstanceId: number): Promise<CacheBuildStats> {
+  return withSelectionRenames(databaseInstanceId, () => compileAndSwap(pcdPath, databaseInstanceId));
+}
+
+async function compileAndSwap(pcdPath: string, databaseInstanceId: number): Promise<CacheBuildStats> {
   if (isCacheScoped(databaseInstanceId)) {
     throw new Error(
       `compile() cannot run inside a scoped import cache for database ${databaseInstanceId}; run the final compile after withScopedCache exits`
