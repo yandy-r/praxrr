@@ -7,6 +7,18 @@
   import type { PageData } from './$types';
 
   export let data: PageData;
+
+  $: localOverride = data.localOverride && {
+    ...data.localOverride,
+    afterRevertHref:
+      data.localOverride.upstreamName === null
+        ? `/media-management/${data.currentDatabase.id}/media-settings`
+        : `/media-management/${data.currentDatabase.id}/media-settings/${data.arrType}/${encodeURIComponent(data.localOverride.upstreamName)}`,
+  };
+
+  // The form reads its data on mount only, so a revert remounts it.
+  let revision = 0;
+  const handleReverted = () => (revision += 1);
 </script>
 
 <PageTitle
@@ -17,18 +29,22 @@
   databaseId={data.currentDatabase.id}
   entityType={`${data.arrType}_media_settings`}
   name={data.mediaSettingsConfig.name}
+  {localOverride}
+  on:reverted={handleReverted}
 />
 
 <!-- One page serves every Arr and config; remount the form when the target changes so it never keeps the previous config's state. -->
-{#key `${data.arrType}:${data.mediaSettingsConfig.name}`}
-  <MediaSettingsForm
-    mode="edit"
-    arrType={data.arrType}
-    databaseName={data.currentDatabase.name}
-    canWriteToBase={data.canWriteToBase}
-    actionUrl="?/update"
-    initialData={data.mediaSettingsConfig}
-  />
+{#key revision}
+  {#key `${data.arrType}:${data.mediaSettingsConfig.name}`}
+    <MediaSettingsForm
+      mode="edit"
+      arrType={data.arrType}
+      databaseName={data.currentDatabase.name}
+      canWriteToBase={data.canWriteToBase}
+      actionUrl="?/update"
+      initialData={data.mediaSettingsConfig}
+    />
+  {/key}
 {/key}
 
 <DirtyModal />

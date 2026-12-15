@@ -1,16 +1,22 @@
 <script lang="ts">
   import { alertStore } from '#alerts/store.ts';
   import Button from '#ui/button/Button.svelte';
+  import RevertToUpstreamAction from '#ui/overrides/RevertToUpstreamAction.svelte';
+  import type { EditPageRevert } from '#ui/overrides/overrideTarget.ts';
   import CopyToDatabaseModal from './CopyToDatabaseModal.svelte';
   import { downloadBundle } from '#lib/client/bundles/api.ts';
   import { isDirty } from '#lib/client/stores/dirty.ts';
   import type { EntityType } from '#shared/pcd/portable.ts';
   import { Copy, Download } from 'lucide-svelte';
 
-  /** Bundle export/copy actions for a single PCD entity edit page (same wiring as the list-row actions). */
+  /**
+   * Entity-level actions for a single PCD entity edit page: bundle export/copy (same wiring as the list-row
+   * actions) and, when the entity is locally modified, revert to upstream.
+   */
   export let databaseId: number;
   export let entityType: EntityType;
   export let name: string;
+  export let localOverride: EditPageRevert | null = null;
 
   let copyModalOpen = false;
   let downloading = false;
@@ -34,6 +40,7 @@
 </script>
 
 <div class="flex flex-wrap items-center justify-end gap-2" data-testid="entity-bundle-actions">
+  <RevertToUpstreamAction {databaseId} override={localOverride} on:reverted />
   <Button
     text="Download bundle"
     icon={Download}

@@ -1,7 +1,7 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { ServerLoad, Actions } from '@sveltejs/kit';
 import { pcdManager } from '#pcd/index.ts';
-import { canWriteToBase } from '#pcd/index.ts';
+import { canWriteToBase, getEditPageOverride } from '#pcd/index.ts';
 import * as delayProfileQueries from '#pcd/entities/delayProfiles/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import type { PreferredProtocol } from '#shared/pcd/display.ts';
@@ -44,6 +44,7 @@ export const load: ServerLoad = async ({ params, locals }) => {
   return {
     currentDatabase,
     delayProfile,
+    localOverride: getEditPageOverride(currentDatabaseId, 'delayProfile', undefined, delayProfile.name),
     canWriteToBase: canWriteToBase(currentDatabaseId),
     delayProfileSectionModes,
   };

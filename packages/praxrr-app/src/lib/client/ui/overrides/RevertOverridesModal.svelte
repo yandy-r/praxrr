@@ -1,6 +1,6 @@
 <script lang="ts">
   import Modal from '#ui/modal/Modal.svelte';
-  import { ENTITY_TYPE_LABELS, entityKey, type EntityRef, type RevertTarget } from '../overridesDisplay.ts';
+  import { ENTITY_TYPE_LABELS, entityKey, type EntityRef, type RevertTarget } from './overrideTarget.ts';
 
   export let revertTarget: RevertTarget | null;
   export let reverting: boolean;

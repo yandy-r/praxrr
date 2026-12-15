@@ -1,6 +1,6 @@
 import { error, redirect, fail, type Actions, type ServerLoad } from '@sveltejs/kit';
 import type { OperationLayer, PCDCache, WriteResult } from '#pcd/index.ts';
-import { canWriteToBase } from '#pcd/index.ts';
+import { canWriteToBase, getEditPageOverride } from '#pcd/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import {
   getLidarrByName,
@@ -94,6 +94,7 @@ export const load = (async ({ params, parent }) => {
 
   return {
     naming: found.view,
+    localOverride: getEditPageOverride(target.databaseId, 'naming', target.arrType, found.view.config.name),
     canWriteToBase: parentData.canWriteToBase,
   };
 }) satisfies ServerLoad;
