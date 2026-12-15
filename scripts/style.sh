@@ -251,9 +251,8 @@ run_ts_track() {
     return 0
   fi
 
-  local prettier_bin eslint_bin
+  local prettier_bin
   prettier_bin="$(resolve_ts_tool prettier)" || return 1
-  eslint_bin="$(resolve_ts_tool eslint)" || return 1
 
   # Prettier honours .prettierignore and skips ignored explicit paths on its own.
   local prettier_mode='--check'
@@ -263,6 +262,8 @@ run_ts_track() {
 
   # `format` mirrors `deno task format` (Prettier only); lint fixes go through `lint --fix`.
   if [[ "$mode" != format ]] && (( ${#eslint_files[@]} > 0 )); then
+    local eslint_bin
+    eslint_bin="$(resolve_ts_tool eslint)" || return 1
     local -a eslint_args=(--no-warn-ignored)
     [[ "$mode" != check ]] && eslint_args+=(--fix)
     echo "=== TypeScript/JavaScript: eslint ==="
