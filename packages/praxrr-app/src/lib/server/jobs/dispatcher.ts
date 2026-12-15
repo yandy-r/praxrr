@@ -136,26 +136,8 @@ class JobDispatcher {
           break;
         }
         if (!job) break;
-        try {
-          publishJobRunning(job);
-          const claimed = job;
-          await runWithRequestId(takeJobRequestId(claimed.id), () => this.executeJob(claimed));
-        } catch (error) {
-          await this.logError('Job execution failed unexpectedly', {
-            jobId: job.id,
-            jobType: job.jobType,
-            error,
-          });
-          try {
-            jobQueueQueries.markFinished(job.id, 'failed');
-          } catch (error) {
-            await this.logError('Failed to mark the job as failed', {
-              jobId: job.id,
-              jobType: job.jobType,
-              error,
-            });
-          }
-        }
+        const claimed = job;
+        await runWithRequestId(takeJobRequestId(claimed.id), () => this.runClaimedJob(claimed));
       }
     } finally {
       this.running = false;
@@ -163,6 +145,29 @@ class JobDispatcher {
         this.armWakeAt(Date.now() + DISPATCHER_RETRY_DELAY_MS);
       } else {
         this.scheduleNextWake();
+      }
+    }
+  }
+
+  /** Run one claimed job; a failure outside its handler is logged and marks it failed. Never throws. */
+  private async runClaimedJob(job: JobQueueRecord): Promise<void> {
+    try {
+      publishJobRunning(job);
+      await this.executeJob(job);
+    } catch (error) {
+      await this.logError('Job execution failed unexpectedly', {
+        jobId: job.id,
+        jobType: job.jobType,
+        error,
+      });
+      try {
+        jobQueueQueries.markFinished(job.id, 'failed');
+      } catch (error) {
+        await this.logError('Failed to mark the job as failed', {
+          jobId: job.id,
+          jobType: job.jobType,
+          error,
+        });
       }
     }
   }
