@@ -575,7 +575,7 @@ Environment overrides:
   TS_PROJECT_DIR     Directory with package.json and node_modules for prettier/eslint runs.
                      Defaults to PROJECT_ROOT.
   DOCS_PROJECT_DIR   Directory for markdownlint and prettier runs. Defaults to PROJECT_ROOT.
-  GO_PROJECT_DIR     Directory for go.mod and Go source files. Defaults to PROJECT_ROOT.
+  GO_PROJECT_DIR     Directory for go.mod and Go source files. Defaults to PROJECT_ROOT/packages/praxrr-parser.
 
 Options:
   --fix       Apply auto-fixes where supported
@@ -602,7 +602,7 @@ Environment overrides:
   TS_PROJECT_DIR     Directory with package.json and node_modules for prettier/eslint runs.
                      Defaults to PROJECT_ROOT.
   DOCS_PROJECT_DIR   Directory for prettier runs. Defaults to PROJECT_ROOT.
-  GO_PROJECT_DIR     Directory for go.mod and Go source files. Defaults to PROJECT_ROOT.
+  GO_PROJECT_DIR     Directory for go.mod and Go source files. Defaults to PROJECT_ROOT/packages/praxrr-parser.
 
 Options:
   --modified  Limit file-based formatting to all modified files (staged + unstaged + untracked)
