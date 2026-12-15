@@ -3342,6 +3342,118 @@
         }
       }
     },
+    "/pcd/{databaseId}/commit-message": {
+      "post": {
+        "operationId": "generatePcdCommitMessage",
+        "summary": "Generate a commit message for selected PCD changes",
+        "description": "Drafts a commit message for the selected changes with the configured AI provider. Draft ops\nare described from the app database; selected working-tree files contribute their Git diff.\nSends that text to the AI provider and returns its suggestion; never changes pcd_ops or the\nclone. Provider error details are never returned.\n",
+        "tags": ["PCD Databases"],
+        "parameters": [
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "description": "PCD database ID",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PcdCommitMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generated commit message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdCommitMessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid databaseId or body, nothing to describe, or files selected on a non-Git source",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API token lacks the `admin` scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeForbiddenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Database not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure while reading the selected changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The AI provider request failed or returned an unusable response (code ai_request_failed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI is not enabled or not fully configured (code ai_not_configured)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pcd/{databaseId}/overrides": {
       "get": {
         "operationId": "listPcdOverrides",
@@ -18198,6 +18310,38 @@
           "incomingHead": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "PcdCommitMessageRequest": {
+        "type": "object",
+        "description": "The selected changes. Both lists are optional, but at least one must be non-empty.",
+        "properties": {
+          "opIds": {
+            "type": "array",
+            "description": "IDs of the selected draft ops",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "files": {
+            "type": "array",
+            "description": "Paths of the selected working-tree files, relative to the database's clone",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "PcdCommitMessageResponse": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Suggested commit message"
           }
         }
       },

@@ -16,7 +16,7 @@ export type CommitMessageChange = {
   ops: ReadonlyArray<{ id: number }>;
 };
 
-/** Validated body of `POST /api/databases/{id}/generate-commit-message`. */
+/** Validated body of `POST /api/v1/pcd/{databaseId}/commit-message`. */
 export type GenerateCommitMessageRequest = {
   opIds: number[];
   files: string[];

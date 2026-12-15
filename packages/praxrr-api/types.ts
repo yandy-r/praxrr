@@ -1055,6 +1055,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/pcd/{databaseId}/commit-message': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Generate a commit message for selected PCD changes
+     * @description Drafts a commit message for the selected changes with the configured AI provider. Draft ops
+     *     are described from the app database; selected working-tree files contribute their Git diff.
+     *     Sends that text to the AI provider and returns its suggestion; never changes pcd_ops or the
+     *     clone. Provider error details are never returned.
+     */
+    post: operations['generatePcdCommitMessage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/pcd/{databaseId}/overrides': {
     parameters: {
       query?: never;
@@ -5960,6 +5983,17 @@ export interface components {
       currentHead: string | null;
       incomingHead: string | null;
     };
+    /** @description The selected changes. Both lists are optional, but at least one must be non-empty. */
+    PcdCommitMessageRequest: {
+      /** @description IDs of the selected draft ops */
+      opIds?: number[];
+      /** @description Paths of the selected working-tree files, relative to the database's clone */
+      files?: string[];
+    };
+    PcdCommitMessageResponse: {
+      /** @description Suggested commit message */
+      message: string;
+    };
     PcdOverrideEntityRef: {
       /**
        * @description Resolved config entity type
@@ -9836,6 +9870,96 @@ export interface operations {
       };
       /** @description Upstream fetch or extraction failed (code fetch_failed or incoming_unavailable) */
       502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+    };
+  };
+  generatePcdCommitMessage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description PCD database ID */
+        databaseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PcdCommitMessageRequest'];
+      };
+    };
+    responses: {
+      /** @description Generated commit message */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdCommitMessageResponse'];
+        };
+      };
+      /** @description Invalid databaseId or body, nothing to describe, or files selected on a non-Git source */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The API token lacks the `admin` scope. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ScopeForbiddenResponse'];
+        };
+      };
+      /** @description Database not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+      /** @description Unexpected failure while reading the selected changes */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+      /** @description The AI provider request failed or returned an unusable response (code ai_request_failed) */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+      /** @description AI is not enabled or not fully configured (code ai_not_configured) */
+      503: {
         headers: {
           [name: string]: unknown;
         };
