@@ -19,10 +19,8 @@ source "$SCRIPT_DIR/lib/shellcheck-resolve.sh"
 
 PROJECT_ROOT="$(detect_project_root)"
 readonly PROJECT_ROOT
-readonly RUST_PROJECT_DIR="${RUST_PROJECT_DIR:-$PROJECT_ROOT}"
 readonly TS_PROJECT_DIR="${TS_PROJECT_DIR:-$PROJECT_ROOT}"
 readonly DOCS_PROJECT_DIR="${DOCS_PROJECT_DIR:-$PROJECT_ROOT}"
-readonly PYTHON_PROJECT_DIR="${PYTHON_PROJECT_DIR:-$PROJECT_ROOT}"
 readonly GO_PROJECT_DIR="${GO_PROJECT_DIR:-$PROJECT_ROOT}"
 
 print_skip() {
@@ -120,29 +118,11 @@ detect_docs_project() {
     (docs_track_uses_json_files "$target_dir" && directory_has_suffixes "$target_dir" ".json" ".jsonc")
 }
 
-detect_python_project() {
-  local target_dir="$PYTHON_PROJECT_DIR"
-
-  [[ -f "$target_dir/pyproject.toml" ]] ||
-    [[ -f "$target_dir/requirements.txt" ]] ||
-    [[ -f "$target_dir/setup.py" ]] ||
-    directory_has_suffixes "$target_dir" ".py" ".pyi"
-}
-
-detect_rust_project() {
-  local target_dir="${1:-$RUST_PROJECT_DIR}"
-
-  [[ -f "$target_dir/Cargo.toml" ]] ||
-    directory_has_suffixes "$target_dir" ".rs"
-}
-
 detect_ts_project() {
   local target_dir="${1:-$TS_PROJECT_DIR}"
 
   compgen -G "$target_dir/tsconfig*.json" >/dev/null ||
-    [[ -f "$target_dir/biome.json" ]] ||
-    [[ -f "$target_dir/biome.jsonc" ]] ||
-    directory_has_suffixes "$target_dir" ".ts" ".tsx" ".mts" ".cts" ".js" ".jsx" ".mjs" ".cjs"
+    directory_has_suffixes "$target_dir" ".ts" ".tsx" ".mts" ".cts" ".js" ".jsx" ".mjs" ".cjs" ".svelte"
 }
 
 detect_go_project() {
@@ -184,68 +164,109 @@ detect_shell_project() {
 }
 
 ts_owned_suffixes() {
-  printf '%s\n' ".ts" ".tsx" ".js" ".jsx" ".mjs" ".cjs" ".mts" ".cts" ".css" ".json" ".jsonc"
+  printf '%s\n' ".ts" ".tsx" ".js" ".jsx" ".mjs" ".cjs" ".mts" ".cts" ".svelte" ".css" ".json" ".jsonc"
 }
 
-run_rust_lint() {
-  local fix="$1"
-  local git_scope="$2"
-  local exit_code=0
+# Suffixes ESLint lints (eslint.config.js); the rest of ts_owned_suffixes is Prettier-only.
+ts_eslint_suffixes() {
+  printf '%s\n' ".ts" ".tsx" ".js" ".jsx" ".mjs" ".cjs" ".mts" ".cts" ".svelte"
+}
 
-  if [[ ! -f "$RUST_PROJECT_DIR/Cargo.toml" ]]; then
-    print_skip "Rust" "no Cargo.toml found in ${RUST_PROJECT_DIR}"
-    return 0
-  fi
+# Resolve a repo-pinned Node tool from node_modules/.bin. No npx fallback: npx would
+# download an unpinned copy without the repo's Prettier/ESLint plugins and rewrite files
+# with the wrong rules.
+resolve_ts_tool() {
+  local tool_name="$1"
+  local tool_path="$TS_PROJECT_DIR/node_modules/.bin/$tool_name"
 
-  if ! require_command cargo; then
+  if [[ ! -x "$tool_path" ]]; then
+    echo "Missing ${tool_path}. Run 'deno install --node-modules-dir' first." >&2
     return 1
   fi
 
-  local rust_prefix
-  rust_prefix="$(path_prefix_for "$RUST_PROJECT_DIR")"
+  printf '%s\n' "$tool_path"
+}
 
+# Collect the TS-track files for a git scope (or the whole repo when scope is empty),
+# relative to TS_PROJECT_DIR, into the arrays named by $2 (Prettier) and $3 (ESLint).
+collect_ts_files() {
+  local git_scope="$1"
+  local -n _prettier_ref="$2"
+  local -n _eslint_ref="$3"
+
+  local ts_prefix
+  ts_prefix="$(path_prefix_for "$TS_PROJECT_DIR")"
+  local -a ts_suffixes=()
+  mapfile -t ts_suffixes < <(ts_owned_suffixes)
+
+  local -a ts_files=()
   if [[ -n "$git_scope" ]]; then
-    local -a rust_files=()
-    mapfile -t rust_files < <(list_modified_repo_paths "$git_scope" "$rust_prefix" ".rs")
-
-    if (( ${#rust_files[@]} == 0 )); then
-      echo "=== Rust ==="
-      echo "No $(scope_noun "$git_scope") Rust files."
-      return 0
-    fi
-
-    echo "=== Rust: rustfmt ==="
-    local -a rust_relative_files=()
-    mapfile -t rust_relative_files < <(relativize_paths "$RUST_PROJECT_DIR" "${rust_files[@]}")
-
-    if (( fix )); then
-      (cd "$RUST_PROJECT_DIR" && cargo fmt --all -- "${rust_relative_files[@]}") || exit_code=1
-    else
-      (cd "$RUST_PROJECT_DIR" && cargo fmt --all -- --check "${rust_relative_files[@]}") || exit_code=1
-    fi
-
-    echo "=== Rust: clippy (workspace scope) ==="
-    if (( fix )); then
-      (cd "$RUST_PROJECT_DIR" && cargo clippy --all-targets --fix --allow-dirty -- -D warnings) || exit_code=1
-    else
-      (cd "$RUST_PROJECT_DIR" && cargo clippy --all-targets -- -D warnings) || exit_code=1
-    fi
-
-    return "$exit_code"
+    mapfile -t ts_files < <(list_modified_repo_paths "$git_scope" "$ts_prefix" "${ts_suffixes[@]}")
+  else
+    mapfile -t ts_files < <(list_repo_paths "$ts_prefix" "${ts_suffixes[@]}")
   fi
 
-  echo "=== Rust: rustfmt ==="
-  if (( fix )); then
-    (cd "$RUST_PROJECT_DIR" && cargo fmt --all) || exit_code=1
-  else
-    (cd "$RUST_PROJECT_DIR" && cargo fmt --all -- --check) || exit_code=1
+  _prettier_ref=()
+  _eslint_ref=()
+  (( ${#ts_files[@]} == 0 )) && return 0
+
+  mapfile -t _prettier_ref < <(relativize_paths "$TS_PROJECT_DIR" "${ts_files[@]}")
+
+  local -a eslint_suffixes=()
+  mapfile -t eslint_suffixes < <(ts_eslint_suffixes)
+  local ts_file suffix
+  for ts_file in "${_prettier_ref[@]}"; do
+    for suffix in "${eslint_suffixes[@]}"; do
+      if [[ "$ts_file" == *"$suffix" ]]; then
+        _eslint_ref+=("$ts_file")
+        break
+      fi
+    done
+  done
+}
+
+# Prettier + ESLint over the TS track, matching `deno task lint` / `deno task format`.
+# mode: check (lint), fix (lint --fix), or format (Prettier only).
+run_ts_track() {
+  local mode="$1"
+  local git_scope="$2"
+  local exit_code=0
+
+  if [[ ! -f "$TS_PROJECT_DIR/package.json" ]]; then
+    print_skip "TypeScript/JavaScript" "no package.json found in ${TS_PROJECT_DIR}"
+    return 0
   fi
 
-  echo "=== Rust: clippy ==="
-  if (( fix )); then
-    (cd "$RUST_PROJECT_DIR" && cargo clippy --all-targets --fix --allow-dirty -- -D warnings) || exit_code=1
-  else
-    (cd "$RUST_PROJECT_DIR" && cargo clippy --all-targets -- -D warnings) || exit_code=1
+  local -a prettier_files=()
+  local -a eslint_files=()
+  collect_ts_files "$git_scope" prettier_files eslint_files
+
+  if (( ${#prettier_files[@]} == 0 )); then
+    echo "=== TypeScript/JavaScript ==="
+    if [[ -n "$git_scope" ]]; then
+      echo "No $(scope_noun "$git_scope") TypeScript/JavaScript/Svelte/JSON/CSS files."
+    else
+      echo "No TypeScript/JavaScript/Svelte/JSON/CSS files found."
+    fi
+    return 0
+  fi
+
+  local prettier_bin eslint_bin
+  prettier_bin="$(resolve_ts_tool prettier)" || return 1
+  eslint_bin="$(resolve_ts_tool eslint)" || return 1
+
+  # Prettier honours .prettierignore and skips ignored explicit paths on its own.
+  local prettier_mode='--check'
+  [[ "$mode" != check ]] && prettier_mode='--write'
+  echo "=== TypeScript/JavaScript: prettier ==="
+  (cd "$TS_PROJECT_DIR" && "$prettier_bin" "$prettier_mode" --ignore-unknown "${prettier_files[@]}") || exit_code=1
+
+  # `format` mirrors `deno task format` (Prettier only); lint fixes go through `lint --fix`.
+  if [[ "$mode" != format ]] && (( ${#eslint_files[@]} > 0 )); then
+    local -a eslint_args=(--no-warn-ignored)
+    [[ "$mode" != check ]] && eslint_args+=(--fix)
+    echo "=== TypeScript/JavaScript: eslint ==="
+    (cd "$TS_PROJECT_DIR" && "$eslint_bin" "${eslint_args[@]}" "${eslint_files[@]}") || exit_code=1
   fi
 
   return "$exit_code"
@@ -254,76 +275,16 @@ run_rust_lint() {
 run_ts_lint() {
   local fix="$1"
   local git_scope="$2"
-  local exit_code=0
 
-  if [[ ! -f "$TS_PROJECT_DIR/package.json" ]]; then
-    print_skip "TypeScript" "no package.json found in ${TS_PROJECT_DIR}"
-    return 0
-  fi
-
-  if ! require_command npx; then
-    return 1
-  fi
-
-  local ts_prefix
-  ts_prefix="$(path_prefix_for "$TS_PROJECT_DIR")"
-  local -a ts_suffixes=()
-  mapfile -t ts_suffixes < <(ts_owned_suffixes)
-
-  if [[ -n "$git_scope" ]]; then
-    local -a ts_biome_files=()
-    local -a ts_typecheck_files=()
-    mapfile -t ts_biome_files < <(list_modified_repo_paths "$git_scope" "$ts_prefix" "${ts_suffixes[@]}")
-    mapfile -t ts_typecheck_files < <(list_modified_repo_paths "$git_scope" "$ts_prefix" \
-      ".ts" ".tsx" ".mts" ".cts")
-
-    if (( ${#ts_biome_files[@]} == 0 )); then
-      echo "=== TypeScript ==="
-      echo "No $(scope_noun "$git_scope") frontend source files."
-    else
-      echo "=== TypeScript/JavaScript: biome ==="
-      local -a ts_relative_biome_files=()
-      mapfile -t ts_relative_biome_files < <(relativize_paths "$TS_PROJECT_DIR" "${ts_biome_files[@]}")
-
-      if (( fix )); then
-        (cd "$TS_PROJECT_DIR" && npx @biomejs/biome check --fix "${ts_relative_biome_files[@]}") || exit_code=1
-      else
-        (cd "$TS_PROJECT_DIR" && npx @biomejs/biome ci "${ts_relative_biome_files[@]}") || exit_code=1
-      fi
-    fi
-
-    if (( ${#ts_typecheck_files[@]} > 0 )); then
-      if compgen -G "$TS_PROJECT_DIR/tsconfig*.json" >/dev/null; then
-        echo "=== TypeScript: tsc (project scope) ==="
-        (cd "$TS_PROJECT_DIR" && npx tsc --noEmit) || exit_code=1
-      else
-        print_skip "TypeScript: tsc" "no tsconfig*.json found in ${TS_PROJECT_DIR}"
-      fi
-    fi
-
-    return "$exit_code"
-  fi
-
-  local -a ts_biome_files=()
-  mapfile -t ts_biome_files < <(list_repo_paths "$ts_prefix" "${ts_suffixes[@]}")
-  if (( ${#ts_biome_files[@]} == 0 )); then
-    echo "=== TypeScript/JavaScript ==="
-    echo "No frontend source or JSON files found."
+  if (( fix )); then
+    run_ts_track fix "$git_scope"
   else
-    echo "=== TypeScript/JavaScript: biome ==="
-    local -a ts_relative_biome_files=()
-    mapfile -t ts_relative_biome_files < <(relativize_paths "$TS_PROJECT_DIR" "${ts_biome_files[@]}")
-    (cd "$TS_PROJECT_DIR" && npx @biomejs/biome ci "${ts_relative_biome_files[@]}") || exit_code=1
+    run_ts_track check "$git_scope"
   fi
+}
 
-  if compgen -G "$TS_PROJECT_DIR/tsconfig*.json" >/dev/null; then
-    echo "=== TypeScript: tsc ==="
-    (cd "$TS_PROJECT_DIR" && npx tsc --noEmit) || exit_code=1
-  else
-    print_skip "TypeScript: tsc" "no tsconfig*.json found in ${TS_PROJECT_DIR}"
-  fi
-
-  return "$exit_code"
+run_ts_format() {
+  run_ts_track format "$1"
 }
 
 run_shell_lint() {
@@ -352,65 +313,6 @@ run_shell_lint() {
 
   echo "=== Shell: shellcheck ==="
   "$SHELLCHECK_BIN" --severity=warning "${shell_files[@]}"
-}
-
-run_python_lint() {
-  local fix="$1"
-  local git_scope="$2"
-  local exit_code=0
-
-  if ! detect_python_project; then
-    print_skip "Python" "no Python files or config found in ${PYTHON_PROJECT_DIR}"
-    return 0
-  fi
-
-  if ! require_command ruff; then
-    return 1
-  fi
-  if ! require_command black; then
-    return 1
-  fi
-
-  local python_prefix
-  python_prefix="$(path_prefix_for "$PYTHON_PROJECT_DIR")"
-
-  if [[ -n "$git_scope" ]]; then
-    local -a python_files=()
-    mapfile -t python_files < <(list_modified_repo_paths "$git_scope" "$python_prefix" ".py" ".pyi")
-
-    if (( ${#python_files[@]} == 0 )); then
-      echo "=== Python ==="
-      echo "No $(scope_noun "$git_scope") Python files."
-      return 0
-    fi
-
-    echo "=== Python: ruff ==="
-    local -a python_relative_files=()
-    mapfile -t python_relative_files < <(relativize_paths "$PYTHON_PROJECT_DIR" "${python_files[@]}")
-    if (( fix )); then
-      (cd "$PYTHON_PROJECT_DIR" && ruff check --fix "${python_relative_files[@]}") || exit_code=1
-      (cd "$PYTHON_PROJECT_DIR" && black "${python_relative_files[@]}") || exit_code=1
-    else
-      (cd "$PYTHON_PROJECT_DIR" && ruff check "${python_relative_files[@]}") || exit_code=1
-      echo "=== Python: black ==="
-      (cd "$PYTHON_PROJECT_DIR" && black --check "${python_relative_files[@]}") || exit_code=1
-    fi
-
-    return "$exit_code"
-  fi
-
-  echo "=== Python: ruff ==="
-  if (( fix )); then
-    (cd "$PYTHON_PROJECT_DIR" && ruff check --fix .) || exit_code=1
-    echo "=== Python: black ==="
-    (cd "$PYTHON_PROJECT_DIR" && black .) || exit_code=1
-  else
-    (cd "$PYTHON_PROJECT_DIR" && ruff check .) || exit_code=1
-    echo "=== Python: black ==="
-    (cd "$PYTHON_PROJECT_DIR" && black --check .) || exit_code=1
-  fi
-
-  return "$exit_code"
 }
 
 run_go_lint() {
@@ -545,92 +447,6 @@ run_docs_lint() {
   return "$exit_code"
 }
 
-run_rust_format() {
-  local git_scope="$1"
-
-  if [[ ! -f "$RUST_PROJECT_DIR/Cargo.toml" ]]; then
-    print_skip "Rust" "no Cargo.toml found in ${RUST_PROJECT_DIR}"
-    return 0
-  fi
-
-  if ! require_command cargo; then
-    return 1
-  fi
-
-  local rust_prefix
-  rust_prefix="$(path_prefix_for "$RUST_PROJECT_DIR")"
-
-  if [[ -n "$git_scope" ]]; then
-    local -a rust_files=()
-    mapfile -t rust_files < <(list_modified_repo_paths "$git_scope" "$rust_prefix" ".rs")
-
-    if (( ${#rust_files[@]} == 0 )); then
-      echo "=== Rust ==="
-      echo "No $(scope_noun "$git_scope") Rust files."
-      return 0
-    fi
-
-    echo "=== Rust: rustfmt ==="
-    local -a rust_relative_files=()
-    mapfile -t rust_relative_files < <(relativize_paths "$RUST_PROJECT_DIR" "${rust_files[@]}")
-    (cd "$RUST_PROJECT_DIR" && cargo fmt --all -- "${rust_relative_files[@]}")
-    return 0
-  fi
-
-  echo "=== Rust: rustfmt ==="
-  (cd "$RUST_PROJECT_DIR" && cargo fmt --all)
-}
-
-run_ts_format() {
-  local git_scope="$1"
-
-  if [[ ! -f "$TS_PROJECT_DIR/package.json" ]]; then
-    print_skip "TypeScript/JavaScript" "no package.json found in ${TS_PROJECT_DIR}"
-    return 0
-  fi
-
-  if ! require_command npx; then
-    return 1
-  fi
-
-  local ts_prefix
-  ts_prefix="$(path_prefix_for "$TS_PROJECT_DIR")"
-  local -a ts_suffixes=()
-  mapfile -t ts_suffixes < <(ts_owned_suffixes)
-
-  if [[ -n "$git_scope" ]]; then
-    local -a ts_files=()
-    mapfile -t ts_files < <(list_modified_repo_paths "$git_scope" "$ts_prefix" "${ts_suffixes[@]}")
-
-    if (( ${#ts_files[@]} == 0 )); then
-      echo "=== TypeScript/JavaScript ==="
-      echo "No $(scope_noun "$git_scope") frontend source files."
-      return 0
-    fi
-
-    echo "=== TypeScript/JavaScript: biome ==="
-    local -a ts_relative_files=()
-    mapfile -t ts_relative_files < <(relativize_paths "$TS_PROJECT_DIR" "${ts_files[@]}")
-    (cd "$TS_PROJECT_DIR" && npx @biomejs/biome format --write "${ts_relative_files[@]}")
-    (cd "$TS_PROJECT_DIR" && npx @biomejs/biome check --fix "${ts_relative_files[@]}")
-    return 0
-  fi
-
-  local -a ts_files=()
-  mapfile -t ts_files < <(list_repo_paths "$ts_prefix" "${ts_suffixes[@]}")
-  if (( ${#ts_files[@]} == 0 )); then
-    echo "=== TypeScript/JavaScript ==="
-    echo "No frontend source or JSON files found."
-    return 0
-  fi
-
-  echo "=== TypeScript/JavaScript: biome ==="
-  local -a ts_relative_files=()
-  mapfile -t ts_relative_files < <(relativize_paths "$TS_PROJECT_DIR" "${ts_files[@]}")
-  (cd "$TS_PROJECT_DIR" && npx @biomejs/biome format --write "${ts_relative_files[@]}")
-  (cd "$TS_PROJECT_DIR" && npx @biomejs/biome check --fix "${ts_relative_files[@]}")
-}
-
 run_docs_format() {
   local git_scope="$1"
   local docs_label
@@ -679,42 +495,6 @@ run_docs_format() {
   local -a docs_relative_files=()
   mapfile -t docs_relative_files < <(relativize_paths "$DOCS_PROJECT_DIR" "${docs_files[@]}")
   (cd "$DOCS_PROJECT_DIR" && npx prettier --write "${docs_relative_files[@]}" "${prettier_args[@]}")
-}
-
-run_python_format() {
-  local git_scope="$1"
-
-  if ! detect_python_project; then
-    print_skip "Python" "no Python files or config found in ${PYTHON_PROJECT_DIR}"
-    return 0
-  fi
-
-  if ! require_command black; then
-    return 1
-  fi
-
-  local python_prefix
-  python_prefix="$(path_prefix_for "$PYTHON_PROJECT_DIR")"
-
-  if [[ -n "$git_scope" ]]; then
-    local -a python_files=()
-    mapfile -t python_files < <(list_modified_repo_paths "$git_scope" "$python_prefix" ".py" ".pyi")
-
-    if (( ${#python_files[@]} == 0 )); then
-      echo "=== Python ==="
-      echo "No $(scope_noun "$git_scope") Python files."
-      return 0
-    fi
-
-    echo "=== Python: black ==="
-    local -a python_relative_files=()
-    mapfile -t python_relative_files < <(relativize_paths "$PYTHON_PROJECT_DIR" "${python_files[@]}")
-    (cd "$PYTHON_PROJECT_DIR" && black "${python_relative_files[@]}")
-    return 0
-  fi
-
-  echo "=== Python: black ==="
-  (cd "$PYTHON_PROJECT_DIR" && black .)
 }
 
 run_go_format() {
@@ -775,24 +555,22 @@ Git scope flags (mutually exclusive; accepted by lint and format):
   --unstaged   Only unstaged working-tree changes + untracked files
 
 Examples:
-  style.sh lint --fix --python
+  style.sh lint --fix --ts
   style.sh format --modified --go
-  style.sh lint --staged --shell --python
+  style.sh lint --staged --shell --docs
   style.sh format --unstaged --docs
 EOF
 }
 
 lint_usage() {
   cat <<'EOF'
-Usage: style.sh lint [--fix] [--modified|--staged|--unstaged] [--rust] [--ts] [--docs] [--python] [--go] [--shell] [--all]
+Usage: style.sh lint [--fix] [--modified|--staged|--unstaged] [--ts] [--docs] [--go] [--shell] [--all]
 
 Environment overrides:
   PROJECT_ROOT       Explicit project root. Defaults to the git root for $PWD.
-  RUST_PROJECT_DIR   Directory containing Cargo.toml. Defaults to PROJECT_ROOT.
-  TS_PROJECT_DIR     Directory for package.json / tsconfig.json / biome runs.
+  TS_PROJECT_DIR     Directory with package.json and node_modules for prettier/eslint runs.
                      Defaults to PROJECT_ROOT.
   DOCS_PROJECT_DIR   Directory for markdownlint and prettier runs. Defaults to PROJECT_ROOT.
-  PYTHON_PROJECT_DIR Directory for Python config and source files. Defaults to PROJECT_ROOT.
   GO_PROJECT_DIR     Directory for go.mod and Go source files. Defaults to PROJECT_ROOT.
 
 Options:
@@ -800,10 +578,9 @@ Options:
   --modified  Limit file-based linting to all modified files (staged + unstaged + untracked)
   --staged    Limit file-based linting to files staged in the git index
   --unstaged  Limit file-based linting to unstaged working-tree changes + untracked files
-  --rust      Rust only (clippy + rustfmt check)
-  --ts        TypeScript / JavaScript / JSON only (biome + tsc when tsconfig exists)
+  --ts        TypeScript / JavaScript / Svelte / JSON / CSS only (prettier + eslint;
+              type checking is `deno task check`)
   --docs      Docs only (Markdown/YAML; JSON/JSONC when no TS/JS track is detected)
-  --python    Python only (ruff + black --check)
   --go        Go only (golangci-lint)
   --shell     Shell scripts only (shellcheck)
   --all       All supported lint checks (default)
@@ -814,24 +591,21 @@ EOF
 
 format_usage() {
   cat <<'EOF'
-Usage: style.sh format [--modified|--staged|--unstaged] [--rust] [--ts] [--docs] [--python] [--go] [--all]
+Usage: style.sh format [--modified|--staged|--unstaged] [--ts] [--docs] [--go] [--all]
 
 Environment overrides:
   PROJECT_ROOT       Explicit project root. Defaults to the git root for $PWD.
-  RUST_PROJECT_DIR   Directory containing Cargo.toml. Defaults to PROJECT_ROOT.
-  TS_PROJECT_DIR     Directory for package.json / biome runs. Defaults to PROJECT_ROOT.
+  TS_PROJECT_DIR     Directory with package.json and node_modules for prettier/eslint runs.
+                     Defaults to PROJECT_ROOT.
   DOCS_PROJECT_DIR   Directory for prettier runs. Defaults to PROJECT_ROOT.
-  PYTHON_PROJECT_DIR Directory for Python config and source files. Defaults to PROJECT_ROOT.
   GO_PROJECT_DIR     Directory for go.mod and Go source files. Defaults to PROJECT_ROOT.
 
 Options:
   --modified  Limit file-based formatting to all modified files (staged + unstaged + untracked)
   --staged    Limit file-based formatting to files staged in the git index
   --unstaged  Limit file-based formatting to unstaged working-tree changes + untracked files
-  --rust      Rust only (rustfmt)
-  --ts        TypeScript / JavaScript / JSON only (biome)
+  --ts        TypeScript / JavaScript / Svelte / JSON / CSS only (prettier --write)
   --docs      Docs only (Markdown/YAML; JSON/JSONC when no TS/JS track is detected)
-  --python    Python only (black)
   --go        Go only (gofmt + goimports)
   --all       All supported formatters (default)
 
@@ -855,10 +629,8 @@ _set_git_scope_or_die() {
 run_lint_command() {
   local fix=0
   local git_scope=""
-  local run_rust=0
   local run_ts=0
   local run_docs=0
-  local run_python=0
   local run_go=0
   local run_shell=0
   local exit_code=0
@@ -869,38 +641,28 @@ run_lint_command() {
       --modified) _set_git_scope_or_die git_scope all lint_usage; shift ;;
       --staged) _set_git_scope_or_die git_scope staged lint_usage; shift ;;
       --unstaged) _set_git_scope_or_die git_scope unstaged lint_usage; shift ;;
-      --rust) run_rust=1; shift ;;
       --ts) run_ts=1; shift ;;
       --docs) run_docs=1; shift ;;
-      --python) run_python=1; shift ;;
       --go) run_go=1; shift ;;
       --shell) run_shell=1; shift ;;
-      --all) run_rust=1; run_ts=1; run_docs=1; run_python=1; run_go=1; run_shell=1; shift ;;
+      --all) run_ts=1; run_docs=1; run_go=1; run_shell=1; shift ;;
       --help|-h) lint_usage; exit 0 ;;
       *) echo "Unknown arg for lint: $1" >&2; lint_usage >&2; exit 1 ;;
     esac
   done
 
-  if (( !run_rust && !run_ts && !run_docs && !run_python && !run_go && !run_shell )); then
-    run_rust=1
+  if (( !run_ts && !run_docs && !run_go && !run_shell )); then
     run_ts=1
     run_docs=1
-    run_python=1
     run_go=1
     run_shell=1
   fi
 
-  if (( run_rust )); then
-    run_rust_lint "$fix" "$git_scope" || exit_code=1
-  fi
   if (( run_ts )); then
     run_ts_lint "$fix" "$git_scope" || exit_code=1
   fi
   if (( run_docs )); then
     run_docs_lint "$fix" "$git_scope" || exit_code=1
-  fi
-  if (( run_python )); then
-    run_python_lint "$fix" "$git_scope" || exit_code=1
   fi
   if (( run_go )); then
     run_go_lint "$fix" "$git_scope" || exit_code=1
@@ -914,10 +676,8 @@ run_lint_command() {
 
 run_format_command() {
   local git_scope=""
-  local run_rust=0
   local run_ts=0
   local run_docs=0
-  local run_python=0
   local run_go=0
   local exit_code=0
 
@@ -926,36 +686,26 @@ run_format_command() {
       --modified) _set_git_scope_or_die git_scope all format_usage; shift ;;
       --staged) _set_git_scope_or_die git_scope staged format_usage; shift ;;
       --unstaged) _set_git_scope_or_die git_scope unstaged format_usage; shift ;;
-      --rust) run_rust=1; shift ;;
       --ts) run_ts=1; shift ;;
       --docs) run_docs=1; shift ;;
-      --python) run_python=1; shift ;;
       --go) run_go=1; shift ;;
-      --all) run_rust=1; run_ts=1; run_docs=1; run_python=1; run_go=1; shift ;;
+      --all) run_ts=1; run_docs=1; run_go=1; shift ;;
       --help|-h) format_usage; exit 0 ;;
       *) echo "Unknown arg for format: $1" >&2; format_usage >&2; exit 1 ;;
     esac
   done
 
-  if (( !run_rust && !run_ts && !run_docs && !run_python && !run_go )); then
-    run_rust=1
+  if (( !run_ts && !run_docs && !run_go )); then
     run_ts=1
     run_docs=1
-    run_python=1
     run_go=1
   fi
 
-  if (( run_rust )); then
-    run_rust_format "$git_scope" || exit_code=1
-  fi
   if (( run_ts )); then
     run_ts_format "$git_scope" || exit_code=1
   fi
   if (( run_docs )); then
     run_docs_format "$git_scope" || exit_code=1
-  fi
-  if (( run_python )); then
-    run_python_format "$git_scope" || exit_code=1
   fi
   if (( run_go )); then
     run_go_format "$git_scope" || exit_code=1
