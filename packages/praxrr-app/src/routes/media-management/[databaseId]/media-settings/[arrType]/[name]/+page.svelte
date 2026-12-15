@@ -19,13 +19,16 @@
   name={data.mediaSettingsConfig.name}
 />
 
-<MediaSettingsForm
-  mode="edit"
-  arrType={data.arrType}
-  databaseName={data.currentDatabase.name}
-  canWriteToBase={data.canWriteToBase}
-  actionUrl="?/update"
-  initialData={data.mediaSettingsConfig}
-/>
+<!-- One page serves every Arr and config; remount the form when the target changes so it never keeps the previous config's state. -->
+{#key `${data.arrType}:${data.mediaSettingsConfig.name}`}
+  <MediaSettingsForm
+    mode="edit"
+    arrType={data.arrType}
+    databaseName={data.currentDatabase.name}
+    canWriteToBase={data.canWriteToBase}
+    actionUrl="?/update"
+    initialData={data.mediaSettingsConfig}
+  />
+{/key}
 
 <DirtyModal />

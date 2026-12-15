@@ -21,30 +21,33 @@
   name={naming.config.name}
 />
 
-{#if naming.arrType === 'radarr'}
-  <RadarrNamingForm
-    mode="edit"
-    databaseName={data.currentDatabase.name}
-    canWriteToBase={data.canWriteToBase}
-    actionUrl="?/update"
-    initialData={naming.config}
-  />
-{:else if naming.arrType === 'sonarr'}
-  <SonarrNamingForm
-    mode="edit"
-    databaseName={data.currentDatabase.name}
-    canWriteToBase={data.canWriteToBase}
-    actionUrl="?/update"
-    initialData={naming.config}
-  />
-{:else}
-  <LidarrNamingForm
-    mode="edit"
-    databaseName={data.currentDatabase.name}
-    canWriteToBase={data.canWriteToBase}
-    actionUrl="?/update"
-    initialData={naming.config}
-  />
-{/if}
+<!-- One page serves every Arr and config; remount the form when the target changes so it never keeps the previous config's state. -->
+{#key `${naming.arrType}:${naming.config.name}`}
+  {#if naming.arrType === 'radarr'}
+    <RadarrNamingForm
+      mode="edit"
+      databaseName={data.currentDatabase.name}
+      canWriteToBase={data.canWriteToBase}
+      actionUrl="?/update"
+      initialData={naming.config}
+    />
+  {:else if naming.arrType === 'sonarr'}
+    <SonarrNamingForm
+      mode="edit"
+      databaseName={data.currentDatabase.name}
+      canWriteToBase={data.canWriteToBase}
+      actionUrl="?/update"
+      initialData={naming.config}
+    />
+  {:else}
+    <LidarrNamingForm
+      mode="edit"
+      databaseName={data.currentDatabase.name}
+      canWriteToBase={data.canWriteToBase}
+      actionUrl="?/update"
+      initialData={naming.config}
+    />
+  {/if}
+{/key}
 
 <DirtyModal />
