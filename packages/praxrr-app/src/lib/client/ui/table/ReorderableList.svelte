@@ -5,7 +5,9 @@
   export let items: T[];
   export let onReorder: (items: T[]) => void;
   export let getKey: (item: T) => string | number;
-  export let sensitivity: number = 0.3;
+
+  // Fraction of an item's height the pointer must clear before the list swaps to a new position.
+  const SWAP_SENSITIVITY = 0.3;
 
   let draggedItemIndex: number | null = null;
   let lastTargetIndex: number | null = null;
@@ -56,8 +58,8 @@
 
       // If we're over a different item than our last target, require being in the middle zone
       if (lastTargetIndex !== targetIndex) {
-        // Require being at least sensitivity% into the item before swapping to a NEW position
-        if (relativeY < itemHeight * sensitivity || relativeY > itemHeight * (1 - sensitivity)) {
+        // Require being at least SWAP_SENSITIVITY into the item before swapping to a NEW position
+        if (relativeY < itemHeight * SWAP_SENSITIVITY || relativeY > itemHeight * (1 - SWAP_SENSITIVITY)) {
           return;
         }
       }

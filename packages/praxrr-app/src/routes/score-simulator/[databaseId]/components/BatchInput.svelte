@@ -4,7 +4,6 @@
 
   interface BatchInputEvents {
     batchSimulate: { titles: string[] };
-    titlesChange: { rawText: string };
     clear: undefined;
   }
 
@@ -45,7 +44,6 @@
 
   function handleInput(event: Event) {
     rawText = (event.currentTarget as HTMLTextAreaElement).value;
-    dispatch('titlesChange', { rawText });
   }
 
   function handleKeydown(event: KeyboardEvent) {

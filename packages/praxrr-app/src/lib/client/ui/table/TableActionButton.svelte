@@ -8,7 +8,6 @@
   export let size: 'sm' | 'md' = 'md';
   export let type: 'button' | 'submit' = 'button';
   export let disabled: boolean = false;
-  export let stopPropagation: boolean = false;
 
   const dispatch = createEventDispatcher<{ click: MouseEvent }>();
 
@@ -32,9 +31,6 @@
   };
 
   function handleClick(event: MouseEvent) {
-    if (stopPropagation) {
-      event.stopPropagation();
-    }
     dispatch('click', event);
   }
 </script>

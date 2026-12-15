@@ -19,8 +19,6 @@
   export let groupName = '';
   export let items: GroupModalItem[] = [];
   export let selectedNames: Set<string> = new Set();
-  export let size: 'sm' | 'md' | 'lg' | 'xl' | '2xl' = 'lg';
-  export let height: 'auto' | 'md' | 'lg' | 'xl' | 'full' = 'xl';
 
   const dispatch = createEventDispatcher<{
     confirm: void;
@@ -39,8 +37,8 @@
   {confirmText}
   cancelText="Cancel"
   {confirmDisabled}
-  {size}
-  {height}
+  size="lg"
+  height="xl"
   on:confirm={() => dispatch('confirm')}
   on:cancel={() => dispatch('cancel')}
 >

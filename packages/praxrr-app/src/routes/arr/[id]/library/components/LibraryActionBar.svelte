@@ -45,7 +45,6 @@
     label: string
   ) => void;
   export let onRefresh: () => void;
-  export let onOpen: () => void = () => {};
   export let instanceType: string = 'radarr';
   export let page: number = 1;
   export let pageSize: number = 100;
@@ -85,10 +84,7 @@
   function handleOpen() {
     if (openUrl) {
       window.open(openUrl, '_blank', 'noopener,noreferrer');
-      return;
     }
-
-    onOpen();
   }
 
   const filterDescId = uniqueId('library-filter-desc');
