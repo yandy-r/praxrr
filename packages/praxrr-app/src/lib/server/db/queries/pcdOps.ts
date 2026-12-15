@@ -258,9 +258,10 @@ export const pcdOpsQueries = {
    * Guarantee: every pre-import row the import's async context updated (`created.updatedOpIds`)
    * is restored column-for-column from `snapshot` (including `updated_at`; `created_at` is never
    * touched), and only the ops/history rows it created are deleted. Writes from other async
-   * contexts survive, except an update to a row the import also updated, which is reverted
-   * (per-PCD mutex follow-up). Throws (after rolling the savepoint back) if a row to
-   * restore no longer exists. The caller must invalidate the PCD cache.
+   * contexts survive, except an update to a row the import also updated, so callers must hold the
+   * per-database writer lock (`pcd/core/databaseLock.ts`) from snapshot to restore. Throws (after
+   * rolling the savepoint back) if a row to restore no longer exists. The caller must invalidate the
+   * PCD cache.
    */
   restoreImportSnapshot(databaseId: number, snapshot: ReadonlyArray<PcdOp>, created: CreatedOpRecord): void {
     const opChunks = chunkIds(created.opIds);

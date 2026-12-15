@@ -1,6 +1,7 @@
 import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
 import { compile } from '#pcd/index.ts';
+import { withDatabaseOverrideLock } from '#pcd/core/databaseLock.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { uuid } from '#shared/utils/uuid.ts';
 import { logger } from '#logger/logger.ts';
@@ -25,7 +26,11 @@ function getGroupId(op: PcdOp): string | null {
   }
 }
 
-export async function alignConflict(input: { databaseId: number; opId: number }): Promise<AlignConflictResult> {
+export function alignConflict(input: { databaseId: number; opId: number }): Promise<AlignConflictResult> {
+  return withDatabaseOverrideLock(input.databaseId, () => alignConflictLocked(input));
+}
+
+async function alignConflictLocked(input: { databaseId: number; opId: number }): Promise<AlignConflictResult> {
   const { databaseId, opId } = input;
 
   const op = pcdOpsQueries.getById(opId);

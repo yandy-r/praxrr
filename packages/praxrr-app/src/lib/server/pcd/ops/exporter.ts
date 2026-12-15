@@ -6,12 +6,13 @@ import { stage, commit, configureIdentity } from '#utils/git/write.ts';
 import { execGit } from '#utils/git/exec.ts';
 import { getStatus } from '#utils/git/read.ts';
 import { classifyGitFetchFailure } from '#utils/git/errors.ts';
+import { withDatabaseOverrideLock } from '../core/databaseLock.ts';
 import { compile } from '../database/compiler.ts';
 import { buildExportSnapshotCache, deriveEntityChanges, loadOpMetadatas } from './exportSnapshot.ts';
 import { removeSnapshotEntityYaml, writeSnapshotEntityYaml } from './snapshotEntityFiles.ts';
 import { uuid } from '#shared/utils/uuid.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
-import { runPreflight, validateExportFilePaths } from './exportPreflight.ts';
+import { GIT_STALL_LIMIT_ARGS, runPreflight, validateExportFilePaths } from './exportPreflight.ts';
 import { buildExportPlan, EXPORTED_SQL_DIR } from './exportPlan.ts';
 import type { ExportFailure, ExportPlan, ExportResult, PreviewResult } from './exportTypes.ts';
 
@@ -40,7 +41,9 @@ async function cloneForExport(sourcePath: string, targetPath: string, workdir: s
 
 async function pushHeadToBranch(repoPath: string, branch: string, personalAccessToken?: string): Promise<void> {
   try {
-    await execGit(['push', 'origin', `HEAD:refs/heads/${branch}`], repoPath, { personalAccessToken });
+    await execGit([...GIT_STALL_LIMIT_ARGS, 'push', 'origin', `HEAD:refs/heads/${branch}`], repoPath, {
+      personalAccessToken,
+    });
   } catch (error) {
     const kind = classifyGitFetchFailure(error instanceof Error ? error.message : String(error));
     if (kind === 'unknown') throw error;
@@ -123,12 +126,28 @@ export async function previewDraftOps(
   };
 }
 
-export async function exportDraftOps(
+/**
+ * Commit and push the selected drafts, then supersede them. Holds the per-database writer lock from
+ * planning to bookkeeping, so an op edited or dropped meanwhile is never marked as exported.
+ */
+export function exportDraftOps(
   databaseId: number,
   opIds: number[],
   message: string,
   exportedAtOverride?: string | null,
   filePaths: string[] = []
+): Promise<ExportResult> {
+  return withDatabaseOverrideLock(databaseId, () =>
+    exportDraftOpsLocked(databaseId, opIds, message, exportedAtOverride, filePaths)
+  );
+}
+
+async function exportDraftOpsLocked(
+  databaseId: number,
+  opIds: number[],
+  message: string,
+  exportedAtOverride: string | null | undefined,
+  filePaths: string[]
 ): Promise<ExportResult> {
   const database = databaseInstancesQueries.getById(databaseId);
   if (!database) {
@@ -307,7 +326,7 @@ export async function exportDraftOps(
           }
         }
       }
-      await execGit(['pull', '--ff-only'], database.local_path, { personalAccessToken });
+      await execGit([...GIT_STALL_LIMIT_ARGS, 'pull', '--ff-only'], database.local_path, { personalAccessToken });
     } catch (error) {
       await logger.warn('Failed to update local repo after export', {
         source: 'PCDExporter',
