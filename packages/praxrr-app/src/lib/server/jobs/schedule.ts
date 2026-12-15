@@ -274,7 +274,7 @@ export function scheduleConfigHealthCleanup(): void {
   });
 }
 
-/** Schedule the daily job run and notification history retention cleanup. Always on; limits come from config. */
+/** Schedule the daily job run, run detail and notification history retention cleanup. Always on; limits come from config. */
 export function scheduleHistoryCleanup(): void {
   const runAt = calculateNextRunFromSchedule('daily');
   upsertScheduledJob({

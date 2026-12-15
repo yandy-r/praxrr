@@ -1,6 +1,7 @@
 /**
  * Retention limits for the append-only `job_run_history` and `notification_history` tables,
- * enforced by the daily `history.cleanup` job.
+ * enforced by the daily `history.cleanup` job. The `jobRuns` limits also apply to the per-run
+ * detail tables `upgrade_runs`, `rename_runs` and `startup_pull_runs`.
  *
  * Each table has an age limit (days) and a row cap. `0` disables that limit for that table; both
  * at `0` keeps the table unbounded. Defaults mirror the sync-history retention defaults.

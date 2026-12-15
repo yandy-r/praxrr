@@ -150,9 +150,11 @@ works behind a reverse proxy without extra setup. Set these only to pin it:
 
 ## History retention
 
-The daily `history.cleanup` job prunes job run history and notification
-history. Each table is pruned by age first, then capped to its newest rows. The
-newest run of each scheduled job is always kept.
+The daily `history.cleanup` job prunes job run history, notification history,
+and the upgrade, rename and startup pull run logs. Each table is pruned by age
+first, then capped to its newest rows. The newest run of each scheduled job,
+the newest upgrade and rename run of each instance, and the newest startup pull
+run are always kept. The run logs use the job history limits.
 
 | Variable                                     | Default | Description                               |
 | -------------------------------------------- | ------- | ----------------------------------------- |
