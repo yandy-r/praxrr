@@ -257,6 +257,27 @@ export const arrSyncConfigQueries = {
     };
   },
 
+  /** Distinct quality profile names any instance selects from `databaseId`. */
+  listSelectedQualityProfileNames(databaseId: number): string[] {
+    return db
+      .query<{ profile_name: string }>(
+        'SELECT DISTINCT profile_name FROM arr_sync_quality_profiles WHERE database_id = ? ORDER BY profile_name',
+        databaseId
+      )
+      .map((row) => row.profile_name);
+  },
+
+  /** Distinct delay profile names any instance selects from `databaseId`. */
+  listSelectedDelayProfileNames(databaseId: number): string[] {
+    return db
+      .query<{ profile_name: string }>(
+        `SELECT DISTINCT profile_name FROM arr_sync_delay_profiles_config
+			 WHERE database_id = ? AND profile_name IS NOT NULL ORDER BY profile_name`,
+        databaseId
+      )
+      .map((row) => row.profile_name);
+  },
+
   /**
    * Propagate a quality profile rename to sync selections of the owning database only.
    * Instances that already select `newName` in that database are merged (old row dropped).

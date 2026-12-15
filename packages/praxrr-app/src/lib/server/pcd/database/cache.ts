@@ -261,6 +261,9 @@ export class PCDCache extends PCDCacheBase {
             });
           }
           continue;
+        } finally {
+          // Also after a failed op: exec is not atomic, so its earlier statements may have inserted rows.
+          this.recordProfileOrigins(opId);
         }
       }
 
