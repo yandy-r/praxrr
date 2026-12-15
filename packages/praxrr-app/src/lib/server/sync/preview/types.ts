@@ -56,10 +56,8 @@ export interface SyncPreviewFailureReason {
 
 /**
  * Arr type values supported by sync preview operations.
- *
- * This intentionally excludes placeholder/unsupported values from ArrType.
  */
-export type SyncPreviewArrType = Exclude<ArrType, 'all' | 'chaptarr'>;
+export type SyncPreviewArrType = ArrType;
 
 /**
  * Narrows a loosely-typed instance `type` column to a sync-preview-capable arr type.
