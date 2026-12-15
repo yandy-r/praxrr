@@ -20,6 +20,9 @@ const (
 	maxUniqueKeyCount    = 1010
 	maxMatchWorkProduct  = 45500
 
+	maxParseBatchItems      = 100
+	maxParseBatchCharacters = 50000
+
 	maxRegexWorkers        = 8
 	maxActiveRegexRequests = 8
 )
@@ -34,6 +37,9 @@ const (
 	limitPatternCount limitClass = "pattern_count"
 	limitUniqueKeys   limitClass = "unique_key_count"
 	limitWorkProduct  limitClass = "text_pattern_work_product"
+
+	limitParseBatchItems      limitClass = "parse_batch_items"
+	limitParseBatchCharacters limitClass = "parse_batch_characters"
 )
 
 // limitError deliberately carries no request content or measured value. It is
@@ -74,6 +80,9 @@ func RequestEnvelope() contract.EnvelopeLimits {
 		MaxPatternCount:      maxPatternCount,
 		MaxUniqueKeyCount:    maxUniqueKeyCount,
 		MaxMatchWorkProduct:  maxMatchWorkProduct,
+
+		MaxParseBatchItems:      maxParseBatchItems,
+		MaxParseBatchCharacters: maxParseBatchCharacters,
 	}
 }
 
@@ -84,6 +93,23 @@ func RequestEnvelope() contract.EnvelopeLimits {
 func ValidateParseTitle(title string) error {
 	if utf8.RuneCountInString(title) > maxTextCharacters {
 		return &limitError{class: limitTextSize}
+	}
+	return nil
+}
+
+// ValidateParseBatch rejects a batch before any item is parsed when its item
+// count or total title size exceeds the envelope. A single oversized title is
+// the caller's per-item concern; see ValidateParseTitle.
+func ValidateParseBatch(items []contract.ParseRequest) error {
+	if len(items) > maxParseBatchItems {
+		return &limitError{class: limitParseBatchItems}
+	}
+	characters := 0
+	for _, item := range items {
+		characters += utf8.RuneCountInString(item.Title)
+		if characters > maxParseBatchCharacters {
+			return &limitError{class: limitParseBatchCharacters}
+		}
 	}
 	return nil
 }
@@ -157,6 +183,11 @@ func regexWorkerCount() int {
 		return maxRegexWorkers
 	}
 	return workers
+}
+
+// ParseWorkerLimit returns how many batched titles may be parsed at once.
+func ParseWorkerLimit() int {
+	return regexWorkerCount()
 }
 
 func activeRegexRequestLimit() int {

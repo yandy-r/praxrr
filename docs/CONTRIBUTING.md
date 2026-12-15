@@ -31,7 +31,7 @@ deno task dev
 
 The optional parser's source of truth is
 [`packages/praxrr-parser/README.md`](../packages/praxrr-parser/README.md). It defines the private
-four-route contract, .NET-compatible regex semantics, finite limits, logging rules, behavior/cache
+five-route contract, .NET-compatible regex semantics, finite limits, logging rules, behavior/cache
 versioning, immutable fixtures, deployment, and rollback identifiers.
 
 Install the pinned toolchain and run the focused checks:

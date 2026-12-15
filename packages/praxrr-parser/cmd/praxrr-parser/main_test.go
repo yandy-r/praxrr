@@ -50,7 +50,7 @@ func TestResolveAddress(t *testing.T) {
 }
 
 func TestEffectiveVersionIsDeterministic(t *testing.T) {
-	if got := effectiveVersion(""); got != "2.0.0-go.1" {
+	if got := effectiveVersion(""); got != "2.0.0-go.2" {
 		t.Fatalf("empty version = %q, want deterministic fallback", got)
 	}
 	if got := effectiveVersion("  build-123  "); got != "build-123" {

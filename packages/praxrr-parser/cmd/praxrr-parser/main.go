@@ -16,7 +16,7 @@ import (
 
 const (
 	defaultParserAddr = "127.0.0.1:5000"
-	fallbackVersion   = "2.0.0-go.1"
+	fallbackVersion   = "2.0.0-go.2"
 
 	exitSuccess        = 0
 	exitRuntimeFailure = 1

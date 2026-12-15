@@ -133,6 +133,19 @@ const (
 	ErrorTextRequired    = "Text is required"
 	ErrorPatternRequired = "At least one pattern is required"
 	ErrorTextsRequired   = "At least one text is required"
+	ErrorItemsRequired   = "At least one item is required"
+)
+
+// ParseItemErrorClass is the stable, content-free reason one POST /parse/batch
+// item has no result.
+type ParseItemErrorClass string
+
+const (
+	ParseItemTitleRequired ParseItemErrorClass = "title_required"
+	ParseItemTypeRequired  ParseItemErrorClass = "type_required"
+	ParseItemRequestLimit  ParseItemErrorClass = "request_limit"
+	ParseItemTimeout       ParseItemErrorClass = "request_timeout"
+	ParseItemInternal      ParseItemErrorClass = "internal"
 )
 
 // HealthResponse is returned by GET /health.
@@ -158,6 +171,10 @@ type EnvelopeLimits struct {
 	MaxPatternCount      int   `json:"maxPatternCount"`
 	MaxUniqueKeyCount    int   `json:"maxUniqueKeyCount"`
 	MaxMatchWorkProduct  int   `json:"maxMatchWorkProduct"`
+	// The parse-batch limits also advertise POST /parse/batch itself: clients
+	// use the route only when both are present.
+	MaxParseBatchItems      int `json:"maxParseBatchItems"`
+	MaxParseBatchCharacters int `json:"maxParseBatchCharacters"`
 }
 
 // ErrorResponse is returned for endpoint-level validation errors.
@@ -206,6 +223,19 @@ type ParseResponse struct {
 	HardcodedSubs *string          `json:"hardcodedSubs"`
 	ReleaseHash   *string          `json:"releaseHash"`
 	Episode       *EpisodeResponse `json:"episode"`
+}
+
+// BatchParseItem is one POST /parse/batch outcome. Exactly one field is
+// non-null.
+type BatchParseItem struct {
+	Result     *ParseResponse       `json:"result"`
+	ErrorClass *ParseItemErrorClass `json:"errorClass"`
+}
+
+// BatchParseResponse is returned by POST /parse/batch. Results has one entry
+// per submitted item, in request order.
+type BatchParseResponse struct {
+	Results []BatchParseItem `json:"results"`
 }
 
 // MatchResponse is returned by POST /match.

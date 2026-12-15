@@ -119,7 +119,7 @@ Responsibilities:
 - Build Arr clients by decrypting credentials at runtime.
 - Parse and pattern-match release titles through the app parser client.
 - Namespace SQLite parse/match caches by the parser behavior version.
-- Serve the exact four-route contract through the Go HTTP adapter and domain
+- Serve the exact five-route contract through the Go HTTP adapter and domain
   parser while retaining .NET-compatible regex syntax with finite limits.
 - Prove compatibility through the captured golden corpus and parity gates.
 

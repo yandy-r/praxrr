@@ -63,6 +63,22 @@ export async function verifyParserAPI(baseURL: string, timeoutMs: number): Promi
   if (parsed.source !== 'Bluray' || parsed.resolution !== 1080 || parsed.releaseGroup !== 'GROUP') {
     fail(`/parse returned unexpected semantics: ${JSON.stringify(parsed)}`);
   }
+  const parsedBatch = await postJSON(
+    baseURL,
+    '/parse/batch',
+    {
+      items: [
+        { title: 'The.Matrix.1999.1080p.BluRay.x264-GROUP', type: 'movie' },
+        { title: ' ', type: 'movie' },
+      ],
+    },
+    timeoutMs
+  );
+  const parsedItems = parsedBatch.results as Array<Record<string, unknown>> | undefined;
+  const firstItem = parsedItems?.[0]?.result as Record<string, unknown> | null | undefined;
+  if (parsedItems?.length !== 2 || firstItem?.source !== 'Bluray' || parsedItems[1].errorClass !== 'title_required') {
+    fail(`/parse/batch returned unexpected semantics: ${JSON.stringify(parsedBatch)}`);
+  }
   const matched = await postJSON(
     baseURL,
     '/match',

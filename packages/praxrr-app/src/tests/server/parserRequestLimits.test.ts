@@ -247,6 +247,8 @@ Deno.test('parser TS limits mirror the Go parser envelope and admission limit', 
   assertEquals(limits.PARSER_MAX_PATTERN_COUNT, goConst(limitsGo, 'maxPatternCount'));
   assertEquals(limits.PARSER_MAX_UNIQUE_KEY_COUNT, goConst(limitsGo, 'maxUniqueKeyCount'));
   assertEquals(limits.PARSER_MAX_MATCH_WORK_PRODUCT, goConst(limitsGo, 'maxMatchWorkProduct'));
+  assertEquals(limits.PARSER_MAX_PARSE_BATCH_ITEMS, goConst(limitsGo, 'maxParseBatchItems'));
+  assertEquals(limits.PARSER_MAX_PARSE_BATCH_CHARACTERS, goConst(limitsGo, 'maxParseBatchCharacters'));
   const admission = goConst(serverGo, 'DefaultMaxActiveRequests');
   assertEquals(STUB_ADMISSION_LIMIT, admission);
   assert(limits.PARSER_MAX_CONCURRENT_REQUESTS < admission);

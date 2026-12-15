@@ -6,6 +6,10 @@ oracle. The capture tool sends only the requests declared in
 does not start a parser, call a Go implementation, infer expected values, or
 invent responses when the oracle is unavailable.
 
+`health-limits.json` and `parse-batch.json` in the same directory pin Go-only
+contracts. They are not oracle observations, so this tool neither captures nor
+validates them.
+
 ## Pin the oracle
 
 Before adding the first fixture, replace the manifest's `oracle: null` with all

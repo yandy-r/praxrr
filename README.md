@@ -215,7 +215,7 @@ deno task dev
 ```
 
 This runs the Go parser service and Vite dev server concurrently. See the
-[parser service guide](packages/praxrr-parser/README.md) for its private four-route contract,
+[parser service guide](packages/praxrr-parser/README.md) for its private five-route contract,
 .NET-compatible regex behavior, and standalone/container operation, or
 [CONTRIBUTING.md](docs/CONTRIBUTING.md) for the complete development workflow.
 

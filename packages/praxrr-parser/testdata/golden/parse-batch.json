@@ -1,0 +1,215 @@
+{
+  "cases": [
+    {
+      "id": "ordered-mixed-outcomes",
+      "request": {
+        "items": [
+          {
+            "title": "The.Matrix.1999.1080p.BluRay.x264-GROUP",
+            "type": "movie"
+          },
+          {
+            "title": " ",
+            "type": "invalid"
+          },
+          {
+            "title": "No.Type",
+            "type": null
+          },
+          {
+            "title": "Wrong.Type",
+            "type": "Movie"
+          },
+          {
+            "title": "Show.S01E02.1080p.WEB-DL-GROUP",
+            "type": "series"
+          },
+          {
+            "title": "The.Matrix.1999.1080p.BluRay.x264-GROUP",
+            "type": "movie"
+          },
+          null
+        ]
+      },
+      "status": 200,
+      "response": {
+        "results": [
+          {
+            "result": {
+              "title": "The.Matrix.1999.1080p.BluRay.x264-GROUP",
+              "type": "movie",
+              "source": "Bluray",
+              "resolution": 1080,
+              "modifier": "None",
+              "revision": {
+                "version": 1,
+                "real": 0,
+                "isRepack": false
+              },
+              "languages": ["Unknown"],
+              "releaseGroup": "GROUP",
+              "movieTitles": ["The Matrix"],
+              "year": 1999,
+              "edition": null,
+              "imdbId": null,
+              "tmdbId": 0,
+              "hardcodedSubs": null,
+              "releaseHash": null,
+              "episode": null
+            },
+            "errorClass": null
+          },
+          {
+            "result": null,
+            "errorClass": "title_required"
+          },
+          {
+            "result": null,
+            "errorClass": "type_required"
+          },
+          {
+            "result": null,
+            "errorClass": "type_required"
+          },
+          {
+            "result": {
+              "title": "Show.S01E02.1080p.WEB-DL-GROUP",
+              "type": "series",
+              "source": "WebDL",
+              "resolution": 1080,
+              "modifier": "None",
+              "revision": {
+                "version": 1,
+                "real": 0,
+                "isRepack": false
+              },
+              "languages": ["Unknown"],
+              "releaseGroup": "GROUP",
+              "movieTitles": [],
+              "year": 0,
+              "edition": null,
+              "imdbId": null,
+              "tmdbId": 0,
+              "hardcodedSubs": null,
+              "releaseHash": null,
+              "episode": {
+                "seriesTitle": "Show",
+                "seasonNumber": 1,
+                "episodeNumbers": [2],
+                "absoluteEpisodeNumbers": [],
+                "airDate": null,
+                "fullSeason": false,
+                "isPartialSeason": false,
+                "isMultiSeason": false,
+                "isMiniSeries": false,
+                "special": false,
+                "releaseType": "SingleEpisode"
+              }
+            },
+            "errorClass": null
+          },
+          {
+            "result": {
+              "title": "The.Matrix.1999.1080p.BluRay.x264-GROUP",
+              "type": "movie",
+              "source": "Bluray",
+              "resolution": 1080,
+              "modifier": "None",
+              "revision": {
+                "version": 1,
+                "real": 0,
+                "isRepack": false
+              },
+              "languages": ["Unknown"],
+              "releaseGroup": "GROUP",
+              "movieTitles": ["The Matrix"],
+              "year": 1999,
+              "edition": null,
+              "imdbId": null,
+              "tmdbId": 0,
+              "hardcodedSubs": null,
+              "releaseHash": null,
+              "episode": null
+            },
+            "errorClass": null
+          },
+          {
+            "result": null,
+            "errorClass": "title_required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "oversized-title",
+      "request": {
+        "items": [
+          {
+            "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "type": "movie"
+          },
+          {
+            "title": "Show.S01E02.1080p.WEB-DL-GROUP",
+            "type": "series"
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "results": [
+          {
+            "result": null,
+            "errorClass": "request_limit"
+          },
+          {
+            "result": {
+              "title": "Show.S01E02.1080p.WEB-DL-GROUP",
+              "type": "series",
+              "source": "WebDL",
+              "resolution": 1080,
+              "modifier": "None",
+              "revision": {
+                "version": 1,
+                "real": 0,
+                "isRepack": false
+              },
+              "languages": ["Unknown"],
+              "releaseGroup": "GROUP",
+              "movieTitles": [],
+              "year": 0,
+              "edition": null,
+              "imdbId": null,
+              "tmdbId": 0,
+              "hardcodedSubs": null,
+              "releaseHash": null,
+              "episode": {
+                "seriesTitle": "Show",
+                "seasonNumber": 1,
+                "episodeNumbers": [2],
+                "absoluteEpisodeNumbers": [],
+                "airDate": null,
+                "fullSeason": false,
+                "isPartialSeason": false,
+                "isMultiSeason": false,
+                "isMiniSeries": false,
+                "special": false,
+                "releaseType": "SingleEpisode"
+              }
+            },
+            "errorClass": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty-items",
+      "request": {
+        "items": []
+      },
+      "status": 400,
+      "response": {
+        "error": "At least one item is required"
+      }
+    }
+  ]
+}

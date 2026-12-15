@@ -154,7 +154,7 @@ Keep all four in sync. Imports include the file extension (`#lib/foo.ts`, `#ui/x
 ### Services
 
 - `packages/praxrr-parser/cmd/praxrr-parser/` - Go parser process entry point and lifecycle
-- `packages/praxrr-parser/internal/httpserver/` - four-route HTTP adapter (`/health`, `/parse`, `/match`, `/match/batch`)
+- `packages/praxrr-parser/internal/httpserver/` - five-route HTTP adapter (`/health`, `/parse`, `/parse/batch`, `/match`, `/match/batch`)
 - `packages/praxrr-parser/internal/contract/` - JSON request/response wire contract
 - `packages/praxrr-parser/internal/parser/` - release parsing, .NET-compatible regex matching, limits, and bounded workers
 - `packages/praxrr-parser/testdata/golden/` - captured legacy-oracle parity corpus and measured limits
@@ -194,7 +194,7 @@ SQLite file (`praxrr.db`) managed by `DatabaseManager` in `#db/db.ts`. Schema ch
 - **Conventional commits.** `feat|fix|docs|refactor|perf|test|build|ci|chore|style(scope): …`. Use `docs(internal): …` for files under `docs/internal` (shipped-feature plans are archived in `docs/internal/archive/plans`).
 - **Formatting.** Prettier (`.prettierrc`): 2-space indent, single quotes, semicolons, `trailingComma: es5`, 120-char print width (Markdown: 80). Plugins: prettier-plugin-svelte, prettier-plugin-tailwindcss. `deno task format` writes; `deno task lint` checks.
 - **Entity names.** Case-insensitive uniqueness enforced on create/rename for all PCD entities.
-- **Parser contract fidelity.** Preserve the four parser routes and their exact JSON/status behavior. User-supplied patterns continue to use .NET-compatible regex syntax through `regexp2`; do not replace them with Go `regexp` or silently narrow accepted syntax.
+- **Parser contract fidelity.** Preserve the five parser routes and their exact JSON/status behavior. User-supplied patterns continue to use .NET-compatible regex syntax through `regexp2`; do not replace them with Go `regexp` or silently narrow accepted syntax.
 - **Parser cache safety.** Treat the `/health` version as a behavior version. Parsed-release and pattern-match caches must stay namespaced by it so upgrades and rollbacks cannot reuse incompatible results.
 - **Parser parity evidence.** Parser behavior changes require the golden corpus and differential/parity tests under `packages/praxrr-parser/internal/parity/`; keep request, regex, worker, and timeout limits finite.
 - **Optional parser degradation.** The main app must remain available when the parser is absent or unhealthy. Parser-dependent entity testing reports `parserAvailable: false` and skips matching rather than failing app startup.
