@@ -1,3 +1,5 @@
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- SvelteKit app ambient types for route tests
+/// <reference path="../../app.d.ts" />
 import { assertEquals, assertExists } from '@std/assert';
 import { isRedirect } from '@sveltejs/kit';
 import type { PCDDatabase } from '#shared/pcd/types.ts';
@@ -15,7 +17,7 @@ import type { ArrMediaManagementConfig, ArrQualityDefinition } from '#arr/types.
 import { MediaManagementSyncer } from '#sync/mediaManagement/syncer.ts';
 import { actions as mediaSettingsNewActions } from '../../routes/media-management/[databaseId]/media-settings/new/+page.server.ts';
 import { actions as namingNewActions } from '../../routes/media-management/[databaseId]/naming/new/+page.server.ts';
-import { load as namingLidarrLoad } from '../../routes/media-management/[databaseId]/naming/lidarr/[name]/+page.server.ts';
+import { load as namingLidarrLoad } from '../../routes/media-management/[databaseId]/naming/[arrType]/[name]/+page.server.ts';
 import { POST as importPortablePost } from '../../routes/api/v1/pcd/import/+server.ts';
 import { GET as exportPortableGet } from '../../routes/api/v1/pcd/export/+server.ts';
 import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
@@ -459,20 +461,25 @@ INSERT INTO lidarr_naming (
     const loaded = (await namingLidarrLoad({
       params: {
         databaseId: String(ROUTE_DATABASE_ID),
+        arrType: 'lidarr',
         name: 'Lidarr',
       },
       parent: async () => ({ canWriteToBase: false }),
     } as unknown as Parameters<typeof namingLidarrLoad>[0])) as {
-      namingConfig: {
-        name: string;
-        standard_track_format: string;
-        artist_name: string;
+      naming: {
+        arrType: string;
+        config: {
+          name: string;
+          standard_track_format: string;
+          artist_name: string;
+        };
       };
     };
 
-    assertEquals(loaded.namingConfig.name, 'Lidarr');
-    assertEquals(loaded.namingConfig.standard_track_format, '{Artist Name} - {Album Title} - {Track Title}');
-    assertEquals(loaded.namingConfig.artist_name, '{Artist Name}');
+    assertEquals(loaded.naming.arrType, 'lidarr');
+    assertEquals(loaded.naming.config.name, 'Lidarr');
+    assertEquals(loaded.naming.config.standard_track_format, '{Artist Name} - {Album Title} - {Track Title}');
+    assertEquals(loaded.naming.config.artist_name, '{Artist Name}');
 
     await withMutedLogger(async () => {
       const formData = new FormData();

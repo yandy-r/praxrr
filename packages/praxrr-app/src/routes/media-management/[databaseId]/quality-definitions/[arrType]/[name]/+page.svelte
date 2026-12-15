@@ -3,22 +3,29 @@
   import QualityDefinitionsForm from '../../components/QualityDefinitionsForm.svelte';
   import DirtyModal from '#ui/modal/DirtyModal.svelte';
   import PageTitle from '#ui/meta/PageTitle.svelte';
+  import { ARR_APPS } from '#shared/arr/capabilities.ts';
   import type { PageData } from './$types';
 
   export let data: PageData;
 </script>
 
-<PageTitle parts={[data.qualityDefinitionsConfig.name, 'Sonarr Quality Definitions', data.currentDatabase.name]} />
+<PageTitle
+  parts={[
+    data.qualityDefinitionsConfig.name,
+    `${ARR_APPS[data.arrType].label} Quality Definitions`,
+    data.currentDatabase.name,
+  ]}
+/>
 
 <EntityBundleActions
   databaseId={data.currentDatabase.id}
-  entityType="sonarr_quality_definitions"
+  entityType={`${data.arrType}_quality_definitions`}
   name={data.qualityDefinitionsConfig.name}
 />
 
 <QualityDefinitionsForm
   mode="edit"
-  arrType="sonarr"
+  arrType={data.arrType}
   databaseName={data.currentDatabase.name}
   canWriteToBase={data.canWriteToBase}
   actionUrl="?/update"

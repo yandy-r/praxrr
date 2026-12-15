@@ -1,3 +1,5 @@
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- SvelteKit app ambient types for route tests
+/// <reference path="../../app.d.ts" />
 import { assertEquals, assertMatch } from '@std/assert';
 import { isRedirect } from '@sveltejs/kit';
 import { BaseTest, type TestContext } from '../base/BaseTest.ts';
@@ -9,15 +11,15 @@ import {
 import {
   actions as namingLidarrEditActions,
   load as namingLidarrEditLoad,
-} from '../../routes/media-management/[databaseId]/naming/lidarr/[name]/+page.server.ts';
-import { actions as namingRadarrEditActions } from '../../routes/media-management/[databaseId]/naming/radarr/[name]/+page.server.ts';
-import { actions as namingSonarrEditActions } from '../../routes/media-management/[databaseId]/naming/sonarr/[name]/+page.server.ts';
+} from '../../routes/media-management/[databaseId]/naming/[arrType]/[name]/+page.server.ts';
+import { actions as namingRadarrEditActions } from '../../routes/media-management/[databaseId]/naming/[arrType]/[name]/+page.server.ts';
+import { actions as namingSonarrEditActions } from '../../routes/media-management/[databaseId]/naming/[arrType]/[name]/+page.server.ts';
 import { load as mediaSettingsListLoad } from '../../routes/media-management/[databaseId]/media-settings/+page.server.ts';
 import { actions as mediaSettingsNewActions } from '../../routes/media-management/[databaseId]/media-settings/new/+page.server.ts';
-import { actions as mediaSettingsLidarrEditActions } from '../../routes/media-management/[databaseId]/media-settings/lidarr/[name]/+page.server.ts';
+import { actions as mediaSettingsLidarrEditActions } from '../../routes/media-management/[databaseId]/media-settings/[arrType]/[name]/+page.server.ts';
 import { load as qualityDefinitionsListLoad } from '../../routes/media-management/[databaseId]/quality-definitions/+page.server.ts';
 import { actions as qualityDefinitionsNewActions } from '../../routes/media-management/[databaseId]/quality-definitions/new/+page.server.ts';
-import { actions as qualityDefinitionsLidarrEditActions } from '../../routes/media-management/[databaseId]/quality-definitions/lidarr/[name]/+page.server.ts';
+import { actions as qualityDefinitionsLidarrEditActions } from '../../routes/media-management/[databaseId]/quality-definitions/[arrType]/[name]/+page.server.ts';
 import { PCDCache } from '#pcd/database/cache.ts';
 import { deleteCache, getCache, setCache } from '#pcd/database/registry.ts';
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
@@ -775,6 +777,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
             }),
             params: {
               databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+              arrType: 'lidarr',
               name: 'Lidarr-Naming-Seed',
             },
           } as unknown as Parameters<typeof namingLidarrEditActions.update>[0]),
@@ -809,6 +812,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
           }),
           params: {
             databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+            arrType: 'lidarr',
             name: 'Lidarr-Naming-Seed',
           },
         } as unknown as Parameters<typeof namingLidarrEditActions.update>[0]);
@@ -848,6 +852,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
         }),
         params: {
           databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+          arrType: 'radarr',
           name: 'R-Naming-Seed',
         },
       } as unknown as Parameters<typeof namingRadarrEditActions.update>[0])) as ActionFailure;
@@ -896,6 +901,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
         }),
         params: {
           databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+          arrType: 'sonarr',
           name: 'Sonarr-Naming-Editable',
         },
       } as unknown as Parameters<typeof namingSonarrEditActions.update>[0])) as ActionFailure;
@@ -944,6 +950,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
         }),
         params: {
           databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+          arrType: 'sonarr',
           name: 'Sonarr-Naming-Editable-Style',
         },
       } as unknown as Parameters<typeof namingSonarrEditActions.update>[0])) as ActionFailure;
@@ -968,6 +975,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
         }),
         params: {
           databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+          arrType: 'lidarr',
           name: 'Lidarr-Naming-Seed',
         },
       } as unknown as Parameters<typeof namingLidarrEditActions.update>[0])) as ActionFailure;
@@ -1005,6 +1013,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
         }),
         params: {
           databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+          arrType: 'lidarr',
           name: 'Lidarr-Naming-Seed',
         },
       } as unknown as Parameters<typeof namingLidarrEditActions.update>[0]);
@@ -1039,19 +1048,21 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
       const loaded = (await namingLidarrEditLoad({
         params: {
           databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+          arrType: 'lidarr',
           name: 'Lidarr Naming Deep Link', // SvelteKit passes params already decoded
         },
         parent: async () => ({
           canWriteToBase: false,
         }),
       } as unknown as Parameters<typeof namingLidarrEditLoad>[0])) as {
-        namingConfig: { name: string; standard_track_format: string; artist_name: string };
+        naming: { arrType: string; config: { name: string; standard_track_format: string; artist_name: string } };
         canWriteToBase: boolean;
       };
 
-      assertEquals(loaded.namingConfig.name, 'Lidarr Naming Deep Link');
-      assertEquals(loaded.namingConfig.standard_track_format, '{Artist Name} - {Album Title} - {Track Title}');
-      assertEquals(loaded.namingConfig.artist_name, '{Artist Name}');
+      assertEquals(loaded.naming.arrType, 'lidarr');
+      assertEquals(loaded.naming.config.name, 'Lidarr Naming Deep Link');
+      assertEquals(loaded.naming.config.standard_track_format, '{Artist Name} - {Album Title} - {Track Title}');
+      assertEquals(loaded.naming.config.artist_name, '{Artist Name}');
       assertEquals(loaded.canWriteToBase, false);
     });
 
@@ -1063,6 +1074,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
           await namingLidarrEditLoad({
             params: {
               databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+              arrType: 'lidarr',
               name: '',
             },
             parent: async () => ({
@@ -1072,6 +1084,35 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
         400,
         'Missing parameters'
       );
+    });
+
+    this.test('[NM-07b] naming edit route 404s an unknown arrType and never falls back to a sibling Arr', async () => {
+      await this.bootstrapFixture();
+
+      const loadAs = (arrType: string, name: string) =>
+        namingLidarrEditLoad({
+          params: { databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`, arrType, name },
+          parent: async () => ({ canWriteToBase: false }),
+        } as unknown as Parameters<typeof namingLidarrEditLoad>[0]);
+
+      await this.expectKitError(async () => await loadAs('readarr', 'Lidarr-Naming-Seed'), 404, 'Unknown Arr type');
+      await this.expectKitError(async () => await loadAs('constructor', 'Lidarr-Naming-Seed'), 404, 'Unknown Arr type');
+      await this.expectKitError(
+        async () => await loadAs('radarr', 'Lidarr-Naming-Seed'),
+        404,
+        'Naming config not found'
+      );
+
+      const failure = (await namingLidarrEditActions.delete({
+        request: this.createRequest('media-management/901/naming/readarr/Lidarr-Naming-Seed', { layer: 'user' }),
+        params: {
+          databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+          arrType: 'readarr',
+          name: 'Lidarr-Naming-Seed',
+        },
+      } as unknown as Parameters<typeof namingLidarrEditActions.delete>[0])) as ActionFailure;
+      assertEquals(failure.status, 404);
+      assertEquals(failure.data.error, 'Unknown Arr type');
     });
 
     this.test('[NM-08] naming list returns only lidarr entries from lidarr_naming table', async () => {
@@ -1161,6 +1202,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
         }),
         params: {
           databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+          arrType: 'lidarr',
           name: 'Lidarr-Media-Seed',
         },
       } as unknown as Parameters<typeof mediaSettingsLidarrEditActions.update>[0]);
@@ -1185,6 +1227,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
           }),
           params: {
             databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+            arrType: 'lidarr',
             name: 'Lidarr-Media-Seed',
           },
         } as unknown as Parameters<typeof mediaSettingsLidarrEditActions.update>[0]);
@@ -1324,6 +1367,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
           }),
           params: {
             databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+            arrType: 'lidarr',
             name: 'Lidarr-QD-Mixed',
           },
         } as unknown as Parameters<typeof qualityDefinitionsLidarrEditActions.update>[0]);
@@ -1360,6 +1404,7 @@ VALUES ('R-QD-Seed', 'FLAC', 0, 1024, 256);
             }),
             params: {
               databaseId: `${LidarrMediaManagementTest.DATABASE_ID}`,
+              arrType: 'lidarr',
               name: 'Lidarr-QD-Mixed',
             },
           } as unknown as Parameters<typeof qualityDefinitionsLidarrEditActions.update>[0]);
