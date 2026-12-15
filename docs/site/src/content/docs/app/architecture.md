@@ -55,8 +55,8 @@ The parser is optional for custom-format testing.
 ## Parser Boundary
 
 The parser is an independently bounded Go process under `packages/praxrr-parser/`.
-It exposes exactly four private routes: `GET /health`, `POST /parse`, `POST /match`,
-and `POST /match/batch`. The app client under `#arr/parser/` is the only normal
+It exposes exactly five private routes: `GET /health`, `POST /parse`,
+`POST /parse/batch`, `POST /match`, and `POST /match/batch`. The app client under `#arr/parser/` is the only normal
 consumer. `GET /health` reports the parser behavior version; it is not the app's
 public `GET /api/v1/health` route and should not be published through a reverse
 proxy.

@@ -9,15 +9,16 @@ untrusted network.
 
 ## HTTP contract
 
-The parser has exactly four routes. The three `POST` routes require an `application/json` (or
+The parser has exactly five routes. The four `POST` routes require an `application/json` (or
 `application/*+json`) content type.
 
-| Method | Route          | Request                                              | Successful response                              |
-| ------ | -------------- | ---------------------------------------------------- | ------------------------------------------------ |
-| `GET`  | `/health`      | No body                                              | `status`, `version`, and optional `limits`       |
-| `POST` | `/parse`       | `{"title":"...","type":"movie"}` or `type: "series"` | Complete legacy-compatible parsed-release object |
-| `POST` | `/match`       | `{"text":"...","patterns":["..."]}`                  | `{"results":{"pattern":true}}`                   |
-| `POST` | `/match/batch` | `{"texts":["..."],"patterns":["..."]}`               | `{"results":{"text":{"pattern":true}}}`          |
+| Method | Route          | Request                                              | Successful response                                |
+| ------ | -------------- | ---------------------------------------------------- | -------------------------------------------------- |
+| `GET`  | `/health`      | No body                                              | `status`, `version`, and optional `limits`         |
+| `POST` | `/parse`       | `{"title":"...","type":"movie"}` or `type: "series"` | Complete legacy-compatible parsed-release object   |
+| `POST` | `/parse/batch` | `{"items":[{"title":"...","type":"movie"}]}`         | `{"results":[{"result":{...},"errorClass":null}]}` |
+| `POST` | `/match`       | `{"text":"...","patterns":["..."]}`                  | `{"results":{"pattern":true}}`                     |
+| `POST` | `/match/batch` | `{"texts":["..."],"patterns":["..."]}`               | `{"results":{"text":{"pattern":true}}}`            |
 
 Unknown routes return `404`. Wrong methods return `405` with `Allow`; unsupported media types
 return `415`; malformed JSON and missing required values return `400`; supported-envelope
@@ -26,9 +27,28 @@ bodies for transport and limit failures, JSON field names, enum values, nulls, e
 key collapse for duplicate strings, and validation order are compatibility behavior. Change them
 only with new golden evidence and a behavior-version bump.
 
+`/parse/batch` returns one entry per item, in request order. Each entry has either a `result`
+identical to the `/parse` response or a stable `errorClass`, never both. A failed item does not
+affect its siblings:
+
+| `errorClass`      | Meaning                                                       |
+| ----------------- | ------------------------------------------------------------- |
+| `title_required`  | The title is missing or blank                                 |
+| `type_required`   | The type is not `movie` or `series`                           |
+| `request_limit`   | The title exceeds the per-title limit                         |
+| `request_timeout` | The 25-second request budget expired before the title started |
+| `internal`        | Parsing the title failed unexpectedly                         |
+
+Problems with the request itself reject the whole batch: `400` when the JSON is malformed, a field
+has the wrong JSON type, or `items` is missing or empty, and `413` when the item count, total title
+characters, or body size exceeds the envelope. Batches share one pool of at most eight parse
+workers, sized by the available CPUs.
+
 The private `/health` response includes `limits.admissionLimit` for non-health requests,
 `limits.regexRequestLimit` for concurrent match requests, and `limits.envelope` for the request
-size and regex work caps. See [the health fixture](testdata/golden/health-limits.json) for an
+size, regex work, and parse-batch caps. A parser that advertises `maxParseBatchItems` and
+`maxParseBatchCharacters` serves `/parse/batch`; the app splits its requests to fit them and falls
+back to one `/parse` request per title when they are absent. See [the health fixture](testdata/golden/health-limits.json) for an
 example. The app uses the advertised concurrency within its four-slot ceiling. Older parsers that
 omit `limits` use the app fallback of four requests total and one regex request. The `version`
 field continues to identify parsing and matching behavior for the app's caches.
@@ -56,6 +76,8 @@ when they exceed any of these limits:
 | Patterns per request                 |         910 |
 | Unique text plus pattern keys        |       1,010 |
 | Unique text-pattern work product     |      45,500 |
+| Items per parse batch                |         100 |
+| Title characters per parse batch     |      50,000 |
 | Active HTTP requests / regex workers |       8 / 8 |
 | Dynamic regex timeout                |      100 ms |
 | Static regex timeout                 |      250 ms |
@@ -137,6 +159,12 @@ Only then may `scripts/capture-parser-goldens.ts` capture and verify a recapture
 `tools/golden/README.md`. If that immutable environment cannot be reproduced, do not rewrite the
 golden; introduce and review a new behavior contract instead.
 
+`testdata/golden/health-limits.json` and `testdata/golden/parse-batch.json` are the exceptions: they
+pin Go-only contracts that the C# service never had, so they are plain JSON outside the oracle
+manifest. Parity for `/parse/batch` still comes from the oracle:
+`internal/parity/parse_batch_test.go` replays every captured `/parse` request as a batch item and
+compares it with the captured C# response.
+
 ## Logging and exposure
 
 Parser logs are structured metadata only: route class, status, outcome, duration, text/pattern
@@ -146,7 +174,7 @@ is loopback, and the container is intended for an internal network without a pub
 
 ## Behavior versions, caches, and rollback
 
-`GET /health` reports a parser **behavior version**, currently `2.0.0-go.1`; release builds inject it
+`GET /health` reports a parser **behavior version**, currently `2.0.0-go.2`; release builds inject it
 with `-ldflags`. It is not merely the application release tag. Bump it whenever parsing, matching,
 wire, or limit behavior can change. Parsed-release caches are keyed by the version. Pattern-match
 caches use the version plus the pattern hash as their namespace, so results from different parser

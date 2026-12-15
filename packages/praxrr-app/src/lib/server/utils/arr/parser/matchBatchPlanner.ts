@@ -11,6 +11,7 @@ import {
   PARSER_MAX_TEXT_CHARACTERS,
   PARSER_MAX_TEXT_COUNT,
   PARSER_MAX_UNIQUE_KEY_COUNT,
+  jsonElementBytes,
   runeLength,
 } from './limits.ts';
 
@@ -37,13 +38,6 @@ const EMPTY_BODY_BYTES = 26;
  * escapes are applied), whichever pattern chunk it is paired with.
  */
 const PATTERN_CHUNK_BYTE_BUDGET = Math.floor((PARSER_MAX_REQUEST_BODY_BYTES - EMPTY_BODY_BYTES) / 2);
-
-const encoder = new TextEncoder();
-
-/** Serialized size of one JSON array element, exactly as `JSON.stringify` emits it. */
-function jsonElementBytes(value: string): number {
-  return encoder.encode(JSON.stringify(value)).length;
-}
 
 /** Bytes an element adds to an array that already holds `count` elements (comma separator included). */
 function appendedBytes(elementBytes: number, count: number): number {

@@ -3,25 +3,18 @@
  * Calls the parser microservice with optional caching.
  *
  * Requests go through `transport.ts`, which caps concurrency below the parser's
- * admission limits and honors `Retry-After`. Batch matching is split into
- * requests that stay inside the parser's measured envelope (see `limits.ts`).
+ * admission limits and honors `Retry-After`. Batch parsing and matching are split
+ * into requests that stay inside the parser's measured envelope (see `limits.ts`).
  */
 
 import { logger } from '#logger/logger.ts';
 import { fetchPatternMatchesChunked } from './patternMatchBatch.ts';
-import { getClient } from './transport.ts';
+import { fetchParseResultsChunked } from './parseBatch.ts';
+import { toParseResult } from './parseResult.ts';
+import { getClient, getParseBatchLimits, type ParseItem } from './transport.ts';
 import { parsedReleaseCacheQueries } from '#db/queries/parsedReleaseCache.ts';
 import { patternMatchCacheQueries, getPatternMatchCacheNamespace } from '#db/queries/patternMatchCache.ts';
-import {
-  QualitySource,
-  QualityModifier,
-  Language,
-  ReleaseType,
-  type QualityInfo,
-  type ParseResult,
-  type Resolution,
-  type MediaType,
-} from './types.ts';
+import type { QualityInfo, ParseResult, MediaType } from './types.ts';
 
 // Last successfully observed parser behavior version. Cache callers refresh it
 // per request so parser restarts and runtime rollbacks cannot reuse another
@@ -43,40 +36,7 @@ function recordParserVersion(version: unknown): string | null {
  * @param type - The media type: 'movie' or 'series'
  */
 export async function parse(title: string, type: MediaType): Promise<ParseResult> {
-  const data = await getClient().parse(title, type);
-
-  return {
-    title: data.title,
-    type: data.type,
-    source: QualitySource[data.source as keyof typeof QualitySource] ?? QualitySource.Unknown,
-    resolution: data.resolution as Resolution,
-    modifier: QualityModifier[data.modifier as keyof typeof QualityModifier] ?? QualityModifier.None,
-    revision: data.revision,
-    languages: data.languages.map((l) => Language[l as keyof typeof Language] ?? Language.Unknown),
-    releaseGroup: data.releaseGroup,
-    movieTitles: data.movieTitles,
-    year: data.year,
-    edition: data.edition,
-    imdbId: data.imdbId,
-    tmdbId: data.tmdbId,
-    hardcodedSubs: data.hardcodedSubs,
-    releaseHash: data.releaseHash,
-    episode: data.episode
-      ? {
-          seriesTitle: data.episode.seriesTitle,
-          seasonNumber: data.episode.seasonNumber,
-          episodeNumbers: data.episode.episodeNumbers,
-          absoluteEpisodeNumbers: data.episode.absoluteEpisodeNumbers,
-          airDate: data.episode.airDate,
-          fullSeason: data.episode.fullSeason,
-          isPartialSeason: data.episode.isPartialSeason,
-          isMultiSeason: data.episode.isMultiSeason,
-          isMiniSeries: data.episode.isMiniSeries,
-          special: data.episode.special,
-          releaseType: ReleaseType[data.episode.releaseType as keyof typeof ReleaseType] ?? ReleaseType.Unknown,
-        }
-      : null,
-  };
+  return toParseResult(await getClient().parse(title, type));
 }
 
 /**
@@ -178,9 +138,7 @@ export async function parseWithCache(title: string, type: MediaType): Promise<Pa
   return results.get(getCacheKey(title, type)) ?? null;
 }
 
-interface UncachedParseItem {
-  title: string;
-  type: MediaType;
+interface UncachedParseItem extends ParseItem {
   cacheKey: string;
 }
 
@@ -194,6 +152,22 @@ async function parseUncachedItem(item: UncachedParseItem): Promise<{ cacheKey: s
     });
     return { cacheKey: item.cacheKey, result: null };
   }
+}
+
+/**
+ * Parse cache misses. Parsers that advertise `/parse/batch` get envelope-sized
+ * batches; older or rolled-back ones get one `/parse` request per title.
+ */
+async function parseUncachedItems(
+  items: UncachedParseItem[]
+): Promise<Array<{ cacheKey: string; result: ParseResult | null }>> {
+  const batchLimits = getParseBatchLimits();
+  if (!batchLimits) {
+    return await Promise.all(items.map(parseUncachedItem));
+  }
+  const client = getClient();
+  const results = await fetchParseResultsChunked(items, batchLimits, (chunk) => client.parseBatch(chunk));
+  return items.map(({ cacheKey }, index) => ({ cacheKey, result: results[index] }));
 }
 
 /**
@@ -258,7 +232,7 @@ export async function parseWithCacheBatch(
   // Parse uncached items; the shared limiter bounds how many are in flight
   let stored = 0;
   if (uncached.length > 0) {
-    const parsed = await Promise.all(uncached.map(parseUncachedItem));
+    const parsed = await parseUncachedItems(uncached);
     for (const { cacheKey, result } of parsed) {
       results.set(cacheKey, result);
     }

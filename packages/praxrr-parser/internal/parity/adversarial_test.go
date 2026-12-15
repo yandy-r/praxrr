@@ -238,6 +238,12 @@ func FuzzHandlerSeeds(f *testing.F) {
 	for _, seed := range []string{"(", "[z-a]", `^(a|aa)+$`, string([]byte{0xff, 0xfe}), "{}{}"} {
 		f.Add(http.MethodPost, "/match", "application/json", seed)
 	}
+	for _, seed := range []string{
+		`{"items":[{"title":"Show.S01E02.1080p","type":"series"},{"title":" ","type":"movie"},{"title":"a","type":null}]}`,
+		`{"items":[]}`, `{"items":[null]}`, `{"items":[{"title":1}]}`, `{"items":{}}`, "{}{}", string([]byte{0xff, 0xfe}),
+	} {
+		f.Add(http.MethodPost, "/parse/batch", "application/json", seed)
+	}
 	handler := httpserver.NewHandlerWithClock(parityVersion, func() time.Time { return parityInstant }, nil)
 	f.Fuzz(func(t *testing.T, method, path, media, body string) {
 		if len(method) > 16 || len(path) > 128 || len(media) > 128 || len(body) > requestBodyLimit+1 {

@@ -9,7 +9,7 @@ permissions:
 env:
   DENO_VERSION: '2.9.8'
   IMAGE_BASE: ghcr.io/yandy-r
-  PARSER_BEHAVIOR_VERSION: '2.0.0-go.1'
+  PARSER_BEHAVIOR_VERSION: '2.0.0-go.2'
 
 jobs:
   parser-image-smoke:

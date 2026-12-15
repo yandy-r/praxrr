@@ -11,7 +11,9 @@
       "maxTextCount": 100,
       "maxPatternCount": 910,
       "maxUniqueKeyCount": 1010,
-      "maxMatchWorkProduct": 45500
+      "maxMatchWorkProduct": 45500,
+      "maxParseBatchItems": 100,
+      "maxParseBatchCharacters": 50000
     }
   }
 }

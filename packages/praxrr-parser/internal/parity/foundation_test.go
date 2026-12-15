@@ -166,6 +166,8 @@ func TestFoundationLimitsMatchApprovedMeasurement(t *testing.T) {
 		"pattern_count":             integerConstant(t, root, "maxPatternCount"),
 		"unique_key_count":          integerConstant(t, root, "maxUniqueKeyCount"),
 		"text_pattern_work_product": integerConstant(t, root, "maxMatchWorkProduct"),
+		"parse_batch_items":         integerConstant(t, root, "maxParseBatchItems"),
+		"parse_batch_characters":    integerConstant(t, root, "maxParseBatchCharacters"),
 	}
 	if len(artifact.Dimensions) != len(wantConstants) {
 		t.Fatalf("measured dimensions = %d, want %d", len(artifact.Dimensions), len(wantConstants))

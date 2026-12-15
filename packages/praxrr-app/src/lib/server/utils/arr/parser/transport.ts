@@ -12,7 +12,11 @@ import type { HttpError } from '../../http/types.ts';
 import {
   PARSER_FALLBACK_CONCURRENT_MATCH_REQUESTS,
   PARSER_MAX_CONCURRENT_REQUESTS,
+  PARSER_MAX_PARSE_BATCH_CHARACTERS,
+  PARSER_MAX_PARSE_BATCH_ITEMS,
+  PARSER_MAX_TEXT_CHARACTERS,
   parserRetryDelayMs,
+  type ParseBatchLimits,
 } from './limits.ts';
 import { RequestLimiter } from './requestLimiter.ts';
 import type { MediaType } from './types.ts';
@@ -31,7 +35,7 @@ interface EpisodeResponse {
   releaseType: string;
 }
 
-interface ParseResponse {
+export interface ParseResponse {
   title: string;
   type: MediaType;
   source: string;
@@ -60,7 +64,21 @@ interface HealthResponse {
   limits?: {
     admissionLimit?: unknown;
     regexRequestLimit?: unknown;
+    envelope?: {
+      maxParseBatchItems?: unknown;
+      maxParseBatchCharacters?: unknown;
+    } | null;
   } | null;
+}
+
+export interface ParseItem {
+  title: string;
+  type: MediaType;
+}
+
+/** One entry per submitted item, in request order; exactly one field is non-null. */
+export interface BatchParseResponse {
+  results: Array<{ result: ParseResponse | null; errorClass: string | null }>;
 }
 
 interface MatchResponse {
@@ -76,7 +94,14 @@ const parserRequestLimiter = new RequestLimiter(PARSER_MAX_CONCURRENT_REQUESTS);
 /** Shared by every regex request so callers cannot overrun the parser's matcher admission. */
 const parserMatchLimiter = new RequestLimiter(PARSER_FALLBACK_CONCURRENT_MATCH_REQUESTS);
 
-function positiveIntegerOr(value: unknown, fallback: number): number {
+/** `/parse/batch` limits from the latest health response; null when that parser has no such route. */
+let parseBatchLimits: ParseBatchLimits | null = null;
+
+export function getParseBatchLimits(): ParseBatchLimits | null {
+  return parseBatchLimits;
+}
+
+function positiveIntegerOr<T>(value: unknown, fallback: T): number | T {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : fallback;
 }
 
@@ -91,6 +116,17 @@ function applyHealthLimits(limits: HealthResponse['limits']): void {
   );
   parserRequestLimiter.setLimit(admission);
   parserMatchLimiter.setLimit(regex);
+
+  const maxItems = positiveIntegerOr(limits?.envelope?.maxParseBatchItems, null);
+  const maxCharacters = positiveIntegerOr(limits?.envelope?.maxParseBatchCharacters, null);
+  // A batch that cannot hold one maximum-size title is unusable; such parsers get single requests.
+  parseBatchLimits =
+    maxItems === null || maxCharacters === null || maxCharacters < PARSER_MAX_TEXT_CHARACTERS
+      ? null
+      : {
+          maxItems: Math.min(PARSER_MAX_PARSE_BATCH_ITEMS, maxItems),
+          maxCharacters: Math.min(PARSER_MAX_PARSE_BATCH_CHARACTERS, maxCharacters),
+        };
 }
 
 /**
@@ -128,6 +164,14 @@ class ParserClient extends BaseHttpClient {
   async parse(title: string, type: MediaType): Promise<ParseResponse> {
     // The slot is held across retries on purpose (see runMatchRequest).
     return parserRequestLimiter.run(() => this.post<ParseResponse>('/parse', { title, type }));
+  }
+
+  /**
+   * Parse multiple release titles. Callers must check `getParseBatchLimits()` and keep the
+   * request inside the parser envelope; `fetchParseResultsChunked` plans such requests.
+   */
+  async parseBatch(items: ParseItem[]): Promise<BatchParseResponse> {
+    return parserRequestLimiter.run(() => this.post<BatchParseResponse>('/parse/batch', { items }));
   }
 
   /**

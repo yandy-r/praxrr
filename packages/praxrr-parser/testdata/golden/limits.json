@@ -418,6 +418,106 @@
         "reason": "Chosen limit exactly follows the reviewed margin formula and admits every measured fixture and UI maximum."
       },
       "pendingReason": null
+    },
+    {
+      "id": "parse_batch_items",
+      "unit": "items",
+      "status": "measured",
+      "sources": [
+        {
+          "path": "packages/praxrr-app/src/routes/score-simulator/[databaseId]/components/BatchInput.svelte",
+          "kind": "ui-route",
+          "detail": "UI accepts at most 50 titles and at most 500 characters per title."
+        },
+        {
+          "path": "packages/praxrr-app/src/routes/api/v1/simulate/score/+server.ts",
+          "kind": "app-route",
+          "detail": "Explicit 50-release and 10-profile ceiling."
+        },
+        {
+          "path": "packages/praxrr-app/src/routes/api/v1/simulate/impact/+server.ts",
+          "kind": "app-route",
+          "detail": "Explicit 50-release, 10-profile, and 100-change ceiling."
+        }
+      ],
+      "observedMaximum": 50,
+      "samples": {
+        "count": 1,
+        "values": [50],
+        "p50": 50,
+        "p95": 50,
+        "p99": 50
+      },
+      "margin": {
+        "formula": "max(observed * 2, observed + fixed_headroom)",
+        "fixedHeadroom": 50,
+        "computedLimit": 100
+      },
+      "chosenLimit": 100,
+      "clientDeadlineRelation": {
+        "clientDeadlineMs": 30000,
+        "relation": "Count validation occurs before any title is parsed and therefore before the 30s app-client deadline."
+      },
+      "overflowCase": {
+        "value": 101,
+        "expected": "reject-before-work"
+      },
+      "approval": {
+        "state": "approved",
+        "approvedBy": "phase-0-measured-envelope-policy",
+        "reason": "Chosen limit exactly follows the reviewed margin formula and admits every UI maximum."
+      },
+      "pendingReason": null
+    },
+    {
+      "id": "parse_batch_characters",
+      "unit": "characters",
+      "status": "measured",
+      "sources": [
+        {
+          "path": "packages/praxrr-app/src/routes/score-simulator/[databaseId]/components/BatchInput.svelte",
+          "kind": "ui-route",
+          "detail": "UI accepts at most 50 titles and at most 500 characters per title."
+        },
+        {
+          "path": "packages/praxrr-app/src/routes/api/v1/simulate/score/+server.ts",
+          "kind": "app-route",
+          "detail": "Explicit 50-release and 10-profile ceiling."
+        },
+        {
+          "path": "packages/praxrr-app/src/routes/api/v1/simulate/impact/+server.ts",
+          "kind": "app-route",
+          "detail": "Explicit 50-release, 10-profile, and 100-change ceiling."
+        }
+      ],
+      "observedMaximum": 25000,
+      "samples": {
+        "count": 1,
+        "values": [25000],
+        "p50": 25000,
+        "p95": 25000,
+        "p99": 25000
+      },
+      "margin": {
+        "formula": "max(observed * 2, observed + fixed_headroom)",
+        "fixedHeadroom": 10000,
+        "computedLimit": 50000
+      },
+      "chosenLimit": 50000,
+      "clientDeadlineRelation": {
+        "clientDeadlineMs": 30000,
+        "relation": "Total title size is validated before parsing; titles not started when the 25s request budget expires are reported per item inside the 30s app-client deadline."
+      },
+      "overflowCase": {
+        "value": 50001,
+        "expected": "reject-before-work"
+      },
+      "approval": {
+        "state": "approved",
+        "approvedBy": "phase-0-measured-envelope-policy",
+        "reason": "Chosen limit exactly follows the reviewed margin formula and admits every UI maximum."
+      },
+      "pendingReason": null
     }
   ]
 }

@@ -37,13 +37,15 @@ type Logger interface {
 	Log(context.Context, slog.Level, string, ...any)
 }
 
-// Handler serves the four legacy parser routes without owning listener or
+// Handler serves the legacy parser routes and /parse/batch without owning listener or
 // process lifecycle policy.
 type Handler struct {
 	version string
 	parser  parseService
 	matcher matchService
 	logger  Logger
+	// parseWorkers bounds concurrent /parse/batch titles across all requests.
+	parseWorkers chan struct{}
 }
 
 // NewHandler constructs a handler with process-wide parser and matcher
@@ -65,6 +67,8 @@ func newHandler(version string, parser parseService, matcher matchService, logge
 		parser:  parser,
 		matcher: matcher,
 		logger:  logger,
+
+		parseWorkers: make(chan struct{}, parserdomain.ParseWorkerLimit()),
 	}
 }
 
@@ -112,6 +116,8 @@ func (handler *Handler) serveHTTP(writer http.ResponseWriter, request *http.Requ
 		return handler.handleHealth(writer, request)
 	case "/parse":
 		return handler.handleParse(writer, request)
+	case "/parse/batch":
+		return handler.handleBatchParse(writer, request)
 	case "/match":
 		return handler.handleMatch(writer, request)
 	case "/match/batch":
@@ -163,17 +169,17 @@ func (handler *Handler) handleParse(writer http.ResponseWriter, request *http.Re
 	outcome := success(route, http.StatusOK)
 	outcome.textCount = 1
 
-	if strings.TrimSpace(payload.Title) == "" {
+	switch class := validateParseItem(payload); class {
+	case "":
+	case contract.ParseItemTitleRequired:
 		writeJSON(writer, http.StatusBadRequest, contract.ErrorResponse{Error: contract.ErrorTitleRequired})
-		return rejectedWithCounts(outcome, http.StatusBadRequest, "title_required")
-	}
-	if payload.Type == nil || (*payload.Type != contract.MediaTypeMovie && *payload.Type != contract.MediaTypeSeries) {
+		return rejectedWithCounts(outcome, http.StatusBadRequest, string(class))
+	case contract.ParseItemTypeRequired:
 		writeJSON(writer, http.StatusBadRequest, contract.ErrorResponse{Error: contract.ErrorTypeRequired})
-		return rejectedWithCounts(outcome, http.StatusBadRequest, "type_required")
-	}
-	if err := parserdomain.ValidateParseTitle(payload.Title); err != nil {
+		return rejectedWithCounts(outcome, http.StatusBadRequest, string(class))
+	default:
 		writeEmpty(writer, http.StatusRequestEntityTooLarge)
-		return rejectedWithCounts(outcome, http.StatusRequestEntityTooLarge, "request_limit")
+		return rejectedWithCounts(outcome, http.StatusRequestEntityTooLarge, string(class))
 	}
 
 	writeJSON(writer, http.StatusOK, handler.parser.Parse(payload.Title, *payload.Type))

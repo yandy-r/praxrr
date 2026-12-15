@@ -1,4 +1,4 @@
-export const DEFAULT_VERSION = '2.0.0-go.1';
+export const DEFAULT_VERSION = '2.0.0-go.2';
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
 export const PLATFORMS = {
