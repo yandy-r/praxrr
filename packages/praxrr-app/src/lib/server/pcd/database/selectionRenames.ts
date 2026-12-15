@@ -6,12 +6,12 @@
  * them pointing at a name that no longer exists. `withSelectionRenames` compares the selected
  * profiles before and after such a change and follows the ones that were renamed.
  *
- * Only a selection whose name is gone, or was taken over by another renamed profile (A to B while B
- * became C), is touched, and only when its successor is unambiguous:
- *   1. the profile created by the same op (same upstream entity file, or same local create op) now
- *      has another name; or
- *   2. exactly one newly added profile has identical content, and no other removed profile (selected
- *      or not) matches it. An export names entity files after the entity, so a published rename usually arrives as a
+ * A selection follows its profile, not the name, so a reused name never captures it:
+ *   1. the profile created by the same op (same upstream entity file, or same local create op) is the
+ *      same profile, whatever its name is now;
+ *   2. if that op is gone, and no profile kept the name, the successor is the only newly added
+ *      profile with identical content, provided no other removed profile (selected or not) matches
+ *      it. An export names entity files after the entity, so a published rename usually arrives as a
  *      removed file plus an added one.
  * Anything else is treated as an intentional removal: the selection stays and sync reports the skip.
  *
@@ -111,13 +111,15 @@ async function findRenames(
   const renames = new Map<string, string>();
   const unmatched: ProfileState[] = [];
   for (const profile of profiles) {
-    if (after.has(profile.name) && !isRenamedProfile(profile.name, before, after)) continue;
     const successor =
       profile.originOpId === null
         ? undefined
         : [...after].find(([, originOpId]) => originOpId === profile.originOpId)?.[0];
-    if (successor === undefined) unmatched.push(profile);
-    else if (profile.selected) renames.set(profile.name, successor);
+    if (successor !== undefined) {
+      if (profile.selected && successor !== profile.name) renames.set(profile.name, successor);
+    } else if (!after.has(profile.name) || isRenamedProfile(profile.name, before, after)) {
+      unmatched.push(profile);
+    }
   }
   if (!unmatched.some((profile) => profile.selected)) return { renames, removed: [] };
 

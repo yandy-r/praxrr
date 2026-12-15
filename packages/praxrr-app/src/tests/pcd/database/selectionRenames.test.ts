@@ -208,6 +208,32 @@ fixtureTest('pull: chained renames keep every selection on its own profile', SEE
   assertEquals(selectedQualityProfiles(databaseId), ['UHD Remux']);
 });
 
+fixtureTest('pull: a new profile reusing the old name does not capture the selection', SEED, async (fixture) => {
+  const { databaseId, upstreamPath } = fixture;
+  select(databaseId, ['HD'], 'Standard');
+
+  await writeEntity(upstreamPath, `${QP_DIR}/hd.yaml`, qpYaml('HD Bluray', 'hd profile'));
+  await writeEntity(upstreamPath, `${QP_DIR}/new.yaml`, qpYaml('HD', 'unrelated'));
+  await writeEntity(upstreamPath, `${DP_DIR}/standard.yaml`, dpYaml('Standard v2', 20));
+  await writeEntity(upstreamPath, `${DP_DIR}/new.yaml`, dpYaml('Standard', 99));
+  await pull(fixture);
+
+  assertEquals(selectedQualityProfiles(databaseId), ['HD Bluray']);
+  assertEquals(selectedDelayProfile(), 'Standard v2');
+});
+
+fixtureTest('pull: a profile moved to another file under the same name stays selected', SEED, async (fixture) => {
+  const { databaseId, upstreamPath } = fixture;
+  select(databaseId, ['HD'], null);
+
+  await Deno.remove(`${upstreamPath}/entities/${QP_DIR}/hd.yaml`);
+  await writeEntity(upstreamPath, `${QP_DIR}/moved.yaml`, qpYaml('HD', 'edited'));
+  await writeEntity(upstreamPath, `${QP_DIR}/twin.yaml`, qpYaml('HD Twin', 'hd profile'));
+  await pull(fixture);
+
+  assertEquals(selectedQualityProfiles(databaseId), ['HD']);
+});
+
 fixtureTest('pull: a removal or an ambiguous replacement leaves the selection alone', SEED, async (fixture) => {
   const { databaseId, upstreamPath } = fixture;
   select(databaseId, ['HD', 'UHD'], 'Standard');
@@ -263,6 +289,19 @@ fixtureTest('pull: an unselected identical removal makes the match ambiguous', T
   await pull(fixture);
 
   assertEquals(selectedQualityProfiles(databaseId), ['A']);
+});
+
+fixtureTest('automatic override of a double rename keeps the original profile selected', SEED, async (fixture) => {
+  const { databaseId, upstreamPath } = fixture;
+  fixture.setStrategy('override');
+  select(databaseId, ['HD'], null);
+  await userUpdateQualityProfile(databaseId, 'HD', { name: 'My HD', description: 'hd profile' });
+
+  await writeEntity(upstreamPath, `${QP_DIR}/hd.yaml`, qpYaml('HD Bluray', 'hd profile'));
+  await pull(fixture);
+
+  // The override re-creates "My HD" as an empty profile (YAN-3537); the selection must not use it.
+  assertEquals(selectedQualityProfiles(databaseId), ['HD Bluray']);
 });
 
 /**
