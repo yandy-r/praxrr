@@ -67,7 +67,6 @@
   // All condition types
   $: filteredConditionTypes = [...CONDITION_TYPES];
 
-  // Get value options based on current type
   $: valueOptions = getValueOptions(condition.type);
 
   function getValueOptions(type: string) {
@@ -87,7 +86,6 @@
     }
   }
 
-  // Check if type is pattern-based
   $: isPatternType = PATTERN_TYPES.includes(condition.type as (typeof PATTERN_TYPES)[number]);
 
   // SearchDropdown options for patterns
@@ -125,7 +123,6 @@
     }
   })();
 
-  // Update value when Select changes
   function handleSelectChange(value: string) {
     switch (condition.type) {
       case 'source':
@@ -187,7 +184,6 @@
     }
   }
 
-  // Handle type change - reset values
   function handleTypeChange(newType: string) {
     emitChange({
       type: newType,

@@ -1,20 +1,13 @@
 <script lang="ts">
-  import { parseMarkdown, parseMarkdownInline } from '#shared/markdown/markdown.ts';
+  import { parseMarkdownInline } from '#shared/markdown/markdown.ts';
 
   export let content: string | null = null;
-  export let inline: boolean = true;
-  export let maxLines: number | undefined = undefined;
 
-  $: html = inline ? parseMarkdownInline(content) : parseMarkdown(content);
+  $: html = parseMarkdownInline(content);
 </script>
 
 {#if html}
-  <span
-    class="markdown text-xs text-neutral-600 dark:text-neutral-400"
-    style={maxLines
-      ? `display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: ${maxLines}; overflow: hidden;`
-      : ''}
-  >
+  <span class="markdown text-xs text-neutral-600 dark:text-neutral-400">
     <!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitized via $shared/markdown -->
     {@html html}
   </span>

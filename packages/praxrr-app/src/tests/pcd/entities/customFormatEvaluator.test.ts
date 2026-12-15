@@ -713,6 +713,22 @@ Deno.test('evaluateCustomFormat passes pre-computed pattern matches through', ()
   assertEquals(evaluateCustomFormat([titleCond], movie(), TITLE, matches).matches, true);
 });
 
+Deno.test('Sonarr raw sources match through the parsed quality modifier', () => {
+  const blurayRaw = cond('source', { sources: ['bluray_raw'] });
+  const televisionRaw = cond('source', { sources: ['television_raw'] });
+  const remux = series(ReleaseType.SingleEpisode, { source: QualitySource.Bluray, modifier: QualityModifier.Remux });
+  const brDisk = series(ReleaseType.SingleEpisode, { source: QualitySource.Bluray, modifier: QualityModifier.BRDisk });
+  const encode = series(ReleaseType.SingleEpisode, { source: QualitySource.Bluray, modifier: QualityModifier.None });
+  const rawHd = series(ReleaseType.SingleEpisode, { source: QualitySource.Unknown, modifier: QualityModifier.RawHD });
+  const hdtv = series(ReleaseType.SingleEpisode, { source: QualitySource.TV, modifier: QualityModifier.None });
+
+  assertEquals(evaluateCondition(blurayRaw, remux, TITLE).matched, true);
+  assertEquals(evaluateCondition(blurayRaw, brDisk, TITLE).matched, true);
+  assertEquals(evaluateCondition(blurayRaw, encode, TITLE).matched, false);
+  assertEquals(evaluateCondition(televisionRaw, rawHd, TITLE).matched, true);
+  assertEquals(evaluateCondition(televisionRaw, hdtv, TITLE).matched, false);
+});
+
 // --- Radarr (movie) vs Sonarr (series) parse differences ------------------------------------
 
 Deno.test('the same release_type CF matches a Sonarr season pack but not a Radarr movie', () => {
@@ -812,6 +828,8 @@ Deno.test('evaluator name normalization helpers', () => {
   assertEquals(sourceMatchesExpected('Web', 'webrip'), true);
   assertEquals(sourceMatchesExpected('Web', 'bluray'), false);
   assertEquals(sourceMatchesExpected('Blu-ray', 'bluray'), true);
+  assertEquals(sourceMatchesExpected('bluray_raw', 'bluray'), false);
+  assertEquals(sourceMatchesExpected('bluray_raw', 'bluray', 'remux'), true);
   assertEquals(resolveLanguageEnum('not french language'), Language.French);
   assertEquals(resolveLanguageEnum('Portuguese (BR)'), Language.PortugueseBR);
   assertEquals(resolveLanguageEnum('!!!'), null);

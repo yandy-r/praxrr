@@ -35,9 +35,22 @@ export function normalizeConditionValue(value: string): string {
   return normalizeConditionToken(value, { stripLeadingNot: true });
 }
 
-export function sourceMatchesExpected(expected: string, actual: string): boolean {
+/**
+ * Sonarr's raw sources have no parser source of their own: the parser reports Raw-HD as the
+ * RawHD modifier, and Bluray remuxes and full discs as source Bluray plus Remux or BRDisk.
+ */
+const RAW_SOURCE_MATCHERS: Readonly<Record<string, (source: string, modifier: string) => boolean>> = {
+  televisionraw: (_source, modifier) => modifier === 'rawhd',
+  blurayraw: (source, modifier) => source === 'bluray' && (modifier === 'remux' || modifier === 'brdisk'),
+};
+
+export function sourceMatchesExpected(expected: string, actual: string, actualModifier = 'none'): boolean {
   const expectedNormalized = normalizeConditionValue(expected);
   const actualNormalized = normalize(actual);
+  const rawSourceMatcher = RAW_SOURCE_MATCHERS[expectedNormalized];
+  if (rawSourceMatcher) {
+    return rawSourceMatcher(actualNormalized, normalize(actualModifier));
+  }
   if (expectedNormalized === 'web') {
     return actualNormalized === 'webdl' || actualNormalized === 'webrip';
   }
@@ -170,6 +183,8 @@ const languageByNormalizedName = (() => {
       language
     );
   }
+  // Sync language tables and the conditions UI name this language "Portuguese (Brazil)".
+  map.set(normalizeConditionToken('Portuguese (Brazil)'), Language.PortugueseBR);
 
   return map;
 })();

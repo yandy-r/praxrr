@@ -155,7 +155,6 @@ export const databaseInstancesQueries = {
         conflictStrategy
       );
 
-      // Get the last inserted ID
       const result = db.queryFirst<{ id: number }>('SELECT last_insert_rowid() as id');
       const id = result?.id ?? 0;
       if (!id) {
@@ -273,7 +272,6 @@ export const databaseInstancesQueries = {
       return false;
     }
 
-    // Add updated_at
     updates.push('updated_at = CURRENT_TIMESTAMP');
     params.push(id);
 

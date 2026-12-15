@@ -41,7 +41,6 @@ WHERE custom_format_name = '${esc(formatName)}'
     query: {} as never,
   };
 
-  // Write the operation
   const result = await writeOperation({
     databaseId,
     layer,

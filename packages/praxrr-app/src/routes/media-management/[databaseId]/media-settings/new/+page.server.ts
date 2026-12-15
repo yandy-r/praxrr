@@ -10,6 +10,7 @@ import {
   createRadarrMediaSettings,
   createSonarrMediaSettings,
 } from '#pcd/entities/mediaManagement/media-settings/create.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ parent }) => {
   const parentData = await parent();
@@ -93,11 +94,17 @@ export const actions: Actions = {
       if (message.includes('already exists')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: `Failed to create ${arrType} media settings`,
+        source: 'media-management/[databaseId]/media-settings/new',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || `Failed to create ${arrType} media settings` });
+      return internalActionFailure(result.error, {
+        message: `Failed to create ${arrType} media settings`,
+        source: 'media-management/[databaseId]/media-settings/new',
+      });
     }
 
     throw redirect(303, `/media-management/${databaseId}/media-settings`);

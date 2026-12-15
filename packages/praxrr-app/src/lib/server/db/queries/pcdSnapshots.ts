@@ -200,7 +200,6 @@ export const pcdSnapshotQueries = {
 
     db.beginTransaction();
     try {
-      // Delete auto snapshots older than maxAgeDays
       const deletedByAge = db.execute(
         `DELETE FROM pcd_snapshots
 				WHERE database_id = ?

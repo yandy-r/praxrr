@@ -56,13 +56,11 @@ export async function list(cache: PCDCache): Promise<CustomFormatTableRow[]> {
     .groupBy('custom_format_name')
     .execute();
 
-  // Build test count map
   const testCountMap = new Map<string, number>();
   for (const tc of testCounts) {
     testCountMap.set(tc.custom_format_name, Number(tc.count));
   }
 
-  // Build tags map
   const tagsMap = new Map<string, Tag[]>();
   for (const tag of allTags) {
     if (!tagsMap.has(tag.custom_format_name)) {
@@ -74,7 +72,6 @@ export async function list(cache: PCDCache): Promise<CustomFormatTableRow[]> {
     });
   }
 
-  // Build conditions map
   const conditionsMap = new Map<string, ConditionRef[]>();
   const arrTargetsMap = new Map<string, Set<ArrConditionTargetType>>();
   for (const condition of allConditions) {
@@ -109,7 +106,6 @@ export async function list(cache: PCDCache): Promise<CustomFormatTableRow[]> {
     return resolveArrTargets(arrTargetsMap.get(customFormatName));
   }
 
-  // Build the final result
   return formats.map((format) => ({
     id: format.id,
     name: format.name,

@@ -157,12 +157,10 @@ export function mapQualityName(name: string, arrType: SyncArrType): string {
   if (!name) return name;
   const mappedArrType = requireMappedSyncArrType(arrType);
 
-  // Check remux mappings first
   if (REMUX_MAPPINGS[mappedArrType][name]) {
     return REMUX_MAPPINGS[mappedArrType][name];
   }
 
-  // Check alternate spellings
   const normalized = name.toUpperCase().replace(/-/g, '').replace(/_/g, '');
   for (const [alt, standard] of Object.entries(ALTERNATE_QUALITY_NAMES)) {
     if (normalized === alt.toUpperCase().replace(/-/g, '').replace(/_/g, '')) {

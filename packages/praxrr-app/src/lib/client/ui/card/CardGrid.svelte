@@ -4,7 +4,6 @@
   export let columns: 1 | 2 | 3 | 4 | 5 = 3;
   export let gap: 'sm' | 'md' | 'lg' = 'md';
   export let flush: boolean = false;
-  export let className: string = '';
 
   $: setContext('card-flush', flush);
 
@@ -23,6 +22,6 @@
   };
 </script>
 
-<div class="grid {columnClasses[columns]} {gapClasses[gap]} {className}">
+<div class="grid {columnClasses[columns]} {gapClasses[gap]}">
   <slot />
 </div>

@@ -336,7 +336,6 @@ export async function updateLanguages(options: UpdateLanguagesOptions) {
     },
   });
 
-  // Write the operation
   const result = await writeOperation({
     databaseId,
     layer,

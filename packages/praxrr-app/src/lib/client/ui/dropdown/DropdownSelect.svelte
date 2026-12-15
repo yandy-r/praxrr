@@ -14,7 +14,6 @@
   export let placeholder: string = 'Select...';
   export let minWidth: string = '8rem';
   export let position: 'left' | 'right' | 'middle' = 'left';
-  export let mobilePosition: 'left' | 'right' | 'middle' | null = null;
   // Compact button and dropdown
   export let compact: boolean = false;
   // Auto-compact dropdown when options exceed this threshold (0 = disabled)
@@ -131,7 +130,6 @@
         label={label ?? placeholder}
         onClose={closeDropdown}
         {position}
-        {mobilePosition}
         {minWidth}
         compact={isCompactDropdown}
         {fixed}

@@ -377,11 +377,9 @@ export async function matchPatternsBatch(
     return null;
   }
 
-  // Compute hash of patterns for cache key
   const patternsHash = await hashPatterns(patterns);
   const cacheNamespace = getPatternMatchCacheNamespace(parserVersion, patternsHash);
 
-  // Check cache for existing results
   const cachedResults = patternMatchCacheQueries.getBatch(texts, cacheNamespace);
   const results = new Map<string, Map<string, boolean>>();
   const uncachedTexts: string[] = [];
@@ -389,7 +387,6 @@ export async function matchPatternsBatch(
   for (const text of texts) {
     const cached = cachedResults.get(text);
     if (cached) {
-      // Parse cached JSON back to Map
       const parsed = JSON.parse(cached) as Record<string, boolean>;
       results.set(text, new Map(Object.entries(parsed)));
     } else {
@@ -436,7 +433,6 @@ export async function matchPatternsBatch(
   const toCache: Array<{ title: string; matchResults: string }> = [];
   for (const [text, patternMatches] of fetchedResults) {
     results.set(text, patternMatches);
-    // Convert Map to object for JSON storage
     const obj: Record<string, boolean> = {};
     for (const [pattern, matched] of patternMatches) {
       obj[pattern] = matched;

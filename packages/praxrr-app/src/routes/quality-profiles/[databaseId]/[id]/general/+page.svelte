@@ -4,7 +4,6 @@
 
   export let data: PageData;
 
-  // Build initial data from server
   $: initialData = {
     name: data.profile.name,
     tags: data.profile.tags.map((t) => t.name),

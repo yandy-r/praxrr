@@ -22,14 +22,12 @@
   // "Radarr only"-style labels for additions not supported by every target app of the profile.
   $: appScopeLabels = buildAppScopeLabels(data.qualities);
 
-  // Initialize dirty tracking
   $: initEdit(initialData);
 
   // Reactive getters for current values
   $: mainBucket = ($current.orderedItems ?? []) as OrderedItem[];
   $: hasEnabledItems = mainBucket.some((item) => item.enabled);
 
-  // Save state
   let isSaving = false;
   let selectedLayer: 'user' | 'base' = data.canWriteToBase ? 'base' : 'user';
   let formElement: HTMLFormElement;

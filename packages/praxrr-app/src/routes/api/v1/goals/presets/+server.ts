@@ -8,7 +8,7 @@ type GoalPresetsResponse = components['schemas']['GoalPresetsResponse'];
 /**
  * GET /api/v1/goals/presets?arrType= — the preset catalog + slider-axis metadata + engine version.
  * `arrType` scopes the response: `lidarr` returns the audio presets and hides the video-only
- * `hdrPreference`/`resolutionCeiling` axes (#222); omitted/radarr/sonarr returns the video presets so
+ * `hdrPreference`/`resolutionCeiling` axes; omitted/radarr/sonarr returns the video presets so
  * existing callers are unaffected.
  */
 export const GET: RequestHandler = ({ url }) => {

@@ -12,7 +12,7 @@
   import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
   import TableView from './views/TableView.svelte';
   import CardView from './views/CardView.svelte';
-  import SearchFilterAction from './components/SearchFilterAction.svelte';
+  import SearchFilterAction from '#ui/actions/SearchFilterAction.svelte';
   import LocalOnlyFilterAction from '#ui/actions/LocalOnlyFilterAction.svelte';
   import {
     countLocallyModified,
@@ -118,7 +118,6 @@
 
   let searchOptions = loadSearchOptions();
 
-  // Save to localStorage when options change
   $: if (browser) {
     const enabledMap = searchOptions.map((opt) => [opt.key, opt.enabled] as [string, boolean]);
     localStorage.setItem(SEARCH_FILTER_STORAGE_KEY, JSON.stringify(enabledMap));
@@ -169,7 +168,6 @@
     });
   }
 
-  // Map databases to tabs
   $: tabs = data.databases.map((db) => ({
     label: db.name,
     href: `/regular-expressions/${db.id}`,

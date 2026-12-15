@@ -88,12 +88,10 @@ export const upgradeConfigsQueries = {
     const existing = this.getByArrInstanceId(arrInstanceId);
 
     if (existing) {
-      // Update existing
       this.update(arrInstanceId, input);
       return this.getByArrInstanceId(arrInstanceId)!;
     }
 
-    // Create new
     const enabled = input.enabled !== undefined ? (input.enabled ? 1 : 0) : 0;
     const dryRun = input.dryRun !== undefined ? (input.dryRun ? 1 : 0) : 0;
     const schedule = input.schedule ?? 360;

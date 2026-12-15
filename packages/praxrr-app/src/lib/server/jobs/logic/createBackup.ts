@@ -66,7 +66,6 @@ export async function createBackup(
 ): Promise<CreateBackupResult> {
   let stagingDir: string | null = null;
   try {
-    // Generate backup filename with timestamp
     const now = timestamp ?? new Date();
     const datePart = now.toISOString().split('T')[0]; // YYYY-MM-DD
     const timePart = now.toISOString().split('T')[1].split('.')[0].replace(/:/g, ''); // HHMMSS
@@ -164,7 +163,6 @@ export async function createBackup(
       };
     }
 
-    // Get backup file size
     const stat = await Deno.stat(backupPath);
 
     return {

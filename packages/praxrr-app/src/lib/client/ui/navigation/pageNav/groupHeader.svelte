@@ -10,12 +10,10 @@
   export let isOpen: boolean;
   export let hasItems: boolean;
   export let onToggle: () => void;
-  export let activePattern: string | undefined = undefined;
   export let badge: NavBadge | undefined = undefined;
 
-  $: isActive = activePattern
-    ? $page.url.pathname.includes(activePattern)
-    : href === '/'
+  $: isActive =
+    href === '/'
       ? $page.url.pathname === '/'
       : $page.url.pathname === href || $page.url.pathname.startsWith(href + '/');
 </script>

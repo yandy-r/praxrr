@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
-  import { createEventDispatcher } from 'svelte';
   import type { ComponentType } from 'svelte';
   import { ChevronDown, Database, Filter, Trash2 } from 'lucide-svelte';
   import { clickOutside } from '#lib/client/utils/clickOutside.ts';
@@ -18,26 +17,15 @@
     icon: ComponentType;
   }
 
-  interface SourceFilterChangeDetail {
-    selectedKeys: SourceFilterKey[];
-    selectedSources: SourceRef[];
-    active: boolean;
-  }
-
   export let sources: SourceRef[] = [];
   export let selectedKeys: SourceFilterKey[] = [];
-  export let position: 'left' | 'right' | 'middle' = 'right';
   export let responsive: boolean = true;
-  export let hideWhenSingle: boolean = true;
   export let dropdownOnly: boolean = false;
   export let label: string = 'Sources';
   export let ariaLabel: string = 'Filter by source';
   export let disabled: boolean = false;
-  export let active: boolean | undefined = undefined;
 
   const PILLS_THRESHOLD = 5;
-
-  const dispatch = createEventDispatcher<{ change: SourceFilterChangeDetail }>();
 
   let isMobile = false;
   let mediaQuery: MediaQueryList | null = null;
@@ -99,16 +87,6 @@
     if (isSameSelection(normalized, normalizedSelectedKeys)) return;
 
     selectedKeys = normalized;
-    const selectedSet = new Set(normalized);
-    const selectedSources = sourceOptions
-      .filter((option) => selectedSet.has(option.key))
-      .map((option) => option.source);
-
-    dispatch('change', {
-      selectedKeys: normalized,
-      selectedSources,
-      active: computeActiveState(normalized, sourceOptions),
-    });
   }
 
   function toggleSource(key: SourceFilterKey) {
@@ -162,9 +140,8 @@
   $: selectedSet = new Set(normalizedSelectedKeys);
   $: useMobileMode = responsive && isMobile;
   $: useDropdown = dropdownOnly || useMobileMode || sourceOptions.length >= PILLS_THRESHOLD;
-  $: shouldRender = sourceOptions.length > 0 && (!hideWhenSingle || sourceOptions.length > 1);
-  $: computedActive = computeActiveState(normalizedSelectedKeys, sourceOptions);
-  $: resolvedActive = active ?? computedActive;
+  $: shouldRender = sourceOptions.length > 1;
+  $: resolvedActive = computeActiveState(normalizedSelectedKeys, sourceOptions);
   $: countLabel = `${normalizedSelectedKeys.length}/${sourceOptions.length}`;
 </script>
 
@@ -213,7 +190,7 @@
           id={dropdownId}
           label={ariaLabel}
           onClose={closeDropdown}
-          {position}
+          position="right"
           mobilePosition="middle"
           minWidth="14rem"
           {triggerEl}

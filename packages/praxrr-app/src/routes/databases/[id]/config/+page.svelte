@@ -105,7 +105,6 @@
     updateSchemaDependencyState(manifest);
   }
 
-  // Initialize dirty tracking
   onMount(() => {
     if (manifest) {
       initEdit({ manifest, readme });

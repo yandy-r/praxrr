@@ -25,13 +25,11 @@
     exception?: string | null;
   }
 
-  // Initialize search store
   let searchStore: SearchStore;
   $: searchStore = getPersistentSearchStore(`arrLogsSearch:${$page.params.id}`, {
     debounceMs: 300,
   });
 
-  // Filter state
   let selectedLevel: string = data.filters.level || 'ALL';
   let pageSize: number = data.filters.pageSize;
   let isRefreshing = false;

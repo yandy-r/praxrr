@@ -60,7 +60,6 @@
     open = false;
   }
 
-  // Convert GB to bytes
   function gbToBytes(gb: string): number | null {
     const num = parseFloat(gb);
     if (isNaN(num) || num <= 0) return null;
@@ -71,7 +70,6 @@
   $: modalHeader = mode === 'create' ? 'Add Test Release' : 'Edit Test Release';
   $: confirmText = mode === 'create' ? 'Add' : 'Save';
 
-  // Build JSON for form submission
   $: releaseJson = JSON.stringify({
     id: release?.id,
     entityType,

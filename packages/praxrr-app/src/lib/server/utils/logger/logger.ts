@@ -175,7 +175,6 @@ class Logger {
   }
 
   private log(level: LogLevel, color: string, message: string, options?: LogOptions): void {
-    // Check if this log level should be logged
     if (!this.shouldLog(level)) {
       return;
     }
@@ -236,7 +235,6 @@ class Logger {
       console.log(`${colors.grey}${String(sanitizedTraceMeta.stack)}${colors.reset}`);
     }
 
-    // Write stack trace to file
     if (error?.stack && this.isFileLoggingEnabled()) {
       const traceEntry: LogEntry = {
         timestamp: new Date().toISOString(),

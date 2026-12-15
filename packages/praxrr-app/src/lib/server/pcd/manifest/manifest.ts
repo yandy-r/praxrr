@@ -175,7 +175,6 @@ export function validateManifest(manifest: unknown): asserts manifest is Manifes
     throw new ManifestValidationError('Manifest missing required field: description');
   }
 
-  // Validate dependencies if present
   if (m.dependencies !== undefined) {
     if (typeof m.dependencies !== 'object' || m.dependencies === null) {
       throw new ManifestValidationError('Manifest field dependencies must be an object');
@@ -189,7 +188,6 @@ export function validateManifest(manifest: unknown): asserts manifest is Manifes
     }
   }
 
-  // Validate praxrr section
   if (!m.praxrr || typeof m.praxrr !== 'object') {
     throw new ManifestValidationError('Manifest missing required field: praxrr');
   }

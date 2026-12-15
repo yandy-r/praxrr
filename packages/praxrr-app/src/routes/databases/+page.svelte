@@ -20,7 +20,6 @@
 
   export let data: PageData;
 
-  // Build unified items
   function buildUnifiedItems(data: PageData): UnifiedDatabaseItem[] {
     const pcdItems = (data.databases || []).map(pcdToUnifiedItem);
     const trashItems = (data.trashSources || []).map(trashToUnifiedItem);

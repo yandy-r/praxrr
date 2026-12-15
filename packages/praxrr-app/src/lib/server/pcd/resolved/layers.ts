@@ -6,7 +6,7 @@
  * before any user overrides are applied"). It exists solely to answer `layer=base` /
  * `layer=user` reads in `layerDiff.ts` -- it is never registered in the cache registry
  * (`database/registry.ts`'s `setCache`) and is rebuilt fresh on every call (no
- * memoization in v1; KISS -- see the plan's Task 2.2 note).
+ * memoization).
  *
  * The ephemeral cache's lifecycle is entirely owned by this function: it is
  * constructed, built, handed to `fn`, and ALWAYS closed afterward, whether `fn`

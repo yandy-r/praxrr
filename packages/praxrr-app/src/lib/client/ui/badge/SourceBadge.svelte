@@ -20,7 +20,6 @@
   export let sourceName: string;
   export let size: 'sm' | 'md' = 'sm';
   export let arrType: ArrType | null = null;
-  export let mono: boolean = false;
 
   $: variant = sourceVariantMap[sourceType];
   $: icon = sourceIconMap[sourceType];
@@ -28,7 +27,7 @@
 </script>
 
 <span class="inline-flex items-center gap-1.5">
-  <Badge {variant} {size} {icon} {mono}>{sourceName}</Badge>
+  <Badge {variant} {size} {icon}>{sourceName}</Badge>
   {#if arrType && arrLabel}
     <Badge variant={arrType} {size}>{arrLabel}</Badge>
   {/if}

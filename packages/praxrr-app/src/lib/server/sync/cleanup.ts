@@ -274,7 +274,6 @@ export async function deleteStaleItems(
   const failedCustomFormats: { item: StaleItem; reason: string }[] = [];
   const skippedQualityProfiles: { item: StaleItem; reason: string }[] = [];
 
-  // Delete CFs first
   for (const cf of scanResult.staleCustomFormats) {
     try {
       await client.deleteCustomFormat(cf.id);

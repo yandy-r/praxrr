@@ -71,7 +71,6 @@
   let mainFormElement: HTMLFormElement;
   let deleteFormElement: HTMLFormElement;
 
-  // Delete layer selection
   let deleteLayer: 'user' | 'base' = canWriteToBase ? 'base' : 'user';
 
   // Display text based on mode

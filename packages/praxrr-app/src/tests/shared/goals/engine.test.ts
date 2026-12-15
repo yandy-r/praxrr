@@ -120,7 +120,7 @@ Deno.test('engine: deterministic and order-invariant', () => {
   assertEquals(shuffled.scoringInput, a.scoringInput);
 });
 
-// --- Lidarr audio domain (#222) ------------------------------------------------------------------
+// --- Lidarr audio domain ------------------------------------------------------------------
 
 /** The 3 real Lidarr CFs + a video-only CF (excluded) + a codec CF (unmatched). */
 const LIDARR_FIXTURE: CfFacts[] = [

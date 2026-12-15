@@ -105,7 +105,6 @@ export class SonarrClient extends BaseArrClient {
   async getSeriesEpisodeDetails(seriesId: number, profile: RadarrQualityProfile): Promise<SonarrEpisodeItem[]> {
     const [episodes, episodeFiles] = await Promise.all([this.getEpisodes(seriesId), this.getEpisodeFiles(seriesId)]);
 
-    // Create episode file lookup by ID
     const fileMap = new Map(episodeFiles.map((f) => [f.id, f]));
 
     const cutoffScore = profile.cutoffFormatScore ?? 0;

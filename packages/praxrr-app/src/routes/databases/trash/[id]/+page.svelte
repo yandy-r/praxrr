@@ -5,7 +5,7 @@
   import { alertStore } from '#alerts/store.ts';
   import { page } from '#stores/page.ts';
 
-  // Minimal client-safe mirror of the server `TrashGuideSyncStatusView` / evidence contract (#238).
+  // Minimal client-safe mirror of the server `TrashGuideSyncStatusView` / evidence contract.
   interface RunCounts {
     commitsBehind: number;
     parsedFiles: number;
@@ -193,7 +193,7 @@
     </div>
 
     {#if runView && (inFlight || terminalEvidence)}
-      <!-- Run evidence panel: correlates this manual request to its exact run (#238). -->
+      <!-- Run evidence panel: correlates this manual request to its exact run. -->
       <div class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">

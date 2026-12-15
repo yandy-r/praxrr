@@ -81,7 +81,6 @@ export async function overrideScoring(
     currentScoreMap.set(`${resolvedName}::${change.arrType}`, change.score);
   }
 
-  // Check if anything actually changed
   const profileMatches =
     valuesEqual(desiredMinimum, currentScoring.minimum_custom_format_score) &&
     valuesEqual(desiredUpgradeUntil, currentScoring.upgrade_until_score) &&
@@ -99,7 +98,6 @@ export async function overrideScoring(
     return { success: true };
   }
 
-  // Build the full scores array for updateScoring
   const customFormatScores: Array<{ customFormatName: string; arrType: string; score: number | null }> = [];
   for (const [key, score] of currentScoreMap) {
     const [customFormatName, arrType] = key.split('::');

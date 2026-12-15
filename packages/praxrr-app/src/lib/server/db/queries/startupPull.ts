@@ -1,8 +1,11 @@
 import { db } from '../db.ts';
+import { pruneRunsBeyondMaxEntries, pruneRunsOlderThan, type RunRetentionTarget } from './runRetention.ts';
 import { isArrAppType } from '#shared/arr/capabilities.ts';
 import type { JobRunStatus } from '#jobs/queueTypes.ts';
 import type { ArrAppType } from '#shared/pcd/types.ts';
 import type { StartupPullRunStatus } from '#lib/server/pull/startup/types.ts';
+
+const STARTUP_PULL_RUNS_RETENTION: RunRetentionTarget = { table: 'startup_pull_runs', keepLatestPer: null };
 
 interface StartupPullRunRow {
   id: string;
@@ -225,11 +228,13 @@ export const startupPullQueries = {
     return rows.map(runRowToRecord);
   },
 
-  deleteOlderThan(days: number): number {
-    return db.execute(
-      `DELETE FROM startup_pull_runs
-			 WHERE datetime(started_at) < datetime('now', '-' || ? || ' days')`,
-      days
-    );
+  /** Delete runs older than `days` days for `history.cleanup` (the newest run is kept; instance outcomes cascade). Returns rows deleted. */
+  pruneOlderThan(days: number): number {
+    return pruneRunsOlderThan(STARTUP_PULL_RUNS_RETENTION, days);
+  },
+
+  /** Keep only the newest `max` runs for `history.cleanup` (the newest run is kept; instance outcomes cascade). Returns rows deleted. */
+  pruneBeyondMaxEntries(max: number): number {
+    return pruneRunsBeyondMaxEntries(STARTUP_PULL_RUNS_RETENTION, max);
   },
 };

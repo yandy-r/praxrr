@@ -5,6 +5,7 @@ import { canWriteToBase } from '#pcd/index.ts';
 import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
 import type { QualitiesEditorData } from '#shared/pcd/display.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: PageServerLoad = async ({ params }) => {
   const { databaseId, id } = params;
@@ -146,11 +147,17 @@ export const actions: Actions = {
       if (message.toLowerCase().includes('upgrade until')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update qualities',
+        source: 'quality-profiles/[databaseId]/[id]/qualities',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update qualities' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update qualities',
+        source: 'quality-profiles/[databaseId]/[id]/qualities',
+      });
     }
 
     return { success: true };

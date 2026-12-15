@@ -31,7 +31,6 @@
     return parts.join('.');
   }
 
-  // Convert object to array for easier manipulation
   function initEntries() {
     const arr = Object.entries(value).map(([k, v]) => ({ key: k, value: v }));
     // Ensure locked first entry exists at index 0

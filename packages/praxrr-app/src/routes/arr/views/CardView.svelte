@@ -41,7 +41,6 @@
     return getArrAppMetadata(type).label;
   }
 
-  // Get logo path from centralized metadata
   function getLogoPath(type: string): string {
     if (!isArrAppType(type)) {
       return '';
@@ -55,14 +54,12 @@
     return getAppLabel(type).slice(0, 1).toUpperCase();
   }
 
-  // Handle delete click
   function handleDeleteClick(e: MouseEvent, instance: ArrInstance) {
     e.stopPropagation();
     e.preventDefault();
     dispatch('delete', instance);
   }
 
-  // Handle external link click
   function handleExternalClick(e: MouseEvent, instance: ArrInstance) {
     e.stopPropagation();
     e.preventDefault();

@@ -1,3 +1,5 @@
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- SvelteKit app ambient types for route tests
+/// <reference path="../../app.d.ts" />
 import { assertEquals, assertExists, assertRejects } from '@std/assert';
 import { isRedirect } from '@sveltejs/kit';
 import type { PCDCache } from '#pcd/index.ts';
@@ -15,7 +17,7 @@ import {
 import { updateLidarrMediaSettings } from '#pcd/entities/mediaManagement/media-settings/update.ts';
 import { POST as importPortablePost } from '../../routes/api/v1/pcd/import/+server.ts';
 import { GET as exportPortableGet } from '../../routes/api/v1/pcd/export/+server.ts';
-import { actions as lidarrMediaSettingsActions } from '../../routes/media-management/[databaseId]/media-settings/lidarr/[name]/+page.server.ts';
+import { actions as lidarrMediaSettingsActions } from '../../routes/media-management/[databaseId]/media-settings/[arrType]/[name]/+page.server.ts';
 import { createCacheFixture } from '../helpers/pcdCacheFixture.ts';
 
 const DATABASE_ID = 2202;
@@ -493,6 +495,7 @@ VALUES ('Delete-Me', 'preferAndUpgrade', 1);
         request,
         params: {
           databaseId: String(DATABASE_ID),
+          arrType: 'lidarr',
           name: 'Delete-Me',
         },
       } as unknown as Parameters<typeof lidarrMediaSettingsActions.delete>[0]);

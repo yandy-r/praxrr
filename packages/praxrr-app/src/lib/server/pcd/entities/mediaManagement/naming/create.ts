@@ -30,7 +30,6 @@ export async function createRadarrNaming(options: CreateRadarrNamingOptions) {
   const { databaseId, cache, layer, input } = options;
   const db = cache.kb;
 
-  // Check if name already exists
   const existing = await findNameConflict(cache, RADARR_NAMING_TABLE, input.name);
 
   if (existing) {

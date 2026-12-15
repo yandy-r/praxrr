@@ -4,6 +4,7 @@ import { pcdManager } from '#pcd/index.ts';
 import { canWriteToBase } from '#pcd/index.ts';
 import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
+import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params }) => {
   const { databaseId, id } = params;
@@ -150,11 +151,17 @@ export const actions: Actions = {
       if (message.toLowerCase().includes('upgrade score increment')) {
         return fail(400, { error: message });
       }
-      return fail(500, { error: message });
+      return internalActionFailure(err, {
+        message: 'Failed to update scoring',
+        source: 'quality-profiles/[databaseId]/[id]/scoring',
+      });
     }
 
     if (!result.success) {
-      return fail(500, { error: result.error || 'Failed to update scoring' });
+      return internalActionFailure(result.error, {
+        message: 'Failed to update scoring',
+        source: 'quality-profiles/[databaseId]/[id]/scoring',
+      });
     }
 
     return { success: true };

@@ -25,7 +25,6 @@ export async function createRadarrMediaSettings(options: CreateMediaSettingsOpti
   const { databaseId, cache, layer, input } = options;
   const db = cache.kb;
 
-  // Check if name already exists
   const existing = await findNameConflict(cache, 'radarr_media_settings', input.name);
 
   if (existing) {
@@ -66,7 +65,6 @@ export async function createSonarrMediaSettings(options: CreateMediaSettingsOpti
   const { databaseId, cache, layer, input } = options;
   const db = cache.kb;
 
-  // Check if name already exists
   const existing = await findNameConflict(cache, 'sonarr_media_settings', input.name);
 
   if (existing) {

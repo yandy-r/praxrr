@@ -251,7 +251,7 @@ Deno.test('valueGuard: evaluateValueGuardApply treats bigint 1 as boolean true',
   }
 });
 
-// CodeRabbit (#286): tag-link deletes must not mask a missed guarded parent DELETE.
+// Tag-link deletes must not mask a missed guarded parent DELETE.
 for (const [label, rows, expected] of [
   ['flags delete whose guarded parent DELETE missed', "('Foo', 'x')", 'full_list_conflict'],
   ['applies delete that removed the row', "('Other', 'x')", 'applied'],

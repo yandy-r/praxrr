@@ -32,7 +32,6 @@
     onFiltersChange?.(filters);
   }
 
-  // Filter the filters list based on search
   $: filteredFilters = filterByName(filters, $debouncedQuery);
 
   function filterByName(items: FilterConfig[], query: string): FilterConfig[] {
@@ -47,7 +46,6 @@
   let editingId: string | null = null;
   let editingName: string = '';
 
-  // Delete confirmation
   let deleteModalOpen = false;
   let filterToDelete: FilterConfig | null = null;
 
@@ -74,7 +72,6 @@
   }
 
   function addFilter() {
-    // Generate unique filter name
     let baseName = 'Filter';
     let counter = filters.length + 1;
     let name = `${baseName} ${counter}`;
@@ -99,7 +96,6 @@
     if (editingId) {
       const filter = filters.find((f) => f.id === editingId);
       if (filter) {
-        // Check for duplicate names
         const trimmedName = editingName.trim();
         const isDuplicate = filters.some(
           (f) => f.id !== editingId && f.name.toLowerCase() === trimmedName.toLowerCase()
@@ -134,7 +130,6 @@
   function duplicateFilter(id: string) {
     const filter = filters.find((f) => f.id === id);
     if (filter) {
-      // Generate unique name for duplicate
       let baseName = `${filter.name} (Copy)`;
       let name = baseName;
       let counter = 1;

@@ -890,11 +890,11 @@ migratedTest('goals binding: null when unbound, then reflects an upserted bindin
   const body = (await bound.json()) as GoalBindingResponse;
   assertEquals(body.binding?.presetId, 'best-quality');
   assertEquals(body.binding?.weights.resolutionCeiling, '2160p');
-  // No apply-journal row yet → the binding response reports no outcome (#236).
+  // No apply-journal row yet → the binding response reports no outcome.
   assertEquals(body.applyStatus ?? null, null);
 
   // A prior failed apply (scoring persisted, binding stage failed) surfaces on the binding response so
-  // the goals editor can render its recovery banner even alongside a live binding (#236).
+  // the goals editor can render its recovery banner even alongside a live binding.
   const journalId = qualityGoalApplyJournalQueries.insertPending({
     databaseId,
     profileName: 'Movies',

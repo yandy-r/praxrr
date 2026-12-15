@@ -5,7 +5,6 @@
 
   export let form: ActionData;
 
-  // Get type from URL params if provided
   $: typeFromUrl = $page.url.searchParams.get('type') || '';
 </script>
 

@@ -3,14 +3,10 @@
   import SearchDropdown from '#ui/form/SearchDropdown.svelte';
 
   export let label: string;
-  export let description: string = '';
   export let value: string = '';
-  export let required: boolean = false;
   export let hideLabel: boolean = false;
   export let name: string = '';
-  export let readonly: boolean = false;
   export let disabled: boolean = false;
-  export let size: 'sm' | 'md' | 'lg' = 'md';
   export let fieldWidthRem: number = 5;
 
   const dispatch = createEventDispatcher<{ input: string }>();
@@ -28,7 +24,7 @@
     return { value, label: value };
   });
 
-  $: containerClass = hideLabel && !description ? 'space-y-0' : 'space-y-2';
+  $: containerClass = hideLabel ? 'space-y-0' : 'space-y-2';
   $: fieldStyle = `width: ${fieldWidthRem}rem;`;
 
   function parseValue(nextValue: string) {
@@ -72,14 +68,8 @@
 <div class={`${containerClass} inline-flex flex-col`}>
   {#if !hideLabel}
     <label for={name} class="block text-sm font-medium text-neutral-900 dark:text-neutral-100">
-      {label}{#if required}<span class="text-red-500">*</span>{/if}
+      {label}
     </label>
-  {/if}
-
-  {#if description}
-    <p class="text-xs text-neutral-600 dark:text-neutral-400">
-      {description}
-    </p>
   {/if}
 
   <div class="flex items-center gap-1.5">
@@ -90,8 +80,7 @@
         label="Hour"
         hideLabel
         name={`${name}-hour`}
-        {size}
-        disabled={disabled || readonly}
+        {disabled}
         fullWidth
         on:change={(event) => onHourChange(event.detail)}
       />
@@ -104,8 +93,7 @@
         label="Minute"
         hideLabel
         name={`${name}-minute`}
-        {size}
-        disabled={disabled || readonly}
+        {disabled}
         fullWidth
         on:change={(event) => onMinuteChange(event.detail)}
       />

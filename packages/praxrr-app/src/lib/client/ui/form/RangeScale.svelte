@@ -62,13 +62,11 @@
     },
   };
 
-  // Convert value to position percentage
   function valueToPercent(value: number): number {
     const percent = ((value - min) / (max - min)) * 100;
     return direction === 'start' ? percent : 100 - percent;
   }
 
-  // Convert position to value
   function positionToValue(position: number, containerSize: number): number {
     let percent = (position / containerSize) * 100;
     if (direction === 'end') {
@@ -81,7 +79,6 @@
     return Math.max(min, Math.min(max, stepped));
   }
 
-  // Get container size based on orientation
   function getContainerSize(): number {
     if (!container) return 0;
     return orientation === 'horizontal' ? container.offsetWidth : container.offsetHeight;
@@ -91,7 +88,6 @@
   function getMarkerBounds(index: number): { minVal: number; maxVal: number } {
     const containerSize = getContainerSize();
     const range = max - min;
-    // Convert minSeparation pixels to value units
     const separationValue = containerSize > 0 ? (minSeparation / containerSize) * range : 0;
 
     let minVal = min;
@@ -110,7 +106,6 @@
     return { minVal, maxVal };
   }
 
-  // Handle drag start
   function handleDragStart(index: number, event: MouseEvent | TouchEvent) {
     event.preventDefault();
     draggingIndex = index;
@@ -130,7 +125,6 @@
     window.addEventListener('touchend', upHandler);
   }
 
-  // Handle drag move
   function handleDragMove(event: MouseEvent | TouchEvent) {
     if (draggingIndex === null || !container) return;
 
@@ -149,14 +143,12 @@
 
     let newValue = positionToValue(position, containerSize);
 
-    // Apply ordering constraints
     const bounds = getMarkerBounds(draggingIndex);
     newValue = Math.max(bounds.minVal, Math.min(bounds.maxVal, newValue));
 
     // Round to step again after constraints
     newValue = Math.round(newValue / step) * step;
 
-    // Update the marker value
     if (markers[draggingIndex].value !== newValue) {
       markers[draggingIndex].value = newValue;
       markers = markers; // trigger reactivity

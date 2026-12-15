@@ -30,7 +30,6 @@
   let fetchedEntityIds = new Set<number>();
   let expandedRows = new Set<number>();
 
-  // Reset state when database changes
   $: if (data.currentDatabase) {
     evaluations = {};
     loadingEntityIds = new Set();
@@ -47,7 +46,6 @@
     localStorage.setItem('entityTestingDatabase', String(data.currentDatabase.id));
   }
 
-  // Show warning if parser is unavailable
   onMount(() => {
     if (!data.parserAvailable) {
       alertStore.add('warning', 'Parser service unavailable. Release scoring disabled.', 0);
@@ -129,7 +127,6 @@
     }
   }
 
-  // Handle entity expansion
   function handleExpand(e: CustomEvent<{ entity: TestEntity }>) {
     fetchEvaluations(e.detail.entity);
   }
@@ -142,7 +139,6 @@
     const evaluation = evaluations[releaseId];
     if (!evaluation || !evaluation.cfMatches) return null;
 
-    // Get the profile name from the selected ID
     const profile = data.qualityProfiles.find((p) => p.id === selectedProfileId);
     if (!profile) return null;
 
@@ -220,7 +216,6 @@
     return 'Search...';
   })();
 
-  // Initialize data page store
   const { search, filtered, setItems } = createDataPageStore(data.testEntities, {
     storageKey: 'entityTestingView',
     searchKeys: ['title'],
@@ -230,7 +225,6 @@
   // Update items when data changes (e.g., switching databases)
   $: setItems(data.testEntities);
 
-  // Filter by type selection
   $: typeFilteredEntities = ($filtered as TestEntity[]).filter((entity) => {
     if (moviesSelected && seriesSelected) return true;
     if (moviesSelected) return entity.type === 'movie';
@@ -238,7 +232,6 @@
     return true;
   });
 
-  // Map databases to tabs
   $: tabs = data.databases.map((db) => ({
     label: db.name,
     href: `/quality-profiles/entity-testing/${db.id}`,

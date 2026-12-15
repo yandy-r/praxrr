@@ -3,7 +3,7 @@ import type { PCDCache } from '#pcd/index.ts';
 import { getCustomFormatDependentScores, getRegularExpressionDependentConditions } from '#pcd/graph/references.ts';
 import { createCacheFixture } from '../../helpers/pcdCacheFixture.ts';
 
-// Op-equivalence regression guard for the Phase 4 DRY refactor: the reverse-dependency
+// Op-equivalence regression guard: the reverse-dependency
 // readers extracted from customFormats/delete.ts, customFormats/general/update.ts, and
 // regularExpressions/delete.ts must return the EXACT rows (columns + order) those handlers
 // relied on, so op generation stays byte-identical after they switch to consuming these

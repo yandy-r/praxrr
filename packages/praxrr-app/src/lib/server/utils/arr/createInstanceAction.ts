@@ -102,7 +102,6 @@ export async function createArrInstanceFromForm(
     };
   }
 
-  // Check if name already exists
   if (arrInstancesQueries.nameExists(name)) {
     await logger.warn('Attempted to create instance with duplicate name', {
       source,
@@ -173,7 +172,6 @@ export async function createArrInstanceFromForm(
     };
   }
 
-  // Parse tags
   let tags: string[] = [];
   if (tagsJson) {
     try {

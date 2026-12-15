@@ -71,7 +71,7 @@ export const GOAL_PRESETS: readonly GoalPreset[] = [
     },
     baseUpgrade: 1000,
   },
-  // Audio goals for Lidarr (#222). Only qualityVsSize / compatibility / unwantedStrictness carry audio
+  // Audio goals for Lidarr. Only qualityVsSize / compatibility / unwantedStrictness carry audio
   // meaning; hdrPreference (50 = neutral) and resolutionCeiling are inert for lidarr but present so the
   // shared GoalWeights validator (`parseWeights`) accepts the body.
   {
@@ -115,7 +115,7 @@ export const GOAL_PRESETS: readonly GoalPreset[] = [
   },
 ];
 
-/** Preset ids that belong to the Lidarr audio domain (#222). */
+/** Preset ids that belong to the Lidarr audio domain. */
 const AUDIO_PRESET_IDS: ReadonlySet<GoalPresetId> = new Set([
   'audio-lossless-priority',
   'audio-balanced',
@@ -129,7 +129,7 @@ export function resolvePreset(id: string): GoalPreset | undefined {
   return PRESET_BY_ID.get(id as GoalPresetId);
 }
 
-/** Presets offered for an Arr type: the 3 audio presets for Lidarr (#222), the 4 video presets otherwise. */
+/** Presets offered for an Arr type: the 3 audio presets for Lidarr, the 4 video presets otherwise. */
 export function presetsForArrType(arrType: GoalArrType): readonly GoalPreset[] {
   const wantAudio = arrType === 'lidarr';
   return GOAL_PRESETS.filter((preset) => AUDIO_PRESET_IDS.has(preset.id) === wantAudio);

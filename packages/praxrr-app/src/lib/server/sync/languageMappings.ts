@@ -180,6 +180,16 @@ export function getLanguage(name: string, arrType: SyncArrType): LanguageDefinit
 }
 
 /**
+ * Get the language name for an Arr language id, or null when that Arr does not define the id.
+ * Ids differ between Arr apps (for example 26 is Hindi in Radarr and Arabic in Sonarr).
+ */
+export function getLanguageNameById(id: number, arrType: SyncArrType): string | null {
+  const mappedArrType = requireMappedSyncArrType(arrType);
+  const match = Object.values(LANGUAGES[mappedArrType]).find((language) => language.id === id);
+  return match?.name ?? null;
+}
+
+/**
  * Get language for profile (Sonarr/Lidarr always use Original)
  */
 export function getLanguageForProfile(name: string, arrType: SyncArrType): LanguageDefinition {
@@ -238,7 +248,6 @@ export function getLanguagesWithSupport(): LanguageWithSupport[] {
   // Combine all language names
   const allNames = new Set([...radarrLangs, ...sonarrLangs]);
 
-  // Build result with support flags
   const result: LanguageWithSupport[] = [];
   for (const name of allNames) {
     result.push({

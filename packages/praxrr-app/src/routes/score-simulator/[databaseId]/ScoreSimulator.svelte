@@ -44,7 +44,6 @@
   let activeBatchSimulationAbortController: AbortController | null = null;
   let parserAvailable = data.parserAvailable;
 
-  // Phase 2 state
   let batchRawText = '';
   let batchSampleCategory: PresetCategory = 'movie';
   let batchSelectedProfileName: string | null = null;

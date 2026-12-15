@@ -15,7 +15,6 @@
   import { page } from '#stores/page.ts';
 
   export let open = false;
-  export let actionUrl: string = '?/addEntities';
   export let existingEntities: Array<{ type: 'movie' | 'series'; tmdb_id: number }> = [];
   export let canWriteToBase: boolean = false;
   export let tmdbConfigured: boolean = true;
@@ -37,7 +36,6 @@
     popularity: number;
   };
 
-  // Sort state
   type SortField = 'popularity' | 'rating' | 'title' | 'year';
   type SortDirection = 'asc' | 'desc';
   let sortField: SortField = 'popularity';
@@ -93,7 +91,6 @@
     selectedKeys = selectedKeys;
   }
 
-  // Filter state
   let moviesSelected = true;
   let seriesSelected = true;
 
@@ -408,7 +405,7 @@
       <form
         bind:this={formRef}
         method="POST"
-        action={actionUrl}
+        action="?/addEntities"
         class="hidden"
         use:enhance={() => {
           saving = true;

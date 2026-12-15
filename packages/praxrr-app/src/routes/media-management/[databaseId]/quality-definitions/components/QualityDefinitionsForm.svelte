@@ -37,7 +37,6 @@
   let configName = initialData?.name ?? '';
   let entries: QualityDefinitionEntry[] = initialData?.entries ?? [];
 
-  // Initialize entries for create mode
   $: if (mode === 'create' && entries.length === 0 && availableQualities.length > 0) {
     entries = availableQualities.map((quality_name) => ({
       quality_name,
@@ -128,7 +127,6 @@
   $: groupedEntries = (() => {
     const groups: Map<ResolutionGroup, QualityDefinitionEntry[]> = new Map();
 
-    // Initialize groups in order
     for (const res of RESOLUTION_GROUP_ORDER) {
       groups.set(res, []);
     }
@@ -171,7 +169,6 @@
 
   let markersMap: Record<string, Marker[]> = {};
 
-  // Initialize markers
   $: {
     entries.forEach((entry) => {
       if (!markersMap[entry.quality_name]) {

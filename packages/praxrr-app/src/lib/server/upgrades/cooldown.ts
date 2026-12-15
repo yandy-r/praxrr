@@ -149,7 +149,6 @@ export async function resetFilterCooldown(
 ): Promise<FilterCooldownResetResult> {
   const tagLabel = getFilterTagLabel(filterName);
 
-  // Find the tag ID
   const tags = await client.getTags();
   const filterTag = tags.find((t) => t.label === tagLabel);
 
@@ -158,7 +157,6 @@ export async function resetFilterCooldown(
     return { reset: 0, failed: 0, errors: [], resetMovieIds: [] };
   }
 
-  // Get all movies that have this tag
   const movies = await client.getMovies();
   const taggedMovies = movies.filter((m) => m.tags?.includes(filterTag.id));
 

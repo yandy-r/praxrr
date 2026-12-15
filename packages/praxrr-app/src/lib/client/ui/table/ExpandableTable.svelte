@@ -88,7 +88,6 @@
         const aVal = column.sortAccessor ? column.sortAccessor(a) : getCellValue(a, column.key);
         const bVal = column.sortAccessor ? column.sortAccessor(b) : getCellValue(b, column.key);
 
-        // Handle null/undefined
         if (aVal == null && bVal == null) comparison = 0;
         else if (aVal == null) comparison = 1;
         else if (bVal == null) comparison = -1;

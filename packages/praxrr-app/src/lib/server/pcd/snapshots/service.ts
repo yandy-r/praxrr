@@ -115,7 +115,6 @@ async function createAutoSnapshot(input: CreateAutoSnapshotInput): Promise<PcdSn
     const { opsSequenceMaxId, opsCountBase, opsCountUser } = computeOpsMetadata(databaseId);
     const cacheStateHash = await computeStateHash(databaseId);
 
-    // Check deduplication
     if (isDuplicate(databaseId, trigger, opsSequenceMaxId, cacheStateHash)) {
       await logger.debug('Auto snapshot skipped (duplicate)', {
         source: 'SnapshotService',

@@ -25,7 +25,6 @@ export const EMPTY_PREVIEW_SUMMARY: SyncPreviewSummary = {
   totalUnchanged: 0,
 };
 
-// Initialize state from loaded sync data
 export function buildProfileState(
   selections: { databaseId: number; profileName: string }[]
 ): Record<number, Record<string, boolean>> {

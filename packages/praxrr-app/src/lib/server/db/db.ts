@@ -46,7 +46,6 @@ class DatabaseManager {
    * Initialize the database connection
    */
   async initialize(): Promise<void> {
-    // Check if already initialized and healthy
     if (this.initialized && this.isHealthy()) {
       return;
     }
@@ -64,7 +63,6 @@ class DatabaseManager {
       // Ensure data directory exists
       await Deno.mkdir(config.paths.data, { recursive: true });
 
-      // Check if database exists before opening
       const dbExists = await Deno.stat(config.paths.database)
         .then(() => true)
         .catch(() => false);

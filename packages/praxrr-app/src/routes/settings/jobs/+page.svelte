@@ -40,7 +40,6 @@
     return job.displayName ?? formatJobName(job.name);
   }
 
-  // Format duration in ms to human readable
   function formatDuration(ms: number | null): string {
     if (!ms) return '-';
     if (ms < 1000) return `${ms}ms`;
@@ -48,7 +47,6 @@
     return `${(ms / 60000).toFixed(1)}m`;
   }
 
-  // Format date/time
   function formatDateTime(dateStr: string | null): string {
     const parsed = parseUTC(dateStr);
     if (!parsed) return 'Never';

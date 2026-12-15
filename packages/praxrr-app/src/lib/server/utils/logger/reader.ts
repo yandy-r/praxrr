@@ -97,7 +97,6 @@ export async function readLogsFromFile(filename: string): Promise<LogEntry[]> {
     const content = await Deno.readTextFile(filePath);
     const lines = content.split('\n').filter((line) => line.trim());
 
-    // Parse each line as JSON
     for (const line of lines) {
       try {
         const entry = JSON.parse(line) as LogEntry;
@@ -126,13 +125,11 @@ export async function readLastLogs(): Promise<LogEntry[]> {
     const logFiles = await getLogFiles();
     const logs: LogEntry[] = [];
 
-    // Read from all log files
     for (const filePath of logFiles) {
       try {
         const content = await Deno.readTextFile(filePath);
         const lines = content.split('\n').filter((line) => line.trim());
 
-        // Parse each line as JSON
         for (const line of lines) {
           try {
             const entry = JSON.parse(line) as LogEntry;

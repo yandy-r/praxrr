@@ -148,7 +148,6 @@ if (shouldSpawn) {
     if (port !== null) resolveListenerPort(port);
   });
 
-  // Wait for parser to be ready
   try {
     const port = await Promise.race([
       listenerPort,

@@ -73,7 +73,6 @@ export async function create(options: CreateQualityProfileOptions) {
 
   // 2. Insert tags (create if not exist, then link)
   for (const tagName of uniqueTags) {
-    // Insert tag if not exists
     const insertTag = db
       .insertInto('tags')
       .values({ name: tagName })
@@ -141,7 +140,6 @@ export async function create(options: CreateQualityProfileOptions) {
     queries.push(insertLanguage);
   }
 
-  // Write the operation
   const result = await writeOperation({
     databaseId,
     layer,

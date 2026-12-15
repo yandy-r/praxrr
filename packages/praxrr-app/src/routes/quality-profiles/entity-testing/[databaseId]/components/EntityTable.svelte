@@ -49,7 +49,6 @@
   // Track previous expanded rows to detect new expansions
   let prevExpandedRows = new Set<number>();
   $: {
-    // Find newly expanded rows
     for (const id of expandedRows) {
       if (!prevExpandedRows.has(id)) {
         const entity = entities.find((e) => e.id === id);

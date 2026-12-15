@@ -93,18 +93,15 @@ async function processRadarrRename(
 ): Promise<RenameJobLog> {
   const fetchStart = Date.now();
 
-  // Fetch movies and tags
   const [movies, tags] = await Promise.all([client.getMovies(), client.getTags()]);
   const fetchDurationMs = Date.now() - fetchStart;
 
-  // Find the ignore tag ID if configured
   let ignoreTagId: number | null = null;
   if (settings.ignoreTag) {
     const ignoreTag = tags.find((t) => t.label.toLowerCase() === settings.ignoreTag!.toLowerCase());
     ignoreTagId = ignoreTag?.id ?? null;
   }
 
-  // Filter out items with the ignore tag
   const filteredMovies = ignoreTagId ? movies.filter((m) => !m.tags?.includes(ignoreTagId!)) : movies;
 
   // Get rename previews for each movie that has a file
@@ -275,18 +272,15 @@ async function processSonarrRename(
 ): Promise<RenameJobLog> {
   const fetchStart = Date.now();
 
-  // Fetch series and tags
   const [series, tags] = await Promise.all([client.getAllSeries(), client.getTags()]);
   const fetchDurationMs = Date.now() - fetchStart;
 
-  // Find the ignore tag ID if configured
   let ignoreTagId: number | null = null;
   if (settings.ignoreTag) {
     const ignoreTag = tags.find((t) => t.label.toLowerCase() === settings.ignoreTag!.toLowerCase());
     ignoreTagId = ignoreTag?.id ?? null;
   }
 
-  // Filter out items with the ignore tag
   const filteredSeries = ignoreTagId ? series.filter((s) => !s.tags?.includes(ignoreTagId!)) : series;
 
   // Get rename previews for each series that has files
