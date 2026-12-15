@@ -12,7 +12,7 @@
   import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
   import TableView from './views/TableView.svelte';
   import CardView from './views/CardView.svelte';
-  import SearchFilterAction from './components/SearchFilterAction.svelte';
+  import SearchFilterAction from '#ui/actions/SearchFilterAction.svelte';
   import LocalOnlyFilterAction from '#ui/actions/LocalOnlyFilterAction.svelte';
   import {
     countLocallyModified,
