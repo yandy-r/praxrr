@@ -6,7 +6,8 @@
  * them pointing at a name that no longer exists. `withSelectionRenames` compares the selected
  * profiles before and after such a change and follows the ones that were renamed.
  *
- * Only a selection whose name is gone is touched, and only when its successor is unambiguous:
+ * Only a selection whose name is gone, or was taken over by another renamed profile (A to B while B
+ * became C), is touched, and only when its successor is unambiguous:
  *   1. the profile created by the same op (same upstream entity file, or same local create op) now
  *      has another name; or
  *   2. exactly one newly added profile has identical content. An export names entity files after the
@@ -28,7 +29,7 @@ interface ProfileKind {
   entityType: 'quality_profile' | 'delay_profile';
   table: SelectableProfileTable;
   listSelected(databaseId: number): string[];
-  rename(databaseId: number, oldName: string, newName: string): number;
+  rename(databaseId: number, renames: ReadonlyMap<string, string>): number;
 }
 
 const PROFILE_KINDS: readonly ProfileKind[] = [
@@ -36,13 +37,13 @@ const PROFILE_KINDS: readonly ProfileKind[] = [
     entityType: 'quality_profile',
     table: 'quality_profiles',
     listSelected: (databaseId) => arrSyncQueries.listSelectedQualityProfileNames(databaseId),
-    rename: (databaseId, oldName, newName) => arrSyncQueries.updateQualityProfileName(databaseId, oldName, newName),
+    rename: (databaseId, renames) => arrSyncQueries.renameSelectedQualityProfiles(databaseId, renames),
   },
   {
     entityType: 'delay_profile',
     table: 'delay_profiles',
     listSelected: (databaseId) => arrSyncQueries.listSelectedDelayProfileNames(databaseId),
-    rename: (databaseId, oldName, newName) => arrSyncQueries.updateDelayProfileName(databaseId, oldName, newName),
+    rename: (databaseId, renames) => arrSyncQueries.renameSelectedDelayProfiles(databaseId, renames),
   },
 ];
 
@@ -54,8 +55,8 @@ interface SelectedProfile {
 
 interface KindSnapshot {
   kind: ProfileKind;
-  /** Every profile name in the cache, to tell newly added profiles apart later. */
-  names: ReadonlySet<string>;
+  /** Every profile in the cache with its creating op, to recognise added and renamed ones later. */
+  origins: ReadonlyMap<string, number | null>;
   selected: SelectedProfile[];
 }
 
@@ -89,9 +90,20 @@ async function captureSelectedProfiles(databaseId: number): Promise<KindSnapshot
         content: await profileContent(cache, kind, name),
       });
     }
-    if (selected.length > 0) snapshots.push({ kind, names: new Set(origins.keys()), selected });
+    if (selected.length > 0) snapshots.push({ kind, origins, selected });
   }
   return snapshots;
+}
+
+/** Whether `name` still exists but now belongs to a profile that had another name before. */
+function isNameTakenOver(
+  name: string,
+  before: ReadonlyMap<string, number | null>,
+  after: ReadonlyMap<string, number | null>
+): boolean {
+  const originOpId = after.get(name) ?? null;
+  if (originOpId === null || originOpId === before.get(name)) return false;
+  return [...before.values()].includes(originOpId);
 }
 
 async function findSuccessor(
@@ -108,7 +120,7 @@ async function findSuccessor(
 
   const matches: string[] = [];
   for (const name of origins.keys()) {
-    if (snapshot.names.has(name)) continue;
+    if (snapshot.origins.has(name)) continue;
     if ((await profileContent(cache, snapshot.kind, name)) === profile.content) matches.push(name);
   }
   return matches.length === 1 ? matches[0] : null;
@@ -121,25 +133,27 @@ async function followRenames(databaseId: number, snapshots: readonly KindSnapsho
   for (const snapshot of snapshots) {
     const { kind } = snapshot;
     const origins = cache.getProfileOrigins(kind.table);
+    const renames = new Map<string, string>();
     for (const profile of snapshot.selected) {
-      if (origins.has(profile.name)) continue;
+      if (origins.has(profile.name) && !isNameTakenOver(profile.name, snapshot.origins, origins)) continue;
 
-      const meta = { databaseId, entity: kind.entityType, oldName: profile.name };
       const newName = await findSuccessor(cache, snapshot, profile, origins);
       if (newName === null) {
-        await logger.warn('Selected profile no longer exists in its database; sync will skip it', {
+        await logger.warn('Selected profile was removed from its database; its sync selection was not changed', {
           source: 'PCDSelectionRenames',
-          meta,
+          meta: { databaseId, entity: kind.entityType, name: profile.name },
         });
         continue;
       }
-
-      const updated = kind.rename(databaseId, profile.name, newName);
-      await logger.info('Updated sync selections after profile rename', {
-        source: 'PCDSelectionRenames',
-        meta: { ...meta, newName, updated },
-      });
+      renames.set(profile.name, newName);
     }
+    if (renames.size === 0) continue;
+
+    const updated = kind.rename(databaseId, renames);
+    await logger.info('Updated sync selections after profile renames', {
+      source: 'PCDSelectionRenames',
+      meta: { databaseId, entity: kind.entityType, renames: Object.fromEntries(renames), updated },
+    });
   }
 }
 

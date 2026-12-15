@@ -190,6 +190,24 @@ fixtureTest('pull: a rename that also moves the file is followed by identical co
   assertEquals(selectedDelayProfile(), 'Standard v2');
 });
 
+fixtureTest('pull: chained renames keep every selection on its own profile', SEED, async (fixture) => {
+  const { databaseId, upstreamPath } = fixture;
+  select(databaseId, ['HD', 'UHD'], null);
+
+  // HD takes over the name UHD while UHD becomes "UHD Remux".
+  await writeEntity(upstreamPath, `${QP_DIR}/hd.yaml`, qpYaml('UHD', 'hd profile'));
+  await writeEntity(upstreamPath, `${QP_DIR}/uhd.yaml`, qpYaml('UHD Remux', 'uhd profile'));
+  await pull(fixture);
+  assertEquals(selectedQualityProfiles(databaseId), ['UHD', 'UHD Remux']);
+
+  // With only one of them selected, the selection follows the profile, not the reused name.
+  select(databaseId, ['UHD'], null);
+  await writeEntity(upstreamPath, `${QP_DIR}/hd.yaml`, qpYaml('UHD Remux', 'hd profile'));
+  await writeEntity(upstreamPath, `${QP_DIR}/uhd.yaml`, qpYaml('UHD', 'uhd profile'));
+  await pull(fixture);
+  assertEquals(selectedQualityProfiles(databaseId), ['UHD Remux']);
+});
+
 fixtureTest('pull: a removal or an ambiguous replacement leaves the selection alone', SEED, async (fixture) => {
   const { databaseId, upstreamPath } = fixture;
   select(databaseId, ['HD', 'UHD'], 'Standard');
