@@ -40,8 +40,9 @@ affect its siblings:
 | `internal`        | Parsing the title failed unexpectedly                         |
 
 Problems with the request itself reject the whole batch: `400` when the JSON is malformed, a field
-has the wrong JSON type, or `items` is missing or empty, and `413` when the item count, total title characters, or body size exceeds the envelope. Batches share one
-pool of at most eight parse workers, sized by the available CPUs.
+has the wrong JSON type, or `items` is missing or empty, and `413` when the item count, total title
+characters, or body size exceeds the envelope. Batches share one pool of at most eight parse
+workers, sized by the available CPUs.
 
 The private `/health` response includes `limits.admissionLimit` for non-health requests,
 `limits.regexRequestLimit` for concurrent match requests, and `limits.envelope` for the request

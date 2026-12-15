@@ -165,8 +165,14 @@ Deno.test('parser client batches uncached titles when the parser advertises /par
       assertEquals(batches.map((batch) => batch.length).sort(), [100, 50]);
     });
 
-    await test.step('parsers that do not advertise the route get single requests', async () => {
-      for (const legacy of [undefined, {}, { maxParseBatchItems: 100 }, { ...advertised, maxParseBatchItems: 0 }]) {
+    await test.step('parsers without a usable batch route get single requests', async () => {
+      for (const legacy of [
+        undefined,
+        {},
+        { maxParseBatchItems: 100 },
+        { ...advertised, maxParseBatchItems: 0 },
+        { ...advertised, maxParseBatchCharacters: 999 },
+      ]) {
         // Advertise first so a rollback has to clear the remembered limits.
         reset(advertised);
         await parserClient.isParserHealthy();

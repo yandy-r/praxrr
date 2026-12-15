@@ -14,6 +14,7 @@ import {
   PARSER_MAX_CONCURRENT_REQUESTS,
   PARSER_MAX_PARSE_BATCH_CHARACTERS,
   PARSER_MAX_PARSE_BATCH_ITEMS,
+  PARSER_MAX_TEXT_CHARACTERS,
   parserRetryDelayMs,
   type ParseBatchLimits,
 } from './limits.ts';
@@ -118,8 +119,9 @@ function applyHealthLimits(limits: HealthResponse['limits']): void {
 
   const maxItems = positiveIntegerOr(limits?.envelope?.maxParseBatchItems, null);
   const maxCharacters = positiveIntegerOr(limits?.envelope?.maxParseBatchCharacters, null);
+  // A batch that cannot hold one maximum-size title is unusable; such parsers get single requests.
   parseBatchLimits =
-    maxItems === null || maxCharacters === null
+    maxItems === null || maxCharacters === null || maxCharacters < PARSER_MAX_TEXT_CHARACTERS
       ? null
       : {
           maxItems: Math.min(PARSER_MAX_PARSE_BATCH_ITEMS, maxItems),
