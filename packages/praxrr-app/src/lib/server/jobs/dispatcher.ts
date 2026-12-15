@@ -5,8 +5,10 @@ import { buildSafeJobEvidence, classifyJobFailure } from './evidence.ts';
 import { jobQueueRegistry } from './queueRegistry.ts';
 import type { JobHandlerResult, JobQueueRecord, JobStatus } from './queueTypes.ts';
 import { logger } from '#logger/logger.ts';
+import { runWithRequestId } from '#logger/requestContext.ts';
 import { runOutsideUserOpAction, withNewUserOpAction } from '#pcd/ops/actionContext.ts';
 import { publishJobFinished, publishJobRunning } from '#lib/server/events/publish.ts';
+import { takeJobRequestId } from './requestOrigin.ts';
 import './handlers/index.ts';
 
 /**
@@ -97,12 +99,14 @@ class JobDispatcher {
       clearTimeout(this.timerId);
     }
 
-    // Timers inherit the async context of whoever armed them (e.g. a POST handler's undo action);
-    // exit it so background jobs never write under a stale request action.
+    // Timers inherit the async context of whoever armed them (e.g. a POST handler's undo action and
+    // request ID); exit it so background jobs never write or log under a stale request.
     this.timerId = setTimeout(() => {
-      runOutsideUserOpAction(() => {
-        void this.runDueJobs().catch((error) => this.logError('Job dispatcher drain failed unexpectedly', { error }));
-      });
+      runWithRequestId(undefined, () =>
+        runOutsideUserOpAction(() => {
+          void this.runDueJobs().catch((error) => this.logError('Job dispatcher drain failed unexpectedly', { error }));
+        })
+      );
     }, delay) as unknown as number;
   }
 
@@ -134,7 +138,8 @@ class JobDispatcher {
         if (!job) break;
         try {
           publishJobRunning(job);
-          await this.executeJob(job);
+          const claimed = job;
+          await runWithRequestId(takeJobRequestId(claimed.id), () => this.executeJob(claimed));
         } catch (error) {
           await this.logError('Job execution failed unexpectedly', {
             jobId: job.id,

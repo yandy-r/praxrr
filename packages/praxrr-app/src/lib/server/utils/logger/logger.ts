@@ -6,6 +6,8 @@
 
 import { config } from '#config';
 import { colors } from './colors.ts';
+import { colorize, formatJsonLine, isColorEnabled, resolveLogFormat } from './consoleFormat.ts';
+import { currentRequestId } from './requestContext.ts';
 import { logSettings } from './settings.ts';
 import { sanitizeLogMeta } from './sanitizer.ts';
 import type { LogEntry, LoggerConfig, LogLevel, LogOptions } from './types.ts';
@@ -31,26 +33,39 @@ class Logger {
       consoleLogging: config?.consoleLogging ?? true,
       minLevel: config?.minLevel ?? 'INFO',
       rotation: config?.rotation ?? DEFAULT_LOG_ROTATION_LIMITS,
+      format: config?.format ?? resolveLogFormat(),
+      color: config?.color ?? isColorEnabled(),
     };
   }
 
-  private formatTimestamp(): string {
-    const timestamp = new Date().toISOString();
-    return `${colors.grey}${timestamp}${colors.reset}`;
+  private paint(text: string, color: string): string {
+    return colorize(text, color, this.config.color);
   }
 
-  private formatLevel(level: string, color: string): string {
-    return `${color}${level.padEnd(5)}${colors.reset}`;
+  /** Human-readable console line: `timestamp | LEVEL | message | [source] | meta`. */
+  private formatTextLine(entry: LogEntry, levelColor: string): string {
+    return [
+      this.paint(entry.timestamp, colors.grey),
+      this.paint(entry.level.padEnd(5), levelColor),
+      entry.message,
+      entry.source ? this.paint(`[${entry.source}]`, colors.grey) : '',
+      entry.meta ? this.paint(JSON.stringify(entry.meta), colors.grey) : '',
+    ]
+      .filter(Boolean)
+      .join(' | ');
   }
 
-  private formatSource(source?: string): string {
-    if (!source) return '';
-    return `${colors.grey}[${source}]${colors.reset}`;
-  }
-
-  private formatMeta(meta?: unknown): string {
-    if (!meta) return '';
-    return `${colors.grey}${JSON.stringify(meta)}${colors.reset}`;
+  /** Build the entry shared by the file and JSON console sinks. `meta` must already be sanitized. */
+  private createEntry(level: LogLevel, message: string, source?: string, meta?: unknown): LogEntry {
+    const requestId = currentRequestId();
+    return {
+      timestamp: new Date().toISOString(),
+      level,
+      message,
+      ...(source ? { source } : {}),
+      ...(requestId ? { requestId } : {}),
+      ...(meta ? { meta } : {}),
+    };
   }
 
   private activePath(): string {
@@ -181,32 +196,15 @@ class Logger {
 
     const sanitizedMeta = options?.meta ? sanitizeLogMeta(options.meta) : undefined;
 
-    const timestamp = new Date().toISOString();
+    const entry = this.createEntry(level, message, options?.source, sanitizedMeta);
 
-    // Console output (colored)
     if (this.isConsoleLoggingEnabled()) {
-      const consoleParts = [
-        this.formatTimestamp(),
-        this.formatLevel(level, color),
-        message,
-        options?.source ? this.formatSource(options.source) : '',
-        sanitizedMeta ? this.formatMeta(sanitizedMeta) : '',
-      ].filter(Boolean);
-
-      console.log(consoleParts.join(' | '));
+      console.log(this.config.format === 'json' ? formatJsonLine(entry) : this.formatTextLine(entry, color));
     }
 
     // File output (JSON)
     if (this.isFileLoggingEnabled()) {
-      const logEntry: LogEntry = {
-        timestamp,
-        level,
-        message,
-        ...(options?.source ? { source: options.source } : {}),
-        ...(sanitizedMeta ? { meta: sanitizedMeta } : {}),
-      };
-
-      this.writeEntry(logEntry);
+      this.writeEntry(entry);
     }
   }
 
@@ -229,21 +227,18 @@ class Logger {
   async errorWithTrace(message: string, error?: Error, options?: LogOptions): Promise<void> {
     this.log('ERROR', colors.red, message, options);
 
+    if (!error?.stack) return;
+
+    const meta = sanitizeLogMeta({ stack: error.stack }) as { stack?: unknown };
+    const entry = this.createEntry('ERROR', 'Stack trace', options?.source, meta);
+
     // Print stack trace to console
-    if (error?.stack && this.isConsoleLoggingEnabled()) {
-      const sanitizedTraceMeta = sanitizeLogMeta({ stack: error.stack }) as { stack?: unknown };
-      console.log(`${colors.grey}${String(sanitizedTraceMeta.stack)}${colors.reset}`);
+    if (this.isConsoleLoggingEnabled()) {
+      console.log(this.config.format === 'json' ? formatJsonLine(entry) : this.paint(String(meta.stack), colors.grey));
     }
 
-    if (error?.stack && this.isFileLoggingEnabled()) {
-      const traceEntry: LogEntry = {
-        timestamp: new Date().toISOString(),
-        level: 'ERROR',
-        message: 'Stack trace',
-        meta: sanitizeLogMeta({ stack: error.stack }),
-      };
-
-      this.writeEntry(traceEntry);
+    if (this.isFileLoggingEnabled()) {
+      this.writeEntry(entry);
     }
   }
 }

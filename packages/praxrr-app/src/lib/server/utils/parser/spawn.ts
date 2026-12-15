@@ -9,6 +9,10 @@
  * This file is imported dynamically as the first thing in hooks.server.ts.
  */
 
+import { colors } from '../logger/colors.ts';
+import { colorize, isColorEnabled } from '../logger/consoleFormat.ts';
+import { formatParserLine } from './outputFormat.ts';
+
 // — Detection helpers ————————————————————————————————————————————
 
 function isDocker(): boolean {
@@ -76,12 +80,13 @@ async function waitForHealth(port: number, timeoutMs: number): Promise<void> {
   throw new Error(`Parser failed to start within ${timeoutMs}ms`);
 }
 
+/** Prefix for launcher failures, which go to stderr. */
+const errorPrefix = () => colorize('[parser]', colors.red, isColorEnabled(Deno.stderr));
+
 // — Output streaming —————————————————————————————————————————————
 
 async function streamOutput(reader: ReadableStreamDefaultReader<Uint8Array>, onLine?: (line: string) => void) {
   const decoder = new TextDecoder();
-  const color = '\x1b[33m'; // yellow, same as dev.ts
-  const reset = '\x1b[0m';
   let buffer = '';
   try {
     while (true) {
@@ -93,14 +98,14 @@ async function streamOutput(reader: ReadableStreamDefaultReader<Uint8Array>, onL
       for (const line of lines) {
         if (line.trim()) {
           onLine?.(line);
-          console.log(`${color}[parser]${reset} ${line}`);
+          console.log(formatParserLine(line));
         }
       }
     }
     buffer += decoder.decode();
     if (buffer.trim()) {
       onLine?.(buffer);
-      console.log(`${color}[parser]${reset} ${buffer}`);
+      console.log(formatParserLine(buffer));
     }
   } catch {
     // Stream closed
@@ -162,9 +167,9 @@ if (shouldSpawn) {
     Deno.env.set('PARSER_HOST', '127.0.0.1');
     Deno.env.set('PARSER_PORT', String(port));
     await waitForHealth(port, 10_000);
-    console.log(`\x1b[33m[parser]\x1b[0m Ready on port ${port}`);
+    console.log(formatParserLine(`Ready on port ${port}`));
   } catch (err) {
-    console.error(`\x1b[31m[parser]\x1b[0m Failed to start: ${err}`);
+    console.error(`${errorPrefix()} Failed to start: ${err}`);
     terminate();
     // Continue anyway — the app degrades gracefully without the parser
   }
@@ -188,7 +193,7 @@ if (shouldSpawn) {
   // Watch for unexpected death
   void process.status.then((status) => {
     if (!stopping && status.code !== 0) {
-      console.error(`\x1b[31m[parser]\x1b[0m Process exited unexpectedly (code ${status.code})`);
+      console.error(`${errorPrefix()} Process exited unexpectedly (code ${status.code})`);
     }
   });
 }

@@ -3,6 +3,7 @@ import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
 import { trashGuideSourcesQueries } from '#db/queries/trashGuideSources.ts';
 import { coerceTrashGuideSourceArrType } from '#shared/trashguide/types.ts';
 import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { rememberJobRequest } from '#jobs/requestOrigin.ts';
 import { publishJobQueued } from '#lib/server/events/publish.ts';
 import type {
   JobQueueRecord,
@@ -197,6 +198,7 @@ function enqueueTrashGuideSourceSyncRecord(input: {
     };
   }
 
+  rememberJobRequest(job);
   return { result: { status: 'queued', runToken, view: getTrashGuideSyncStatus(sourceId) }, record: job };
 }
 

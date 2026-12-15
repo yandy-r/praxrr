@@ -14,6 +14,8 @@ services:
       - TZ=Etc/UTC
       # - PORT=6868
       # - HOST=0.0.0.0
+      # One JSON object per stdout line, for log pipelines (Loki, Vector, Datadog)
+      # - LOG_FORMAT=json
       - PARSER_HOST=parser
       - PARSER_PORT=5000
       # - AUTH=off

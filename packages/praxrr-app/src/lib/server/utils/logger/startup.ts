@@ -4,6 +4,7 @@
 
 import { config } from '#config';
 import { appInfoQueries } from '#db/queries/appInfo.ts';
+import { resolveLogFormat } from './consoleFormat.ts';
 import { logger } from './logger.ts';
 
 const BANNER = String.raw`
@@ -56,9 +57,12 @@ export async function logContainerConfig(): Promise<void> {
 }
 
 /**
- * Print the startup ASCII banner and version to stdout.
+ * Print the startup ASCII banner and version to stdout. Skipped with `LOG_FORMAT=json`, where
+ * every stdout line must be JSON (`Server ready` already logs the version).
  */
 export function printBanner(): void {
+  if (resolveLogFormat() === 'json') return;
+
   const version = appInfoQueries.getVersion();
   const url = config.serverUrl;
 

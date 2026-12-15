@@ -92,6 +92,26 @@ services:
         max-file: '3'
 ```
 
+## Console output and request IDs
+
+| Variable     | Default | Description                                                             |
+| ------------ | ------- | ----------------------------------------------------------------------- |
+| `LOG_FORMAT` | `text`  | `json` writes one JSON object per stdout line; other values mean `text` |
+| `NO_COLOR`   | unset   | Any non-empty value turns off ANSI colors in text output                |
+
+Colors are also off when stdout is not a terminal, as in most container setups.
+
+With `LOG_FORMAT=json`, every stdout line has `timestamp`, `level`, `message`,
+`source` and `requestId`, plus `meta` when there is any. `source` and `requestId`
+are `null` when they do not apply, such as `requestId` during startup. Metadata is
+redacted exactly as in the log files, and the startup banner is not printed. Fatal
+runtime errors still go to stderr as plain text, so parse stdout only.
+
+Every response carries an `X-Request-Id` header. Praxrr reuses the incoming header
+when it is 1-64 letters, digits, `-` or `_`, and generates a UUID otherwise. The
+same ID appears as `requestId` in the log files and JSON output for everything the
+request does, including the first run of any job it queues.
+
 ## PCD defaults
 
 | Variable                   | Default                                | Description                    |

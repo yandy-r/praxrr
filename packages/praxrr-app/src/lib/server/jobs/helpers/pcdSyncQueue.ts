@@ -1,5 +1,6 @@
 import { jobQueueQueries } from '#db/queries/jobQueue.ts';
 import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { rememberJobRequest } from '#jobs/requestOrigin.ts';
 import { publishJobQueued } from '#lib/server/events/publish.ts';
 import { getPcdSyncDedupeKey } from './pcdSyncDedupeKey.ts';
 
@@ -64,6 +65,7 @@ export function enqueueManualPcdSync(databaseId: number): EnqueueManualPcdSyncRe
     };
   }
 
+  rememberJobRequest(job);
   jobDispatcher.notifyJobEnqueued(job.runAt);
   publishJobQueued(job, { onlyIfDue: false });
 
