@@ -13,6 +13,7 @@ import {
 } from '#pcd/index.ts';
 import { repositoryErrorMessage } from '#pcd/core/repositoryErrors.ts';
 import { internalActionFailure } from '#http/actionFailure.ts';
+import { logger } from '#logger/logger.ts';
 import { parseMarkdown } from '#utils/markdown/markdown.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
@@ -75,6 +76,7 @@ export const actions: Actions = {
       } catch (error) {
         const knownError = repositoryErrorMessage(error);
         if (knownError) {
+          await logger.warn('Dependency sync rejected', { source: 'databases/[id]/config', meta: { id, error } });
           return fail(400, { error: `Failed to sync dependencies: ${knownError}` });
         }
         return internalActionFailure(error, {
