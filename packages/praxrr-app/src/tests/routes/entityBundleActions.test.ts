@@ -8,18 +8,29 @@ import { ENTITY_TYPES, type EntityType } from '#shared/pcd/portable.ts';
 const SRC = new URL('../../', import.meta.url);
 const COMPONENT = 'lib/client/ui/bundles/EntityBundleActions.svelte';
 
-const EDIT_PAGES: Array<[string, EntityType]> = [
+/** [edit page, entity type, the `entityType` prop that page must pass, when it is not a literal]. */
+const EDIT_PAGES: Array<[string, EntityType, string?]> = [
   ['routes/custom-formats/[databaseId]/[id]/+layout.svelte', 'custom_format'],
   ['routes/quality-profiles/[databaseId]/[id]/+layout.svelte', 'quality_profile'],
   ['routes/regular-expressions/[databaseId]/[id]/+page.svelte', 'regular_expression'],
   ['routes/delay-profiles/[databaseId]/[name]/+page.svelte', 'delay_profile'],
   ['routes/metadata-profiles/[databaseId]/[name]/+page.svelte', 'lidarr_metadata_profile'],
-  ...(['radarr', 'sonarr', 'lidarr'] as const).flatMap((arr): Array<[string, EntityType]> => [
-    [`routes/media-management/[databaseId]/naming/${arr}/[name]/+page.svelte`, `${arr}_naming`],
-    [`routes/media-management/[databaseId]/media-settings/${arr}/[name]/+page.svelte`, `${arr}_media_settings`],
+  // One `[arrType]` edit page per media-management section serves every Arr app.
+  ...(['radarr', 'sonarr', 'lidarr'] as const).flatMap((arr): Array<[string, EntityType, string]> => [
     [
-      `routes/media-management/[databaseId]/quality-definitions/${arr}/[name]/+page.svelte`,
+      'routes/media-management/[databaseId]/naming/[arrType]/[name]/+page.svelte',
+      `${arr}_naming`,
+      '`${naming.arrType}_naming`',
+    ],
+    [
+      'routes/media-management/[databaseId]/media-settings/[arrType]/[name]/+page.svelte',
+      `${arr}_media_settings`,
+      '`${data.arrType}_media_settings`',
+    ],
+    [
+      'routes/media-management/[databaseId]/quality-definitions/[arrType]/[name]/+page.svelte',
       `${arr}_quality_definitions`,
+      '`${data.arrType}_quality_definitions`',
     ],
   ]),
 ];
@@ -50,7 +61,7 @@ Deno.test('EntityBundleActions is disabled while the edit form has unsaved chang
   assertStringIncludes(source, 'if (!$isDirty) copyModalOpen = true;');
 });
 
-for (const [path, entityType] of EDIT_PAGES) {
+for (const [path, entityType, templatedProp] of EDIT_PAGES) {
   Deno.test(`edit page offers bundle actions for ${entityType}: ${path}`, async () => {
     const source = await read(path);
     assertStringIncludes(source, "import EntityBundleActions from '#ui/bundles/EntityBundleActions.svelte';");
@@ -58,7 +69,9 @@ for (const [path, entityType] of EDIT_PAGES) {
     assertEquals(usages.length, 1, `expected one EntityBundleActions usage in ${path}`);
     const usage = usages[0] ?? '';
     assert(
-      usage.includes(`entityType="${entityType}"`) || usage.includes(`entityType={'${entityType}'}`),
+      templatedProp
+        ? usage.includes(`entityType={${templatedProp}}`)
+        : usage.includes(`entityType="${entityType}"`) || usage.includes(`entityType={'${entityType}'}`),
       `expected entityType ${entityType} in ${path}: ${usage}`
     );
     assertStringIncludes(usage, 'databaseId=');
