@@ -1,12 +1,14 @@
 // @ts-check
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { satteri } from '@astrojs/markdown-satteri';
 import starlight from '@astrojs/starlight';
 import svelte from '@astrojs/svelte';
 import tailwindcss from '@tailwindcss/vite';
 import mermaid from 'astro-mermaid';
 import { defineConfig } from 'astro/config';
 import starlightOpenAPI, { openAPISidebarGroups } from 'starlight-openapi';
+import { versionBaseLinks } from './src/plugins/version-base-links.mjs';
 
 // Resolve the documentation version being built from DOCS_VERSION (set per build by
 // scripts/build-versions.mjs). See src/content/docs/app/docs-versioning.md.
@@ -22,6 +24,11 @@ export default defineConfig({
   site: 'https://docs.praxrr.dev',
   base: astroBase,
   outDir: `./dist/.versions/${activeVersion.id}`,
+  // Keep root-relative content links inside the version being built (e.g. /next/...).
+  // Starlight adds its own plugins to this processor.
+  markdown: {
+    processor: satteri({ hastPlugins: [versionBaseLinks(astroBase)] }),
+  },
   integrations: [
     mermaid(),
     svelte(),
