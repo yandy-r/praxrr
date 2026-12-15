@@ -193,8 +193,9 @@ function evaluateSource(condition: ConditionData, parsed: ParseResult | null): C
   }
 
   const actual = sourceNames[parsed.source] || 'unknown';
+  const modifier = modifierNames[parsed.modifier] || 'none';
   const expected = condition.sources.join(' OR ');
-  const matched = condition.sources.some((s) => sourceMatchesExpected(s, actual));
+  const matched = condition.sources.some((s) => sourceMatchesExpected(s, actual, modifier));
 
   return { matched, expected, actual };
 }

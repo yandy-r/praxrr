@@ -23,4 +23,10 @@ export {
   INDEXER_FLAGS,
 } from './conditionMappings.ts';
 export { getAllQualities, getQuality, mapQualityName, QUALITIES, type QualityDefinition } from './qualityMappings.ts';
-export { getLanguage, getLanguageForProfile, getLanguagesWithSupport, getRadarrLanguages } from './languageMappings.ts';
+export {
+  getLanguage,
+  getLanguageForProfile,
+  getLanguageNameById,
+  getLanguagesWithSupport,
+  getRadarrLanguages,
+} from './languageMappings.ts';
