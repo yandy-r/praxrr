@@ -156,7 +156,7 @@ func loadJSONL(path string, pinned Provenance, selected []string, ids map[string
 	if err != nil {
 		return fmt.Errorf("open golden records %s: %w", filepath.Base(path), err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 64*1024), 8*1024*1024)

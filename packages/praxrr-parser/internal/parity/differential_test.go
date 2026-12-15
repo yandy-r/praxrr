@@ -110,7 +110,7 @@ func performRecordedRequest(t *testing.T, client *http.Client, baseURL string, r
 	if err != nil {
 		t.Fatalf("perform %s request against %s: %v", record.ID, baseURL, err)
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
 		t.Fatalf("read %s response: %v", record.ID, err)

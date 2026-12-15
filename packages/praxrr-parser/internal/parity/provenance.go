@@ -46,7 +46,7 @@ func validateProvenance(provenance, pinned Provenance, exact bool) error {
 		return errors.New("expectation is not attributed to the legacy .NET oracle")
 	}
 	if strings.Contains(identity, "go-authored") || strings.Contains(identity, "go oracle") || strings.Contains(identity, "go1.") {
-		return errors.New("Go-authored expectations are forbidden")
+		return errors.New("expectation is Go-authored, which is forbidden")
 	}
 	if pinned.SourceCommit != "" {
 		if provenance.SourceCommit != pinned.SourceCommit {

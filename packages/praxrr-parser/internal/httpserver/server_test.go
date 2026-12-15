@@ -165,8 +165,7 @@ func TestServerAdmissionKeepsHealthResponsive(t *testing.T) {
 func TestServerPropagatesClientCancellation(t *testing.T) {
 	entered := make(chan struct{})
 	cancelled := make(chan struct{})
-	handler := http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})
-	handler = http.HandlerFunc(func(_ http.ResponseWriter, request *http.Request) {
+	handler := http.HandlerFunc(func(_ http.ResponseWriter, request *http.Request) {
 		close(entered)
 		<-request.Context().Done()
 		close(cancelled)
@@ -326,7 +325,7 @@ func TestServerReadHeaderTimeoutClosesSlowClient(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer connection.Close()
+	defer func() { _ = connection.Close() }()
 	if _, err := io.WriteString(connection, "GET /health HTTP/1.1\r\nHost: local"); err != nil {
 		t.Fatal(err)
 	}

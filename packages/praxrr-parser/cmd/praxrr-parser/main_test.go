@@ -74,7 +74,7 @@ func TestRunExitCodes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer listener.Close()
+	defer func() { _ = listener.Close() }()
 	occupied := listener.Addr().String()
 	if got := run(context.Background(), func(key string) string {
 		if key == "PARSER_ADDR" {

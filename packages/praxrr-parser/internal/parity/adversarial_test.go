@@ -107,7 +107,7 @@ func TestAdversarialRegexesFailClosedWithinBudget(t *testing.T) {
 	started := time.Now()
 	response := postJSON(t, client, baseURL+"/match", mustJSON(t, contract.MatchRequest{Text: text, Patterns: patterns}))
 	if response.StatusCode != http.StatusOK {
-		response.Body.Close()
+		_ = response.Body.Close()
 		t.Fatalf("adversarial match status = %d, want 200", response.StatusCode)
 	}
 	var result contract.MatchResponse
@@ -147,7 +147,7 @@ func TestAdversarialConcurrencyDisconnectAndHealth(t *testing.T) {
 				errors <- err
 				return
 			}
-			defer response.Body.Close()
+			defer func() { _ = response.Body.Close() }()
 			_, _ = io.Copy(io.Discard, response.Body)
 			if response.StatusCode != http.StatusOK && response.StatusCode != http.StatusServiceUnavailable {
 				errors <- fmt.Errorf("load status %d", response.StatusCode)
@@ -164,7 +164,7 @@ func TestAdversarialConcurrencyDisconnectAndHealth(t *testing.T) {
 			t.Fatalf("health under load: %v", err)
 		}
 		_, _ = io.Copy(io.Discard, response.Body)
-		response.Body.Close()
+		_ = response.Body.Close()
 		if response.StatusCode != http.StatusOK {
 			t.Fatalf("health under load status = %d", response.StatusCode)
 		}
@@ -219,7 +219,7 @@ func TestAdversarialHTTPFraming(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			response.Body.Close()
+			_ = response.Body.Close()
 			if response.StatusCode != test.status {
 				t.Fatalf("status = %d, want %d", response.StatusCode, test.status)
 			}
@@ -259,7 +259,7 @@ func FuzzHandlerSeeds(f *testing.F) {
 func assertHTTPStatus(t *testing.T, client *http.Client, baseURL, path, body string, want int) {
 	t.Helper()
 	response := postJSON(t, client, baseURL+path, body)
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	_, _ = io.Copy(io.Discard, response.Body)
 	if response.StatusCode != want {
 		t.Fatalf("%s status = %d, want %d", path, response.StatusCode, want)
@@ -277,7 +277,7 @@ func postJSON(t *testing.T, client *http.Client, url, body string) *http.Respons
 
 func decodeResponseBody(t *testing.T, response *http.Response, destination any) {
 	t.Helper()
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	decoder := json.NewDecoder(response.Body)
 	if err := decoder.Decode(destination); err != nil {
 		t.Fatalf("decode response: %v", err)
@@ -317,7 +317,7 @@ func assertHealth(t *testing.T, client *http.Client, baseURL string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	if response.StatusCode != http.StatusOK {
 		t.Fatalf("health status = %d, want 200", response.StatusCode)
 	}

@@ -64,7 +64,7 @@ func TestPerformanceListenerLatencyAndLifecycle(t *testing.T) {
 		requestStarted := time.Now()
 		response := postJSON(t, client, baseURL+"/parse", body)
 		_, _ = io.Copy(io.Discard, response.Body)
-		response.Body.Close()
+		_ = response.Body.Close()
 		if response.StatusCode != http.StatusOK {
 			t.Fatalf("warm parse status = %d", response.StatusCode)
 		}
@@ -123,7 +123,7 @@ func TestPerformanceCandidateProcessRSSAndShutdown(t *testing.T) {
 	for {
 		response, err := client.Get(baseURL + "/health")
 		if err == nil {
-			response.Body.Close()
+			_ = response.Body.Close()
 			if response.StatusCode == http.StatusOK {
 				break
 			}
@@ -181,7 +181,7 @@ func BenchmarkParserListener(b *testing.B) {
 			b.Fatal(err)
 		}
 		_, _ = io.Copy(io.Discard, response.Body)
-		response.Body.Close()
+		_ = response.Body.Close()
 		if response.StatusCode != http.StatusOK {
 			b.Fatalf("status = %d", response.StatusCode)
 		}
@@ -251,7 +251,7 @@ func linuxRSSBytes(t *testing.T, pid int) int64 {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		fields := strings.Fields(scanner.Text())
