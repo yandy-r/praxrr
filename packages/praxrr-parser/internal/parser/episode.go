@@ -134,12 +134,8 @@ var episodeNumbersAsWords = []string{
 	"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
 }
 
-func parseEpisode(title string) *parsedEpisodeInfo {
-	return parseEpisodeAt(title, time.Now())
-}
-
-// parseEpisodeAt exists to make the legacy DateTime.Now.AddDays(1).Date rule
-// deterministic in tests. Production always calls parseEpisode.
+// parseEpisodeAt takes the current time as an argument so the legacy
+// DateTime.Now.AddDays(1).Date rule is deterministic in tests.
 func parseEpisodeAt(title string, now time.Time) (result *parsedEpisodeInfo) {
 	// The C# entry point catches every exception. Keep this recovery local so
 	// static-regex, conversion, and indexing failures remain a content-free miss.

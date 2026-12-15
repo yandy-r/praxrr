@@ -302,7 +302,7 @@ func verifyGoldenFile(t *testing.T, path string) int {
 	if err != nil {
 		t.Fatalf("open golden file: %v", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	scanner := bufio.NewScanner(file)
 	count := 0

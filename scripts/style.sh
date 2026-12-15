@@ -21,7 +21,9 @@ PROJECT_ROOT="$(detect_project_root)"
 readonly PROJECT_ROOT
 readonly TS_PROJECT_DIR="${TS_PROJECT_DIR:-$PROJECT_ROOT}"
 readonly DOCS_PROJECT_DIR="${DOCS_PROJECT_DIR:-$PROJECT_ROOT}"
-readonly GO_PROJECT_DIR="${GO_PROJECT_DIR:-$PROJECT_ROOT}"
+# golangci-lint must run inside a Go module, and the repo root is not one. The example plugin
+# under examples/plugins is a separate TinyGo module that this tooling does not cover.
+readonly GO_PROJECT_DIR="${GO_PROJECT_DIR:-$PROJECT_ROOT/packages/praxrr-parser}"
 
 print_skip() {
   local section_name="$1"
