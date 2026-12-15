@@ -159,11 +159,19 @@ routeTest('never returns or logs provider error text', async ({ databaseId, logs
   assertFalse(logs.join('\n').includes(API_KEY));
 });
 
-routeTest('returns 502 when the provider response has no message', async ({ databaseId, respond }) => {
+routeTest('returns 502 when a successful provider response has no message', async ({ databaseId, logs, respond }) => {
   const opId = createDraft(databaseId);
-  respond(() => Response.json({ choices: [] }));
-  assertEquals(await call(databaseId, { opIds: [opId] }), {
-    status: 502,
-    body: { error: 'The AI provider returned an unexpected response', code: 'ai_request_failed' },
-  });
+  const responses = [
+    () => Response.json({ choices: [] }),
+    () => new Response(''),
+    () => Response.json({ error: { message: `Incorrect API key provided: ${API_KEY}` } }),
+  ];
+  for (const response of responses) {
+    respond(response);
+    assertEquals(await call(databaseId, { opIds: [opId] }), {
+      status: 502,
+      body: { error: 'The AI provider returned an unexpected response', code: 'ai_request_failed' },
+    });
+  }
+  assertFalse(logs.join('\n').includes(API_KEY));
 });
