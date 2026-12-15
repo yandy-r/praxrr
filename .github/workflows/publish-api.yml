@@ -3,9 +3,7 @@ name: Publish API Spec
 on:
   push:
     tags:
-      - 'v*.*.*'
-      - '!v*.*.*.*'
-      - '!v*-*'
+      - 'app/v*'
 
 jobs:
   publish:
