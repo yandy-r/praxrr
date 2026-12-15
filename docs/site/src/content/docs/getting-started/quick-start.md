@@ -8,7 +8,7 @@ Complete it once to confirm your install, credentials, and network paths.
 
 ## Prerequisites
 
-- A running Praxrr instance (see [Installation](./installation/))
+- A running Praxrr instance (see [Installation](/getting-started/installation/))
 - `ARR_CREDENTIAL_MASTER_KEY` and `ARR_CREDENTIAL_MASTER_KEY_VERSION` configured
 - At least one Arr app (Radarr, Sonarr, or Lidarr) reachable from Praxrr
 - An API key from the target Arr instance (Settings → General)
@@ -59,7 +59,7 @@ PRAXRR_DEFAULT_DB_GIT_EMAIL=your_email@example.com
 
 You can also define instances at startup with indexed environment variables such
 as `RADARR_INSTANCE_URL_1` and `RADARR_INSTANCE_API_KEY_1`. See
-[Connecting Arr Instances](../guides/connecting-arr-instances/).
+[Connecting Arr Instances](/guides/connecting-arr-instances/).
 
 ## Step 3 — Select profiles to sync
 
@@ -98,7 +98,7 @@ to jump directly to the remote UI.
 
 ## Next steps
 
-- [Syncing Profiles](../guides/syncing-profiles/) — preview, dry-run, conflicts
-- [Custom Formats](../guides/custom-formats/) — edit formats and shared regex
-- [Quality Profiles](../guides/quality-profiles/) — scoring and qualities
-- [Troubleshooting](../guides/troubleshooting/) — common setup errors
+- [Syncing Profiles](/guides/syncing-profiles/) — preview, dry-run, conflicts
+- [Custom Formats](/guides/custom-formats/) — edit formats and shared regex
+- [Quality Profiles](/guides/quality-profiles/) — scoring and qualities
+- [Troubleshooting](/guides/troubleshooting/) — common setup errors

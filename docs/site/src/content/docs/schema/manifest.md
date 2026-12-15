@@ -56,7 +56,7 @@ description: "Imported PCD manifest reference."
 Every Praxrr Compliant Database (PCD) must include a `pcd.json` manifest file in its root directory.
 The manifest is the single source of truth for a PCD's identity, compatibility requirements, and
 relationship to other PCDs in the ecosystem. For a high-level overview of PCDs and their operational
-model, see the [project README](../README.md).
+model, see the [project README](https://github.com/yandy-r/praxrr-schema/blob/main/README.md).
 
 The manifest serves three critical purposes:
 
@@ -68,7 +68,7 @@ The manifest serves three critical purposes:
    tooling can catalog, search, and attribute PCDs correctly.
 
 Without a valid `pcd.json`, Praxrr will refuse to load a database. The manifest is parsed and
-validated **before** any [OSQL operations](structure.md#2-operational-sql-osql) are executed.
+validated **before** any [OSQL operations](/schema/structure/#2-operational-sql-osql) are executed.
 
 ---
 
@@ -132,7 +132,7 @@ flowchart TD
 The manifest acts as a gatekeeper: if any validation step fails, OSQL replay never begins. This
 fail-fast design prevents partial database states caused by incompatible or malformed PCDs. For
 details on how OSQL replay works, see
-[Structure - Operational SQL](structure.md#2-operational-sql-osql).
+[Structure - Operational SQL](/schema/structure/#2-operational-sql-osql).
 
 ---
 
@@ -396,11 +396,11 @@ The paragraphs and examples under this heading are the PCD spec's planned nameâ†
 Every PCD except the root `schema` PCD must declare a dependency on `schema` at minimum. The schema
 PCD itself omits this field entirely since it has no dependencies. For architectural background on
 how dependencies fit into the PCD layer system, see
-[Structure - Dependencies](structure.md#9-dependencies).
+[Structure - Dependencies](/schema/structure/#9-dependencies).
 
 When Praxrr composes a database, it resolves dependencies, downloads the required PCD versions, and
-replays their [OSQL operations](structure.md#2-operational-sql-osql) in
-[layer order](structure.md#4-layers) before the dependent PCD's own operations.
+replays their [OSQL operations](/schema/structure/#2-operational-sql-osql) in
+[layer order](/schema/structure/#4-layers) before the dependent PCD's own operations.
 
 **Edge cases and guidance:**
 
@@ -446,7 +446,7 @@ the current major version, which aligns with the PCD versioning guarantees descr
 > **Note:** Dependency resolution is planned for Praxrr 2.1+. At current ecosystem scale, PCDs
 > declare their schema dependency for forward compatibility, and Praxrr validates the declared range
 > against the schema version available at build time. See
-> [Structure - Dependencies](structure.md#9-dependencies) for background.
+> [Structure - Dependencies](/schema/structure/#9-dependencies) for background.
 
 ---
 
@@ -918,7 +918,7 @@ graph TD
 > **Note:** Full dependency resolution with multi-PCD trees is planned for Praxrr 2.1+. The current
 > implementation validates the declared schema range against the available schema version at build
 > time. The resolution rules above describe the target behavior for the full resolver. See
-> [Structure - Dependencies](structure.md#9-dependencies) for details.
+> [Structure - Dependencies](/schema/structure/#9-dependencies) for details.
 
 ---
 
@@ -974,7 +974,7 @@ be resolvable as a dependency -- a dependent PCD that is excluded from an arr ty
 the requirement to resolve it.
 
 This mechanism is important for PCDs that contain arr-specific operations such as
-[quality definitions, naming conventions, or media settings](structure.md#6-schema-architecture),
+[quality definitions, naming conventions, or media settings](/schema/structure/#6-schema-architecture),
 which are defined in separate tables per arr type.
 
 ---
@@ -1034,7 +1034,7 @@ Key interactions between the manifest and OSQL replay:
 2. **Layer ordering derives from the dependency graph.** The schema PCD always runs first (Layer 1).
    Dependencies run in topologically sorted order (Layer 2). The base PCD runs next (Layer 3). This
    ordering is entirely determined by the manifest's dependency declarations. See
-   [Structure - Layers](structure.md#4-layers) for the full layer model.
+   [Structure - Layers](/schema/structure/#4-layers) for the full layer model.
 
 3. **`praxrr.minimum_version` gates replay.** If the Praxrr engine is too old for a PCD, replay
    never starts. This prevents the engine from encountering OSQL constructs or table structures it
@@ -1191,12 +1191,12 @@ dedicated release commit.
   and dependency resolution. Publishing new content under an old version causes stale cache hits.
 - Bumping major when minor would suffice. Unnecessary major bumps force all dependents to update
   their dependency ranges, creating churn across the ecosystem. See
-  [CONTRIBUTING.md](../CONTRIBUTING.md) for guidance on change impact analysis.
+  [CONTRIBUTING.md](https://github.com/yandy-r/praxrr-schema/blob/main/CONTRIBUTING.md) for guidance on change impact analysis.
 
 ### Handling Breaking Changes
 
 Breaking changes require a major version bump and careful coordination with downstream PCD authors.
-Because PCDs use [OSQL (append-only operations)](structure.md#2-operational-sql-osql), breaking
+Because PCDs use [OSQL (append-only operations)](/schema/structure/#2-operational-sql-osql), breaking
 changes cannot be silently absorbed -- they ripple through the dependency tree.
 
 **Checklist for breaking changes:**
@@ -1332,7 +1332,7 @@ the dependency tree and therefore has **no `dependencies` field**.
 > **Note:** The schema PCD omits `dependencies` because it is the foundational layer that all other
 > PCDs depend on. It defines the DDL (tables, constraints, indexes) and seed data that every PCD
 > builds upon. There is nothing below it in the dependency tree. For details on what the schema PCD
-> contains, see [Structure - Schema Architecture](structure.md#6-schema-architecture).
+> contains, see [Structure - Schema Architecture](/schema/structure/#6-schema-architecture).
 
 ---
 
@@ -1340,10 +1340,10 @@ the dependency tree and therefore has **no `dependencies` field**.
 
 | Document                                                  | Relevance to Manifests                                     |
 | --------------------------------------------------------- | ---------------------------------------------------------- |
-| [PCD Architecture](structure.md)                          | OSQL, CDD, Layers -- how manifests drive the build         |
-| [Layers](structure.md#4-layers)                           | Layer ordering that the manifest's dependencies define     |
-| [Dependencies](structure.md#9-dependencies)               | Future dependency resolution design and current status     |
-| [Schema Architecture](structure.md#6-schema-architecture) | Table groups that arr_types filtering interacts with       |
-| [Contributing](../CONTRIBUTING.md)                        | Change process, proposal requirements, commit conventions  |
-| [Changelog](../CHANGELOG.md)                              | Version history and schema evolution                       |
-| [Project README](../README.md)                            | Project overview, validation, CI, and repository structure |
+| [PCD Architecture](/schema/structure/)                          | OSQL, CDD, Layers -- how manifests drive the build         |
+| [Layers](/schema/structure/#4-layers)                           | Layer ordering that the manifest's dependencies define     |
+| [Dependencies](/schema/structure/#9-dependencies)               | Future dependency resolution design and current status     |
+| [Schema Architecture](/schema/structure/#6-schema-architecture) | Table groups that arr_types filtering interacts with       |
+| [Contributing](https://github.com/yandy-r/praxrr-schema/blob/main/CONTRIBUTING.md)                        | Change process, proposal requirements, commit conventions  |
+| [Changelog](https://github.com/yandy-r/praxrr-schema/blob/main/CHANGELOG.md)                              | Version history and schema evolution                       |
+| [Project README](https://github.com/yandy-r/praxrr-schema/blob/main/README.md)                            | Project overview, validation, CI, and repository structure |

@@ -229,6 +229,6 @@ Avoid blind force-syncing over manual Arr edits you intend to keep.
 
 ## Next steps
 
-- [Quality Profiles](./quality-profiles/) — profile structure and scoring
-- [Custom Formats](./custom-formats/) — format entities synced with profiles
-- [Troubleshooting](./troubleshooting/) — sync error messages
+- [Quality Profiles](/guides/quality-profiles/) — profile structure and scoring
+- [Custom Formats](/guides/custom-formats/) — format entities synced with profiles
+- [Troubleshooting](/guides/troubleshooting/) — sync error messages
