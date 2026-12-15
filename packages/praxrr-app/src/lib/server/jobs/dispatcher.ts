@@ -5,8 +5,10 @@ import { buildSafeJobEvidence, classifyJobFailure } from './evidence.ts';
 import { jobQueueRegistry } from './queueRegistry.ts';
 import type { JobHandlerResult, JobQueueRecord, JobStatus } from './queueTypes.ts';
 import { logger } from '#logger/logger.ts';
+import { runWithRequestId } from '#logger/requestContext.ts';
 import { runOutsideUserOpAction, withNewUserOpAction } from '#pcd/ops/actionContext.ts';
 import { publishJobFinished, publishJobRunning } from '#lib/server/events/publish.ts';
+import { takeJobRequestId } from './requestOrigin.ts';
 import './handlers/index.ts';
 
 /**
@@ -97,12 +99,14 @@ class JobDispatcher {
       clearTimeout(this.timerId);
     }
 
-    // Timers inherit the async context of whoever armed them (e.g. a POST handler's undo action);
-    // exit it so background jobs never write under a stale request action.
+    // Timers inherit the async context of whoever armed them (e.g. a POST handler's undo action and
+    // request ID); exit it so background jobs never write or log under a stale request.
     this.timerId = setTimeout(() => {
-      runOutsideUserOpAction(() => {
-        void this.runDueJobs().catch((error) => this.logError('Job dispatcher drain failed unexpectedly', { error }));
-      });
+      runWithRequestId(undefined, () =>
+        runOutsideUserOpAction(() => {
+          void this.runDueJobs().catch((error) => this.logError('Job dispatcher drain failed unexpectedly', { error }));
+        })
+      );
     }, delay) as unknown as number;
   }
 
@@ -132,25 +136,8 @@ class JobDispatcher {
           break;
         }
         if (!job) break;
-        try {
-          publishJobRunning(job);
-          await this.executeJob(job);
-        } catch (error) {
-          await this.logError('Job execution failed unexpectedly', {
-            jobId: job.id,
-            jobType: job.jobType,
-            error,
-          });
-          try {
-            jobQueueQueries.markFinished(job.id, 'failed');
-          } catch (error) {
-            await this.logError('Failed to mark the job as failed', {
-              jobId: job.id,
-              jobType: job.jobType,
-              error,
-            });
-          }
-        }
+        const claimed = job;
+        await runWithRequestId(takeJobRequestId(claimed.id), () => this.runClaimedJob(claimed));
       }
     } finally {
       this.running = false;
@@ -158,6 +145,29 @@ class JobDispatcher {
         this.armWakeAt(Date.now() + DISPATCHER_RETRY_DELAY_MS);
       } else {
         this.scheduleNextWake();
+      }
+    }
+  }
+
+  /** Run one claimed job; a failure outside its handler is logged and marks it failed. Never throws. */
+  private async runClaimedJob(job: JobQueueRecord): Promise<void> {
+    try {
+      publishJobRunning(job);
+      await this.executeJob(job);
+    } catch (error) {
+      await this.logError('Job execution failed unexpectedly', {
+        jobId: job.id,
+        jobType: job.jobType,
+        error,
+      });
+      try {
+        jobQueueQueries.markFinished(job.id, 'failed');
+      } catch (error) {
+        await this.logError('Failed to mark the job as failed', {
+          jobId: job.id,
+          jobType: job.jobType,
+          error,
+        });
       }
     }
   }

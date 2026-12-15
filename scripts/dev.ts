@@ -9,10 +9,12 @@ function getPlatform(): string {
   return `${os}/${arch}`;
 }
 
+// Same rule as the app logger: no colors with a non-empty NO_COLOR or when stdout is not a terminal.
+const useColor = !Deno.env.get('NO_COLOR') && Deno.stdout.isTerminal();
 const colors = {
-  parser: '\x1b[33m', // yellow
-  server: '\x1b[34m', // blue
-  reset: '\x1b[0m',
+  parser: useColor ? '\x1b[33m' : '', // yellow
+  server: useColor ? '\x1b[34m' : '', // blue
+  reset: useColor ? '\x1b[0m' : '',
 };
 const APP_BASE_PATH = `${Deno.cwd()}/dist/dev`;
 

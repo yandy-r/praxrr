@@ -5,7 +5,9 @@
 // adapter-node's documented environment variables, then starts adapter-node's own server
 // (./index.js) unchanged. Any variable an operator sets explicitly still wins, except the two
 // client-address overrides below.
+import { randomUUID } from 'node:crypto';
 import process from 'node:process';
+import { format, stripVTControlCharacters } from 'node:util';
 
 const env = process.env;
 
@@ -43,7 +45,36 @@ if (useSocketProtocol) {
   env.PROTOCOL_HEADER = SOCKET_PROTOCOL_HEADER;
 }
 
+// With LOG_FORMAT=json every stdout line must be JSON. The app logger already writes JSON; this wraps
+// what dependencies print as plain text (adapter-node's "Listening on ...", the SQLite driver's
+// first-run download). Same fields as src/lib/server/utils/logger/consoleFormat.ts.
+if (env.LOG_FORMAT?.trim().toLowerCase() === 'json') {
+  const write = console.log;
+  const writeJson = (...args) => {
+    if (args.length === 1 && typeof args[0] === 'string' && args[0].startsWith('{"timestamp":')) {
+      return write(args[0]);
+    }
+    const message = stripVTControlCharacters(format(...args)).trim();
+    if (!message) return;
+    const timestamp = new Date().toISOString();
+    write(JSON.stringify({ timestamp, level: 'INFO', message, source: 'Console', requestId: null }));
+  };
+  // The console methods that write to stdout; warn and error go to stderr.
+  console.log = console.info = console.debug = writeJson;
+}
+
 const { server } = await import('./index.js');
+
+// Set X-Request-Id on the socket response so replies built outside the app's hooks (redirects, 304s,
+// static files) carry it too. The hook reads the same ID from the request header. Keep the pattern in
+// sync with src/lib/server/utils/logger/requestContext.ts.
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+server.prependListener('request', (req, res) => {
+  const incoming = req.headers['x-request-id'];
+  const requestId = typeof incoming === 'string' && REQUEST_ID_PATTERN.test(incoming) ? incoming : randomUUID();
+  req.headers['x-request-id'] = requestId;
+  res.setHeader('X-Request-Id', requestId);
+});
 
 if (useSocketProtocol) {
   server.prependListener('request', (req) => {

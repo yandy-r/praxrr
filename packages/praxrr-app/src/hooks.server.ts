@@ -4,6 +4,7 @@ await import('#lib/server/utils/parser/spawn.ts');
 import type { Handle } from '@sveltejs/kit/hooks';
 import { redirect } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
+import { requestIdHandle } from '#http/requestIdHandle.ts';
 import { csrfGuard } from '#server/security/csrf.ts';
 import { config } from '#config';
 import { printBanner, getServerInfo, logContainerConfig } from '#logger/startup.ts';
@@ -374,7 +375,8 @@ const userActionHandle: Handle = ({ event, resolve }) =>
     : withUserOpAction(async () => resolve(event));
 
 /**
- * Request pipeline: CSRF origin gate runs first so cross-origin mutations are
- * rejected before auth or routing can apply them; auth handling is unchanged.
+ * Request pipeline: the request ID is assigned first so every later log line carries it. The CSRF
+ * origin gate runs next so cross-origin mutations are rejected before auth or routing can apply
+ * them; auth handling is unchanged.
  */
-export const handle = sequence(csrfGuard, authHandle, userActionHandle);
+export const handle = sequence(requestIdHandle, csrfGuard, authHandle, userActionHandle);
