@@ -2,7 +2,7 @@
  * Arr Client Types: shared across Arr apps
  */
 
-export type ArrType = 'radarr' | 'sonarr' | 'lidarr' | 'chaptarr';
+export type ArrType = 'radarr' | 'sonarr' | 'lidarr';
 
 /**
  * Custom format reference (minimal, as returned in movie file)

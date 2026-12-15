@@ -3,7 +3,6 @@ import type { BaseArrClient, ArrClientOptions } from './base.ts';
 import { RadarrClient } from './clients/radarr.ts';
 import { SonarrClient } from './clients/sonarr.ts';
 import { LidarrClient } from './clients/lidarr.ts';
-import { ChaptarrClient } from './clients/chaptarr.ts';
 
 type ArrClientConstructor = new (url: string, apiKey: string, options?: ArrClientOptions) => BaseArrClient;
 
@@ -11,12 +10,11 @@ const arrClientConstructors: Record<ArrType, ArrClientConstructor> = {
   radarr: RadarrClient,
   sonarr: SonarrClient,
   lidarr: LidarrClient,
-  chaptarr: ChaptarrClient,
 };
 
 /**
  * Factory function to create an arr client instance
- * @param type - The arr application type (radarr, sonarr, lidarr, chaptarr)
+ * @param type - The arr application type (radarr, sonarr, lidarr)
  * @param url - Base URL of the arr instance
  * @param apiKey - API key for authentication
  * @param options - Optional client options (timeout, etc.)
