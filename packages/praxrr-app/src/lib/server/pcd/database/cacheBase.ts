@@ -142,8 +142,10 @@ export abstract class PCDCacheBase {
    * that created their profile. The creating op outlives renames, so it identifies a profile across
    * rebuilds. A row inserted for a profile that already has rows (a quality definitions entry), or
    * one re-inserted under a name the same op deleted (an update that rewrites its rows), keeps that
-   * profile's origin. Otherwise the op is the origin, unless it created several profiles: those
-   * cannot be told apart, so they get no origin.
+   * profile's origin. So does a single profile inserted by an op that removed a single profile
+   * entirely: an update that renames by rewriting its rows (quality definitions). Otherwise the op
+   * is the origin, unless it created several profiles: those cannot be told apart, so they get no
+   * origin.
    */
   protected recordProfileOrigins(opId: number | null): void {
     this.installOriginTriggers();
@@ -171,25 +173,30 @@ export abstract class PCDCacheBase {
       for (const { rid, name, kind } of tableEvents) {
         if (kind === 'insert') inserted.set(name, [...(inserted.get(name) ?? []), rid]);
       }
+      const removed = [...deletedOrigins].filter(
+        ([name]) => !inserted.has(name) && this.rowIdsOf(table, name).length === 0
+      );
+      const renamedFrom = inserted.size === 1 && removed.length === 1 ? removed[0][1] : undefined;
       for (const [name, rowIds] of inserted) {
         const newRowIds = new Set(rowIds);
-        const existing = (
-          this.db!.prepare(`SELECT rowid AS id FROM ${table} WHERE name = ? ORDER BY rowid`).all(name) as {
-            id: number | bigint;
-          }[]
-        )
-          .map((row) => Number(row.id))
-          .find((id) => !newRowIds.has(id));
+        const existing = this.rowIdsOf(table, name).find((id) => !newRowIds.has(id));
         const origin =
           existing !== undefined
             ? origins.get(existing)
-            : (deletedOrigins.get(name) ?? (opId !== null && inserted.size === 1 ? opId : undefined));
+            : (deletedOrigins.get(name) ?? renamedFrom ?? (opId !== null && inserted.size === 1 ? opId : undefined));
         for (const rowId of rowIds) {
           if (origin === undefined) origins.delete(rowId);
           else origins.set(rowId, origin);
         }
       }
     }
+  }
+
+  private rowIdsOf(table: SelectableProfileTable, name: string): number[] {
+    const rows = this.db!.prepare(`SELECT rowid AS id FROM ${table} WHERE name = ? ORDER BY rowid`).all(name) as {
+      id: number | bigint;
+    }[];
+    return rows.map((row) => Number(row.id));
   }
 
   /** Install the insert and delete triggers of every selectable table the schema has created by now. */

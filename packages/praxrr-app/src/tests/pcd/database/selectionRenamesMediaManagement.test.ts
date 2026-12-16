@@ -3,9 +3,12 @@
  * renames from an upstream pull must reach the Arr sync selections, per Arr app (YAN-3538).
  */
 
-import { assertEquals } from '@std/assert';
+import { assertEquals, assertExists } from '@std/assert';
 import { db } from '#db/db.ts';
 import { pcdManager } from '#pcd/index.ts';
+import { getCache } from '#pcd/database/registry.ts';
+import * as qualityDefinitions from '#pcd/entities/mediaManagement/quality-definitions/index.ts';
+import { withUserOpAction } from '#pcd/ops/actionContext.ts';
 import { migratedTest } from '../snapshots/rollbackTestHelpers.ts';
 import { type GitFixture, setUpGitFixture, writeEntity } from '../incoming/incomingTestHelpers.ts';
 
@@ -197,4 +200,32 @@ fixtureTest('pull: a removal or a changed replacement leaves the selection alone
 
   assertEquals(selected(RADARR_ID).naming, 'Movies');
   assertEquals(selectedMetadataProfile(), 'Albums');
+});
+
+fixtureTest('a quality definitions rename that rewrites its rows keeps the creating op', async (fixture) => {
+  const { databaseId } = fixture;
+  const before = getCache(databaseId);
+  assertExists(before);
+  const origin = before.getProfileOrigins('radarr_quality_definitions').get('Sizes');
+  assertEquals(typeof origin, 'number');
+  const current = await qualityDefinitions.getRadarrByName(before, 'Sizes');
+  assertExists(current);
+
+  // The update deletes the "Sizes" rows and inserts "Sizes v2" rows.
+  const result = await withUserOpAction(() =>
+    qualityDefinitions.updateRadarrQualityDefinitions({
+      databaseId,
+      cache: before,
+      layer: 'user',
+      current,
+      input: { name: 'Sizes v2', entries: current.entries },
+    })
+  );
+  assertEquals(result.success, true);
+
+  const after = getCache(databaseId);
+  assertExists(after);
+  const origins = after.getProfileOrigins('radarr_quality_definitions');
+  assertEquals(origins.has('Sizes'), false);
+  assertEquals(origins.get('Sizes v2'), origin);
 });
