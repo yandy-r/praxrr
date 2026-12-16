@@ -69,10 +69,10 @@ their records and audit history are retained rather than deleted.
 
 ### Revert from an edit page
 
-The edit pages of custom formats, quality profiles, regular expressions, delay profiles, and media
-management show **Revert to upstream** when the entity is locally modified. It does the same as
-**Revert all** for that entity, after the same confirmation, and then reloads the page with the
-upstream values. An entity renamed locally reopens under its upstream name. If the entity was created
+The edit pages of custom formats, quality profiles, regular expressions, delay profiles, media
+management, and Lidarr metadata profiles show **Revert to upstream** when the entity is locally
+modified. It does the same as **Revert all** for that entity, after the same confirmation, and then
+reloads the page with the upstream values. An entity renamed locally reopens under its upstream name. If the entity was created
 locally, or deleted and recreated locally, you return to the list instead. Save or discard unsaved
 changes first; the action is disabled until you do.
 
