@@ -85,7 +85,6 @@
     "screenshots": "deno run -A scripts/screenshots.ts",
     "stats": "bash scripts/stats.sh",
     "bundle:api": "deno run -A scripts/bundle-api.ts",
-    "publish:api": "deno task bundle:api && cd packages/praxrr-api && deno publish",
     "version": "deno run -A scripts/version.ts",
     "publish:app": "deno run -A scripts/version.ts --target=app --create-git-tags --publish",
     "publish:db": "deno run -A scripts/version.ts --target=db --create-git-tags --publish",
