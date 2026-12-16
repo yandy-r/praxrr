@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { logger } from '#logger/logger.ts';
 import type { PcdSnapshotDetail } from '#pcd/snapshots/types.ts';
 
 /**
@@ -29,12 +30,16 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 
     const body = (await response.json()) as { snapshots: PcdSnapshotDetail[]; total: number };
     return { databaseId, snapshots: body.snapshots, total: body.total, loadError: null };
-  } catch (error) {
+  } catch (err) {
+    await logger.error('Failed to load snapshots', {
+      source: 'databases/snapshots',
+      meta: { databaseId, error: err },
+    });
     return {
       databaseId,
       snapshots: [] as PcdSnapshotDetail[],
       total: 0,
-      loadError: error instanceof Error ? error.message : 'Failed to load snapshots',
+      loadError: 'Failed to load snapshots',
     };
   }
 };
