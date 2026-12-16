@@ -3,8 +3,11 @@
  *
  * Every path that rewrites a database's `pcd_ops` rows or swaps its registered cache (base-op import,
  * export, pull sync, operation writes, draft drops, bundle import, conflict override/align, override
- * revert, snapshot rollback, export batch repair, re-enable, compile) runs under this lock, so an
- * attempt that snapshots and restores the op table never captures or reverts another writer's rows.
+ * revert, snapshot rollback, export batch repair, re-enable, compile, unlink) runs under this lock, so
+ * an attempt that snapshots and restores the op table never captures or reverts another writer's rows,
+ * and an unlink never deletes a database out from under in-flight work. Pull and config-save folder
+ * writes (clone refresh, manifest, dependencies) also hold it, so a compile never reads a half-updated
+ * folder.
  *
  * Re-entrant: a nested call from the same async context (e.g. a write inside a bundle import, or a
  * compile's auto-override inside a write) passes straight through instead of deadlocking on itself.

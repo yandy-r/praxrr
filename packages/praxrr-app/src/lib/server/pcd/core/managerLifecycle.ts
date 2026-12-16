@@ -16,6 +16,7 @@ import { importBaseOps } from '../ops/importBaseOps.ts';
 import { cleanupJobsForDatabase } from '#lib/server/jobs/cleanup.ts';
 import { encryptDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
 import { PCDManagerBase } from './managerBase.ts';
+import { withDatabaseOverrideLock } from './databaseLock.ts';
 
 export abstract class PCDManagerLifecycle extends PCDManagerBase {
   /**
@@ -117,27 +118,34 @@ export abstract class PCDManagerLifecycle extends PCDManagerBase {
   }
 
   /**
-   * Unlink a PCD repository
+   * Unlink a PCD repository.
+   *
+   * Runs under the per-database writer lock, so it waits for an in-flight import, export, pull or
+   * compile to finish instead of deleting the database out from under it. Work that queued behind
+   * the unlink re-reads the instance once it gets the lock and finds it gone (compile refuses to
+   * register a cache for a deleted database).
    */
-  async unlink(id: number): Promise<void> {
-    const instance = databaseInstancesQueries.getById(id);
-    if (!instance) {
-      throw new Error(`Database instance ${id} not found`);
-    }
+  unlink(id: number): Promise<void> {
+    return withDatabaseOverrideLock(id, async () => {
+      const instance = databaseInstancesQueries.getById(id);
+      if (!instance) {
+        throw new Error(`Database instance ${id} not found`);
+      }
 
-    // Invalidate cache first
-    invalidate(id);
+      // Invalidate cache first
+      invalidate(id);
 
-    cleanupJobsForDatabase(id);
+      cleanupJobsForDatabase(id);
 
-    databaseInstancesQueries.delete(id);
+      databaseInstancesQueries.delete(id);
 
-    // Then cleanup filesystem
-    try {
-      await Deno.remove(instance.local_path, { recursive: true });
-    } catch (error) {
-      // Log but don't throw - database entry is already deleted
-      console.error(`Failed to remove PCD directory ${instance.local_path}:`, error);
-    }
+      // Then cleanup filesystem
+      try {
+        await Deno.remove(instance.local_path, { recursive: true });
+      } catch (error) {
+        // Log but don't throw - database entry is already deleted
+        console.error(`Failed to remove PCD directory ${instance.local_path}:`, error);
+      }
+    });
   }
 }
