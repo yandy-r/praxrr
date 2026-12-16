@@ -1,5 +1,5 @@
 /**
- * YAN-1634: every in-scope edit page passes its local override to the entity actions and remounts its
+ * YAN-1634, YAN-3554: every in-scope edit page passes its local override to the entity actions and remounts its
  * form after a revert, because forms only read their data on mount.
  */
 import { assertMatch, assertStringIncludes } from '@std/assert';
@@ -25,6 +25,7 @@ const PAGES: Array<[string, string, string, string]> = [
     'target.arrType',
     '<QualityDefinitionsForm',
   ],
+  ['metadata-profiles/[databaseId]/[name]/+page', 'lidarrMetadataProfile', "'lidarr'", '<MetadataProfileForm'],
 ];
 
 for (const [path, entityType, arrType, content] of PAGES) {
