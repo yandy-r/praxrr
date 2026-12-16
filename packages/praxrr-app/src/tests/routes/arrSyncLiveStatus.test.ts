@@ -11,6 +11,9 @@ import { jobQueueQueries } from '#db/queries/jobQueue.ts';
 import { canaryRolloutQueries } from '#db/queries/canaryRollouts.ts';
 import { driftRemediationPolicyQueries } from '#db/queries/driftRemediationPolicy.ts';
 import { jobDispatcher } from '#jobs/dispatcher.ts';
+import { getSection } from '#lib/server/sync/registry.ts';
+import '#lib/server/sync/qualityProfiles/handler.ts';
+import '#lib/server/sync/delayProfiles/handler.ts';
 import type { ArrSyncSection, JobType } from '#jobs/queueTypes.ts';
 import { load } from '../../routes/arr/[id]/sync/+page.server.ts';
 
@@ -109,6 +112,38 @@ migratedTest('arr sync load: running aggregate arr.sync job covers its payload s
   assertEquals(status.delayProfiles, 'in_progress');
   // Not covered by any active job: stale pending collapses to idle.
   assertEquals(status.qualityProfiles, 'idle');
+});
+
+migratedTest('arr sync load: running multi-section arr.sync reports only the current section as syncing', async () => {
+  const instanceId = createInstance();
+  markSectionsPending(instanceId);
+  const jobId = enqueue('arr.sync', instanceId, { sections: ['qualityProfiles', 'delayProfiles'] });
+  jobQueueQueries.setStatus(jobId, 'running');
+
+  // Before the handler claims a section, the first section in run order is the current one.
+  let status = await loadSectionStatus(instanceId);
+  assertEquals(status.qualityProfiles, 'in_progress');
+  assertEquals(status.delayProfiles, 'pending');
+
+  // The handler claims delayProfiles after qualityProfiles finished (sync.section events).
+  getSection('qualityProfiles').completeSync(instanceId);
+  assertEquals(getSection('delayProfiles').claimSync(instanceId), true);
+  status = await loadSectionStatus(instanceId);
+  assertEquals(status.qualityProfiles, 'idle');
+  assertEquals(status.delayProfiles, 'in_progress');
+});
+
+migratedTest('arr sync load: a claimed later section keeps earlier pending sections queued', async () => {
+  const instanceId = createInstance();
+  markSectionsPending(instanceId);
+  const jobId = enqueue('arr.sync', instanceId, { sections: ['qualityProfiles', 'delayProfiles'] });
+  jobQueueQueries.setStatus(jobId, 'running');
+  // qualityProfiles was skipped (left pending) and the handler moved on to delayProfiles.
+  assertEquals(getSection('delayProfiles').claimSync(instanceId), true);
+
+  const status = await loadSectionStatus(instanceId);
+  assertEquals(status.qualityProfiles, 'pending');
+  assertEquals(status.delayProfiles, 'in_progress');
 });
 
 migratedTest('arr sync load: queued job keeps the section pending', async () => {

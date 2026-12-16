@@ -1,6 +1,6 @@
 /**
- * Live refresh for the Arr Sync page: re-runs the page load when job or sync-history events arrive
- * for this instance, and normalizes the per-section sync status returned by the load.
+ * Live refresh for the Arr Sync page: re-runs the page load when job, per-section sync progress or
+ * sync-history events arrive for this instance, and normalizes the per-section sync status returned by the load.
  */
 import { browser } from '$app/env';
 import { createInstanceFollower, type InstanceFollower } from '#lib/client/events/instanceFollower.ts';
@@ -23,13 +23,13 @@ function isInstanceSyncEvent(e: LiveEvent, instanceId: number): boolean {
     if (!SYNC_FAMILY_JOB_TYPES.includes(e.jobType)) return false;
     return e.jobType === 'trashguide.sync' || e.instanceId === instanceId;
   }
-  return e.type === 'sync.recorded' && e.instanceId === instanceId;
+  return (e.type === 'sync.recorded' || e.type === 'sync.section') && e.instanceId === instanceId;
 }
 
 export function subscribeInstanceSync(instanceId: number): () => void {
   return subscribeLive({
     key: LIVE_DEPENDENCY_KEYS.sync,
-    types: ['job.queued', 'job.running', 'job.finished', 'sync.recorded'],
+    types: ['job.queued', 'job.running', 'job.finished', 'sync.section', 'sync.recorded'],
     filter: (e) => isInstanceSyncEvent(e, instanceId),
   });
 }

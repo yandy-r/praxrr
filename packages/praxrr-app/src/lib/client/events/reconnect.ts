@@ -81,6 +81,9 @@ export function parseLiveEvent(raw: string): LiveEvent | null {
     }
   }
   if (type === 'sync.recorded' && typeof value.syncHistoryId !== 'number') return null;
+  if (type === 'sync.section' && (typeof value.instanceId !== 'number' || typeof value.section !== 'string')) {
+    return null;
+  }
 
   return value as unknown as LiveEvent;
 }

@@ -14,6 +14,7 @@ import {
   type LiveResyncEvent,
   type LiveSessionExpiredEvent,
   type LiveSyncRecordedEvent,
+  type LiveSyncSectionEvent,
 } from '#shared/events/types.ts';
 
 type Schemas = components['schemas'];
@@ -26,6 +27,7 @@ const _jobQueued: Same<LiveJobQueuedEvent, Schemas['LiveJobQueuedEvent']> = true
 const _jobRunning: Same<LiveJobRunningEvent, Schemas['LiveJobRunningEvent']> = true;
 const _jobFinished: Same<LiveJobFinishedEvent, Schemas['LiveJobFinishedEvent']> = true;
 const _syncRecorded: Same<LiveSyncRecordedEvent, Schemas['LiveSyncRecordedEvent']> = true;
+const _syncSection: Same<LiveSyncSectionEvent, Schemas['LiveSyncSectionEvent']> = true;
 const _canaryUpdated: Same<LiveCanaryUpdatedEvent, Schemas['LiveCanaryUpdatedEvent']> = true;
 const _driftUpdated: Same<LiveDriftUpdatedEvent, Schemas['LiveDriftUpdatedEvent']> = true;
 const _sessionExpired: Same<LiveSessionExpiredEvent, Schemas['LiveSessionExpiredEvent']> = true;

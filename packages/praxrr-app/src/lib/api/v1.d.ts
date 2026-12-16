@@ -154,8 +154,9 @@ export interface paths {
      *
      *     Framing: the stream opens with `retry: 5000`, then emits `data: <LiveEvent JSON>` frames (see
      *     `#/components/schemas/LiveEvent`). The first frame is always `hello`. Domain events
-     *     (`job.*`, `sync.recorded`, `canary.updated`, `drift.updated`) carry `id: <bootId>-<seq>`;
-     *     `hello`, `resync` and `session.expired` carry no id. A `: ping` comment is sent every 20 s.
+     *     (`job.*`, `sync.recorded`, `sync.section`, `canary.updated`, `drift.updated`) carry
+     *     `id: <bootId>-<seq>`; `hello`, `resync` and `session.expired` carry no id. A `: ping`
+     *     comment is sent every 20 s.
      *
      *     Replay: send the last received id in the `Last-Event-ID` header (set automatically by
      *     `EventSource` on reconnect) or the `lastEventId` query parameter. Missed domain events are
@@ -4349,6 +4350,23 @@ export interface components {
       /** Format: date-time */
       finishedAt: string;
     };
+    /**
+     * @description One section of a queued Arr sync job (`arr.sync`, `arr.sync.*`) changed state: `in_progress`
+     *     when the section is claimed, then `success` or `failed` when it finishes. Skipped sections
+     *     publish nothing. The terminal event is published before the owning `sync.recorded`.
+     */
+    LiveSyncSectionEvent: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'sync.section';
+      instanceId: number;
+      section: components['schemas']['SyncPreviewSection'];
+      status: components['schemas']['LiveSyncSectionStatus'];
+    };
+    /** @enum {string} */
+    LiveSyncSectionStatus: 'in_progress' | 'success' | 'failed';
     /** @description A canary rollout changed state or progressed. */
     LiveCanaryUpdatedEvent: {
       /**
@@ -4405,6 +4423,7 @@ export interface components {
       | components['schemas']['LiveJobRunningEvent']
       | components['schemas']['LiveJobFinishedEvent']
       | components['schemas']['LiveSyncRecordedEvent']
+      | components['schemas']['LiveSyncSectionEvent']
       | components['schemas']['LiveCanaryUpdatedEvent']
       | components['schemas']['LiveDriftUpdatedEvent']
       | components['schemas']['LiveSessionExpiredEvent'];
