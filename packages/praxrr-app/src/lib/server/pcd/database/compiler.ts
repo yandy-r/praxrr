@@ -161,6 +161,11 @@ async function compileAndSwap(pcdPath: string, databaseInstanceId: number): Prom
       `compile() cannot run inside a scoped import cache for database ${databaseInstanceId}; run the final compile after withScopedCache exits`
     );
   }
+  // Re-read under the lock: an unlink this compile queued behind has deleted the database, and
+  // registering a cache for it would leave an orphan cache for an id that no longer exists.
+  if (!databaseInstancesQueries.getById(databaseInstanceId)) {
+    throw new Error(`Database instance ${databaseInstanceId} no longer exists; skipping compile`);
+  }
   // Build the new cache first so we don't leave a window with no usable cache.
   const existing = getRegisteredCache(databaseInstanceId);
   let cache: PCDCache;

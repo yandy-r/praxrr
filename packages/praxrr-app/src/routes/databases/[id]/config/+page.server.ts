@@ -68,39 +68,46 @@ export const actions: Actions = {
     try {
       const manifest = JSON.parse(manifestJson);
       validateManifest(manifest);
-      await writeManifest(database.local_path, manifest);
-      await writeReadme(database.local_path, readme);
+      // Write the manifest, README and dependencies under the per-database writer lock, so a
+      // compile, import or unlink on this database cannot run against a half-updated folder.
+      const failure = await withDatabaseOverrideLock(id, async () => {
+        // Re-read inside the lock: the writer this queued behind may have unlinked or disabled it.
+        const current = databaseInstancesQueries.getById(id);
+        if (!current) return fail(404, { error: 'Database not found' });
 
-      try {
-        const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(id);
-        await syncDependencies(database.local_path, personalAccessToken);
-      } catch (error) {
-        const knownError = repositoryErrorMessage(error);
-        if (knownError) {
-          await logger.warn('Dependency sync rejected', { source: 'databases/[id]/config', meta: { id, error } });
-          return fail(400, { error: `Failed to sync dependencies: ${knownError}` });
-        }
-        return internalActionFailure(error, {
-          message: 'Failed to sync dependencies. Check the server logs for details.',
-          source: 'databases/[id]/config',
-          meta: { id },
-        });
-      }
+        await writeManifest(current.local_path, manifest);
+        await writeReadme(current.local_path, readme);
 
-      if (database.enabled) {
         try {
-          await withDatabaseOverrideLock(id, async () => {
-            // Re-read inside the lock: the writer this queued behind may have disabled the database.
-            if (databaseInstancesQueries.getById(id)?.enabled) await compile(database.local_path, id);
-          });
+          const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(id);
+          await syncDependencies(current.local_path, personalAccessToken);
         } catch (error) {
+          const knownError = repositoryErrorMessage(error);
+          if (knownError) {
+            await logger.warn('Dependency sync rejected', { source: 'databases/[id]/config', meta: { id, error } });
+            return fail(400, { error: `Failed to sync dependencies: ${knownError}` });
+          }
           return internalActionFailure(error, {
-            message: 'Failed to rebuild cache. Check the server logs for details.',
+            message: 'Failed to sync dependencies. Check the server logs for details.',
             source: 'databases/[id]/config',
             meta: { id },
           });
         }
-      }
+
+        if (current.enabled) {
+          try {
+            await compile(current.local_path, id);
+          } catch (error) {
+            return internalActionFailure(error, {
+              message: 'Failed to rebuild cache. Check the server logs for details.',
+              source: 'databases/[id]/config',
+              meta: { id },
+            });
+          }
+        }
+        return null;
+      });
+      if (failure) return failure;
 
       return { success: true };
     } catch (err) {

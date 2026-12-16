@@ -50,12 +50,16 @@ export abstract class PCDManagerSync extends PCDManagerLifecycle {
           targetInstanceIds: null,
         });
 
-        await refreshLocalRepositoryClone(instance.repository_url, instance.local_path);
+        // Refresh the clone and dependencies under the writer lock, so a compile, import or unlink
+        // on this database never sees a half-updated folder.
+        const applied = await this.withLiveDatabaseLock(id, async () => {
+          await refreshLocalRepositoryClone(instance.repository_url, instance.local_path);
 
-        const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(instance.id);
-        await syncDependencies(instance.local_path, personalAccessToken);
+          const personalAccessToken = await getDecryptedDatabasePersonalAccessToken(instance.id);
+          await syncDependencies(instance.local_path, personalAccessToken);
 
-        const applied = await this.applyPulledChanges(id, 'Failed to import base ops after local-path sync');
+          return await this.applyPulledChanges(id, 'Failed to import base ops after local-path sync');
+        });
         if (!applied.applied) {
           return { success: false, commitsBehind: 0, error: applied.error };
         }
@@ -92,26 +96,30 @@ export abstract class PCDManagerSync extends PCDManagerLifecycle {
         };
       }
 
-      if (updateInfo.hasUpdates) {
-        // Pre-pull snapshot for remote sources (best-effort, non-blocking)
-        await snapshotService.createAutoSnapshot({
-          databaseId: id,
-          trigger: 'pull',
-          targetInstanceIds: null,
-        });
+      // Pull, sync dependencies, import and recompile under the writer lock, so a compile, import or
+      // unlink on this database never sees a half-updated folder.
+      const applied = await this.withLiveDatabaseLock(id, async () => {
+        if (updateInfo.hasUpdates) {
+          // Pre-pull snapshot for remote sources (best-effort, non-blocking)
+          await snapshotService.createAutoSnapshot({
+            databaseId: id,
+            trigger: 'pull',
+            targetInstanceIds: null,
+          });
 
-        // Cleared only once every post-pull step below has completed.
-        await markPostPullPending(instance.local_path);
+          // Cleared only once every post-pull step below has completed.
+          await markPostPullPending(instance.local_path);
 
-        // Pull updates
-        await pull(instance.local_path, { personalAccessToken });
-      }
+          // Pull updates
+          await pull(instance.local_path, { personalAccessToken });
+        }
 
-      // Sync dependencies (schema, etc.) if versions changed
-      await syncDependencies(instance.local_path, personalAccessToken);
+        // Sync dependencies (schema, etc.) if versions changed
+        await syncDependencies(instance.local_path, personalAccessToken);
 
-      // Import, seed, mark synced and recompile; leaves the post-pull marker in place on failure.
-      const applied = await this.applyPulledChanges(id, 'Failed to import base ops after sync');
+        // Import, seed, mark synced and recompile; leaves the post-pull marker in place on failure.
+        return await this.applyPulledChanges(id, 'Failed to import base ops after sync');
+      });
       if (!applied.applied) {
         return { success: false, commitsBehind: updateInfo.commitsBehind, error: applied.error };
       }
@@ -134,6 +142,20 @@ export abstract class PCDManagerSync extends PCDManagerLifecycle {
         ...(isPcdValidationError(error) ? { validationFailure: true } : {}),
       };
     }
+  }
+
+  /**
+   * Run `fn` under the per-database writer lock, but only if the database still exists and is
+   * enabled once the lock is held: an unlink or disable this sync queued behind skips the work
+   * instead of writing into a removed or disabled database's folder.
+   */
+  private withLiveDatabaseLock(id: number, fn: () => Promise<ApplyPulledResult>): Promise<ApplyPulledResult> {
+    return withDatabaseOverrideLock(id, async (): Promise<ApplyPulledResult> => {
+      if (!databaseInstancesQueries.getById(id)?.enabled) {
+        return { applied: false, error: DISABLED_SYNC_ERROR };
+      }
+      return await fn();
+    });
   }
 
   /**
