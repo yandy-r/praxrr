@@ -1113,7 +1113,8 @@ curl -sS -H 'X-Api-Key: <token>' http://localhost:5173/api/v1/pcd | jq
 
 ### `GET /pcd/{databaseId}/changes`
 
-Requires a session or a token with `read` scope. Returns the clone's
+Requires a session or a token with `admin` scope, because it starts a remote
+Git fetch with the stored repository credential. Returns the clone's
 working-tree `status`, `incomingChanges` from upstream, `branches`, and
 `repoInfo` from the Git host. `draftChanges` lists draft ops and modified or
 untracked files (excluding `deps/` and `ops/`) only when a personal access token
@@ -1129,7 +1130,8 @@ Errors: `400` invalid `databaseId`, `404` unknown database.
 
 ### `GET /pcd/{databaseId}/commits`
 
-Requires a session or a token with `read` scope. Returns up to `limit` recent
+Requires a session or a token with `admin` scope, because it starts a remote
+Git fetch with the stored repository credential. Returns up to `limit` recent
 commits (default 50, capped at 200), with `branch`, `repositoryUrl`,
 `gitUnavailable`, and `fetchError` as for `changes`. When the local branch is
 behind and has no unpushed commits, the remote branch is listed.

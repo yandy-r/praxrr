@@ -1121,6 +1121,7 @@ export interface paths {
      *     metadata. Pending draft changes (draft ops plus modified and untracked working-tree files,
      *     excluding `deps/` and `ops/`) are included only when a personal access token is stored.
      *     Fetches the remote-tracking ref; never changes pcd_ops or the clone's HEAD or working tree.
+     *     Because it starts a remote fetch with the stored credential, API tokens need the `admin` scope.
      *
      *     A local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`
      *     and empty Git fields, never 500. A failed remote fetch is reported in `fetchError`, and incoming
@@ -1146,7 +1147,8 @@ export interface paths {
      * List recent commits of a PCD database
      * @description Returns recent commits of the database clone, newest first. Fetches the remote-tracking ref
      *     first; when the local branch is behind and has no unpushed commits, lists the remote branch.
-     *     Never changes pcd_ops or the clone's HEAD or working tree.
+     *     Never changes pcd_ops or the clone's HEAD or working tree. Because it starts a remote fetch with
+     *     the stored credential, API tokens need the `admin` scope.
      *
      *     A local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`
      *     and no commits, never 500. A failed remote fetch is reported in `fetchError`, and commits then
@@ -10325,7 +10327,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
-      /** @description The API token lacks the `read` scope. */
+      /** @description The API token lacks the `admin` scope (these routes start a remote Git fetch). */
       403: {
         headers: {
           [name: string]: unknown;
@@ -10396,7 +10398,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
-      /** @description The API token lacks the `read` scope. */
+      /** @description The API token lacks the `admin` scope (these routes start a remote Git fetch). */
       403: {
         headers: {
           [name: string]: unknown;

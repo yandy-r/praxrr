@@ -1,5 +1,6 @@
 PcdDatabaseSummary:
   type: object
+  additionalProperties: false
   description: A linked PCD database. Credentials, the local clone path, and Git identity are never returned.
   required:
     - id
@@ -39,6 +40,7 @@ PcdDatabaseSummary:
 
 PcdDatabaseListResponse:
   type: object
+  additionalProperties: false
   required:
     - databases
   properties:
@@ -50,6 +52,7 @@ PcdDatabaseListResponse:
 
 PcdGitFetchFailure:
   type: object
+  additionalProperties: false
   description: |
     A failed remote fetch. `message` is fixed copy chosen by `kind`; it never contains Git output
     or credentials.
@@ -68,6 +71,7 @@ PcdGitFetchFailure:
 
 PcdGitStatus:
   type: object
+  additionalProperties: false
   description: Working-tree status of the database clone. Empty for a non-Git source.
   required:
     - branch
@@ -109,6 +113,7 @@ PcdGitStatus:
 
 PcdIncomingChanges:
   type: object
+  additionalProperties: false
   required:
     - hasUpdates
     - commitsBehind
@@ -126,6 +131,7 @@ PcdIncomingChanges:
 
 PcdRepoInfo:
   type: object
+  additionalProperties: false
   description: Repository metadata from the Git host
   required:
     - owner
@@ -164,6 +170,7 @@ PcdRepoInfo:
 
 PcdDraftOp:
   type: object
+  additionalProperties: false
   required:
     - id
     - operation
@@ -199,6 +206,7 @@ PcdDraftOperation:
 
 PcdDraftChangeSection:
   type: object
+  additionalProperties: false
   description: A display section of field-level differences. Row shapes vary by `kind`.
   required:
     - id
@@ -235,6 +243,7 @@ PcdDraftChangeSection:
 
 PcdDraftChange:
   type: object
+  additionalProperties: false
   description: |
     One pending change: draft ops grouped by entity, or a modified/untracked working-tree file
     (entity `file`).
@@ -278,6 +287,7 @@ PcdDraftChange:
       description: Other changes this one depends on
       items:
         type: object
+        additionalProperties: false
         required:
           - key
           - entity
@@ -296,6 +306,7 @@ PcdDraftChange:
 
 PcdChangesResponse:
   type: object
+  additionalProperties: false
   required:
     - status
     - untrackedTotal
@@ -345,6 +356,7 @@ PcdChangesResponse:
 
 PcdCommitsResponse:
   type: object
+  additionalProperties: false
   required:
     - commits
     - branch

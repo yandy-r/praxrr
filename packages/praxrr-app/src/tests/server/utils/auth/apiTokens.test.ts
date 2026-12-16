@@ -292,8 +292,10 @@ Deno.test('requiredScopeFor maps routes to scopes and fails closed', () => {
     ['POST', '/api/v1/unknown', 'admin'],
     ['POST', '/api/v1/pcd/1/commit-message', 'admin'],
     ['GET', '/api/v1/pcd', 'read'],
-    ['GET', '/api/v1/pcd/1/changes', 'read'],
-    ['GET', '/api/v1/pcd/1/commits', 'read'],
+    ['GET', '/api/v1/pcd/1/changes', 'admin'],
+    ['HEAD', '/api/v1/pcd/1/commits', 'admin'],
+    ['GET', '/api/v1/pcd/1/commits/', 'admin'],
+    ['GET', '/api/v1/pcd/1/commits/extra', 'read'],
   ];
   for (const [method, path, scope] of cases) {
     assertEquals(requiredScopeFor(method, path), scope, `${method} ${path}`);

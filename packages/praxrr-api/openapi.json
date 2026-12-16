@@ -3470,7 +3470,7 @@
       "get": {
         "operationId": "getPcdDatabaseChanges",
         "summary": "Get local and incoming changes for a PCD database",
-        "description": "Reads the clone's working-tree status, incoming upstream commits, branches, and repository\nmetadata. Pending draft changes (draft ops plus modified and untracked working-tree files,\nexcluding `deps/` and `ops/`) are included only when a personal access token is stored.\nFetches the remote-tracking ref; never changes pcd_ops or the clone's HEAD or working tree.\n\nA local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`\nand empty Git fields, never 500. A failed remote fetch is reported in `fetchError`, and incoming\nchanges fall back to the last fetched ref.\n",
+        "description": "Reads the clone's working-tree status, incoming upstream commits, branches, and repository\nmetadata. Pending draft changes (draft ops plus modified and untracked working-tree files,\nexcluding `deps/` and `ops/`) are included only when a personal access token is stored.\nFetches the remote-tracking ref; never changes pcd_ops or the clone's HEAD or working tree.\nBecause it starts a remote fetch with the stored credential, API tokens need the `admin` scope.\n\nA local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`\nand empty Git fields, never 500. A failed remote fetch is reported in `fetchError`, and incoming\nchanges fall back to the last fetched ref.\n",
         "tags": ["PCD Databases"],
         "parameters": [
           {
@@ -3516,7 +3516,7 @@
             }
           },
           "403": {
-            "description": "The API token lacks the `read` scope.",
+            "description": "The API token lacks the `admin` scope (these routes start a remote Git fetch).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3552,7 +3552,7 @@
       "get": {
         "operationId": "listPcdDatabaseCommits",
         "summary": "List recent commits of a PCD database",
-        "description": "Returns recent commits of the database clone, newest first. Fetches the remote-tracking ref\nfirst; when the local branch is behind and has no unpushed commits, lists the remote branch.\nNever changes pcd_ops or the clone's HEAD or working tree.\n\nA local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`\nand no commits, never 500. A failed remote fetch is reported in `fetchError`, and commits then\ncome from the local refs.\n",
+        "description": "Returns recent commits of the database clone, newest first. Fetches the remote-tracking ref\nfirst; when the local branch is behind and has no unpushed commits, lists the remote branch.\nNever changes pcd_ops or the clone's HEAD or working tree. Because it starts a remote fetch with\nthe stored credential, API tokens need the `admin` scope.\n\nA local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`\nand no commits, never 500. A failed remote fetch is reported in `fetchError`, and commits then\ncome from the local refs.\n",
         "tags": ["PCD Databases"],
         "parameters": [
           {
@@ -3609,7 +3609,7 @@
             }
           },
           "403": {
-            "description": "The API token lacks the `read` scope.",
+            "description": "The API token lacks the `admin` scope (these routes start a remote Git fetch).",
             "content": {
               "application/json": {
                 "schema": {
@@ -18771,6 +18771,7 @@
       },
       "PcdDatabaseSummary": {
         "type": "object",
+        "additionalProperties": false,
         "description": "A linked PCD database. Credentials, the local clone path, and Git identity are never returned.",
         "required": [
           "id",
@@ -18819,6 +18820,7 @@
       },
       "PcdDatabaseListResponse": {
         "type": "object",
+        "additionalProperties": false,
         "required": ["databases"],
         "properties": {
           "databases": {
@@ -18832,6 +18834,7 @@
       },
       "PcdGitFetchFailure": {
         "type": "object",
+        "additionalProperties": false,
         "description": "A failed remote fetch. `message` is fixed copy chosen by `kind`; it never contains Git output\nor credentials.\n",
         "required": ["kind", "message"],
         "properties": {
@@ -18846,6 +18849,7 @@
       },
       "PcdGitStatus": {
         "type": "object",
+        "additionalProperties": false,
         "description": "Working-tree status of the database clone. Empty for a non-Git source.",
         "required": ["branch", "isDirty", "ahead", "behind", "untracked", "modified", "deleted", "staged"],
         "properties": {
@@ -18892,6 +18896,7 @@
       },
       "PcdIncomingChanges": {
         "type": "object",
+        "additionalProperties": false,
         "required": ["hasUpdates", "commitsBehind", "commits"],
         "properties": {
           "hasUpdates": {
@@ -18911,6 +18916,7 @@
       },
       "PcdRepoInfo": {
         "type": "object",
+        "additionalProperties": false,
         "description": "Repository metadata from the Git host",
         "required": [
           "owner",
@@ -18956,6 +18962,7 @@
       },
       "PcdDraftOp": {
         "type": "object",
+        "additionalProperties": false,
         "required": ["id", "operation", "title", "createdAt", "sequence"],
         "properties": {
           "id": {
@@ -18990,6 +18997,7 @@
       },
       "PcdDraftChangeSection": {
         "type": "object",
+        "additionalProperties": false,
         "description": "A display section of field-level differences. Row shapes vary by `kind`.",
         "required": ["id", "title", "rows"],
         "properties": {
@@ -19030,6 +19038,7 @@
       },
       "PcdDraftChange": {
         "type": "object",
+        "additionalProperties": false,
         "description": "One pending change: draft ops grouped by entity, or a modified/untracked working-tree file\n(entity `file`).\n",
         "required": ["key", "entity", "name", "operation", "summary", "changedFields", "updatedAt", "ops", "sections"],
         "properties": {
@@ -19074,6 +19083,7 @@
             "description": "Other changes this one depends on",
             "items": {
               "type": "object",
+              "additionalProperties": false,
               "required": ["key", "entity", "name"],
               "properties": {
                 "key": {
@@ -19098,6 +19108,7 @@
       },
       "PcdChangesResponse": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "status",
           "untrackedTotal",
@@ -19175,6 +19186,7 @@
       },
       "PcdCommitsResponse": {
         "type": "object",
+        "additionalProperties": false,
         "required": ["commits", "branch", "repositoryUrl", "gitUnavailable", "fetchError"],
         "properties": {
           "commits": {
