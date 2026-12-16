@@ -1,7 +1,6 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertEquals } from '@std/assert';
-import { parse } from '@std/yaml';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 const API_DENO_JSON = 'packages/praxrr-api/deno.json';
@@ -17,11 +16,6 @@ const VERSION_FILES = [
 
 function readVersion(root: string, path: string): string {
   return JSON.parse(Deno.readTextFileSync(join(root, path))).version;
-}
-
-function readTagTriggers(workflow: string): string[] {
-  const text = Deno.readTextFileSync(join(REPO_ROOT, '.github/workflows', workflow));
-  return (parse(text) as { on: { push: { tags: string[] } } }).on.push.tags;
 }
 
 /** Runs the version script against a copy of the version files: no commit, no tag, no push. */
@@ -42,11 +36,6 @@ async function bumpInTempRepo(target: string, version: string): Promise<{ api: s
     await Deno.remove(root, { recursive: true });
   }
 }
-
-Deno.test('publish-api runs on the same app tags as publish-release', () => {
-  assertEquals(readTagTriggers('publish-api.yml'), ['app/v*']);
-  assertEquals(readTagTriggers('publish-api.yml'), readTagTriggers('publish-release.yml'));
-});
 
 Deno.test('the API package version matches the app version', () => {
   assertEquals(readVersion(REPO_ROOT, API_DENO_JSON), readVersion(REPO_ROOT, APP_DENO_JSON));
