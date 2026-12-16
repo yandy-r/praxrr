@@ -57,6 +57,20 @@
   // Per-entity selected op ids (selective revert).
   let selectedOps: Record<string, number[]> = {};
 
+  // History navigation can reuse this page for another database while a dialog is open. Close the dialogs
+  // and drop the selection then, so a confirmation never applies to a different database than the one it
+  // was opened on. `databaseId` is a number, so a same-database reload does not re-run this.
+  let databaseId: number;
+  $: databaseId = data.databaseId;
+  $: resetForDatabase(databaseId);
+
+  function resetForDatabase(_databaseId: number) {
+    revertTarget = null;
+    groupEntities = [];
+    undoOpen = false;
+    selectedOps = {};
+  }
+
   $: pruneSelectedOps(data.entities);
 
   function pruneSelectedOps(entities: OverrideEntity[]) {
@@ -107,10 +121,13 @@
   }
 
   async function executeRevert(target: RevertTarget) {
+    const startedOn = databaseId;
     reverting = true;
     try {
-      const outcome = await revertOverrides(data.databaseId, target);
+      const outcome = await revertOverrides(startedOn, target);
+      const stillHere = databaseId === startedOn;
       if (outcome.type === 'group') {
+        if (!stillHere) return;
         groupEntities = outcome.entities;
         revertTarget = { ...target, cascadeGroup: true };
         alertStore.add('warning', outcome.message);
@@ -122,7 +139,7 @@
         if (outcome.status === 404 || outcome.status === 409) await invalidateAll();
         return;
       }
-      selectedOps = { ...selectedOps, [entityKey(target.entity)]: [] };
+      if (stillHere) selectedOps = { ...selectedOps, [entityKey(target.entity)]: [] };
       alertStore.add('success', revertedMessage(target.entity.name, outcome.result));
       await invalidateAll();
     } catch (error) {
@@ -162,7 +179,7 @@
       const body: components['schemas']['PcdOverrideUndoRequest'] = {
         expectedActionId: data.lastAction.actionId,
       };
-      const response = await fetch(`/api/v1/pcd/${data.databaseId}/overrides/undo`, {
+      const response = await fetch(`/api/v1/pcd/${databaseId}/overrides/undo`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
