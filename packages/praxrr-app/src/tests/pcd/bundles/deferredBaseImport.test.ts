@@ -3,10 +3,13 @@ import { databaseInstancesQueries, type ConflictStrategy } from '#db/queries/dat
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
 import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { executeEntity } from '#pcd/bundles/importEntityWrite.ts';
+import type { PlannedEntity } from '#pcd/bundles/importPlan.ts';
 import { _bundleImportDependencies, importBundle, planBundle } from '#pcd/bundles/index.ts';
+import { BaseReplayCache } from '#pcd/database/baseReplayCache.ts';
 import { compile, withAutoOverrideSuppressed } from '#pcd/database/compiler.ts';
 import { getCache, getRegisteredCache } from '#pcd/database/registry.ts';
 import { writeOperationsFromSql } from '#pcd/ops/writer.ts';
+import { withDeferredBaseCompile } from '#pcd/ops/writerContext.ts';
 import type { PCDCache } from '#pcd/index.ts';
 import type { PcdBundle } from '#shared/pcd/bundle.ts';
 import type { EntityType, PortableCustomFormat, PortableEntityData } from '#shared/pcd/portable.ts';
@@ -164,11 +167,21 @@ function latestConflicts(databaseId: number) {
     .map(({ history, op }) => [op.sql, history.status, history.conflict_reason]);
 }
 
-/** The pre-YAN-1727 apply: a full compile after every write, then one unsuppressed compile. */
+/**
+ * Write one entity from a freshly built base replay (so overwrites read the base state, YAN-3548),
+ * then run a full compile.
+ */
+async function executeEntityAndCompile(databaseId: number, planned: PlannedEntity): Promise<void> {
+  const replay = new BaseReplayCache(pathOf(databaseId), databaseId);
+  await withDeferredBaseCompile(databaseId, replay, () => executeEntity(databaseId, 'base', planned));
+  await compile(pathOf(databaseId), databaseId);
+}
+
+/** The reference apply: a full compile after every entity, then one unsuppressed compile. */
 async function applyCompilingPerWrite(databaseId: number, bundle: PcdBundle): Promise<void> {
   const plan = planBundle(liveCache(databaseId), bundle, OVERWRITE);
   await withAutoOverrideSuppressed(databaseId, async () => {
-    for (const planned of plan.entities) await executeEntity(databaseId, 'base', planned);
+    for (const planned of plan.entities) await executeEntityAndCompile(databaseId, planned);
   });
   await compile(pathOf(databaseId), databaseId);
 }
@@ -219,7 +232,7 @@ for (const strategy of ['ask', 'override', 'align'] as const) {
     const plan = planBundle(liveCache(replayId), layeredBundle(), OVERWRITE);
     await withAutoOverrideSuppressed(replayId, async () => {
       for (const [index, planned] of plan.entities.entries()) {
-        await executeEntity(replayId, 'base', planned);
+        await executeEntityAndCompile(replayId, planned);
         assertEquals(pcdOpsQueries.listByDatabase(replayId).length, opCounts[index]);
         assertEquals(intermediate[index], dumpCache(liveCache(replayId)), `after ${planned.finalName}`);
       }

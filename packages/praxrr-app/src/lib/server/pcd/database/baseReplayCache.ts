@@ -27,6 +27,8 @@ export class BaseReplayCache extends PCDCache {
   private userOpsByFilepath = new Map<string, PcdOp>();
   private alignConflicts = false;
   private lastBaseOrder = -Infinity;
+  /** Inside `withBaseState`: the tail is rolled back and drafts execute without replaying it. */
+  private baseOnly = false;
 
   /** Replay every layer from the current `pcd_ops` rows, discarding any previous contents. */
   async rebuild(): Promise<void> {
@@ -50,8 +52,28 @@ export class BaseReplayCache extends PCDCache {
       this.execOrThrow(operation);
       if (operation.layer === 'base') this.lastBaseOrder = Math.max(this.lastBaseOrder, operation.order);
     }
-    this.replayTail();
+    if (!this.baseOnly) this.replayTail();
     this.built = true;
+  }
+
+  /**
+   * Run `callback` against the schema + base state, with tweaks and user ops rolled back, so its
+   * reads (and the value guards built from them) see each row as a new base draft will find it at
+   * its replay position. Drafts written inside apply without the tail; it replays once on success.
+   * On failure the tail is left rolled back: the caller aborts the apply and closes this cache.
+   */
+  async withBaseState<T>(callback: () => Promise<T>): Promise<T> {
+    if (this.baseOnly) return await callback();
+    this.dropTail();
+    this.baseOnly = true;
+    let result: T;
+    try {
+      result = await callback();
+    } finally {
+      this.baseOnly = false;
+    }
+    this.replayTail();
+    return result;
   }
 
   /** Apply a base draft that was just persisted as `opId`, in its replay position. */
@@ -63,11 +85,16 @@ export class BaseReplayCache extends PCDCache {
       return;
     }
 
-    this.db!.exec(`ROLLBACK TO ${TAIL_SAVEPOINT}`);
-    this.db!.exec(`RELEASE ${TAIL_SAVEPOINT}`);
+    if (!this.baseOnly) this.dropTail();
     this.execOrThrow({ filename: `pcd_op_${opId}.sql`, filepath: `pcd_ops:${opId}`, sql, order, layer: 'base' });
     this.lastBaseOrder = order;
-    this.replayTail();
+    if (!this.baseOnly) this.replayTail();
+  }
+
+  /** Discard the tweaks + user tail, leaving the schema + base state. */
+  private dropTail(): void {
+    this.db!.exec(`ROLLBACK TO ${TAIL_SAVEPOINT}`);
+    this.db!.exec(`RELEASE ${TAIL_SAVEPOINT}`);
   }
 
   /**
