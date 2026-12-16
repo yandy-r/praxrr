@@ -300,8 +300,8 @@ fixtureTest('automatic override of a double rename keeps the original profile se
   await writeEntity(upstreamPath, `${QP_DIR}/hd.yaml`, qpYaml('HD Bluray', 'hd profile'));
   await pull(fixture);
 
-  // The override re-creates "My HD" as an empty profile (YAN-3537); the selection must not use it.
-  assertEquals(selectedQualityProfiles(databaseId), ['HD Bluray']);
+  // The override renames the upstream profile back to the local name, and the selection follows it.
+  assertEquals(selectedQualityProfiles(databaseId), ['My HD']);
 });
 
 /**

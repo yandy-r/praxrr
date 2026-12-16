@@ -4,7 +4,13 @@ import type { PreferredProtocol } from '#shared/pcd/display.ts';
 import { get as getDelayProfile } from './read.ts';
 import { update } from './update.ts';
 import type { StoredOpMetadata, StoredDesiredState } from '#pcd/conflicts/overrideUtils.ts';
-import { getDesiredTo, resolveDesiredBoolean, followRenameChain, valuesEqual } from '#pcd/conflicts/overrideUtils.ts';
+import {
+  findProfileNameByOrigin,
+  followRenameChain,
+  getDesiredTo,
+  resolveDesiredBoolean,
+  valuesEqual,
+} from '#pcd/conflicts/overrideUtils.ts';
 
 async function resolveProfileName(
   cache: PCDCache,
@@ -18,6 +24,9 @@ async function resolveProfileName(
     getDesiredTo<string>(desiredState?.name),
     typeof desiredState?.name === 'string' ? (desiredState.name as string) : null,
   ].filter((v): v is string => typeof v === 'string' && v.length > 0);
+
+  const byOrigin = findProfileNameByOrigin(cache, metadata);
+  if (byOrigin !== null) return byOrigin;
 
   if (candidates.length === 0) return null;
 

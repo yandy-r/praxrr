@@ -46,6 +46,11 @@ export interface OperationMetadata {
   previousName?: string;
   /** Stable key for locating the entity */
   stableKey?: { key: string; value: string };
+  /**
+   * Op that created the quality/delay profile a user op targets (set by the writer). Identifies the
+   * profile across upstream renames that rewrite its create op in place.
+   */
+  originOpId?: number;
   /** Group id for operations created as part of a single action */
   groupId?: string;
   /** user-layer undo unit */
