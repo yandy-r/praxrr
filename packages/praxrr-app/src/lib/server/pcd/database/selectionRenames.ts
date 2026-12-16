@@ -1,5 +1,7 @@
 /**
- * Carries quality/delay profile renames over to the Arr sync selections.
+ * Carries profile and config renames over to the Arr sync selections: quality and delay profiles,
+ * Lidarr metadata profiles, and the naming, media settings and quality definitions configs of each
+ * Arr app ("profiles" below).
  *
  * Selections reference a profile by `(database_id, profile_name)`, so any recompile that changes a
  * profile's name (conflict override or align, upstream pull, revert of a local rename) would leave
@@ -21,13 +23,16 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { arrSyncQueries } from '#db/queries/arrSync.ts';
+import { arrSyncSelectionRenameQueries } from '#db/queries/arrSyncSelectionRenames.ts';
+import type { MediaManagementSection } from '#db/queries/arrSyncSelectionHelpers.ts';
+import type { EntityType } from '#shared/pcd/portable.ts';
 import { logger } from '#logger/logger.ts';
 import type { PCDCache } from './cache.ts';
 import type { SelectableProfileTable } from './cacheBase.ts';
 import { getRegisteredCache } from './registry.ts';
 
 interface ProfileKind {
-  entityType: 'quality_profile' | 'delay_profile';
+  entityType: EntityType;
   table: SelectableProfileTable;
   listSelected(databaseId: number): string[];
   rename(databaseId: number, renames: ReadonlyMap<string, string>): number;
@@ -46,7 +51,36 @@ const PROFILE_KINDS: readonly ProfileKind[] = [
     listSelected: (databaseId) => arrSyncQueries.listSelectedDelayProfileNames(databaseId),
     rename: (databaseId, renames) => arrSyncQueries.renameSelectedDelayProfiles(databaseId, renames),
   },
+  {
+    entityType: 'lidarr_metadata_profile',
+    table: 'lidarr_metadata_profiles',
+    listSelected: (databaseId) => arrSyncSelectionRenameQueries.listSelectedMetadataProfileNames(databaseId),
+    rename: (databaseId, renames) => arrSyncSelectionRenameQueries.renameSelectedMetadataProfiles(databaseId, renames),
+  },
+  ...mediaManagementKinds('radarr'),
+  ...mediaManagementKinds('sonarr'),
+  ...mediaManagementKinds('lidarr'),
 ];
+
+/**
+ * The naming, media settings and quality definitions kinds of one Arr app. Their tables are per app,
+ * so each kind reads and renames only the selections of instances of that app.
+ */
+function mediaManagementKinds(arrType: 'radarr' | 'sonarr' | 'lidarr'): ProfileKind[] {
+  const sections: ReadonlyArray<[MediaManagementSection, EntityType, SelectableProfileTable]> = [
+    ['naming', `${arrType}_naming`, `${arrType}_naming`],
+    ['mediaSettings', `${arrType}_media_settings`, `${arrType}_media_settings`],
+    ['qualityDefinitions', `${arrType}_quality_definitions`, `${arrType}_quality_definitions`],
+  ];
+  return sections.map(([section, entityType, table]) => ({
+    entityType,
+    table,
+    listSelected: (databaseId) =>
+      arrSyncSelectionRenameQueries.listSelectedMediaManagementNames(databaseId, section, arrType),
+    rename: (databaseId, renames) =>
+      arrSyncSelectionRenameQueries.renameSelectedMediaManagement(databaseId, section, arrType, renames),
+  }));
+}
 
 interface ProfileState {
   name: string;
