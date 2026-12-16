@@ -13,8 +13,8 @@ import {
   resetToRemoteBranch,
   stage,
 } from '#utils/git/write.ts';
-import { GET as getChangesRoute } from '../../routes/api/databases/[id]/changes/+server.ts';
-import { GET as getCommitsRoute } from '../../routes/api/databases/[id]/commits/+server.ts';
+import { GET as getChangesRoute } from '../../routes/api/v1/pcd/[databaseId]/changes/+server.ts';
+import { GET as getCommitsRoute } from '../../routes/api/v1/pcd/[databaseId]/commits/+server.ts';
 
 /**
  * Regression coverage for YAN-472: a local-path source copied without `.git` into a directory that
@@ -112,7 +112,7 @@ Deno.test('changes route reports gitUnavailable instead of the enclosing parent 
   const fixture = await createNestedFixture();
   try {
     const response = await withDatabase(buildDatabase(fixture.nestedSource), () =>
-      getChangesRoute({ params: { id: '1' } } as unknown as Parameters<typeof getChangesRoute>[0])
+      getChangesRoute({ params: { databaseId: '1' } } as unknown as Parameters<typeof getChangesRoute>[0])
     );
     const payload = (await response.json()) as {
       gitUnavailable: boolean;
@@ -140,7 +140,7 @@ Deno.test('changes route still reports Git state when local_path is the reposito
   const fixture = await createNestedFixture();
   try {
     const response = await withDatabase(buildDatabase(fixture.parentRepo), () =>
-      getChangesRoute({ params: { id: '1' } } as unknown as Parameters<typeof getChangesRoute>[0])
+      getChangesRoute({ params: { databaseId: '1' } } as unknown as Parameters<typeof getChangesRoute>[0])
     );
     const payload = (await response.json()) as {
       gitUnavailable: boolean;
@@ -163,8 +163,8 @@ Deno.test('commits route reports gitUnavailable and does not list parent reposit
   try {
     const response = await withDatabase(buildDatabase(fixture.nestedSource), () =>
       getCommitsRoute({
-        params: { id: '1' },
-        url: new URL('http://localhost/api/databases/1/commits?limit=25'),
+        params: { databaseId: '1' },
+        url: new URL('http://localhost/api/v1/pcd/1/commits?limit=25'),
       } as unknown as Parameters<typeof getCommitsRoute>[0])
     );
     const payload = (await response.json()) as { commits: unknown[]; branch: string; gitUnavailable: boolean };
@@ -183,8 +183,8 @@ Deno.test('commits route keeps limit validation for a nested non-Git source', as
   try {
     const response = await withDatabase(buildDatabase(fixture.nestedSource), () =>
       getCommitsRoute({
-        params: { id: '1' },
-        url: new URL('http://localhost/api/databases/1/commits?limit=0'),
+        params: { databaseId: '1' },
+        url: new URL('http://localhost/api/v1/pcd/1/commits?limit=0'),
       } as unknown as Parameters<typeof getCommitsRoute>[0])
     );
     assertEquals(response.status, 400);

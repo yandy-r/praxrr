@@ -1,0 +1,382 @@
+PcdDatabaseSummary:
+  type: object
+  additionalProperties: false
+  description: A linked PCD database. Credentials, the local clone path, and Git identity are never returned.
+  required:
+    - id
+    - uuid
+    - name
+    - repositoryUrl
+    - enabled
+    - isPrivate
+    - localOpsEnabled
+    - hasPersonalAccessToken
+    - lastSyncedAt
+  properties:
+    id:
+      type: integer
+      minimum: 1
+    uuid:
+      type: string
+    name:
+      type: string
+    repositoryUrl:
+      type: string
+      description: Remote repository URL, or the local path for a local-path source
+    enabled:
+      type: boolean
+    isPrivate:
+      type: boolean
+    localOpsEnabled:
+      type: boolean
+      description: Whether local (user layer) ops can be written for this database
+    hasPersonalAccessToken:
+      type: boolean
+      description: Whether a personal access token is stored. The token itself is never returned.
+    lastSyncedAt:
+      type:
+        - string
+        - 'null'
+
+PcdDatabaseListResponse:
+  type: object
+  additionalProperties: false
+  required:
+    - databases
+  properties:
+    databases:
+      type: array
+      description: Linked databases, ordered by name
+      items:
+        $ref: '#/PcdDatabaseSummary'
+
+PcdGitFetchFailure:
+  type: object
+  additionalProperties: false
+  description: |
+    A failed remote fetch. `message` is fixed copy chosen by `kind`; it never contains Git output
+    or credentials.
+  required:
+    - kind
+    - message
+  properties:
+    kind:
+      type: string
+      enum:
+        - auth
+        - network
+        - unknown
+    message:
+      type: string
+
+PcdGitStatus:
+  type: object
+  additionalProperties: false
+  description: Working-tree status of the database clone. Empty for a non-Git source.
+  required:
+    - branch
+    - isDirty
+    - ahead
+    - behind
+    - untracked
+    - modified
+    - deleted
+    - staged
+  properties:
+    branch:
+      type: string
+    isDirty:
+      type: boolean
+    ahead:
+      type: integer
+      minimum: 0
+    behind:
+      type: integer
+      minimum: 0
+    untracked:
+      type: array
+      description: Untracked file paths, capped at 200 entries (see untrackedTotal)
+      items:
+        type: string
+    modified:
+      type: array
+      items:
+        type: string
+    deleted:
+      type: array
+      items:
+        type: string
+    staged:
+      type: array
+      items:
+        type: string
+
+PcdIncomingChanges:
+  type: object
+  additionalProperties: false
+  required:
+    - hasUpdates
+    - commitsBehind
+    - commits
+  properties:
+    hasUpdates:
+      type: boolean
+    commitsBehind:
+      type: integer
+      minimum: 0
+    commits:
+      type: array
+      items:
+        $ref: './pcd-incoming.yaml#/IncomingCommit'
+
+PcdRepoInfo:
+  type: object
+  additionalProperties: false
+  description: Repository metadata from the Git host
+  required:
+    - owner
+    - repo
+    - description
+    - stars
+    - forks
+    - openIssues
+    - ownerAvatarUrl
+    - ownerType
+    - htmlUrl
+  properties:
+    owner:
+      type: string
+    repo:
+      type: string
+    description:
+      type:
+        - string
+        - 'null'
+    stars:
+      type: integer
+    forks:
+      type: integer
+    openIssues:
+      type: integer
+    ownerAvatarUrl:
+      type: string
+    ownerType:
+      type: string
+      enum:
+        - User
+        - Organization
+    htmlUrl:
+      type: string
+
+PcdDraftOp:
+  type: object
+  additionalProperties: false
+  required:
+    - id
+    - operation
+    - title
+    - createdAt
+    - sequence
+  properties:
+    id:
+      type: integer
+    operation:
+      $ref: '#/PcdDraftOperation'
+    title:
+      type: string
+    summary:
+      type: string
+    createdAt:
+      type: string
+    sequence:
+      type:
+        - integer
+        - 'null'
+    groupId:
+      type: string
+    generated:
+      type: boolean
+
+PcdDraftOperation:
+  type: string
+  enum:
+    - create
+    - update
+    - delete
+
+PcdDraftChangeSection:
+  type: object
+  additionalProperties: false
+  description: A display section of field-level differences. Row shapes vary by `kind`.
+  required:
+    - id
+    - title
+    - rows
+  properties:
+    id:
+      type: string
+    title:
+      type: string
+    rows:
+      type: array
+      items:
+        type: object
+        required:
+          - kind
+          - field
+          - label
+        properties:
+          kind:
+            type: string
+            enum:
+              - field
+              - quality_definition_entries
+              - conditions
+              - tests
+              - custom_format_scores
+              - ordered_items
+          field:
+            type: string
+          label:
+            type: string
+        additionalProperties: true
+
+PcdDraftChange:
+  type: object
+  additionalProperties: false
+  description: |
+    One pending change: draft ops grouped by entity, or a modified/untracked working-tree file
+    (entity `file`).
+  required:
+    - key
+    - entity
+    - name
+    - operation
+    - summary
+    - changedFields
+    - updatedAt
+    - ops
+    - sections
+  properties:
+    key:
+      type: string
+    entity:
+      type: string
+    name:
+      type: string
+    operation:
+      $ref: '#/PcdDraftOperation'
+    summary:
+      type: string
+    changedFields:
+      type: array
+      items:
+        type: string
+    updatedAt:
+      type: string
+    ops:
+      type: array
+      items:
+        $ref: '#/PcdDraftOp'
+    sections:
+      type: array
+      items:
+        $ref: '#/PcdDraftChangeSection'
+    requires:
+      type: array
+      description: Other changes this one depends on
+      items:
+        type: object
+        additionalProperties: false
+        required:
+          - key
+          - entity
+          - name
+        properties:
+          key:
+            type: string
+          entity:
+            type: string
+          name:
+            type: string
+    groupId:
+      type: string
+    generated:
+      type: boolean
+
+PcdChangesResponse:
+  type: object
+  additionalProperties: false
+  required:
+    - status
+    - untrackedTotal
+    - untrackedOverflow
+    - incomingChanges
+    - branches
+    - repoInfo
+    - draftChanges
+    - gitUnavailable
+    - fetchError
+  properties:
+    status:
+      $ref: '#/PcdGitStatus'
+    untrackedTotal:
+      type: integer
+      minimum: 0
+      description: Untracked file count before the 200-entry cap on status.untracked
+    untrackedOverflow:
+      type: integer
+      minimum: 0
+      description: Untracked files left out of draftChanges by the cap
+    incomingChanges:
+      $ref: '#/PcdIncomingChanges'
+    branches:
+      type: array
+      items:
+        type: string
+    repoInfo:
+      oneOf:
+        - $ref: '#/PcdRepoInfo'
+        - type: 'null'
+    draftChanges:
+      description: Pending changes; null unless a personal access token is stored (developer access)
+      oneOf:
+        - type: array
+          items:
+            $ref: '#/PcdDraftChange'
+        - type: 'null'
+    gitUnavailable:
+      type: boolean
+      description: True when the source is not a Git repository root; Git fields are then empty
+    fetchError:
+      description: Set when the remote fetch failed; incoming changes then come from the last fetched ref
+      oneOf:
+        - $ref: '#/PcdGitFetchFailure'
+        - type: 'null'
+
+PcdCommitsResponse:
+  type: object
+  additionalProperties: false
+  required:
+    - commits
+    - branch
+    - repositoryUrl
+    - gitUnavailable
+    - fetchError
+  properties:
+    commits:
+      type: array
+      items:
+        $ref: './pcd-incoming.yaml#/IncomingCommit'
+    branch:
+      type: string
+    repositoryUrl:
+      type: string
+    gitUnavailable:
+      type: boolean
+      description: True when the source is not a Git repository root; commits is then empty
+    fetchError:
+      description: Set when the remote fetch failed; commits then come from the local refs
+      oneOf:
+        - $ref: '#/PcdGitFetchFailure'
+        - type: 'null'

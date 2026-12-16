@@ -10,7 +10,7 @@ import {
   MAX_UNTRACKED_FILE_CHANGES,
 } from '#pcd/ops/workingTreeFileChanges.ts';
 import type { GitStatus } from '#utils/git/types.ts';
-import { GET as getChangesRoute } from '../../routes/api/databases/[id]/changes/+server.ts';
+import { GET as getChangesRoute } from '../../routes/api/v1/pcd/[databaseId]/changes/+server.ts';
 
 const UPDATED_AT = '2026-01-01T00:00:00.000Z';
 
@@ -136,7 +136,9 @@ Deno.test('changes route caps a large untracked tree in the status payload', asy
     await Promise.all(paths('dropped', total).map((path) => Deno.writeTextFile(`${repo}/${path}`, 'x\n')));
 
     databaseInstancesQueries.getById = (() => buildDatabase(repo)) as typeof databaseInstancesQueries.getById;
-    const response = await getChangesRoute({ params: { id: '1' } } as unknown as Parameters<typeof getChangesRoute>[0]);
+    const response = await getChangesRoute({ params: { databaseId: '1' } } as unknown as Parameters<
+      typeof getChangesRoute
+    >[0]);
     const payload = (await response.json()) as {
       gitUnavailable: boolean;
       status: { untracked: string[] };

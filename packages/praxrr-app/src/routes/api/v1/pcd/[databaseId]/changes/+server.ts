@@ -1,6 +1,7 @@
-import { json, error } from '@sveltejs/kit';
+import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
-import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
+import type { components } from '#api/v1.d.ts';
+import { databaseInstancesQueries, type DatabaseInstance } from '#db/queries/databaseInstances.ts';
 import {
   getBranches,
   getIncomingChanges,
@@ -18,6 +19,15 @@ import { logger } from '#logger/logger.ts';
 import { listDraftEntityChanges } from '#pcd/ops/draftChanges.ts';
 import { buildWorkingTreeFileChanges, capStatusUntracked } from '#pcd/ops/workingTreeFileChanges.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
+import { parsePositiveInteger } from '#http/params.ts';
+
+type ChangesResponse = components['schemas']['PcdChangesResponse'];
+type ErrorResponse = components['schemas']['PcdErrorResponse'];
+
+function fail(status: number, error: string): Response {
+  const body: ErrorResponse = { error };
+  return json(body, { status });
+}
 
 function emptyGitStatus(): GitStatus {
   return {
@@ -41,19 +51,32 @@ function emptyIncomingChanges(): IncomingChanges {
 }
 
 /**
- * GET /api/databases/{id}/changes
+ * GET /api/v1/pcd/{databaseId}/changes
  *
  * Gather local git status, incoming changes, branch list, and repo metadata for a database.
- * Includes draft entity changes when PAT-based developer access is present.
+ * Includes draft entity changes when PAT-based developer access is present. A source that is not a
+ * Git repository root returns empty Git fields with `gitUnavailable: true` instead of failing.
  */
 export const GET: RequestHandler = async ({ params }) => {
-  const id = parseInt(params.id || '', 10);
+  const databaseIdResult = parsePositiveInteger(params.databaseId, 'databaseId');
+  if ('error' in databaseIdResult) return fail(400, databaseIdResult.error);
+  const id = databaseIdResult.value;
+
   const database = databaseInstancesQueries.getById(id);
+  if (!database) return fail(404, 'Database not found');
 
-  if (!database) {
-    error(404, 'Database not found');
+  try {
+    return json(await loadChanges(id, database));
+  } catch (loadError) {
+    await logger.error('Failed to load database changes', {
+      source: 'DatabaseChanges',
+      meta: { databaseId: id, error: loadError instanceof Error ? loadError.message : String(loadError) },
+    });
+    return fail(500, 'Failed to load database changes');
   }
+};
 
+async function loadChanges(id: number, database: DatabaseInstance): Promise<ChangesResponse> {
   let personalAccessToken: string | undefined;
   try {
     personalAccessToken = await getDecryptedDatabasePersonalAccessToken(id);
@@ -120,7 +143,7 @@ export const GET: RequestHandler = async ({ params }) => {
 
   const capped = capStatusUntracked(status);
 
-  return json({
+  return {
     status: capped.status,
     untrackedTotal: capped.untrackedTotal,
     untrackedOverflow,
@@ -130,5 +153,5 @@ export const GET: RequestHandler = async ({ params }) => {
     draftChanges,
     gitUnavailable,
     fetchError,
-  });
-};
+  };
+}

@@ -38,6 +38,7 @@ This page is a reader-oriented companion to `docs/api/v1/openapi.yaml`.
 | GET    | `/arr/releases`                                          | Interactive release search               |
 | POST   | `/arr/cleanup`                                           | Scan/execute stale config cleanup        |
 | POST   | `/arr/adopt`                                             | List/adopt pre-ledger Arr entities       |
+| GET    | `/pcd`                                                   | List linked PCD databases                |
 | GET    | `/pcd/export`                                            | Export portable entity or bundle         |
 | POST   | `/pcd/import`                                            | Import portable entity or bundle         |
 | GET    | `/pcd/{databaseId}/lidarr-metadata-profiles`             | List metadata profiles                   |
@@ -45,6 +46,8 @@ This page is a reader-oriented companion to `docs/api/v1/openapi.yaml`.
 | GET    | `/pcd/{databaseId}/lidarr-metadata-profiles/{id}`        | Read metadata profile                    |
 | PUT    | `/pcd/{databaseId}/lidarr-metadata-profiles/{id}`        | Update metadata profile                  |
 | DELETE | `/pcd/{databaseId}/lidarr-metadata-profiles/{id}`        | Delete metadata profile                  |
+| GET    | `/pcd/{databaseId}/changes`                              | Local and incoming Git changes           |
+| GET    | `/pcd/{databaseId}/commits`                              | Recent commits of the database clone     |
 | POST   | `/pcd/{databaseId}/commit-message`                       | Generate a commit message with AI        |
 | GET    | `/pcd/{databaseId}/overrides`                            | List local overrides and latest action   |
 | POST   | `/pcd/{databaseId}/overrides/{entityType}/{name}/revert` | Revert an entity's local operations      |
@@ -1077,6 +1080,68 @@ Errors: `400` invalid id, `404` unknown database, `409` with `code`
 `sync_in_progress` or `preview_stale` (local state changed mid-build; re-run),
 `502` with `code` `fetch_failed` or `incoming_unavailable` (fetch, archive,
 dependency, or entity-file failure — no partial preview).
+
+## PCD Databases
+
+### `GET /pcd`
+
+Requires a session or a token with `read` scope. Lists every linked database,
+ordered by name. Credentials, the local clone path, and the Git identity are
+never returned; `hasPersonalAccessToken` only says whether a token is stored.
+
+```bash
+curl -sS -H 'X-Api-Key: <token>' http://localhost:5173/api/v1/pcd | jq
+```
+
+```json
+{
+  "databases": [
+    {
+      "id": 1,
+      "uuid": "5d1c…",
+      "name": "Praxrr-DB",
+      "repositoryUrl": "https://github.com/yandy-r/praxrr-db",
+      "enabled": true,
+      "isPrivate": false,
+      "localOpsEnabled": false,
+      "hasPersonalAccessToken": false,
+      "lastSyncedAt": "2026-12-15T12:00:00Z"
+    }
+  ]
+}
+```
+
+### `GET /pcd/{databaseId}/changes`
+
+Requires a session or a token with `admin` scope, because it starts a remote
+Git fetch with the stored repository credential. Returns the clone's
+working-tree `status`, `incomingChanges` from upstream, `branches`, and
+`repoInfo` from the Git host. `draftChanges` lists draft ops and modified or
+untracked files (excluding `deps/` and `ops/`) only when a personal access token
+is stored; otherwise it is `null`. Untracked entries are capped at 200:
+`untrackedTotal` and `untrackedOverflow` report the full counts.
+
+A local-path source that is not a Git repository root returns `200` with
+`gitUnavailable: true` and empty Git fields. A failed remote fetch sets
+`fetchError` (`kind` is `auth`, `network`, or `unknown`) and incoming changes
+fall back to the last fetched ref.
+
+Errors: `400` invalid `databaseId`, `404` unknown database.
+
+### `GET /pcd/{databaseId}/commits`
+
+Requires a session or a token with `admin` scope, because it starts a remote
+Git fetch with the stored repository credential. Returns up to `limit` recent
+commits (default 50, capped at 200), with `branch`, `repositoryUrl`,
+`gitUnavailable`, and `fetchError` as for `changes`. When the local branch is
+behind and has no unpushed commits, the remote branch is listed.
+
+```bash
+curl -sS -H 'X-Api-Key: <token>' 'http://localhost:5173/api/v1/pcd/1/commits?limit=10' | jq
+```
+
+Errors: `400` invalid `databaseId` or a `limit` that is not a positive integer,
+`404` unknown database.
 
 ## PCD Commit Message
 

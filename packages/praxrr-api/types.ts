@@ -844,6 +844,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/pcd': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List linked PCD databases
+     * @description Returns every linked PCD database, ordered by name. Credentials, the local clone path, and
+     *     the Git identity are never returned; `hasPersonalAccessToken` says only whether a token is
+     *     stored.
+     */
+    get: operations['listPcdDatabases'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/pcd/export': {
     parameters: {
       query?: never;
@@ -1078,6 +1100,61 @@ export interface paths {
      *     instance. Local-path sources return available=false. Fails closed: no partial preview.
      */
     get: operations['previewIncomingPcdChanges'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/pcd/{databaseId}/changes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get local and incoming changes for a PCD database
+     * @description Reads the clone's working-tree status, incoming upstream commits, branches, and repository
+     *     metadata. Pending draft changes (draft ops plus modified and untracked working-tree files,
+     *     excluding `deps/` and `ops/`) are included only when a personal access token is stored.
+     *     Fetches the remote-tracking ref; never changes pcd_ops or the clone's HEAD or working tree.
+     *     Because it starts a remote fetch with the stored credential, API tokens need the `admin` scope.
+     *
+     *     A local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`
+     *     and empty Git fields, never 500. A failed remote fetch is reported in `fetchError`, and incoming
+     *     changes fall back to the last fetched ref.
+     */
+    get: operations['getPcdDatabaseChanges'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/pcd/{databaseId}/commits': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List recent commits of a PCD database
+     * @description Returns recent commits of the database clone, newest first. Fetches the remote-tracking ref
+     *     first; when the local branch is behind and has no unpushed commits, lists the remote branch.
+     *     Never changes pcd_ops or the clone's HEAD or working tree. Because it starts a remote fetch with
+     *     the stored credential, API tokens need the `admin` scope.
+     *
+     *     A local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`
+     *     and no commits, never 500. A failed remote fetch is reported in `fetchError`, and commits then
+     *     come from the local refs.
+     */
+    get: operations['listPcdDatabaseCommits'];
     put?: never;
     post?: never;
     delete?: never;
@@ -6085,6 +6162,138 @@ export interface components {
       currentHead: string | null;
       incomingHead: string | null;
     };
+    /** @description A linked PCD database. Credentials, the local clone path, and Git identity are never returned. */
+    PcdDatabaseSummary: {
+      id: number;
+      uuid: string;
+      name: string;
+      /** @description Remote repository URL, or the local path for a local-path source */
+      repositoryUrl: string;
+      enabled: boolean;
+      isPrivate: boolean;
+      /** @description Whether local (user layer) ops can be written for this database */
+      localOpsEnabled: boolean;
+      /** @description Whether a personal access token is stored. The token itself is never returned. */
+      hasPersonalAccessToken: boolean;
+      lastSyncedAt: string | null;
+    };
+    PcdDatabaseListResponse: {
+      /** @description Linked databases, ordered by name */
+      databases: components['schemas']['PcdDatabaseSummary'][];
+    };
+    /**
+     * @description A failed remote fetch. `message` is fixed copy chosen by `kind`; it never contains Git output
+     *     or credentials.
+     */
+    PcdGitFetchFailure: {
+      /** @enum {string} */
+      kind: 'auth' | 'network' | 'unknown';
+      message: string;
+    };
+    /** @description Working-tree status of the database clone. Empty for a non-Git source. */
+    PcdGitStatus: {
+      branch: string;
+      isDirty: boolean;
+      ahead: number;
+      behind: number;
+      /** @description Untracked file paths, capped at 200 entries (see untrackedTotal) */
+      untracked: string[];
+      modified: string[];
+      deleted: string[];
+      staged: string[];
+    };
+    PcdIncomingChanges: {
+      hasUpdates: boolean;
+      commitsBehind: number;
+      commits: components['schemas']['IncomingCommit'][];
+    };
+    /** @description Repository metadata from the Git host */
+    PcdRepoInfo: {
+      owner: string;
+      repo: string;
+      description: string | null;
+      stars: number;
+      forks: number;
+      openIssues: number;
+      ownerAvatarUrl: string;
+      /** @enum {string} */
+      ownerType: 'User' | 'Organization';
+      htmlUrl: string;
+    };
+    /** @enum {string} */
+    PcdDraftOperation: 'create' | 'update' | 'delete';
+    PcdDraftOp: {
+      id: number;
+      operation: components['schemas']['PcdDraftOperation'];
+      title: string;
+      summary?: string;
+      createdAt: string;
+      sequence: number | null;
+      groupId?: string;
+      generated?: boolean;
+    };
+    /** @description A display section of field-level differences. Row shapes vary by `kind`. */
+    PcdDraftChangeSection: {
+      id: string;
+      title: string;
+      rows: ({
+        /** @enum {string} */
+        kind:
+          'field' | 'quality_definition_entries' | 'conditions' | 'tests' | 'custom_format_scores' | 'ordered_items';
+        field: string;
+        label: string;
+      } & {
+        [key: string]: unknown;
+      })[];
+    };
+    /**
+     * @description One pending change: draft ops grouped by entity, or a modified/untracked working-tree file
+     *     (entity `file`).
+     */
+    PcdDraftChange: {
+      key: string;
+      entity: string;
+      name: string;
+      operation: components['schemas']['PcdDraftOperation'];
+      summary: string;
+      changedFields: string[];
+      updatedAt: string;
+      ops: components['schemas']['PcdDraftOp'][];
+      sections: components['schemas']['PcdDraftChangeSection'][];
+      /** @description Other changes this one depends on */
+      requires?: {
+        key: string;
+        entity: string;
+        name: string;
+      }[];
+      groupId?: string;
+      generated?: boolean;
+    };
+    PcdChangesResponse: {
+      status: components['schemas']['PcdGitStatus'];
+      /** @description Untracked file count before the 200-entry cap on status.untracked */
+      untrackedTotal: number;
+      /** @description Untracked files left out of draftChanges by the cap */
+      untrackedOverflow: number;
+      incomingChanges: components['schemas']['PcdIncomingChanges'];
+      branches: string[];
+      repoInfo: components['schemas']['PcdRepoInfo'] | null;
+      /** @description Pending changes; null unless a personal access token is stored (developer access) */
+      draftChanges: components['schemas']['PcdDraftChange'][] | null;
+      /** @description True when the source is not a Git repository root; Git fields are then empty */
+      gitUnavailable: boolean;
+      /** @description Set when the remote fetch failed; incoming changes then come from the last fetched ref */
+      fetchError: components['schemas']['PcdGitFetchFailure'] | null;
+    };
+    PcdCommitsResponse: {
+      commits: components['schemas']['IncomingCommit'][];
+      branch: string;
+      repositoryUrl: string;
+      /** @description True when the source is not a Git repository root; commits is then empty */
+      gitUnavailable: boolean;
+      /** @description Set when the remote fetch failed; commits then come from the local refs */
+      fetchError: components['schemas']['PcdGitFetchFailure'] | null;
+    };
     /** @description The selected changes. Both lists are optional, but at least one must be non-empty. */
     PcdCommitMessageRequest: {
       /** @description IDs of the selected draft ops */
@@ -9424,6 +9633,53 @@ export interface operations {
       };
     };
   };
+  listPcdDatabases: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Linked databases */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdDatabaseListResponse'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The API token lacks the `read` scope. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ScopeForbiddenResponse'];
+        };
+      };
+      /** @description The database list could not be read */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+    };
+  };
   exportEntity: {
     parameters: {
       query: {
@@ -10023,6 +10279,145 @@ export interface operations {
       };
       /** @description Upstream fetch or extraction failed (code fetch_failed or incoming_unavailable) */
       502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+    };
+  };
+  getPcdDatabaseChanges: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description PCD database ID */
+        databaseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Changes for the database */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdChangesResponse'];
+        };
+      };
+      /** @description Invalid databaseId */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The API token lacks the `admin` scope (these routes start a remote Git fetch). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ScopeForbiddenResponse'];
+        };
+      };
+      /** @description Database not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+      /** @description Unexpected Git failure while reading the clone */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+    };
+  };
+  listPcdDatabaseCommits: {
+    parameters: {
+      query?: {
+        /** @description Maximum commits to return. Defaults to 50; values above 200 are capped at 200. */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description PCD database ID */
+        databaseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Recent commits */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdCommitsResponse'];
+        };
+      };
+      /** @description Invalid databaseId, or limit is not a positive integer */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The API token lacks the `admin` scope (these routes start a remote Git fetch). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ScopeForbiddenResponse'];
+        };
+      };
+      /** @description Database not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PcdErrorResponse'];
+        };
+      };
+      /** @description Unexpected Git failure while reading the clone */
+      500: {
         headers: {
           [name: string]: unknown;
         };

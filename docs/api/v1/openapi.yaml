@@ -403,6 +403,8 @@ paths:
     $ref: './paths/sync.yaml#/previewById'
   /sync/preview/{previewId}/apply:
     $ref: './paths/sync.yaml#/previewApply'
+  /pcd:
+    $ref: './paths/pcd-databases.yaml#/list'
   /pcd/export:
     $ref: './paths/pcd.yaml#/export'
   /pcd/import:
@@ -419,6 +421,10 @@ paths:
     $ref: './paths/pcd-snapshots.yaml#/snapshotRollback'
   /pcd/{databaseId}/incoming/preview:
     $ref: './paths/pcd-incoming.yaml#/preview'
+  /pcd/{databaseId}/changes:
+    $ref: './paths/pcd-databases.yaml#/changes'
+  /pcd/{databaseId}/commits:
+    $ref: './paths/pcd-databases.yaml#/commits'
   /pcd/{databaseId}/commit-message:
     $ref: './paths/pcd-commit-message.yaml#/generate'
   /pcd/{databaseId}/overrides:
@@ -1446,6 +1452,31 @@ components:
       $ref: './schemas/pcd-incoming.yaml#/PredictedError'
     IncomingPreview:
       $ref: './schemas/pcd-incoming.yaml#/IncomingPreview'
+    # Databases, Changes and Commits
+    PcdDatabaseSummary:
+      $ref: './schemas/pcd-databases.yaml#/PcdDatabaseSummary'
+    PcdDatabaseListResponse:
+      $ref: './schemas/pcd-databases.yaml#/PcdDatabaseListResponse'
+    PcdGitFetchFailure:
+      $ref: './schemas/pcd-databases.yaml#/PcdGitFetchFailure'
+    PcdGitStatus:
+      $ref: './schemas/pcd-databases.yaml#/PcdGitStatus'
+    PcdIncomingChanges:
+      $ref: './schemas/pcd-databases.yaml#/PcdIncomingChanges'
+    PcdRepoInfo:
+      $ref: './schemas/pcd-databases.yaml#/PcdRepoInfo'
+    PcdDraftOperation:
+      $ref: './schemas/pcd-databases.yaml#/PcdDraftOperation'
+    PcdDraftOp:
+      $ref: './schemas/pcd-databases.yaml#/PcdDraftOp'
+    PcdDraftChangeSection:
+      $ref: './schemas/pcd-databases.yaml#/PcdDraftChangeSection'
+    PcdDraftChange:
+      $ref: './schemas/pcd-databases.yaml#/PcdDraftChange'
+    PcdChangesResponse:
+      $ref: './schemas/pcd-databases.yaml#/PcdChangesResponse'
+    PcdCommitsResponse:
+      $ref: './schemas/pcd-databases.yaml#/PcdCommitsResponse'
     # Commit Message
     PcdCommitMessageRequest:
       $ref: './schemas/pcd-commit-message.yaml#/PcdCommitMessageRequest'

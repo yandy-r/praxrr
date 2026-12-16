@@ -2557,6 +2557,56 @@
         }
       }
     },
+    "/pcd": {
+      "get": {
+        "operationId": "listPcdDatabases",
+        "summary": "List linked PCD databases",
+        "description": "Returns every linked PCD database, ordered by name. Credentials, the local clone path, and\nthe Git identity are never returned; `hasPersonalAccessToken` says only whether a token is\nstored.\n",
+        "tags": ["PCD Databases"],
+        "responses": {
+          "200": {
+            "description": "Linked databases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdDatabaseListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API token lacks the `read` scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeForbiddenResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The database list could not be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pcd/export": {
       "get": {
         "operationId": "exportEntity",
@@ -3405,6 +3455,181 @@
           },
           "502": {
             "description": "Upstream fetch or extraction failed (code fetch_failed or incoming_unavailable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pcd/{databaseId}/changes": {
+      "get": {
+        "operationId": "getPcdDatabaseChanges",
+        "summary": "Get local and incoming changes for a PCD database",
+        "description": "Reads the clone's working-tree status, incoming upstream commits, branches, and repository\nmetadata. Pending draft changes (draft ops plus modified and untracked working-tree files,\nexcluding `deps/` and `ops/`) are included only when a personal access token is stored.\nFetches the remote-tracking ref; never changes pcd_ops or the clone's HEAD or working tree.\nBecause it starts a remote fetch with the stored credential, API tokens need the `admin` scope.\n\nA local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`\nand empty Git fields, never 500. A failed remote fetch is reported in `fetchError`, and incoming\nchanges fall back to the last fetched ref.\n",
+        "tags": ["PCD Databases"],
+        "parameters": [
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "description": "PCD database ID",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Changes for the database",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdChangesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid databaseId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API token lacks the `admin` scope (these routes start a remote Git fetch).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeForbiddenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Database not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected Git failure while reading the clone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pcd/{databaseId}/commits": {
+      "get": {
+        "operationId": "listPcdDatabaseCommits",
+        "summary": "List recent commits of a PCD database",
+        "description": "Returns recent commits of the database clone, newest first. Fetches the remote-tracking ref\nfirst; when the local branch is behind and has no unpushed commits, lists the remote branch.\nNever changes pcd_ops or the clone's HEAD or working tree. Because it starts a remote fetch with\nthe stored credential, API tokens need the `admin` scope.\n\nA local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`\nand no commits, never 500. A failed remote fetch is reported in `fetchError`, and commits then\ncome from the local refs.\n",
+        "tags": ["PCD Databases"],
+        "parameters": [
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "description": "PCD database ID",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum commits to return. Defaults to 50; values above 200 are capped at 200.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent commits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdCommitsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid databaseId, or limit is not a positive integer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API token lacks the `admin` scope (these routes start a remote Git fetch).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeForbiddenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Database not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcdErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected Git failure while reading the clone",
             "content": {
               "application/json": {
                 "schema": {
@@ -18541,6 +18766,455 @@
           "incomingHead": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "PcdDatabaseSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A linked PCD database. Credentials, the local clone path, and Git identity are never returned.",
+        "required": [
+          "id",
+          "uuid",
+          "name",
+          "repositoryUrl",
+          "enabled",
+          "isPrivate",
+          "localOpsEnabled",
+          "hasPersonalAccessToken",
+          "lastSyncedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "repositoryUrl": {
+            "type": "string",
+            "description": "Remote repository URL, or the local path for a local-path source"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "localOpsEnabled": {
+            "type": "boolean",
+            "description": "Whether local (user layer) ops can be written for this database"
+          },
+          "hasPersonalAccessToken": {
+            "type": "boolean",
+            "description": "Whether a personal access token is stored. The token itself is never returned."
+          },
+          "lastSyncedAt": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "PcdDatabaseListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["databases"],
+        "properties": {
+          "databases": {
+            "type": "array",
+            "description": "Linked databases, ordered by name",
+            "items": {
+              "$ref": "#/components/schemas/PcdDatabaseSummary"
+            }
+          }
+        }
+      },
+      "PcdGitFetchFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A failed remote fetch. `message` is fixed copy chosen by `kind`; it never contains Git output\nor credentials.\n",
+        "required": ["kind", "message"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["auth", "network", "unknown"]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "PcdGitStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Working-tree status of the database clone. Empty for a non-Git source.",
+        "required": ["branch", "isDirty", "ahead", "behind", "untracked", "modified", "deleted", "staged"],
+        "properties": {
+          "branch": {
+            "type": "string"
+          },
+          "isDirty": {
+            "type": "boolean"
+          },
+          "ahead": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "behind": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "untracked": {
+            "type": "array",
+            "description": "Untracked file paths, capped at 200 entries (see untrackedTotal)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "modified": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deleted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "staged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PcdIncomingChanges": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hasUpdates", "commitsBehind", "commits"],
+        "properties": {
+          "hasUpdates": {
+            "type": "boolean"
+          },
+          "commitsBehind": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "commits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncomingCommit"
+            }
+          }
+        }
+      },
+      "PcdRepoInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Repository metadata from the Git host",
+        "required": [
+          "owner",
+          "repo",
+          "description",
+          "stars",
+          "forks",
+          "openIssues",
+          "ownerAvatarUrl",
+          "ownerType",
+          "htmlUrl"
+        ],
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "stars": {
+            "type": "integer"
+          },
+          "forks": {
+            "type": "integer"
+          },
+          "openIssues": {
+            "type": "integer"
+          },
+          "ownerAvatarUrl": {
+            "type": "string"
+          },
+          "ownerType": {
+            "type": "string",
+            "enum": ["User", "Organization"]
+          },
+          "htmlUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "PcdDraftOp": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "operation", "title", "createdAt", "sequence"],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/PcdDraftOperation"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": ["integer", "null"]
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "generated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PcdDraftOperation": {
+        "type": "string",
+        "enum": ["create", "update", "delete"]
+      },
+      "PcdDraftChangeSection": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A display section of field-level differences. Row shapes vary by `kind`.",
+        "required": ["id", "title", "rows"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "field", "label"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "field",
+                    "quality_definition_entries",
+                    "conditions",
+                    "tests",
+                    "custom_format_scores",
+                    "ordered_items"
+                  ]
+                },
+                "field": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "PcdDraftChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "One pending change: draft ops grouped by entity, or a modified/untracked working-tree file\n(entity `file`).\n",
+        "required": ["key", "entity", "name", "operation", "summary", "changedFields", "updatedAt", "ops", "sections"],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "entity": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/PcdDraftOperation"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "changedFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "ops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PcdDraftOp"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PcdDraftChangeSection"
+            }
+          },
+          "requires": {
+            "type": "array",
+            "description": "Other changes this one depends on",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["key", "entity", "name"],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "entity": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "generated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PcdChangesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "untrackedTotal",
+          "untrackedOverflow",
+          "incomingChanges",
+          "branches",
+          "repoInfo",
+          "draftChanges",
+          "gitUnavailable",
+          "fetchError"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/PcdGitStatus"
+          },
+          "untrackedTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Untracked file count before the 200-entry cap on status.untracked"
+          },
+          "untrackedOverflow": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Untracked files left out of draftChanges by the cap"
+          },
+          "incomingChanges": {
+            "$ref": "#/components/schemas/PcdIncomingChanges"
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "repoInfo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PcdRepoInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draftChanges": {
+            "description": "Pending changes; null unless a personal access token is stored (developer access)",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PcdDraftChange"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gitUnavailable": {
+            "type": "boolean",
+            "description": "True when the source is not a Git repository root; Git fields are then empty"
+          },
+          "fetchError": {
+            "description": "Set when the remote fetch failed; incoming changes then come from the last fetched ref",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PcdGitFetchFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PcdCommitsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["commits", "branch", "repositoryUrl", "gitUnavailable", "fetchError"],
+        "properties": {
+          "commits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncomingCommit"
+            }
+          },
+          "branch": {
+            "type": "string"
+          },
+          "repositoryUrl": {
+            "type": "string"
+          },
+          "gitUnavailable": {
+            "type": "boolean",
+            "description": "True when the source is not a Git repository root; commits is then empty"
+          },
+          "fetchError": {
+            "description": "Set when the remote fetch failed; commits then come from the local refs",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PcdGitFetchFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },

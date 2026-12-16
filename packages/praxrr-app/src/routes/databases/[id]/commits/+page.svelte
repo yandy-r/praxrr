@@ -20,7 +20,7 @@
   async function fetchCommits() {
     loading = true;
     try {
-      const response = await fetch(`/api/databases/${data.database.id}/commits`);
+      const response = await fetch(`/api/v1/pcd/${data.database.id}/commits`);
       if (response.ok) {
         const result = await response.json();
         commits = result.commits;

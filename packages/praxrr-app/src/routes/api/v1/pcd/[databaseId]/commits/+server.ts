@@ -1,5 +1,6 @@
-import { json, error } from '@sveltejs/kit';
+import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
+import type { components } from '#api/v1.d.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import {
   assertGitRepositoryRoot,
@@ -13,27 +14,35 @@ import {
 import type { GitStatus } from '#utils/git/types.ts';
 import { logger } from '#logger/logger.ts';
 import { getDecryptedDatabasePersonalAccessToken } from '#server/utils/encryption/database-credentials.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import { parseCommitLimit } from './commitLimit.ts';
 
+type CommitsResponse = components['schemas']['PcdCommitsResponse'];
+type ErrorResponse = components['schemas']['PcdErrorResponse'];
+
+function fail(status: number, error: string): Response {
+  const body: ErrorResponse = { error };
+  return json(body, { status });
+}
+
 /**
- * GET /api/databases/{id}/commits
+ * GET /api/v1/pcd/{databaseId}/commits
  *
  * Return recent commits for the selected database repository.
  * The limit defaults to 50 and positive integer limits above 200 are capped.
  * Uses remote commits when local branch is behind and no local unpushed changes exist.
+ * A source that is not a Git repository root returns no commits with `gitUnavailable: true`.
  */
 export const GET: RequestHandler = async ({ params, url }) => {
-  const id = parseInt(params.id || '', 10);
-  const database = databaseInstancesQueries.getById(id);
+  const databaseIdResult = parsePositiveInteger(params.databaseId, 'databaseId');
+  if ('error' in databaseIdResult) return fail(400, databaseIdResult.error);
+  const id = databaseIdResult.value;
 
-  if (!database) {
-    error(404, 'Database not found');
-  }
+  const database = databaseInstancesQueries.getById(id);
+  if (!database) return fail(404, 'Database not found');
 
   const limit = parseCommitLimit(url.searchParams.get('limit'));
-  if (limit === null) {
-    return json({ error: 'limit must be a positive integer' }, { status: 400 });
-  }
+  if (limit === null) return fail(400, 'limit must be a positive integer');
 
   let branch = '';
   let commits: Awaited<ReturnType<typeof getCommits>> = [];
@@ -70,17 +79,22 @@ export const GET: RequestHandler = async ({ params, url }) => {
     }
   } catch (gitError) {
     if (!isNotGitRepositoryError(gitError)) {
-      throw gitError;
+      await logger.error('Failed to load database commits', {
+        source: 'DatabaseCommits',
+        meta: { databaseId: id, error: gitError instanceof Error ? gitError.message : String(gitError) },
+      });
+      return fail(500, 'Failed to load database commits');
     }
     gitUnavailable = true;
     fetchError = null;
   }
 
-  return json({
+  const body: CommitsResponse = {
     commits,
     branch,
     repositoryUrl: database.repository_url,
     gitUnavailable,
     fetchError,
-  });
+  };
+  return json(body);
 };

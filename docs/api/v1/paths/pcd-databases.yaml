@@ -1,0 +1,166 @@
+list:
+  get:
+    operationId: listPcdDatabases
+    summary: List linked PCD databases
+    description: |
+      Returns every linked PCD database, ordered by name. Credentials, the local clone path, and
+      the Git identity are never returned; `hasPersonalAccessToken` says only whether a token is
+      stored.
+    tags:
+      - PCD Databases
+    responses:
+      '200':
+        description: Linked databases
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd-databases.yaml#/PcdDatabaseListResponse'
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '403':
+        description: The API token lacks the `read` scope.
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/common.yaml#/ScopeForbiddenResponse'
+      '500':
+        description: The database list could not be read
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd.yaml#/PcdErrorResponse'
+
+changes:
+  get:
+    operationId: getPcdDatabaseChanges
+    summary: Get local and incoming changes for a PCD database
+    description: |
+      Reads the clone's working-tree status, incoming upstream commits, branches, and repository
+      metadata. Pending draft changes (draft ops plus modified and untracked working-tree files,
+      excluding `deps/` and `ops/`) are included only when a personal access token is stored.
+      Fetches the remote-tracking ref; never changes pcd_ops or the clone's HEAD or working tree.
+      Because it starts a remote fetch with the stored credential, API tokens need the `admin` scope.
+
+      A local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`
+      and empty Git fields, never 500. A failed remote fetch is reported in `fetchError`, and incoming
+      changes fall back to the last fetched ref.
+    tags:
+      - PCD Databases
+    parameters:
+      - name: databaseId
+        in: path
+        required: true
+        description: PCD database ID
+        schema:
+          type: integer
+          minimum: 1
+    responses:
+      '200':
+        description: Changes for the database
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd-databases.yaml#/PcdChangesResponse'
+      '400':
+        description: Invalid databaseId
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd.yaml#/PcdErrorResponse'
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '403':
+        description: The API token lacks the `admin` scope (these routes start a remote Git fetch).
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/common.yaml#/ScopeForbiddenResponse'
+      '404':
+        description: Database not found
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd.yaml#/PcdErrorResponse'
+      '500':
+        description: Unexpected Git failure while reading the clone
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd.yaml#/PcdErrorResponse'
+
+commits:
+  get:
+    operationId: listPcdDatabaseCommits
+    summary: List recent commits of a PCD database
+    description: |
+      Returns recent commits of the database clone, newest first. Fetches the remote-tracking ref
+      first; when the local branch is behind and has no unpushed commits, lists the remote branch.
+      Never changes pcd_ops or the clone's HEAD or working tree. Because it starts a remote fetch with
+      the stored credential, API tokens need the `admin` scope.
+
+      A local-path source that is not a Git repository root returns 200 with `gitUnavailable: true`
+      and no commits, never 500. A failed remote fetch is reported in `fetchError`, and commits then
+      come from the local refs.
+    tags:
+      - PCD Databases
+    parameters:
+      - name: databaseId
+        in: path
+        required: true
+        description: PCD database ID
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: Maximum commits to return. Defaults to 50; values above 200 are capped at 200.
+        schema:
+          type: integer
+          minimum: 1
+          default: 50
+    responses:
+      '200':
+        description: Recent commits
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd-databases.yaml#/PcdCommitsResponse'
+      '400':
+        description: Invalid databaseId, or limit is not a positive integer
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd.yaml#/PcdErrorResponse'
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '403':
+        description: The API token lacks the `admin` scope (these routes start a remote Git fetch).
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/common.yaml#/ScopeForbiddenResponse'
+      '404':
+        description: Database not found
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd.yaml#/PcdErrorResponse'
+      '500':
+        description: Unexpected Git failure while reading the clone
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/pcd.yaml#/PcdErrorResponse'

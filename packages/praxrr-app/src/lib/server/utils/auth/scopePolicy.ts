@@ -26,9 +26,14 @@ const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
 /**
  * GET/HEAD routes that still need `admin`: `arr/releases` triggers a live indexer search through
- * the Arr instance, so it is not a read-only lookup despite the safe method.
+ * the Arr instance, and PCD `changes`/`commits` start an uncoalesced remote Git fetch on the shared
+ * clone with the stored repository credential, so they are not read-only lookups despite the safe
+ * method.
  */
-const ADMIN_SAFE_METHOD_ROUTES: readonly RegExp[] = [/^\/api\/v1\/arr\/releases\/?$/];
+const ADMIN_SAFE_METHOD_ROUTES: readonly RegExp[] = [
+  /^\/api\/v1\/arr\/releases\/?$/,
+  new RegExp(`^/api/v1/pcd/${SEGMENT}/(?:changes|commits)/?$`),
+];
 
 /** POST routes that change Arr instances or PCD state through a reviewed apply/sync flow. */
 const SYNC_APPLY_ROUTES: readonly RegExp[] = [
