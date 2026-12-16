@@ -112,7 +112,11 @@ export const actions: Actions = {
       const filtersJson = formData.get('filters') as string;
       const submittedFilters: FilterConfig[] = filtersJson ? JSON.parse(filtersJson) : [];
       // Backoff state is owned by the upgrade job; never take the client's copy.
-      const filters = carryOverBackoff(submittedFilters, upgradeConfigsQueries.getByArrInstanceId(id)?.filters);
+      // Switching Dry Run invalidates it: dry-run exclusions are not live evidence.
+      const stored = upgradeConfigsQueries.getByArrInstanceId(id);
+      const filters = carryOverBackoff(submittedFilters, stored?.filters, {
+        resetAll: stored !== undefined && stored.dryRun !== dryRun,
+      });
 
       const configData = {
         enabled,

@@ -56,6 +56,9 @@
   $: schedule = ($current.schedule ?? '360') as string;
   $: filterMode = ($current.filterMode ?? 'round_robin') as FilterMode;
   $: filters = JSON.parse(($current.filters ?? '[]') as string) as FilterConfig[];
+  // Backoff state is server-owned and changes with each run; read it from the
+  // (live-reloaded) page data rather than the edit store.
+  $: serverBackoff = Object.fromEntries((data.config?.filters ?? []).map((f) => [f.id, f.backoff]));
 
   // Handle form response - use a processed flag to avoid re-running on field changes
   let lastFormId: unknown = null;
@@ -162,7 +165,7 @@
 
   <section>
     <CollapsibleCard title="Filters" sectionKey={ARR_UPGRADES_FILTER} defaultOpen={true}>
-      <FilterSettings {filters} onFiltersChange={(v) => update('filters', JSON.stringify(v))} />
+      <FilterSettings {filters} {serverBackoff} onFiltersChange={(v) => update('filters', JSON.stringify(v))} />
     </CollapsibleCard>
   </section>
 </div>

@@ -110,7 +110,7 @@ export function recordFilterRun(
 }
 
 /** The parts of a filter whose change makes old backoff state meaningless */
-function matchSignature(filter: FilterConfig): string {
+export function backoffMatchSignature(filter: FilterConfig): string {
   return JSON.stringify([filter.group, filter.cutoff, filter.selector, filter.count]);
 }
 
@@ -118,13 +118,20 @@ function matchSignature(filter: FilterConfig): string {
  * Keep server-owned backoff state when the user saves filters.
  * Client copies of `backoff` are never trusted: state comes from the stored
  * filter with the same id, and is dropped when its matching settings changed.
+ * `resetAll` drops every filter's state, e.g. when Dry Run is switched, since
+ * dry-run evidence (previewed-item exclusions) says nothing about live runs.
  */
-export function carryOverBackoff(incoming: FilterConfig[], stored: FilterConfig[] | undefined): FilterConfig[] {
+export function carryOverBackoff(
+  incoming: FilterConfig[],
+  stored: FilterConfig[] | undefined,
+  options: { resetAll?: boolean } = {}
+): FilterConfig[] {
   const storedById = new Map((stored ?? []).map((f) => [f.id, f]));
   return incoming.map((filter) => {
     const { backoff: _clientState, ...rest } = filter;
+    if (options.resetAll) return rest;
     const previous = storedById.get(filter.id);
-    if (!previous?.backoff || matchSignature(previous) !== matchSignature(filter)) return rest;
+    if (!previous?.backoff || backoffMatchSignature(previous) !== backoffMatchSignature(filter)) return rest;
     return { ...rest, backoff: previous.backoff };
   });
 }

@@ -139,6 +139,12 @@ class BackoffTest extends BaseTest {
       assertEquals(edited.backoff, undefined);
     });
 
+    this.test('carryOverBackoff resetAll drops every state', () => {
+      const stored: FilterConfig = { ...createEmptyFilterConfig('A'), backoff: runEmpty(BACKOFF_EMPTY_RUN_THRESHOLD) };
+      const [kept] = carryOverBackoff([stored], [stored], { resetAll: true });
+      assertEquals(kept.backoff, undefined);
+    });
+
     this.test('describeBackoff labels sleeping filters only', () => {
       assertEquals(describeBackoff(createBackoffState(), NOW), null);
       const state = runEmpty(BACKOFF_EMPTY_RUN_THRESHOLD + 2);

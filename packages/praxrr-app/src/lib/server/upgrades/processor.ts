@@ -20,6 +20,7 @@ import {
 } from './cooldown.ts';
 import { logFilterBackoff, logUpgradeError, logUpgradeRun, logUpgradeSkipped } from './logger.ts';
 import {
+  backoffMatchSignature,
   createBackoffState,
   describeBackoff,
   evaluateBackoffGate,
@@ -162,7 +163,7 @@ async function saveFilterBackoff(
   state: FilterBackoffState
 ): Promise<void> {
   try {
-    upgradeConfigsQueries.updateFilterBackoff(config.arrInstanceId, filter.id, state);
+    upgradeConfigsQueries.updateFilterBackoff(config.arrInstanceId, filter.id, backoffMatchSignature(filter), state);
   } catch (error) {
     // Best effort: losing one update only delays backoff by a run.
     await logger.warn(`Failed to save backoff state for filter "${filter.name}"`, {
@@ -242,8 +243,10 @@ export async function processUpgradeConfig(
 
     // Filter by filter-level tag (items already searched by this filter)
     // First check if filter is exhausted - if so, reset the cooldown
+    let cooldownResetFailed = false;
     if (isFilterExhausted(matchedItems, tags, filter.name)) {
       const resetResult = await resetFilterCooldown(client, filter.name);
+      cooldownResetFailed = resetResult.failed > 0;
       if (resetResult.reset > 0 && resetResult.tagId !== undefined) {
         // The reset untagged movies in Radarr, but matchedItems still hold the
         // pre-reset snapshot. Strip the tag in memory so this run can select them.
@@ -458,8 +461,9 @@ export async function processUpgradeConfig(
 
     await logUpgradeRun(log);
 
-    // Errors are not evidence of an empty filter, so they leave backoff state alone.
-    if (log.status === 'success') {
+    // Errors (including a failed cooldown reset) are not evidence of an empty
+    // filter, so they leave backoff state alone.
+    if (log.status === 'success' && !cooldownResetFailed) {
       const next = recordFilterRun(
         backoffState,
         { matchedCount: matchedItems.length, afterCooldown: afterCooldownCount, upgradesFound: successful },
