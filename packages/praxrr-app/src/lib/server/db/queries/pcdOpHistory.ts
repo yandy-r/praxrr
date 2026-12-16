@@ -230,7 +230,9 @@ export const pcdOpHistoryQueries = {
    * Call repeatedly until it returns 0; the kept set does not depend on the batch size.
    *
    * Always kept, whatever their age:
-   * - conflict and error rows
+   * - conflict and error rows, except an older repeat of a newer row with the same op, status,
+   *   conflict reason and error: an op that stays in conflict adds one identical row per compile,
+   *   and only the newest of those is kept
    * - each op's newest row, which conflict views, lineage and the next compile read as its status
    * - for superseded ops, the two newest rows that are not `superseded`: undo reads them to decide
    *   whether the op was applied (or a dropped conflict) before it was replaced
@@ -242,7 +244,20 @@ export const pcdOpHistoryQueries = {
 				FROM pcd_op_history h
 				JOIN pcd_ops op ON op.id = h.op_id
 				WHERE h.database_id = ?
-					AND h.status IN ('applied', 'skipped', 'dropped', 'superseded')
+					AND (
+						h.status IN ('applied', 'skipped', 'dropped', 'superseded')
+						OR (
+							h.status IN ('conflicted', 'conflicted_pending', 'error')
+							AND EXISTS (
+								SELECT 1 FROM pcd_op_history same
+								WHERE same.op_id = h.op_id
+									AND same.status = h.status
+									AND same.conflict_reason IS h.conflict_reason
+									AND same.error IS h.error
+									AND (same.applied_at, same.id) > (h.applied_at, h.id)
+							)
+						)
+					)
 					AND h.applied_at < datetime('now', '-' || ? || ' days')
 					AND EXISTS (
 						SELECT 1 FROM pcd_op_history newer

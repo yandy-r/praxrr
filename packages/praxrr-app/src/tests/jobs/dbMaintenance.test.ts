@@ -50,8 +50,14 @@ function insertAgedOp(
   db.execute('UPDATE pcd_ops SET updated_at = ? WHERE id = ?', daysAgo(ageDays), id);
 }
 
-function insertHistory(databaseId: number, opId: number, status: PcdOpHistoryStatus, ageDays: number): number {
-  const id = pcdOpHistoryQueries.create({ opId, databaseId, batchId: 'test', status });
+function insertHistory(
+  databaseId: number,
+  opId: number,
+  status: PcdOpHistoryStatus,
+  ageDays: number,
+  failure: { conflictReason?: string; error?: string } = {}
+): number {
+  const id = pcdOpHistoryQueries.create({ opId, databaseId, batchId: 'test', status, ...failure });
   db.execute('UPDATE pcd_op_history SET applied_at = ? WHERE id = ?', daysAgo(ageDays), id);
   return id;
 }
@@ -113,6 +119,54 @@ migratedTest('history: keeps recent rows, the newest row per op, and every confl
   assertEquals(result.historyRowsDeleted, 3);
   assertEquals(historyIds(1), [conflict, pending, error, recent, newest]);
   assertEquals(historyIds(2), [onlyOldNewest]);
+});
+
+migratedTest('history: keeps only the newest of each repeated old conflict and error', async () => {
+  const databaseId = createTestDatabase();
+  insertOp({ id: 1, databaseId });
+  insertOp({ id: 2, databaseId });
+  const guard = { conflictReason: 'guard_mismatch' };
+  const missing = { conflictReason: 'missing_target' };
+  const boom = { error: 'boom' };
+
+  insertHistory(databaseId, 1, 'conflicted', 90, guard);
+  insertHistory(databaseId, 1, 'conflicted', 85, guard);
+  insertHistory(databaseId, 1, 'conflicted', 80, guard);
+  const otherReason = insertHistory(databaseId, 1, 'conflicted', 75, missing);
+  const pendingSameReason = insertHistory(databaseId, 1, 'conflicted_pending', 74, guard);
+  insertHistory(databaseId, 1, 'error', 70, boom);
+  const lastOldError = insertHistory(databaseId, 1, 'error', 65, boom);
+  insertHistory(databaseId, 1, 'conflicted', 60, guard);
+  const recentGuard = insertHistory(databaseId, 1, 'conflicted', 5, guard);
+  const newestGuard = insertHistory(databaseId, 1, 'conflicted', 1, guard);
+
+  // A repeat is only an older row of the same op.
+  const otherOp = insertHistory(databaseId, 2, 'conflicted', 90, guard);
+
+  const result = await runDbMaintenance();
+
+  assertEquals(result.historyRowsDeleted, 5);
+  assertEquals(historyIds(1), [otherReason, pendingSameReason, lastOldError, recentGuard, newestGuard]);
+  assertEquals(historyIds(2), [otherOp]);
+});
+
+migratedTest('history: an unresolved conflict does not grow past the retention window', async () => {
+  const databaseId = createTestDatabase();
+  insertOp({ id: 1, databaseId });
+  // Half-day offsets keep every row clear of the window edge.
+  for (let age = 120; age >= 1; age--) {
+    insertHistory(databaseId, 1, 'conflicted', age - 0.5, { conflictReason: 'guard_mismatch' });
+  }
+
+  await runDbMaintenance();
+  const kept = historyIds(1).length;
+  assertEquals(kept, 30, 'the rows inside the 30-day window');
+
+  // One more day and one more compile.
+  db.execute(`UPDATE pcd_op_history SET applied_at = datetime(applied_at, '-1 days')`);
+  insertHistory(databaseId, 1, 'conflicted', 0.5, { conflictReason: 'guard_mismatch' });
+  await runDbMaintenance();
+  assertEquals(historyIds(1).length, kept);
 });
 
 migratedTest('history: rows stay bounded across many compiles, over several delete batches', async () => {
