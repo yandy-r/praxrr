@@ -103,10 +103,12 @@ export async function importBundle(options: BundleImportOptions): Promise<Bundle
 }
 
 export async function listBundleTargets(): Promise<BundleTarget[]> {
-  const response = await fetch('/api/databases');
+  const response = await fetch('/api/v1/pcd');
   const body = await response.json();
-  if (!response.ok || !Array.isArray(body)) throw new Error(body.error || 'Could not load databases');
-  return body.map((entry: unknown) => {
+  if (!response.ok || !body || !Array.isArray(body.databases)) {
+    throw new Error(body?.error || 'Could not load databases');
+  }
+  return body.databases.map((entry: unknown) => {
     if (
       !entry ||
       typeof entry !== 'object' ||
@@ -120,11 +122,9 @@ export async function listBundleTargets(): Promise<BundleTarget[]> {
     return {
       id: entry.id as number,
       name: entry.name,
-      has_personal_access_token:
-        'has_personal_access_token' in entry &&
-        (entry.has_personal_access_token === true || entry.has_personal_access_token === 1),
-      local_ops_enabled: 'local_ops_enabled' in entry && !!entry.local_ops_enabled,
-      enabled: 'enabled' in entry ? !!entry.enabled : true,
+      has_personal_access_token: 'hasPersonalAccessToken' in entry && entry.hasPersonalAccessToken === true,
+      local_ops_enabled: 'localOpsEnabled' in entry && entry.localOpsEnabled === true,
+      enabled: 'enabled' in entry ? entry.enabled === true : true,
     };
   });
 }

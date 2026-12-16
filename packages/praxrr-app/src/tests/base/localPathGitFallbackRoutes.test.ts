@@ -1,8 +1,8 @@
 import { assertEquals } from '@std/assert';
 import { type DatabaseInstance, databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
-import { GET as getChangesRoute } from '../../routes/api/databases/[id]/changes/+server.ts';
-import { GET as getCommitsRoute } from '../../routes/api/databases/[id]/commits/+server.ts';
-import { parseCommitLimit } from '../../routes/api/databases/[id]/commits/commitLimit.ts';
+import { GET as getChangesRoute } from '../../routes/api/v1/pcd/[databaseId]/changes/+server.ts';
+import { GET as getCommitsRoute } from '../../routes/api/v1/pcd/[databaseId]/commits/+server.ts';
+import { parseCommitLimit } from '../../routes/api/v1/pcd/[databaseId]/commits/commitLimit.ts';
 
 type Restore = () => void;
 
@@ -52,7 +52,7 @@ Deno.test('database changes route returns graceful payload for local sources wit
 
   try {
     const response = await getChangesRoute({
-      params: { id: '1' },
+      params: { databaseId: '1' },
     } as unknown as Parameters<typeof getChangesRoute>[0]);
     const payload = (await response.json()) as {
       gitUnavailable: boolean;
@@ -86,8 +86,8 @@ Deno.test('database commits route returns graceful payload for local sources wit
 
   try {
     const response = await getCommitsRoute({
-      params: { id: '1' },
-      url: new URL('http://localhost/api/databases/1/commits?limit=25'),
+      params: { databaseId: '1' },
+      url: new URL('http://localhost/api/v1/pcd/1/commits?limit=25'),
     } as unknown as Parameters<typeof getCommitsRoute>[0]);
     const payload = (await response.json()) as {
       commits: unknown[];
@@ -126,8 +126,8 @@ Deno.test('database commits route returns 400 for an invalid limit on a local so
 
   try {
     const response = await getCommitsRoute({
-      params: { id: '1' },
-      url: new URL('http://localhost/api/databases/1/commits?limit=12.5'),
+      params: { databaseId: '1' },
+      url: new URL('http://localhost/api/v1/pcd/1/commits?limit=12.5'),
     } as unknown as Parameters<typeof getCommitsRoute>[0]);
     assertEquals(response.status, 400);
     assertEquals(await response.json(), { error: 'limit must be a positive integer' });

@@ -193,7 +193,7 @@ for (const mode of ['on', 'oidc'] as const) {
       assertEquals(page.principal, null);
 
       // Tokens only authenticate /api/v1/*; legacy app-internal /api/* routes need a session.
-      for (const legacyPath of ['/api/backups/download/backup-2026-01-01-000000.tar.gz', '/api/databases']) {
+      for (const legacyPath of ['/api/backups/download/backup-2026-01-01-000000.tar.gz', '/api/databases/1/changes']) {
         const legacy = getAuthState(fakeEvent(legacyPath, { 'X-Api-Key': secret }));
         assertEquals(legacy.user, null, legacyPath);
         assertEquals(legacy.principal, null, legacyPath);
@@ -291,6 +291,9 @@ Deno.test('requiredScopeFor maps routes to scopes and fails closed', () => {
     ['PUT', '/api/v1/drift/7/reconcile', 'admin'],
     ['POST', '/api/v1/unknown', 'admin'],
     ['POST', '/api/v1/pcd/1/commit-message', 'admin'],
+    ['GET', '/api/v1/pcd', 'read'],
+    ['GET', '/api/v1/pcd/1/changes', 'read'],
+    ['GET', '/api/v1/pcd/1/commits', 'read'],
   ];
   for (const [method, path, scope] of cases) {
     assertEquals(requiredScopeFor(method, path), scope, `${method} ${path}`);

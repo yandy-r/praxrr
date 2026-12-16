@@ -128,7 +128,7 @@
     resetIncomingPreview();
     loading = true;
     try {
-      const response = await fetch(`/api/databases/${data.database.id}/changes`);
+      const response = await fetch(`/api/v1/pcd/${data.database.id}/changes`);
       if (response.ok) {
         const result = await response.json();
         status = result.status;

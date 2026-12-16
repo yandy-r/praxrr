@@ -243,7 +243,7 @@ Checklist (required for Arr-touching changes):
 ### Local-Path Source Guardrails (Required)
 
 - Do not assume a local-path PCD source clone is a Git repository; local-path sources may intentionally contain entities/ops without `.git`.
-- Any Git-dependent API surface (for example `/api/databases/{id}/changes` and `/api/databases/{id}/commits`) must degrade gracefully for non-Git local-path sources and must not return 500 for this case.
+- Any Git-dependent API surface (for example `/api/v1/pcd/{databaseId}/changes` and `/api/v1/pcd/{databaseId}/commits`) must degrade gracefully for non-Git local-path sources and must not return 500 for this case.
 - In `importBaseOps`, refresh `last_seen_in_repo_at` on matching published repo base ops before cache/entity-existence short-circuits; never allow ordering that can orphan all repo base ops on a no-op import pass.
 
 ## Verification
