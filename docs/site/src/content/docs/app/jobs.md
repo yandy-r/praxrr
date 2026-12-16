@@ -99,8 +99,9 @@ so a pull, revert or compile never sees rows disappear midway, and then:
 1. Deletes `dropped` and `superseded` ops that last changed before both the retention window and the
    oldest restorable snapshot. Ops listed in any snapshot manifest stay. So do ops that undo could
    bring back. Deleting an op also deletes its history.
-2. Deletes `pcd_op_history` rows older than the retention window. Conflict and error rows stay, and
-   so does each op's newest row. A superseded op keeps the two rows that undo reads.
+2. Deletes `pcd_op_history` rows older than the retention window. Conflict and error rows stay,
+   except older repeats of a newer row with the same op, status, conflict reason and error. Each
+   op's newest row stays too. A superseded op keeps the two rows that undo reads.
 3. Runs `PRAGMA optimize` and `wal_checkpoint(TRUNCATE)`.
 4. Runs `VACUUM` if it is turned on and at least 10% of the file is free.
 
