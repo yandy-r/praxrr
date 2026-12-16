@@ -1,5 +1,5 @@
 import { db } from '../db.ts';
-import type { FilterConfig, FilterMode, UpgradeConfig } from '#shared/upgrades/filters.ts';
+import type { FilterBackoffState, FilterConfig, FilterMode, UpgradeConfig } from '#shared/upgrades/filters.ts';
 
 /**
  * Database row type for upgrade_configs table
@@ -190,6 +190,30 @@ export const upgradeConfigsQueries = {
     );
 
     return nextIndex;
+  },
+
+  /**
+   * Persist one filter's adaptive backoff state without touching the others.
+   * No-op when the filter was deleted since the run started.
+   */
+  updateFilterBackoff(arrInstanceId: number, filterId: string, backoff: FilterBackoffState): boolean {
+    const config = this.getByArrInstanceId(arrInstanceId);
+    if (!config) return false;
+
+    let found = false;
+    const filters = config.filters.map((f) => {
+      if (f.id !== filterId) return f;
+      found = true;
+      return { ...f, backoff };
+    });
+    if (!found) return false;
+
+    db.execute(
+      'UPDATE upgrade_configs SET filters = ? WHERE arr_instance_id = ?',
+      JSON.stringify(filters),
+      arrInstanceId
+    );
+    return true;
   },
 
   /**

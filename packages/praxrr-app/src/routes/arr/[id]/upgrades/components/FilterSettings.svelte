@@ -3,6 +3,7 @@
   import { createEmptyFilterConfig, type FilterConfig } from '#shared/upgrades/filters.ts';
   import { uuid } from '#shared/utils/uuid.ts';
   import { selectors } from '#shared/upgrades/selectors.ts';
+  import { describeBackoff } from '#shared/upgrades/backoff.ts';
   import { createSearchStore, getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import type { Readable } from 'svelte/store';
   import { page } from '#stores/page.ts';
@@ -142,6 +143,7 @@
         ...structuredClone(filter),
         id: uuid(),
         name,
+        backoff: undefined,
       };
       filters = [...filters, duplicate];
       expandedIds.add(duplicate.id);
@@ -157,6 +159,7 @@
     const exportData = {
       ...structuredClone(filter),
       id: undefined,
+      backoff: undefined,
     };
 
     try {
@@ -242,6 +245,14 @@
                   class="ml-2 rounded bg-neutral-200 px-1.5 py-0.5 text-xs text-neutral-500 dark:bg-neutral-700 dark:text-neutral-400"
                 >
                   Disabled
+                </span>
+              {/if}
+              {#if row.enabled && describeBackoff(row.backoff)}
+                <span
+                  class="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                  title="This filter kept finding nothing, so its turns are skipped until the backoff window passes or more items match."
+                >
+                  {describeBackoff(row.backoff)}
                 </span>
               {/if}
             {/if}

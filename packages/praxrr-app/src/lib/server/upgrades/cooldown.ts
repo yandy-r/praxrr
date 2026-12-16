@@ -7,7 +7,7 @@
  * - Tagged items are skipped on subsequent runs
  * - When filter is exhausted (no untagged items), all tags are cleared to reset
  *
- * Future: Advanced mode with adaptive backoff per scratchpad.md
+ * Filters that keep finding nothing also back off adaptively: see #shared/upgrades/backoff.ts
  */
 
 import type { RadarrTag, RadarrMovie } from '#lib/server/utils/arr/types.ts';

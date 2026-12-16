@@ -18,9 +18,19 @@ import {
   isFilterExhausted,
   resetFilterCooldown,
 } from './cooldown.ts';
-import { logUpgradeError, logUpgradeRun, logUpgradeSkipped } from './logger.ts';
+import { logFilterBackoff, logUpgradeError, logUpgradeRun, logUpgradeSkipped } from './logger.ts';
+import {
+  createBackoffState,
+  describeBackoff,
+  evaluateBackoffGate,
+  readBackoffState,
+  recordFilterRun,
+  type FilterBackoffState,
+} from '#shared/upgrades/backoff.ts';
+import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
 import { notifications } from '#lib/server/notifications/definitions/index.ts';
 import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
+import { logger } from '#logger/logger.ts';
 
 /**
  * In-memory cache for dry run exclusions
@@ -144,6 +154,25 @@ function createSkippedLog(config: UpgradeConfig, instance: ArrInstance, reason: 
 }
 
 /**
+ * Persist a filter's backoff state; a failure here must not fail the run.
+ */
+async function saveFilterBackoff(
+  config: UpgradeConfig,
+  filter: FilterConfig,
+  state: FilterBackoffState
+): Promise<void> {
+  try {
+    upgradeConfigsQueries.updateFilterBackoff(config.arrInstanceId, filter.id, state);
+  } catch (error) {
+    // Best effort: losing one update only delays backoff by a run.
+    await logger.warn(`Failed to save backoff state for filter "${filter.name}"`, {
+      source: 'UpgradeProcessor',
+      meta: { instanceId: config.arrInstanceId, filterId: filter.id, error },
+    });
+  }
+}
+
+/**
  * Process a single upgrade config for an arr instance
  */
 export async function processUpgradeConfig(
@@ -183,6 +212,33 @@ export async function processUpgradeConfig(
     const matchedItems = normalizedItems.filter((item) =>
       evaluateGroup(item as unknown as Record<string, unknown>, filter.group)
     );
+
+    // Adaptive backoff: a sleeping filter's scheduled turn only checks whether
+    // more items match now. Manual runs always go ahead.
+    let backoffState = readBackoffState(filter.backoff);
+    if (!manual) {
+      const gate = evaluateBackoffGate(backoffState, matchedItems.length);
+      if (gate.action === 'skip') {
+        await saveFilterBackoff(config, filter, gate.state);
+        const reason = `Filter "${filter.name}" ${describeBackoff(gate.state)?.toLowerCase() ?? 'is backed off'}`;
+        await logUpgradeSkipped(instance.id, instance.name, reason);
+        const log = createSkippedLog(config, instance, reason);
+        log.id = logId;
+        log.startedAt = startedAt.toISOString();
+        log.config.selectedFilter = filter.name;
+        log.library = { totalItems: movies.length, fetchDurationMs };
+        log.filter = { ...log.filter, id: filter.id, name: filter.name, rules: filter.group };
+        log.filter.matchedCount = matchedItems.length;
+        return log;
+      }
+      if (gate.woke) {
+        await logFilterBackoff(
+          instance.name,
+          `Filter "${filter.name}" woke up: ${matchedItems.length} items match (was ${backoffState.lastMatchedCount})`
+        );
+        backoffState = createBackoffState(backoffState.lastMatchedCount);
+      }
+    }
 
     // Filter by filter-level tag (items already searched by this filter)
     // First check if filter is exhausted - if so, reset the cooldown
@@ -401,6 +457,24 @@ export async function processUpgradeConfig(
     };
 
     await logUpgradeRun(log);
+
+    // Errors are not evidence of an empty filter, so they leave backoff state alone.
+    if (log.status === 'success') {
+      const next = recordFilterRun(
+        backoffState,
+        { matchedCount: matchedItems.length, afterCooldown: afterCooldownCount, upgradesFound: successful },
+        config.schedule
+      );
+      await saveFilterBackoff(config, filter, next);
+      if (next.sleeping && next.backoffMultiplier !== backoffState.backoffMultiplier) {
+        await logFilterBackoff(
+          instance.name,
+          `Filter "${filter.name}" backing off: ${backoffState.backoffMultiplier}× → ${next.backoffMultiplier}× (${next.emptyRunCount} empty runs)`
+        );
+      } else if (backoffState.backoffMultiplier > 1 && !next.sleeping) {
+        await logFilterBackoff(instance.name, `Filter "${filter.name}" found upgrades; backoff reset`);
+      }
+    }
 
     await sendUpgradeNotification(log, manual);
 
