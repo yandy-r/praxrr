@@ -12,9 +12,9 @@ import { driftStatusQueries, type UpsertDriftStatusInput } from '#db/queries/dri
 import { buildJobDisplayName } from '#jobs/display.ts';
 import type { JobQueueRecord, JobRunStatus, JobStatus } from '#jobs/queueTypes.ts';
 import type { JobFailureCode } from '#shared/jobs/evidence.ts';
-import type { LiveJobEventBase } from '#shared/events/types.ts';
+import type { LiveJobEventBase, LiveSyncSectionStatus } from '#shared/events/types.ts';
 import { parseUTC, toUTC } from '#shared/utils/dates.ts';
-import { isSyncPreviewArrType } from '#sync/preview/types.ts';
+import { isSyncPreviewArrType, type SyncPreviewSection } from '#sync/preview/types.ts';
 import type { SyncHistoryInput } from '#sync/syncHistory/types.ts';
 import { eventBus } from './bus.ts';
 
@@ -201,6 +201,19 @@ export function publishSyncRecorded(syncHistoryId: number, input: SyncHistoryInp
     });
   } catch (error) {
     logPublishFailure('sync.recorded', error);
+  }
+}
+
+/** Allow-listed per-section progress for a queued Arr sync job; never carries error text. */
+export function publishSyncSection(
+  instanceId: number,
+  section: SyncPreviewSection,
+  status: LiveSyncSectionStatus
+): void {
+  try {
+    eventBus.publish({ type: 'sync.section', instanceId, section, status });
+  } catch (error) {
+    logPublishFailure('sync.section', error);
   }
 }
 

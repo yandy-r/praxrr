@@ -8,7 +8,7 @@ import type { JobFailureCode } from '#shared/jobs/evidence.ts';
 import type { SyncOperationStatus, SyncTrigger } from '#sync/syncHistory/types.ts';
 import type { CanaryOutcomeStatus, CanaryRolloutStatus } from '#sync/canary/types.ts';
 import type { DriftStatus } from '#sync/drift/types.ts';
-import type { SyncPreviewArrType } from '#sync/preview/types.ts';
+import type { SyncPreviewArrType, SyncPreviewSection } from '#sync/preview/types.ts';
 
 type LiveArrType = SyncPreviewArrType;
 
@@ -19,6 +19,7 @@ export const LIVE_EVENT_TYPES = [
   'job.running',
   'job.finished',
   'sync.recorded',
+  'sync.section',
   'canary.updated',
   'drift.updated',
   'session.expired',
@@ -90,6 +91,19 @@ export interface LiveSyncRecordedEvent {
   finishedAt: string;
 }
 
+export type LiveSyncSectionStatus = 'in_progress' | 'success' | 'failed';
+
+/**
+ * One section of a queued Arr sync job changed state: `in_progress` when the section is claimed,
+ * then `success` or `failed` when it finishes. Skipped sections publish nothing.
+ */
+export interface LiveSyncSectionEvent {
+  type: 'sync.section';
+  instanceId: number;
+  section: SyncPreviewSection;
+  status: LiveSyncSectionStatus;
+}
+
 export interface LiveCanaryUpdatedEvent {
   type: 'canary.updated';
   rolloutId: number;
@@ -123,6 +137,7 @@ export type LiveEvent =
   | LiveJobRunningEvent
   | LiveJobFinishedEvent
   | LiveSyncRecordedEvent
+  | LiveSyncSectionEvent
   | LiveCanaryUpdatedEvent
   | LiveDriftUpdatedEvent
   | LiveSessionExpiredEvent;

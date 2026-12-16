@@ -12,6 +12,8 @@ import type { BaseSyncer, SectionType } from '#lib/server/sync/types.ts';
 import { BaseArrClient } from '#arr/base.ts';
 import { HttpError } from '#http/types.ts';
 import { logger } from '#logger/logger.ts';
+import { eventBus } from '#lib/server/events/bus.ts';
+import type { LiveDomainEvent } from '#shared/events/types.ts';
 
 // Registers arrSyncHandler ('arr.sync') plus every section handler.
 import '#jobs/handlers/arrSync.ts';
@@ -106,7 +108,7 @@ interface LoggedCall {
  * vector under test. `failSync` is deliberately NOT stubbed — the test asserts on the
  * persisted `last_error` it writes. Returns captured logger.error meta + restore.
  */
-function driveThrowingHarness(syncOutcome: 'throw' | 'return-raw'): {
+function driveThrowingHarness(syncOutcome: 'throw' | 'return-raw' | 'success'): {
   logged: LoggedCall[];
   restore: Restore;
 } {
@@ -172,6 +174,9 @@ function driveThrowingHarness(syncOutcome: 'throw' | 'return-raw'): {
       sync: async () => {
         if (syncOutcome === 'throw') {
           throw raw;
+        }
+        if (syncOutcome === 'success') {
+          return { success: true, itemsSynced: 1, outcomes: [] };
         }
         return {
           success: false,
@@ -318,6 +323,63 @@ migratedTest(
     }
   }
 );
+
+async function collectSectionEvents(run: () => Promise<unknown>): Promise<LiveDomainEvent[]> {
+  const events: LiveDomainEvent[] = [];
+  const unsubscribe = eventBus.subscribe(({ event }) => {
+    if (event.type === 'sync.section' || event.type === 'sync.recorded') events.push(event);
+  });
+  try {
+    await run();
+  } finally {
+    unsubscribe();
+  }
+  return events;
+}
+
+for (const outcome of ['success', 'throw', 'return-raw'] as const) {
+  migratedTest(`arrSyncHandler: publishes sync.section on claim and finish (${outcome})`, async () => {
+    const id = createRadarrInstanceRow(`Radarr Section Events ${outcome}`);
+    arrSyncQueries.saveQualityProfilesSync(id, [], { trigger: 'manual', cron: null });
+    arrSyncQueries.setQualityProfilesStatusPending(id);
+    const { restore } = driveThrowingHarness(outcome);
+    try {
+      const events = await collectSectionEvents(() => runJob(id));
+      const finished = outcome === 'success' ? 'success' : 'failed';
+      assertEquals(
+        events.filter((event) => event.type === 'sync.section'),
+        [
+          { type: 'sync.section', instanceId: id, section: 'qualityProfiles', status: 'in_progress' },
+          { type: 'sync.section', instanceId: id, section: 'qualityProfiles', status: finished },
+        ]
+      );
+      // The terminal section event precedes the run's sync.recorded, and no event leaks error text.
+      assertEquals(events.at(-1)?.type, 'sync.recorded');
+      assert(!JSON.stringify(events).includes('SECRET123'));
+    } finally {
+      restore();
+    }
+  });
+}
+
+migratedTest('arrSyncHandler: a section that is not claimed publishes no sync.section event', async () => {
+  const id = createRadarrInstanceRow('Radarr Section Claim Conflict');
+  arrSyncQueries.saveQualityProfilesSync(id, [], { trigger: 'manual', cron: null });
+  const { restore } = driveThrowingHarness('success');
+  const qpHandler = getSection('qualityProfiles');
+  const claimSync = qpHandler.claimSync;
+  qpHandler.claimSync = () => false;
+  try {
+    const events = await collectSectionEvents(() => runJob(id));
+    assertEquals(
+      events.filter((event) => event.type === 'sync.section'),
+      []
+    );
+  } finally {
+    qpHandler.claimSync = claimSync;
+    restore();
+  }
+});
 
 migratedTest("arrSyncHandler: a scheduled section client failure ignores another section's past next run", async () => {
   const id = arrInstancesQueries.create({

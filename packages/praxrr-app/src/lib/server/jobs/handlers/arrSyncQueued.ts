@@ -8,6 +8,7 @@ import { calculateNextRun } from '#lib/server/sync/utils.ts';
 import { getSection } from '#lib/server/sync/registry.ts';
 import { getUnsupportedSyncSectionReason, resolveSyncSectionAvailability } from '#lib/server/sync/mappings.ts';
 import { logger } from '#logger/logger.ts';
+import { publishSyncSection } from '#lib/server/events/publish.ts';
 import { snapshotService } from '#pcd/snapshots/service.ts';
 import { capturePreSyncChanges, deriveSyncHistoryStatus, recordSyncHistory } from '#sync/syncHistory/record.ts';
 import type {
@@ -369,6 +370,8 @@ export const arrSyncHandler = async (job: JobQueueRecord): Promise<SyncJobResult
     }
 
     ranSections++;
+    publishSyncSection(instanceId, section, 'in_progress');
+    let sectionSucceeded = false;
     try {
       const syncer = handler.createSyncer(client, instance);
       const result = await syncer.sync();
@@ -377,6 +380,7 @@ export const arrSyncHandler = async (job: JobQueueRecord): Promise<SyncJobResult
       itemsSynced += result.itemsSynced;
       if (result.success) {
         handler.completeSync(instanceId);
+        sectionSucceeded = true;
         // Surface entity-level failures inside an otherwise-successful section (e.g. a
         // swallowed-then-surfaced custom format) so the aggregate never hides them. The section
         // rollup stays `success` (its own writes succeeded); the run status is pulled to `partial`
@@ -431,6 +435,7 @@ export const arrSyncHandler = async (job: JobQueueRecord): Promise<SyncJobResult
       });
     } finally {
       scheduleNextSectionRun();
+      publishSyncSection(instanceId, section, sectionSucceeded ? 'success' : 'failed');
     }
   }
 

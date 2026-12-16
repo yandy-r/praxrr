@@ -11,7 +11,7 @@ import { coalesceKey, decideJobToast, SeenSet, ToastCoalescer } from '#lib/clien
 import { DebounceScheduler, type DebounceTimers } from '#lib/client/events/debounce.ts';
 import { dataUrlPagePath, isLiveDataRequest } from '#lib/client/events/liveFetch.ts';
 import { pushAlert } from '#lib/client/alerts/stack.ts';
-import type { LiveHelloEvent, LiveJobFinishedEvent } from '#shared/events/types.ts';
+import type { LiveHelloEvent, LiveJobFinishedEvent, LiveSyncSectionEvent } from '#shared/events/types.ts';
 
 function finished(overrides: Partial<LiveJobFinishedEvent> = {}): LiveJobFinishedEvent {
   return {
@@ -70,6 +70,15 @@ Deno.test('T-C2: parseLiveEvent rejects malformed and unknown payloads', () => {
   const { jobId: _jobId, ...withoutJobId } = finished();
   assertEquals(parseLiveEvent(JSON.stringify(withoutJobId)), null);
   assertEquals(parseLiveEvent('{"type":"sync.recorded","syncHistoryId":"1"}'), null);
+  assertEquals(parseLiveEvent('{"type":"sync.section","instanceId":"1","section":"qualityProfiles"}'), null);
+  assertEquals(parseLiveEvent('{"type":"sync.section","instanceId":1}'), null);
+  const section: LiveSyncSectionEvent = {
+    type: 'sync.section',
+    instanceId: 1,
+    section: 'qualityProfiles',
+    status: 'in_progress',
+  };
+  assertEquals(parseLiveEvent(JSON.stringify(section)), section);
 
   const hello: LiveHelloEvent = { type: 'hello', bootId: 'b', headId: '', serverTime: 'now', heartbeatMs: 20_000 };
   assertEquals(parseLiveEvent(JSON.stringify(hello)), hello);

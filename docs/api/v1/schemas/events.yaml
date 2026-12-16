@@ -316,6 +316,36 @@ LiveSyncRecordedEvent:
       type: string
       format: date-time
 
+LiveSyncSectionEvent:
+  type: object
+  required:
+    - type
+    - instanceId
+    - section
+    - status
+  additionalProperties: false
+  description: |
+    One section of a queued Arr sync job (`arr.sync`, `arr.sync.*`) changed state: `in_progress`
+    when the section is claimed, then `success` or `failed` when it finishes. Skipped sections
+    publish nothing. The terminal event is published before the owning `sync.recorded`.
+  properties:
+    type:
+      type: string
+      const: sync.section
+    instanceId:
+      type: integer
+    section:
+      $ref: './sync.yaml#/SyncPreviewSection'
+    status:
+      $ref: '#/LiveSyncSectionStatus'
+
+LiveSyncSectionStatus:
+  type: string
+  enum:
+    - in_progress
+    - success
+    - failed
+
 LiveCanaryUpdatedEvent:
   type: object
   required:
@@ -408,6 +438,7 @@ LiveEvent:
     - $ref: '#/LiveJobRunningEvent'
     - $ref: '#/LiveJobFinishedEvent'
     - $ref: '#/LiveSyncRecordedEvent'
+    - $ref: '#/LiveSyncSectionEvent'
     - $ref: '#/LiveCanaryUpdatedEvent'
     - $ref: '#/LiveDriftUpdatedEvent'
     - $ref: '#/LiveSessionExpiredEvent'
@@ -420,6 +451,7 @@ LiveEvent:
       job.running: '#/LiveJobRunningEvent'
       job.finished: '#/LiveJobFinishedEvent'
       sync.recorded: '#/LiveSyncRecordedEvent'
+      sync.section: '#/LiveSyncSectionEvent'
       canary.updated: '#/LiveCanaryUpdatedEvent'
       drift.updated: '#/LiveDriftUpdatedEvent'
       session.expired: '#/LiveSessionExpiredEvent'

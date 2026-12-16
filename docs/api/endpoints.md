@@ -144,17 +144,18 @@ data: {"type":"job.finished","jobId":118,"jobType":"arr.sync","source":"manual",
 
 Event types:
 
-| `type`            | `id:` | Meaning                                                              |
-| ----------------- | ----- | -------------------------------------------------------------------- |
-| `hello`           | no    | Stream opened; carries `bootId`, `headId`, `serverTime`, heartbeat   |
-| `resync`          | no    | Replay impossible (`reason`: `boot` or `gap`); re-read all data      |
-| `job.queued`      | yes   | A job was enqueued (`jobId`, `jobType`, `source`, `runAt`)           |
-| `job.running`     | yes   | A job started (`startedAt`)                                          |
-| `job.finished`    | yes   | A job run ended (`status`, `runStatus`, `failureCode`, `durationMs`) |
-| `sync.recorded`   | yes   | A sync history entry was written (`syncHistoryId`, `status`)         |
-| `canary.updated`  | yes   | A canary rollout changed state (`rolloutId`, `status`)               |
-| `drift.updated`   | yes   | A drift check result was saved (`instanceId`, `status`, counts)      |
-| `session.expired` | no    | The credential is no longer valid; the server closes the stream      |
+| `type`            | `id:` | Meaning                                                                               |
+| ----------------- | ----- | ------------------------------------------------------------------------------------- |
+| `hello`           | no    | Stream opened; carries `bootId`, `headId`, `serverTime`, heartbeat                    |
+| `resync`          | no    | Replay impossible (`reason`: `boot` or `gap`); re-read all data                       |
+| `job.queued`      | yes   | A job was enqueued (`jobId`, `jobType`, `source`, `runAt`)                            |
+| `job.running`     | yes   | A job started (`startedAt`)                                                           |
+| `job.finished`    | yes   | A job run ended (`status`, `runStatus`, `failureCode`, `durationMs`)                  |
+| `sync.recorded`   | yes   | A sync history entry was written (`syncHistoryId`, `status`)                          |
+| `sync.section`    | yes   | A queued Arr sync section was claimed or finished (`instanceId`, `section`, `status`) |
+| `canary.updated`  | yes   | A canary rollout changed state (`rolloutId`, `status`)                                |
+| `drift.updated`   | yes   | A drift check result was saved (`instanceId`, `status`, counts)                       |
+| `session.expired` | no    | The credential is no longer valid; the server closes the stream                       |
 
 Job events share `jobId`, `jobType`, `source`, `displayName`, `instanceId`,
 `arrType` and `databaseId`. The full payload schemas live in

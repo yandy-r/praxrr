@@ -340,7 +340,7 @@
       "get": {
         "operationId": "streamEvents",
         "summary": "Live event stream (SSE)",
-        "description": "Server-Sent Events stream of live job, sync, canary and drift progress.\n\nFraming: the stream opens with `retry: 5000`, then emits `data: <LiveEvent JSON>` frames (see\n`#/components/schemas/LiveEvent`). The first frame is always `hello`. Domain events\n(`job.*`, `sync.recorded`, `canary.updated`, `drift.updated`) carry `id: <bootId>-<seq>`;\n`hello`, `resync` and `session.expired` carry no id. A `: ping` comment is sent every 20 s.\n\nReplay: send the last received id in the `Last-Event-ID` header (set automatically by\n`EventSource` on reconnect) or the `lastEventId` query parameter. Missed domain events are\nreplayed from a 256-event in-memory buffer, at most 61 events per connection. When replay is\nimpossible the server sends `resync` and the client must refetch its state: `reason: boot`\nwhen the id is from a previous server process or is over-long or malformed; `reason: gap`\nwhen the id is older than the buffer or the backlog exceeds 61 events.\n\nSession checks: each heartbeat re-validates the session or API token; when it is no longer\nvalid the server sends `session.expired` and closes the stream. Streams are closed after a\nmaximum lifetime of 60 minutes; clients reconnect and resume via `Last-Event-ID`.\n\nAuthentication: browser session cookie, or an API token with the `read` scope. Prefer the\n`X-Api-Key` header; the `?apikey=` query parameter is accepted for `EventSource` clients that\ncannot set headers, but leaks into logs and history.\n",
+        "description": "Server-Sent Events stream of live job, sync, canary and drift progress.\n\nFraming: the stream opens with `retry: 5000`, then emits `data: <LiveEvent JSON>` frames (see\n`#/components/schemas/LiveEvent`). The first frame is always `hello`. Domain events\n(`job.*`, `sync.recorded`, `sync.section`, `canary.updated`, `drift.updated`) carry\n`id: <bootId>-<seq>`; `hello`, `resync` and `session.expired` carry no id. A `: ping`\ncomment is sent every 20 s.\n\nReplay: send the last received id in the `Last-Event-ID` header (set automatically by\n`EventSource` on reconnect) or the `lastEventId` query parameter. Missed domain events are\nreplayed from a 256-event in-memory buffer, at most 61 events per connection. When replay is\nimpossible the server sends `resync` and the client must refetch its state: `reason: boot`\nwhen the id is from a previous server process or is over-long or malformed; `reason: gap`\nwhen the id is older than the buffer or the backlog exceeds 61 events.\n\nSession checks: each heartbeat re-validates the session or API token; when it is no longer\nvalid the server sends `session.expired` and closes the stream. Streams are closed after a\nmaximum lifetime of 60 minutes; clients reconnect and resume via `Last-Event-ID`.\n\nAuthentication: browser session cookie, or an API token with the `read` scope. Prefer the\n`X-Api-Key` header; the `?apikey=` query parameter is accepted for `EventSource` clients that\ncannot set headers, but leaks into logs and history.\n",
         "tags": ["Events"],
         "parameters": [
           {
@@ -13861,6 +13861,31 @@
           }
         }
       },
+      "LiveSyncSectionEvent": {
+        "type": "object",
+        "required": ["type", "instanceId", "section", "status"],
+        "additionalProperties": false,
+        "description": "One section of a queued Arr sync job (`arr.sync`, `arr.sync.*`) changed state: `in_progress`\nwhen the section is claimed, then `success` or `failed` when it finishes. Skipped sections\npublish nothing. The terminal event is published before the owning `sync.recorded`.\n",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "sync.section"
+          },
+          "instanceId": {
+            "type": "integer"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SyncPreviewSection"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LiveSyncSectionStatus"
+          }
+        }
+      },
+      "LiveSyncSectionStatus": {
+        "type": "string",
+        "enum": ["in_progress", "success", "failed"]
+      },
       "LiveCanaryUpdatedEvent": {
         "type": "object",
         "required": ["type", "rolloutId", "arrType", "status", "canaryStatus", "completedCount", "remainingCount"],
@@ -13981,6 +14006,9 @@
             "$ref": "#/components/schemas/LiveSyncRecordedEvent"
           },
           {
+            "$ref": "#/components/schemas/LiveSyncSectionEvent"
+          },
+          {
             "$ref": "#/components/schemas/LiveCanaryUpdatedEvent"
           },
           {
@@ -13999,6 +14027,7 @@
             "job.running": "#/components/schemas/LiveJobRunningEvent",
             "job.finished": "#/components/schemas/LiveJobFinishedEvent",
             "sync.recorded": "#/components/schemas/LiveSyncRecordedEvent",
+            "sync.section": "#/components/schemas/LiveSyncSectionEvent",
             "canary.updated": "#/components/schemas/LiveCanaryUpdatedEvent",
             "drift.updated": "#/components/schemas/LiveDriftUpdatedEvent",
             "session.expired": "#/components/schemas/LiveSessionExpiredEvent"

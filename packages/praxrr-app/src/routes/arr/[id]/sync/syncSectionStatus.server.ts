@@ -94,13 +94,32 @@ function resolveDriftRemediateSections(
 }
 
 /**
+ * The section a running `arr.sync*` job is working on. The handler runs its sections in order and
+ * claims each one (`in_progress`, published as a `sync.section` event) before syncing it, so the
+ * current section is the claimed one or, before the next claim, the first section still `pending`.
+ * Returns null when no section is in flight (nothing left to run).
+ */
+function currentArrSyncSection(
+  sections: readonly ArrSyncSection[],
+  persisted: SectionStatusMap
+): ArrSyncSection | null {
+  return (
+    sections.find((section) => persisted[section] === 'in_progress') ??
+    sections.find((section) => persisted[section] === 'pending') ??
+    null
+  );
+}
+
+/**
  * Reconciles persisted section sync status with the instance's active `arr.sync*` jobs, any
  * active canary rollout batch that includes the instance, and a running `drift.remediate` job.
  *
  * A job is marked `running` when the dispatcher claims it, but the section only flips to
  * `in_progress` later inside the handler, so a running job covering a `pending` section reports it
- * as `in_progress`. A `pending` section with no queued or running job covering it (a skipped or
- * cancelled run) reports `idle` instead of a stale queued state.
+ * as `in_progress`. A running `arr.sync*` job reports only its current section that way; its other
+ * `pending` sections stay queued until the handler reaches them. A `pending` section with no queued
+ * or running job covering it (a skipped or cancelled run) reports `idle` instead of a stale queued
+ * state.
  */
 export function deriveSectionStatus(instanceId: number, persisted: SectionStatusMap): SectionStatusMap {
   const running = new Set<ArrSyncSection>();
@@ -112,7 +131,16 @@ export function deriveSectionStatus(instanceId: number, persisted: SectionStatus
     }
   };
   for (const job of jobQueueQueries.listActiveByJobTypesAndInstanceId(ARR_SYNC_JOB_TYPES, instanceId)) {
-    cover(job, resolveJobSections(job));
+    const sections = resolveJobSections(job);
+    if (job.status !== 'running') {
+      cover(job, sections);
+      continue;
+    }
+    const current = currentArrSyncSection(sections, persisted);
+    if (current) running.add(current);
+    for (const section of sections) {
+      if (section !== current) queued.add(section);
+    }
   }
   const now = Date.now();
   for (const job of jobQueueQueries.listByJobTypes(['sync.canary.rollout'])) {

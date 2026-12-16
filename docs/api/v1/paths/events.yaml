@@ -7,8 +7,9 @@ stream:
 
       Framing: the stream opens with `retry: 5000`, then emits `data: <LiveEvent JSON>` frames (see
       `#/components/schemas/LiveEvent`). The first frame is always `hello`. Domain events
-      (`job.*`, `sync.recorded`, `canary.updated`, `drift.updated`) carry `id: <bootId>-<seq>`;
-      `hello`, `resync` and `session.expired` carry no id. A `: ping` comment is sent every 20 s.
+      (`job.*`, `sync.recorded`, `sync.section`, `canary.updated`, `drift.updated`) carry
+      `id: <bootId>-<seq>`; `hello`, `resync` and `session.expired` carry no id. A `: ping`
+      comment is sent every 20 s.
 
       Replay: send the last received id in the `Last-Event-ID` header (set automatically by
       `EventSource` on reconnect) or the `lastEventId` query parameter. Missed domain events are

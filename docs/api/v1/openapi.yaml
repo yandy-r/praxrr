@@ -1164,6 +1164,10 @@ components:
       $ref: './schemas/events.yaml#/LiveJobFinishedEvent'
     LiveSyncRecordedEvent:
       $ref: './schemas/events.yaml#/LiveSyncRecordedEvent'
+    LiveSyncSectionEvent:
+      $ref: './schemas/events.yaml#/LiveSyncSectionEvent'
+    LiveSyncSectionStatus:
+      $ref: './schemas/events.yaml#/LiveSyncSectionStatus'
     LiveCanaryUpdatedEvent:
       $ref: './schemas/events.yaml#/LiveCanaryUpdatedEvent'
     LiveDriftUpdatedEvent:
