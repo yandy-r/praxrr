@@ -1,5 +1,6 @@
 import { PCDCache } from '../database/cache.ts';
 import { getCache } from '../database/registry.ts';
+import { currentWriteContext } from '../ops/writerContext.ts';
 import { deserializeByEntityType } from '../entities/deserialize.ts';
 import {
   normalizeLidarrMetadataProfileReleaseStatusRows,
@@ -67,10 +68,36 @@ export async function executeEntity(databaseId: number, layer: OperationLayer, p
 /**
  * Update an existing entity in place with value-guarded update handlers (never delete + create).
  * Local data absent from the bundle (for example extra quality profile scores) is left untouched.
+ *
+ * In a deferred base-layer apply the whole overwrite reads the schema + base state: base drafts
+ * replay below tweaks and user ops, so guards built from the merged cache would miss any field a
+ * tweak or user op changed, and the draft would silently update nothing.
  */
 async function overwriteEntity(databaseId: number, layer: OperationLayer, planned: PlannedEntity): Promise<void> {
   const name = planned.existingName;
   if (name === null) throw new Error(`Cannot overwrite ${planned.entityType} "${planned.name}": no existing entity`);
+  const baseReplay = layer === 'base' ? currentWriteContext()?.baseReplay : undefined;
+  if (!baseReplay) {
+    await overwriteExistingEntity(databaseId, layer, planned, name);
+    return;
+  }
+  await baseReplay.withBaseState(async () => {
+    const table = ENTITY_TABLES[planned.entityType];
+    if (!requireCache(databaseId).queryOne(`SELECT 1 AS found FROM ${table} WHERE name = ? LIMIT 1`, name)) {
+      throw new Error(
+        `Overwrite ${planned.entityType} "${name}": not in the base layer (a tweak or user op created or renamed it)`
+      );
+    }
+    await overwriteExistingEntity(databaseId, layer, planned, name);
+  });
+}
+
+async function overwriteExistingEntity(
+  databaseId: number,
+  layer: OperationLayer,
+  planned: PlannedEntity,
+  name: string
+): Promise<void> {
   const label = `Overwrite ${planned.entityType} "${name}"`;
   const base = { databaseId, layer };
 
