@@ -22,7 +22,6 @@
   export let loading: boolean;
   export let status: GitStatus | null;
   export let repoInfo: RepoInfo | null;
-  export let branches: string[];
   export let incomingChanges: IncomingChanges | null;
   export let previewLoading: boolean;
   export let pulling: boolean;
@@ -88,7 +87,7 @@
       </div>
     </div>
   {:else}
-    <StatusCard {status} {repoInfo} {branches} {database} onSync={handlePull} />
+    <StatusCard {status} {repoInfo} {database} onSync={handlePull} />
   {/if}
 
   <!-- Incoming Changes Section -->

@@ -65,7 +65,6 @@
   let fetchError: GitFetchFailure | null = null;
   let draftChanges: DraftEntityChange[] = [];
   let untrackedOverflow = 0;
-  let branches: string[] = [];
   let repoInfo: RepoInfo | null = null;
   let primarySelected = new Set<string>();
   let selected = new Set<string>();
@@ -136,7 +135,6 @@
         fetchError = result.fetchError ?? null;
         draftChanges = result.draftChanges || [];
         untrackedOverflow = result.untrackedOverflow ?? 0;
-        branches = result.branches;
         repoInfo = result.repoInfo;
       }
     } finally {
@@ -448,7 +446,6 @@
   {loading}
   {status}
   {repoInfo}
-  {branches}
   {incomingChanges}
   {previewLoading}
   {pulling}
