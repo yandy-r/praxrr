@@ -105,6 +105,13 @@ export async function logUpgradeSkipped(instanceId: number, instanceName: string
 }
 
 /**
+ * Log adaptive backoff transitions (backing off, waking, resetting)
+ */
+export async function logFilterBackoff(instanceName: string, message: string): Promise<void> {
+  await logger.info(`${instanceName}: ${message}`, { source: SOURCE });
+}
+
+/**
  * Log errors during upgrade processing
  */
 export async function logUpgradeError(instanceId: number, instanceName: string, error: string): Promise<void> {

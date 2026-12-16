@@ -46,7 +46,21 @@ export interface FilterConfig {
   count: number;
   cutoff: number;
   // Cooldown is handled via filter-level tags (praxrr-{filterId})
-  // Future: cooldownMode?: 'basic' | 'advanced' for adaptive backoff
+  /** Server-owned adaptive backoff state (see backoff.ts); absent until the filter first runs */
+  backoff?: FilterBackoffState;
+}
+
+export interface FilterBackoffState {
+  /** Items the filter matched on its last turn */
+  lastMatchedCount: number;
+  /** Consecutive empty runs */
+  emptyRunCount: number;
+  /** Current multiplier on the base schedule (1 = not backed off) */
+  backoffMultiplier: number;
+  /** True while the filter's turns are skipped */
+  sleeping: boolean;
+  /** ISO time the filter may run again when sleeping */
+  nextRunAt: string | null;
 }
 
 export type FilterMode = 'round_robin' | 'random';

@@ -7,7 +7,14 @@ import { uuid } from '../utils/uuid.ts';
 import { filterFields } from './filterFields.ts';
 import type { FilterConfig, FilterGroup, FilterMode, FilterRule } from './filterTypes.ts';
 
-export type { FilterConfig, FilterGroup, FilterMode, FilterRule, UpgradeConfig } from './filterTypes.ts';
+export type {
+  FilterBackoffState,
+  FilterConfig,
+  FilterGroup,
+  FilterMode,
+  FilterRule,
+  UpgradeConfig,
+} from './filterTypes.ts';
 export { filterFields, getFilterField } from './filterFields.ts';
 export { evaluateGroup, evaluateRule, isGroup, isRule } from './filterEvaluation.ts';
 

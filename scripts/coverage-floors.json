@@ -24,7 +24,7 @@
     "packages/praxrr-app/src/lib/server/sync": 76,
     "packages/praxrr-app/src/lib/server/timeline": 89,
     "packages/praxrr-app/src/lib/server/trashguide": 80,
-    "packages/praxrr-app/src/lib/server/upgrades": 42,
+    "packages/praxrr-app/src/lib/server/upgrades": 76,
     "packages/praxrr-app/src/lib/server/utils": 77,
     "packages/praxrr-app/src/lib/server/webauthn": 54,
     "packages/praxrr-app/src/lib/shared": 95,
