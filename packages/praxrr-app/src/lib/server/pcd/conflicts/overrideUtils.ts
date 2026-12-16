@@ -2,6 +2,8 @@ import { pcdOpsQueries } from '#db/queries/pcdOps.ts';
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
 import { uuid } from '#shared/utils/uuid.ts';
 import { AUTO_ALIGN_ENTITIES } from '#pcd/entities/registry.ts';
+import type { PCDCache } from '#pcd/database/cache.ts';
+import { profileTableForEntity } from '#pcd/ops/writerProfileOrigin.ts';
 
 // ── Types ──
 
@@ -14,6 +16,7 @@ export type StoredOpMetadata = {
   title?: string;
   stable_key?: { key?: string; value?: string };
   changed_fields?: string[];
+  origin_op_id?: number;
 };
 
 export type StoredDesiredState = Record<string, unknown>;
@@ -65,6 +68,24 @@ export async function dropOp(databaseId: number, opId: number, batchId: string =
     status: 'dropped',
   });
   return true;
+}
+
+// ── Profile origin ──
+
+/**
+ * The current name of the quality/delay profile created by the op recorded in `origin_op_id`, or
+ * `null` when the op has no origin or no profile comes from it any more. Unlike a name lookup, this
+ * survives an upstream rename that rewrote the profile's create op in place, and never picks a
+ * different profile that reuses the old name.
+ */
+export function findProfileNameByOrigin(cache: PCDCache, metadata: StoredOpMetadata | null): string | null {
+  const originOpId = metadata?.origin_op_id;
+  const table = profileTableForEntity(metadata?.entity);
+  if (typeof originOpId !== 'number' || !table) return null;
+  for (const [name, opId] of cache.getProfileOrigins(table)) {
+    if (opId === originOpId) return name;
+  }
+  return null;
 }
 
 // ── Rename chain ──

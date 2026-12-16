@@ -30,6 +30,9 @@ export function buildMetadataJson(
   if (metadata.stableKey) {
     payload.stable_key = metadata.stableKey;
   }
+  if (metadata.originOpId !== undefined) {
+    payload.origin_op_id = metadata.originOpId;
+  }
   if (metadata.groupId) {
     payload.group_id = metadata.groupId;
   }

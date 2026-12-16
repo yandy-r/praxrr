@@ -23,6 +23,7 @@ import {
 import { runValueGuardGate } from './writerValueGuard.ts';
 import { cancelOutCreate } from './writerCancelOut.ts';
 import { supersedePriorUserOps } from './writerSupersede.ts';
+import { withProfileOrigin } from './writerProfileOrigin.ts';
 
 export {
   type CapturedBaseOp,
@@ -142,7 +143,11 @@ async function writeOperationsFromSqlOperationsLocked(options: WriteSqlOperation
       }
     }
 
-    for (const operation of operations) {
+    for (const rawOperation of operations) {
+      const operation =
+        layer === 'user'
+          ? { ...rawOperation, metadata: withProfileOrigin(rawOperation.metadata, cache) }
+          : rawOperation;
       const { sql, metadataJson, desiredStateJson } = serializeMigrationSqlOperation(operation, actionId);
       const importIdentity = consumeRepoImportIdentity(layer, source);
 
