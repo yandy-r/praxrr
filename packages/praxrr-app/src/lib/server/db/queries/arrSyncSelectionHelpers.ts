@@ -61,7 +61,7 @@ export interface MediaManagementRow {
   last_synced_at: string | null;
 }
 
-type MediaManagementSection = 'naming' | 'qualityDefinitions' | 'mediaSettings';
+export type MediaManagementSection = 'naming' | 'qualityDefinitions' | 'mediaSettings';
 
 interface MediaManagementSectionConfig {
   nameColumn: string;
@@ -80,7 +80,7 @@ interface NormalizedMediaManagementSelection {
   configName: string | null;
 }
 
-const MEDIA_MANAGEMENT_SECTION_CONFIG: Record<MediaManagementSection, MediaManagementSectionConfig> = {
+export const MEDIA_MANAGEMENT_SECTION_CONFIG: Record<MediaManagementSection, MediaManagementSectionConfig> = {
   naming: {
     nameColumn: 'naming_config_name',
     databaseColumn: 'naming_database_id',
