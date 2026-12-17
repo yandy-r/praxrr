@@ -201,7 +201,7 @@ SQLite file (`praxrr.db`) managed by `DatabaseManager` in `#db/db.ts`. Schema ch
 - **Template-required issue/PR creation.** Every `gh issue create` must use a template from `.github/ISSUE_TEMPLATE/`, and every `gh pr create` must use the repository PR template once it exists (or a `--body-file` derived from it). Do not create freeform issues or PR bodies.
 - **Missing template handling.** If a matching issue or PR template is missing or unclear, stop and ask for direction before creating it.
 - **PR body updates.** Use `gh pr create/edit --body-file <file>` rather than inline `--body`; if `gh pr edit` fails with GraphQL `projectCards` deprecation errors, patch the PR via `gh api -X PATCH repos/<owner>/<repo>/pulls/<number> -f body=...`.
-- **PR linking.** Follow `.github/PULL_REQUEST_TEMPLATE.md` and link `Closes #…` in every PR.
+- **PR linking.** Follow `.github/PULL_REQUEST_TEMPLATE.md`, link `Closes #…`, and include an Evidence section (see the PR template) in every PR.
 - **Secrets.** Never commit `.env`, `.env.encrypted`, `.env.keys`, secrets, or tokens.
 - **TypeScript.** Strict typing; prefer `unknown` over `any`; validate inputs at boundaries and fail fast with typed errors.
 - **Modularity.** Small cohesive units, DRY, composition over inheritance, single responsibility. Keep files around 500 lines (soft cap); split meaningful overruns into smaller modules.

@@ -2,6 +2,19 @@
 
 <!-- What does this PR do and why? (1-3 sentences) -->
 
+## Evidence
+
+<!--
+Run /ycc:pr-evidence (the ycc pr-evidence skill) before opening or updating the PR.
+
+- Paste proof the change works: a test that fails on the base and passes on the
+  branch, before/after command or API output, or log lines. Add before/after
+  screenshots for UI changes and base-vs-branch benchmarks for performance changes.
+- Docs/CI/dependency-only PRs write one line instead, e.g.
+  `Evidence: none needed (docs-only change).`
+- "Tests pass" alone is not evidence.
+-->
+
 ## Related Issues
 
 <!-- Link issues this PR addresses. Use closing keywords where appropriate. -->
