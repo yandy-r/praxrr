@@ -120,8 +120,10 @@ Responsibilities:
   12-byte `nonce`, `key_version`, and HMAC `fingerprint`), with `arr_instances.api_key`
   write-blocked by database triggers and `api_key_fingerprint` stored on `arr_instances`.
 - Validate master key material fail-fast at startup before DB migrations; decrypt credentials
-  just-in-time in memory via `getArrInstanceClient()` / `getArrInstanceReviewClient()`, never
-  returning or logging plaintext keys.
+  just-in-time in memory via `getArrInstanceClient()` / `getArrInstanceReviewClient()`. Plaintext
+  keys are never logged and are omitted from standard API/page payloads; the `revealApiKey` form
+  action in `packages/praxrr-app/src/routes/arr/[id]/settings/+page.server.ts` returns a decrypted
+  key only on explicit user reveal in the Arr instance edit form.
 - Parse and pattern-match release titles through the app parser client.
 - Namespace SQLite parse/match caches by the parser behavior version.
 - Serve the exact five-route contract through the Go HTTP adapter and domain
