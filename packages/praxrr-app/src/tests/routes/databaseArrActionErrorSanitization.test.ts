@@ -189,6 +189,40 @@ actionTest(
 );
 
 actionTest(
+  'link database rejects non-GitHub social/video URLs with the normal GitHub repository error',
+  [
+    nameIsFree,
+    [
+      pcdManager,
+      'link',
+      async ({ repositoryUrl }: { repositoryUrl: string }) => {
+        await validateRepository(repositoryUrl);
+        throw new Error('Expected non-GitHub URL to fail validation');
+      },
+    ],
+  ],
+  async () => {
+    const nonGitHubUrls = [
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      'https://youtu.be/dQw4w9WgXcQ',
+      'https://twitter.com/user/status/123',
+      'https://x.com/user/status/123',
+      'https://www.reddit.com/r/selfhosted',
+    ];
+
+    for (const url of nonGitHubUrls) {
+      const result = await submit(linkActions.default, { name: 'db', repository_url: url });
+      assertEquals(result.status, 400);
+      assertEquals(
+        result.data.error,
+        'Repository URL must be a valid GitHub repository (https://github.com/username/repo)'
+      );
+      assertEquals(result.data.values, { name: 'db', repository_url: url });
+    }
+  }
+);
+
+actionTest(
   'link TRaSH source hides the raw error',
   [[trashGuideManager, 'createSource', throws(new Error(SECRET))]],
   async (logged) => {
