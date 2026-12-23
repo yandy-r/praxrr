@@ -206,7 +206,7 @@ releases:
         schema:
           type: integer
           default: 1
-        description: Season number for Sonarr searches (defaults to 1; invalid values fall back to 1)
+        description: Season number for Sonarr searches (defaults to 1; values that parse as NaN via parseInt fall back to 1)
     responses:
       '200':
         description: Release search results

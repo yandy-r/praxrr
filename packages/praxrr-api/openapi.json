@@ -1987,7 +1987,7 @@
               "type": "integer",
               "default": 1
             },
-            "description": "Season number for Sonarr searches (defaults to 1; invalid values fall back to 1)"
+            "description": "Season number for Sonarr searches (defaults to 1; values that parse as NaN via parseInt fall back to 1)"
           }
         ],
         "responses": {
@@ -18629,7 +18629,7 @@
       },
       "PredictedConflict": {
         "type": "object",
-        "description": "Predicted fate of one published local user op when replayed over the incoming base.\nPredictions match the conflicts the pull's cache build records in the op history\n(not the later automatic override resolution). SQL-error conflicts (`duplicate_key`,\n`missing_target`) are never auto-aligned: they are `conflicted` (`conflicted_pending`\nunder `ask`), and under `override` the pull auto-overrides them after the build. When\na force-align drop leaves partial writes, the prediction follows the pull's single\nrebuild pass.\n",
+        "description": "Predicted fate of one published local user op when replayed over the incoming base.\nPredictions match the conflicts the pull's cache build records in the op history\n(not the later automatic override resolution). SQL-error conflicts (`duplicate_key`,\n`missing_target`) are never auto-aligned: they are `conflicted` (`conflicted_pending`\nunder `ask`), and under `override` the pull auto-overrides them after the build only when\nthe database is enabled and the op has an override handler (delete ops always qualify). When\na force-align drop leaves partial writes, the prediction follows the pull's single\nrebuild pass.\n",
         "required": [
           "opId",
           "entityType",

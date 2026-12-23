@@ -6152,7 +6152,8 @@ export interface components {
      *     Predictions match the conflicts the pull's cache build records in the op history
      *     (not the later automatic override resolution). SQL-error conflicts (`duplicate_key`,
      *     `missing_target`) are never auto-aligned: they are `conflicted` (`conflicted_pending`
-     *     under `ask`), and under `override` the pull auto-overrides them after the build. When
+     *     under `ask`), and under `override` the pull auto-overrides them after the build only when
+     *     the database is enabled and the op has an override handler (delete ops always qualify). When
      *     a force-align drop leaves partial writes, the prediction follows the pull's single
      *     rebuild pass.
      */
@@ -9243,7 +9244,7 @@ export interface operations {
         instanceId: number;
         /** @description Movie ID (Radarr), Series ID (Sonarr), or Album ID (Lidarr) */
         itemId: number;
-        /** @description Season number for Sonarr searches (defaults to 1; invalid values fall back to 1) */
+        /** @description Season number for Sonarr searches (defaults to 1; values that parse as NaN via parseInt fall back to 1) */
         season?: number;
       };
       header?: never;
