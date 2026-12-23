@@ -23,8 +23,8 @@ delete a top-level doc or folder.
 ### Reference
 
 - [api/](api/README.md): API v1 docs.
+  - [API Reference (`/api/v1`)](https://docs.praxrr.dev/api/) (rendered from `api/v1/openapi.yaml`)
   - [Authentication](api/authentication.md)
-  - [Endpoint Reference (`/api/v1`)](api/endpoints.md)
   - [Error Semantics](api/errors.md)
   - `api/v1/`: OpenAPI source (`openapi.yaml`, `paths/`, `schemas/`).
 - [architecture/](architecture/overview.md): system design.

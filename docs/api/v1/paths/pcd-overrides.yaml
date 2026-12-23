@@ -205,12 +205,13 @@ undo:
       Soft-drops exactly the latest published user-action unit and recompiles the PCD.
       Every mutating HTTP request is one action_id unit; a scheduled or manual job run is
       its own unit, and each automatic conflict override applied during recompilation is
-      a separate unit. Legacy ops fall back to group_id, then a single op. Previously
-      applied edits superseded by this action are reactivated when undoing it; undoing a
-      manual or automatic conflict override reactivates the original published op it
-      replaced, and its previously pending conflict may return after the recompile. An
-      automatic PCD snapshot with trigger override_revert is captured before anything is
-      written, and kept only if the undo succeeds. If the snapshot cannot be captured,
+      a separate unit. Legacy ops fall back to group_id, then a single op (historical save
+      boundaries are not backfilled). Previously applied edits superseded by this action are
+      reactivated when undoing it; undoing a manual or automatic conflict override reactivates
+      the original published op it replaced, and its previously pending conflict may return
+      after the recompile. Undo is not redo; reapplying a reverted change requires editing
+      again. An automatic PCD snapshot with trigger override_revert is captured before anything
+      is written, and kept only if the undo succeeds. If the snapshot cannot be captured,
       nothing is undone. API tokens require admin scope. The request body is limited to 8 KB.
     tags:
       - Local Overrides

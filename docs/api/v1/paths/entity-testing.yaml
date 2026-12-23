@@ -12,6 +12,10 @@ evaluate:
       - Returns which custom formats match each release
 
       Results are cached for performance - repeated requests with the same titles will be faster.
+
+      Degradation and parse-only behavior:
+      - If the parser service is unavailable, returns `200` with `parserAvailable: false` and empty `cfMatches`.
+      - If `databaseId` is omitted, runs parse-only and returns empty `cfMatches`.
     tags:
       - Entity Testing
     requestBody:
@@ -28,6 +32,6 @@ evaluate:
             schema:
               $ref: '../schemas/entity-testing.yaml#/EvaluateResponse'
       '400':
-        description: Invalid request (missing databaseId or releases)
+        description: Invalid request (missing or empty releases array)
       '500':
         description: Database cache not available

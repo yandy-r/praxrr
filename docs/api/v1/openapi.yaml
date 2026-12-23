@@ -107,10 +107,12 @@ paths:
       operationId: getUiPreference
       summary: Read one UI preference
       description: |
-        Returns the preferred disclosure mode for a section key.
+        Returns the preferred disclosure mode (`basic` or `advanced`) for a
+        section key, scoped per user and per section.
 
-        Missing persisted values are returned as default `basic` unless `strict`
-        is enabled.
+        Missing persisted values are returned as default `basic` (`persisted: false`,
+        `updated_at: null`) unless `strict` is enabled. API-token and auth-bypass
+        principals without a persisted user row return default state.
       tags:
         - User Preferences
       parameters:
@@ -162,9 +164,13 @@ paths:
       operationId: upsertUiPreference
       summary: Upsert one UI preference
       description: |
-        Creates or updates the stored disclosure mode for a section key.
+        Creates or updates the stored disclosure mode for a section key, scoped
+        per user and per section.
 
         Payloads include optional concurrency token `expected_updated_at`.
+        Rapid successive updates are rate-limited to 8 updates per section
+        within 30 seconds (`429`). API-token (synthetic user id `0`) and
+        auth-bypass principals return default state and perform no database write.
       tags:
         - User Preferences
       requestBody:
@@ -199,7 +205,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PcdErrorResponse'
         '429':
-          description: Preference updates are being rate-limited
+          description: Preference updates are being rate-limited (more than 8 updates per section within 30 s)
           content:
             application/json:
               schema:
@@ -218,10 +224,13 @@ paths:
       summary: Read one complexity tier
       description: |
         Returns the preferred complexity tier and progression counters for a
-        section key.
+        section key, scoped per user and per section. Complexity tiers choose
+        the default disclosure mode; a saved disclosure mode from
+        `/ui-preferences` still wins after a user manually toggles a section.
 
         Missing persisted values are returned as default `beginner` unless
-        `strict` is enabled.
+        `strict` is enabled. API-token (synthetic user id `0`) and auth-bypass
+        principals without a persisted user row return default state.
       tags:
         - Complexity Tiers
       parameters:
@@ -273,11 +282,15 @@ paths:
       operationId: upsertComplexityTier
       summary: Upsert one complexity tier
       description: |
-        Creates or updates the stored complexity tier for a section key.
+        Creates or updates the stored complexity tier for a section key, scoped
+        per user and per section.
 
         Payloads include optional concurrency token `expected_updated_at`.
         Activity deltas are bounded and may be used to drive non-intrusive
-        progression suggestions.
+        progression suggestions. Rapid successive updates are rate-limited to
+        8 updates per section within 30 seconds (`429`). API-token (synthetic
+        user id `0`) and auth-bypass principals return default state and perform
+        no database write.
       tags:
         - Complexity Tiers
       requestBody:
@@ -312,7 +325,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PcdErrorResponse'
         '429':
-          description: Complexity tier updates are being rate-limited
+          description: Complexity tier updates are being rate-limited (more than 8 updates per section within 30 s)
           content:
             application/json:
               schema:
@@ -490,6 +503,7 @@ paths:
         - case-insensitive unique profile name
         - reserved name `None` is rejected
         - all source categories include explicit `allowed` booleans
+        - each section (`primaryTypes`, `secondaryTypes`, `releaseStatuses`) has at least one `allowed: true` entry
         - type/status rows in write payloads use `id`, `name`, and `allowed`.
       tags:
         - PCD
@@ -588,7 +602,9 @@ paths:
         Partial updates are supported for edit flows.
         Updates remain Lidarr-only and validate value-guard constraints.
 
-        At least one mutable field must be provided.
+        At least one mutable field must be provided, and the final merged
+        profile must still have at least one `allowed: true` entry in each
+        section (`primaryTypes`, `secondaryTypes`, `releaseStatuses`).
         Updates use stable-name/value-guard semantics for concurrency safety.
       tags:
         - PCD

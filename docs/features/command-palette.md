@@ -94,6 +94,6 @@ errors ("Searching…" only when a search takes longer than half a second).
 
 ## Related documentation
 
-- [API endpoints: Search and UI preferences](../api/endpoints.md)
+- [Rendered API reference (Search and UI preferences)](https://docs.praxrr.dev/api/)
 - [OpenAPI paths: Search](../api/v1/paths/search.yaml)
 - Component reference: `docs/site/src/content/docs/app/components/shell.md` (CommandPalette)

@@ -20,6 +20,8 @@ export:
       neither `includeDependencies=true` nor `format=bundle` is set. Every other
       request returns a `PcdBundleExportResponse`. A bundle holds at most 1000
       entities; exceeding the cap returns 400.
+
+      Requires a session or an API token with the `read` scope.
     tags:
       - PCD
     parameters:
@@ -125,15 +127,17 @@ import:
         already exists (case-insensitive), with an optional per-entity override keyed
         `"<entityType>:<name>"`.
       - References (quality profile to custom format, custom format to regular
-        expression) must resolve inside the bundle or the target database. On a real
-        apply any unresolved reference returns 400 with the report before anything is
-        written.
+        expression) must resolve inside the bundle or the target database. Entries
+        that are skipped are not checked for references. On a real apply any
+        unresolved reference returns 400 with the report before anything is written.
       - A failure part-way through applying rolls back every operation the import
         created and returns 500 with the report and `rolledBack: true`. If the rollback
         itself failed, the database is disabled and `rolledBack` is false.
       - `expectedPlanDigest`: pass the `planDigest` returned by a dry run to reject the
         apply with HTTP 409 when the database changed in between.
       - Limits: at most 1000 entities and a 5 MiB JSON body (400 otherwise).
+
+      Requires a session or an API token with the `admin` scope, including for dry runs.
     tags:
       - PCD
     requestBody:
@@ -168,7 +172,7 @@ import:
             schema:
               $ref: '../schemas/pcd.yaml#/PcdBundleImportErrorResponse'
       '403':
-        description: Cannot write to base layer
+        description: Cannot write to base layer (missing personal access token or local ops enabled)
         content:
           application/json:
             schema:

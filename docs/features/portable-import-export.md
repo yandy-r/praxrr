@@ -341,6 +341,6 @@ Note:
 - [Link, Bridge, Sync](./link-bridge-sync.md)
 - [Local Overrides](./local-overrides.md)
 - [Entity Testing](./entity-testing.md)
-- [Endpoint reference](../api/endpoints.md)
+- [Rendered API reference](https://docs.praxrr.dev/api/)
 - [OpenAPI paths: PCD](../api/v1/paths/pcd.yaml)
 - [OpenAPI schemas: PCD](../api/v1/schemas/pcd.yaml)

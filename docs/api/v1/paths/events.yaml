@@ -3,7 +3,8 @@ stream:
     operationId: streamEvents
     summary: Live event stream (SSE)
     description: |
-      Server-Sent Events stream of live job, sync, canary and drift progress.
+      Server-Sent Events stream of live job, sync, canary and drift progress. The stream carries
+      notifications only; clients re-read the matching REST or page data when an event arrives.
 
       Framing: the stream opens with `retry: 5000`, then emits `data: <LiveEvent JSON>` frames (see
       `#/components/schemas/LiveEvent`). The first frame is always `hello`. Domain events
@@ -18,9 +19,15 @@ stream:
       when the id is from a previous server process or is over-long or malformed; `reason: gap`
       when the id is older than the buffer or the backlog exceeds 61 events.
 
-      Session checks: each heartbeat re-validates the session or API token; when it is no longer
-      valid the server sends `session.expired` and closes the stream. Streams are closed after a
-      maximum lifetime of 60 minutes; clients reconnect and resume via `Last-Event-ID`.
+      Session checks and lifetime: each heartbeat re-validates the session or API token without
+      extending the session; when it is no longer valid the server sends `session.expired` and
+      closes the stream. Streams are closed after a maximum lifetime of 60 minutes; clients
+      reconnect and resume via `Last-Event-ID`. A consumer that stops reading is disconnected
+      rather than buffered without limit.
+
+      Connection caps: at most 8 concurrent streams per session or token (`429`) and 100 across
+      the whole server (`503`), both returning `Retry-After: 30`. Existing streams are never
+      evicted to make room for a new one.
 
       Authentication: browser session cookie, or an API token with the `read` scope. Prefer the
       `X-Api-Key` header; the `?apikey=` query parameter is accepted for `EventSource` clients that
@@ -79,9 +86,10 @@ stream:
             schema:
               $ref: '../schemas/common.yaml#/ScopeForbiddenResponse'
       '429':
-        description: Too many concurrent streams for this principal.
+        description: Too many concurrent streams for this session or token (limit 8). Existing streams are not evicted.
         headers:
           Retry-After:
+            description: Seconds to wait before retrying (30 s).
             schema:
               type: integer
         content:
@@ -89,9 +97,10 @@ stream:
             schema:
               $ref: '../schemas/arr.yaml#/ErrorResponse'
       '503':
-        description: The server-wide stream limit is reached.
+        description: Server-wide stream limit reached (limit 100). Existing streams are not evicted.
         headers:
           Retry-After:
+            description: Seconds to wait before retrying (30 s).
             schema:
               type: integer
         content:
@@ -130,16 +139,16 @@ stream:
       '403':
         description: The API token lacks the `read` scope.
       '429':
-        description: Too many concurrent streams for this principal.
+        description: Too many concurrent streams for this session or token (limit 8).
         headers:
           Retry-After:
-            description: Seconds to wait before retrying.
+            description: Seconds to wait before retrying (30 s).
             schema:
               type: integer
       '503':
-        description: The server-wide stream limit is reached.
+        description: Server-wide stream limit reached (limit 100).
         headers:
           Retry-After:
-            description: Seconds to wait before retrying.
+            description: Seconds to wait before retrying (30 s).
             schema:
               type: integer

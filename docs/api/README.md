@@ -30,7 +30,7 @@ curl -sS \
 
 ## Docs map
 
-- Endpoint reference: `docs/api/endpoints.md`
+- [Rendered API reference](https://docs.praxrr.dev/api/)
 - Authentication and access modes: `docs/api/authentication.md`
 - Error semantics and status codes: `docs/api/errors.md`
 - OpenAPI JSON endpoint: `GET /api/v1/openapi.json`

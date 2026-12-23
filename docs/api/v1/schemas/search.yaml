@@ -68,8 +68,15 @@ SearchResult:
     href:
       type: string
       description: |
-        Relative edit or detail route for the entity (always starts with `/`). TRaSH entities link
-        to `/databases/trash/{sourceId}/{custom-formats|quality-profiles|quality-sizes|naming}/{trashId}/`.
+        Relative edit or detail route for the entity (always starts with `/`):
+        - Custom format (PCD): `/custom-formats/{databaseId}/{id}`
+        - Quality profile (PCD): `/quality-profiles/{databaseId}/{id}/general`
+        - Regular expression: `/regular-expressions/{databaseId}/{id}`
+        - Delay profile: `/delay-profiles/{databaseId}/{encodeURIComponent(name)}`
+        - Metadata profile: `/metadata-profiles/{databaseId}/{encodeURIComponent(name)}`
+        - TRaSH entities: `/databases/trash/{sourceId}/{custom-formats|quality-profiles|quality-sizes|naming}/{trashId}/`
+        - Arr instance: `/arr/{id}`
+        - Database: `/databases/{id}`
     source:
       description: Entity provenance; `null` for Arr instances and databases.
       oneOf:
