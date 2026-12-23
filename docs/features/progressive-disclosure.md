@@ -174,5 +174,6 @@ Planned/expandable sections for the quality profile workflow currently follow th
 
 ## Related
 
-- [Endpoint reference: GET/PATCH UI preferences](../api/endpoints.md)
+- [Rendered API reference (UI preferences and complexity tiers)](https://docs.praxrr.dev/api/)
+- [OpenAPI spec](../api/v1/openapi.yaml)
 - [Feature guide index](./README.md)

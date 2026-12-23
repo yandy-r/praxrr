@@ -9,16 +9,18 @@ search:
       Regular expressions also match on their pattern text. Matching is case-insensitive and
       literal (`%` and `_` have no wildcard meaning; regex metacharacters in `q` are plain text).
       Results are ranked exact > prefix > word-prefix > substring name matches, then
-      regular-expression pattern-only matches (always below every name match), then by name.
+      regular-expression pattern-only matches (always below every name match), with ties ordered
+      by name (case-insensitive, numeric-aware).
 
       At most `limit` results are returned. Each requested result type first receives up to
       `max(3, ceil(limit / requestedTypeCount))` slots in rank order (`requestedTypeCount` is the
       number of entries in `types`, or 9 when omitted), then remaining slots are backfilled in rank
       order; results stay in rank order. `truncated` is `true` iff any match was omitted.
 
-      Arr instances are returned without URL or API key. Quality profiles are filtered by Arr
-      compatibility (enabled qualities mapped for the Arr) when `arrType` is not `all`; metadata
-      profiles are only returned for `lidarr` or `all`. Databases whose cache is not loaded, or
+      Arr instances are returned without URL or API key. When `arrType` is not `all`, quality
+      profiles are filtered by Arr compatibility of their qualities, metadata profiles are only
+      returned for `lidarr`, and TRaSH sources and Arr instances of other Arr types are excluded.
+      `quality_size` and `naming` results are TRaSH-only. Databases whose cache is not loaded, or
       whose cache fails mid-query (for example during a concurrent rebuild), are skipped. Responses
       are sent with `Cache-Control: no-store`. API tokens need the `read` scope.
     tags:
@@ -50,7 +52,9 @@ search:
       - name: databaseId
         in: query
         required: false
-        description: Restrict PCD entity results to one linked database. TRaSH entities are excluded when set.
+        description: >-
+          Restrict PCD entity results to one linked database. TRaSH entities are excluded when set;
+          Arr instances and databases are unaffected.
         schema:
           type: integer
           minimum: 1
@@ -102,9 +106,11 @@ commandPaletteRecents:
     description: |
       Returns the signed-in user's command palette recents, most recent first, plus the `updatedAt`
       concurrency token (`null` when nothing is stored). Returns an empty list
-      when nothing is stored. Requires a real user session: auth-bypass sessions and API tokens
-      receive 401. The palette never calls this endpoint for auth-bypass sessions (no user id) and
-      keeps their recents in `localStorage`; for a signed-in user a 401 means the session expired.
+      when nothing is stored; stored data that is malformed or fails validation degrades to the
+      valid subset (possibly `[]`) instead of erroring. Requires a real user session: auth-bypass
+      sessions and API tokens receive 401. The palette never calls this endpoint for auth-bypass
+      sessions (no user id) and keeps their recents in `localStorage` under
+      `praxrr:command-palette:recents`; for a signed-in user a 401 means the session expired.
       An API token without the `read` scope is rejected with 403 before this check.
     tags:
       - User Preferences
@@ -140,8 +146,9 @@ commandPaletteRecents:
     summary: Replace command palette recents
     description: |
       Replaces the signed-in user's recents list. At most 10 entries with unique keys; each `href`
-      must be a same-origin relative path. Bodies over 64 KiB (declared `Content-Length` or actual
-      bytes) are rejected with 400. Writes are rate-limited per user (8 per 30 seconds). Optional
+      must be a same-origin relative path. Any invalid entry rejects the whole body with 400
+      (nothing is stored). Bodies over 64 KiB (declared `Content-Length` or actual bytes) are
+      rejected with 400. Writes are rate-limited per user (8 per 30 seconds). Optional
       `expectedUpdatedAt` makes the write conditional (optimistic concurrency): a stale token, or
       `null` when a list is already stored, returns 409 and nothing is written. Requires a real user
       session: an API token without the `admin` scope is rejected with 403, and any API token holding

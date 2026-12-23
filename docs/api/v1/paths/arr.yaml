@@ -46,8 +46,10 @@ library:
         schema:
           type: string
         description: |
-          Optional sort field. Must be valid for the target Arr type
-          (radarr, sonarr, or lidarr) or request will be rejected.
+          Optional sort field. Must be valid for the target Arr type or the request is rejected:
+          - `radarr`: `id`, `title`, `year`, `qualityProfileName`, `qualityName`, `qualityScore`, `customFormatScore`, `progress`, `popularity`, `dateAdded`
+          - `sonarr`: `id`, `title`, `year`, `qualityProfileName`, `status`, `percentOfEpisodes`, `episodeCount`, `seasonCount`, `dateAdded`
+          - `lidarr`: `id`, `title`, `artistName`, `year`, `qualityProfileName`, `status`, `percentOfTracks`, `trackCount`, `dateAdded`
       - name: sortDirection
         in: query
         required: false
@@ -204,7 +206,7 @@ releases:
         schema:
           type: integer
           default: 1
-        description: Season number for Sonarr searches (defaults to 1)
+        description: Season number for Sonarr searches (defaults to 1; values that parse as NaN via parseInt fall back to 1)
     responses:
       '200':
         description: Release search results
@@ -304,9 +306,11 @@ adopt:
         selections and that the ledger does not hold. Entities without a namespace suffix are
         never listed.
       - `execute`: Re-scans server-side and adopts only the requested items whose `entityType`,
-        `id` and `name` all match a current candidate. Others are returned in `skipped`.
+        `id` and `name` all match a current candidate. Others are returned in `skipped`. Send each
+        `name` exactly as returned by `scan` (it ends in invisible namespace characters).
 
-      Covers custom formats and quality profiles, plus metadata profiles on Lidarr.
+      Covers custom formats and quality profiles, plus metadata profiles on Lidarr. API tokens
+      require the `admin` scope.
     tags:
       - Arr
     requestBody:

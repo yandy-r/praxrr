@@ -5,9 +5,10 @@ preview:
     description: |
       Read-only preview of what pulling the upstream branch would change per entity, and which
       published local user ops would conflict (or be auto-aligned) under the database's
-      conflict strategy. Fetches only the remote-tracking ref `origin/<branch>`; never changes
-      pcd_ops, pcd_op_history, the clone's HEAD, or its working tree. Does not contact any Arr
-      instance. Local-path sources return available=false. Fails closed: no partial preview.
+      conflict strategy. Fetches only the remote-tracking ref `origin/<branch>` (accepts no ref
+      or URL parameter); never changes pcd_ops, pcd_op_history, the clone's HEAD, or its working
+      tree. Does not contact any Arr instance. Local-path sources return available=false. Fails
+      closed: no partial preview. Requires a session or an API token with the `read` scope.
     tags:
       - PCD Databases
     parameters:

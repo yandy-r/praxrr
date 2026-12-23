@@ -150,7 +150,8 @@ export interface paths {
     };
     /**
      * Live event stream (SSE)
-     * @description Server-Sent Events stream of live job, sync, canary and drift progress.
+     * @description Server-Sent Events stream of live job, sync, canary and drift progress. The stream carries
+     *     notifications only; clients re-read the matching REST or page data when an event arrives.
      *
      *     Framing: the stream opens with `retry: 5000`, then emits `data: <LiveEvent JSON>` frames (see
      *     `#/components/schemas/LiveEvent`). The first frame is always `hello`. Domain events
@@ -165,9 +166,15 @@ export interface paths {
      *     when the id is from a previous server process or is over-long or malformed; `reason: gap`
      *     when the id is older than the buffer or the backlog exceeds 61 events.
      *
-     *     Session checks: each heartbeat re-validates the session or API token; when it is no longer
-     *     valid the server sends `session.expired` and closes the stream. Streams are closed after a
-     *     maximum lifetime of 60 minutes; clients reconnect and resume via `Last-Event-ID`.
+     *     Session checks and lifetime: each heartbeat re-validates the session or API token without
+     *     extending the session; when it is no longer valid the server sends `session.expired` and
+     *     closes the stream. Streams are closed after a maximum lifetime of 60 minutes; clients
+     *     reconnect and resume via `Last-Event-ID`. A consumer that stops reading is disconnected
+     *     rather than buffered without limit.
+     *
+     *     Connection caps: at most 8 concurrent streams per session or token (`429`) and 100 across
+     *     the whole server (`503`), both returning `Retry-After: 30`. Existing streams are never
+     *     evicted to make room for a new one.
      *
      *     Authentication: browser session cookie, or an API token with the `read` scope. Prefer the
      *     `X-Api-Key` header; the `?apikey=` query parameter is accepted for `EventSource` clients that
@@ -414,10 +421,12 @@ export interface paths {
     };
     /**
      * Read one UI preference
-     * @description Returns the preferred disclosure mode for a section key.
+     * @description Returns the preferred disclosure mode (`basic` or `advanced`) for a
+     *     section key, scoped per user and per section.
      *
-     *     Missing persisted values are returned as default `basic` unless `strict`
-     *     is enabled.
+     *     Missing persisted values are returned as default `basic` (`persisted: false`,
+     *     `updated_at: null`) unless `strict` is enabled. API-token and auth-bypass
+     *     principals without a persisted user row return default state.
      */
     get: operations['getUiPreference'];
     put?: never;
@@ -427,9 +436,13 @@ export interface paths {
     head?: never;
     /**
      * Upsert one UI preference
-     * @description Creates or updates the stored disclosure mode for a section key.
+     * @description Creates or updates the stored disclosure mode for a section key, scoped
+     *     per user and per section.
      *
      *     Payloads include optional concurrency token `expected_updated_at`.
+     *     Rapid successive updates are rate-limited to 8 updates per section
+     *     within 30 seconds (`429`). API-token (synthetic user id `0`) and
+     *     auth-bypass principals return default state and perform no database write.
      */
     patch: operations['upsertUiPreference'];
     trace?: never;
@@ -445,17 +458,20 @@ export interface paths {
      * Read command palette recents
      * @description Returns the signed-in user's command palette recents, most recent first, plus the `updatedAt`
      *     concurrency token (`null` when nothing is stored). Returns an empty list
-     *     when nothing is stored. Requires a real user session: auth-bypass sessions and API tokens
-     *     receive 401. The palette never calls this endpoint for auth-bypass sessions (no user id) and
-     *     keeps their recents in `localStorage`; for a signed-in user a 401 means the session expired.
+     *     when nothing is stored; stored data that is malformed or fails validation degrades to the
+     *     valid subset (possibly `[]`) instead of erroring. Requires a real user session: auth-bypass
+     *     sessions and API tokens receive 401. The palette never calls this endpoint for auth-bypass
+     *     sessions (no user id) and keeps their recents in `localStorage` under
+     *     `praxrr:command-palette:recents`; for a signed-in user a 401 means the session expired.
      *     An API token without the `read` scope is rejected with 403 before this check.
      */
     get: operations['getCommandPaletteRecents'];
     /**
      * Replace command palette recents
      * @description Replaces the signed-in user's recents list. At most 10 entries with unique keys; each `href`
-     *     must be a same-origin relative path. Bodies over 64 KiB (declared `Content-Length` or actual
-     *     bytes) are rejected with 400. Writes are rate-limited per user (8 per 30 seconds). Optional
+     *     must be a same-origin relative path. Any invalid entry rejects the whole body with 400
+     *     (nothing is stored). Bodies over 64 KiB (declared `Content-Length` or actual bytes) are
+     *     rejected with 400. Writes are rate-limited per user (8 per 30 seconds). Optional
      *     `expectedUpdatedAt` makes the write conditional (optimistic concurrency): a stale token, or
      *     `null` when a list is already stored, returns 409 and nothing is written. Requires a real user
      *     session: an API token without the `admin` scope is rejected with 403, and any API token holding
@@ -479,10 +495,13 @@ export interface paths {
     /**
      * Read one complexity tier
      * @description Returns the preferred complexity tier and progression counters for a
-     *     section key.
+     *     section key, scoped per user and per section. Complexity tiers choose
+     *     the default disclosure mode; a saved disclosure mode from
+     *     `/ui-preferences` still wins after a user manually toggles a section.
      *
      *     Missing persisted values are returned as default `beginner` unless
-     *     `strict` is enabled.
+     *     `strict` is enabled. API-token (synthetic user id `0`) and auth-bypass
+     *     principals without a persisted user row return default state.
      */
     get: operations['getComplexityTier'];
     put?: never;
@@ -492,11 +511,15 @@ export interface paths {
     head?: never;
     /**
      * Upsert one complexity tier
-     * @description Creates or updates the stored complexity tier for a section key.
+     * @description Creates or updates the stored complexity tier for a section key, scoped
+     *     per user and per section.
      *
      *     Payloads include optional concurrency token `expected_updated_at`.
      *     Activity deltas are bounded and may be used to drive non-intrusive
-     *     progression suggestions.
+     *     progression suggestions. Rapid successive updates are rate-limited to
+     *     8 updates per section within 30 seconds (`429`). API-token (synthetic
+     *     user id `0`) and auth-bypass principals return default state and perform
+     *     no database write.
      */
     patch: operations['upsertComplexityTier'];
     trace?: never;
@@ -521,6 +544,10 @@ export interface paths {
      *     - Returns which custom formats match each release
      *
      *     Results are cached for performance - repeated requests with the same titles will be faster.
+     *
+     *     Degradation and parse-only behavior:
+     *     - If the parser service is unavailable, returns `200` with `parserAvailable: false` and empty `cfMatches`.
+     *     - If `databaseId` is omitted, runs parse-only and returns empty `cfMatches`.
      */
     post: operations['evaluateReleases'];
     delete?: never;
@@ -712,9 +739,11 @@ export interface paths {
      *       selections and that the ledger does not hold. Entities without a namespace suffix are
      *       never listed.
      *     - `execute`: Re-scans server-side and adopts only the requested items whose `entityType`,
-     *       `id` and `name` all match a current candidate. Others are returned in `skipped`.
+     *       `id` and `name` all match a current candidate. Others are returned in `skipped`. Send each
+     *       `name` exactly as returned by `scan` (it ends in invisible namespace characters).
      *
-     *     Covers custom formats and quality profiles, plus metadata profiles on Lidarr.
+     *     Covers custom formats and quality profiles, plus metadata profiles on Lidarr. API tokens
+     *     require the `admin` scope.
      */
     post: operations['arrAdopt'];
     delete?: never;
@@ -892,6 +921,8 @@ export interface paths {
      *     neither `includeDependencies=true` nor `format=bundle` is set. Every other
      *     request returns a `PcdBundleExportResponse`. A bundle holds at most 1000
      *     entities; exceeding the cap returns 400.
+     *
+     *     Requires a session or an API token with the `read` scope.
      */
     get: operations['exportEntity'];
     put?: never;
@@ -940,15 +971,17 @@ export interface paths {
      *       already exists (case-insensitive), with an optional per-entity override keyed
      *       `"<entityType>:<name>"`.
      *     - References (quality profile to custom format, custom format to regular
-     *       expression) must resolve inside the bundle or the target database. On a real
-     *       apply any unresolved reference returns 400 with the report before anything is
-     *       written.
+     *       expression) must resolve inside the bundle or the target database. Entries
+     *       that are skipped are not checked for references. On a real apply any
+     *       unresolved reference returns 400 with the report before anything is written.
      *     - A failure part-way through applying rolls back every operation the import
      *       created and returns 500 with the report and `rolledBack: true`. If the rollback
      *       itself failed, the database is disabled and `rolledBack` is false.
      *     - `expectedPlanDigest`: pass the `planDigest` returned by a dry run to reject the
      *       apply with HTTP 409 when the database changed in between.
      *     - Limits: at most 1000 entities and a 5 MiB JSON body (400 otherwise).
+     *
+     *     Requires a session or an API token with the `admin` scope, including for dry runs.
      */
     post: operations['importEntity'];
     delete?: never;
@@ -1095,9 +1128,10 @@ export interface paths {
      * Preview incoming upstream PCD changes
      * @description Read-only preview of what pulling the upstream branch would change per entity, and which
      *     published local user ops would conflict (or be auto-aligned) under the database's
-     *     conflict strategy. Fetches only the remote-tracking ref `origin/<branch>`; never changes
-     *     pcd_ops, pcd_op_history, the clone's HEAD, or its working tree. Does not contact any Arr
-     *     instance. Local-path sources return available=false. Fails closed: no partial preview.
+     *     conflict strategy. Fetches only the remote-tracking ref `origin/<branch>` (accepts no ref
+     *     or URL parameter); never changes pcd_ops, pcd_op_history, the clone's HEAD, or its working
+     *     tree. Does not contact any Arr instance. Local-path sources return available=false. Fails
+     *     closed: no partial preview. Requires a session or an API token with the `read` scope.
      */
     get: operations['previewIncomingPcdChanges'];
     put?: never;
@@ -1223,12 +1257,13 @@ export interface paths {
      * @description Soft-drops exactly the latest published user-action unit and recompiles the PCD.
      *     Every mutating HTTP request is one action_id unit; a scheduled or manual job run is
      *     its own unit, and each automatic conflict override applied during recompilation is
-     *     a separate unit. Legacy ops fall back to group_id, then a single op. Previously
-     *     applied edits superseded by this action are reactivated when undoing it; undoing a
-     *     manual or automatic conflict override reactivates the original published op it
-     *     replaced, and its previously pending conflict may return after the recompile. An
-     *     automatic PCD snapshot with trigger override_revert is captured before anything is
-     *     written, and kept only if the undo succeeds. If the snapshot cannot be captured,
+     *     a separate unit. Legacy ops fall back to group_id, then a single op (historical save
+     *     boundaries are not backfilled). Previously applied edits superseded by this action are
+     *     reactivated when undoing it; undoing a manual or automatic conflict override reactivates
+     *     the original published op it replaced, and its previously pending conflict may return
+     *     after the recompile. Undo is not redo; reapplying a reverted change requires editing
+     *     again. An automatic PCD snapshot with trigger override_revert is captured before anything
+     *     is written, and kept only if the undo succeeds. If the snapshot cannot be captured,
      *     nothing is undone. API tokens require admin scope. The request body is limited to 8 KB.
      */
     post: operations['undoPcdOverride'];
@@ -1290,6 +1325,7 @@ export interface paths {
      *     - case-insensitive unique profile name
      *     - reserved name `None` is rejected
      *     - all source categories include explicit `allowed` booleans
+     *     - each section (`primaryTypes`, `secondaryTypes`, `releaseStatuses`) has at least one `allowed: true` entry
      *     - type/status rows in write payloads use `id`, `name`, and `allowed`.
      */
     post: operations['createLidarrMetadataProfile'];
@@ -1321,7 +1357,9 @@ export interface paths {
      *     Partial updates are supported for edit flows.
      *     Updates remain Lidarr-only and validate value-guard constraints.
      *
-     *     At least one mutable field must be provided.
+     *     At least one mutable field must be provided, and the final merged
+     *     profile must still have at least one `allowed: true` entry in each
+     *     section (`primaryTypes`, `secondaryTypes`, `releaseStatuses`).
      *     Updates use stable-name/value-guard semantics for concurrency safety.
      */
     put: operations['updateLidarrMetadataProfile'];
@@ -2584,16 +2622,18 @@ export interface paths {
      *     Regular expressions also match on their pattern text. Matching is case-insensitive and
      *     literal (`%` and `_` have no wildcard meaning; regex metacharacters in `q` are plain text).
      *     Results are ranked exact > prefix > word-prefix > substring name matches, then
-     *     regular-expression pattern-only matches (always below every name match), then by name.
+     *     regular-expression pattern-only matches (always below every name match), with ties ordered
+     *     by name (case-insensitive, numeric-aware).
      *
      *     At most `limit` results are returned. Each requested result type first receives up to
      *     `max(3, ceil(limit / requestedTypeCount))` slots in rank order (`requestedTypeCount` is the
      *     number of entries in `types`, or 9 when omitted), then remaining slots are backfilled in rank
      *     order; results stay in rank order. `truncated` is `true` iff any match was omitted.
      *
-     *     Arr instances are returned without URL or API key. Quality profiles are filtered by Arr
-     *     compatibility (enabled qualities mapped for the Arr) when `arrType` is not `all`; metadata
-     *     profiles are only returned for `lidarr` or `all`. Databases whose cache is not loaded, or
+     *     Arr instances are returned without URL or API key. When `arrType` is not `all`, quality
+     *     profiles are filtered by Arr compatibility of their qualities, metadata profiles are only
+     *     returned for `lidarr`, and TRaSH sources and Arr instances of other Arr types are excluded.
+     *     `quality_size` and `naming` results are TRaSH-only. Databases whose cache is not loaded, or
      *     whose cache fails mid-query (for example during a concurrent rebuild), are skipped. Responses
      *     are sent with `Cache-Control: no-store`. API tokens need the `read` scope.
      */
@@ -6110,7 +6150,12 @@ export interface components {
     /**
      * @description Predicted fate of one published local user op when replayed over the incoming base.
      *     Predictions match the conflicts the pull's cache build records in the op history
-     *     (not the later automatic override resolution).
+     *     (not the later automatic override resolution). SQL-error conflicts (`duplicate_key`,
+     *     `missing_target`) are never auto-aligned: they are `conflicted` (`conflicted_pending`
+     *     under `ask`), and under `override` the pull auto-overrides them after the build only when
+     *     the database is enabled and the op has an override handler (delete ops always qualify). When
+     *     a force-align drop leaves partial writes, the prediction follows the pull's single
+     *     rebuild pass.
      */
     PredictedConflict: {
       opId: number;
@@ -7099,8 +7144,15 @@ export interface components {
       id: string;
       name: string;
       /**
-       * @description Relative edit or detail route for the entity (always starts with `/`). TRaSH entities link
-       *     to `/databases/trash/{sourceId}/{custom-formats|quality-profiles|quality-sizes|naming}/{trashId}/`.
+       * @description Relative edit or detail route for the entity (always starts with `/`):
+       *     - Custom format (PCD): `/custom-formats/{databaseId}/{id}`
+       *     - Quality profile (PCD): `/quality-profiles/{databaseId}/{id}/general`
+       *     - Regular expression: `/regular-expressions/{databaseId}/{id}`
+       *     - Delay profile: `/delay-profiles/{databaseId}/{encodeURIComponent(name)}`
+       *     - Metadata profile: `/metadata-profiles/{databaseId}/{encodeURIComponent(name)}`
+       *     - TRaSH entities: `/databases/trash/{sourceId}/{custom-formats|quality-profiles|quality-sizes|naming}/{trashId}/`
+       *     - Arr instance: `/arr/{id}`
+       *     - Database: `/databases/{id}`
        */
       href: string;
       /** @description Entity provenance; `null` for Arr instances and databases. */
@@ -7898,9 +7950,10 @@ export interface operations {
           'application/json': components['schemas']['ScopeForbiddenResponse'];
         };
       };
-      /** @description Too many concurrent streams for this principal. */
+      /** @description Too many concurrent streams for this session or token (limit 8). Existing streams are not evicted. */
       429: {
         headers: {
+          /** @description Seconds to wait before retrying (30 s). */
           'Retry-After'?: number;
           [name: string]: unknown;
         };
@@ -7908,9 +7961,10 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
-      /** @description The server-wide stream limit is reached. */
+      /** @description Server-wide stream limit reached (limit 100). Existing streams are not evicted. */
       503: {
         headers: {
+          /** @description Seconds to wait before retrying (30 s). */
           'Retry-After'?: number;
           [name: string]: unknown;
         };
@@ -7960,19 +8014,19 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Too many concurrent streams for this principal. */
+      /** @description Too many concurrent streams for this session or token (limit 8). */
       429: {
         headers: {
-          /** @description Seconds to wait before retrying. */
+          /** @description Seconds to wait before retrying (30 s). */
           'Retry-After'?: number;
           [name: string]: unknown;
         };
         content?: never;
       };
-      /** @description The server-wide stream limit is reached. */
+      /** @description Server-wide stream limit reached (limit 100). */
       503: {
         headers: {
-          /** @description Seconds to wait before retrying. */
+          /** @description Seconds to wait before retrying (30 s). */
           'Retry-After'?: number;
           [name: string]: unknown;
         };
@@ -8603,7 +8657,7 @@ export interface operations {
           'application/json': components['schemas']['PcdErrorResponse'];
         };
       };
-      /** @description Preference updates are being rate-limited */
+      /** @description Preference updates are being rate-limited (more than 8 updates per section within 30 s) */
       429: {
         headers: {
           [name: string]: unknown;
@@ -8867,7 +8921,7 @@ export interface operations {
           'application/json': components['schemas']['PcdErrorResponse'];
         };
       };
-      /** @description Complexity tier updates are being rate-limited */
+      /** @description Complexity tier updates are being rate-limited (more than 8 updates per section within 30 s) */
       429: {
         headers: {
           [name: string]: unknown;
@@ -8909,7 +8963,7 @@ export interface operations {
           'application/json': components['schemas']['EvaluateResponse'];
         };
       };
-      /** @description Invalid request (missing databaseId or releases) */
+      /** @description Invalid request (missing or empty releases array) */
       400: {
         headers: {
           [name: string]: unknown;
@@ -9044,8 +9098,10 @@ export interface operations {
         /** @description Maximum number of items per page. Values above 250 are capped at 250. */
         pageSize?: number;
         /**
-         * @description Optional sort field. Must be valid for the target Arr type
-         *     (radarr, sonarr, or lidarr) or request will be rejected.
+         * @description Optional sort field. Must be valid for the target Arr type or the request is rejected:
+         *     - `radarr`: `id`, `title`, `year`, `qualityProfileName`, `qualityName`, `qualityScore`, `customFormatScore`, `progress`, `popularity`, `dateAdded`
+         *     - `sonarr`: `id`, `title`, `year`, `qualityProfileName`, `status`, `percentOfEpisodes`, `episodeCount`, `seasonCount`, `dateAdded`
+         *     - `lidarr`: `id`, `title`, `artistName`, `year`, `qualityProfileName`, `status`, `percentOfTracks`, `trackCount`, `dateAdded`
          */
         sortKey?: string;
         /** @description Sort order for the sortKey field. */
@@ -9188,7 +9244,7 @@ export interface operations {
         instanceId: number;
         /** @description Movie ID (Radarr), Series ID (Sonarr), or Album ID (Lidarr) */
         itemId: number;
-        /** @description Season number for Sonarr searches (defaults to 1) */
+        /** @description Season number for Sonarr searches (defaults to 1; values that parse as NaN via parseInt fall back to 1) */
         season?: number;
       };
       header?: never;
@@ -9786,7 +9842,7 @@ export interface operations {
             components['schemas']['PcdErrorResponse'] | components['schemas']['PcdBundleImportErrorResponse'];
         };
       };
-      /** @description Cannot write to base layer */
+      /** @description Cannot write to base layer (missing personal access token or local ops enabled) */
       403: {
         headers: {
           [name: string]: unknown;
@@ -14317,7 +14373,7 @@ export interface operations {
         /** @description Restrict to these result types. Comma-separated (form, non-exploded). */
         types?: components['schemas']['SearchResultType'][];
         arrType?: components['schemas']['SearchArrType'];
-        /** @description Restrict PCD entity results to one linked database. TRaSH entities are excluded when set. */
+        /** @description Restrict PCD entity results to one linked database. TRaSH entities are excluded when set; Arr instances and databases are unaffected. */
         databaseId?: number;
         /** @description Maximum results returned. */
         limit?: number;

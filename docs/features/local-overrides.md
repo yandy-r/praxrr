@@ -181,7 +181,7 @@ fields identify blocking operations or related entities where available.
 Invalid parameters or JSON, oversized bodies, unavailable databases, and unbuilt caches return 400;
 unauthenticated requests return 401. Insufficient token scope returns 403. Unexpected failures return 500. These use the usual `{error}` response.
 
-See the [endpoint reference](../api/endpoints.md#pcd-local-overrides),
+See the [rendered API reference](https://docs.praxrr.dev/api/),
 [OpenAPI paths](../api/v1/paths/pcd-overrides.yaml), and
 [schemas](../api/v1/schemas/pcd-overrides.yaml) for the full wire contract.
 
