@@ -141,6 +141,5 @@ internal architecture note at
 [docs/architecture/plugins.md](https://github.com/yandy-r/praxrr/blob/main/docs/architecture/plugins.md).
 For broader context, see the
 [architecture hub](/app/architecture/), the
-[configuration guide](/guides/configuration/), and the _WASM Plugin System_
-status section of the
-[ROADMAP](https://github.com/yandy-r/praxrr/blob/main/ROADMAP.md).
+[configuration guide](/guides/configuration/), and the
+[WASM Plugin System tracking issue (#35)](https://github.com/yandy-r/praxrr/issues/35).

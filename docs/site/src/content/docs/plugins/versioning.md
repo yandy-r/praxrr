@@ -81,8 +81,9 @@ is a documented NO-GO for the evaluated Extism JavaScript SDK on Deno
 ([issue #262](https://github.com/yandy-r/praxrr/issues/262)): no active
 cancellation, no fuel or instruction limit, and `memory.maxPages` is not a
 total-guest-memory cap (a worker timeout is not fuel). It stays deferred until
-a compliant backend lands — a reasoned decision, not an omission. Track it via
-the WASM Plugin System status section in the repo `ROADMAP.md`. For the shape
-of the subsystem that _is_ shipped, see the [plugin SDK overview](/plugins/)
-and the [example observer](/plugins/example-observer/).
+a compliant backend lands — a reasoned decision, not an omission. Track
+follow-up progress on [issue #35](https://github.com/yandy-r/praxrr/issues/35).
+For the shape of the subsystem that _is_ shipped, see the
+[plugin SDK overview](/plugins/) and the
+[example observer](/plugins/example-observer/).
 :::

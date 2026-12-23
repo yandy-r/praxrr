@@ -138,5 +138,5 @@ for the exact shape and its guarantees.
 - [Plugin SDK overview](/plugins/)
 - [Manifest reference](/plugins/manifest/)
 - [Observe snapshot reference](/plugins/observe-snapshot/)
-- [WASM Plugin System status in the ROADMAP](https://github.com/yandy-r/praxrr/blob/main/ROADMAP.md)
+- [WASM Plugin System — issue #35](https://github.com/yandy-r/praxrr/issues/35)
 - [Phase-2 runtime — issue #262](https://github.com/yandy-r/praxrr/issues/262)
