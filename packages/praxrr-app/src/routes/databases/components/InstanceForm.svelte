@@ -20,8 +20,6 @@
   export let personalAccessTokenMasked = '';
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export let form: any = undefined;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  export let data: any = undefined;
 
   onMount(() => {
     if (mode === 'edit' && instance) {
@@ -38,16 +36,16 @@
       });
     } else {
       initCreate({
-        name: data?.formData?.name ?? '',
+        name: '',
         repositoryUrl: '',
-        branch: data?.formData?.branch ?? '',
-        personalAccessToken: data?.formData?.personalAccessToken ?? '',
-        gitUserName: data?.formData?.gitUserName ?? '',
-        gitUserEmail: data?.formData?.gitUserEmail ?? '',
-        localOpsEnabled: data?.formData?.localOpsEnabled === '1' ? 'true' : 'false',
+        branch: '',
+        personalAccessToken: '',
+        gitUserName: '',
+        gitUserEmail: '',
+        localOpsEnabled: 'false',
         conflictStrategy: 'override',
-        syncStrategy: data?.formData?.syncStrategy ? String(data.formData.syncStrategy) : '60',
-        autoPull: data?.formData?.autoPull === '0' ? 'false' : 'true',
+        syncStrategy: '60',
+        autoPull: 'true',
       });
     }
     return () => clear();

@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import type { Actions, ServerLoad } from '@sveltejs/kit';
+import type { Actions } from '@sveltejs/kit';
 import { pcdManager } from '#pcd/index.ts';
 import { repositoryErrorMessage } from '#pcd/core/repositoryErrors.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
@@ -14,48 +14,6 @@ function getFirstNonEmptyFormValue(formData: FormData, key: string): string | un
     .filter((value) => value.length > 0);
   return values.length > 0 ? values[0] : undefined;
 }
-
-const NOVELTY_HOSTS: ReadonlyArray<readonly [type: string, hosts: readonly string[]]> = [
-  ['youtube', ['youtube.com', 'youtu.be']],
-  ['twitter', ['twitter.com', 'x.com']],
-  ['reddit', ['reddit.com']],
-];
-
-/** Novelty-page type when the URL's hostname is (a subdomain of) a known non-repository site. */
-function noveltyHostType(url: string): string | null {
-  let hostname: string;
-  try {
-    hostname = new URL(url).hostname.toLowerCase();
-  } catch {
-    return null;
-  }
-  for (const [type, hosts] of NOVELTY_HOSTS) {
-    if (hosts.some((host) => hostname === host || hostname.endsWith(`.${host}`))) return type;
-  }
-  return null;
-}
-
-export const load: ServerLoad = ({ url }) => {
-  const name = url.searchParams.get('name') || '';
-  const branch = url.searchParams.get('branch') || '';
-  const syncStrategy = url.searchParams.get('sync_strategy') || '';
-  const autoPull = url.searchParams.get('auto_pull') || '';
-  const localOpsEnabled = url.searchParams.get('local_ops_enabled') || '';
-  const gitUserName = url.searchParams.get('git_user_name') || '';
-  const gitUserEmail = url.searchParams.get('git_user_email') || '';
-
-  return {
-    formData: {
-      name,
-      branch,
-      syncStrategy,
-      autoPull,
-      localOpsEnabled,
-      gitUserName,
-      gitUserEmail,
-    },
-  };
-};
 
 export const actions = {
   default: async ({ request }) => {
@@ -101,25 +59,6 @@ export const actions = {
           git_user_email: gitUserEmail ?? '',
         },
       });
-    }
-
-    // Check for common non-GitHub URLs and redirect to bruh page
-    const bruhParams = new URLSearchParams({
-      name: name,
-      branch: branch || '',
-      sync_strategy: syncStrategy.toString(),
-      auto_pull: autoPull ? '1' : '0',
-      local_ops_enabled: localOpsEnabled ? '1' : '0',
-      git_user_name: gitUserName || '',
-      git_user_email: gitUserEmail || '',
-    });
-
-    const bruhType = noveltyHostType(repositoryUrl);
-    if (bruhType) {
-      redirect(
-        303,
-        `/databases/bruh?url=${encodeURIComponent(repositoryUrl)}&type=${bruhType}&${bruhParams.toString()}`
-      );
     }
 
     if (databaseInstancesQueries.nameExists(name)) {
