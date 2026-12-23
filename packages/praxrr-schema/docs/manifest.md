@@ -1331,12 +1331,12 @@ the dependency tree and therefore has **no `dependencies` field**.
 
 ## Related Documentation
 
-| Document                                                  | Relevance to Manifests                                     |
-| --------------------------------------------------------- | ---------------------------------------------------------- |
-| [PCD Architecture](structure.md)                          | OSQL, CDD, Layers -- how manifests drive the build         |
-| [Layers](structure.md#4-layers)                           | Layer ordering that the manifest's dependencies define     |
-| [Dependencies](structure.md#9-dependencies)               | Future dependency resolution design and current status     |
-| [Schema Architecture](structure.md#6-schema-architecture) | Table groups that arr_types filtering interacts with       |
-| [Contributing](../CONTRIBUTING.md)                        | Change process, proposal requirements, commit conventions  |
-| [Changelog](../CHANGELOG.md)                              | Version history and schema evolution                       |
-| [Project README](../README.md)                            | Project overview, validation, CI, and repository structure |
+| Document                                                  | Relevance to Manifests                                    |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| [PCD Architecture](structure.md)                          | OSQL, CDD, Layers -- how manifests drive the build        |
+| [Layers](structure.md#4-layers)                           | Layer ordering that the manifest's dependencies define    |
+| [Dependencies](structure.md#9-dependencies)               | Future dependency resolution design and current status    |
+| [Schema Architecture](structure.md#6-schema-architecture) | Table groups that arr_types filtering interacts with      |
+| [Contributing](../CONTRIBUTING.md)                        | Change process, proposal requirements, commit conventions |
+| [Changelog](../CHANGELOG.md)                              | Version history and schema evolution                      |
+| [Project README](../README.md)                            | Project overview and repository structure                 |

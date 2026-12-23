@@ -1346,4 +1346,4 @@ the dependency tree and therefore has **no `dependencies` field**.
 | [Schema Architecture](/schema/structure/#6-schema-architecture) | Table groups that arr_types filtering interacts with       |
 | [Contributing](https://github.com/yandy-r/praxrr-schema/blob/main/CONTRIBUTING.md)                        | Change process, proposal requirements, commit conventions  |
 | [Changelog](https://github.com/yandy-r/praxrr-schema/blob/main/CHANGELOG.md)                              | Version history and schema evolution                       |
-| [Project README](https://github.com/yandy-r/praxrr-schema/blob/main/README.md)                            | Project overview, validation, CI, and repository structure |
+| [Project README](https://github.com/yandy-r/praxrr-schema/blob/main/README.md)                            | Project overview and repository structure                  |

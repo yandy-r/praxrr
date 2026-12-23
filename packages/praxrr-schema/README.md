@@ -29,7 +29,6 @@ that downstream PCDs depend on. Every PCD must declare `schema` as a dependency 
 
 - [Distribution and release workflow](#distribution-and-release-workflow)
 - [What Is a PCD?](#what-is-a-pcd)
-- [Schema Diagram](#schema-diagram)
 - [How It Works](#how-it-works)
 - [Quick Start](#quick-start)
 - [Schema Overview](#schema-overview)
@@ -38,7 +37,6 @@ that downstream PCDs depend on. Every PCD must declare `schema` as a dependency 
 - [Quality Profile Pipeline](#quality-profile-pipeline)
 - [Key Concepts](#key-concepts)
 - [Repository Structure](#repository-structure)
-- [Validation and CI](#validation-and-ci)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
 - [Changelog](#changelog)
@@ -133,22 +131,6 @@ flowchart LR
 
 For a complete treatment of PCD architecture, OSQL, CDD, and Layers, see
 [docs/structure.md](docs/structure.md).
-
----
-
-## Schema Diagram
-
-Auto-generated from `ops/0.schema.sql` by the
-[Generate Schema Diagram](.github/workflows/generate-schema-diagram.yml) workflow. Do not edit the
-SVGs by hand.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/image/schema-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/image/schema.svg">
-    <img alt="PCD Schema Diagram" src=".github/image/schema.svg" width="100%">
-  </picture>
-</p>
 
 ---
 
@@ -788,96 +770,20 @@ graph LR
             structure["structure.md\n(PCD architecture)"]
             manifest["manifest.md\n(pcd.json spec)"]
         end
-
-        subgraph scripts["scripts/"]
-            diagram_sh["generate-schema-diagram.sh"]
-            val_lang["validateLanguages.sh"]
-            val_qual["validateQualities.sh"]
-        end
-
-        subgraph gh[".github/"]
-            subgraph image["image/"]
-                svg_light["schema.svg"]
-                svg_dark["schema-dark.svg"]
-            end
-            subgraph workflows["workflows/"]
-                wf_diagram["generate-schema-diagram.yml"]
-                wf_validate["validate.yml"]
-            end
-        end
     end
 
     style ops fill:#1a3a2a,stroke:#2d6a4f,color:#d8f3dc
     style docs fill:#1a2a3a,stroke:#2d4a6f,color:#d0e8f7
-    style scripts fill:#3a3a1a,stroke:#6f6a2d,color:#f7f3d0
-    style gh fill:#2a1a3a,stroke:#4a2d6f,color:#e8d0f7
 ```
 
-| Path                                                                                             | Description                                                                                                                          |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [`pcd.json`](pcd.json)                                                                           | PCD manifest -- name (`schema`), version (`1.0.0`), arr_types, metadata. See [docs/manifest.md](docs/manifest.md) for the full spec. |
-| [`ops/0.schema.sql`](ops/0.schema.sql)                                                           | DDL -- all 36 table definitions, indexes, CHECK constraints, foreign keys                                                            |
-| [`ops/1.languages.sql`](ops/1.languages.sql)                                                     | Seed data -- 64 languages sourced from Radarr/Sonarr upstream                                                                        |
-| [`ops/2.qualities.sql`](ops/2.qualities.sql)                                                     | Seed data -- 67 qualities (31 video + 36 audio) + arr-specific API mappings                                                          |
-| [`docs/structure.md`](docs/structure.md)                                                         | PCD architecture reference: OSQL, CDD, Layers, repository layout, condition type system, design decisions                            |
-| [`docs/manifest.md`](docs/manifest.md)                                                           | `pcd.json` specification: required/optional fields, validation rules, versioning guidance                                            |
-| [`scripts/generate-schema-diagram.sh`](scripts/generate-schema-diagram.sh)                       | Generates SVG diagrams from SQL using Graphviz                                                                                       |
-| [`scripts/validateLanguages.sh`](scripts/validateLanguages.sh)                                   | Validates languages in `ops/1.languages.sql` against Radarr/Sonarr upstream source                                                   |
-| [`scripts/validateQualities.sh`](scripts/validateQualities.sh)                                   | Validates qualities in `ops/2.qualities.sql` against Radarr/Sonarr/Lidarr upstream source                                            |
-| `.github/image/schema.svg`                                                                       | Light mode schema diagram (auto-generated, do not edit)                                                                              |
-| `.github/image/schema-dark.svg`                                                                  | Dark mode schema diagram (auto-generated, do not edit)                                                                               |
-| [`.github/workflows/validate.yml`](.github/workflows/validate.yml)                               | CI: daily + push + PR validation against upstream arr sources                                                                        |
-| [`.github/workflows/generate-schema-diagram.yml`](.github/workflows/generate-schema-diagram.yml) | CI: regenerate SVG diagrams when schema SQL changes                                                                                  |
-
----
-
-## Validation and CI
-
-Two GitHub Actions workflows keep the schema correct and up to date.
-
-### Schema Diagram Generation
-
-**Workflow:** [`generate-schema-diagram.yml`](.github/workflows/generate-schema-diagram.yml)
-
-Runs automatically when `ops/0.schema.sql`, the generation script, or the workflow file itself
-changes. It:
-
-1. Installs Graphviz on the runner
-2. Runs `scripts/generate-schema-diagram.sh` to parse the SQL and produce Graphviz DOT output
-3. Generates both light and dark mode SVG diagrams
-4. Commits and pushes the updated SVGs if they changed
-
-### Language and Quality Validation
-
-**Workflow:** [`validate.yml`](.github/workflows/validate.yml)
-
-Runs **daily** (cron at midnight UTC), on every **push**, and on every **pull request**. Two
-parallel jobs:
-
-| Job                  | Script                         | What it checks                                                                               | Upstream sources                                                                                                                                                    |
-| -------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `validate-languages` | `scripts/validateLanguages.sh` | Every language in Radarr and Sonarr `Language.cs` is present in `ops/1.languages.sql`        | [Radarr Language.cs](https://github.com/Radarr/Radarr), [Sonarr Language.cs](https://github.com/Sonarr/Sonarr)                                                      |
-| `validate-qualities` | `scripts/validateQualities.sh` | Every quality in Radarr, Sonarr, and Lidarr `Quality.cs` is present in `ops/2.qualities.sql` | [Radarr Quality.cs](https://github.com/Radarr/Radarr), [Sonarr Quality.cs](https://github.com/Sonarr/Sonarr), [Lidarr Quality.cs](https://github.com/Lidarr/Lidarr) |
-
-Both scripts fetch the canonical definitions directly from the arr source repositories on GitHub,
-parse the C# source files to extract language and quality names, then compare them against the seed
-data in `ops/`. If the schema is missing any upstream values, the job fails.
-
-The daily cron run catches cases where an upstream arr application adds a new language or quality
-between schema releases. If the daily run fails, a seed data update is needed.
-
-**Run validation locally:**
-
-```bash
-# Validate languages against Radarr + Sonarr upstream
-./scripts/validateLanguages.sh
-
-# Validate qualities against Radarr + Sonarr + Lidarr upstream
-./scripts/validateQualities.sh
-
-# Verify complete schema replay (exit 0 = valid, non-zero = broken)
-cat ops/0.schema.sql ops/1.languages.sql ops/2.qualities.sql | sqlite3 :memory:
-```
+| Path                                         | Description                                                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [`pcd.json`](pcd.json)                       | PCD manifest -- name (`schema`), version (`1.0.0`), arr_types, metadata. See [docs/manifest.md](docs/manifest.md) for the full spec. |
+| [`ops/0.schema.sql`](ops/0.schema.sql)       | DDL -- all 36 table definitions, indexes, CHECK constraints, foreign keys                                                            |
+| [`ops/1.languages.sql`](ops/1.languages.sql) | Seed data -- 64 languages sourced from Radarr/Sonarr upstream                                                                        |
+| [`ops/2.qualities.sql`](ops/2.qualities.sql) | Seed data -- 67 qualities (31 video + 36 audio) + arr-specific API mappings                                                          |
+| [`docs/structure.md`](docs/structure.md)     | PCD architecture reference: OSQL, CDD, Layers, repository layout, condition type system, design decisions                            |
+| [`docs/manifest.md`](docs/manifest.md)       | `pcd.json` specification: required/optional fields, validation rules, versioning guidance                                            |
 
 ---
 
