@@ -70,7 +70,7 @@ change.
 ## Navigation
 
 - [Project README](../README.md) - product overview and runtime setup.
-- [Architecture Guide](ARCHITECTURE.md) - module boundaries, data flow, and PCD context.
+- [Architecture Overview](architecture/overview.md) - module boundaries, data flow, and PCD context (see also [components](architecture/components.md) and [data flow](architecture/data-flow.md)).
 - [Development Guide](DEVELOPMENT.md) - branching, release channels, and versioning.
 - [OpenAPI Source](api/v1/openapi.yaml) - canonical `/api/v1` API contract.
 - [Archived Plans](internal/archive/plans/) - planning docs for shipped features, kept for history. New internal design docs go in [internal/](internal/).

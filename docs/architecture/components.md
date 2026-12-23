@@ -116,7 +116,14 @@ Key references:
 
 Responsibilities:
 
-- Build Arr clients by decrypting credentials at runtime.
+- Persist Arr API keys encrypted at rest in `arr_instance_credentials` (AES-GCM `ciphertext`,
+  12-byte `nonce`, `key_version`, and HMAC `fingerprint`), with `arr_instances.api_key`
+  write-blocked by database triggers and `api_key_fingerprint` stored on `arr_instances`.
+- Validate master key material fail-fast at startup before DB migrations; decrypt credentials
+  just-in-time in memory via `getArrInstanceClient()` / `getArrInstanceReviewClient()`. Plaintext
+  keys are never logged and are omitted from standard API/page payloads; the `revealApiKey` form
+  action in `packages/praxrr-app/src/routes/arr/[id]/settings/+page.server.ts` returns a decrypted
+  key only on explicit user reveal in the Arr instance edit form.
 - Parse and pattern-match release titles through the app parser client.
 - Namespace SQLite parse/match caches by the parser behavior version.
 - Serve the exact five-route contract through the Go HTTP adapter and domain
@@ -125,6 +132,8 @@ Responsibilities:
 
 Key references:
 
+- `packages/praxrr-app/src/lib/server/utils/encryption/arr-credentials.ts`
+- `packages/praxrr-app/src/lib/server/utils/encryption/keys.ts`
 - `packages/praxrr-app/src/lib/server/utils/arr/arrInstanceClients.ts`
 - `packages/praxrr-app/src/lib/server/utils/arr/parser/index.ts`
 - `packages/praxrr-app/src/lib/server/db/queries/parsedReleaseCache.ts`
@@ -135,7 +144,65 @@ Key references:
 - `packages/praxrr-parser/internal/parser/`
 - `packages/praxrr-parser/testdata/golden/`
 
-## 7) Supporting Packages
+## 7) Rename and Upgrade Processors
+
+Responsibilities:
+
+- **Rename (`arr.rename`):** scan Radarr and Sonarr libraries, exclude items matching the
+  configured ignore tag, request rename previews, and in live mode issue rename commands plus
+  optional folder renames and refreshes. Folder renames are batched by exact parent folder
+  (`rename/folderGroups.ts`) so neither Sonarr nor Radarr relocates items across sibling or
+  nested roots; items without a resolvable parent folder are skipped and recorded in errors.
+  Settings live in `arr_rename_settings` and run logs in `rename_runs`.
+- **Upgrades (`arr.upgrade`):** run scheduled Radarr automated searches against per-instance
+  `upgrade_configs`, normalizing library items, evaluating filter rules and backoff gates,
+  applying `praxrr-{filter}` cooldown tags until the pool resets, tracking in-memory dry-run
+  exclusions (TTL), and persisting run history in `upgrade_runs`.
+
+Key references:
+
+- `packages/praxrr-app/src/lib/server/rename/processor.ts`
+- `packages/praxrr-app/src/lib/server/rename/folderGroups.ts`
+- `packages/praxrr-app/src/lib/server/rename/logger.ts`
+- `packages/praxrr-app/src/lib/server/upgrades/processor.ts`
+- `packages/praxrr-app/src/lib/server/upgrades/cooldown.ts`
+- `packages/praxrr-app/src/lib/server/upgrades/normalize.ts`
+- `packages/praxrr-app/src/lib/server/db/queries/arrRenameSettings.ts`
+- `packages/praxrr-app/src/lib/server/db/queries/renameRuns.ts`
+- `packages/praxrr-app/src/lib/server/db/queries/upgradeConfigs.ts`
+- `packages/praxrr-app/src/lib/server/db/queries/upgradeRuns.ts`
+
+## 8) Navigation Shell and Shared Utilities
+
+Responsibilities:
+
+- **Navigation shell contract:** `routes/+layout.server.ts` delegates to `resolveRootLayoutData()`
+  (`navigation/layoutData.ts`), which builds a single server-resolved `navShell` via
+  `resolveNavShell()` and `attachNavBadges()` for authenticated and auth-bypass requests outside
+  `/auth/*` (auth pages and unauthenticated requests return `{ version }` only; auth-bypass drops
+  `/auth/logout`). `PageNav` (desktop sidebar) and `BottomNav` (mobile bar, preserving
+  `always`/`medium`/`low` visibility priorities) consume `data.navShell` directly, with Arr
+  capability filtering sourced from `#shared/arr/capabilities.ts`.
+- **Sanitized Markdown:** `#shared/markdown/markdown.ts` (`parseMarkdown`,
+  `parseMarkdownInline`, `sanitizeHtml`, re-exported by `lib/server/utils/markdown/markdown.ts`)
+  is the single module importing `marked` alongside the allowlist `xss` sanitizer for both server
+  and client rendering.
+- **Shared HTTP & optional AI clients:** `BaseHttpClient` (`utils/http/client.ts`) provides
+  timeouts, retries/backoff, and standardized `HttpError` handling extended by Arr, parser, TMDB,
+  and the optional settings-gated OpenAI-compatible commit-message client (`utils/ai/client.ts`).
+
+Key references:
+
+- `packages/praxrr-app/src/routes/+layout.server.ts`
+- `packages/praxrr-app/src/lib/server/navigation/layoutData.ts`
+- `packages/praxrr-app/src/lib/server/navigation/resolver.ts`
+- `packages/praxrr-app/src/lib/server/navigation/badges.ts`
+- `packages/praxrr-app/src/lib/shared/arr/capabilities.ts`
+- `packages/praxrr-app/src/lib/shared/markdown/markdown.ts`
+- `packages/praxrr-app/src/lib/server/utils/http/client.ts`
+- `packages/praxrr-app/src/lib/server/utils/ai/client.ts`
+
+## 9) Supporting Packages
 
 Responsibilities:
 

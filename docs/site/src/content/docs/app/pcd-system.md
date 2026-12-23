@@ -56,7 +56,12 @@ Per-database `conflict_strategy` on link:
 | `align`    | Align local ops with upstream via auto-align helpers              |
 | `ask`      | Surface conflicts in UI for manual resolution                     |
 
-Conflict detection and override utilities live under `pcd/conflicts/`.
+Conflict detection and override utilities live under `pcd/conflicts/`. A failed conflict
+override (`pcd/conflicts/override.ts`) restores the database's ops and history to the
+pre-attempt snapshot so the original user op stays published; if that restore fails, the
+handler attempts to disable the database (best effort) and invalidates its cache. If
+disabling fails or throws, the database can stay enabled and the error log records
+`disabled: false`.
 
 ## Lifecycle Overview
 

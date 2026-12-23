@@ -158,7 +158,7 @@ or `?apikey=` query param. See
 ## Documentation
 
 - [Feature Tour](https://docs.praxrr.dev/getting-started/tour/) — visual walkthrough ([source](docs/site/src/content/docs/getting-started/tour.md))
-- [Architecture Guide](docs/ARCHITECTURE.md)
+- [Architecture Overview](docs/architecture/overview.md) — system context, components, and data flow ([docs site](https://docs.praxrr.dev/app/architecture/))
 - [Contributing Guide](docs/CONTRIBUTING.md)
 - [Parser Service](packages/praxrr-parser/README.md)
 - [Development and Release Guide](docs/DEVELOPMENT.md)
@@ -224,7 +224,7 @@ This runs the Go parser service and Vite dev server concurrently. See the
 1. Link a Praxrr Compliant Database (PCD) repository.
 2. Bridge Arr instances.
 3. Sync configuration changes from Praxrr to connected Arr instances.
-4. Use [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+4. Use [docs/architecture/overview.md](docs/architecture/overview.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
    for deeper implementation and release details.
 
 ### Environment Variables

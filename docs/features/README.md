@@ -36,7 +36,7 @@ relevant API behavior.
 ## Related documentation
 
 - [API v1 OpenAPI](../api/v1/openapi.yaml)
-- [Architecture Guide](../ARCHITECTURE.md)
+- [Architecture Overview](../architecture/overview.md)
 - [Plugin System Architecture](../architecture/plugins.md)
 - [Development Guide](../DEVELOPMENT.md)
 - [Documentation strategy](../internal/archive/plans/documentation-strategy.md)

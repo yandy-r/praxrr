@@ -4,7 +4,7 @@
 
 - [Project README](../README.md) - product overview and setup.
 - [Contributing Guide](CONTRIBUTING.md) - local contributor quickstart and daily commands.
-- [Architecture Guide](ARCHITECTURE.md) - system modules and runtime data flow.
+- [Architecture Overview](architecture/overview.md) - system modules and runtime data flow (see also [components](architecture/components.md) and [data flow](architecture/data-flow.md)).
 - [OpenAPI Source](api/v1/openapi.yaml) - canonical `/api/v1` API contract.
 
 ## Setup
