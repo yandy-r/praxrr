@@ -8,7 +8,7 @@
  * {@link GoalQualityFact}[] materialized on the server from `quality_api_mappings` + `QUALITIES`, so
  * the engine stays arr-agnostic and the per-Arr behavior emerges from each profile's own quality set.
  *
- * Invariants (see docs/internal/221-quality-ladder-design.md):
+ * Invariants (see docs/internal/archive/plans/221-quality-ladder-design.md):
  * - **Full coverage / zero removals.** When a ladder change is produced, the returned `orderedItems`
  *   contains EVERY current row in order — mapped rows get a new `enabled`/`upgradeUntil`, all other
  *   rows (unmapped-for-arr, junk, all-junk/all-unmapped groups) are cloned verbatim. The shared

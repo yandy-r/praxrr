@@ -53,5 +53,3 @@ delete a top-level doc or folder.
   or recent work.
 - [internal/archive/](internal/archive/README.md): plans for shipped features,
   kept for history and not maintained.
-- `ideas/`: early ideas that are not planned yet, such as
-  [Adaptive Backoff](ideas/adaptive-backoff.md).
