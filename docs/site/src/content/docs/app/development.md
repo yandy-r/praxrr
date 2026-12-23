@@ -85,12 +85,11 @@ runtime dependency. Its private `GET /health` response reports a behavior versio
 to namespace parser caches. It is separate from the app's public
 `GET /api/v1/health` endpoint and must not be exposed as an application health API.
 
-For parser or parser-consumer changes, run the complete compatibility and retirement
-gates from the repository root:
+For parser or parser-consumer changes, run the complete compatibility gate from the
+repository root:
 
 ```bash
 ./scripts/check-parser-go.sh
-./scripts/check-parser-retirement.sh
 ```
 
 See the parser source guide at `packages/praxrr-parser/README.md` for the measured

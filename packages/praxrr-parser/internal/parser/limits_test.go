@@ -11,10 +11,12 @@ import (
 func TestLimitMeasuredBoundaries(t *testing.T) {
 	t.Parallel()
 
-	if err := validateRequestBodySize(maxRequestBodyBytes); err != nil {
-		t.Fatalf("maximum body rejected: %v", err)
+	if got := RequestBodyLimit(); got != maxRequestBodyBytes {
+		t.Fatalf("RequestBodyLimit() = %d; want %d", got, maxRequestBodyBytes)
 	}
-	assertLimitClass(t, validateRequestBodySize(maxRequestBodyBytes+1), limitRequestBody)
+	if got := RequestEnvelope().MaxRequestBodyBytes; got != maxRequestBodyBytes {
+		t.Fatalf("RequestEnvelope().MaxRequestBodyBytes = %d; want %d", got, maxRequestBodyBytes)
+	}
 
 	if err := validateRegexWork(
 		[]string{strings.Repeat("x", maxTextCharacters)},

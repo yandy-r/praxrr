@@ -6,7 +6,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"os"
 	"strings"
 	"testing"
 	"time"
@@ -14,21 +13,15 @@ import (
 	"github.com/yandy-r/praxrr/packages/praxrr-parser/internal/httpserver"
 )
 
-const (
-	legacyParserURLEnv = "PRAXRR_LEGACY_PARSER_URL"
-	parityVersion      = "1.0.0"
-)
+const parityVersion = "1.0.0"
 
 var parityInstant = time.Date(2026, time.July, 11, 18, 0, 0, 0, time.UTC)
 
-// TestDifferentialListenerFullCorpus always gates the real Go listener against
-// all immutable oracle observations. Setting PRAXRR_LEGACY_PARSER_URL adds a
-// live, pinned C# listener to the same pass; CI without that deliberately
-// external dependency still executes the complete captured differential gate.
+// TestDifferentialListenerFullCorpus replays the entire immutable golden corpus
+// against a real Go HTTP listener to verify contract parity.
 func TestDifferentialListenerFullCorpus(t *testing.T) {
 	corpus := mustLoadGolden(t)
 	goURL := startParityServer(t)
-	legacyURL := strings.TrimRight(strings.TrimSpace(os.Getenv(legacyParserURLEnv)), "/")
 	client := &http.Client{Timeout: 5 * time.Second}
 
 	for _, record := range corpus.Records {
@@ -41,14 +34,6 @@ func TestDifferentialListenerFullCorpus(t *testing.T) {
 			}
 			if err := corpus.Compare(record.Response, goResponse); err != nil {
 				t.Fatalf("Go listener differs from captured C# oracle: %v", err)
-			}
-
-			if legacyURL == "" {
-				return
-			}
-			legacyResponse := performRecordedRequest(t, client, legacyURL, record)
-			if err := corpus.Compare(record.Response, legacyResponse); err != nil {
-				t.Fatalf("live C# listener differs from its pinned capture: %v", err)
 			}
 		})
 	}

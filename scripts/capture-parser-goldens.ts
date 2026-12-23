@@ -43,41 +43,31 @@ interface GoldenFixture {
   category: string;
   notes: string;
   request: GoldenRequest;
-  response: GoldenResponse | null;
+  response: GoldenResponse;
 }
 
 interface GoldenManifest {
   schemaVersion: 1;
-  oracle: OracleProvenance | null;
+  oracle: OracleProvenance;
   selectedResponseHeaders: string[];
   excludedResponseHeaders: string[];
   fixtures: GoldenFixture[];
 }
 
 interface Options {
-  baseUrl?: string;
-  categories?: Set<string>;
   manifestPath: string;
   validate: boolean;
-  verifyRecapture: boolean;
 }
 
 const DEFAULT_MANIFEST = 'packages/praxrr-parser/testdata/golden/manifest.json';
-const USAGE = `Capture parser responses from a pinned legacy C# HTTP listener.
+const USAGE = `Validate the immutable parser golden manifest offline.
 
 Usage:
-  deno run --allow-net --allow-read --allow-write scripts/capture-parser-goldens.ts \\
-    --base-url http://127.0.0.1:5000 [--categories parse,match]
-  deno run --allow-read scripts/capture-parser-goldens.ts --validate
-  deno run --allow-net --allow-read scripts/capture-parser-goldens.ts \\
-    --base-url http://127.0.0.1:5000 --verify-recapture [--categories parse]
+  deno run --allow-read scripts/capture-parser-goldens.ts --validate [--manifest PATH]
 
 Options:
-  --base-url URL          Explicit legacy listener URL. Required for capture.
-  --categories LIST      Comma-separated fixture categories to capture.
   --manifest PATH        Manifest path (default: ${DEFAULT_MANIFEST}).
   --validate             Validate schema and canonical formatting; do not use network.
-  --verify-recapture     Recapture and compare without modifying the manifest.
   --help                 Show this help.
 `;
 
@@ -99,7 +89,6 @@ function parseOptions(args: string[]): Options {
   const options: Options = {
     manifestPath: DEFAULT_MANIFEST,
     validate: false,
-    verifyRecapture: false,
   };
 
   for (let index = 0; index < args.length; index++) {
@@ -109,21 +98,6 @@ function parseOptions(args: string[]): Options {
       Deno.exit(0);
     } else if (arg === '--validate') {
       options.validate = true;
-    } else if (arg === '--verify-recapture') {
-      options.verifyRecapture = true;
-    } else if (arg === '--base-url' || arg.startsWith('--base-url=')) {
-      [options.baseUrl, index] = optionValue(args, index, '--base-url');
-    } else if (arg === '--categories' || arg.startsWith('--categories=')) {
-      const [value, nextIndex] = optionValue(args, index, '--categories');
-      const categories = value
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean);
-      if (categories.length === 0) {
-        fail('--categories must name at least one category');
-      }
-      options.categories = new Set(categories);
-      index = nextIndex;
     } else if (arg === '--manifest' || arg.startsWith('--manifest=')) {
       [options.manifestPath, index] = optionValue(args, index, '--manifest');
     } else {
@@ -131,17 +105,8 @@ function parseOptions(args: string[]): Options {
     }
   }
 
-  if (options.validate && options.verifyRecapture) {
-    fail('--validate and --verify-recapture are mutually exclusive');
-  }
-  if (options.validate && options.baseUrl) {
-    fail('--validate does not accept --base-url');
-  }
-  if (options.validate && options.categories) {
-    fail('--validate does not accept --categories');
-  }
-  if (!options.validate && !options.baseUrl) {
-    fail('--base-url is required for capture');
+  if (!options.validate) {
+    fail('--validate is required');
   }
   return options;
 }
@@ -178,9 +143,8 @@ function validateHeaders(value: unknown, location: string): Record<string, strin
   return value as Record<string, string>;
 }
 
-function validateProvenance(value: unknown): OracleProvenance | null {
-  if (value === null) return null;
-  if (!isRecord(value)) fail('oracle must be an object or null');
+function validateProvenance(value: unknown): OracleProvenance {
+  if (!isRecord(value)) fail('oracle must be an object');
   return {
     sourceCommit: requireString(value, 'sourceCommit', 'oracle'),
     dotnetRuntime: requireString(value, 'dotnetRuntime', 'oracle'),
@@ -194,9 +158,8 @@ function validateProvenance(value: unknown): OracleProvenance | null {
   };
 }
 
-function validateResponse(value: unknown, location: string): GoldenResponse | null {
-  if (value === null) return null;
-  if (!isRecord(value)) fail(`${location} must be an object or null`);
+function validateResponse(value: unknown, location: string): GoldenResponse {
+  if (!isRecord(value)) fail(`${location} must be an object`);
   if (!Number.isInteger(value.status) || (value.status as number) < 100 || (value.status as number) > 599) {
     fail(`${location}.status must be an HTTP status integer`);
   }
@@ -217,7 +180,7 @@ function requireStringOrEmpty(record: Record<string, unknown>, key: string, loca
   return value;
 }
 
-function validateManifest(value: unknown, allowPendingResponses: boolean): GoldenManifest {
+function validateManifest(value: unknown): GoldenManifest {
   if (!isRecord(value)) fail('manifest root must be an object');
   if (value.schemaVersion !== 1) fail('schemaVersion must be 1');
   const oracle = validateProvenance(value.oracle);
@@ -243,10 +206,10 @@ function validateManifest(value: unknown, allowPendingResponses: boolean): Golde
     if (!path.startsWith('/') || path.startsWith('//')) {
       fail(`${location}.request.path must be an origin-relative path`);
     }
-    const response = validateResponse(rawFixture.response, `${location}.response`);
-    if (response === null && !allowPendingResponses) {
+    if (rawFixture.response === null) {
       fail(`${location}.response is not captured`);
     }
+    const response = validateResponse(rawFixture.response, `${location}.response`);
     return {
       id,
       category: requireString(rawFixture, 'category', location),
@@ -261,9 +224,6 @@ function validateManifest(value: unknown, allowPendingResponses: boolean): Golde
     };
   });
 
-  if (fixtures.length > 0 && oracle === null) {
-    fail('oracle provenance is required when fixtures exist');
-  }
   return {
     schemaVersion: 1,
     oracle,
@@ -299,66 +259,6 @@ async function canonicalText(manifest: GoldenManifest): Promise<string> {
   });
 }
 
-function selectFixtures(manifest: GoldenManifest, categories?: Set<string>): GoldenFixture[] {
-  if (!categories) return manifest.fixtures;
-  const known = new Set(manifest.fixtures.map((fixture) => fixture.category));
-  for (const category of categories) {
-    if (!known.has(category)) fail(`unknown fixture category: ${category}`);
-  }
-  return manifest.fixtures.filter((fixture) => categories.has(fixture.category));
-}
-
-function listenerUrl(baseUrl: string, path: string): URL {
-  let base: URL;
-  try {
-    base = new URL(baseUrl);
-  } catch {
-    fail(`invalid --base-url: ${baseUrl}`);
-  }
-  if (base.protocol !== 'http:' && base.protocol !== 'https:') {
-    fail('--base-url must use http or https');
-  }
-  if (base.username || base.password || base.search || base.hash) {
-    fail('--base-url must not contain credentials, query, or fragment');
-  }
-  if (base.pathname !== '/') {
-    fail('--base-url must identify the listener origin without a path');
-  }
-  const url = new URL(path, base);
-  if (url.origin !== base.origin) {
-    fail('fixture path escaped the configured listener');
-  }
-  return url;
-}
-
-async function captureFixture(
-  fixture: GoldenFixture,
-  baseUrl: string,
-  selectedHeaders: string[]
-): Promise<GoldenFixture> {
-  const url = listenerUrl(baseUrl, fixture.request.path);
-  const response = await fetch(url, {
-    method: fixture.request.method,
-    headers: fixture.request.headers,
-    body: fixture.request.method === 'GET' ? undefined : fixture.request.body,
-    redirect: 'manual',
-    signal: AbortSignal.timeout(30_000),
-  });
-  const body = await response.text();
-  const headers: Record<string, string> = {};
-  for (const name of selectedHeaders) {
-    const value = response.headers.get(name);
-    if (value !== null) headers[name] = value;
-  }
-  const captured: GoldenResponse = { status: response.status, headers, body };
-  try {
-    captured.decodedBody = JSON.parse(body) as JsonValue;
-  } catch {
-    // Raw body remains the oracle evidence for non-JSON framework responses.
-  }
-  return { ...fixture, response: captured };
-}
-
 async function main(): Promise<void> {
   const options = parseOptions(Deno.args);
   let raw: string;
@@ -374,46 +274,11 @@ async function main(): Promise<void> {
     fail(`invalid JSON in ${options.manifestPath}: ${error instanceof Error ? error.message : String(error)}`);
   }
 
-  const manifest = validateManifest(parsed, !options.validate);
-  if (options.validate) {
-    if (raw !== (await canonicalText(manifest))) {
-      fail(`${options.manifestPath} is not canonical; run capture`);
-    }
-    console.log(`Validated ${manifest.fixtures.length} golden fixture(s).`);
-    return;
+  const manifest = validateManifest(parsed);
+  if (raw !== (await canonicalText(manifest))) {
+    fail(`${options.manifestPath} is not canonically formatted`);
   }
-
-  if (manifest.oracle === null) {
-    fail('oracle provenance must be completed before capture');
-  }
-  const selected = selectFixtures(manifest, options.categories);
-  if (selected.length === 0) fail('no fixtures selected for capture');
-  if (options.verifyRecapture) {
-    const pending = selected.find((fixture) => fixture.response === null);
-    if (pending) fail(`${pending.id} has no committed response to verify`);
-  }
-  const capturedById = new Map<string, GoldenFixture>();
-  for (const fixture of selected) {
-    capturedById.set(fixture.id, await captureFixture(fixture, options.baseUrl!, manifest.selectedResponseHeaders));
-  }
-  const recaptured: GoldenManifest = {
-    ...manifest,
-    fixtures: manifest.fixtures.map((fixture) => capturedById.get(fixture.id) ?? fixture),
-  };
-
-  if (options.verifyRecapture) {
-    for (const fixture of selected) {
-      const actual = capturedById.get(fixture.id)!;
-      if (JSON.stringify(canonicalize(actual)) !== JSON.stringify(canonicalize(fixture))) {
-        fail(`recapture differs for fixture ${fixture.id}`);
-      }
-    }
-    console.log(`Verified deterministic recapture of ${selected.length} fixture(s).`);
-    return;
-  }
-
-  await Deno.writeTextFile(options.manifestPath, await canonicalText(recaptured));
-  console.log(`Captured ${selected.length} fixture(s) from ${options.baseUrl}.`);
+  console.log(`Validated ${manifest.fixtures.length} golden fixture(s).`);
 }
 
 await main();

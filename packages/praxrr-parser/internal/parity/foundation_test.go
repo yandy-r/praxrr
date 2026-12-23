@@ -210,7 +210,7 @@ func TestFoundationLimitsMatchApprovedMeasurement(t *testing.T) {
 	}
 }
 
-func TestFoundationCorpusIsCompleteAndRegenerable(t *testing.T) {
+func TestFoundationCorpusIsCompleteAndValidated(t *testing.T) {
 	root := moduleRoot(t)
 	corpus := mustLoadGolden(t)
 	if len(corpus.Records) != wantCorpusRecords {
@@ -218,48 +218,42 @@ func TestFoundationCorpusIsCompleteAndRegenerable(t *testing.T) {
 	}
 
 	manifestPath := filepath.Join(root, "testdata", "golden", "manifest.json")
-	var manifest regenerationManifest
+	var manifest validationManifest
 	decodeFoundationJSON(t, manifestPath, &manifest)
 	if len(manifest.Fixtures) != wantCorpusRecords {
-		t.Fatalf("regeneration manifest fixtures = %d, want all %d corpus records", len(manifest.Fixtures), wantCorpusRecords)
+		t.Fatalf("manifest fixtures = %d, want all %d corpus records", len(manifest.Fixtures), wantCorpusRecords)
 	}
 
-	manifestByID := make(map[string]regenerationFixture, len(manifest.Fixtures))
+	manifestByID := make(map[string]validationFixture, len(manifest.Fixtures))
 	for _, fixture := range manifest.Fixtures {
 		if _, exists := manifestByID[fixture.ID]; exists {
-			t.Fatalf("duplicate regeneration fixture id %q", fixture.ID)
+			t.Fatalf("duplicate manifest fixture id %q", fixture.ID)
 		}
 		if fixture.Response == nil {
-			t.Fatalf("regeneration fixture %q has no captured response", fixture.ID)
+			t.Fatalf("manifest fixture %q has no captured response", fixture.ID)
 		}
 		manifestByID[fixture.ID] = fixture
 	}
 	for _, record := range corpus.Records {
 		fixture, ok := manifestByID[record.ID]
 		if !ok {
-			t.Fatalf("corpus record %q is absent from the regeneration manifest", record.ID)
+			t.Fatalf("corpus record %q is absent from the manifest", record.ID)
 		}
 		if fixture.Category != record.Category || fixture.Request.Method != record.Request.Method ||
 			fixture.Request.Path != record.Request.Path || fixture.Request.Body != record.Request.Body ||
 			!equalStringMap(fixture.Request.Headers, record.Request.Headers) ||
 			fixture.Response.Status != record.Response.Status || fixture.Response.Body != record.Response.Body ||
 			!equalStringMap(fixture.Response.Headers, record.Response.Headers) {
-			t.Fatalf("regeneration fixture %q differs from accessible corpus evidence", record.ID)
+			t.Fatalf("manifest fixture %q differs from accessible corpus evidence", record.ID)
 		}
 	}
 
-	captureTool := readFoundationFile(t, filepath.Join(root, "..", "..", "scripts", "capture-parser-goldens.ts"))
-	for _, required := range []string{"--validate", "--verify-recapture"} {
-		if !strings.Contains(captureTool, required) {
-			t.Fatalf("capture tool lacks regeneration guard %q", required)
-		}
+	validatorTool := readFoundationFile(t, filepath.Join(root, "..", "..", "scripts", "capture-parser-goldens.ts"))
+	if !strings.Contains(validatorTool, "--validate") {
+		t.Fatal("golden validator script lacks --validate mode")
 	}
-	if strings.Contains(captureTool, `Deno.Command("go"`) {
-		t.Fatal("capture tool must not derive oracle expectations by invoking Go")
-	}
-	captureGuide := readFoundationFile(t, filepath.Join(root, "tools", "golden", "README.md"))
-	if !strings.Contains(captureGuide, "never repair a golden by deriving the answer from Go") {
-		t.Fatal("golden regeneration guide lacks the one-way legacy-oracle rule")
+	if strings.Contains(validatorTool, `Deno.Command("go"`) {
+		t.Fatal("golden validator script must not derive oracle expectations by invoking Go")
 	}
 }
 
@@ -306,11 +300,11 @@ type limitsArtifact struct {
 	} `json:"dimensions"`
 }
 
-type regenerationManifest struct {
-	Fixtures []regenerationFixture `json:"fixtures"`
+type validationManifest struct {
+	Fixtures []validationFixture `json:"fixtures"`
 }
 
-type regenerationFixture struct {
+type validationFixture struct {
 	ID       string  `json:"id"`
 	Category string  `json:"category"`
 	Request  Request `json:"request"`

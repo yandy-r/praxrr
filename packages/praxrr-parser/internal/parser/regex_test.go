@@ -104,9 +104,6 @@ func TestRegexDynamicFailuresAreFalseAndContentFree(t *testing.T) {
 	if re, failure := compileDynamicRegex(secretPattern); re != nil || failure != regexFailureInvalid {
 		t.Fatalf("compileDynamicRegex = %v, %q; want nil, invalid", re, failure)
 	}
-	if matched, failure := matchesDynamicRegex(secretPattern, "secret title"); matched || failure != regexFailureInvalid {
-		t.Fatalf("matchesDynamicRegex = %v, %q; want false, invalid", matched, failure)
-	}
 
 	// Use a long match timeout so the backtracking stack limit always trips
 	// first. With dynamicRegexTimeout a loaded runner could hit the timeout

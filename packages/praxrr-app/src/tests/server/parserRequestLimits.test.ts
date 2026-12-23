@@ -41,7 +41,7 @@ interface StubState {
   maxMatchInFlight: number;
 }
 
-/** Mirrors `validateRegexWork` + `validateRequestBodySize` in limits.go; returns the violated class or null. */
+/** Mirrors `validateRegexWork` + `RequestBodyLimit` in limits.go; returns the violated class or null. */
 function envelopeViolation(bodyBytes: number, texts: string[], patterns: string[]): string | null {
   if (bodyBytes > limits.PARSER_MAX_REQUEST_BODY_BYTES) return 'request_body_bytes';
   if (texts.length > limits.PARSER_MAX_TEXT_COUNT) return 'text_count';

@@ -75,14 +75,6 @@ func compileDynamicRegex(pattern string) (*compiledRegex, regexFailure) {
 	return re, regexFailureNone
 }
 
-func matchesDynamicRegex(pattern, input string) (bool, regexFailure) {
-	re, failure := compileDynamicRegex(pattern)
-	if failure != regexFailureNone {
-		return false, failure
-	}
-	return re.isMatch(input)
-}
-
 func compileRegex(pattern string, options regexOptions, timeout time.Duration) (*compiledRegex, error) {
 	compileOptions := []regexp2.CompileOption{
 		regexp2.OptionMaxBacktrackingStackSize(regexStackLimit),
