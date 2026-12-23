@@ -17,7 +17,6 @@ on:
       - 'deno.json'
       - 'scripts/compat-check.ts'
       - 'scripts/check-parser-go.sh'
-      - 'scripts/check-parser-retirement.sh'
       - 'scripts/check-dist-paths.sh'
       - 'scripts/capture-parser-goldens.ts'
       - 'scripts/smoke-parser-artifact.ts'
@@ -103,7 +102,6 @@ jobs:
               - 'deno.json'
               - 'mise.toml'
               - 'scripts/check-parser-go.sh'
-              - 'scripts/check-parser-retirement.sh'
               - 'scripts/capture-parser-goldens.ts'
               - 'scripts/smoke-parser-artifact.ts'
               - 'scripts/smoke-parser-container.ts'
@@ -208,9 +206,6 @@ jobs:
             echo "::warning::Deno install with restricted scripts failed; retrying without script allowlist."
             deno install --frozen --node-modules-dir
           fi
-
-      - name: Verify parser retirement boundary
-        run: bash scripts/check-parser-retirement.sh
 
       - name: Run parser Go compatibility gates
         run: bash scripts/check-parser-go.sh

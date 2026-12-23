@@ -55,9 +55,8 @@ for workflow in compatibility release; do
 done
 
 section "Immutable oracle corpus"
-unset PRAXRR_LEGACY_PARSER_URL
 deno run --allow-read "${REPO_ROOT}/scripts/capture-parser-goldens.ts" --validate
-printf 'Validated captured oracle corpus; live differential execution is retired.\n'
+printf 'Validated captured oracle corpus.\n'
 
 cd "${PARSER_DIR}"
 

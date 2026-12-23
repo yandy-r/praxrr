@@ -47,11 +47,10 @@ go test ./...
 go test -race ./...
 ```
 
-Before submitting a parser or parser-consumer change, run the repository gates from the root:
+Before submitting a parser or parser-consumer change, run the repository gate from the root:
 
 ```bash
 ./scripts/check-parser-go.sh
-./scripts/check-parser-retirement.sh
 ```
 
 The retired C# service is historical compatibility evidence, not a development prerequisite. Its

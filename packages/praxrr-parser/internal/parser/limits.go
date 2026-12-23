@@ -30,7 +30,6 @@ const (
 type limitClass string
 
 const (
-	limitRequestBody  limitClass = "request_body_bytes"
 	limitTextSize     limitClass = "text_characters"
 	limitPatternSize  limitClass = "pattern_characters"
 	limitTextCount    limitClass = "text_count"
@@ -54,13 +53,6 @@ func (e *limitError) Error() string {
 
 func (e *limitError) Class() limitClass {
 	return e.class
-}
-
-func validateRequestBodySize(size int64) error {
-	if size < 0 || size > maxRequestBodyBytes {
-		return &limitError{class: limitRequestBody}
-	}
-	return nil
 }
 
 // RequestBodyLimit returns the measured maximum body size shared by every

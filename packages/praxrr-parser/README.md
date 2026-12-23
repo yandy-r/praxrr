@@ -134,7 +134,6 @@ Run the complete parser and app-consumer gate from the repository root:
 
 ```bash
 ./scripts/check-parser-go.sh
-./scripts/check-parser-retirement.sh
 ```
 
 The complete gate also verifies the pinned toolchain, regex-engine boundary, immutable corpus,
@@ -153,11 +152,9 @@ Validate the corpus offline:
 deno run --allow-read scripts/capture-parser-goldens.ts --validate
 ```
 
-Run that command from the repository root. Adding or changing an oracle response requires explicit
-compatibility review and reconstruction of the exact pinned historical oracle from the manifest.
-Only then may `scripts/capture-parser-goldens.ts` capture and verify a recapture as documented in
-`tools/golden/README.md`. If that immutable environment cannot be reproduced, do not rewrite the
-golden; introduce and review a new behavior contract instead.
+Run that command from the repository root. The 114 captured C# oracle responses are immutable; do
+not rewrite them by deriving expected output from Go. If a behavior change is needed, introduce and
+review a new behavior contract instead.
 
 `testdata/golden/health-limits.json` and `testdata/golden/parse-batch.json` are the exceptions: they
 pin Go-only contracts that the C# service never had, so they are plain JSON outside the oracle

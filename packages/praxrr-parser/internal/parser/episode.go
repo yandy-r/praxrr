@@ -31,14 +31,6 @@ type parsedEpisodeInfo struct {
 	DailyPart              *int
 }
 
-func (info parsedEpisodeInfo) isDaily() bool {
-	return strings.TrimSpace(info.AirDate) != ""
-}
-
-func (info parsedEpisodeInfo) isAbsoluteNumbering() bool {
-	return len(info.AbsoluteEpisodeNumbers) != 0
-}
-
 func (info parsedEpisodeInfo) releaseType() contract.ReleaseType {
 	if len(info.EpisodeNumbers) > 1 || len(info.AbsoluteEpisodeNumbers) > 1 {
 		return contract.ReleaseTypeMultiEpisode

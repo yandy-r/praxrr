@@ -260,7 +260,7 @@ func TestEpisodeValidationFailsClosed(t *testing.T) {
 	}
 }
 
-func TestEpisodeReleaseTypesAndDerivedFlags(t *testing.T) {
+func TestEpisodeReleaseTypes(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -282,13 +282,6 @@ func TestEpisodeReleaseTypesAndDerivedFlags(t *testing.T) {
 				t.Fatalf("releaseType() = %q; want %q", got, test.want)
 			}
 		})
-	}
-
-	if !(parsedEpisodeInfo{AirDate: "2024-01-01"}).isDaily() {
-		t.Fatal("dated episode must be daily")
-	}
-	if !(parsedEpisodeInfo{AbsoluteEpisodeNumbers: []int{1}}).isAbsoluteNumbering() {
-		t.Fatal("absolute episode must report absolute numbering")
 	}
 }
 
