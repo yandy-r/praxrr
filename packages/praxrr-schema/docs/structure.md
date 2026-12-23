@@ -749,20 +749,9 @@ graph LR
     Docs --- DS["structure.md<br/><em>This document</em>"]
     Docs --- DM["manifest.md<br/><em>pcd.json specification</em>"]
 
-    Root --- Scripts["scripts/"]
-    Scripts --- Gen["generate-schema-diagram.sh"]
-    Scripts --- VL["validateLanguages.sh"]
-    Scripts --- VQ["validateQualities.sh"]
-
-    Root --- GH[".github/"]
-    GH --- Img["image/<br/><em>schema.svg, schema-dark.svg</em>"]
-    GH --- WF["workflows/<br/><em>CI: diagrams, validation</em>"]
-
     style Root fill:#f5f5f5,stroke:#333,stroke-width:2px
     style Ops fill:#e8f5e9,stroke:#2e7d32
     style Docs fill:#e3f2fd,stroke:#1565c0
-    style Scripts fill:#fff8e1,stroke:#f9a825
-    style GH fill:#f3e5f5,stroke:#7b1fa2
 ```
 
 ### Generic PCD Repository

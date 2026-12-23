@@ -25,7 +25,6 @@ architectural decisions with downstream consequences.
   - [Schema Changes (Highest Impact)](#schema-changes-highest-impact)
   - [Seed Data Updates (Medium Impact)](#seed-data-updates-medium-impact)
   - [Documentation Changes (Low Impact)](#documentation-changes-low-impact)
-  - [Script and CI Changes (Low Impact)](#script-and-ci-changes-low-impact)
 - [Development Workflow](#development-workflow)
   - [Fork and Branch Strategy](#fork-and-branch-strategy)
   - [How Ops Files Work](#how-ops-files-work)
@@ -33,10 +32,7 @@ architectural decisions with downstream consequences.
   - [Common Change Patterns](#common-change-patterns)
 - [Testing Your Changes](#testing-your-changes)
   - [Step 1: Schema Replay](#step-1-schema-replay)
-  - [Step 2: Language Validation](#step-2-language-validation)
-  - [Step 3: Quality Validation](#step-3-quality-validation)
-  - [Step 4: Manual Verification](#step-4-manual-verification)
-- [CI Validation Pipeline](#ci-validation-pipeline)
+  - [Step 2: Manual Verification](#step-2-manual-verification)
 - [Foreign Key Cascading](#foreign-key-cascading)
 - [Commit Message Format](#commit-message-format)
 - [Review Checklist](#review-checklist)
@@ -122,7 +118,6 @@ Copy this template into your GitHub Issue to ensure all required information is 
 ```sql
 -- Paste your proposed SQL here
 ```
-````
 
 ## Impact Analysis
 
@@ -132,7 +127,6 @@ Copy this template into your GitHub Issue to ensure all required information is 
 - [ ] No columns referenced by downstream ops are renamed or removed
 - [ ] No foreign key targets that other tables depend on are changed
 - [ ] Praxrr application code does / does not need changes (explain)
-- [ ] Validation scripts still pass
 - [ ] Schema replay (`cat ops/*.sql | sqlite3 :memory:`) succeeds
 
 ## Migration Path
@@ -148,8 +142,6 @@ Copy this template into your GitHub Issue to ensure all required information is 
 - [ ] Schema change (new table, column, constraint, index)
 - [ ] Seed data update (new language, quality, API mapping)
 - [ ] Documentation change
-- [ ] Script / CI change
-
 ````
 
 ### What Makes a Good Proposal
@@ -163,8 +155,7 @@ consequences. Here are examples of strong vs. weak proposals:
 > `radarr_quality_definitions` and `sonarr_quality_definitions`. Lidarr uses different quality
 > names and size ranges. I propose adding a `lidarr_quality_definitions` table with the same
 > structure as the existing tables, using `quality_name` as a FK to `qualities(name)`. This is
-> purely additive -- no existing table or column is modified. Downstream PCDs are unaffected.
-> The validation script needs updating to check Lidarr qualities."
+> purely additive -- no existing table or column is modified. Downstream PCDs are unaffected."
 
 **Weak proposal:**
 
@@ -200,29 +191,21 @@ flowchart TD
         SD["Seed Data Updates\nops/1.languages.sql\nops/2.qualities.sql"]
     end
 
-    subgraph medium["MODERATE RISK"]
-        SC["Script Changes\nscripts/*.sh"]
-        CI["CI Changes\n.github/workflows/"]
-    end
-
     subgraph low["LOW RISK"]
         D["Documentation\ndocs/, *.md"]
     end
 
     S -->|"Can break every PCD\nand Praxrr itself"| SD
-    SD -->|"Can break downstream\nFK references"| SC
-    SC -->|"Can mask real\nvalidation failures"| CI
-    CI -->|"No runtime\nimpact"| D
+    SD -->|"Can break downstream\nFK references"| D
 
     style highest fill:#4a1a1a,stroke:#cc4444,color:#ff9999,stroke-width:3px
     style high fill:#4a2a1a,stroke:#cc8844,color:#ffcc99,stroke-width:2px
-    style medium fill:#3a3a1a,stroke:#aaaa44,color:#ffffaa,stroke-width:2px
     style low fill:#1a3a1a,stroke:#44aa44,color:#99ff99,stroke-width:1px
-````
+```
 
 **Key insight:** A schema change at the top of this hierarchy can trigger required updates at every
-level below it. Adding a new table may require new seed data, new validation scripts, new CI checks,
-and new documentation. Always consider the full cascade before proposing a change.
+level below it. Adding a new table may require new seed data and new documentation. Always consider
+the full cascade before proposing a change.
 
 ---
 
@@ -236,20 +219,12 @@ flowchart TD
     A["1. Propose Change\n(GitHub Issue using template)"] --> B{"2. Community\nDiscussion"}
     B -->|Rejected| C["Close Proposal\n(Document reasoning)"]
     B -->|Needs Revision| A
-    B -->|Approved| D["3. Fork & Create Branch\n(feat/, fix/, docs/, ci/)"]
+    B -->|Approved| D["3. Fork & Create Branch\n(feat/, fix/, docs/)"]
     D --> E["4. Implement Changes\n(Follow ops conventions)"]
     E --> F["5. Test Locally"]
     F --> F1["Schema replay\ncat ops/*.sql | sqlite3 :memory:"]
-    F --> F2["Validate languages\n./scripts/validateLanguages.sh"]
-    F --> F3["Validate qualities\n./scripts/validateQualities.sh"]
     F1 -->|Fails| E
-    F2 -->|Fails| E
-    F3 -->|Fails| E
-    F1 -->|Passes| G{"All 3 pass?"}
-    F2 -->|Passes| G
-    F3 -->|Passes| G
-    G -->|No| E
-    G -->|Yes| H["6. Open Pull Request\n(Reference approved issue)"]
+    F1 -->|Passes| H["6. Open Pull Request\n(Reference approved issue)"]
     H --> I{"7. Code Review\n(See Review Checklist)"}
     I -->|Changes Requested| E
     I -->|Approved| J["8. Merge to main"]
@@ -258,8 +233,6 @@ flowchart TD
     style C fill:#a54a4a,color:#fff
     style J fill:#4aa56f,color:#fff
     style F1 fill:#2a4a6a,color:#ddd
-    style F2 fill:#2a4a6a,color:#ddd
-    style F3 fill:#2a4a6a,color:#ddd
 ```
 
 Every pull request **must** reference the discussion or issue where the change was approved. PRs
@@ -352,7 +325,7 @@ qualities, or updating API mappings.
 - **Risk:** New entries are generally safe. Modifying or removing existing entries can break
   downstream foreign key references (e.g., a PCD that references a language by name in its ops).
 - **Review bar:** Must demonstrate that the upstream arr application (Radarr, Sonarr, or Lidarr)
-  actually supports the new entry. Validation scripts must pass.
+  actually supports the new entry.
 
 **Example -- Adding a new language:**
 
@@ -394,40 +367,6 @@ Changes to Markdown files, diagrams, or comments within SQL files.
 - **Examples:** Fixing a typo in [docs/structure.md](docs/structure.md), improving a table comment
   in the schema, updating [CHANGELOG.md](CHANGELOG.md).
 
-### Script and CI Changes (Low Impact)
-
-Changes to `scripts/` or `.github/workflows/`.
-
-- **Risk:** Low for the schema itself, but a broken validation script can mask real problems. A
-  false-passing CI pipeline is worse than no CI at all.
-- **Review bar:** Must demonstrate that the script or workflow change does not weaken existing
-  validation guarantees.
-
-**Example -- Adding a new upstream source to validate against:**
-
-When Lidarr quality validation was added, the `validateQualities.sh` script needed to fetch
-`Quality.cs` from a third repository:
-
-```bash
-LIDARR_URL="https://raw.githubusercontent.com/Lidarr/Lidarr/develop/src/NzbDrone.Core/Qualities/Quality.cs"
-
-echo "Fetching Lidarr qualities..."
-LIDARR_QUALS=$(curl -s "$LIDARR_URL" | grep -oP 'public static Quality \w+ => new Quality\(\d+, "\K[^"]+' | sort -u)
-```
-
-**Example -- Handling naming differences between arr applications:**
-
-The validation script must account for cases where upstream arr applications use different names
-for the same quality:
-
-```bash
-# Sonarr uses 'Bluray-1080p Remux' where the schema uses 'Remux-1080p'
-SONARR_QUALS=$(echo "$SONARR_QUALS" \
-    | sed 's/Bluray-1080p Remux/Remux-1080p/' \
-    | sed 's/Bluray-2160p Remux/Remux-2160p/' \
-    | sort -u)
-```
-
 ---
 
 ## Development Workflow
@@ -445,7 +384,6 @@ SONARR_QUALS=$(echo "$SONARR_QUALS" \
    - `feat/` -- new tables, columns, or seed data
    - `fix/` -- corrections to existing schema or data
    - `docs/` -- documentation-only changes
-   - `ci/` -- script or workflow changes
 
 ### How Ops Files Work
 
@@ -596,7 +534,7 @@ INSERT INTO quality_api_mappings (quality_name, arr_type, api_name) VALUES
 
 ## Testing Your Changes
 
-Before opening a PR, you must verify your changes locally. Complete all four steps in order.
+Before opening a PR, you must verify your changes locally. Complete both steps in order.
 
 ### Step 1: Schema Replay
 
@@ -620,57 +558,9 @@ in order.
 | `CHECK constraint failed`       | Value does not satisfy a CHECK constraint on the column    |
 | `table already exists`          | Duplicate `CREATE TABLE` statement                         |
 
-### Step 2: Language Validation
+### Step 2: Manual Verification
 
-Check that all languages from upstream Radarr and Sonarr source code are present in the schema:
-
-```bash
-./scripts/validateLanguages.sh
-```
-
-**What this script does:**
-
-1. Fetches `Language.cs` from the Radarr `develop` branch on GitHub
-2. Fetches `Language.cs` from the Sonarr `develop` branch on GitHub
-3. Extracts all language names from both files using regex
-4. Extracts all language names from `ops/1.languages.sql`
-5. Compares the sets: any language present upstream but missing from the schema causes a failure
-
-**Expected output on success:**
-
-```
-✓ All Radarr languages present (XX)
-✓ All Sonarr languages present (XX)
-Total unique languages in schema: 64
-```
-
-### Step 3: Quality Validation
-
-Check that all qualities from upstream Radarr, Sonarr, and Lidarr source code are present:
-
-```bash
-./scripts/validateQualities.sh
-```
-
-**What this script does:**
-
-1. Fetches `Quality.cs` from Radarr, Sonarr, and Lidarr `develop` branches
-2. Extracts quality names, handling naming differences (e.g., Sonarr's `Bluray-1080p Remux` maps
-   to the schema's `Remux-1080p`)
-3. Extracts quality names from `ops/2.qualities.sql`
-4. Compares: any quality present upstream but missing from the schema causes a failure
-
-**Expected output on success:**
-
-```
-✓ All Radarr qualities present (XX)
-✓ All Sonarr qualities present (XX)
-Total unique qualities in schema: 67
-```
-
-### Step 4: Manual Verification
-
-After automated checks pass, manually verify your changes:
+After schema replay passes, manually verify your changes:
 
 1. **Read the diff.** Run `git diff` and review every changed line. Ask yourself: "Does this
    follow the naming conventions used in the rest of the file?"
@@ -686,17 +576,9 @@ The following diagram shows the complete local validation pipeline:
 ```mermaid
 flowchart TD
     START["Your changes are ready"] --> R["Schema Replay\ncat ops/*.sql | sqlite3 :memory:"]
-    R -->|Exit 0| VL["Language Validation\n./scripts/validateLanguages.sh"]
+    R -->|Exit 0| MAN["Manual Verification\nDiff review, FK check,\nnaming conventions"]
     R -->|Non-zero exit| FIX1["Fix: Check SQL syntax,\nFK references, duplicates"]
     FIX1 --> R
-
-    VL -->|All present| VQ["Quality Validation\n./scripts/validateQualities.sh"]
-    VL -->|Missing languages| FIX2["Fix: Add missing\nlanguages to ops/1.languages.sql"]
-    FIX2 --> R
-
-    VQ -->|All present| MAN["Manual Verification\nDiff review, FK check,\nnaming conventions"]
-    VQ -->|Missing qualities| FIX3["Fix: Add missing\nqualities to ops/2.qualities.sql"]
-    FIX3 --> R
 
     MAN -->|Issues found| FIXM["Fix issues and\nre-run from Step 1"]
     FIXM --> R
@@ -705,77 +587,8 @@ flowchart TD
     style START fill:#4a6fa5,color:#fff
     style PR fill:#4aa56f,color:#fff
     style FIX1 fill:#a54a4a,color:#fff
-    style FIX2 fill:#a54a4a,color:#fff
-    style FIX3 fill:#a54a4a,color:#fff
     style FIXM fill:#a54a4a,color:#fff
 ```
-
----
-
-## CI Validation Pipeline
-
-The repository runs automated validation on every push, every pull request, and on a daily schedule
-via the `validate.yml` workflow. The following diagram shows how the validation scripts interact
-with upstream sources and the local schema.
-
-```mermaid
-flowchart TD
-    subgraph triggers["Trigger Events"]
-        T1["Push to any branch"]
-        T2["Pull request\nto any branch"]
-        T3["Daily cron\n0 0 * * * UTC"]
-        T4["Manual dispatch\nworkflow_dispatch"]
-    end
-
-    subgraph ci["GitHub Actions Runner (ubuntu-latest)"]
-        subgraph job1["Job: validate-languages"]
-            direction TB
-            J1A["actions/checkout@v4"] --> J1B["./scripts/validateLanguages.sh"]
-            J1B --> J1C{"Fetch upstream\nLanguage.cs"}
-            J1C --> J1D["Radarr/Radarr\ndevelop branch"]
-            J1C --> J1E["Sonarr/Sonarr\ndevelop branch"]
-            J1D --> J1F["Extract language names\nvia regex"]
-            J1E --> J1F
-            J1F --> J1G["Compare against\nops/1.languages.sql"]
-            J1G -->|All present| J1H["Exit 0"]
-            J1G -->|Missing| J1I["Exit 1\nList missing languages"]
-        end
-
-        subgraph job2["Job: validate-qualities"]
-            direction TB
-            J2A["actions/checkout@v4"] --> J2B["./scripts/validateQualities.sh"]
-            J2B --> J2C{"Fetch upstream\nQuality.cs"}
-            J2C --> J2D["Radarr/Radarr\ndevelop branch"]
-            J2C --> J2E["Sonarr/Sonarr\ndevelop branch"]
-            J2D --> J2F["Extract quality names\nvia regex"]
-            J2E --> J2F
-            J2F --> J2G["Apply name normalization\n(Sonarr remux names)"]
-            J2G --> J2H["Compare against\nops/2.qualities.sql"]
-            J2H -->|All present| J2I["Exit 0"]
-            J2H -->|Missing| J2J["Exit 1\nList missing qualities"]
-        end
-    end
-
-    triggers --> ci
-    job1 ~~~ job2
-
-    style J1H fill:#1a3a2a,stroke:#44aa44,color:#99ff99
-    style J1I fill:#4a1a1a,stroke:#cc4444,color:#ff9999
-    style J2I fill:#1a3a2a,stroke:#44aa44,color:#99ff99
-    style J2J fill:#4a1a1a,stroke:#cc4444,color:#ff9999
-```
-
-**Key details:**
-
-- Both validation jobs run **in parallel** on separate `ubuntu-latest` runners.
-- The daily cron run (`0 0 * * *` UTC) catches cases where an upstream arr application adds a new
-  language or quality to their `develop` branch. If the daily run fails, a seed data update is
-  needed.
-- Both validation jobs **must** pass before a PR can be merged. There are no overrides.
-- The scripts fetch directly from GitHub raw content URLs (e.g.,
-  `https://raw.githubusercontent.com/Radarr/Radarr/develop/src/NzbDrone.Core/Languages/Language.cs`),
-  so they require network access.
-- The `workflow_dispatch` trigger allows maintainers to manually re-run validation at any time.
 
 ---
 
@@ -845,7 +658,6 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) format:
 | `feat`     | New tables, columns, seed data entries             |
 | `fix`      | Corrections to schema, data, or constraints        |
 | `docs`     | Documentation changes only                         |
-| `ci`       | CI workflow or validation script changes           |
 | `refactor` | Schema restructuring with no functional change     |
 | `chore`    | Maintenance tasks (dependency updates, formatting) |
 
@@ -859,8 +671,6 @@ feat: add Lidarr qualities and mappings
 fix: correct Sonarr remux quality API mapping name
 
 docs: expand CONTRIBUTING.md with development workflow
-
-ci: update validateQualities.sh to handle Lidarr
 ```
 
 Keep the subject line under 72 characters. Use the body for additional context when the subject
@@ -889,7 +699,6 @@ will reduce review cycles.
 - [ ] New values are appended to the end of the file, not inserted into existing blocks
 - [ ] No existing lines have been edited or deleted
 - [ ] New entries correspond to values actually present in upstream arr source code
-- [ ] Validation scripts (`validateLanguages.sh`, `validateQualities.sh`) pass
 - [ ] API mappings are provided for all relevant arr types
 - [ ] Schema replay succeeds with no constraint violations
 
@@ -900,18 +709,11 @@ will reduce review cycles.
 - [ ] Mermaid diagrams render correctly
 - [ ] No sensitive information is exposed
 
-### Script and CI Changes
-
-- [ ] Existing validation guarantees are not weakened
-- [ ] New validation covers the intended cases
-- [ ] Scripts handle edge cases (network failures, naming differences)
-- [ ] The workflow triggers are appropriate (push, PR, cron)
-
 ### All Changes
 
 - [ ] PR references an approved GitHub Issue or Discussion
 - [ ] Commit messages follow Conventional Commits format
-- [ ] Branch name uses the correct prefix (`feat/`, `fix/`, `docs/`, `ci/`)
+- [ ] Branch name uses the correct prefix (`feat/`, `fix/`, `docs/`)
 - [ ] CHANGELOG.md is updated if the change is user-visible
 - [ ] No unrelated changes are included in the PR
 
