@@ -75,3 +75,17 @@ Key references:
 - `packages/praxrr-app/src/lib/server/sync/mappings.ts`
 - `packages/praxrr-app/src/lib/server/utils/arr/arrInstanceClients.ts`
 - `packages/praxrr-app/src/lib/server/trashguide/manager.ts`
+
+## Related Architecture Docs
+
+- [Architecture Components](components.md) — runtime subsystems, encrypted Arr credentials,
+  rename/upgrade processors, and navigation shell contract.
+- [Architecture Data Flow](data-flow.md) — startup, PCD compile, Arr sync, and entity testing
+  sequence flows.
+- [Plugin System Architecture](plugins.md) — Phase-1 plugin contract, capability model, and
+  registry.
+- [Published Architecture Overview](https://docs.praxrr.dev/app/architecture/) — contributor
+  docs-site hub ([source](../site/src/content/docs/app/architecture.md)) with deep dives on
+  startup, PCD, jobs, sync, and notifications.
+- [Auth Module](../../packages/praxrr-app/src/lib/server/utils/auth/README.md) — auth modes,
+  `TRUSTED_PROXY`, sessions, scoped API tokens, and OIDC flow.

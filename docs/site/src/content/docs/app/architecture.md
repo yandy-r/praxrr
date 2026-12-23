@@ -85,8 +85,9 @@ custom-format and quality-profile testing; linking, editing, and syncing continu
 
 ## Module Map
 
-Server code is organized under path aliases in `deno.json` and the `sveltekit({...})` `alias` option
-in `packages/praxrr-app/vite.config.ts`:
+Server code is organized under package subpath imports defined in
+`packages/praxrr-app/package.json` and mirrored in the repo-root `package.json`, the
+root `deno.json`, and `packages/praxrr-app/deno.json`:
 
 | Alias             | Path                        | Responsibility                                      |
 | ----------------- | --------------------------- | --------------------------------------------------- |
@@ -143,6 +144,9 @@ Contributor deep dives, in recommended order:
 - Jobs: `packages/praxrr-app/src/lib/server/jobs/`
 - API spec: `docs/api/v1/openapi.yaml`
 - Parser service: `packages/praxrr-parser/README.md`
+- Auth module: `packages/praxrr-app/src/lib/server/utils/auth/README.md`
+- Repo architecture breakdown: `docs/architecture/overview.md`, `components.md`,
+  `data-flow.md`, `plugins.md`
 
 ## Related
 

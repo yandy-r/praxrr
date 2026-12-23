@@ -163,6 +163,10 @@ sequenceDiagram
     P->>U: Set session cookie, redirect /
 ```
 
+Discovery, token, and JWKS fetches do not follow redirects (`redirect: 'manual'`) and time out
+after 10 seconds. Per-login `state`, `nonce`, and PKCE verifier cookies are cleared with the
+options they were set with only after `state` matches.
+
 ### AUTH=off
 
 ```mermaid

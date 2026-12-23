@@ -16,7 +16,7 @@ delete a top-level doc or folder.
 
 ### Start here
 
-- [Praxrr Architecture](ARCHITECTURE.md): high-level system overview.
+- [Praxrr Architecture](architecture/overview.md): high-level system overview (also on the [docs site](https://docs.praxrr.dev/app/architecture/)).
 - [Development](DEVELOPMENT.md): local setup, tasks and tooling.
 - [Contributing to Praxrr](CONTRIBUTING.md): workflow and conventions.
 
