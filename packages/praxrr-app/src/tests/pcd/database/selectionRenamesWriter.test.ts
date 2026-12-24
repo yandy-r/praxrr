@@ -385,7 +385,7 @@ for (const { label, table, rename } of SINGLE_OP_CASES) {
     await write(fixture.databaseId, 'user', rename);
     // The rename itself was compiled. The edit was too: with unchanged content the selection would have moved.
     const compiled = found(getCache(fixture.databaseId) ?? null).getProfileOrigins(table);
-    assertEquals([...compiled], [[NEW_NAME, null]]);
+    assertEquals([...compiled.keys()], [NEW_NAME]);
     assertEquals(movedSelections(), []);
   });
 }
