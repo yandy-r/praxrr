@@ -127,26 +127,6 @@ export const actions: Actions = {
     return { success: true };
   },
 
-  resetLogs: async () => {
-    const reset = logSettingsQueries.reset();
-
-    if (!reset) {
-      await logger.error('Failed to reset log settings', {
-        source: 'settings/general',
-      });
-      return fail(500, { error: 'Failed to reset settings' });
-    }
-
-    logSettings.reload();
-    scheduleLogCleanup();
-
-    await logger.info('Log settings reset to defaults', {
-      source: 'settings/general',
-    });
-
-    return { success: true, reset: true };
-  },
-
   updateBackups: async ({ request }: RequestEvent) => {
     const formData = await request.formData();
 

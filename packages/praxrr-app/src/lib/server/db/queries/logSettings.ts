@@ -73,22 +73,4 @@ export const logSettingsQueries = {
 
     return affected > 0;
   },
-
-  /**
-   * Reset log settings to defaults
-   */
-  reset(): boolean {
-    const affected = db.execute(`
-			UPDATE log_settings SET
-				retention_days = 30,
-				min_level = 'INFO',
-				enabled = 1,
-				file_logging = 1,
-				console_logging = 1,
-				updated_at = CURRENT_TIMESTAMP
-			WHERE id = 1
-		`);
-
-    return affected > 0;
-  },
 };

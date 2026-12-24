@@ -19,7 +19,6 @@
   export let description: string = '';
   export let name: string = '';
   export let hideLabel: boolean = true;
-  export let size: 'sm' | 'md' | 'lg' = 'md';
   export let constrainMenuHeight: boolean = true;
 
   const dispatch = createEventDispatcher<{ change: string }>();
@@ -148,7 +147,6 @@
     aria-activedescendant={open && highlightedIndex >= 0 ? `${dropdownId}-${highlightedIndex}` : undefined}
     {placeholder}
     {disabled}
-    {size}
     {hideLabel}
     bind:value={searchQuery}
     bind:inputElement
