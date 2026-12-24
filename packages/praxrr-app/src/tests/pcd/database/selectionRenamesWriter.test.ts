@@ -10,6 +10,7 @@ import { assertEquals, assertExists } from '@std/assert';
 import { db } from '#db/db.ts';
 import { compile } from '#pcd/database/compiler.ts';
 import { getCache } from '#pcd/database/registry.ts';
+import type { SelectableProfileTable } from '#pcd/database/cacheBase.ts';
 import type { PCDCache } from '#pcd/index.ts';
 import * as delayProfiles from '#pcd/entities/delayProfiles/index.ts';
 import * as mediaSettings from '#pcd/entities/mediaManagement/media-settings/index.ts';
@@ -33,6 +34,20 @@ const SECTIONS = {
 type ArrType = (typeof ARR_TYPES)[number];
 type Section = keyof typeof SECTIONS;
 type Layer = 'user' | 'base';
+
+const SECTION_TABLES: Record<Section, Record<ArrType, SelectableProfileTable>> = {
+  naming: { radarr: 'radarr_naming', sonarr: 'sonarr_naming', lidarr: 'lidarr_naming' },
+  'media-settings': {
+    radarr: 'radarr_media_settings',
+    sonarr: 'sonarr_media_settings',
+    lidarr: 'lidarr_media_settings',
+  },
+  'quality-definitions': {
+    radarr: 'radarr_quality_definitions',
+    sonarr: 'sonarr_quality_definitions',
+    lidarr: 'lidarr_quality_definitions',
+  },
+};
 
 const INSTANCE_IDS: Record<ArrType, number> = { radarr: 1, sonarr: 2, lidarr: 3 };
 const OLD_NAME = 'Shared';
@@ -311,12 +326,14 @@ async function write(
 
 interface RenameCase {
   label: string;
+  table: SelectableProfileTable;
   rename: (context: WriteContext) => Promise<{ success: boolean }>;
   moved: string[];
 }
 
 const QUALITY_CASE: RenameCase = {
   label: 'quality profile',
+  table: 'quality_profiles',
   rename: renameQualityProfile,
   moved: ALL_INSTANCES.map((id) => `${id}:quality=${NEW_NAME}`),
 };
@@ -324,17 +341,20 @@ const QUALITY_CASE: RenameCase = {
 const SINGLE_OP_CASES: RenameCase[] = [
   {
     label: 'delay profile',
+    table: 'delay_profiles',
     rename: renameDelayProfile,
     moved: ALL_INSTANCES.map((id) => `${id}:delay=${NEW_NAME}`),
   },
   {
     label: 'metadata profile',
+    table: 'lidarr_metadata_profiles',
     rename: renameMetadataProfile,
     moved: [`${INSTANCE_IDS.lidarr}:metadata=${NEW_NAME}`],
   },
   ...(Object.keys(SECTIONS) as Section[]).flatMap((section) =>
     ARR_TYPES.map((arrType) => ({
       label: `${arrType} ${section}`,
+      table: SECTION_TABLES[section][arrType],
       rename: RENAMES[section][arrType],
       moved: [`${INSTANCE_IDS[arrType]}:${section}=${NEW_NAME}`],
     }))
@@ -359,10 +379,13 @@ writerTest('writer: a tweak-created quality profile rename moves its selections'
 
 // These save the rename and the edit as one op, so the recompile cannot tell the config from a
 // removed one plus an unrelated new one. The edit routes' own rename calls cover this case.
-for (const { label, rename } of SINGLE_OP_CASES) {
+for (const { label, table, rename } of SINGLE_OP_CASES) {
   writerTest(`writer: a tweak-created ${label} rename with an edit needs the route's rename call`, async (fixture) => {
     await moveBaseOpsToTweaks(fixture);
     await write(fixture.databaseId, 'user', rename);
+    // The rename itself was compiled. The edit was too: with unchanged content the selection would have moved.
+    const compiled = found(getCache(fixture.databaseId) ?? null).getProfileOrigins(table);
+    assertEquals([...compiled], [[NEW_NAME, null]]);
     assertEquals(movedSelections(), []);
   });
 }
