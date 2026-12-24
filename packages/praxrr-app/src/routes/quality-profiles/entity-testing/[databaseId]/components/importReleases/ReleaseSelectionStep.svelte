@@ -39,7 +39,6 @@
 </script>
 
 {#if entity?.type === 'series' && selectedSeason === null}
-  <!-- Season Selection for TV Series -->
   <div class="space-y-3">
     <p class="text-sm text-neutral-600 dark:text-neutral-400">Select a season to search for releases:</p>
     <div class="flex flex-wrap gap-2">
@@ -62,7 +61,6 @@
     </p>
   </div>
 {:else}
-  <!-- Season buttons for switching (TV series only) -->
   {#if entity?.type === 'series' && selectedItem?.seasons}
     <div class="flex flex-wrap gap-2">
       {#each selectedItem.seasons as season}

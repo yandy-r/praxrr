@@ -23,17 +23,14 @@
   let saving = false;
   let formRef: HTMLFormElement;
 
-  // Layer selection
   let selectedLayer: 'user' | 'base' = canWriteToBase ? 'base' : 'user';
 
-  // Form state
   let title = '';
   let sizeGb = '';
   let languages: string[] = [];
   let indexers: string[] = [];
   let flags: string[] = [];
 
-  // Reset form when modal opens or release changes
   $: if (open) {
     if (mode === 'edit' && release) {
       title = release.title;

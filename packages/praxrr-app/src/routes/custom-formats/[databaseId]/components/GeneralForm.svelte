@@ -119,7 +119,6 @@
 
 <ComplexityTierProvider sectionKey={CF_CONDITIONS} initialTier={sectionTiers[CF_CONDITIONS] ?? 'beginner'}>
   <div class="space-y-6">
-    <!-- Header with actions -->
     <StickyCard position="top">
       <svelte:fragment slot="left">
         <h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">{title}</h2>
@@ -173,7 +172,6 @@
         };
       }}
     >
-      <!-- Hidden fields for form data -->
       <input type="hidden" name="tags" value={JSON.stringify(tags)} />
       <input type="hidden" name="layer" value={selectedLayer} />
       <input type="hidden" name="includeInRename" value={includeInRename} />
@@ -183,7 +181,6 @@
           <ComplexityProgressionHint />
         {/if}
 
-        <!-- Name -->
         <FormInput
           label="Name"
           name="name"
@@ -194,7 +191,6 @@
           on:input={(e) => update('name', e.detail)}
         />
 
-        <!-- Description -->
         <MarkdownInput
           id="description"
           name="description"
@@ -204,7 +200,6 @@
           onchange={(v) => update('description', v)}
         />
 
-        <!-- Tags -->
         <div class="space-y-2">
           <div class="block text-sm font-medium text-neutral-900 dark:text-neutral-100">Tags</div>
           <p class="text-xs text-neutral-600 dark:text-neutral-400">
@@ -213,7 +208,6 @@
           <TagInput {tags} onchange={(newTags) => update('tags', newTags)} />
         </div>
 
-        <!-- Include In Rename -->
         <div class="space-y-2">
           <div class="block text-sm font-medium text-neutral-900 dark:text-neutral-100">Include In Rename</div>
           <p class="text-xs text-neutral-600 dark:text-neutral-400">
@@ -304,7 +298,6 @@
       </div>
     </form>
 
-    <!-- Hidden delete form -->
     {#if mode === 'edit'}
       <form
         bind:this={deleteFormElement}
@@ -331,7 +324,6 @@
   </div>
 </ComplexityTierProvider>
 
-<!-- Delete Confirmation Modal -->
 {#if mode === 'edit'}
   <Modal
     open={showDeleteConfirmModal}

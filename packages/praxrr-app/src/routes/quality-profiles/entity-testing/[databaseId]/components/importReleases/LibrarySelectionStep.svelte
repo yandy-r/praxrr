@@ -64,7 +64,6 @@
     </ActionButton>
   </ActionsBar>
 
-  <!-- Library Selection -->
   {#if selectedInstanceId}
     {#if loadingLibrary}
       <div class="flex items-center justify-center p-8">
@@ -75,7 +74,6 @@
         <p class="text-neutral-500 dark:text-neutral-400">No items found in library.</p>
       </div>
     {:else}
-      <!-- Potential Matches -->
       {#if potentialMatches.length > 0}
         <div class="space-y-2">
           <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Suggested Match</p>
@@ -110,7 +108,6 @@
         </p>
       {/if}
 
-      <!-- All Items -->
       <div class="space-y-2">
         {#if potentialMatches.length > 0}
           <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400">All Items</p>

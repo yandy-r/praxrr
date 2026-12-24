@@ -19,36 +19,27 @@
   let saving = false;
   let formRef: HTMLFormElement;
 
-  // Layer selection
   let selectedLayer: 'user' | 'base' = canWriteToBase ? 'base' : 'user';
 
-  // Step management: 1 = select library item, 2 = select releases
   let step: 1 | 2 = 1;
 
-  // Instance selection
   let selectedInstanceId: number | null = null;
 
-  // Library items
   let libraryItems: LibraryItem[] = [];
   let loadingLibrary = false;
 
-  // Search store for library filtering
   let searchStore: SearchStore;
   $: searchStore = getPersistentSearchStore(`entityTestingImportLibrarySearch:${$page.params.databaseId}`);
 
-  // Selected item from library
   let selectedItem: LibraryItem | null = null;
 
-  // Releases from search
   let releases: GroupedRelease[] = [];
   let loadingReleases = false;
   let selectedReleases: Set<string> = new Set(); // Track by title
 
-  // Search store for release filtering
   let releaseSearchStore: SearchStore;
   $: releaseSearchStore = getPersistentSearchStore(`entityTestingImportReleaseSearch:${$page.params.databaseId}`);
 
-  // Season selection for TV series (null = not selected yet)
   let selectedSeason: number | null = null;
 
   let sortField: SortField = 'size';
@@ -167,10 +158,8 @@
   function selectAllReleases() {
     const allSelected = filteredReleases.every((r) => selectedReleases.has(r.title));
     if (allSelected) {
-      // Deselect all filtered
       filteredReleases.forEach((r) => selectedReleases.delete(r.title));
     } else {
-      // Select all filtered
       filteredReleases.forEach((r) => selectedReleases.add(r.title));
     }
     selectedReleases = selectedReleases;
@@ -178,7 +167,6 @@
 
   $: allFilteredSelected = filteredReleases.length > 0 && filteredReleases.every((r) => selectedReleases.has(r.title));
 
-  // Find potential matches based on tmdbId or title
   $: potentialMatches = entity
     ? libraryItems.filter((item) => {
         // For Radarr (movies), check tmdbId first
@@ -192,7 +180,6 @@
 
   $: matchIds = new Set(potentialMatches.map((m) => m.id));
 
-  // Filter and sort library items (excluding matches)
   $: filteredLibrary = (
     $searchStore.query
       ? libraryItems.filter(
@@ -231,7 +218,6 @@
         await loadReleases();
       }
     } else {
-      // Step 2: Import selected releases
       if (selectedReleases.size === 0) return;
       selectedLayer = canWriteToBase ? 'base' : 'user';
       await tick();
@@ -306,13 +292,11 @@
   on:confirm={handleConfirm}
 >
   <div slot="body" class="space-y-4">
-    <!-- Entity Info -->
     {#if entity}
       <ImportEntityInfo {entity} />
     {/if}
 
     {#if step === 1}
-      <!-- Step 1: Select Library Item -->
       <LibrarySelectionStep
         {entity}
         {filteredInstances}
@@ -327,7 +311,6 @@
         on:selectInstance={(e) => selectInstance(e.detail)}
       />
     {:else}
-      <!-- Step 2: Select Releases -->
       <ReleaseSelectionStep
         {entity}
         {selectedItem}
@@ -347,7 +330,6 @@
       />
     {/if}
 
-    <!-- Hidden form for submission -->
     <form
       bind:this={formRef}
       method="POST"

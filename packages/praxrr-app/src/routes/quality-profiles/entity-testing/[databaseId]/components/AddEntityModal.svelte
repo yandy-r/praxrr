@@ -22,7 +22,6 @@
   let saving = false;
   let formRef: HTMLFormElement;
 
-  // Layer selection
   let selectedLayer: 'user' | 'base' = canWriteToBase ? 'base' : 'user';
 
   type ResultItem = {
@@ -50,7 +49,6 @@
     }
   }
 
-  // Build set of existing entity keys for quick lookup
   $: existingKeys = new Set(existingEntities.map((e) => `${e.type}-${e.tmdb_id}`));
 
   function isAlreadyAdded(item: ResultItem): boolean {
@@ -106,7 +104,6 @@
 
   $: searchType = moviesSelected && seriesSelected ? 'both' : moviesSelected ? 'movie' : 'tv';
 
-  // Sorted results
   $: sortedResults = (() => {
     const sorted = [...results];
     sorted.sort((a, b) => {
@@ -226,7 +223,6 @@
         </p>
       </div>
     {:else}
-      <!-- Search Bar -->
       <ActionsBar>
         <SearchAction
           {searchStore}
@@ -292,7 +288,6 @@
         </ActionButton>
       </ActionsBar>
 
-      <!-- Results -->
       {#if isSearching || activeQuery || results.length > 0}
         <div class="max-h-96 overflow-y-auto rounded-lg border border-neutral-200 dark:border-neutral-700">
           {#if isSearching}
@@ -314,7 +309,6 @@
                   on:click={() => !alreadyAdded && toggleItem(item)}
                   disabled={alreadyAdded}
                 >
-                  <!-- Poster -->
                   <div class="h-24 w-16 flex-shrink-0 overflow-hidden rounded bg-neutral-200 dark:bg-neutral-700">
                     {#if item.posterPath}
                       <img src={getPosterUrl(item.posterPath)} alt={item.title} class="h-full w-full object-cover" />
@@ -329,7 +323,6 @@
                     {/if}
                   </div>
 
-                  <!-- Info -->
                   <div class="flex min-w-0 flex-1 flex-col">
                     <div class="flex items-start justify-between gap-2">
                       <div class="min-w-0">
@@ -376,7 +369,6 @@
         </div>
       {/if}
 
-      <!-- Selected Items -->
       {#if selectedItems.size > 0}
         <div class="space-y-2">
           <div class="text-sm font-medium text-neutral-700 dark:text-neutral-300">

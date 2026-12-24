@@ -41,7 +41,6 @@
     alertStore.add('info', readOnlyMessage);
   }
 
-  // Persist selected database tab
   $: if (browser && data.currentDatabase?.id) {
     localStorage.setItem('entityTestingDatabase', String(data.currentDatabase.id));
   }
@@ -51,18 +50,15 @@
       alertStore.add('warning', 'Parser service unavailable. Release scoring disabled.', 0);
     }
 
-    // Restore selected profile from localStorage
     const stored = localStorage.getItem('entityTesting.selectedProfileId');
     if (stored) {
       const id = parseInt(stored, 10);
-      // Verify profile exists in current database
       if (data.qualityProfiles.some((p) => p.id === id)) {
         selectedProfileId = id;
       }
     }
   });
 
-  // Persist selected profile to localStorage
   function setSelectedProfile(id: number | null) {
     selectedProfileId = id;
     if (id !== null) {
@@ -72,10 +68,8 @@
     }
   }
 
-  // Quality profile selection
   let selectedProfileId: number | null = null;
 
-  // Fetch evaluations for an entity's releases
   async function fetchEvaluations(entity: TestEntity) {
     if (fetchedEntityIds.has(entity.id) || loadingEntityIds.has(entity.id)) {
       return; // Already fetched or in progress
@@ -110,7 +104,6 @@
 
       const result: EvaluateResponse = await response.json();
 
-      // Merge evaluations into local state
       for (const evaluation of result.evaluations) {
         evaluations[evaluation.releaseId] = evaluation;
       }
@@ -131,8 +124,6 @@
     fetchEvaluations(e.detail.entity);
   }
 
-  // Calculate score for a release based on selected profile
-  // Reactive so it updates when selectedProfileId changes
   $: calculateScore = (releaseId: number, entityType: 'movie' | 'series'): number | null => {
     if (!selectedProfileId) return null;
 
@@ -164,36 +155,29 @@
   };
   $: selectedProfile = selectedProfileId ? data.qualityProfiles.find((p) => p.id === selectedProfileId) : null;
 
-  // Modal state
   let showInfoModal = false;
   let showAddModal = false;
 
-  // Entity delete modal state
   let showDeleteModal = false;
   let entityToDelete: TestEntity | null = null;
   let deleteFormRef: HTMLFormElement | null = null;
 
-  // Release modal state
   let showReleaseModal = false;
   let releaseModalMode: 'create' | 'edit' = 'create';
   let releaseEntityType: 'movie' | 'series' = 'movie';
   let releaseEntityTmdbId: number = 0;
   let currentRelease: TestRelease | null = null;
 
-  // Release delete modal state
   let showDeleteReleaseModal = false;
   let releaseToDelete: TestRelease | null = null;
   let deleteReleaseFormRef: HTMLFormElement | null = null;
 
-  // Import releases modal state
   let showImportModal = false;
   let importEntity: TestEntity | null = null;
 
-  // Layer selection for delete operations
   let deleteLayer: 'user' | 'base' = data.canWriteToBase ? 'base' : 'user';
   let deleteReleaseLayer: 'user' | 'base' = data.canWriteToBase ? 'base' : 'user';
 
-  // Entity type selection (both selected by default)
   let moviesSelected = true;
   let seriesSelected = true;
 
@@ -208,7 +192,6 @@
     seriesSelected = !seriesSelected;
   }
 
-  // Dynamic search placeholder based on selection
   $: searchPlaceholder = (() => {
     if (moviesSelected && seriesSelected) return 'Search movies, TV series...';
     if (moviesSelected) return 'Search movies...';
@@ -222,7 +205,6 @@
     searchKey: `entityTestingSearch:${data.currentDatabase.id}`,
   });
 
-  // Update items when data changes (e.g., switching databases)
   $: setItems(data.testEntities);
 
   $: typeFilteredEntities = ($filtered as TestEntity[]).filter((entity) => {
@@ -238,7 +220,6 @@
     active: db.id === data.currentDatabase.id,
   }));
 
-  // Entity delete handlers
   function handleConfirmDelete(e: CustomEvent<{ entity: TestEntity; formRef: HTMLFormElement }>) {
     if (!data.canWriteToBase) {
       notifyReadOnly();
@@ -266,7 +247,6 @@
     deleteFormRef = null;
   }
 
-  // Release modal handlers
   function handleAddRelease(e: CustomEvent<{ entityType: 'movie' | 'series'; entityTmdbId: number }>) {
     if (!data.canWriteToBase) {
       notifyReadOnly();
@@ -293,7 +273,6 @@
     showReleaseModal = true;
   }
 
-  // Release delete handlers
   function handleConfirmDeleteRelease(e: CustomEvent<{ release: TestRelease; formRef: HTMLFormElement }>) {
     if (!data.canWriteToBase) {
       notifyReadOnly();
@@ -321,7 +300,6 @@
     deleteReleaseFormRef = null;
   }
 
-  // Import releases handler
   function handleImportReleases(e: CustomEvent<{ entity: TestEntity }>) {
     if (!data.canWriteToBase) {
       notifyReadOnly();
@@ -337,10 +315,8 @@
 </svelte:head>
 
 <div class="space-y-6 px-4 pt-4 pb-8 md:px-8">
-  <!-- Database Tabs -->
   <Tabs {tabs} responsive />
 
-  <!-- Actions Bar -->
   <ActionsBar className="w-full justify-center md:w-full md:mx-auto">
     <SearchAction searchStore={search} placeholder={searchPlaceholder} responsive />
     <ActionButton
@@ -396,7 +372,6 @@
     <ActionButton icon={Info} label="How entity testing works" on:click={() => (showInfoModal = true)} />
   </ActionsBar>
 
-  <!-- Entity Testing Content -->
   <div class="mt-6">
     {#if data.testEntities.length === 0}
       <EntityTestingEmptyState tmdbConfigured={data.tmdbConfigured} databaseName={data.currentDatabase.name} />

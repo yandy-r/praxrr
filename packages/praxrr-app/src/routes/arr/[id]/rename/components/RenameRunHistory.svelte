@@ -64,7 +64,6 @@
 
   <svelte:fragment slot="expanded" let:row>
     <div class="space-y-3 p-6">
-      <!-- Config -->
       <div class="flex">
         <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Config</span>
         <span class="text-sm text-neutral-900 dark:text-neutral-100">
@@ -75,7 +74,6 @@
         </span>
       </div>
 
-      <!-- Library -->
       <div class="flex">
         <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Library</span>
         <span class="text-sm text-neutral-900 dark:text-neutral-100">
@@ -86,7 +84,6 @@
         </span>
       </div>
 
-      <!-- Filtering -->
       {#if row.filtering.skippedByTag > 0}
         <div class="flex">
           <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Filtered</span>
@@ -98,7 +95,6 @@
         </div>
       {/if}
 
-      <!-- Results -->
       <div class="flex">
         <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Results</span>
         <span class="text-sm text-neutral-900 dark:text-neutral-100">
@@ -119,7 +115,6 @@
         </span>
       </div>
 
-      <!-- Renamed Items -->
       {#if row.renamedItems.length > 0}
         {@const itemsColumns = [
           { key: 'title', header: 'Title', sortable: false },

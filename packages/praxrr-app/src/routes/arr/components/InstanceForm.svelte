@@ -329,7 +329,6 @@
 </script>
 
 <div class="space-y-6" class:mt-6={mode === 'edit'}>
-  <!-- Header -->
   <InstanceFormHeader
     {mode}
     {title}
@@ -351,9 +350,7 @@
     initialMode={arrSectionModes[ARR_CONNECTION_DETAILS]}
   >
     <div class="space-y-4">
-      <!-- Type Row -->
       <InstanceTypeField {mode} {type} {lockCoreFields} {unsupportedWorkflowMessage} {unsupportedSyncMessage} />
-      <!-- Name + Status Row -->
       <InstanceNameStatusFields {mode} {name} {enabled} {pruneRemovedManaged} {lockCoreFields} />
       <InstanceConnectionFields
         {mode}
@@ -398,7 +395,6 @@
   </form>
 {/if}
 
-<!-- Hidden save form -->
 <form
   id="save-form"
   method="POST"
@@ -429,7 +425,6 @@
   {/if}
 </form>
 
-<!-- Hidden delete form (edit mode only) -->
 {#if mode === 'edit'}
   <form
     id="delete-form"
@@ -452,7 +447,6 @@
   ></form>
 {/if}
 
-<!-- Delete Confirmation Modal -->
 {#if mode === 'edit'}
   <Modal
     open={showDeleteModal}
@@ -474,7 +468,6 @@
 
 <DirtyModal />
 
-<!-- Cleanup and Adopt Modals (edit mode only) -->
 {#if mode === 'edit' && instance}
   <CleanupModal bind:open={showCleanupModal} instanceId={instance.id} />
   <AdoptModal bind:open={showAdoptModal} instanceId={instance.id} />

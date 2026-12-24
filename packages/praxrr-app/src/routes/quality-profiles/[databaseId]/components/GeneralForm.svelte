@@ -224,7 +224,6 @@
 </script>
 
 <div class="space-y-6">
-  <!-- Header with actions -->
   <StickyCard position="top">
     <svelte:fragment slot="left">
       <h1 class="text-neutral-900 dark:text-neutral-50">{title}</h1>
@@ -275,7 +274,6 @@
       };
     }}
   >
-    <!-- Hidden fields for form data -->
     <input type="hidden" name="description" value={description} />
     <input type="hidden" name="tags" value={JSON.stringify(tags)} />
     <input type="hidden" name="language" value={selectedLanguageName ?? ''} />
@@ -287,7 +285,6 @@
       sectionHint="Optional description, tags, and language settings."
     >
       <div class="space-y-6">
-        <!-- Name -->
         <FormInput
           label="Name"
           name="name"
@@ -300,7 +297,6 @@
       </div>
       <svelte:fragment slot="advanced">
         <div class="space-y-6">
-          <!-- Description -->
           <MarkdownInput
             id="description"
             label="Description"
@@ -309,7 +305,6 @@
             onchange={(v) => update('description', v)}
           />
 
-          <!-- Tags -->
           <div class="space-y-2">
             <div class="block text-sm font-medium text-neutral-900 dark:text-neutral-100">Tags</div>
             <p class="text-xs text-neutral-600 dark:text-neutral-400">
@@ -318,7 +313,6 @@
             <TagInput {tags} onchange={(newTags) => update('tags', newTags)} />
           </div>
 
-          <!-- Language -->
           {#if availableLanguages.length > 0}
             <div class="space-y-2">
               <!-- svelte-ignore a11y-no-static-element-interactions -->
@@ -398,7 +392,6 @@
     </DisclosureSection>
   </form>
 
-  <!-- Hidden delete form -->
   {#if mode === 'edit'}
     <form
       bind:this={deleteFormElement}
@@ -424,7 +417,6 @@
   {/if}
 </div>
 
-<!-- Delete Confirmation Modal -->
 {#if mode === 'edit'}
   <Modal
     open={showDeleteConfirmModal}

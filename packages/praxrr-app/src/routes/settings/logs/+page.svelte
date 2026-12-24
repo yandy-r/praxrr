@@ -31,7 +31,6 @@
   let isRefreshing = false;
   let cleanupFormRef: HTMLFormElement | null = null;
 
-  // Pagination state
   let currentPage = 1;
   let itemsPerPage = 100;
   let sortState: SortState | null = { key: 'timestamp', direction: 'desc' };
@@ -48,7 +47,6 @@
     }
   }
 
-  // Level colors
   const levelColors: Record<string, string> = {
     DEBUG: 'text-cyan-600 dark:text-cyan-400',
     INFO: 'text-green-600 dark:text-green-400',
@@ -56,7 +54,6 @@
     ERROR: 'text-red-600 dark:text-red-400',
   };
 
-  // Table columns
   const columns: Column<LogEntry>[] = [
     {
       key: 'timestamp',
@@ -88,7 +85,6 @@
     },
   ];
 
-  // Meta modal state
   let showMetaModal = false;
   let selectedMeta: unknown = null;
 
@@ -102,7 +98,6 @@
     selectedMeta = null;
   }
 
-  // Download logs as JSON
   function downloadLogs() {
     const dataStr = JSON.stringify(filteredLogs, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
@@ -126,21 +121,18 @@
     cleanupFormRef?.requestSubmit();
   }
 
-  // Refresh logs by refetching data
   async function refreshLogs() {
     isRefreshing = true;
     await invalidateAll();
     isRefreshing = false;
   }
 
-  // Change log file
   function changeLogFile(filename: string) {
     const url = new URL(window.location.href);
     url.searchParams.set('file', filename);
     window.location.href = url.toString();
   }
 
-  // Copy log entry to clipboard
   async function copyLog(log: LogEntry) {
     const logText = `[${log.timestamp}] ${log.level} - ${log.message}${log.source ? ` [${log.source}]` : ''}${log.meta ? `\nMeta: ${JSON.stringify(log.meta, null, 2)}` : ''}`;
 
@@ -165,9 +157,7 @@
     }
   }
 
-  // Reactive filtering
   $: filteredLogs = data.logs.filter((log) => {
-    // Level filter
     if (selectedLevel !== 'ALL' && log.level !== selectedLevel) {
       return false;
     }
@@ -177,7 +167,6 @@
       return false;
     }
 
-    // Search filter
     const query = $searchStore.query;
     if (query) {
       const searchLower = query.toLowerCase();
@@ -249,14 +238,12 @@
 
   const defaultSortDirection: SortDirection = 'desc';
 
-  // Sorted ordering for pagination and display
   $: sortedLogs = sortLogs(filteredLogs, sortState, defaultSortDirection);
 
   $: if (selectedLevel || selectedSources || $searchStore.query) {
     currentPage = 1;
   }
 
-  // Pagination computed values
   $: totalPages = Math.max(1, Math.ceil(sortedLogs.length / itemsPerPage));
   $: startIndex = (currentPage - 1) * itemsPerPage;
   $: endIndex = Math.min(startIndex + itemsPerPage, sortedLogs.length);
@@ -288,7 +275,6 @@
 <PageTitle parts={['Logs', 'Settings']} />
 
 <div class="p-4 md:p-8">
-  <!-- Header -->
   <div class="mb-8">
     <h1 class="text-2xl font-bold text-neutral-900 md:text-3xl dark:text-neutral-50">Logs</h1>
     <p class="mt-3 text-base text-neutral-600 md:text-lg dark:text-neutral-400">
@@ -296,7 +282,6 @@
     </p>
   </div>
 
-  <!-- Actions Bar -->
   <LogsActionsBar
     {searchStore}
     logFiles={data.logFiles}
@@ -326,7 +311,6 @@
     }}
   ></form>
 
-  <!-- Stats -->
   <div class="mt-6 mb-4 flex items-center justify-between text-sm text-neutral-600 dark:text-neutral-400">
     <span>
       Showing {startIndex + 1}-{endIndex} of {filteredLogs.length} logs
@@ -335,7 +319,6 @@
       {/if}
     </span>
 
-    <!-- Pagination -->
     {#if totalPages > 1}
       <div class="flex items-center gap-2">
         <button
@@ -363,7 +346,6 @@
     {/if}
   </div>
 
-  <!-- Log Table -->
   <Table
     data={paginatedLogs}
     {columns}
@@ -384,7 +366,6 @@
     </svelte:fragment>
   </Table>
 
-  <!-- Bottom Pagination -->
   {#if totalPages > 1}
     <div class="mt-4 flex items-center justify-center gap-2">
       <button
@@ -410,7 +391,6 @@
   {/if}
 </div>
 
-<!-- Meta Modal -->
 <Modal
   open={showMetaModal}
   header="Log Metadata"

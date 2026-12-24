@@ -13,7 +13,6 @@ export const SCHEMA_TOKEN_ENV_VARS = ['PRAXRR_SCHEMA_TOKEN', 'GITHUB_TOKEN', 'GH
  * Columns with CHECK constraints don't need overrides - the generator
  * parses those automatically. These are for Sonarr's integer enums.
  *
- * Runtime conversion functions are in: packages/praxrr-app/src/lib/shared/pcd/conversions.ts
  */
 export const COLUMN_TYPE_OVERRIDES: Record<string, string> = {
   // Sonarr stores these as integers (0-5) but we want semantic strings in TS

@@ -174,7 +174,6 @@
       };
     }}
   >
-    <!-- Hidden fields for form data -->
     <input type="hidden" name="preferredProtocol" value={formData.preferredProtocol} />
     <input type="hidden" name="usenetDelay" value={formData.usenetDelay} />
     <input type="hidden" name="torrentDelay" value={formData.torrentDelay} />
@@ -190,7 +189,6 @@
       initialMode={sectionModes[DP_BYPASS_CONDITIONS] ?? 'basic'}
     >
       <div class="space-y-6">
-        <!-- Name -->
         <FormInput
           label="Name"
           name="name"
@@ -200,7 +198,6 @@
           on:input={(e) => update('name', e.detail)}
         />
 
-        <!-- Protocol Preference -->
         <div>
           <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Protocol Preference</h3>
           <div class="mt-2 grid gap-2">
@@ -219,7 +216,6 @@
           </div>
         </div>
 
-        <!-- Delays -->
         <div>
           <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Delays</h3>
           <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -300,7 +296,6 @@
     </DisclosureSection>
   </form>
 
-  <!-- Hidden delete form -->
   {#if mode === 'edit'}
     <form
       bind:this={deleteFormElement}
