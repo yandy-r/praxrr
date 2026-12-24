@@ -54,7 +54,7 @@ MODULES=(
   "tests/logger|packages/praxrr-app/src/tests/logger"
   "tests/upgrades|packages/praxrr-app/src/tests/upgrades"
   "app-shell|packages/praxrr-app/src/app.css,packages/praxrr-app/src/app.d.ts,packages/praxrr-app/src/app.html,packages/praxrr-app/src/hooks.server.ts"
-  "schema-reference|packages/praxrr-app/src/lib/server/db/schema.sql,packages/praxrr-schema/ops/0.schema.sql"
+  "schema-reference|packages/praxrr-schema/ops/0.schema.sql"
 )
 
 # Parse JSON safely, returning "0,0,0,0,0,0" on failure

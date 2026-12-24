@@ -177,7 +177,7 @@ Updates/deletes use **value guards** (old-value checks) to detect upstream chang
 
 ### App Database
 
-SQLite file (`praxrr.db`) managed by `DatabaseManager` in `#db/db.ts`. Schema changes are done via migrations in `packages/praxrr-app/src/lib/server/db/migrations/*.ts` (not the reference `schema.sql`). WAL mode, foreign keys enforced.
+SQLite file (`praxrr.db`) managed by `DatabaseManager` in `#db/db.ts`. Schema changes are done via migrations in `packages/praxrr-app/src/lib/server/db/migrations/*.ts`. WAL mode, foreign keys enforced.
 
 ### Startup Sequence
 
