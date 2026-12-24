@@ -5,8 +5,6 @@ import { canWriteToBase } from '#pcd/index.ts';
 import * as qualityProfileQueries from '#pcd/entities/qualityProfiles/index.ts';
 import { getRadarrLanguages } from '#lib/server/sync/mappings.ts';
 import { parseOperationLayer } from '#pcd/index.ts';
-import { arrSyncQueries } from '#db/queries/arrSync.ts';
-import { logger } from '#logger/logger.ts';
 import { internalActionFailure } from '#http/actionFailure.ts';
 
 export const load: ServerLoad = async ({ params }) => {
@@ -138,19 +136,6 @@ export const actions: Actions = {
         message: 'Failed to update quality profile',
         source: 'quality-profiles/[databaseId]/[id]/general',
       });
-    }
-
-    const newName = name.trim();
-    if (newName !== current.name) {
-      // The PCD rename is already committed; a selection-propagation failure must not surface as a 500.
-      try {
-        arrSyncQueries.updateQualityProfileName(currentDatabaseId, current.name, newName);
-      } catch (err) {
-        await logger.error('Failed to propagate quality profile rename to sync selections', {
-          source: 'QualityProfileGeneral',
-          meta: { databaseId: currentDatabaseId, oldName: current.name, newName, error: err },
-        });
-      }
     }
 
     throw redirect(303, `/quality-profiles/${databaseId}/${id}/general`);
