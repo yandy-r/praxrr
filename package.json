@@ -32,12 +32,12 @@
     "@deno/vite-plugin": "^2.0.4",
     "@jsr/db__sqlite": "^0.12.0",
     "@simplewebauthn/browser": "14.2.0",
-    "@simplewebauthn/server": "14.2.0",
-    "croner": "^11.1.0",
-    "highlight.js": "^11.12.0",
+    "@simplewebauthn/server": "14.2.1",
+    "croner": "^11.2.0",
+    "highlight.js": "^11.13.0",
     "kysely": "0.27.6",
     "lucide-svelte": "^1.0.1",
-    "marked": "^18.4.1",
+    "marked": "^18.4.2",
     "simple-icons": "^16.41.0",
     "xss": "1.0.17"
   },
@@ -45,7 +45,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^9.36.0",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@sveltejs/adapter-node": "^6.0.7",
     "@sveltejs/kit": "^3.5.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -63,12 +63,12 @@
     "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "svelte": "^5.61.0",
-    "svelte-check": "^4.8.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0",
-    "vite": "^8.4.3"
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5"
   },
   "overrides": {
     "openapi-typescript": {
