@@ -57,12 +57,10 @@
   }}
   class="space-y-6"
 >
-  <!-- Basic Settings -->
   <div class="rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
     <h2 class="mb-4 text-lg font-semibold text-neutral-900 dark:text-neutral-50">Basic Settings</h2>
 
     <div class="space-y-4">
-      <!-- Service Type -->
       <div>
         <label for="type" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
           Service Type
@@ -101,7 +99,6 @@
           </select>
         </div>
         {#if mode === 'edit'}
-          <!-- Disabled selects are not submitted; keep the type in the payload. -->
           <input type="hidden" name="type" value={selectedType} />
           <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             Service type cannot be changed after creation
@@ -109,7 +106,6 @@
         {/if}
       </div>
 
-      <!-- Service Name -->
       <div>
         <label for="name" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
           Service Name
@@ -131,7 +127,6 @@
     </div>
   </div>
 
-  <!-- Service Configuration -->
   {#key selectedType}
     {#if selectedDescriptor}
       <ProviderConfiguration
@@ -143,11 +138,9 @@
     {/if}
   {/key}
 
-  <!-- Notification Types -->
   <div class="rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
     <h2 class="mb-4 text-lg font-semibold text-neutral-900 dark:text-neutral-50">Notification Types</h2>
 
-    <!-- Hidden inputs always in DOM for form submission -->
     {#each Object.entries(groupedTypes) as [, types]}
       {#each types as type}
         <input type="hidden" name={type.id} value={enabledTypesState[type.id] ? 'on' : ''} />
@@ -194,7 +187,6 @@
     </DisclosureSection>
   </div>
 
-  <!-- Actions -->
   <div class="flex justify-end gap-3">
     <a
       href="/settings/notifications"

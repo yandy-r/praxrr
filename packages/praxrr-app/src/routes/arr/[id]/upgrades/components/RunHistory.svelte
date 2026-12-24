@@ -108,7 +108,6 @@
 
   <svelte:fragment slot="expanded" let:row>
     <div class="space-y-3 p-6">
-      <!-- Config -->
       <div class="flex">
         <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Config</span>
         <span class="text-sm text-neutral-900 dark:text-neutral-100">
@@ -116,7 +115,6 @@
         </span>
       </div>
 
-      <!-- Library -->
       <div class="flex">
         <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Library</span>
         <span class="text-sm text-neutral-900 dark:text-neutral-100">
@@ -127,7 +125,6 @@
         </span>
       </div>
 
-      <!-- Filter -->
       <div class="flex">
         <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Filter</span>
         <span class="text-sm text-neutral-900 dark:text-neutral-100">
@@ -139,7 +136,6 @@
         </span>
       </div>
 
-      <!-- Selection -->
       <div class="flex">
         <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Selection</span>
         <span class="text-sm text-neutral-900 dark:text-neutral-100">
@@ -149,7 +145,6 @@
         </span>
       </div>
 
-      <!-- Results -->
       <div class="flex">
         <span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">Results</span>
         <span class="text-sm text-neutral-900 dark:text-neutral-100">
@@ -170,7 +165,6 @@
         </span>
       </div>
 
-      <!-- Items Searched -->
       {#if row.selection.items.length > 0}
         {@const itemsColumns = [
           { key: 'title', header: 'Title', sortable: false },

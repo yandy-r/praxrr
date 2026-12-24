@@ -1,4 +1,3 @@
-// Library items
 export type LibraryItem = {
   id: number;
   title: string;
@@ -8,7 +7,6 @@ export type LibraryItem = {
   seasons?: number[]; // Available seasons for TV series
 };
 
-// Releases from search
 export type GroupedRelease = {
   title: string;
   size: number;

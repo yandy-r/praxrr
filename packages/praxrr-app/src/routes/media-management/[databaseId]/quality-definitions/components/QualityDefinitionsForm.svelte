@@ -258,7 +258,6 @@
 </StickyCard>
 
 <div class="mt-6 space-y-6 md:px-4">
-  <!-- Name input -->
   <div>
     <label for="name" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
       Name <span class="text-red-500">*</span>
@@ -272,7 +271,6 @@
     />
   </div>
 
-  <!-- Quality definitions table -->
   {#if entries.length === 0}
     <div
       class="rounded-lg border border-neutral-200 bg-white p-8 text-center dark:border-neutral-800 dark:bg-neutral-900"
@@ -296,7 +294,6 @@
   {/if}
 </div>
 
-<!-- Hidden save form -->
 <form
   bind:this={mainFormElement}
   method="POST"
@@ -322,7 +319,6 @@
   <input type="hidden" name="layer" value={selectedLayer} />
 </form>
 
-<!-- Hidden delete form -->
 {#if mode === 'edit'}
   <form
     bind:this={deleteFormElement}

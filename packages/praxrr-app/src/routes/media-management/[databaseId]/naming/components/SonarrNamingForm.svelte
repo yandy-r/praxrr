@@ -205,7 +205,6 @@
 
 <div class="mt-6 md:px-4">
   <div class="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
-    <!-- Basic Info -->
     <div class="space-y-4">
       <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Basic Info</h2>
       <FormInput
@@ -232,7 +231,6 @@
     {#if formData.rename}
       <hr class="border-neutral-200 dark:border-neutral-700" />
 
-      <!-- Episode Formats -->
       <div class="space-y-4">
         <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Episode Formats</h2>
         <div>
@@ -274,7 +272,6 @@
 
       <hr class="border-neutral-200 dark:border-neutral-700" />
 
-      <!-- Folder Formats -->
       <div class="space-y-4">
         <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Folder Formats</h2>
         <div>
@@ -304,7 +301,6 @@
 
       <hr class="border-neutral-200 dark:border-neutral-700" />
 
-      <!-- Multi-Episode Style -->
       <div class="space-y-4">
         <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Multi-Episode Style</h2>
         <div class="grid gap-2">
@@ -323,7 +319,6 @@
 
       <hr class="border-neutral-200 dark:border-neutral-700" />
 
-      <!-- Character Replacement -->
       <div class="space-y-4">
         <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Character Replacement</h2>
 
@@ -372,7 +367,6 @@
   </div>
 </div>
 
-<!-- Hidden save form -->
 <form
   bind:this={mainFormElement}
   method="POST"
@@ -407,7 +401,6 @@
   <input type="hidden" name="layer" value={selectedLayer} />
 </form>
 
-<!-- Hidden delete form -->
 {#if mode === 'edit'}
   <form
     bind:this={deleteFormElement}

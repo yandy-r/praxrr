@@ -41,7 +41,6 @@
   // Track expanded rows outside {#key} block so state persists across profile changes
   let expandedRows: Set<string | number> = new Set();
 
-  // Get matching custom formats for a release with their scores
   function getMatchingFormats(releaseId: number): Array<{ name: string; score: number }> {
     const evaluation = evaluations[releaseId];
     if (!evaluation || !evaluation.cfMatches || !selectedProfileId) return [];
@@ -79,7 +78,6 @@
     confirmDelete: { release: TestRelease; formRef: HTMLFormElement };
   }>();
 
-  // Reactive columns - recalculates when calculateScore changes (profile switch)
   $: columns = [
     {
       key: 'title',
@@ -221,7 +219,6 @@
           {@const matchingFormats = getMatchingFormats(release.id)}
           <div class="px-4 py-4">
             <div class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-xs">
-              <!-- Parsed Info Row -->
               {#if evaluation?.parsed}
                 <div class="pt-0.5 font-medium text-neutral-500 dark:text-neutral-400">Parsed</div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -288,7 +285,6 @@
                 </div>
               {/if}
 
-              <!-- Custom Formats Row -->
               <div class="pt-0.5 font-medium text-neutral-500 dark:text-neutral-400">Formats</div>
               <div>
                 {#if !selectedProfileId}

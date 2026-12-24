@@ -169,7 +169,6 @@
   <div
     class="space-y-6 rounded-xl border border-neutral-300 bg-white p-6 dark:border-neutral-700/60 dark:bg-neutral-800/50"
   >
-    <!-- Basic Info -->
     <div class="space-y-4">
       <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Basic Info</h2>
       <FormInput
@@ -184,7 +183,6 @@
 
     <hr class="border-neutral-200 dark:border-neutral-700" />
 
-    <!-- Propers and Repacks -->
     <DisclosureSection
       sectionKey={MM_NAMING}
       sectionTitle="Naming"
@@ -243,7 +241,6 @@
   </div>
 </div>
 
-<!-- Hidden save form -->
 <form
   bind:this={mainFormElement}
   method="POST"
@@ -270,7 +267,6 @@
   <input type="hidden" name="layer" value={selectedLayer} />
 </form>
 
-<!-- Hidden delete form -->
 {#if mode === 'edit'}
   <form
     bind:this={deleteFormElement}

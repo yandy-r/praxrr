@@ -46,7 +46,6 @@
     Fatal: 'text-red-800 dark:text-red-300',
   };
 
-  // Table columns
   const columns: Column<LogEntry>[] = [
     {
       key: 'time',
@@ -79,7 +78,6 @@
     },
   ];
 
-  // Copy log entry to clipboard
   async function copyLog(log: LogEntry) {
     const logText = `[${log.time}] ${log.level} [${log.logger}] ${log.message}${log.exception ? `\nException: ${log.exception}` : ''}`;
 
@@ -91,7 +89,6 @@
     }
   }
 
-  // Navigate with updated params
   function updateParams(params: Record<string, string | number | undefined>) {
     const url = new URL($page.url.href);
     for (const [key, value] of Object.entries(params)) {
@@ -104,31 +101,26 @@
     goto(url.toString(), { refreshAll: true });
   }
 
-  // Refresh logs
   async function refreshLogs() {
     isRefreshing = true;
     await goto($page.url.toString(), { refreshAll: true });
     isRefreshing = false;
   }
 
-  // Change level filter
   function changeLevel(level: string) {
     selectedLevel = level;
     updateParams({ level: level === 'ALL' ? undefined : level, page: 1 });
   }
 
-  // Change page size
   function changePageSize(newSize: number) {
     pageSize = newSize;
     updateParams({ pageSize: newSize, page: 1 });
   }
 
-  // Pagination
   function goToPage(pageNum: number) {
     updateParams({ page: pageNum });
   }
 
-  // Client-side search filter
   $: filteredLogs = data.logs.records.filter((log) => {
     const query = $searchStore.query;
     if (!query) return true;
@@ -137,7 +129,6 @@
     return log.message.toLowerCase().includes(searchLower) || log.logger.toLowerCase().includes(searchLower);
   });
 
-  // Pagination info
   $: totalPages = Math.ceil(data.logs.totalRecords / data.logs.pageSize);
   $: currentPage = data.logs.page;
 </script>
@@ -147,11 +138,9 @@
 </svelte:head>
 
 <div class="mt-6">
-  <!-- Actions Bar -->
   <ActionsBar className="justify-end">
     <SearchAction {searchStore} placeholder="Search logs..." />
 
-    <!-- Level Filter -->
     <ActionButton icon={Filter} hasDropdown={true} dropdownPosition="right" label="Filter by level">
       <svelte:fragment slot="dropdown" let:dropdownPosition>
         <Dropdown position={dropdownPosition} minWidth="8rem" role="menu" label="Filter by level">
@@ -176,7 +165,6 @@
       </svelte:fragment>
     </ActionButton>
 
-    <!-- Page Size -->
     <ActionButton icon={Rows3} hasDropdown={true} popupRole="dialog" dropdownPosition="right" label="Rows per page">
       <svelte:fragment slot="dropdown" let:dropdownPosition>
         <Dropdown position={dropdownPosition} minWidth="10rem" role="dialog" label="Rows per page">
@@ -197,13 +185,11 @@
       </svelte:fragment>
     </ActionButton>
 
-    <!-- Refresh -->
     <ActionButton label="Refresh logs" on:click={refreshLogs}>
       <RefreshCw size={20} class="text-neutral-700 dark:text-neutral-300 {isRefreshing ? 'animate-spin' : ''}" />
     </ActionButton>
   </ActionsBar>
 
-  <!-- Stats -->
   <div class="mt-6 mb-4 flex items-center justify-between text-sm text-neutral-600 dark:text-neutral-400">
     <span>
       Showing {filteredLogs.length} of {data.logs.totalRecords} logs
@@ -212,7 +198,6 @@
       {/if}
     </span>
 
-    <!-- Pagination -->
     {#if totalPages > 1}
       <div class="flex items-center gap-2">
         <button
@@ -240,7 +225,6 @@
     {/if}
   </div>
 
-  <!-- Log Table -->
   <Table data={filteredLogs} {columns} emptyMessage="No logs found" hoverable={true} compact={true} responsive>
     <svelte:fragment slot="actions" let:row>
       <div class="flex items-center justify-end gap-1">
@@ -249,7 +233,6 @@
     </svelte:fragment>
   </Table>
 
-  <!-- Bottom Pagination -->
   {#if totalPages > 1}
     <div class="mt-4 flex items-center justify-center gap-2">
       <button

@@ -230,7 +230,6 @@
         sectionHint="Configure which primary, secondary, and release status types are allowed."
       >
         <div class="space-y-8">
-          <!-- Name field -->
           <div class="space-y-2">
             <FormInput
               label="Name"
@@ -247,7 +246,6 @@
             {/if}
           </div>
 
-          <!-- Description field -->
           <div class="space-y-2">
             <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Description</h3>
             <input
@@ -384,7 +382,6 @@
     </form>
   {/if}
 
-  <!-- Delete confirmation -->
   <Modal
     open={showDeleteModal}
     header="Delete metadata profile"

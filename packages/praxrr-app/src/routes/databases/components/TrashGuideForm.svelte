@@ -202,7 +202,6 @@
     <div
       class="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
     >
-      <!-- Arr Type -->
       <div class="space-y-2">
         <span class="block text-sm font-medium text-neutral-900 dark:text-neutral-100"> Arr Type </span>
         <p class="text-xs text-neutral-500 dark:text-neutral-400">Select the Arr application this source is for</p>
@@ -216,7 +215,6 @@
         />
       </div>
 
-      <!-- Name -->
       <FormInput
         label="Name"
         name="name"
@@ -227,7 +225,6 @@
         on:input={(e) => update('name', e.detail)}
       />
 
-      <!-- Score Profile -->
       <div class="space-y-2">
         <span class="block text-sm font-medium text-neutral-900 dark:text-neutral-100"> Score Profile </span>
         <p class="text-xs text-neutral-500 dark:text-neutral-400">Score set to use for custom format scoring</p>
@@ -239,7 +236,6 @@
         />
       </div>
 
-      <!-- Sync Strategy -->
       <div class="space-y-2">
         <span class="block text-sm font-medium text-neutral-900 dark:text-neutral-100"> Sync Strategy </span>
         <p class="text-xs text-neutral-500 dark:text-neutral-400">How often to check for updates from TRaSH Guides</p>
@@ -251,7 +247,6 @@
         />
       </div>
 
-      <!-- Auto Pull -->
       <div class="space-y-2">
         <span class="block text-sm font-medium text-neutral-900 dark:text-neutral-100"> Auto Pull </span>
         <p class="text-xs text-neutral-500 dark:text-neutral-400">Automatically pull updates when available</p>
@@ -266,7 +261,6 @@
   </div>
 {/if}
 
-<!-- Hidden save form -->
 <form
   id="trash-save-form"
   method="POST"
@@ -296,7 +290,6 @@
   <input type="hidden" name="auto_pull" value={autoPull === 'true' ? '1' : '0'} />
 </form>
 
-<!-- Hidden delete form (edit mode only) -->
 {#if mode === 'edit'}
   <form
     id="trash-delete-form"
@@ -319,7 +312,6 @@
   ></form>
 {/if}
 
-<!-- Delete Confirmation Modal -->
 {#if mode === 'edit'}
   <Modal
     open={showDeleteModal}

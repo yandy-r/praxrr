@@ -234,7 +234,6 @@
 </script>
 
 <div class="space-y-6" class:mt-6={mode === 'edit'}>
-  <!-- Header -->
   <StickyCard position="top">
     <svelte:fragment slot="left">
       <h1 class="text-neutral-900 dark:text-neutral-50">{title}</h1>
@@ -263,7 +262,6 @@
   <div class="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
     <InstanceBasicFields {mode} {name} {repositoryUrl} {branch} />
 
-    <!-- Personal Access Token Row -->
     {#if mode === 'edit'}
       <FormInput
         label="Stored Personal Access Token"
@@ -322,7 +320,6 @@
       on:input={(e) => update('personalAccessToken', e.detail)}
     />
 
-    <!-- Git Author Identity -->
     {#if showGitIdentity}
       <FormInput
         label="Git Author Name"
@@ -366,7 +363,6 @@
   </form>
 {/if}
 
-<!-- Hidden save form -->
 <form
   id="save-form"
   method="POST"
@@ -399,7 +395,6 @@
   <input type="hidden" name="auto_pull" value={autoPull === 'true' ? '1' : '0'} />
 </form>
 
-<!-- Hidden delete form (edit mode only) -->
 {#if mode === 'edit'}
   <form
     id="delete-form"
@@ -422,7 +417,6 @@
   ></form>
 {/if}
 
-<!-- Delete Confirmation Modal -->
 {#if mode === 'edit'}
   <Modal
     open={showDeleteModal}

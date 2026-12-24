@@ -154,7 +154,6 @@
       };
     }}
   >
-    <!-- Hidden fields for form data -->
     <input type="hidden" name="tags" value={JSON.stringify(formData.tags)} />
     <input type="hidden" name="layer" value={selectedLayer} />
     <!-- Keep description in the payload even when the advanced slot is collapsed -->
@@ -166,7 +165,6 @@
         sectionTitle="Pattern Metadata"
         sectionHint="Tags, description, and additional pattern details."
       >
-        <!-- Name -->
         <FormInput
           label="Name"
           name="name"
@@ -184,7 +182,6 @@
         />
 
         <svelte:fragment slot="advanced">
-          <!-- Tags -->
           <div>
             <div class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Tags</div>
             <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -199,7 +196,6 @@
             </div>
           </div>
 
-          <!-- Description -->
           <div>
             <!-- name omitted: the hidden input above always carries this value -->
             <MarkdownInput
@@ -223,7 +219,6 @@
     </div>
   {/if}
 
-  <!-- Hidden delete form -->
   {#if mode === 'edit'}
     <form
       bind:this={deleteFormElement}
@@ -249,7 +244,6 @@
   {/if}
 </div>
 
-<!-- Delete Confirmation Modal -->
 {#if mode === 'edit'}
   <Modal
     open={showDeleteConfirmModal}

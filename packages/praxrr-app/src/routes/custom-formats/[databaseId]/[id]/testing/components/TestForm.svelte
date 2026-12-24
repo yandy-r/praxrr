@@ -149,7 +149,6 @@
       };
     }}
   >
-    <!-- Hidden fields -->
     <input type="hidden" name="type" value={type} />
     <input type="hidden" name="shouldMatch" value={shouldMatch ? '1' : '0'} />
     <input type="hidden" name="formatName" value={formatName} />
@@ -160,7 +159,6 @@
 
     <div class="rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
       <div class="space-y-6 p-4">
-        <!-- Title -->
         <FormInput
           label="Release Title"
           name="title"
@@ -170,7 +168,6 @@
           placeholder="e.g., Movie.Name.2024.1080p.BluRay.x264-GROUP"
         />
 
-        <!-- Media Type -->
         <div>
           <div class="mb-3 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Media Type</div>
           <div class="grid gap-2 sm:grid-cols-2">
@@ -190,7 +187,6 @@
           </div>
         </div>
 
-        <!-- Expected Result -->
         <div>
           <div class="mb-3 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Expected Result</div>
           <div class="grid gap-2 sm:grid-cols-2">
@@ -211,7 +207,6 @@
           </div>
         </div>
 
-        <!-- Description -->
         <MarkdownInput
           label="Description"
           placeholder="Why this test exists or what edge case it covers"
@@ -223,7 +218,6 @@
     </div>
   </form>
 
-  <!-- Hidden delete form -->
   {#if mode === 'edit'}
     <form
       bind:this={deleteFormElement}
