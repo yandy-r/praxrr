@@ -12,7 +12,6 @@
   export let dropdownPosition: 'left' | 'right' | 'middle' = 'left';
   export let disabled: boolean = false;
   export let label: string;
-  export let type: 'button' | 'submit' = 'button';
   export let variant: 'neutral' | 'danger' = 'neutral';
   export let popupRole: 'menu' | 'listbox' | 'dialog' = 'menu';
 
@@ -179,7 +178,7 @@
 >
   <button
     bind:this={triggerEl}
-    {type}
+    type="button"
     title={label}
     class="flex items-center justify-center border border-neutral-300 bg-white transition-colors dark:border-neutral-700/60 dark:bg-neutral-800/50 {square
       ? 'h-10 w-10'

@@ -133,18 +133,17 @@ Composite `HH:MM` (24-hour) time picker built from two `SearchDropdown` selects 
 import TimeInput from '#ui/form/TimeInput.svelte';
 ```
 
-| Prop            | Type                   | Default | Required | Description                                              |
-| --------------- | ---------------------- | ------- | -------- | -------------------------------------------------------- |
-| `label`         | `string`               | —       | Yes      | Field label.                                             |
-| `description`   | `string`               | `''`    | No       | Helper text under the label.                             |
-| `value`         | `string`               | `''`    | No       | Bindable value in `HH:MM` format.                        |
-| `required`      | `boolean`              | `false` | No       | Renders a red asterisk on the label.                     |
-| `hideLabel`     | `boolean`              | `false` | No       | Hide the label entirely.                                 |
-| `name`          | `string`               | `''`    | No       | Base name; child selects get `-hour`/`-minute` suffixes. |
-| `readonly`      | `boolean`              | `false` | No       | Disables the selects (combined with `disabled`).         |
-| `disabled`      | `boolean`              | `false` | No       | Disable both selects.                                    |
-| `size`          | `'sm' \| 'md' \| 'lg'` | `'md'`  | No       | Size passed to each `SearchDropdown`.                    |
-| `fieldWidthRem` | `number`               | `5`     | No       | Width in rem of each hour/minute field wrapper.          |
+| Prop            | Type      | Default | Required | Description                                              |
+| --------------- | --------- | ------- | -------- | -------------------------------------------------------- |
+| `label`         | `string`  | —       | Yes      | Field label.                                             |
+| `description`   | `string`  | `''`    | No       | Helper text under the label.                             |
+| `value`         | `string`  | `''`    | No       | Bindable value in `HH:MM` format.                        |
+| `required`      | `boolean` | `false` | No       | Renders a red asterisk on the label.                     |
+| `hideLabel`     | `boolean` | `false` | No       | Hide the label entirely.                                 |
+| `name`          | `string`  | `''`    | No       | Base name; child selects get `-hour`/`-minute` suffixes. |
+| `readonly`      | `boolean` | `false` | No       | Disables the selects (combined with `disabled`).         |
+| `disabled`      | `boolean` | `false` | No       | Disable both selects.                                    |
+| `fieldWidthRem` | `number`  | `5`     | No       | Width in rem of each hour/minute field wrapper.          |
 
 ### Usage
 
@@ -171,7 +170,7 @@ import TimeInput from '#ui/form/TimeInput.svelte';
 
 ### Variants & Notes
 
-- Sizes: `sm`, `md`, `lg`; configurable field width via `fieldWidthRem`.
+- Configurable field width via `fieldWidthRem`.
 - Defaults hour/minute to `00` when the value is unparseable. Parses/clamps hour 0-23 and minute 0-59.
 - The container is `inline-flex flex-col`. Used heavily by `CronInput`.
 
@@ -194,7 +193,6 @@ import SearchDropdown from '#ui/form/SearchDropdown.svelte';
 | `description`         | `string`                                                          | `''`          | No       | Helper text (passed to `FormInput`).                             |
 | `name`                | `string`                                                          | `''`          | No       | Input name.                                                      |
 | `hideLabel`           | `boolean`                                                         | `true`        | No       | Hide the label (hidden by default).                              |
-| `size`                | `'sm' \| 'md' \| 'lg'`                                            | `'md'`        | No       | Size passed to `FormInput`.                                      |
 | `constrainMenuHeight` | `boolean`                                                         | `true`        | No       | Cap dropdown menu height at `max-h-60` with scroll.              |
 
 ### Usage
@@ -249,7 +247,6 @@ import MarkdownInput from '#ui/form/MarkdownInput.svelte';
 | `description` | `string`                                 | `''`        | No       | Helper text under the label.                                           |
 | `rows`        | `number`                                 | `6`         | No       | Textarea rows (multiline mode).                                        |
 | `multiline`   | `boolean`                                | `true`      | No       | Render a textarea (`true`) vs. a single-line input (`false`).          |
-| `markdown`    | `boolean`                                | `true`      | No       | Enable the toolbar, shortcuts, and preview toggle.                     |
 | `required`    | `boolean`                                | `false`     | No       | Renders a red asterisk on the label.                                   |
 | `disabled`    | `boolean`                                | `false`     | No       | Disable input and toolbar buttons.                                     |
 | `name`        | `string`                                 | `''`        | No       | Field name; when set in preview mode a hidden input mirrors the value. |
@@ -280,9 +277,9 @@ import MarkdownInput from '#ui/form/MarkdownInput.svelte';
 
 ### Variants & Notes
 
-- Multiline textarea vs. single-line input; `markdown` on/off (plain input when off); preview vs. edit mode toggle.
+- Multiline textarea vs. single-line input; preview vs. edit mode toggle.
 - Preview renders `marked.parse(value)` via `{@html}` (no sanitization). The toolbar is disabled when `disabled` or `showPreview`.
-- Ctrl/Cmd+B and +I insert bold/italic. Link insertion wraps the selection or inserts a placeholder. When `markdown={true}` the input gets `rounded-t-none`/`border-t-0` to join the toolbar.
+- Ctrl/Cmd+B and +I insert bold/italic. Link insertion wraps the selection or inserts a placeholder. The input gets `rounded-t-none`/`border-t-0` to join the toolbar.
 
 ## TagInput
 
@@ -335,7 +332,6 @@ import IconCheckbox from '#ui/form/IconCheckbox.svelte';
 | `shape`           | `'square' \| 'circle' \| 'rounded'`                                                     | `'rounded'` | No                      | Corner shape (square=`rounded-none`, circle=`rounded-full`, rounded=`rounded-lg`).                                                                                                                    |
 | `disabled`        | `boolean`                                                                               | `false`     | No                      | Disable the button (opacity plus not-allowed cursor).                                                                                                                                                 |
 | `variant`         | `'filled' \| 'outline'`                                                                 | `'filled'`  | No                      | Filled background vs. outlined with a colored icon.                                                                                                                                                   |
-| `iconColor`       | `string`                                                                                | `''`        | No                      | Override icon color class (else white for filled / color for outline).                                                                                                                                |
 | `stopPropagation` | `boolean`                                                                               | `false`     | No                      | Call `event.stopPropagation()` on click before dispatching.                                                                                                                                           |
 | `title`           | `string \| undefined`                                                                   | `undefined` | No                      | Native title tooltip.                                                                                                                                                                                 |
 | `label`           | `string \| undefined`                                                                   | `undefined` | Yes unless `decorative` | Accessible name applied as `aria-label` on the checkbox button. Required for the interactive button; not allowed in `decorative` mode.                                                                |
@@ -391,7 +387,6 @@ import Toggle from '#ui/toggle/Toggle.svelte';
 | `checkboxColor` | `'accent' \| 'blue' \| 'green' \| 'red' \| 'neutral' \| #${string} \| var(--${string}) \| ''` | `''`       | No       | Direct `IconCheckbox` color override; when set it takes precedence over `color`.       |
 | `shape`         | `'square' \| 'circle' \| 'rounded'`                                                           | `'circle'` | No       | `IconCheckbox` shape.                                                                  |
 | `variant`       | `'filled' \| 'outline'`                                                                       | `'filled'` | No       | `IconCheckbox` variant.                                                                |
-| `iconColor`     | `string`                                                                                      | `''`       | No       | `IconCheckbox` icon color override.                                                    |
 
 The interactive island below reproduces the switch card interaction (self-toggling row plus icon indicator).
 

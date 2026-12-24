@@ -9,7 +9,6 @@
   export let description: string = '';
   export let rows: number = 6;
   export let multiline: boolean = true;
-  export let markdown: boolean = true;
   export let disabled: boolean = false;
   export let name: string = '';
   export let id: string = name;
@@ -123,8 +122,6 @@
   ];
 
   function handleKeydown(e: KeyboardEvent) {
-    if (!markdown) return;
-
     if (e.ctrlKey || e.metaKey) {
       switch (e.key.toLowerCase()) {
         case 'b':
@@ -155,47 +152,45 @@
 
   <!-- Input container - no gap between toolbar and input -->
   <div>
-    {#if markdown}
-      <!-- Toolbar -->
-      <div
-        class="flex items-center justify-between rounded-t-xl border border-neutral-300 bg-neutral-50/80 px-2 py-1 dark:border-neutral-700/60 dark:bg-neutral-800/40 {showPreview
-          ? 'border-b-0'
-          : ''}"
-      >
-        <div class="flex items-center gap-1">
-          {#each toolbarButtons as btn}
-            <button
-              type="button"
-              onclick={btn.action}
-              title={btn.title}
-              aria-label={btn.title}
-              disabled={disabled || showPreview}
-              class="rounded-md p-1.5 text-neutral-600 transition-colors hover:bg-neutral-200 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
-            >
-              <svelte:component this={btn.icon} size={16} />
-            </button>
-          {/each}
-        </div>
-        <button
-          type="button"
-          onclick={() => (showPreview = !showPreview)}
-          title={showPreview ? 'Edit' : 'Preview'}
-          class="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors {showPreview
-            ? 'bg-neutral-200 text-neutral-900 dark:bg-neutral-700 dark:text-neutral-100'
-            : 'text-neutral-600 hover:bg-neutral-200 dark:text-neutral-400 dark:hover:bg-neutral-700'}"
-        >
-          {#if showPreview}
-            <Edit3 size={14} />
-            Edit
-          {:else}
-            <Eye size={14} />
-            Preview
-          {/if}
-        </button>
+    <!-- Toolbar -->
+    <div
+      class="flex items-center justify-between rounded-t-xl border border-neutral-300 bg-neutral-50/80 px-2 py-1 dark:border-neutral-700/60 dark:bg-neutral-800/40 {showPreview
+        ? 'border-b-0'
+        : ''}"
+    >
+      <div class="flex items-center gap-1">
+        {#each toolbarButtons as btn}
+          <button
+            type="button"
+            onclick={btn.action}
+            title={btn.title}
+            aria-label={btn.title}
+            disabled={disabled || showPreview}
+            class="rounded-md p-1.5 text-neutral-600 transition-colors hover:bg-neutral-200 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
+          >
+            <svelte:component this={btn.icon} size={16} />
+          </button>
+        {/each}
       </div>
-    {/if}
+      <button
+        type="button"
+        onclick={() => (showPreview = !showPreview)}
+        title={showPreview ? 'Edit' : 'Preview'}
+        class="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors {showPreview
+          ? 'bg-neutral-200 text-neutral-900 dark:bg-neutral-700 dark:text-neutral-100'
+          : 'text-neutral-600 hover:bg-neutral-200 dark:text-neutral-400 dark:hover:bg-neutral-700'}"
+      >
+        {#if showPreview}
+          <Edit3 size={14} />
+          Edit
+        {:else}
+          <Eye size={14} />
+          Preview
+        {/if}
+      </button>
+    </div>
 
-    {#if showPreview && markdown}
+    {#if showPreview}
       <!-- Preview -->
       <div
         class="prose prose-sm max-w-none rounded-b-xl border border-neutral-300 bg-white px-3 py-2 text-neutral-900 dark:border-neutral-700/60 dark:bg-neutral-800/50 dark:text-neutral-100"
@@ -218,9 +213,7 @@
         {disabled}
         oninput={handleInput}
         onkeydown={handleKeydown}
-        class="{markdown
-          ? 'rounded-t-none rounded-b-xl border-t-0'
-          : 'rounded-xl'} block w-full border border-neutral-300 px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {stateClass}"
+        class="block w-full rounded-t-none rounded-b-xl border border-t-0 border-neutral-300 px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {stateClass}"
       ></textarea>
     {:else}
       <!-- Single-line input -->
@@ -234,9 +227,7 @@
         {disabled}
         oninput={handleInput}
         onkeydown={handleKeydown}
-        class="{markdown
-          ? 'rounded-t-none rounded-b-xl border-t-0'
-          : 'rounded-xl'} block w-full border border-neutral-300 px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {stateClass}"
+        class="block w-full rounded-t-none rounded-b-xl border border-t-0 border-neutral-300 px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {stateClass}"
       />
     {/if}
   </div>

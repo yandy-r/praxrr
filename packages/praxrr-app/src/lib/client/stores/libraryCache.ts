@@ -220,15 +220,6 @@ function createLibraryCacheStore() {
     clear(): void {
       update(() => ({ entries: new Map() }));
     },
-
-    /**
-     * Get the age of cached data in seconds
-     */
-    getAge(instanceId: number, request?: LibraryCacheRequest): number | null {
-      const entry = this.get(instanceId, request);
-      if (!entry) return null;
-      return Math.floor((Date.now() - entry.fetchedAt) / 1000);
-    },
   };
 }
 

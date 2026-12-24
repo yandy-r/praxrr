@@ -9,7 +9,6 @@
     shape?: 'square' | 'circle' | 'rounded';
     disabled?: boolean;
     variant?: 'filled' | 'outline';
-    iconColor?: string;
     stopPropagation?: boolean;
     title?: string;
   };
@@ -24,7 +23,6 @@
   export let shape: 'square' | 'circle' | 'rounded' = 'rounded';
   export let disabled: boolean = false;
   export let variant: 'filled' | 'outline' = 'filled';
-  export let iconColor: string = '';
   export let stopPropagation: boolean = false;
   export let title: string | undefined = undefined;
   export let decorative: boolean = false;
@@ -99,7 +97,7 @@
   $: outlineIconClass = isCustomColor
     ? 'text-current'
     : outlineIconClasses[color as keyof typeof outlineIconClasses] || outlineIconClasses.accent;
-  $: resolvedIconClass = iconColor || (variant === 'filled' ? 'text-white' : outlineIconClass);
+  $: resolvedIconClass = variant === 'filled' ? 'text-white' : outlineIconClass;
 
   function handleClick(event: MouseEvent) {
     if (stopPropagation) {
