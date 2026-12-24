@@ -341,33 +341,11 @@ export const arrSyncConfigQueries = {
   },
 
   /**
-   * Propagate a quality profile rename to sync selections of the owning database only.
-   * Instances that already select `newName` in that database are merged (old row dropped).
+   * The rename methods below back the edit routes. `withSelectionRenames` already follows most of
+   * these renames during the recompile, but not one of a config a `tweaks/` file created when the
+   * same save edits another field: such a config has no creating op, and its content no longer
+   * matches. Quality profiles need no such method, as their rename is always written on its own.
    */
-  updateQualityProfileName(databaseId: number, oldName: string, newName: string): number {
-    if (oldName === newName) return 0;
-
-    db.beginTransaction();
-    try {
-      const renamed = db.execute(
-        'UPDATE OR IGNORE arr_sync_quality_profiles SET profile_name = ? WHERE database_id = ? AND profile_name = ?',
-        newName,
-        databaseId,
-        oldName
-      );
-      const merged = db.execute(
-        'DELETE FROM arr_sync_quality_profiles WHERE database_id = ? AND profile_name = ?',
-        databaseId,
-        oldName
-      );
-      db.commit();
-      return renamed + merged;
-    } catch (error) {
-      db.rollback();
-      throw error;
-    }
-  },
-
   updateDelayProfileName(databaseId: number, oldName: string, newName: string): number {
     return db.execute(
       'UPDATE arr_sync_delay_profiles_config SET profile_name = ? WHERE database_id = ? AND profile_name = ?',

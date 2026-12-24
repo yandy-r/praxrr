@@ -111,7 +111,7 @@ Deno.test({
           cron: null,
         });
 
-        arrSyncQueries.updateQualityProfileName(DB_A, 'HD', 'HD Bluray');
+        arrSyncQueries.renameSelectedQualityProfiles(DB_A, new Map([['HD', 'HD Bluray']]));
 
         assertEquals(getSelections(1), [
           { databaseId: DB_A, profileName: 'HD Bluray' },
@@ -131,7 +131,7 @@ Deno.test({
           { trigger: 'manual', cron: null }
         );
 
-        arrSyncQueries.updateQualityProfileName(DB_A, 'Old', 'New');
+        arrSyncQueries.renameSelectedQualityProfiles(DB_A, new Map([['Old', 'New']]));
 
         assertEquals(getSelections(3), [{ databaseId: DB_A, profileName: 'New' }]);
       });
