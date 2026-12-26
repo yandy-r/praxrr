@@ -12,6 +12,7 @@
   import type { Column } from '#ui/table/types.ts';
   import type { PcdSnapshotDetail, SnapshotTrigger, SnapshotType } from '#pcd/snapshots/types.ts';
   import type { PageData } from './$types';
+  import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
 
   export let data: PageData;
 
@@ -34,15 +35,6 @@
   const NEUTRAL_BADGE = 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300';
   const ACCENT_BADGE = 'bg-accent-100 text-accent-800 dark:bg-accent-900 dark:text-accent-200';
   const INFO_BADGE = 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
-
-  function escapeHtml(value: string): string {
-    return value
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
 
   function formatWhen(iso: string): string {
     const parsed = new Date(iso);

@@ -5,13 +5,10 @@ import { canarySettingsQueries } from '#db/queries/canarySettings.ts';
 import type { CanarySettingsUpdate } from '#db/queries/canarySettings.ts';
 import type { CanaryPartialPolicy } from '#sync/canary/types.ts';
 import { logger } from '#logger/logger.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 const MAX_BODY_BYTES = 8 * 1024;
 const PARTIAL_POLICIES: readonly CanaryPartialPolicy[] = ['gate', 'abort'];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function isPositiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1;

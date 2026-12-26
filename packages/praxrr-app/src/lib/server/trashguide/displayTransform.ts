@@ -19,7 +19,7 @@ import type {
 import { normalizeTrashId } from './ids.ts';
 import { parseMarkdown } from '#utils/markdown/markdown.ts';
 import { logger } from '#logger/logger.ts';
-import { isRecord } from './utils.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 export interface TrashGuideSourceRef {
   id: number;

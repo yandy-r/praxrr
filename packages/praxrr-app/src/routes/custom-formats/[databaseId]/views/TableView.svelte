@@ -12,6 +12,7 @@
   import { parseMarkdownInline } from '#shared/markdown/markdown.ts';
   import { sortConditions } from '#shared/pcd/conditions.ts';
   import { locallyModifiedBadgeHtml } from '#ui/badge/locallyModified.ts';
+  import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
 
   export let formats: CustomFormatTableRow[];
   export let sources: SourceRef[] = [];
@@ -86,15 +87,6 @@
       name: fallbackSource.name,
       arrType: null,
     };
-  }
-
-  function escapeHtml(text: string): string {
-    return text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
   }
 
   function getArrTargetBadgeHtml(target: ArrConditionTargetType): string {

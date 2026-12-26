@@ -155,7 +155,8 @@ Responsibilities:
   nested roots; items without a resolvable parent folder are skipped and recorded in errors.
   Settings live in `arr_rename_settings` and run logs in `rename_runs`.
 - **Upgrades (`arr.upgrade`):** run scheduled Radarr automated searches against per-instance
-  `upgrade_configs`, normalizing library items, evaluating filter rules and backoff gates,
+  `upgrade_configs`, normalizing library items, evaluating filter rules and backoff gates
+  (a round-robin run passes over backed-off filters to the next eligible one),
   applying `praxrr-{filter}` cooldown tags until the pool resets, tracking in-memory dry-run
   exclusions (TTL), and persisting run history in `upgrade_runs`.
 

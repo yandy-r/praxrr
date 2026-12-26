@@ -172,17 +172,19 @@ export const upgradeConfigsQueries = {
   },
 
   /**
-   * Increment the current filter index (for round-robin mode)
-   * Wraps around to 0 when reaching the end
+   * Move the current filter index past the filter that ran (for round-robin mode).
+   * Wraps around to 0 when reaching the end. If that filter was deleted or
+   * disabled during the run, steps on from the stored index instead.
    */
-  incrementFilterIndex(arrInstanceId: number): number {
+  advanceFilterIndex(arrInstanceId: number, ranFilterId: string): number {
     const config = this.getByArrInstanceId(arrInstanceId);
     if (!config) return 0;
 
     const enabledFilters = config.filters.filter((f) => f.enabled);
     if (enabledFilters.length === 0) return 0;
 
-    const nextIndex = (config.currentFilterIndex + 1) % enabledFilters.length;
+    const ranIndex = enabledFilters.findIndex((f) => f.id === ranFilterId);
+    const nextIndex = ((ranIndex === -1 ? config.currentFilterIndex : ranIndex) + 1) % enabledFilters.length;
 
     db.execute(
       'UPDATE upgrade_configs SET current_filter_index = ?, updated_at = CURRENT_TIMESTAMP WHERE arr_instance_id = ?',
@@ -195,21 +197,28 @@ export const upgradeConfigsQueries = {
 
   /**
    * Persist one filter's adaptive backoff state without touching the others.
-   * No-op when the filter was deleted, or its matching settings were edited
-   * (signature differs from `expectedSignature`), since the run started.
+   * No-op when the filter was deleted, or its matching or backoff settings were edited
+   * (signature differs from `expectedSignature`), since the run started. Also a
+   * no-op when Dry Run or the stored state differ from `startedFrom`, what the run
+   * began with: a reset during the run (backoff switched off and on, or Dry Run
+   * switched) must not be undone by that run's result.
    */
   updateFilterBackoff(
     arrInstanceId: number,
     filterId: string,
     expectedSignature: string,
-    backoff: FilterBackoffState
+    backoff: FilterBackoffState,
+    startedFrom?: { dryRun: boolean; backoff: FilterBackoffState | undefined }
   ): boolean {
     const config = this.getByArrInstanceId(arrInstanceId);
     if (!config) return false;
+    if (startedFrom && config.dryRun !== startedFrom.dryRun) return false;
 
+    const expectedState = JSON.stringify(startedFrom?.backoff);
     let found = false;
     const filters = config.filters.map((f) => {
       if (f.id !== filterId || backoffMatchSignature(f) !== expectedSignature) return f;
+      if (JSON.stringify(f.backoff) !== expectedState) return f;
       found = true;
       return { ...f, backoff };
     });

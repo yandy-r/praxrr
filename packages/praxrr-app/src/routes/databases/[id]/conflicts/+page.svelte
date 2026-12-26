@@ -12,6 +12,7 @@
   import type { Column } from '#ui/table/types.ts';
   import { getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import type { PageData } from './$types';
+  import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
 
   export let data: PageData;
 
@@ -134,15 +135,6 @@
     test_entity: 'neutral',
     test_release: 'neutral',
   };
-
-  function escapeHtml(value: string): string {
-    return value
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
 
   function titleCase(value: string): string {
     return value

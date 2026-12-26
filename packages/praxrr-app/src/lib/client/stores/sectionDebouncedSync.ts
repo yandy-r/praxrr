@@ -62,20 +62,17 @@ interface DebouncedSectionSyncConfig<TValue, TRecord> {
 }
 
 interface DebouncedSectionSync<TValue, TRecord> {
-  authRequired: Writable<boolean>;
   sectionStates: Map<SectionKey, BaseSectionSyncState<TValue>>;
   clearOnAuthChange: () => void;
   parseSectionKey: (sectionKey: string) => SectionKey;
   createSectionState: (sectionKey: SectionKey, defaultValue: TValue) => BaseSectionSyncState<TValue>;
   hydrate: (state: BaseSectionSyncState<TValue>) => Promise<void>;
-  schedulePersistence: (state: BaseSectionSyncState<TValue>) => void;
   setPendingValue: (state: BaseSectionSyncState<TValue>, value: TValue) => void;
   writeImmediate: (
     state: BaseSectionSyncState<TValue>,
     value: TValue,
     extra?: Record<string, unknown>
   ) => Promise<TRecord>;
-  applyRecord: (state: BaseSectionSyncState<TValue>, record: TRecord) => void;
   decrementRefAndCleanup: (state: BaseSectionSyncState<TValue>) => void;
 }
 
@@ -92,7 +89,6 @@ const isRetryableFailure = (error: unknown): boolean => {
 export const createDebouncedSectionSync = <TValue, TRecord>(
   config: DebouncedSectionSyncConfig<TValue, TRecord>
 ): DebouncedSectionSync<TValue, TRecord> => {
-  const authRequired = writable(false);
   const sectionStates = new Map<SectionKey, BaseSectionSyncState<TValue>>();
 
   const clearOnAuthChange = (): void => {
@@ -103,7 +99,6 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
       }
     }
     sectionStates.clear();
-    authRequired.set(false);
   };
 
   const parseSectionKey = (sectionKey: string): SectionKey => {
@@ -137,7 +132,6 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
     const response = await config.writeRequest(sectionKey, value, expectedUpdatedAt, extra);
 
     if (response.status === 401) {
-      authRequired.set(true);
       clearOnAuthChange();
       throw new AuthRequiredError(config.authRequiredMessage);
     }
@@ -146,7 +140,6 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
       throw new RequestFailedError(response.status, `Request failed with status ${response.status}`);
     }
 
-    authRequired.set(false);
     return config.parseResponse(response);
   };
 
@@ -277,7 +270,6 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
       });
 
       if (response.status === 401) {
-        authRequired.set(true);
         clearOnAuthChange();
         return;
       }
@@ -381,16 +373,13 @@ export const createDebouncedSectionSync = <TValue, TRecord>(
   };
 
   return {
-    authRequired,
     sectionStates,
     clearOnAuthChange,
     parseSectionKey,
     createSectionState,
     hydrate,
-    schedulePersistence,
     setPendingValue,
     writeImmediate,
-    applyRecord,
     decrementRefAndCleanup,
   };
 };

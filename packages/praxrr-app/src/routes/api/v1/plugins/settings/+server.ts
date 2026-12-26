@@ -3,13 +3,10 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { getPluginSettings, setPluginSettings, toPluginErrorResponse } from '#server/plugins/index.ts';
 import { pluginInternalError } from '../_errors.ts';
 import { rejectCrossOriginPluginMutation } from '../_origin.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;
 const MAX_BODY_BYTES = 4 * 1024;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /** GET the global plugin-ecosystem enablement flag. Authentication is enforced by the hook. */
 export const GET: RequestHandler = async () => {

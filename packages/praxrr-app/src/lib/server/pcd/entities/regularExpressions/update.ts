@@ -9,6 +9,7 @@ import { uuid } from '#shared/utils/uuid.ts';
 import { logger } from '#logger/logger.ts';
 import { findNameConflict } from '#pcd/entities/nameUniqueness.ts';
 import type { CompiledQuery } from 'kysely';
+import { esc } from '../customFormats/conditions/conditionSql.ts';
 
 interface UpdateRegularExpressionInput {
   name: string;
@@ -26,13 +27,6 @@ interface UpdateRegularExpressionOptions {
   current: RegularExpressionWithTags;
   /** The new values */
   input: UpdateRegularExpressionInput;
-}
-
-/**
- * Escape a string for SQL
- */
-function esc(value: string): string {
-  return value.replace(/'/g, "''");
 }
 
 /**

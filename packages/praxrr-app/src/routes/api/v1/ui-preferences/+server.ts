@@ -11,6 +11,7 @@ import {
   parseSectionKey,
   parseStrictParam,
 } from '../section-preferences/_helpers.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 type ErrorResponse = {
   error: string;
@@ -209,10 +210,6 @@ function parseExpectedUpdatedAt(raw: unknown): string | null | undefined {
   }
 
   return normalized;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function toUiPreferenceRecord(preference: UserInterfacePreference): UiPreferenceRecord {

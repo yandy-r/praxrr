@@ -46,8 +46,21 @@ export interface FilterConfig {
   count: number;
   cutoff: number;
   // Cooldown is handled via filter-level tags (praxrr-{filterId})
+  /** User-set backoff limits; absent means the defaults (see backoff.ts) */
+  backoffSettings?: FilterBackoffSettings;
   /** Server-owned adaptive backoff state (see backoff.ts); absent until the filter first runs */
   backoff?: FilterBackoffState;
+}
+
+export interface FilterBackoffSettings {
+  /** False runs every turn on the base schedule, however often it finds nothing */
+  enabled: boolean;
+  /** Empty runs in a row before the filter backs off */
+  emptyRunThreshold: number;
+  /** Cap on the base-schedule multiplier */
+  maxMultiplier: number;
+  /** Cap on the wait between runs, in minutes */
+  maxDelayMinutes: number;
 }
 
 export interface FilterBackoffState {
