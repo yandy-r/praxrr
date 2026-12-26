@@ -15,6 +15,10 @@ Add a service under **Settings → Notifications → Add Service**. Each service
 has a provider type (fixed after creation), a name, provider settings, and the
 event types it subscribes to.
 
+To silence a service without losing its settings, use the **Disable service**
+button in its row; **Enable service** turns it back on. A disabled service
+receives no events.
+
 | Provider | Delivers to                                   | Secret fields                      |
 | -------- | --------------------------------------------- | ---------------------------------- |
 | Discord  | Channel incoming webhook (rich embeds)        | Webhook URL                        |

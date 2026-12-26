@@ -33,6 +33,9 @@
   // Test notification loading state
   let testingServiceId: string | null = null;
 
+  // Enable/disable loading state
+  let togglingServiceId: string | null = null;
+
   function openDeleteModal(id: string, name: string, formRef: HTMLFormElement) {
     selectedService = id;
     selectedServiceName = name;
@@ -165,6 +168,42 @@
               <Loader2 size={12} class="animate-spin" />
             {:else}
               <Send size={12} />
+            {/if}
+          </button>
+        </form>
+
+        <!-- Enable/Disable Button -->
+        <form
+          method="POST"
+          action="?/toggleEnabled"
+          use:enhance={() => {
+            const enabling = !row.enabled;
+            togglingServiceId = row.id;
+            return async ({ result, update }) => {
+              if (result.type === 'failure' && result.data) {
+                alertStore.add('error', (result.data as { error?: string }).error || 'Failed to update service');
+              } else if (result.type === 'success') {
+                alertStore.add('success', `Service ${enabling ? 'enabled' : 'disabled'} successfully`);
+              }
+              await update();
+              togglingServiceId = null;
+            };
+          }}
+        >
+          <input type="hidden" name="id" value={row.id} />
+          <input type="hidden" name="enabled" value={row.enabled ? 'false' : 'true'} />
+          <button
+            type="submit"
+            disabled={togglingServiceId === row.id}
+            class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-neutral-300 bg-white text-neutral-600 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700"
+            title={row.enabled ? 'Disable service' : 'Enable service'}
+          >
+            {#if togglingServiceId === row.id}
+              <Loader2 size={12} class="animate-spin" />
+            {:else if row.enabled}
+              <BellOff size={12} />
+            {:else}
+              <Bell size={12} />
             {/if}
           </button>
         </form>
