@@ -59,6 +59,7 @@ interface DiffContext {
   nullAndMissingAreEqual: boolean;
 }
 
+/** Stricter than the shared `isPlainObject`: null-prototype objects are compared by reference, not by field. */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype;
 }

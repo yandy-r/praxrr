@@ -1,6 +1,7 @@
 import type { components } from '#api/v1.d.ts';
 import { getCapability } from '#shared/plugins/capabilities.ts';
 import { getExtensionPoint } from '#shared/plugins/extensionPoints.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 type PluginRecord = components['schemas']['PluginRecord'];
 type PluginListResponse = components['schemas']['PluginListResponse'];
@@ -18,10 +19,6 @@ const LIFECYCLE_STATES = new Set<PluginLifecycleState>([
   'failed',
   'unloaded',
 ]);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 export function isPluginRecord(value: unknown): value is PluginRecord {
   if (!isRecord(value) || !isRecord(value.manifest)) return false;

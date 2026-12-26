@@ -1,3 +1,5 @@
+import { isPlainObject } from '#shared/utils/isRecord.ts';
+
 interface NullableNamedSelection {
   readonly databaseId: number | null;
   readonly profileName: string | null;
@@ -10,14 +12,6 @@ export interface MediaManagementPreviewConfig {
   readonly qualityDefinitionsConfigName: string | null;
   readonly mediaSettingsDatabaseId: number | null;
   readonly mediaSettingsConfigName: string | null;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    return false;
-  }
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
 }
 
 function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {

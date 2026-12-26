@@ -10,6 +10,7 @@ import type {
   SyncPreviewSection,
   SyncPreviewSectionEvidenceHash,
 } from './types.ts';
+import { isPlainObject } from '#shared/utils/isRecord.ts';
 
 const REVIEW_SECTIONS: readonly SyncPreviewSection[] = [
   'qualityProfiles',
@@ -19,14 +20,6 @@ const REVIEW_SECTIONS: readonly SyncPreviewSection[] = [
 ];
 const REVIEW_ARR_TYPES: readonly SyncPreviewArrType[] = ['radarr', 'sonarr', 'lidarr'];
 const SHA256_HEX_PATTERN = /^[0-9a-f]{64}$/;
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== 'object') {
-    return false;
-  }
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
 
 function isReviewSection(value: unknown): value is SyncPreviewSection {
   return typeof value === 'string' && REVIEW_SECTIONS.includes(value as SyncPreviewSection);

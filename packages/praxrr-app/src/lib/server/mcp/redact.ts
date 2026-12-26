@@ -9,6 +9,8 @@
  * See design §8.
  */
 
+import { isRecord } from '#shared/utils/isRecord.ts';
+
 /**
  * Keys whose (string) values are replaced with a placeholder. Anchored to the end of the key name;
  * `password(_hash)?` also catches `password_hash`/`passwordHash`.
@@ -19,10 +21,6 @@ const SECRET_KEY_PATTERN = /(api[_-]?key|token|secret|password(?:[_-]?hash)?|pas
 const FINGERPRINT_KEY_PATTERN = /_fingerprint$/i;
 
 const REDACTED = '[REDACTED]';
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 
 /**
  * Deep-clone `value`, replacing any secret-shaped key's STRING value with `[REDACTED]`. Only string
@@ -38,7 +36,7 @@ function redactUnknown(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(redactUnknown);
   }
-  if (isPlainRecord(value)) {
+  if (isRecord(value)) {
     const out: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(value)) {
       if (typeof val === 'string' && !FINGERPRINT_KEY_PATTERN.test(key) && SECRET_KEY_PATTERN.test(key)) {

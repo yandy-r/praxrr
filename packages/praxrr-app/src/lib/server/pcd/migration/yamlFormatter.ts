@@ -1,6 +1,7 @@
 import { stringify as stringifyYaml } from '@std/yaml';
 import type { PortableMigrationMetadata } from '#shared/pcd/portable.ts';
 import { validatePortableMigrationMetadata } from '#shared/pcd/portable.ts';
+import { isPlainObject } from '#shared/utils/isRecord.ts';
 
 interface JsonLikeRecord {
   [key: string]: JsonLikeValue;
@@ -128,13 +129,4 @@ function assertPlainObject(input: unknown, path: string): asserts input is Reado
   if (!isPlainObject(input)) {
     throw new Error(`${path} must be a plain object`);
   }
-}
-
-function isPlainObject(input: unknown): input is Record<string, unknown> {
-  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
-    return false;
-  }
-
-  const prototype = Object.getPrototypeOf(input);
-  return prototype === Object.prototype || prototype === null;
 }

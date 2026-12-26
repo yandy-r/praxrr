@@ -18,13 +18,8 @@ import type {
 import type { ArrInstance } from '#db/queries/arrInstances.ts';
 import type { ArrInstanceCredentialIdentity } from '#arr/arrInstanceClients.ts';
 import { sha256Hex } from '#pcd/snapshots/fingerprint.ts';
-import {
-  type CanonicalValue,
-  canonicalClone,
-  canonicalizeReviewValue,
-  fail,
-  isPlainObject,
-} from './reviewCanonical.ts';
+import { isPlainObject } from '#shared/utils/isRecord.ts';
+import { type CanonicalValue, canonicalClone, canonicalizeReviewValue, fail } from './reviewCanonical.ts';
 import {
   isReviewArrType,
   isReviewSection,

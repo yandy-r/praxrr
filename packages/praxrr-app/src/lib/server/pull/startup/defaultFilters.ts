@@ -6,6 +6,7 @@ import {
   type StartupDefaultConfidence,
   type StartupDefaultFieldCriterion,
 } from './defaultCatalogs.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 export interface StartupDefaultFilterDecision {
   readonly skip: boolean;
@@ -152,10 +153,6 @@ function matchesFieldCriterion(
   }
 
   return 'nomatch';
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function normalizeName(value: string): string | null {

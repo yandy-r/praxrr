@@ -15,6 +15,7 @@
 
 import type { CapabilityId, PluginJsonValue } from '#shared/plugins/index.ts';
 import { redactSecrets } from '../mcp/redact.ts';
+import { isPlainObject } from '#shared/utils/isRecord.ts';
 
 /**
  * The minimal, observe-only, JSON-safe top-level fields a granted capability may project.
@@ -30,19 +31,6 @@ const CAPABILITY_FIELD_ALLOWLIST: Record<CapabilityId, readonly string[]> = {
   'read:custom-format': ['formatId', 'name', 'specifications'],
   'read:config-validation': ['valid', 'issues', 'entity'],
 };
-
-/**
- * Narrow to a PLAIN object (`{}` / `Object.create(null)`) whose entries can be recursed. Class
- * instances such as `Date`/`Map`/`Set`/`RegExp` are rejected so they drop to `undefined` in
- * {@link toJsonSafe} (matching the doc-comment / `JSON.stringify` intent) instead of serializing to `{}`.
- */
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    return false;
-  }
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
 
 /**
  * Deep-convert an arbitrary value into a structured-clone-safe {@link PluginJsonValue}, or `undefined`
@@ -67,7 +55,8 @@ function toJsonSafe(value: unknown): PluginJsonValue | undefined {
       return converted === undefined ? null : converted;
     });
   }
-  if (isPlainRecord(value)) {
+  // Class instances (`Date`, `Map`, ...) must fail this check so they drop to `undefined` instead of becoming `{}`.
+  if (isPlainObject(value)) {
     const out: Record<string, PluginJsonValue> = {};
     for (const [key, val] of Object.entries(value)) {
       const converted = toJsonSafe(val);
@@ -89,7 +78,7 @@ function toJsonSafe(value: unknown): PluginJsonValue | undefined {
  */
 export function buildCapabilityInput(capability: CapabilityId, source: unknown): PluginJsonValue {
   const allowList: readonly string[] | undefined = CAPABILITY_FIELD_ALLOWLIST[capability];
-  if (allowList === undefined || !isPlainRecord(source)) {
+  if (allowList === undefined || !isPlainObject(source)) {
     return null;
   }
   const projected: Record<string, PluginJsonValue> = {};

@@ -4,6 +4,7 @@
 
 import { writeOperation, type OperationLayer } from '#pcd/index.ts';
 import type { CustomFormatTest } from '#shared/pcd/display.ts';
+import { esc } from '../conditions/conditionSql.ts';
 
 interface DeleteTestOptions {
   databaseId: number;
@@ -11,13 +12,6 @@ interface DeleteTestOptions {
   formatName: string;
   /** The current test data (for value guards) */
   current: CustomFormatTest;
-}
-
-/**
- * Escape a string for SQL
- */
-function esc(value: string): string {
-  return value.replace(/'/g, "''");
 }
 
 /**

@@ -7,6 +7,7 @@ import { writeOperation, type OperationLayer, type WriteResult } from '#pcd/inde
 import { logger } from '#logger/logger.ts';
 import { ARR_APP_TYPES } from '#shared/arr/capabilities.ts';
 import type { CompiledQuery } from 'kysely';
+import { esc } from '../../customFormats/conditions/conditionSql.ts';
 
 interface CustomFormatScore {
   customFormatName: string;
@@ -422,8 +423,4 @@ export async function updateScoring(options: UpdateScoringOptions) {
   }
 
   return lastResult ?? { success: true };
-}
-
-function esc(value: string): string {
-  return value.replace(/'/g, "''");
 }

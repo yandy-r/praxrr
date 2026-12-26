@@ -12,7 +12,7 @@ import {
   type TrashGuideSourceFile,
   type TrashGuideSupportedArrType,
 } from './types.ts';
-import { isRecord } from './utils.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 import { syncRepository } from './fetcherGit.ts';
 import { collectJsonFilesFromMetadataPath } from './fetcherDiscovery.ts';
 import { normalizeMetadataPath, toAbsolutePath } from './fetcherPaths.ts';

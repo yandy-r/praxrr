@@ -6,6 +6,7 @@ import type { PCDCache } from '#pcd/index.ts';
 import { getRegularExpressionDependentConditions, writeOperation, type OperationLayer } from '#pcd/index.ts';
 import type { RegularExpressionWithTags } from '#shared/pcd/display.ts';
 import { uuid } from '#shared/utils/uuid.ts';
+import { esc } from '../customFormats/conditions/conditionSql.ts';
 
 interface DeleteRegularExpressionOptions {
   databaseId: number;
@@ -13,13 +14,6 @@ interface DeleteRegularExpressionOptions {
   layer: OperationLayer;
   /** The current regular expression data (for value guards) */
   current: RegularExpressionWithTags;
-}
-
-/**
- * Escape a string for SQL
- */
-function esc(value: string): string {
-  return value.replace(/'/g, "''");
 }
 
 /**

@@ -9,6 +9,7 @@
   import { parseMarkdownInline } from '#shared/markdown/markdown.ts';
   import { locallyModifiedBadgeHtml } from '#ui/badge/locallyModified.ts';
   import { page } from '#stores/page.ts';
+  import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
 
   export let expressions: RegularExpressionWithTags[];
 
@@ -23,15 +24,6 @@
 
   function getRowHref(row: RegularExpressionWithTags): string {
     return `/regular-expressions/${databaseId}/${row.id}`;
-  }
-
-  function escapeHtml(text: string): string {
-    return text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
   }
 
   const columns: Column<RegularExpressionWithTags>[] = [

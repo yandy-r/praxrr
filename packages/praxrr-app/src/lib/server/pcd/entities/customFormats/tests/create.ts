@@ -3,6 +3,7 @@
  */
 
 import { getCache, writeOperation, type OperationLayer } from '#pcd/index.ts';
+import { esc } from '../conditions/conditionSql.ts';
 
 interface CreateTestInput {
   title: string;
@@ -16,13 +17,6 @@ interface CreateTestOptions {
   layer: OperationLayer;
   formatName: string;
   input: CreateTestInput;
-}
-
-/**
- * Escape a string for SQL
- */
-function esc(value: string): string {
-  return value.replace(/'/g, "''");
 }
 
 /**

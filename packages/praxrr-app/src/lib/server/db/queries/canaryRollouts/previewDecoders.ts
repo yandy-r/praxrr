@@ -14,6 +14,7 @@ import type {
   SyncPreviewSummary,
 } from '#sync/preview/types.ts';
 import type { SectionType } from '#sync/types.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 const SECTION_TYPES: readonly SectionType[] = [
   'qualityProfiles',
@@ -38,10 +39,6 @@ const FAILURE_CODES: readonly SyncPreviewFailureCode[] = [
 interface PreviewDecodeResult {
   previews: GeneratePreviewResult[];
   hasSectionFailures: boolean;
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 export function isSectionType(value: unknown): value is SectionType {
