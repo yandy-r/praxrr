@@ -116,3 +116,29 @@ Deno.test('media management lists: row actions reject blank names and unknown Ar
     error: 'Unknown media settings type "Readarr"',
   });
 });
+
+Deno.test('media management lists: storage keys stay stable so saved preferences survive', () => {
+  assertEquals(
+    [NAMING_SECTION, MEDIA_SETTINGS_SECTION, QUALITY_DEFINITIONS_SECTION].map((section) => section.storage),
+    [
+      {
+        view: 'namingSettingsView',
+        searchPrefix: 'namingConfigsSearch',
+        localOnlyPrefix: 'namingLocalOnly',
+        sourceFilterPrefix: 'namingSourceFilter',
+      },
+      {
+        view: 'mediaSettingsView',
+        searchPrefix: 'mediaSettingsConfigsSearch',
+        localOnlyPrefix: 'mediaSettingsLocalOnly',
+        sourceFilterPrefix: 'mediaSettingsSourceFilter',
+      },
+      {
+        view: 'qualityDefinitionsView',
+        searchPrefix: 'qualityDefinitionsConfigsSearch',
+        localOnlyPrefix: 'qualityDefinitionsLocalOnly',
+        sourceFilterPrefix: 'qualityDefinitionsSourceFilter',
+      },
+    ]
+  );
+});
