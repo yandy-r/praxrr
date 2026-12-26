@@ -26,6 +26,7 @@ import {
   evaluateBackoffGate,
   readBackoffState,
   recordFilterRun,
+  resolveBackoffSettings,
   type FilterBackoffState,
 } from '#shared/upgrades/backoff.ts';
 import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
@@ -163,7 +164,10 @@ async function saveFilterBackoff(
   state: FilterBackoffState
 ): Promise<void> {
   try {
-    upgradeConfigsQueries.updateFilterBackoff(config.arrInstanceId, filter.id, backoffMatchSignature(filter), state);
+    upgradeConfigsQueries.updateFilterBackoff(config.arrInstanceId, filter.id, backoffMatchSignature(filter), state, {
+      dryRun: config.dryRun,
+      backoff: filter.backoff,
+    });
   } catch (error) {
     // Best effort: losing one update only delays backoff by a run.
     await logger.warn(`Failed to save backoff state for filter "${filter.name}"`, {
@@ -215,8 +219,10 @@ export async function processUpgradeConfig(
     );
 
     // Adaptive backoff: a sleeping filter's scheduled turn only checks whether
-    // more items match now. Manual runs always go ahead.
-    let backoffState = readBackoffState(filter.backoff);
+    // more items match now. Manual runs always go ahead, and so does a filter
+    // with backoff turned off.
+    const backoffSettings = resolveBackoffSettings(filter.backoffSettings);
+    let backoffState = backoffSettings.enabled ? readBackoffState(filter.backoff) : createBackoffState();
     if (!manual) {
       const gate = evaluateBackoffGate(backoffState, matchedItems.length);
       if (gate.action === 'skip') {
@@ -467,7 +473,9 @@ export async function processUpgradeConfig(
       const next = recordFilterRun(
         backoffState,
         { matchedCount: matchedItems.length, afterCooldown: afterCooldownCount, upgradesFound: successful },
-        config.schedule
+        config.schedule,
+        new Date(),
+        backoffSettings
       );
       await saveFilterBackoff(config, filter, next);
       if (next.sleeping && next.backoffMultiplier !== backoffState.backoffMultiplier) {

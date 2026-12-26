@@ -90,6 +90,13 @@
         'Create separate filters for different upgrade strategies. A "High Priority" filter for popular recent content, a "Backlog" filter for older items. The filter mode controls which runs each cycle - round robin cycles through in order, random shuffle picks one at random.',
     },
     {
+      id: 'backoff',
+      name: 'Backoff',
+      summary: 'Slows down filters that keep finding nothing',
+      details:
+        'After a number of empty runs in a row (3 by default), a filter waits longer before it searches again: 2x the schedule, then 4x, 8x and so on. The wait stops growing at the max multiplier (64x by default) or the max wait (168 hours by default), whichever is shorter. A run that finds an upgrade, or more matching items, ends the backoff. Each filter has its own limits and can turn backoff off. Changing them resets the current backoff.',
+    },
+    {
       id: 'dry-run',
       name: 'Dry Run',
       summary: 'Test without triggering searches',

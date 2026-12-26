@@ -195,21 +195,28 @@ export const upgradeConfigsQueries = {
 
   /**
    * Persist one filter's adaptive backoff state without touching the others.
-   * No-op when the filter was deleted, or its matching settings were edited
-   * (signature differs from `expectedSignature`), since the run started.
+   * No-op when the filter was deleted, or its matching or backoff settings were edited
+   * (signature differs from `expectedSignature`), since the run started. Also a
+   * no-op when Dry Run or the stored state differ from `startedFrom`, what the run
+   * began with: a reset during the run (backoff switched off and on, or Dry Run
+   * switched) must not be undone by that run's result.
    */
   updateFilterBackoff(
     arrInstanceId: number,
     filterId: string,
     expectedSignature: string,
-    backoff: FilterBackoffState
+    backoff: FilterBackoffState,
+    startedFrom?: { dryRun: boolean; backoff: FilterBackoffState | undefined }
   ): boolean {
     const config = this.getByArrInstanceId(arrInstanceId);
     if (!config) return false;
+    if (startedFrom && config.dryRun !== startedFrom.dryRun) return false;
 
+    const expectedState = JSON.stringify(startedFrom?.backoff);
     let found = false;
     const filters = config.filters.map((f) => {
       if (f.id !== filterId || backoffMatchSignature(f) !== expectedSignature) return f;
+      if (JSON.stringify(f.backoff) !== expectedState) return f;
       found = true;
       return { ...f, backoff };
     });
