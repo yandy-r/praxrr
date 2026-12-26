@@ -186,8 +186,10 @@ storeTest('hydrates the section from the API', async (h) => {
 storeTest('keeps the default mode when hydration fails or returns a bad payload', async (h) => {
   for (const response of [new Response(null, { status: 500 }), Response.json({ mode: 'expert' })]) {
     h.onGet = () => response;
+    const requestsBefore = h.gets.length;
     const section = getUserInterfacePreferenceSectionStore(KEY, 'advanced');
     await settle();
+    assertEquals(h.gets.length, requestsBefore + 1);
     assertEquals(read(section.mode), 'advanced');
     assertEquals(read(section.persisted), false);
     userInterfacePreferencesStore.clearOnAuthChange();
