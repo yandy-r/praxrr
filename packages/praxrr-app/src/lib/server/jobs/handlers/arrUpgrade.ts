@@ -91,9 +91,10 @@ const upgradeRunHandler: JobHandler = async (job) => {
   try {
     const log = await processUpgradeConfig(config, instance, job.source === 'manual');
 
-    // Update filter index for round-robin mode after successful processing
+    // Round robin continues after the filter that ran, which may not be the one
+    // whose turn it was: backed-off filters pass their turn on.
     if (log.status !== 'failed' && config.filterMode === 'round_robin') {
-      upgradeConfigsQueries.incrementFilterIndex(config.arrInstanceId);
+      upgradeConfigsQueries.advanceFilterIndex(config.arrInstanceId, log.filter.id);
     }
 
     upgradeConfigsQueries.updateLastRun(config.arrInstanceId);

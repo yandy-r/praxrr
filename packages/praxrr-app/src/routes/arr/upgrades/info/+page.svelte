@@ -94,7 +94,7 @@
       name: 'Backoff',
       summary: 'Slows down filters that keep finding nothing',
       details:
-        'After a number of empty runs in a row (3 by default), a filter waits longer before it searches again: 2x the schedule, then 4x, 8x and so on. The wait stops growing at the max multiplier (64x by default) or the max wait (168 hours by default), whichever is shorter. A run that finds an upgrade, or more matching items, ends the backoff. Each filter has its own limits and can turn backoff off. Changing them resets the current backoff.',
+        'After a number of empty runs in a row (3 by default), a filter waits longer before it searches again: 2x the schedule, then 4x, 8x and so on. The wait stops growing at the max multiplier (64x by default) or the max wait (168 hours by default), whichever is shorter. A run that finds an upgrade, or more matching items, ends the backoff. In round robin mode, a scheduled run that lands on a backed-off filter moves on to the next filter that is ready. Each filter has its own limits and can turn backoff off. Changing them resets the current backoff.',
     },
     {
       id: 'dry-run',
