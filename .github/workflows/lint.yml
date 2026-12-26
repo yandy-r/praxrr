@@ -19,6 +19,20 @@ jobs:
       - run: deno install --node-modules-dir
       - run: deno task lint
 
+  lint-lockfile:
+    # Dependabot npm bumps update package.json but not deno.lock; release builds install with --frozen.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Deno
+        uses: ./.github/actions/setup-deno
+      - name: Check deno.lock is in sync
+        run: |
+          if ! deno install --frozen --lockfile-only; then
+            echo "::error file=deno.lock,title=deno.lock check failed::If deno.lock is out of date, run 'deno install --lockfile-only' and commit deno.lock. For Dependabot PRs see docs/CONTRIBUTING.md."
+            exit 1
+          fi
+
   lint-shell:
     runs-on: ubuntu-latest
     steps:

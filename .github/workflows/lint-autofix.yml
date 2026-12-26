@@ -3,6 +3,9 @@ name: Lint autofix
 on:
   pull_request:
     branches: [main]
+    # ready_for_review lets a maintainer start a run with the App secret on a Dependabot PR
+    # (draft, then ready); runs triggered by Dependabot itself get no Actions secrets.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -39,6 +42,15 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24.22.1'
+
+      - name: Setup Deno
+        uses: ./.github/actions/setup-deno
+
+      - name: Sync deno.lock with the manifests
+        # Dependabot npm bumps leave deno.lock behind. This resolves only: no package scripts run.
+        # lint.yml reports a lockfile that is still stale; do not block the autofix here.
+        run: deno install --lockfile-only
+        continue-on-error: true
 
       - name: Install project dependencies
         run: npm ci
@@ -159,6 +171,9 @@ jobs:
         if: steps.app-token.outputs.token == ''
         run: |
           patch="$RUNNER_TEMP/autofix.patch"
+          if [[ "$GITHUB_ACTOR" == "dependabot[bot]" ]]; then
+            echo "::notice title=Autofix on Dependabot PRs::Runs triggered by Dependabot get no Actions secrets. To push the fixes, mark the PR as draft and then ready for review."
+          fi
           echo "::warning title=Lint autofix not pushed::Fixes found but not pushed: set the AUTOFIX_APP_CLIENT_ID variable and AUTOFIX_APP_PRIVATE_KEY secret (or check the App installation)."
           {
             echo "### Lint autofix: fixes found, not pushed"
