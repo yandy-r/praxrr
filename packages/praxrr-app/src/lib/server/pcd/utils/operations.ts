@@ -5,22 +5,7 @@
 
 import { config } from '#config';
 import type { Operation } from '../core/types.ts';
-
-/**
- * Check if a path exists
- */
-async function pathExists(path: string): Promise<boolean> {
-  try {
-    await Deno.stat(path);
-    return true;
-  } catch (error) {
-    if (error instanceof Deno.errors.NotFound) {
-      return false;
-    }
-
-    throw error;
-  }
-}
+import { pathExists } from '#utils/pathExists.ts';
 
 /**
  * Load SQL operations from a directory, sorted by filename

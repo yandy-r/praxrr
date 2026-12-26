@@ -1,8 +1,8 @@
 const POSITIVE_INTEGER_ID = /^\d+$/;
 
-/** Parse a strictly positive safe-integer path segment, or describe why it is invalid. */
+/** Parse a strictly positive safe-integer id string, or describe why it is invalid. */
 export function parsePositiveInteger(
-  rawId: string | undefined,
+  rawId: string | null | undefined,
   fieldName: string
 ): { value: number } | { error: string } {
   if (!rawId) {
@@ -42,4 +42,9 @@ export function parsePositiveInt(raw: string | null, fallback: number, name: str
   }
 
   return value;
+}
+
+/** Accept an already-typed positive integer (JSON body or stored config); numeric strings are rejected. */
+export function toPositiveInteger(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
 }

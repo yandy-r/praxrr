@@ -7,16 +7,9 @@ import { checkAndPersistInstance } from '#sync/drift/persist.ts';
 import { DRIFT_REFRESH_RATE_LIMIT_WINDOW_MS, registerDriftRefreshAttempt } from '#sync/drift/limits.ts';
 import { toDriftDetail } from '#sync/drift/responses.ts';
 import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
-
-function parseInstanceId(raw: string | undefined): number | null {
-  const value = Number(raw);
-  if (!Number.isInteger(value) || value <= 0) {
-    return null;
-  }
-  return value;
-}
 
 /**
  * GET /api/v1/drift/{instanceId}
@@ -25,10 +18,11 @@ function parseInstanceId(raw: string | undefined): number | null {
  * only when the instance does not exist; degraded statuses are carried in the 200 body.
  */
 export const GET: RequestHandler = async ({ params }) => {
-  const instanceId = parseInstanceId(params.instanceId);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(params.instanceId, 'instance id');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instance id' } satisfies ErrorResponse, { status: 400 });
   }
+  const instanceId = instanceIdResult.value;
 
   const instance = arrInstancesQueries.getById(instanceId);
   if (!instance) {
@@ -57,10 +51,11 @@ export const GET: RequestHandler = async ({ params }) => {
  * instance, and returns the updated detail projected from the persisted row.
  */
 export const POST: RequestHandler = async ({ params }) => {
-  const instanceId = parseInstanceId(params.instanceId);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(params.instanceId, 'instance id');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instance id' } satisfies ErrorResponse, { status: 400 });
   }
+  const instanceId = instanceIdResult.value;
 
   const instance = arrInstancesQueries.getById(instanceId);
   if (!instance) {

@@ -16,6 +16,7 @@ import {
 } from '#utils/arr/releaseImport.ts';
 import type { ArrType, LidarrRelease } from '#utils/arr/types.ts';
 import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 
@@ -87,16 +88,17 @@ export const GET: RequestHandler = async ({ url }) => {
     return json({ error: 'itemId is required' }, { status: 400 });
   }
 
-  const instanceIdNum = parseInt(instanceId, 10);
-  const itemIdNum = parseInt(itemId, 10);
-
-  if (isNaN(instanceIdNum)) {
+  const instanceIdResult = parsePositiveInteger(instanceId, 'instanceId');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instanceId' }, { status: 400 });
   }
+  const instanceIdNum = instanceIdResult.value;
 
-  if (isNaN(itemIdNum)) {
+  const itemIdResult = parsePositiveInteger(itemId, 'itemId');
+  if ('error' in itemIdResult) {
     return json({ error: 'Invalid itemId' }, { status: 400 });
   }
+  const itemIdNum = itemIdResult.value;
 
   const instance = arrInstancesQueries.getById(instanceIdNum);
   if (!instance) {

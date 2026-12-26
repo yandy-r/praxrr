@@ -11,15 +11,9 @@
  * only local addresses, this blocks only metadata/link-local ones).
  */
 
-const METADATA_HOSTNAMES = new Set(['0.0.0.0', '169.254.169.254', 'fd00:ec2::254']);
+import { stripBrackets } from '#shared/security/ip.ts';
 
-/**
- * Strip the surrounding brackets the URL parser leaves on IPv6 hostnames
- * (e.g. `[::1]` -> `::1`).
- */
-function stripBrackets(hostname: string): string {
-  return hostname.replace(/^\[|\]$/g, '');
-}
+const METADATA_HOSTNAMES = new Set(['0.0.0.0', '169.254.169.254', 'fd00:ec2::254']);
 
 /**
  * Check whether an IPv4 address falls within the link-local range

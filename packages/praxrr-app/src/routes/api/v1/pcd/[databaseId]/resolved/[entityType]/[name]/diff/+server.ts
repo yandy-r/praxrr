@@ -14,6 +14,7 @@ import type { SectionType } from '#sync/types.ts';
 import { registerPreviewCreateAttempt } from '#sync/preview/limits.ts';
 import { logger } from '#logger/logger.ts';
 import { isKnownResolvedEntityType, mapResolvedErrorToResponse, sanitizeBigInts } from '../../../shared.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ResolvedLiveDiffResponse = components['schemas']['ResolvedLiveDiffResponse'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
@@ -126,10 +127,11 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
   // Strict digits-only: reject leading-numeric junk like "1e5"/"1abc"/" 1" outright
   // per the fail-fast, no-ambiguous-ids policy for this endpoint.
   const databaseIdParam = params.databaseId;
-  if (!databaseIdParam || !/^\d+$/.test(databaseIdParam)) {
+  const databaseIdResult = parsePositiveInteger(databaseIdParam, 'databaseId');
+  if ('error' in databaseIdResult) {
     return json({ error: 'Invalid databaseId' } satisfies ErrorResponse, { status: 400 });
   }
-  const databaseId = Number.parseInt(databaseIdParam, 10);
+  const databaseId = databaseIdResult.value;
 
   const cache = pcdManager.getCache(databaseId);
   if (!cache?.isBuilt()) {
@@ -150,10 +152,11 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
   }
 
   const instanceIdParam = url.searchParams.get('instanceId');
-  if (!instanceIdParam || !/^\d+$/.test(instanceIdParam)) {
+  const instanceIdResult = parsePositiveInteger(instanceIdParam, 'instanceId');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instanceId' } satisfies ErrorResponse, { status: 400 });
   }
-  const instanceId = Number.parseInt(instanceIdParam, 10);
+  const instanceId = instanceIdResult.value;
 
   const instance = arrInstancesQueries.getById(instanceId);
   if (!instance) {

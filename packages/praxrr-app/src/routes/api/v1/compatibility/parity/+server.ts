@@ -8,6 +8,7 @@ import { ARR_APP_TYPES } from '#shared/arr/capabilities.ts';
 import { ARR_SEMANTIC_DIFFERENCES } from '#shared/arr/semanticDifferences.ts';
 import { buildParityRows } from '#shared/arr/parityRows.ts';
 import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ParityMapResponse = components['schemas']['ParityMapResponse'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
@@ -57,10 +58,11 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 
   // Strict digits-only: reject leading-numeric junk like "1e5"/"1abc"/" 1" outright
   // per the fail-fast, no-ambiguous-ids policy for this endpoint.
-  if (!/^\d+$/.test(databaseIdParam)) {
+  const databaseIdResult = parsePositiveInteger(databaseIdParam, 'databaseId');
+  if ('error' in databaseIdResult) {
     return json({ error: 'Invalid databaseId' } satisfies ErrorResponse, { status: 400 });
   }
-  const databaseId = Number.parseInt(databaseIdParam, 10);
+  const databaseId = databaseIdResult.value;
 
   const cache = pcdManager.getCache(databaseId);
   if (!cache?.isBuilt()) {

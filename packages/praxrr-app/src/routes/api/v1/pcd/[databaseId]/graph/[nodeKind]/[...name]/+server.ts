@@ -4,6 +4,7 @@ import type { components } from '#api/v1.d.ts';
 import { getImpact, isNodeKind, pcdManager } from '#pcd/index.ts';
 import type { GraphArrType, ImpactDirection } from '#pcd/index.ts';
 import { isGraphArrType, mapGraphErrorToResponse, sanitizeBigInts } from '../../shared.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type GraphImpactResponse = components['schemas']['GraphImpactResponse'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
@@ -24,10 +25,11 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
   }
 
   const databaseIdParam = params.databaseId;
-  if (!databaseIdParam || !/^\d+$/.test(databaseIdParam)) {
+  const databaseIdResult = parsePositiveInteger(databaseIdParam, 'databaseId');
+  if ('error' in databaseIdResult) {
     return json({ error: 'Invalid databaseId' } satisfies ErrorResponse, { status: 400 });
   }
-  const databaseId = Number.parseInt(databaseIdParam, 10);
+  const databaseId = databaseIdResult.value;
 
   const cache = pcdManager.getCache(databaseId);
   if (!cache?.isBuilt()) {

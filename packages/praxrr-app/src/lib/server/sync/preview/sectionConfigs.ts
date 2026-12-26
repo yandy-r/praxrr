@@ -1,4 +1,5 @@
 import { isPlainObject } from '#shared/utils/isRecord.ts';
+import { toPositiveInteger } from '#http/params.ts';
 
 interface NullableNamedSelection {
   readonly databaseId: number | null;
@@ -19,10 +20,6 @@ function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): 
   return actual.length === keys.length && actual.every((key) => keys.includes(key));
 }
 
-function parsePositiveInt(value: unknown): number | null {
-  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
-}
-
 function parsePersistedName(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value : null;
 }
@@ -35,7 +32,7 @@ function parseNullableNamedSelection(
     return { databaseId: null, name: null };
   }
 
-  const databaseId = parsePositiveInt(rawDatabaseId);
+  const databaseId = toPositiveInteger(rawDatabaseId);
   const name = parsePersistedName(rawName);
   return databaseId !== null && name !== null ? { databaseId, name } : null;
 }

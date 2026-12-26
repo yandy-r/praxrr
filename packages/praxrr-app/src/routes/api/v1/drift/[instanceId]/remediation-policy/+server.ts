@@ -9,6 +9,7 @@ import type { DriftRemediationMode, DriftRemediationPolicy } from '#sync/drift/t
 import { getUnsupportedSyncSectionReason } from '#sync/mappings.ts';
 import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '#sync/preview/limits.ts';
 import { isSyncPreviewArrType, type SyncPreviewArrType, type SyncPreviewSection } from '#sync/preview/types.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 type DriftRemediationPolicyResponse = components['schemas']['DriftRemediationPolicy'];
@@ -22,14 +23,6 @@ const SECTIONS: readonly SyncPreviewSection[] = [
 ];
 const textEncoder = new TextEncoder();
 
-function parseInstanceId(raw: string | undefined): number | null {
-  const value = Number(raw);
-  if (!Number.isInteger(value) || value <= 0) {
-    return null;
-  }
-  return value;
-}
-
 function errorResponse(error: string, status: number): Response {
   return json({ error } satisfies ErrorResponse, { status });
 }
@@ -38,10 +31,11 @@ type ResolvedInstance =
   { ok: true; instance: ArrInstance; arrType: SyncPreviewArrType } | { ok: false; response: Response };
 
 function resolveInstance(rawId: string | undefined): ResolvedInstance {
-  const instanceId = parseInstanceId(rawId);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(rawId, 'instance id');
+  if ('error' in instanceIdResult) {
     return { ok: false, response: errorResponse('Invalid instance id', 400) };
   }
+  const instanceId = instanceIdResult.value;
   const instance = arrInstancesQueries.getById(instanceId);
   if (!instance) {
     return { ok: false, response: errorResponse('Instance not found', 404) };

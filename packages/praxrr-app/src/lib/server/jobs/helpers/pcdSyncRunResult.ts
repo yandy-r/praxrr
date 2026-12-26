@@ -5,6 +5,7 @@
  */
 import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';
 import type { JobRunHistoryRecord, JobRunStatus } from '#jobs/queueTypes.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 export interface PcdSyncRunResult {
   status: JobRunStatus;
@@ -16,12 +17,6 @@ export interface PcdSyncRunResult {
 
 type RunLookup = (runId: number) => JobRunHistoryRecord | undefined;
 
-function parsePositiveInt(value: unknown): number | null {
-  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
-}
-
 /**
  * Returns the run's status and safe failure copy, or null when the ids are invalid or the run does
  * not belong to the given `pcd.sync` queue job.
@@ -31,9 +26,12 @@ export function getPcdSyncRunResult(
   runIdInput: unknown,
   getRun: RunLookup = (runId) => jobRunHistoryQueries.getById(runId)
 ): PcdSyncRunResult | null {
-  const jobId = parsePositiveInt(jobIdInput);
-  const runId = parsePositiveInt(runIdInput);
-  if (jobId === null || runId === null) return null;
+  if (typeof jobIdInput !== 'string' || typeof runIdInput !== 'string') return null;
+  const jobIdResult = parsePositiveInteger(jobIdInput, 'job id');
+  const runIdResult = parsePositiveInteger(runIdInput, 'run id');
+  if ('error' in jobIdResult || 'error' in runIdResult) return null;
+  const jobId = jobIdResult.value;
+  const runId = runIdResult.value;
 
   const run = getRun(runId);
   if (!run || run.jobType !== 'pcd.sync' || run.queueId !== jobId) return null;

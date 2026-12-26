@@ -13,18 +13,11 @@ import {
 import { PREVIEW_REQUEST_BODY_LIMIT_BYTES } from '#sync/preview/limits.ts';
 import { isSyncPreviewArrType, type SyncPreviewSection } from '#sync/preview/types.ts';
 import { SYNC_SECTION_ORDER } from '#sync/mappings.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 
 const textEncoder = new TextEncoder();
-
-function parseInstanceId(raw: string | undefined): number | null {
-  const value = Number(raw);
-  if (!Number.isInteger(value) || value <= 0) {
-    return null;
-  }
-  return value;
-}
 
 function errorResponse(error: string, status: number): Response {
   return json({ error } satisfies ErrorResponse, { status });
@@ -95,10 +88,11 @@ export async function _handleDriftReconcileRequest(
   request: Request,
   dependencies: SyncPreviewCreateDependencies = DEFAULT_SYNC_PREVIEW_CREATE_DEPENDENCIES
 ): Promise<Response> {
-  const instanceId = parseInstanceId(rawInstanceId);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(rawInstanceId, 'instance id');
+  if ('error' in instanceIdResult) {
     return errorResponse('Invalid instance id', 400);
   }
+  const instanceId = instanceIdResult.value;
 
   const instance = dependencies.getInstanceById(instanceId);
   if (!instance) {

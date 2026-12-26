@@ -12,6 +12,7 @@ import type {
   SyncTriggerEvent,
 } from '#sync/syncHistory/types.ts';
 import { sanitizeSectionResult, sanitizeSyncHistoryInput, toSafeSyncErrorText } from '#sync/syncHistoryFailure.ts';
+import { parseJsonArray } from '../rowValues.ts';
 
 /**
  * Row shape for sync_history (byte-aligned to the migration columns).
@@ -110,15 +111,6 @@ const SUMMARY_COLUMNS = `id, arr_instance_id, instance_name, arr_type, job_id, t
 	sections_attempted, status, sections_run, items_synced, failure_count, entity_change_count,
 	entity_outcome_count, preview_id, error, started_at, finished_at, duration_ms, created_at,
 	drift_signature, drift_detected_at, remediation_trigger`;
-
-function parseJsonArray<T>(raw: string): T[] {
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as T[]) : [];
-  } catch {
-    return [];
-  }
-}
 
 function rowToSummary(row: SyncHistoryRow): SyncHistorySummary {
   return {

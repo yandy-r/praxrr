@@ -4,6 +4,7 @@ import {
   type DatabaseInstanceCredentialWriteInput,
 } from './databaseInstanceCredentials.ts';
 import { isValidScheduleIntervalMinutes, SYNC_STRATEGY_RANGE_ERROR } from '#jobs/scheduleUtils.ts';
+import { toDbBoolean } from '../rowValues.ts';
 
 export type ConflictStrategy = 'override' | 'align' | 'ask';
 
@@ -99,10 +100,6 @@ const databaseInstanceSelect = `
     di.created_at,
     di.updated_at
   FROM database_instances di`;
-
-function toDbBoolean(value: boolean): 0 | 1 {
-  return value ? 1 : 0;
-}
 
 /**
  * All queries for database_instances table

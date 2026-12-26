@@ -5,6 +5,7 @@ import { parseDateBound } from '#sync/syncHistory/filters.ts';
 import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import { logger } from '#logger/logger.ts';
 import { escapeCsvCell } from '#utils/export/csv.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
 
@@ -83,11 +84,11 @@ export const GET: RequestHandler = async ({ url }) => {
 
   const instanceIdParam = params.get('instanceId');
   if (instanceIdParam !== null) {
-    const instanceId = Number(instanceIdParam);
-    if (!Number.isInteger(instanceId) || instanceId <= 0) {
+    const instanceIdResult = parsePositiveInteger(instanceIdParam, 'instanceId');
+    if ('error' in instanceIdResult) {
       return json({ error: 'instanceId must be a positive integer' } satisfies ErrorResponse, { status: 400 });
     }
-    filters.instanceId = instanceId;
+    filters.instanceId = instanceIdResult.value;
   }
 
   const arrType = params.get('arrType');

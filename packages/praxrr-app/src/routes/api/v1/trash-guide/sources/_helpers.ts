@@ -2,30 +2,6 @@ import { TrashGuideSourceNotFoundError } from '#lib/server/trashguide/manager.ts
 import { logger } from '#logger/logger.ts';
 
 /**
- * Parse and validate a TRaSH source ID parameter.
- *
- * @param {string | undefined} raw - Raw source id from route params.
- * @returns {{ value: number } | { error: string }} Parsed numeric id or an error object.
- * @throws {never} This helper returns error values instead of throwing.
- */
-export function parseSourceId(raw: string | undefined): { value: number } | { error: string } {
-  if (!raw) {
-    return { error: 'Missing source id' };
-  }
-
-  if (!/^\d+$/.test(raw)) {
-    return { error: 'Invalid source id' };
-  }
-
-  const id = Number.parseInt(raw, 10);
-  if (!Number.isInteger(id) || id <= 0) {
-    return { error: 'Invalid source id' };
-  }
-
-  return { value: id };
-}
-
-/**
  * Convert read path errors into route status codes.
  *
  * @param {unknown} error - Error thrown while reading TRaSH source data.

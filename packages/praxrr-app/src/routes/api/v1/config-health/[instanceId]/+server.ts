@@ -4,7 +4,7 @@ import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
 import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import { scoreInstance } from '#lib/server/health/service.ts';
 import { toDetailResponse } from '#lib/server/health/responses.ts';
-import { parseConfigHealthInstanceId } from '#lib/server/health/pathParams.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import { logger } from '#logger/logger.ts';
 import type { components } from '#api/v1.d.ts';
 
@@ -18,10 +18,11 @@ type DetailResponse = components['schemas']['ConfigHealthDetailResponse'];
  * suggestions. 404 only when the instance is unknown; degraded states are carried in the 200 body.
  */
 export const GET: RequestHandler = async ({ params }) => {
-  const instanceId = parseConfigHealthInstanceId(params.instanceId);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(params.instanceId, 'instance id');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instance id' } satisfies ErrorResponse, { status: 400 });
   }
+  const instanceId = instanceIdResult.value;
 
   const instance = arrInstancesQueries.getById(instanceId);
   // 404 covers both "unknown" and "not sync-capable" (per the OpenAPI contract).

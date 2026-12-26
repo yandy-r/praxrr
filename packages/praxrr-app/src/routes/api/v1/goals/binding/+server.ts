@@ -4,6 +4,7 @@ import { qualityGoalApplyJournalQueries } from '#db/queries/qualityGoalApplyJour
 import { toWireBinding } from '#lib/server/goals/responses.ts';
 import { mapJournalRowToApplyStatus } from '#lib/server/goals/applyStatus.ts';
 import type { components } from '#api/v1.d.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type GoalBindingResponse = components['schemas']['GoalBindingResponse'];
 
@@ -12,14 +13,14 @@ type GoalBindingResponse = components['schemas']['GoalBindingResponse'];
  * profile, or `{ binding: null }` when the profile is not goal-governed.
  */
 export const GET: RequestHandler = ({ url }) => {
-  const rawDatabaseId = url.searchParams.get('databaseId');
   const profileName = url.searchParams.get('profileName');
   const arrType = url.searchParams.get('arrType');
 
-  const databaseId = Number(rawDatabaseId);
-  if (rawDatabaseId === null || rawDatabaseId.trim() === '' || !Number.isInteger(databaseId)) {
-    throw error(400, 'databaseId query parameter must be an integer');
+  const databaseIdResult = parsePositiveInteger(url.searchParams.get('databaseId'), 'databaseId');
+  if ('error' in databaseIdResult) {
+    throw error(400, 'databaseId query parameter must be a positive integer');
   }
+  const databaseId = databaseIdResult.value;
   if (profileName === null || profileName.trim() === '') {
     throw error(400, 'profileName query parameter is required');
   }

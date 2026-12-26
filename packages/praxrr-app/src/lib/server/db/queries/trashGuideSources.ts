@@ -1,5 +1,6 @@
 import { db } from '../db.ts';
 import { parseTrashGuideSourceArrType, type TrashGuideSourceArrType } from '#lib/server/trashguide/types.ts';
+import { toDbBoolean } from '../rowValues.ts';
 
 const DEFAULT_BRANCH = 'master';
 const DEFAULT_SCORE_PROFILE = 'default';
@@ -81,10 +82,6 @@ const sourceSelect = `
     created_at,
     updated_at
   FROM trash_guide_sources`;
-
-function toDbBoolean(value: boolean): 0 | 1 {
-  return value ? 1 : 0;
-}
 
 function rowToSource(row: TrashGuideSourceRow): TrashGuideSource {
   return {

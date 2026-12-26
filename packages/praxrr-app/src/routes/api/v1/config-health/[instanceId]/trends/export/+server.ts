@@ -5,7 +5,7 @@ import { ConfigHealthTrendQueryError, parseConfigHealthTrendFilters } from '#lib
 import { ConfigHealthTrendServiceError, readConfigHealthTrend } from '#lib/server/health/trends.ts';
 import { toConfigHealthTrendCsv } from '#lib/server/health/trendCsv.ts';
 import { toTrendsResponse } from '#lib/server/health/responses.ts';
-import { parseConfigHealthInstanceId } from '#lib/server/health/pathParams.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
@@ -23,10 +23,11 @@ function attachmentHeaders(instanceId: number, format: ExportFormat): Record<str
 
 /** GET the same canonical selection as a lossless JSON or fixed-row CSV attachment. */
 export const GET: RequestHandler = async ({ params, url }) => {
-  const instanceId = parseConfigHealthInstanceId(params.instanceId);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(params.instanceId, 'instance id');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instance id' } satisfies ErrorResponse, { status: 400 });
   }
+  const instanceId = instanceIdResult.value;
 
   const formatParam = url.searchParams.get('format');
   if (formatParam !== null && formatParam !== 'json' && formatParam !== 'csv') {
