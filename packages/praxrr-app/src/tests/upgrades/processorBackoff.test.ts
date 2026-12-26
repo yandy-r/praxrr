@@ -11,6 +11,7 @@ import { clearDryRunExclusions, processUpgradeConfig } from '../../lib/server/up
 import {
   BACKOFF_EMPTY_RUN_THRESHOLD,
   createBackoffState,
+  DEFAULT_BACKOFF_SETTINGS,
   type FilterBackoffState,
 } from '../../lib/shared/upgrades/backoff.ts';
 import { createEmptyGroup, type FilterConfig, type UpgradeConfig } from '../../lib/shared/upgrades/filters.ts';
@@ -178,6 +179,40 @@ class ProcessorBackoffTest extends BaseTest {
         const saved = h.saved.at(-1)!;
         assertEquals(saved.sleeping, true);
         assertEquals(saved.backoffMultiplier, 2);
+      } finally {
+        h.restore();
+      }
+    });
+
+    this.test('a filter uses its own empty-run threshold and caps', async () => {
+      const h = harness(2, () => []);
+      try {
+        const filter: FilterConfig = {
+          ...filterWith(),
+          backoffSettings: { ...DEFAULT_BACKOFF_SETTINGS, emptyRunThreshold: 1, maxDelayMinutes: 60 },
+        };
+        const before = Date.now();
+        await processUpgradeConfig(configWith(filter), INSTANCE);
+        const saved = h.saved.at(-1)!;
+        assertEquals(saved.sleeping, true);
+        const waitMs = Date.parse(saved.nextRunAt!) - before;
+        assert(waitMs >= 60 * 60_000 && waitMs < 61 * 60_000, `unexpected wait ${waitMs}`);
+      } finally {
+        h.restore();
+      }
+    });
+
+    this.test('backoff turned off runs a sleeping filter and never puts it to sleep', async () => {
+      const h = harness(3, () => []);
+      try {
+        const filter: FilterConfig = {
+          ...filterWith({ ...sleepingState(3), emptyRunCount: 10 }),
+          backoffSettings: { ...DEFAULT_BACKOFF_SETTINGS, enabled: false },
+        };
+        const log = await processUpgradeConfig(configWith(filter), INSTANCE);
+        assertEquals(log.status, 'success');
+        assert(h.releaseCalls > 0);
+        assertEquals(h.saved.at(-1), createBackoffState(3));
       } finally {
         h.restore();
       }

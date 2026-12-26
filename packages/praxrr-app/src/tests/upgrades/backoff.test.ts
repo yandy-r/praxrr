@@ -9,12 +9,17 @@ import {
   BACKOFF_EMPTY_RUN_THRESHOLD,
   BACKOFF_MAX_DELAY_MINUTES,
   BACKOFF_MAX_MULTIPLIER,
+  BACKOFF_SETTING_LIMITS,
   carryOverBackoff,
   createBackoffState,
+  DEFAULT_BACKOFF_SETTINGS,
   describeBackoff,
   evaluateBackoffGate,
   readBackoffState,
   recordFilterRun,
+  resolveBackoffSettings,
+  validateBackoffSettings,
+  type FilterBackoffSettings,
   type FilterBackoffState,
 } from '../../lib/shared/upgrades/backoff.ts';
 import { createEmptyFilterConfig, type FilterConfig } from '../../lib/shared/upgrades/filters.ts';
@@ -27,6 +32,17 @@ const productive = { matchedCount: 30, afterCooldown: 10, upgradesFound: 2 };
 function runEmpty(times: number, start: FilterBackoffState = createBackoffState()): FilterBackoffState {
   let state = start;
   for (let i = 0; i < times; i++) state = recordFilterRun(state, empty, SCHEDULE, NOW);
+  return state;
+}
+
+function runEmptyWith(
+  times: number,
+  overrides: Partial<FilterBackoffSettings>,
+  schedule = SCHEDULE
+): FilterBackoffState {
+  const settings = { ...DEFAULT_BACKOFF_SETTINGS, ...overrides };
+  let state = createBackoffState();
+  for (let i = 0; i < times; i++) state = recordFilterRun(state, empty, schedule, NOW, settings);
   return state;
 }
 
@@ -115,7 +131,7 @@ class BackoffTest extends BaseTest {
       const bad = { emptyRunCount: -1, backoffMultiplier: 9999, sleeping: 'yes', nextRunAt: 5 } as unknown;
       const state = readBackoffState(bad as Partial<FilterBackoffState>);
       assertEquals(state.emptyRunCount, 0);
-      assertEquals(state.backoffMultiplier, BACKOFF_MAX_MULTIPLIER);
+      assertEquals(state.backoffMultiplier, BACKOFF_SETTING_LIMITS.maxMultiplier.max);
       assertEquals(state.sleeping, false);
       assertEquals(state.nextRunAt, null);
     });
@@ -143,6 +159,97 @@ class BackoffTest extends BaseTest {
       const stored: FilterConfig = { ...createEmptyFilterConfig('A'), backoff: runEmpty(BACKOFF_EMPTY_RUN_THRESHOLD) };
       const [kept] = carryOverBackoff([stored], [stored], { resetAll: true });
       assertEquals(kept.backoff, undefined);
+    });
+
+    this.test('defaults are 3 empty runs, 64x and 7 days', () => {
+      assertEquals(resolveBackoffSettings(undefined), {
+        enabled: true,
+        emptyRunThreshold: 3,
+        maxMultiplier: 64,
+        maxDelayMinutes: 10_080,
+      });
+    });
+
+    this.test('a custom threshold decides when the filter sleeps', () => {
+      assertEquals(runEmptyWith(1, { emptyRunThreshold: 1 }).sleeping, true);
+      assertEquals(runEmptyWith(4, { emptyRunThreshold: 5 }).sleeping, false);
+      const state = runEmptyWith(5, { emptyRunThreshold: 5 });
+      assertEquals(state.sleeping, true);
+      assertEquals(state.backoffMultiplier, 2);
+    });
+
+    this.test('custom caps bound the multiplier and the wait', () => {
+      assertEquals(runEmptyWith(20, { maxMultiplier: 10 }).backoffMultiplier, 10);
+      assertEquals(minutesFromNow(runEmptyWith(20, { maxMultiplier: 10 }).nextRunAt), SCHEDULE * 10);
+      assertEquals(minutesFromNow(runEmptyWith(20, { maxDelayMinutes: 180 }).nextRunAt), 180);
+    });
+
+    this.test('caps above the defaults are honored and survive a re-read', () => {
+      const state = runEmptyWith(20, { maxMultiplier: 1440, maxDelayMinutes: 43_200 }, 30);
+      assertEquals(state.backoffMultiplier, 1440);
+      assertEquals(minutesFromNow(state.nextRunAt), 43_200);
+      assertEquals(readBackoffState(state), state);
+    });
+
+    this.test('backoff turned off never sleeps', () => {
+      assertEquals(runEmptyWith(20, { enabled: false }), createBackoffState(30));
+    });
+
+    this.test('resolveBackoffSettings replaces only unusable values', () => {
+      const bad = { enabled: false, emptyRunThreshold: 0, maxMultiplier: 'x', maxDelayMinutes: 120 } as unknown;
+      assertEquals(resolveBackoffSettings(bad as Partial<FilterBackoffSettings>), {
+        ...DEFAULT_BACKOFF_SETTINGS,
+        enabled: false,
+        maxDelayMinutes: 120,
+      });
+    });
+
+    this.test('validateBackoffSettings accepts absent and in-range settings', () => {
+      assertEquals(validateBackoffSettings(undefined), null);
+      assertEquals(validateBackoffSettings(DEFAULT_BACKOFF_SETTINGS), null);
+      for (const bound of ['min', 'max'] as const) {
+        assertEquals(
+          validateBackoffSettings({
+            enabled: true,
+            emptyRunThreshold: BACKOFF_SETTING_LIMITS.emptyRunThreshold[bound],
+            maxMultiplier: BACKOFF_SETTING_LIMITS.maxMultiplier[bound],
+            maxDelayMinutes: BACKOFF_SETTING_LIMITS.maxDelayMinutes[bound],
+          }),
+          null
+        );
+      }
+    });
+
+    this.test('validateBackoffSettings rejects bad shapes and out-of-range values', () => {
+      const rejected: unknown[] = [
+        null,
+        'off',
+        {},
+        { ...DEFAULT_BACKOFF_SETTINGS, enabled: 'yes' },
+        { ...DEFAULT_BACKOFF_SETTINGS, emptyRunThreshold: 0 },
+        { ...DEFAULT_BACKOFF_SETTINGS, emptyRunThreshold: 2.5 },
+        { ...DEFAULT_BACKOFF_SETTINGS, maxMultiplier: 1 },
+        { ...DEFAULT_BACKOFF_SETTINGS, maxDelayMinutes: 43_201 },
+        { ...DEFAULT_BACKOFF_SETTINGS, maxDelayMinutes: undefined },
+      ];
+      for (const settings of rejected) assertEquals(typeof validateBackoffSettings(settings), 'string');
+    });
+
+    this.test('carryOverBackoff keeps state for explicit defaults, drops it when backoff settings change', () => {
+      const stored: FilterConfig = { ...createEmptyFilterConfig('A'), backoff: runEmpty(BACKOFF_EMPTY_RUN_THRESHOLD) };
+      const [same] = carryOverBackoff([{ ...stored, backoffSettings: { ...DEFAULT_BACKOFF_SETTINGS } }], [stored]);
+      assertEquals(same.backoff, stored.backoff);
+      for (const change of [
+        { enabled: false },
+        { emptyRunThreshold: 4 },
+        { maxMultiplier: 8 },
+        { maxDelayMinutes: 60 },
+      ]) {
+        const backoffSettings = { ...DEFAULT_BACKOFF_SETTINGS, ...change };
+        const [edited] = carryOverBackoff([{ ...stored, backoffSettings }], [stored]);
+        assertEquals(edited.backoff, undefined);
+        assertEquals(edited.backoffSettings, backoffSettings);
+      }
     });
 
     this.test('describeBackoff labels sleeping filters only', () => {

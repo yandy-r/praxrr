@@ -195,7 +195,7 @@ export const upgradeConfigsQueries = {
 
   /**
    * Persist one filter's adaptive backoff state without touching the others.
-   * No-op when the filter was deleted, or its matching settings were edited
+   * No-op when the filter was deleted, or its matching or backoff settings were edited
    * (signature differs from `expectedSignature`), since the run started.
    */
   updateFilterBackoff(

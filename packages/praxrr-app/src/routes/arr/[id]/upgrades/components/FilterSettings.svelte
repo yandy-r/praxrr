@@ -3,11 +3,12 @@
   import { createEmptyFilterConfig, type FilterConfig } from '#shared/upgrades/filters.ts';
   import { uuid } from '#shared/utils/uuid.ts';
   import { selectors } from '#shared/upgrades/selectors.ts';
-  import { describeBackoff } from '#shared/upgrades/backoff.ts';
+  import { describeBackoff, resolveBackoffSettings } from '#shared/upgrades/backoff.ts';
   import { createSearchStore, getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import type { Readable } from 'svelte/store';
   import { page } from '#stores/page.ts';
   import FilterGroupComponent from './FilterGroup.svelte';
+  import BackoffSettings from './BackoffSettings.svelte';
   import NumberInput from '#ui/form/NumberInput.svelte';
   import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
   import ActionsBar from '#ui/actions/ActionsBar.svelte';
@@ -162,6 +163,8 @@
       ...structuredClone(filter),
       id: undefined,
       backoff: undefined,
+      // Explicit even at the defaults, so pasting replaces the target's limits
+      backoffSettings: resolveBackoffSettings(filter.backoffSettings),
     };
 
     try {
@@ -191,6 +194,9 @@
       filter.count = imported.count ?? filter.count;
       filter.cutoff = imported.cutoff ?? filter.cutoff;
       filter.enabled = imported.enabled ?? filter.enabled;
+      if (imported.backoffSettings) {
+        filter.backoffSettings = resolveBackoffSettings(imported.backoffSettings);
+      }
 
       filters = filters;
       notifyChange();
@@ -433,6 +439,15 @@
             </div>
           </div>
         </div>
+
+        <BackoffSettings
+          filterId={row.id}
+          settings={row.backoffSettings}
+          onChange={(settings) => {
+            row.backoffSettings = settings;
+            handleChange();
+          }}
+        />
       </div>
     </svelte:fragment>
   </ExpandableTable>
