@@ -59,6 +59,23 @@ The retired C# service is historical compatibility evidence, not a development p
 from the Go implementation. See the parser guide before proposing a fixture or behavior-version
 change.
 
+### Dependency changes
+
+CI (`lint-lockfile`) fails when `deno.lock` is out of sync with `package.json` or `deno.json`. After
+changing a dependency, run `deno install --lockfile-only` and commit `deno.lock`.
+
+Dependabot does not update `deno.lock`, so its npm PRs fail this check at first. To regenerate the
+lockfile, mark the PR as draft and then ready for review from your own account:
+
+```bash
+gh pr ready <number> --undo && gh pr ready <number>
+```
+
+The lint autofix workflow then pushes the synced `deno.lock` to the PR branch. It cannot push from a
+run that Dependabot itself triggered, because those runs get no Actions secrets. If the autofix run
+fails, for example because `npm ci` cannot install the bump, check out the PR and commit the lockfile
+by hand.
+
 ## Conventions
 
 - **Svelte 5, no runes.** Use `onclick`, no `$state` / `$derived`.
