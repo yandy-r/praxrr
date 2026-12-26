@@ -59,9 +59,9 @@ function seedRadarr(): number {
 // SvelteKit action events are typed per route; tests pass a minimal { params, request } event.
 type AnyAction = (event: never) => unknown;
 
-async function save(id: number, filters: unknown[]): Promise<unknown> {
+async function save(id: number, filters: unknown[], dryRun = true): Promise<unknown> {
   const body = new FormData();
-  const fields = { enabled: 'false', dryRun: 'true', schedule: '60', filterMode: 'round_robin' };
+  const fields = { enabled: 'false', dryRun: String(dryRun), schedule: '60', filterMode: 'round_robin' };
   for (const [key, value] of Object.entries(fields)) body.set(key, value);
   body.set('filters', JSON.stringify(filters));
   const action = upgradeActions.save as AnyAction | undefined;
@@ -125,7 +125,8 @@ migratedTest('a run that outlives a backoff reset cannot restore its old state',
   const backoff = { ...createBackoffState(4), emptyRunCount: 2 };
   const slept = { ...backoff, emptyRunCount: 3, backoffMultiplier: 2, sleeping: true };
   const signature = backoffMatchSignature(filter);
-  const finishRun = () => upgradeConfigsQueries.updateFilterBackoff(id, filter.id, signature, slept, backoff);
+  const finishRun = () =>
+    upgradeConfigsQueries.updateFilterBackoff(id, filter.id, signature, slept, { dryRun: true, backoff });
   const seed = () => upgradeConfigsQueries.upsert(id, { dryRun: true, filters: [{ ...filter, backoff }] });
 
   // Backoff switched off and on again while the run was in flight.
@@ -139,4 +140,24 @@ migratedTest('a run that outlives a backoff reset cannot restore its old state',
   seed();
   assertEquals(finishRun(), true);
   assertEquals(storedFilter(id)?.backoff, slept);
+});
+
+migratedTest('a dry run that started without backoff state cannot put a now-live filter to sleep', async () => {
+  const id = seedRadarr();
+  const filter = {
+    ...createEmptyFilterConfig('A'),
+    backoffSettings: { ...DEFAULT_BACKOFF_SETTINGS, emptyRunThreshold: 1 },
+  };
+  const slept = { ...createBackoffState(4), emptyRunCount: 1, backoffMultiplier: 2, sleeping: true };
+  const startedFrom = { dryRun: true, backoff: undefined };
+  const finishRun = () =>
+    upgradeConfigsQueries.updateFilterBackoff(id, filter.id, backoffMatchSignature(filter), slept, startedFrom);
+
+  await save(id, [filter], true);
+  await save(id, [filter], false);
+  assertEquals(finishRun(), false);
+  assertEquals(storedFilter(id)?.backoff, undefined);
+
+  await save(id, [filter], true);
+  assertEquals(finishRun(), true);
 });

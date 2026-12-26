@@ -164,13 +164,10 @@ async function saveFilterBackoff(
   state: FilterBackoffState
 ): Promise<void> {
   try {
-    upgradeConfigsQueries.updateFilterBackoff(
-      config.arrInstanceId,
-      filter.id,
-      backoffMatchSignature(filter),
-      state,
-      filter.backoff
-    );
+    upgradeConfigsQueries.updateFilterBackoff(config.arrInstanceId, filter.id, backoffMatchSignature(filter), state, {
+      dryRun: config.dryRun,
+      backoff: filter.backoff,
+    });
   } catch (error) {
     // Best effort: losing one update only delays backoff by a run.
     await logger.warn(`Failed to save backoff state for filter "${filter.name}"`, {
