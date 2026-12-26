@@ -10,7 +10,8 @@ import type {
   SyncPreviewSection,
   SyncPreviewSectionEvidenceHash,
 } from './types.ts';
-import { canonicalizeReviewValue, isPlainObject } from './reviewCanonical.ts';
+import { isPlainObject } from '#shared/utils/isRecord.ts';
+import { canonicalizeReviewValue } from './reviewCanonical.ts';
 import {
   isReviewArrType,
   isReviewSection,

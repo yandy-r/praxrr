@@ -1,6 +1,6 @@
 import type { PortableRadarrNaming, PortableSonarrNaming } from '#shared/pcd/portable.ts';
 import type { TrashGuideNamingEntity, TrashGuideSupportedArrType } from '../types.ts';
-import { isRecord } from '../utils.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 export type TrashGuideNamingTransformResult =
   | {

@@ -8,6 +8,7 @@ import { logger } from '#logger/logger.ts';
 import { findNameConflict } from '#pcd/entities/nameUniqueness.ts';
 import type { ArrAppType } from '#shared/arr/capabilities.ts';
 import { buildSeedItems, resolveSeedTarget } from './createSeed.ts';
+import { esc } from '../customFormats/conditions/conditionSql.ts';
 
 interface CreateQualityProfileInput {
   name: string;
@@ -26,13 +27,6 @@ interface CreateQualityProfileOptions {
   cache: PCDCache;
   layer: OperationLayer;
   input: CreateQualityProfileInput;
-}
-
-/**
- * Escape a string for SQL
- */
-function esc(value: string): string {
-  return value.replace(/'/g, "''");
 }
 
 /**

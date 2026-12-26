@@ -3,7 +3,7 @@
  */
 
 import type { ManagedEntityType } from '#db/queries/arrManagedEntities.ts';
-import { isRecord } from '#lib/server/trashguide/utils.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 import type { AdoptItem } from './adopt.ts';
 
 type AdoptRequest =

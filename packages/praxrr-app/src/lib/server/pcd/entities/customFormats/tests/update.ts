@@ -4,6 +4,7 @@
 
 import { getCache, writeOperation, type OperationLayer } from '#pcd/index.ts';
 import type { CustomFormatTest } from '#shared/pcd/display.ts';
+import { esc } from '../conditions/conditionSql.ts';
 
 interface UpdateTestInput {
   title: string;
@@ -20,13 +21,6 @@ interface UpdateTestOptions {
   current: CustomFormatTest;
   /** The new values */
   input: UpdateTestInput;
-}
-
-/**
- * Escape a string for SQL
- */
-function esc(value: string): string {
-  return value.replace(/'/g, "''");
 }
 
 /**

@@ -7,6 +7,7 @@ import { writeOperation, type OperationLayer } from '#pcd/index.ts';
 import type { QualityProfileGeneral } from '#shared/pcd/display.ts';
 import { logger } from '#logger/logger.ts';
 import { findNameConflict } from '#pcd/entities/nameUniqueness.ts';
+import { esc } from '../../customFormats/conditions/conditionSql.ts';
 
 interface UpdateGeneralInput {
   name: string;
@@ -34,13 +35,6 @@ interface UpdateLanguagesOptions {
   layer: OperationLayer;
   profileName: string;
   input: UpdateLanguagesInput;
-}
-
-/**
- * Escape a string for SQL
- */
-function esc(value: string): string {
-  return value.replace(/'/g, "''");
 }
 
 /**
@@ -320,7 +314,7 @@ export async function updateLanguages(options: UpdateLanguagesOptions) {
   // 2. Insert new language if one is selected
   if (input.languageName !== null) {
     const insertLanguage = {
-      sql: `INSERT INTO quality_profile_languages (quality_profile_name, language_name, type) VALUES ('${profileName.replace(/'/g, "''")}', '${input.languageName.replace(/'/g, "''")}', '${input.type}')`,
+      sql: `INSERT INTO quality_profile_languages (quality_profile_name, language_name, type) VALUES ('${esc(profileName)}', '${esc(input.languageName)}', '${input.type}')`,
       parameters: [],
       query: {} as never,
     };

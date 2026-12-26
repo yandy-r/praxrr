@@ -41,6 +41,7 @@ import { ERROR_CODES, asRecord } from './jsonrpc.ts';
 import { JsonRpcError, McpDomainError } from './errors.ts';
 import type { McpContext } from './context.ts';
 import type { JsonSchema, Tool, ToolAnnotations, ToolCallResult } from './types.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 const ARR_TYPE_VALUES = ['radarr', 'sonarr', 'lidarr'] as const;
 type ArrTypeLiteral = (typeof ARR_TYPE_VALUES)[number];
@@ -104,10 +105,6 @@ function sectionsArg(args: Record<string, unknown>): SectionLiteral[] | undefine
     }
     return entry as SectionLiteral;
   });
-}
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 interface McpTool {
@@ -367,7 +364,7 @@ const TOOLS: readonly McpTool[] = [
         throw new McpDomainError(`Instance ${instanceId} is not a sync-capable arr type`);
       }
       const sections = sectionsArg(args);
-      const sectionConfigs = isPlainRecord(args.sectionConfigs) ? args.sectionConfigs : undefined;
+      const sectionConfigs = isRecord(args.sectionConfigs) ? args.sectionConfigs : undefined;
       let result: Awaited<ReturnType<typeof generatePreview>>;
       try {
         result = await generatePreview({ instance, sections, sectionConfigs } as Parameters<typeof generatePreview>[0]);
@@ -443,7 +440,7 @@ export async function callTool(name: string, args: unknown, ctx: McpContext): Pr
 
 function validateArgs(schema: JsonSchema, args: unknown): Record<string, unknown> {
   const record = asRecord(args);
-  const properties = isPlainRecord(schema.properties) ? schema.properties : {};
+  const properties = isRecord(schema.properties) ? schema.properties : {};
   const required = Array.isArray(schema.required) ? schema.required : [];
   const allowAdditional = schema.additionalProperties !== false;
 
@@ -461,7 +458,7 @@ function validateArgs(schema: JsonSchema, args: unknown): Record<string, unknown
       continue;
     }
     const spec = properties[key];
-    if (isPlainRecord(spec)) {
+    if (isRecord(spec)) {
       validateValue(key, value, spec);
     }
   }
@@ -492,7 +489,7 @@ function matchesType(value: unknown, type: string): boolean {
     case 'array':
       return Array.isArray(value);
     case 'object':
-      return isPlainRecord(value);
+      return isRecord(value);
     default:
       return true;
   }

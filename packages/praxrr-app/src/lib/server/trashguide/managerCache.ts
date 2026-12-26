@@ -12,6 +12,7 @@ import { parseTrashGuideEntities } from './parser.ts';
 import { transformTrashGuideEntities, type TrashGuideTransformResult } from './transformer.ts';
 import type { TrashGuideParsedEntities, TrashGuideParsedEntity, TrashGuideParseResult } from './types.ts';
 import type { TrashGuideSourceEntityCounts, UsableParseResult } from './managerTypes.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 export abstract class TrashGuideManagerCache {
   protected abstract toCacheRows(
@@ -264,27 +265,23 @@ export abstract class TrashGuideManagerCache {
   }
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 /** Per-type structural check of the fields the transformer iterates, so a corrupt row cannot crash a sync. */
 function hasRequiredShape(entity: Record<string, unknown>): boolean {
   switch (entity.entity_type) {
     case 'custom_format':
-      return Array.isArray(entity.specifications) && isPlainObject(entity.scores);
+      return Array.isArray(entity.specifications) && isRecord(entity.scores);
     case 'custom_format_group':
       return (
         Array.isArray(entity.custom_formats) &&
-        isPlainObject(entity.quality_profiles) &&
-        isPlainObject(entity.quality_profiles.include)
+        isRecord(entity.quality_profiles) &&
+        isRecord(entity.quality_profiles.include)
       );
     case 'quality_profile':
       return Array.isArray(entity.items) && Array.isArray(entity.format_items);
     case 'quality_size':
       return Array.isArray(entity.qualities);
     case 'naming':
-      return isPlainObject(entity.templates);
+      return isRecord(entity.templates);
     default:
       return false;
   }
@@ -298,7 +295,7 @@ function decodeCachedEntity(row: TrashGuideEntityCache, arrType: string): TrashG
   } catch {
     return null;
   }
-  if (!isPlainObject(value)) {
+  if (!isRecord(value)) {
     return null;
   }
   if (

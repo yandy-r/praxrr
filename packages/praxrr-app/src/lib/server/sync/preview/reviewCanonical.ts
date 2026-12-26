@@ -3,6 +3,8 @@
  * Split from reviewBinding.ts; reviewBinding.ts re-exports the public symbols.
  */
 
+import { isPlainObject } from '#shared/utils/isRecord.ts';
+
 /** Deliberately generous but finite limits for process-local evidence. */
 export const REVIEW_CANONICAL_LIMITS = Object.freeze({
   maxDepth: 32,
@@ -28,14 +30,6 @@ const canonicalTextEncoder = new TextEncoder();
 
 export function fail(message: string): never {
   throw new TypeError(`Unsupported reviewed evidence: ${message}`);
-}
-
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== 'object') {
-    return false;
-  }
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
 }
 
 /**

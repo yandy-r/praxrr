@@ -2,6 +2,7 @@ import { error, json, type RequestHandler } from '@sveltejs/kit';
 import { regex101CacheQueries } from '#db/queries/regex101Cache.ts';
 import { matchPatterns } from '#lib/server/utils/arr/parser/client.ts';
 import { logger } from '#logger/logger.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 interface Regex101TestDefinition {
   description: string;
@@ -51,10 +52,6 @@ async function runRegexTests(pattern: string, tests: Regex101TestDefinition[]): 
       };
     })
   );
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function decodeSnippet(text: string): Regex101Snippet | undefined {

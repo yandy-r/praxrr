@@ -6,6 +6,7 @@
  */
 
 import type { JsonRpcErrorResponse, JsonRpcId, JsonRpcNotification, JsonRpcRequest, JsonRpcSuccess } from './types.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 export const ERROR_CODES = {
   PARSE_ERROR: -32700,
@@ -23,10 +24,6 @@ type ParseResult =
   | { ok: true; message: JsonRpcRequest | JsonRpcNotification }
   | { ok: false; id: JsonRpcId | null; code: number; message: string };
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
 /**
  * Parse a raw request body into a single JSON-RPC request or notification. Returns a tagged failure
  * (never throws) so the route can turn it into the right JSON-RPC error envelope.
@@ -42,7 +39,7 @@ export function parseJsonRpc(raw: string): ParseResult {
   if (Array.isArray(parsed)) {
     return { ok: false, id: null, code: ERROR_CODES.INVALID_REQUEST, message: 'Batch requests are not supported' };
   }
-  if (!isPlainRecord(parsed)) {
+  if (!isRecord(parsed)) {
     return { ok: false, id: null, code: ERROR_CODES.INVALID_REQUEST, message: 'Invalid Request' };
   }
 
@@ -75,5 +72,5 @@ export function makeError(id: JsonRpcId | null, code: number, message: string, d
 
 /** Narrow `unknown` JSON-RPC `params` to a record before field access (params may be omitted). */
 export function asRecord(value: unknown): Record<string, unknown> {
-  return isPlainRecord(value) ? value : {};
+  return isRecord(value) ? value : {};
 }

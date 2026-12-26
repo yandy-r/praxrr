@@ -16,11 +16,11 @@ import type { GeneratePreviewResult } from '#sync/preview/orchestrator.ts';
 import type { SyncPreviewFailureCode } from '#sync/preview/types.ts';
 import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import type { SectionType } from '#sync/types.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 import {
   canonicalFailure,
   decodePreviews,
   fallbackTimestamp,
-  isRecord,
   isSectionType,
   isValidTimestamp,
 } from './previewDecoders.ts';
