@@ -6,13 +6,10 @@ import type { CanarySettingsUpdate } from '#db/queries/canarySettings.ts';
 import type { CanaryPartialPolicy } from '#sync/canary/types.ts';
 import { logger } from '#logger/logger.ts';
 import { isRecord } from '#shared/utils/isRecord.ts';
+import { toPositiveInteger } from '#http/params.ts';
 
 const MAX_BODY_BYTES = 8 * 1024;
 const PARTIAL_POLICIES: readonly CanaryPartialPolicy[] = ['gate', 'abort'];
-
-function isPositiveInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 1;
-}
 
 /**
  * Build a validated `CanarySettingsUpdate` patch from the request body. All fields are
@@ -36,10 +33,11 @@ function parseSettingsPatch(body: Record<string, unknown>): { patch: CanarySetti
   }
 
   if ('defaultMaxBatchSize' in body) {
-    if (!isPositiveInteger(body.defaultMaxBatchSize)) {
+    const maxBatchSize = toPositiveInteger(body.defaultMaxBatchSize);
+    if (maxBatchSize === null) {
       return { error: 'defaultMaxBatchSize must be an integer >= 1' };
     }
-    patch.defaultMaxBatchSize = body.defaultMaxBatchSize;
+    patch.defaultMaxBatchSize = maxBatchSize;
   }
 
   if ('defaultPartialPolicy' in body) {
@@ -51,10 +49,11 @@ function parseSettingsPatch(body: Record<string, unknown>): { patch: CanarySetti
 
   if ('defaultCanaryInstanceId' in body) {
     const raw = body.defaultCanaryInstanceId;
-    if (raw !== null && !isPositiveInteger(raw)) {
+    const instanceId = toPositiveInteger(raw);
+    if (raw !== null && instanceId === null) {
       return { error: 'defaultCanaryInstanceId must be a positive integer or null' };
     }
-    patch.defaultCanaryInstanceId = raw as number | null;
+    patch.defaultCanaryInstanceId = instanceId;
   }
 
   return { patch };

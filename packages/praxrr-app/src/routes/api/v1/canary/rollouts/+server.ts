@@ -8,7 +8,7 @@ import { isCanaryNotFoundError, isCanaryUnresolvedError } from '#sync/canary/err
 import type { CanaryArrType, CanaryPartialPolicy, CanaryRolloutSummary, CanaryStartInput } from '#sync/canary/types.ts';
 import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import type { SectionType } from '#sync/types.ts';
-import { parsePositiveInt } from '#http/params.ts';
+import { parsePositiveInt, toPositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
 
@@ -52,10 +52,8 @@ function parseOptionalPositiveInt(value: unknown, field: string): { value: numbe
   if (value === undefined) {
     return { value: undefined };
   }
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
-    return { error: `Invalid ${field}` };
-  }
-  return { value };
+  const parsed = toPositiveInteger(value);
+  return parsed === null ? { error: `Invalid ${field}` } : { value: parsed };
 }
 
 /** Optional section filters; every element must be a known `SectionType`. No clamping. */
