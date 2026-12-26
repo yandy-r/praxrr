@@ -50,7 +50,6 @@ function navItem(
 }
 
 const shell: NavShell = {
-  variant: 'nav_v2',
   arrScopeOptions: ['all', 'radarr', 'sonarr', 'lidarr'],
   groups: [
     {

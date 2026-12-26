@@ -94,7 +94,6 @@ function resolveNavItem(item: ArrCapabilityAwareNavItem): ResolvedNavItemWithFea
 
 function emptyNavShell(): NavShell {
   return {
-    variant: 'legacy',
     arrScopeOptions: [...ARR_TARGET_ORDER],
     groups: [],
   };
@@ -141,7 +140,6 @@ export function resolveNavShell({ user }: ResolveNavShellInput): NavShell {
     .filter((group): group is ResolvedNavGroup => group !== undefined);
 
   return {
-    variant: 'legacy',
     arrScopeOptions: [...ARR_TARGET_ORDER],
     groups,
   };
