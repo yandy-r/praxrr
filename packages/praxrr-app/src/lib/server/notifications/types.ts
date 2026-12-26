@@ -16,13 +16,6 @@ import type { AppriseConfig } from './notifiers/apprise/provider.ts';
  * Type-safe notification type constants
  */
 export const NotificationTypes = {
-  // PCD / Databases
-  PCD_LINKED: 'pcd.linked',
-  PCD_UNLINKED: 'pcd.unlinked',
-  PCD_UPDATES_AVAILABLE: 'pcd.updates_available',
-  PCD_SYNC_SUCCESS: 'pcd.sync_success',
-  PCD_SYNC_FAILED: 'pcd.sync_failed',
-
   // Upgrades
   UPGRADE_SUCCESS: 'upgrade.success',
   UPGRADE_PARTIAL: 'upgrade.partial',

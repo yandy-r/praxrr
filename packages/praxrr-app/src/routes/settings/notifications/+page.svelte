@@ -60,25 +60,6 @@
   function formatSuccessRate(rate: number): string {
     return rate.toFixed(1) + '%';
   }
-
-  function formatNotificationType(type: string): string {
-    // Convert 'job.create_backup.success' to 'Backup Success'
-    const parts = type.split('.');
-    if (parts.length >= 3) {
-      const action = parts[1].replace(/_/g, ' ');
-      const status = parts[2];
-      return `${action.charAt(0).toUpperCase() + action.slice(1)} ${status.charAt(0).toUpperCase() + status.slice(1)}`;
-    }
-    return type;
-  }
-
-  function getEnabledTypes(enabledTypesJson: string): string[] {
-    try {
-      return JSON.parse(enabledTypesJson);
-    } catch {
-      return [];
-    }
-  }
 </script>
 
 <PageTitle parts={['Notifications', 'Settings']} />

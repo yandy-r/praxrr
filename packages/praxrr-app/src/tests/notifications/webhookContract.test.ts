@@ -93,7 +93,7 @@ Deno.test('webhook contract: payload without context uses nulls and still matche
 });
 
 Deno.test('webhook contract: every severity value produced is in the schema enum', () => {
-  for (const type of ['sync.failed', 'sync.partial', 'drift.detected', 'upgrade.success', 'pcd.linked']) {
+  for (const type of ['sync.failed', 'sync.partial', 'drift.detected', 'upgrade.success', 'canary.promoted']) {
     const payload = buildWebhookPayload({ type });
     assert(schema.properties.severity.enum?.includes(payload.severity), `${type} → ${payload.severity}`);
   }
