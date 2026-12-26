@@ -18,6 +18,7 @@
     type ApiTokenStatus,
     type ApiTokenSummary,
   } from '#shared/auth/apiTokenScopes.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let tokens: ApiTokenSummary[];
   export let hasLegacyToken: boolean;
@@ -58,11 +59,6 @@
     { key: 'expiresAt', header: 'Expires', headerIcon: Clock, hideOnMobile: true },
     { key: 'status', header: 'Status' },
   ];
-
-  function formatDate(value: string | null): string {
-    if (!value) return 'Never';
-    return parseUTC(value)?.toLocaleString() ?? 'Unknown';
-  }
 
   async function copySecret(secret: string) {
     try {
@@ -245,11 +241,17 @@
               {/each}
             </span>
           {:else if column.key === 'createdAt'}
-            <span class="text-xs text-neutral-500 dark:text-neutral-400">{formatDate(row.createdAt)}</span>
+            <span class="text-xs text-neutral-500 dark:text-neutral-400">
+              {formatDateTime(parseUTC(row.createdAt), row.createdAt ? 'Unknown' : 'Never')}
+            </span>
           {:else if column.key === 'lastUsedAt'}
-            <span class="text-xs text-neutral-500 dark:text-neutral-400">{formatDate(row.lastUsedAt)}</span>
+            <span class="text-xs text-neutral-500 dark:text-neutral-400">
+              {formatDateTime(parseUTC(row.lastUsedAt), row.lastUsedAt ? 'Unknown' : 'Never')}
+            </span>
           {:else if column.key === 'expiresAt'}
-            <span class="text-xs text-neutral-500 dark:text-neutral-400">{formatDate(row.expiresAt)}</span>
+            <span class="text-xs text-neutral-500 dark:text-neutral-400">
+              {formatDateTime(parseUTC(row.expiresAt), row.expiresAt ? 'Unknown' : 'Never')}
+            </span>
           {:else if column.key === 'status'}
             <Badge variant={statusVariants[row.status]}>{statusLabels[row.status]}</Badge>
           {/if}

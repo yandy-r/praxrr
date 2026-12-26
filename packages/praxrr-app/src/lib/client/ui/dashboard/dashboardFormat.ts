@@ -17,12 +17,6 @@ export function formatRelativeTime(iso: string | null | undefined, now: number =
   return new Date(iso).toLocaleDateString();
 }
 
-export function formatAbsoluteTime(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const parsed = new Date(iso);
-  return Number.isNaN(parsed.getTime()) ? '' : parsed.toLocaleString();
-}
-
 type AttentionTone = 'warning' | 'danger' | 'info';
 
 export interface AttentionItem {

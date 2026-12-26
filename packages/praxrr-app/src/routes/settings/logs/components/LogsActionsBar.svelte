@@ -6,6 +6,7 @@
   import Dropdown from '#ui/dropdown/Dropdown.svelte';
   import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
   import { type SearchStore } from '#stores/search.ts';
+  import { formatBytes, formatDateTime } from '#lib/client/utils/format.ts';
 
   interface LogFile {
     filename: string;
@@ -32,6 +33,13 @@
 
   const logLevels = ['ALL', 'DEBUG', 'INFO', 'WARN', 'ERROR'] as const;
 
+  const FILE_DATE: Intl.DateTimeFormatOptions = {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  };
+
   const levelColors: Record<string, string> = {
     ALL: 'text-neutral-600 dark:text-neutral-400',
     DEBUG: 'text-cyan-600 dark:text-cyan-400',
@@ -39,22 +47,6 @@
     WARN: 'text-yellow-600 dark:text-yellow-400',
     ERROR: 'text-red-600 dark:text-red-400',
   };
-
-  function formatFileSize(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  }
-
-  function formatDate(date: Date): string {
-    const d = new Date(date);
-    return d.toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }
 </script>
 
 <ActionsBar className="justify-end">
@@ -82,11 +74,11 @@
                   {file.filename}
                 </span>
                 <span class="text-xs text-neutral-500 dark:text-neutral-400">
-                  {formatDate(file.modified)}
+                  {formatDateTime(file.modified, '-', FILE_DATE)}
                 </span>
               </div>
               <span class="text-xs text-neutral-400 dark:text-neutral-500">
-                {formatFileSize(file.size)}
+                {formatBytes(file.size, 'MB')}
               </span>
             </button>
           {:else}

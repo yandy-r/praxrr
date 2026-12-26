@@ -2,7 +2,8 @@
   import Badge from '#ui/badge/Badge.svelte';
   import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '#ui/sync-history/syncHistoryStatus.ts';
   import type { CanaryRolloutDetail } from '#sync/canary/types.ts';
-  import { ROLLOUT_STATUS_LABEL, ROLLOUT_STATUS_VARIANT, formatWhen } from '../canaryDetail.ts';
+  import { ROLLOUT_STATUS_LABEL, ROLLOUT_STATUS_VARIANT } from '../canaryDetail.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let rollout: CanaryRolloutDetail;
   export let remainingCount: number;
@@ -26,11 +27,11 @@
 <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-4">
   <div>
     <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Started</dt>
-    <dd class="text-neutral-900 dark:text-neutral-100">{formatWhen(rollout.startedAt)}</dd>
+    <dd class="text-neutral-900 dark:text-neutral-100">{formatDateTime(rollout.startedAt, '—')}</dd>
   </div>
   <div>
     <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Finished</dt>
-    <dd class="text-neutral-900 dark:text-neutral-100">{formatWhen(rollout.finishedAt)}</dd>
+    <dd class="text-neutral-900 dark:text-neutral-100">{formatDateTime(rollout.finishedAt, '—')}</dd>
   </div>
   <div>
     <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Batch size</dt>

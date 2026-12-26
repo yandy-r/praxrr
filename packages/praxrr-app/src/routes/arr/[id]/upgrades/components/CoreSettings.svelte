@@ -1,9 +1,11 @@
 <script lang="ts">
   import { clock } from '#stores/clock.ts';
   import { filterModes, type FilterMode } from '#shared/upgrades/filters.ts';
-  import { parseUTC } from '#shared/utils/dates.ts';
+  import { parseUTC, toUTC } from '#shared/utils/dates.ts';
+  import { formatRunDate } from '#lib/client/utils/runHistory.ts';
   import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
   import Toggle from '#ui/toggle/Toggle.svelte';
+  import { formatTimeRemaining } from '#lib/client/utils/format.ts';
 
   export let enabled: boolean = true;
   export let dryRun: boolean = false;
@@ -35,46 +37,6 @@
   $: scheduleMs = scheduleMinutes * 60 * 1000;
   $: nextRunTime = lastRunTime ? lastRunTime + scheduleMs : null;
   $: timeUntilNext = nextRunTime ? nextRunTime - $clock : null;
-
-  function formatTimeRemaining(ms: number): string {
-    if (ms <= 0) return 'now';
-    const seconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(seconds / 60);
-    const hours = Math.floor(minutes / 60);
-    if (hours > 0) {
-      const remainingMinutes = minutes % 60;
-      return `${hours}h ${remainingMinutes}m`;
-    }
-    if (minutes > 0) {
-      return `${minutes}m`;
-    }
-    return `${seconds}s`;
-  }
-
-  function formatLastRun(isoString: string): string {
-    const date = parseUTC(isoString);
-    if (!date) return '-';
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    let dateStr: string;
-    if (date.toDateString() === today.toDateString()) {
-      dateStr = 'Today';
-    } else if (date.toDateString() === yesterday.toDateString()) {
-      dateStr = 'Yesterday';
-    } else {
-      dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }
-
-    const timeStr = date.toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
-
-    return `${dateStr}, ${timeStr}`;
-  }
 </script>
 
 <div class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
@@ -158,7 +120,7 @@
         Last Run: <span
           class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
         >
-          {formatLastRun(lastRunAt)}
+          {formatRunDate(toUTC(lastRunAt) ?? lastRunAt)}
         </span>
       </span>
     </div>

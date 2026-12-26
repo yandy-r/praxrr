@@ -8,6 +8,7 @@
   import { createEventDispatcher } from 'svelte';
   import DatabaseAvatar from '../components/DatabaseAvatar.svelte';
   import type { UnifiedDatabaseItem } from '../types';
+  import { SHORT_DATE_TIME, formatDateTime } from '#lib/client/utils/format.ts';
 
   export let items: UnifiedDatabaseItem[];
 
@@ -21,17 +22,6 @@
     if (minutes === 60) return 'Hourly';
     if (minutes < 1440) return `Every ${minutes / 60}h`;
     return `Every ${minutes / 1440}d`;
-  }
-
-  function formatLastSynced(date: string | null): string {
-    const d = parseUTC(date);
-    if (!d) return 'Never';
-    return d.toLocaleString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
   }
 
   function getRowHref(item: UnifiedDatabaseItem): string {
@@ -100,7 +90,7 @@
     {:else if column.key === 'syncStrategy'}
       <Badge variant="neutral" mono>{formatSyncStrategy(row.syncStrategy)}</Badge>
     {:else if column.key === 'lastSyncedAt'}
-      <Badge variant="neutral" mono>{formatLastSynced(row.lastSyncedAt)}</Badge>
+      <Badge variant="neutral" mono>{formatDateTime(parseUTC(row.lastSyncedAt), 'Never', SHORT_DATE_TIME)}</Badge>
     {/if}
   </svelte:fragment>
 

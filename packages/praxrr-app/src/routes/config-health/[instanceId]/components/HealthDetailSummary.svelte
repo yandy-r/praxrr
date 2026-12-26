@@ -6,7 +6,8 @@
   import NarrationBlock from '#lib/client/ui/narration/NarrationBlock.svelte';
   import { HEALTH_BAND_LABEL, HEALTH_BAND_TEXT_CLASS, bandVariant } from '#ui/health/healthStatus.ts';
   import type { ConfigHealthDetailResponse } from '#server/health/responses.ts';
-  import { formatContribution, formatScore, formatWhen } from '../detailHelpers.ts';
+  import { formatContribution, formatScore } from '../detailHelpers.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let detail: ConfigHealthDetailResponse;
   export let verbose: boolean;
@@ -20,7 +21,7 @@
     </span>
   </span>
   <span>Engine v{detail.engineVersion}</span>
-  <span>Scored {formatWhen(detail.generatedAt)}</span>
+  <span>Scored {formatDateTime(detail.generatedAt, 'Never')}</span>
 </div>
 
 <!-- Overall criteria contributions -->

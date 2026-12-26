@@ -11,6 +11,7 @@
   import type { PcdSnapshotFullDetail, SnapshotTrigger, SnapshotType } from '#pcd/snapshots/types.ts';
   import type { RollbackPreview, RollbackResult } from '#pcd/snapshots/rollback/types.ts';
   import type { PageData } from './$types';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -39,12 +40,6 @@
   $: hasChanges =
     preview !== null && preview.summary.totalCreates + preview.summary.totalUpdates + preview.summary.totalDeletes > 0;
   $: canRestore = preview !== null && preview.reconstructable && hasChanges && !restoring;
-
-  function formatWhen(iso: string | null): string {
-    if (!iso) return '—';
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleString();
-  }
 
   async function loadAll() {
     if (data.databaseId === null || data.snapshotId === null) return;
@@ -216,7 +211,7 @@
     <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-4">
       <div>
         <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Captured</dt>
-        <dd class="text-neutral-900 dark:text-neutral-100">{formatWhen(detail.createdAt)}</dd>
+        <dd class="text-neutral-900 dark:text-neutral-100">{formatDateTime(detail.createdAt, '—')}</dd>
       </div>
       <div>
         <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Trigger</dt>

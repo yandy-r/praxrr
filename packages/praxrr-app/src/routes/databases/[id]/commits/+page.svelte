@@ -8,6 +8,7 @@
   import { parseUTC } from '#shared/utils/dates.ts';
   import FetchErrorNotice from '../FetchErrorNotice.svelte';
   import type { GitFetchFailure } from '#utils/git/errors.ts';
+  import { formatRelativeDate } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -46,29 +47,6 @@
   function getDateSortValue(dateStr: string): number {
     const parsed = parseDate(dateStr);
     return parsed ? parsed.getTime() : Number.NEGATIVE_INFINITY;
-  }
-
-  function formatDate(dateStr: string): string {
-    const date = parseDate(dateStr);
-    if (!date) return '-';
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffMs < 0) return date.toLocaleDateString();
-    if (diffDays === 0) {
-      const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-      if (diffHours === 0) {
-        const diffMins = Math.floor(diffMs / (1000 * 60));
-        return `${diffMins}m ago`;
-      }
-      return `${diffHours}h ago`;
-    }
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 7) return `${diffDays}d ago`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
-
-    return date.toLocaleDateString();
   }
 
   function getCommitUrl(hash: string): string {
@@ -187,7 +165,7 @@
           </span>
         {:else if column.key === 'date'}
           <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-            {formatDate(row.date)}
+            {formatRelativeDate(parseUTC(row.date), '-', { weeks: true })}
           </span>
         {/if}
       </svelte:fragment>

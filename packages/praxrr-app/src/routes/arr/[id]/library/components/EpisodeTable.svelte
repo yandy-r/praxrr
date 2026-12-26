@@ -6,6 +6,7 @@
   import Badge from '#ui/badge/Badge.svelte';
   import type { Column } from '#ui/table/types.ts';
   import type { SonarrEpisodeItem } from '#utils/arr/types.ts';
+  import { formatMediaSize } from '#lib/client/utils/format.ts';
 
   export let episodes: SonarrEpisodeItem[];
 
@@ -14,14 +15,6 @@
     if (progress >= 0.75) return 'bg-yellow-500 dark:bg-yellow-400';
     if (progress >= 0.5) return 'bg-orange-500 dark:bg-orange-400';
     return 'bg-red-500 dark:bg-red-400';
-  }
-
-  function formatSize(bytes: number | undefined): string {
-    if (!bytes) return '-';
-    const gb = bytes / (1024 * 1024 * 1024);
-    if (gb >= 1) return `${gb.toFixed(1)} GB`;
-    const mb = bytes / (1024 * 1024);
-    return `${mb.toFixed(0)} MB`;
   }
 
   const columns: Column<SonarrEpisodeItem>[] = [
@@ -69,7 +62,7 @@
       <div>
         <span class="text-neutral-900 dark:text-neutral-100">{row.title}</span>
         {#if row.size}
-          <span class="ml-2 text-xs text-neutral-400">{formatSize(row.size)}</span>
+          <span class="ml-2 text-xs text-neutral-400">{formatMediaSize(row.size || null, '-')}</span>
         {/if}
       </div>
     {:else if column.key === 'qualityName'}

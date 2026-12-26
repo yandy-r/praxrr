@@ -25,12 +25,6 @@ export const ROLLOUT_STATUS_VARIANT: Record<CanaryRolloutStatus, BadgeVariant> =
   failed: 'danger',
 };
 
-export function formatWhen(iso: string | null): string {
-  if (!iso) return '—';
-  const parsed = new Date(iso);
-  return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleString();
-}
-
 // camelCase section key → "Title Case" (e.g. qualityProfiles → "Quality Profiles").
 export function formatSection(section: string): string {
   const spaced = section.replace(/([a-z0-9])([A-Z])/g, '$1 $2');

@@ -6,6 +6,7 @@
   import type { Column } from '#ui/table/types.ts';
   import type { TrashGuideQualitySizeEntry } from '#lib/server/trashguide/types.ts';
   import { page } from '#stores/page.ts';
+  import { MEDIUM_DATE_TIME, formatDateTime } from '#lib/client/utils/format.ts';
 
   $: source = $page.data.source;
   $: entity = $page.data.entity;
@@ -49,16 +50,6 @@
       cell: (row: TrashGuideQualitySizeEntry) => formatSize(row.max),
     },
   ] satisfies Column<TrashGuideQualitySizeEntry>[];
-
-  function formatDate(date: string): string {
-    return new Date(date).toLocaleString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-  }
 </script>
 
 <svelte:head>
@@ -73,7 +64,7 @@
       <DetailField label="Name" value={entity.name} />
       <DetailField label="Profile Type" value={entity.profile_type} />
       <DetailField label="File Path" value={entity.file_path} mono />
-      <DetailField label="Fetched At" value={formatDate(fetchedAt)} />
+      <DetailField label="Fetched At" value={formatDateTime(fetchedAt, '-', MEDIUM_DATE_TIME)} />
     </DetailCard>
 
     <div>

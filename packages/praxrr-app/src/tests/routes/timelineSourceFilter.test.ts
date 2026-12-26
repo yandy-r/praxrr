@@ -35,7 +35,7 @@ Deno.test('timeline page short-circuits load and export when no source is select
   assert(guardAt < loadBody.indexOf('fetch('), 'the empty-selection guard must run before fetching');
   assertMatch(loadBody, /result = emptyTimelineResponse\(PAGE_SIZE\);/);
 
-  const exportBody = source.slice(source.indexOf('function exportHref'), source.indexOf('function formatWhen'));
+  const exportBody = source.slice(source.indexOf('function exportHref'), source.indexOf('onMount(load)'));
   assertMatch(exportBody, /if \(sourceParam\(sourceFilters\) === ''\) return undefined;/);
   assertMatch(source, /text="Export JSON" variant="secondary" disabled=\{noSourceSelected\}/);
   assertMatch(source, /text="Export CSV" variant="secondary" disabled=\{noSourceSelected\}/);

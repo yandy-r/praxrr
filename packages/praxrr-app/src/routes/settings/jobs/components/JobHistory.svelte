@@ -6,6 +6,7 @@
   import { CheckCircle, XCircle, Clock, MinusCircle, AlertTriangle } from 'lucide-svelte';
   import { parseUTC } from '#shared/utils/dates.ts';
   import type { SafeJobEvidence } from '#shared/jobs/evidence.ts';
+  import { formatDuration, formatTimeAgo } from '#lib/client/utils/format.ts';
 
   type JobRun = {
     id: number;
@@ -41,12 +42,6 @@
     { key: 'summary', header: 'Summary' },
   ];
 
-  function formatDuration(ms: number): string {
-    if (ms < 1000) return `${ms}ms`;
-    if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
-    return `${(ms / 60000).toFixed(1)}m`;
-  }
-
   // Format job name: arr.sync -> Arr Sync
   function formatJobName(name: string): string {
     return name
@@ -54,25 +49,6 @@
       .split('_')
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
-  }
-
-  // Get relative time (e.g., "5m ago", "2h ago")
-  function getRelativeTime(dateStr: string): string {
-    const date = parseUTC(dateStr);
-    if (!date) return '-';
-
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-
-    const seconds = Math.floor(diff / 1000);
-    const minutes = Math.floor(seconds / 60);
-    const hours = Math.floor(minutes / 60);
-    const days = Math.floor(hours / 24);
-
-    if (days > 0) return `${days}d ago`;
-    if (hours > 0) return `${hours}h ago`;
-    if (minutes > 0) return `${minutes}m ago`;
-    return `${seconds}s ago`;
   }
 
   // Collapsed-row one-line preview. For evidence rows this is the validated failure message
@@ -127,9 +103,9 @@
           <Badge variant="danger" icon={XCircle}>Failed</Badge>
         {/if}
       {:else if column.key === 'startedAt'}
-        <Badge variant="neutral" mono>{getRelativeTime(row.startedAt)}</Badge>
+        <Badge variant="neutral" mono>{formatTimeAgo(parseUTC(row.startedAt), '-')}</Badge>
       {:else if column.key === 'durationMs'}
-        <Badge variant="neutral" mono>{formatDuration(row.durationMs)}</Badge>
+        <Badge variant="neutral" mono>{formatDuration(row.durationMs, '-')}</Badge>
       {:else if column.key === 'summary'}
         <span
           class="line-clamp-1 font-mono text-xs {row.status === 'failure'

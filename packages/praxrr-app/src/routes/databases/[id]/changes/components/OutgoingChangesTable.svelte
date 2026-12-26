@@ -7,7 +7,9 @@
   import IconCheckbox from '#ui/form/IconCheckbox.svelte';
   import type { Column } from '#ui/table/types.ts';
   import type { DraftEntityChange } from './types';
-  import { formatOperation, getOperationClass, formatEntity, formatDate } from './changesHelpers';
+  import { parseUTC } from '#shared/utils/dates.ts';
+  import { formatOperation, getOperationClass, formatEntity } from './changesHelpers';
+  import { formatRelativeDate } from '#lib/client/utils/format.ts';
 
   export let draftChanges: DraftEntityChange[];
   export let selected: Set<string>;
@@ -80,7 +82,7 @@
       </div>
     {:else if column.key === 'updatedAt'}
       <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-        {formatDate(row.updatedAt)}
+        {formatRelativeDate(parseUTC(row.updatedAt), '-')}
       </span>
     {/if}
   </svelte:fragment>

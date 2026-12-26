@@ -13,6 +13,7 @@
   import type { PcdSnapshotDetail, SnapshotTrigger, SnapshotType } from '#pcd/snapshots/types.ts';
   import type { PageData } from './$types';
   import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -36,11 +37,6 @@
   const ACCENT_BADGE = 'bg-accent-100 text-accent-800 dark:bg-accent-900 dark:text-accent-200';
   const INFO_BADGE = 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
 
-  function formatWhen(iso: string): string {
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? iso : parsed.toLocaleString();
-  }
-
   function typeBadgeHtml(type: SnapshotType): string {
     const cls = type === 'manual' ? ACCENT_BADGE : NEUTRAL_BADGE;
     return `<span class="${BADGE_BASE} ${cls}">${escapeHtml(TYPE_LABEL[type] ?? type)}</span>`;
@@ -57,7 +53,7 @@
       header: 'Created',
       width: '190px',
       cell: (row) => ({
-        html: `<span class="font-mono text-xs text-neutral-600 dark:text-neutral-400">${escapeHtml(formatWhen(row.createdAt))}</span>`,
+        html: `<span class="font-mono text-xs text-neutral-600 dark:text-neutral-400">${escapeHtml(formatDateTime(row.createdAt, row.createdAt))}</span>`,
       }),
     },
     {
@@ -294,7 +290,9 @@
     </p>
     {#if deleteTarget}
       <p class="text-neutral-500 dark:text-neutral-500">
-        Captured {formatWhen(deleteTarget.createdAt)} · {TRIGGER_LABEL[deleteTarget.trigger] ?? deleteTarget.trigger}
+        Captured {formatDateTime(deleteTarget.createdAt, deleteTarget.createdAt)} · {TRIGGER_LABEL[
+          deleteTarget.trigger
+        ] ?? deleteTarget.trigger}
       </p>
     {/if}
   </div>

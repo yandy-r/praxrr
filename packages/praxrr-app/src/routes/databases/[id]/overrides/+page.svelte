@@ -18,8 +18,10 @@
   import { ENTITY_TYPE_LABELS, entityKey, type EntityRef, type RevertTarget } from '#ui/overrides/overrideTarget.ts';
   import { revertedMessage, revertOverrides } from '#lib/client/overrides/api.ts';
   import RevertOverridesModal from '#ui/overrides/RevertOverridesModal.svelte';
-  import { KIND_META, arrVariant, formatWhen, lastChange, type OverrideEntity } from './overridesDisplay.ts';
+  import { parseUTC } from '#shared/utils/dates.ts';
+  import { KIND_META, arrVariant, lastChange, type OverrideEntity } from './overridesDisplay.ts';
   import UndoLastChangeModal from './components/UndoLastChangeModal.svelte';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   type ErrorResponse = components['schemas']['PcdOverrideErrorResponse'];
 
@@ -230,7 +232,7 @@
       Undo last change will revert the most recent local change{#if undoEntityNames}
         affecting {undoEntityNames}{/if}
       ({data.lastAction.opIds.length} operation{data.lastAction.opIds.length === 1 ? '' : 's'},{' '}
-      {formatWhen(data.lastAction.createdAt)}).
+      {formatDateTime(parseUTC(data.lastAction.createdAt), data.lastAction.createdAt)}).
     </p>
   {:else}
     <p class="text-xs text-neutral-500 dark:text-neutral-400">There is no local change to undo.</p>
@@ -286,7 +288,7 @@
           <span class="font-mono text-xs text-neutral-600 dark:text-neutral-400">{row.ops.length}</span>
         {:else if column.key === 'lastChange'}
           <span class="font-mono text-xs text-neutral-600 dark:text-neutral-400">
-            {lastChange(row) ? formatWhen(lastChange(row)) : '—'}
+            {formatDateTime(parseUTC(lastChange(row)), lastChange(row) || '—')}
           </span>
         {/if}
       </svelte:fragment>
@@ -405,7 +407,7 @@
                       <p class="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">{op.summary}</p>
                     {/if}
                     <p class="mt-0.5 font-mono text-xs text-neutral-500 dark:text-neutral-400">
-                      {formatWhen(op.createdAt)}{#if op.changedFields.length > 0}
+                      {formatDateTime(parseUTC(op.createdAt), op.createdAt)}{#if op.changedFields.length > 0}
                         · {op.changedFields.join(', ')}{/if}
                     </p>
                   </div>

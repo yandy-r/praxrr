@@ -6,7 +6,8 @@
   import { HEALTH_BAND_LABEL, HEALTH_BAND_TEXT_CLASS, bandVariant } from '#ui/health/healthStatus.ts';
   import { SYNC_HISTORY_STATUS_LABEL, syncHistoryStatusVariant } from '#ui/sync-history/syncHistoryStatus.ts';
   import type { DashboardInstanceCard, DashboardSource } from '#shared/dashboard/types.ts';
-  import { formatAbsoluteTime, formatRelativeTime } from './dashboardFormat.ts';
+  import { formatRelativeTime } from './dashboardFormat.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let instance: DashboardInstanceCard;
   /** Sources that failed to load; their rows show "Unavailable" instead of an empty value. */
@@ -83,7 +84,7 @@
           <time
             class="text-xs text-neutral-500 dark:text-neutral-400"
             datetime={lastSyncTime ?? undefined}
-            title={formatAbsoluteTime(lastSyncTime)}
+            title={formatDateTime(lastSyncTime, '')}
           >
             {formatRelativeTime(lastSyncTime)}
           </time>

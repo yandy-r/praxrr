@@ -3,23 +3,10 @@
   import Badge from '#ui/badge/Badge.svelte';
   import type { SonarrLibraryItem } from '#utils/arr/types.ts';
   import type { Column } from '#ui/table/types.ts';
+  import { formatMediaSize, formatShortDate } from '#lib/client/utils/format.ts';
 
   export let row: SonarrLibraryItem;
   export let column: Column<SonarrLibraryItem>;
-
-  function formatSize(bytes: number): string {
-    if (!bytes) return '-';
-    const gb = bytes / (1024 * 1024 * 1024);
-    if (gb >= 1) return `${gb.toFixed(1)} GB`;
-    const mb = bytes / (1024 * 1024);
-    return `${mb.toFixed(0)} MB`;
-  }
-
-  function formatDate(isoString?: string): string {
-    if (!isoString) return '-';
-    const date = new Date(isoString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
-  }
 </script>
 
 {#if column.key === 'title'}
@@ -47,7 +34,7 @@
     {row.episodeFileCount}/{row.episodeCount}
   </Badge>
 {:else if column.key === 'sizeOnDisk'}
-  <Badge variant="neutral" mono>{formatSize(row.sizeOnDisk)}</Badge>
+  <Badge variant="neutral" mono>{formatMediaSize(row.sizeOnDisk || null, '-')}</Badge>
 {:else if column.key === 'dateAdded'}
-  <Badge variant="neutral" mono>{formatDate(row.dateAdded)}</Badge>
+  <Badge variant="neutral" mono>{formatShortDate(row.dateAdded, '-')}</Badge>
 {/if}

@@ -4,6 +4,7 @@
   import Button from '#ui/button/Button.svelte';
   import { alertStore } from '#alerts/store.ts';
   import { page } from '#stores/page.ts';
+  import { MEDIUM_DATE_TIME, formatDateTime } from '#lib/client/utils/format.ts';
 
   // Minimal client-safe mirror of the server `TrashGuideSyncStatusView` / evidence contract.
   interface RunCounts {
@@ -151,17 +152,6 @@
     if (minutes < 1440) return `Every ${minutes / 60} hours`;
     return `Every ${minutes / 1440} days`;
   }
-
-  function formatDate(date: string | null): string {
-    if (!date) return 'Never';
-    return new Date(date).toLocaleString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-  }
 </script>
 
 <svelte:head>
@@ -240,7 +230,7 @@
               <p class="mt-1 text-red-600 dark:text-red-400">{terminalEvidence.failure.recoveryAction}</p>
               {#if terminalEvidence.retry.rescheduleAt}
                 <p class="mt-1 text-xs text-red-500 dark:text-red-400">
-                  Automatic retry: {formatDate(terminalEvidence.retry.rescheduleAt)}
+                  Automatic retry: {formatDateTime(terminalEvidence.retry.rescheduleAt, 'Never', MEDIUM_DATE_TIME)}
                 </p>
               {/if}
               {#if terminalEvidence.retry.retryable}
@@ -330,7 +320,7 @@
         <div class="flex items-center justify-between px-4 py-3">
           <span class="text-sm text-neutral-500 dark:text-neutral-400">Last Synced</span>
           <span class="text-sm text-neutral-900 dark:text-neutral-50">
-            {formatDate(source.lastSyncedAt)}
+            {formatDateTime(source.lastSyncedAt, 'Never', MEDIUM_DATE_TIME)}
           </span>
         </div>
         {#if source.lastCommitHash}

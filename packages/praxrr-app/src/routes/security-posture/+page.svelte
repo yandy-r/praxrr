@@ -21,17 +21,13 @@
   import { CHECK_CATALOG } from '#shared/security/index.ts';
   import type { components } from '#api/v1.d.ts';
   import type { SecurityPostureSummaryResponse } from '#lib/server/security/responses.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   type DnsAddressClassCounts = components['schemas']['SecurityDnsAddressClassCounts'];
 
   type ErrorResponse = { error: string };
 
   const DESCRIPTIONS = new Map(CHECK_CATALOG.map((meta) => [meta.id, meta.description]));
-
-  function formatWhen(iso: string): string {
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleString();
-  }
 
   function formatScore(score: number | null): string {
     return score === null ? '—' : String(score);
@@ -87,7 +83,7 @@
     : loadError
       ? 'Security posture refresh failed.'
       : summary
-        ? `Security posture updated at ${formatWhen(summary.generatedAt)}.`
+        ? `Security posture updated at ${formatDateTime(summary.generatedAt, '—')}.`
         : '';
 
   onMount(() => {
@@ -180,7 +176,7 @@
         </div>
         <div class="text-right text-xs text-neutral-500 dark:text-neutral-400">
           <p>Engine v{summary.engineVersion}</p>
-          <p>Checked {formatWhen(summary.generatedAt)}</p>
+          <p>Checked {formatDateTime(summary.generatedAt, '—')}</p>
         </div>
       </div>
       {#if summary.bandCappedBy}
@@ -318,7 +314,7 @@
                           <p class="mt-1 text-neutral-600 dark:text-neutral-400">
                             {DNS_SOURCE_LABEL[row.dns.source]}
                             {#if row.dns.observedAt}
-                              · observed {formatWhen(row.dns.observedAt)}
+                              · observed {formatDateTime(row.dns.observedAt, '—')}
                             {/if}
                           </p>
                           {#if row.dns.outcome !== 'not-applicable'}

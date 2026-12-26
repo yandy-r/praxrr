@@ -6,7 +6,8 @@
   import { CANARY_ROLLOUT_STATUS_LABEL, canaryRolloutStatusVariant } from '#ui/canary/canaryStatus.ts';
   import { SHIELD_BAND_LABEL, SHIELD_BAND_TEXT_CLASS, bandVariant } from '#ui/security/shieldStatus.ts';
   import type { HomeDashboardData } from '#shared/dashboard/types.ts';
-  import { formatAbsoluteTime, formatRelativeTime, isDegraded } from './dashboardFormat.ts';
+  import { formatRelativeTime, isDegraded } from './dashboardFormat.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: HomeDashboardData;
 
@@ -44,7 +45,7 @@
                 <time
                   class="text-xs text-neutral-500 dark:text-neutral-400"
                   datetime={sync.startedAt}
-                  title={formatAbsoluteTime(sync.startedAt)}
+                  title={formatDateTime(sync.startedAt, '')}
                 >
                   {formatRelativeTime(sync.finishedAt ?? sync.startedAt)}
                 </time>

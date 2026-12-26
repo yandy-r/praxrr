@@ -5,6 +5,7 @@
   import Badge from '#ui/badge/Badge.svelte';
   import type { RadarrLibraryItem } from '#utils/arr/types.ts';
   import type { Column } from '#ui/table/types.ts';
+  import { formatShortDate } from '#lib/client/utils/format.ts';
 
   export let row: RadarrLibraryItem;
   export let column: Column<RadarrLibraryItem>;
@@ -15,12 +16,6 @@
     if (progress >= 0.75) return 'bg-yellow-500 dark:bg-yellow-400';
     if (progress >= 0.5) return 'bg-orange-500 dark:bg-orange-400';
     return 'bg-red-500 dark:bg-red-400';
-  }
-
-  function formatDate(isoString?: string): string {
-    if (!isoString) return '-';
-    const date = new Date(isoString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
   }
 </script>
 
@@ -73,7 +68,7 @@
   {:else if column.key === 'popularity'}
     <Badge variant="neutral" mono>{row.popularity?.toFixed(1) ?? '-'}</Badge>
   {:else if column.key === 'dateAdded'}
-    <Badge variant="neutral" mono>{formatDate(row.dateAdded)}</Badge>
+    <Badge variant="neutral" mono>{formatShortDate(row.dateAdded, '-')}</Badge>
   {/if}
 {:else}
   <!-- Expanded content -->

@@ -3,7 +3,8 @@
   import { Check, Clock, X } from 'lucide-svelte';
   import Button from '#ui/button/Button.svelte';
   import type { DriftDetailResponse } from '#sync/drift/responses.ts';
-  import { SNOOZE_PRESETS, formatWhen } from '../driftDetailPage.ts';
+  import { SNOOZE_PRESETS } from '../driftDetailPage.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let suppression: DriftDetailResponse['suppression'];
   export let savingSuppression: boolean;
@@ -21,9 +22,10 @@
     <h2 id="drift-suppression-heading" class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Alerts</h2>
     <p class="text-xs text-neutral-500 dark:text-neutral-400">
       {#if suppression.state === 'snoozed'}
-        Snoozed until {formatWhen(suppression.snoozedUntil)} — no drift notifications or health penalty until then.
+        Snoozed until {formatDateTime(suppression.snoozedUntil, 'Never')} — no drift notifications or health penalty until
+        then.
       {:else if suppression.state === 'acknowledged'}
-        Acknowledged {formatWhen(suppression.acknowledgedAt)} — muted until this drift changes.
+        Acknowledged {formatDateTime(suppression.acknowledgedAt, 'Never')} — muted until this drift changes.
       {:else if suppression.state === 'partially_acknowledged'}
         {suppression.acknowledgedEntityKeys.length} acknowledged · {suppression.effectiveDrifted +
           suppression.effectiveMissing} still alerting.
