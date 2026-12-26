@@ -4,7 +4,7 @@ import type { components } from '#api/v1.d.ts';
 import { ConfigHealthTrendQueryError, parseConfigHealthTrendFilters } from '#lib/server/health/trendFilters.ts';
 import { ConfigHealthTrendServiceError, readConfigHealthTrend } from '#lib/server/health/trends.ts';
 import { toTrendsResponse } from '#lib/server/health/responses.ts';
-import { parseConfigHealthInstanceId } from '#lib/server/health/pathParams.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import { logger } from '#logger/logger.ts';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
@@ -12,10 +12,11 @@ type TrendsResponse = components['schemas']['ConfigHealthTrendsResponse'];
 
 /** GET one canonical, bounded Config Health historical selection. */
 export const GET: RequestHandler = async ({ params, url }) => {
-  const instanceId = parseConfigHealthInstanceId(params.instanceId);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(params.instanceId, 'instance id');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instance id' } satisfies ErrorResponse, { status: 400 });
   }
+  const instanceId = instanceIdResult.value;
 
   try {
     const filters = parseConfigHealthTrendFilters(url);

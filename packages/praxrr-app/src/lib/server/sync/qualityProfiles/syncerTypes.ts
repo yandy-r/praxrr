@@ -11,6 +11,7 @@ import type { SyncPreviewPreparedExecutionContext } from '../preview/types.ts';
 import type { PcdCustomFormat } from '../customFormats/transformer.ts';
 import type { PcdQualityProfile } from './transformer.ts';
 import type { ArrCustomFormat, ArrLanguage, ArrQualityProfilePayload } from '#arr/types.ts';
+import { toPositiveInteger } from '#http/params.ts';
 
 // Internal types for sync data
 export interface ProfileSyncData {
@@ -166,22 +167,14 @@ export function mergePreviewFormatIdMap(
   return merged;
 }
 
-function parsePositiveInteger(rawValue: unknown): number | null {
-  if (typeof rawValue !== 'number') {
-    return null;
-  }
-
-  return Number.isInteger(rawValue) ? rawValue : null;
-}
-
 function parseQualityProfileSelection(rawValue: unknown): ProfileSelection | null {
   if (!rawValue || typeof rawValue !== 'object' || Array.isArray(rawValue)) {
     return null;
   }
 
   const value = rawValue as Record<string, unknown>;
-  const databaseId = parsePositiveInteger(value.databaseId);
-  if (databaseId === null || databaseId <= 0) {
+  const databaseId = toPositiveInteger(value.databaseId);
+  if (databaseId === null) {
     return null;
   }
 

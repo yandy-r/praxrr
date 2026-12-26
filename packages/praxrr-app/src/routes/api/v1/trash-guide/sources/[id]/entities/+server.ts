@@ -11,7 +11,8 @@ import {
   isTrashGuideSupportedArrType,
   type TrashGuideEntityType,
 } from '#lib/server/trashguide/types.ts';
-import { logTrashGuideRouteError, mapReadErrorStatus, parseSourceId, toErrorBody } from '../../_helpers.ts';
+import { logTrashGuideRouteError, mapReadErrorStatus, toErrorBody } from '../../_helpers.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
@@ -28,7 +29,7 @@ const MAX_LIMIT = 200;
  * @throws {never} Validation failures are returned as JSON error responses.
  */
 export const GET: RequestHandler = async ({ params, url }) => {
-  const sourceIdResult = parseSourceId(params.id);
+  const sourceIdResult = parsePositiveInteger(params.id, 'source id');
   if ('error' in sourceIdResult) {
     return json({ error: sourceIdResult.error }, { status: 400 });
   }

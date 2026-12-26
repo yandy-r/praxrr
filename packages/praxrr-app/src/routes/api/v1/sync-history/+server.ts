@@ -6,7 +6,7 @@ import { parseDateBound } from '#sync/syncHistory/filters.ts';
 import type { SyncOperationStatus, SyncTrigger } from '#sync/syncHistory/types.ts';
 import { isSyncPreviewArrType, type SyncPreviewArrType, type SyncPreviewSection } from '#sync/preview/types.ts';
 import { logger } from '#logger/logger.ts';
-import { parsePositiveInt } from '#http/params.ts';
+import { parsePositiveInt, parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
 
@@ -33,26 +33,18 @@ interface ListQuery {
   pageSize: number;
 }
 
-/**
- * Parse an `arrInstanceId` filter: integer > 0, or throw on any non-numeric /
- * non-positive value.
- */
+/** Parse the optional `instanceId` filter: undefined when absent, throws when invalid. */
 function parseInstanceId(raw: string | null): number | undefined {
   if (raw === null) {
     return undefined;
   }
 
-  const trimmed = raw.trim();
-  if (!/^[0-9]+$/.test(trimmed)) {
+  const result = parsePositiveInteger(raw, 'instanceId');
+  if ('error' in result) {
     throw new Error('Invalid instanceId');
   }
 
-  const value = Number(trimmed);
-  if (!Number.isInteger(value) || value <= 0) {
-    throw new Error('Invalid instanceId');
-  }
-
-  return value;
+  return result.value;
 }
 
 function parseArrType(raw: string | null): SyncPreviewArrType | undefined {

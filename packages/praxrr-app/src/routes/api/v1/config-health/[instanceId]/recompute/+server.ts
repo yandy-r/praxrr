@@ -4,7 +4,7 @@ import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
 import { isSyncPreviewArrType } from '#sync/preview/types.ts';
 import { recomputeAndPersistInstance } from '#lib/server/health/recompute.ts';
 import { toDetailResponse } from '#lib/server/health/responses.ts';
-import { parseConfigHealthInstanceId } from '#lib/server/health/pathParams.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import {
   CONFIG_HEALTH_RECOMPUTE_RATE_LIMIT_WINDOW_MS,
   registerConfigHealthRecomputeAttempt,
@@ -32,10 +32,11 @@ type DetailResponse = components['schemas']['ConfigHealthDetailResponse'];
  * when persisting the snapshot fails.
  */
 export const POST: RequestHandler = async ({ params }) => {
-  const instanceId = parseConfigHealthInstanceId(params.instanceId);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(params.instanceId, 'instance id');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instance id' } satisfies ErrorResponse, { status: 400 });
   }
+  const instanceId = instanceIdResult.value;
 
   const instance = arrInstancesQueries.getById(instanceId);
   // 404 covers both "unknown" and "not sync-capable" (matches the GET detail contract).

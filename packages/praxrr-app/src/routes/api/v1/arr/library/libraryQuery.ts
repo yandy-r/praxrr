@@ -3,6 +3,7 @@ import type {
   SonarrLibraryItem as RuntimeSonarrLibraryItem,
   LidarrLibraryItem as RuntimeLidarrLibraryItem,
 } from '#utils/arr/types.ts';
+import { parsePositiveInt } from '#http/params.ts';
 
 type SortDirection = 'asc' | 'desc';
 
@@ -58,11 +59,10 @@ export const LIBRARY_SORT_KEYS_BY_TYPE = {
 } as const;
 
 export function parseLibraryQuery(url: URL): LibraryQuery {
-  const page = parsePageSizeOrPage(url.searchParams.get('page'), LIBRARY_DEFAULT_PAGE, 1, 'page');
-  const pageSize = parsePageSizeOrPage(
-    url.searchParams.get('pageSize'),
+  const page = parsePositiveInt(url.searchParams.get('page') || null, LIBRARY_DEFAULT_PAGE, 'page');
+  const pageSize = parsePositiveInt(
+    url.searchParams.get('pageSize') || null,
     LIBRARY_DEFAULT_PAGE_SIZE,
-    1,
     'pageSize',
     LIBRARY_MAX_PAGE_SIZE
   );
@@ -80,28 +80,6 @@ export function parseLibraryQuery(url: URL): LibraryQuery {
     sortKey: sortKey?.length ? sortKey : undefined,
     sortDirection,
   };
-}
-
-function parsePageSizeOrPage(raw: string | null, fallback: number, min: number, name: string, max?: number): number {
-  if (!raw) {
-    return fallback;
-  }
-
-  const trimmed = raw.trim();
-  if (!/^[0-9]+$/.test(trimmed)) {
-    throw new Error(`Invalid ${name}`);
-  }
-
-  const value = Number(trimmed);
-  if (!Number.isInteger(value) || value < min) {
-    throw new Error(`Invalid ${name}`);
-  }
-
-  if (max !== undefined && value > max) {
-    return max;
-  }
-
-  return value;
 }
 
 function parseSortDirection(raw: string | null): SortDirection {

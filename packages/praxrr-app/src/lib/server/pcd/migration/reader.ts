@@ -14,6 +14,7 @@ import type { MigrationEntityStableIdentity } from '#pcd/migration/migrationImpo
 import type { EntityDeserializer } from '#pcd/entities/deserialize.ts';
 import { getEntityDeserializer } from '#pcd/entities/deserialize.ts';
 import { validatePortableData } from '#pcd/entities/validate.ts';
+import { pathExists } from '#utils/pathExists.ts';
 export type { MigrationEntityStableIdentity } from '#pcd/migration/migrationImportUtils.ts';
 
 type ReaderInputRecord = Record<string, unknown>;
@@ -360,19 +361,6 @@ async function listEntityFiles(dirPath: string): Promise<string[]> {
   }
 
   return files;
-}
-
-async function pathExists(path: string): Promise<boolean> {
-  try {
-    await Deno.stat(path);
-    return true;
-  } catch (error) {
-    if (error instanceof Deno.errors.NotFound) {
-      return false;
-    }
-
-    throw error;
-  }
 }
 
 function toRelativePath(sourcePath: string, entitiesPath: string): string {

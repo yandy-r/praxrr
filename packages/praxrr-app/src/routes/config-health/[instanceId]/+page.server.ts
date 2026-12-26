@@ -1,6 +1,6 @@
 import type { ServerLoad } from '@sveltejs/kit';
 import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
-import { parseConfigHealthInstanceId } from '#lib/server/health/pathParams.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 import { isSyncPreviewArrType, type SyncPreviewArrType } from '#sync/preview/types.ts';
 
 interface ConfigHealthInstanceOption {
@@ -29,10 +29,11 @@ export const load: ServerLoad = ({ params }) => {
       type: instance.type as SyncPreviewArrType,
     }));
 
-  const instanceId = parseConfigHealthInstanceId(raw);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(raw, 'instance id');
+  if ('error' in instanceIdResult) {
     return { instanceId: null, error: 'Invalid instance ID', instances };
   }
+  const instanceId = instanceIdResult.value;
 
   return { instanceId, error: undefined, instances };
 };

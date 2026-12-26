@@ -3,6 +3,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { deleteAnnotation, updateAnnotation, type AnnotationAuthContext } from '#lib/server/timeline/annotations.ts';
 import { TimelineHttpError } from '#lib/server/timeline/errors.ts';
 import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
 
@@ -15,14 +16,11 @@ function authContext(locals: App.Locals): AnnotationAuthContext {
 
 /** Parse the `[id]` route param as a positive integer, or throw a 400. */
 function parseId(raw: string | undefined): number {
-  if (raw === undefined || !/^[0-9]+$/.test(raw)) {
+  const result = parsePositiveInteger(raw, 'annotation id');
+  if ('error' in result) {
     throw new TimelineHttpError(400, 'Invalid annotation id');
   }
-  const id = Number(raw);
-  if (!Number.isInteger(id) || id < 1) {
-    throw new TimelineHttpError(400, 'Invalid annotation id');
-  }
-  return id;
+  return result.value;
 }
 
 /**

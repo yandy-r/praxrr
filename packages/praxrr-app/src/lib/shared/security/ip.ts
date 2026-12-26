@@ -27,7 +27,8 @@ const V4_BITS = 32;
 const V6_BITS = 128;
 const V6_FULL = (1n << 128n) - 1n;
 
-function stripBrackets(host: string): string {
+/** Unwrap a bracketed IPv6 host (`[::1]` -> `::1`); any other host is returned as is. */
+export function stripBrackets(host: string): string {
   return host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
 }
 

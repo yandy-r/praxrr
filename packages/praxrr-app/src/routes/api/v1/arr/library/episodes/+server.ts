@@ -6,6 +6,7 @@ import { cache } from '#cache/cache.ts';
 import { getArrInstanceClient } from '#arr/arrInstanceClients.ts';
 import type { SonarrClient } from '#utils/arr/clients/sonarr.ts';
 import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type EpisodesResponse = components['schemas']['EpisodesResponse'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
@@ -36,15 +37,17 @@ export const GET: RequestHandler = async ({ url }) => {
     return json({ error: 'seriesId is required' } satisfies ErrorResponse, { status: 400 });
   }
 
-  const id = parseInt(instanceId, 10);
-  if (isNaN(id)) {
+  const instanceIdResult = parsePositiveInteger(instanceId, 'instanceId');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instanceId' } satisfies ErrorResponse, { status: 400 });
   }
+  const id = instanceIdResult.value;
 
-  const seriesId = parseInt(seriesIdParam, 10);
-  if (isNaN(seriesId)) {
+  const seriesIdResult = parsePositiveInteger(seriesIdParam, 'seriesId');
+  if ('error' in seriesIdResult) {
     return json({ error: 'Invalid seriesId' } satisfies ErrorResponse, { status: 400 });
   }
+  const seriesId = seriesIdResult.value;
 
   const instance = arrInstancesQueries.getById(id);
   if (!instance) {

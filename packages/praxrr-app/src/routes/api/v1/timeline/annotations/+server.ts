@@ -3,6 +3,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { createAnnotation, listAnnotations, type AnnotationAuthContext } from '#lib/server/timeline/annotations.ts';
 import { TimelineHttpError } from '#lib/server/timeline/errors.ts';
 import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
 
@@ -21,8 +22,9 @@ function authContext(locals: App.Locals): AnnotationAuthContext {
  */
 export const GET: RequestHandler = async ({ url }) => {
   const source = url.searchParams.get('source');
-  const eventIdRaw = url.searchParams.get('eventId');
-  const eventId = eventIdRaw === null ? undefined : Number(eventIdRaw);
+  const eventIdResult = parsePositiveInteger(url.searchParams.get('eventId'), 'eventId');
+  // `listAnnotations` rejects an undefined id with its own 400.
+  const eventId = 'error' in eventIdResult ? undefined : eventIdResult.value;
 
   try {
     return json(listAnnotations(source, eventId));

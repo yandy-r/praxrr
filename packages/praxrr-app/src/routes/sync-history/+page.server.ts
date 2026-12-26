@@ -4,6 +4,7 @@ import { syncHistoryQueries, type SyncHistoryFilters, type SyncHistorySummary } 
 import { isSyncPreviewArrType, type SyncPreviewArrType } from '#sync/preview/types.ts';
 import { parseDateBound } from '#sync/syncHistory/filters.ts';
 import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
+import { parsePositiveInt, parsePositiveInteger } from '#http/params.ts';
 
 /** Eligible instance picker option (id/name/type only — never credentials). */
 interface SyncHistoryInstanceOption {
@@ -25,11 +26,13 @@ interface SyncHistoryPageData {
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 250;
 
-/** Parse a positive integer query param, falling back when absent or invalid. */
-function parsePositiveInt(raw: string | null, fallback: number): number {
-  if (!raw) return fallback;
-  const parsed = Number.parseInt(raw, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+/** Parse a page param like `/api/v1/sync-history` does, but fall back on an invalid value instead of failing. */
+function pagePositiveInt(raw: string | null, fallback: number, name: string, max?: number): number {
+  try {
+    return parsePositiveInt(raw, fallback, name, max);
+  } catch {
+    return fallback;
+  }
 }
 
 /**
@@ -58,14 +61,13 @@ export const load: ServerLoad = ({ url, depends }) => {
 
   const params = url.searchParams;
 
-  const page = parsePositiveInt(params.get('page'), 1);
-  const pageSize = Math.min(MAX_PAGE_SIZE, parsePositiveInt(params.get('pageSize'), DEFAULT_PAGE_SIZE));
+  const page = pagePositiveInt(params.get('page'), 1, 'page');
+  const pageSize = pagePositiveInt(params.get('pageSize'), DEFAULT_PAGE_SIZE, 'pageSize', MAX_PAGE_SIZE);
 
-  const instanceIdRaw = params.get('instanceId');
-  const instanceIdParsed = instanceIdRaw ? Number.parseInt(instanceIdRaw, 10) : NaN;
+  const instanceIdResult = parsePositiveInteger(params.get('instanceId'), 'instanceId');
 
   const filters: SyncHistoryFilters = {
-    instanceId: Number.isFinite(instanceIdParsed) ? instanceIdParsed : undefined,
+    instanceId: 'error' in instanceIdResult ? undefined : instanceIdResult.value,
     arrType: params.get('arrType') || undefined,
     status: params.get('status') || undefined,
     trigger: params.get('trigger') || undefined,

@@ -9,6 +9,7 @@
  * feed.
  */
 
+import { parsePositiveInt, parsePositiveInteger } from '#http/params.ts';
 import { parseDateBound } from '#sync/syncHistory/filters.ts';
 import { TimelineHttpError } from './errors.ts';
 import type { TimelineArrType, TimelineFilters, TimelineScopeKind, TimelineSource, TimelineStatus } from './types.ts';
@@ -35,32 +36,20 @@ interface TimelinePagination {
   pageSize: number;
 }
 
-function parsePositiveInt(raw: string | null, fallback: number, name: string, max?: number): number {
-  if (raw === null) return fallback;
-  const trimmed = raw.trim();
-  if (!/^[0-9]+$/.test(trimmed)) {
-    throw new TimelineQueryError(`Invalid ${name}`);
-  }
-  const value = Number(trimmed);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new TimelineQueryError(`Invalid ${name}`);
-  }
-  if (max !== undefined && value > max) return max;
-  return value;
-}
-
 /** Parse an optional id filter: integer > 0, or throw. Returns undefined when absent. */
 function parseId(raw: string | null, name: string): number | undefined {
   if (raw === null) return undefined;
-  const trimmed = raw.trim();
-  if (!/^[0-9]+$/.test(trimmed)) {
+  const result = parsePositiveInteger(raw, name);
+  if ('error' in result) throw new TimelineQueryError(`Invalid ${name}`);
+  return result.value;
+}
+
+function parsePositiveIntOr400(raw: string | null, fallback: number, name: string, max?: number): number {
+  try {
+    return parsePositiveInt(raw, fallback, name, max);
+  } catch {
     throw new TimelineQueryError(`Invalid ${name}`);
   }
-  const value = Number(trimmed);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new TimelineQueryError(`Invalid ${name}`);
-  }
-  return value;
 }
 
 function parseEnum<T extends string>(raw: string | null, allowed: readonly T[], name: string): T | undefined {
@@ -136,7 +125,7 @@ function parseDateBoundOr400(raw: string | null, name: string, bound: 'lower' | 
 export function parseTimelinePagination(url: URL): TimelinePagination {
   const params = url.searchParams;
   return {
-    page: parsePositiveInt(params.get('page'), DEFAULT_PAGE, 'page'),
-    pageSize: parsePositiveInt(params.get('pageSize'), DEFAULT_PAGE_SIZE, 'pageSize', MAX_PAGE_SIZE),
+    page: parsePositiveIntOr400(params.get('page'), DEFAULT_PAGE, 'page'),
+    pageSize: parsePositiveIntOr400(params.get('pageSize'), DEFAULT_PAGE_SIZE, 'pageSize', MAX_PAGE_SIZE),
   };
 }

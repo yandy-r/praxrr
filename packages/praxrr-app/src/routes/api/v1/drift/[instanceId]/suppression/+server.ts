@@ -16,6 +16,7 @@ import {
 import type { DriftSuppression } from '#sync/drift/types.ts';
 import { toDriftDetail } from '#sync/drift/responses.ts';
 import { logger } from '#logger/logger.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ErrorResponse = { error: string };
 
@@ -28,14 +29,6 @@ interface SuppressionUpdate {
 }
 
 const SOURCE = 'DriftSuppressionRoute';
-
-function parseInstanceId(raw: string | undefined): number | null {
-  const value = Number(raw);
-  if (!Number.isInteger(value) || value <= 0) {
-    return null;
-  }
-  return value;
-}
 
 function badRequest(error: string): Response {
   return json({ error } satisfies ErrorResponse, { status: 400 });
@@ -101,10 +94,11 @@ function parseUpdate(body: unknown): SuppressionUpdate | string {
  * stored drift status — it only mutes notifications and the health penalty. Token scope: `admin`.
  */
 export const PUT: RequestHandler = async ({ params, request }) => {
-  const instanceId = parseInstanceId(params.instanceId);
-  if (instanceId === null) {
+  const instanceIdResult = parsePositiveInteger(params.instanceId, 'instance id');
+  if ('error' in instanceIdResult) {
     return badRequest('Invalid instance id');
   }
+  const instanceId = instanceIdResult.value;
 
   const instance = arrInstancesQueries.getById(instanceId);
   if (!instance) {

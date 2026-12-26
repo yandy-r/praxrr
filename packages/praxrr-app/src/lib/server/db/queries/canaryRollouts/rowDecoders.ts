@@ -24,15 +24,7 @@ import {
   isSectionType,
   isValidTimestamp,
 } from './previewDecoders.ts';
-
-function parseJsonArray<T>(raw: string): T[] {
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as T[]) : [];
-  } catch {
-    return [];
-  }
-}
+import { parseJsonArray } from '../../rowValues.ts';
 
 interface DecodedTargets {
   targets: CanaryTarget[];

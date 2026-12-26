@@ -16,6 +16,7 @@ import {
   type TrashGuideSyncTrigger,
   TrashGuideSyncValidationError,
 } from './types.ts';
+import { toDbBoolean } from '../../rowValues.ts';
 
 const VALID_TRIGGERS: ReadonlySet<string> = new Set<TrashGuideSyncTrigger>([
   'none',
@@ -34,10 +35,6 @@ const VALID_SECTION_TYPES: ReadonlySet<string> = new Set<TrashGuideSyncSectionTy
   'naming',
   'mediaManagement',
 ]);
-
-export function toDbBoolean(value: boolean): 0 | 1 {
-  return value ? 1 : 0;
-}
 
 export function parseTrashGuideSyncTrigger(raw: string): TrashGuideSyncTrigger {
   if (VALID_TRIGGERS.has(raw)) {

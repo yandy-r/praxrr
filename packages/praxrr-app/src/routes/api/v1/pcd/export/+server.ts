@@ -11,6 +11,7 @@ import {
 import { BundleExportLimitError, exportBundle, isReaderNotFoundMessage, type PCDCache } from '#pcd/index.ts';
 import * as serialize from '#pcd/entities/serialize.ts';
 import { internalErrorResponse } from '#http/internalError.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 /**
  * Mapping of portable entity serializers used during export.
@@ -66,10 +67,11 @@ export const GET: RequestHandler = async ({ url }) => {
     return json({ error: 'Missing required parameters: databaseId, entityType, name' }, { status: 400 });
   }
 
-  const databaseId = parseInt(databaseIdParam, 10);
-  if (isNaN(databaseId)) {
+  const databaseIdResult = parsePositiveInteger(databaseIdParam, 'databaseId');
+  if ('error' in databaseIdResult) {
     return json({ error: 'Invalid databaseId' }, { status: 400 });
   }
+  const databaseId = databaseIdResult.value;
 
   if (!VALID_ENTITY_TYPES.has(entityType)) {
     return json({ error: `Invalid entityType: ${entityType}` }, { status: 400 });

@@ -13,6 +13,7 @@ import type {
   TransportTier,
 } from './types.ts';
 import { rec, result } from './checkResult.ts';
+import { stripBrackets } from './ip.ts';
 
 const ARR_TRANSPORT_WEIGHT = 30;
 
@@ -49,10 +50,6 @@ function mean(values: readonly number[]): number {
 // --- host classification (pure; no network, no server imports) --------------------------------
 
 type HostClass = 'loopback' | 'private' | 'docker-alias' | 'unknown' | 'public';
-
-function stripBrackets(host: string): string {
-  return host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
-}
 
 function isIpv4(host: string): boolean {
   const match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);

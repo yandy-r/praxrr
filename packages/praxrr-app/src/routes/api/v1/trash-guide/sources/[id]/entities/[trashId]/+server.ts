@@ -4,7 +4,8 @@ import { trashGuideEntityCacheQueries } from '#db/queries/trashGuideEntityCache.
 import { parseCachedEntity } from '#lib/server/trashguide/displayTransform.ts';
 import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
 import { isTrashGuideEntityType, type TrashGuideEntityType } from '#shared/trashguide/types.ts';
-import { logTrashGuideRouteError, mapReadErrorStatus, parseSourceId, toErrorBody } from '../../../_helpers.ts';
+import { logTrashGuideRouteError, mapReadErrorStatus, toErrorBody } from '../../../_helpers.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 interface TrashGuideSourceRef {
   type: 'trash';
@@ -38,7 +39,7 @@ interface TrashGuideEntityDetailResponse {
  * @throws {never} Validation failures are returned as JSON error responses.
  */
 export const GET: RequestHandler = async ({ params, url }) => {
-  const sourceIdResult = parseSourceId(params.id);
+  const sourceIdResult = parsePositiveInteger(params.id, 'source id');
   if ('error' in sourceIdResult) {
     return json({ error: sourceIdResult.error }, { status: 400 });
   }

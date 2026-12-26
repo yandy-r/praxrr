@@ -13,10 +13,10 @@ import { TrashGuideTransformError } from '#lib/server/trashguide/transformer.ts'
 import {
   logTrashGuideRouteError,
   parseOptionalNonEmptyString,
-  parseSourceId,
   toErrorBody,
   validateRepositoryUrl,
 } from '../_helpers.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 const UPDATE_ALLOWED_FIELDS = new Set([
   'name',
@@ -40,7 +40,7 @@ const UPDATE_ALLOWED_FIELDS = new Set([
  * @throws {never} This handler returns structured responses and does not throw.
  */
 export const GET: RequestHandler = async ({ params }) => {
-  const idResult = parseSourceId(params.id);
+  const idResult = parsePositiveInteger(params.id, 'source id');
   if ('error' in idResult) {
     return json({ error: idResult.error }, { status: 400 });
   }
@@ -67,7 +67,7 @@ export const GET: RequestHandler = async ({ params }) => {
  * @throws {Error} Throws for parser/validation failures while applying update input.
  */
 export const PUT: RequestHandler = async ({ params, request }) => {
-  const idResult = parseSourceId(params.id);
+  const idResult = parsePositiveInteger(params.id, 'source id');
   if ('error' in idResult) {
     return json({ error: idResult.error }, { status: 400 });
   }
@@ -106,7 +106,7 @@ export const PUT: RequestHandler = async ({ params, request }) => {
  * @throws {never} This handler returns error responses instead of throwing.
  */
 export const DELETE: RequestHandler = async ({ params }) => {
-  const idResult = parseSourceId(params.id);
+  const idResult = parsePositiveInteger(params.id, 'source id');
   if ('error' in idResult) {
     return json({ error: idResult.error }, { status: 400 });
   }

@@ -12,6 +12,7 @@ import {
   toWireOverrides,
   toWirePayload,
 } from '../../shared.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type ResolvedEntityState = components['schemas']['ResolvedEntityState'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
@@ -40,10 +41,11 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
   // Strict digits-only: reject leading-numeric junk like "1e5"/"1abc"/" 1" outright
   // per the fail-fast, no-ambiguous-ids policy for this endpoint.
   const databaseIdParam = params.databaseId;
-  if (!databaseIdParam || !/^\d+$/.test(databaseIdParam)) {
+  const databaseIdResult = parsePositiveInteger(databaseIdParam, 'databaseId');
+  if ('error' in databaseIdResult) {
     return json({ error: 'Invalid databaseId' } satisfies ErrorResponse, { status: 400 });
   }
-  const databaseId = Number.parseInt(databaseIdParam, 10);
+  const databaseId = databaseIdResult.value;
 
   const cache = pcdManager.getCache(databaseId);
   if (!cache?.isBuilt()) {

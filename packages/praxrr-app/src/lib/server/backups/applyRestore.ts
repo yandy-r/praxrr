@@ -16,6 +16,7 @@ import {
   RESTORE_STAGING_TMP_PREFIX,
   type RestoreManifest,
 } from './restore.ts';
+import { pathExists } from '#utils/pathExists.ts';
 
 export const RESTORE_FAILED_MANIFEST_FILENAME = 'manifest.failed.json';
 /** Lasting marker (`{ rollbackPath }`) written when the real data only exists in a rollback copy. */
@@ -58,16 +59,6 @@ export async function applyPendingRestoreAtStartup(
     return { status: 'skipped' };
   }
   return await applyPendingRestore(basePath, log);
-}
-
-async function pathExists(path: string): Promise<boolean> {
-  try {
-    await Deno.lstat(path);
-    return true;
-  } catch (error) {
-    if (error instanceof Deno.errors.NotFound) return false;
-    throw error;
-  }
 }
 
 async function readJsonFile(path: string): Promise<unknown> {
@@ -192,7 +183,7 @@ export async function applyPendingRestore(
 
     const markedRollback = await readDataMissingMarker(basePath);
     if (markedRollback !== null) {
-      if (!(await pathExists(liveDatabase))) {
+      if (!(await pathExists(liveDatabase, { followSymlinks: false }))) {
         await safeLogError(log, 'Data directory is still missing after a failed restore', {
           rollbackPath: markedRollback,
         });
@@ -220,11 +211,11 @@ export async function applyPendingRestore(
     const rollbackPath = `${basePath}/${rollbackName}`;
     // Only a live data/ with a database is worth a rollback copy (an empty dir from config.init()
     // after an interrupted restore must never displace the real copy)
-    const liveHasDatabase = await pathExists(liveDatabase);
+    const liveHasDatabase = await pathExists(liveDatabase, { followSymlinks: false });
 
     if (liveHasDatabase) {
       await rename(liveData, rollbackPath);
-    } else if (await pathExists(liveData)) {
+    } else if (await pathExists(liveData, { followSymlinks: false })) {
       if (await isDirEmpty(liveData)) {
         await Deno.remove(liveData);
       } else {

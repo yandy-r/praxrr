@@ -15,6 +15,7 @@ import { isArrAppType } from '#shared/arr/capabilities.ts';
 import type { ArrAppType } from '#shared/pcd/types.ts';
 
 import { isKnownResolvedEntityType, mapResolvedErrorToResponse, toWireOverrides } from '../resolved/shared.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 export { isKnownResolvedEntityType, sanitizeBigInts, toWireOverrides } from '../resolved/shared.ts';
 
@@ -41,10 +42,8 @@ function badRequest(message: string): { response: Response } {
 
 /** Strict digits-only id: rejects "1e5", "1abc", " 1" and non-positive ids outright. */
 export function parseDatabaseId(raw: string | undefined): ParseResult<number> {
-  if (!raw || !/^\d+$/.test(raw)) return badRequest('Invalid databaseId');
-  const id = Number.parseInt(raw, 10);
-  if (!Number.isSafeInteger(id) || id <= 0) return badRequest('Invalid databaseId');
-  return { value: id };
+  const result = parsePositiveInteger(raw, 'databaseId');
+  return 'error' in result ? badRequest('Invalid databaseId') : result;
 }
 
 export function parseArrTypeParam(raw: string | null): ParseResult<ArrAppType | undefined> {

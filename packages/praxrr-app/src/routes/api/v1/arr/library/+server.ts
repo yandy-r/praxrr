@@ -22,6 +22,7 @@ import {
   applyLibraryQueryAndPagination,
 } from './libraryQuery.ts';
 import { getPraxrrProfileNames, getProfilesByDatabase } from './libraryProfiles.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type LibraryResponse = components['schemas']['LibraryResponse'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
@@ -48,10 +49,11 @@ export const GET: RequestHandler = async ({ url }) => {
     return json({ error: 'instanceId is required' } satisfies ErrorResponse, { status: 400 });
   }
 
-  const id = parseInt(instanceId, 10);
-  if (isNaN(id)) {
+  const instanceIdResult = parsePositiveInteger(instanceId, 'instanceId');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instanceId' } satisfies ErrorResponse, { status: 400 });
   }
+  const id = instanceIdResult.value;
 
   const instance = arrInstancesQueries.getById(id);
   if (!instance) {
@@ -251,10 +253,11 @@ export const DELETE: RequestHandler = async ({ url }) => {
     return json({ error: 'instanceId is required' } satisfies ErrorResponse, { status: 400 });
   }
 
-  const id = parseInt(instanceId, 10);
-  if (isNaN(id)) {
+  const instanceIdResult = parsePositiveInteger(instanceId, 'instanceId');
+  if ('error' in instanceIdResult) {
     return json({ error: 'Invalid instanceId' } satisfies ErrorResponse, { status: 400 });
   }
+  const id = instanceIdResult.value;
 
   cache.deleteByPrefix(getArrLibraryCachePrefix(id));
 

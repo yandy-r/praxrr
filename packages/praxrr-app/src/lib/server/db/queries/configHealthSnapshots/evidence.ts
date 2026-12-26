@@ -11,10 +11,7 @@ import {
   type ConfigHealthTrendSnapshotRow,
   type SnapshotProfileScore,
 } from './types.ts';
-
-export function parseJsonArray<T>(raw: string): T[] {
-  return parseJsonArrayEvidence<T>(raw).values;
-}
+import { parseJsonArray } from '../../rowValues.ts';
 
 export function parseJsonArrayEvidence<T>(
   raw: string,

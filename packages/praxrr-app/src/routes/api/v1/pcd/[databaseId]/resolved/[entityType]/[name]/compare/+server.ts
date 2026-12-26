@@ -13,6 +13,7 @@ import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
 import type { ArrInstance } from '#db/queries/arrInstances.ts';
 import type { EntityChange } from '#sync/preview/types.ts';
 import { isKnownResolvedEntityType, mapResolvedErrorToResponse, sanitizeBigInts } from '../../../shared.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 type CrossInstanceComparisonResponse = components['schemas']['CrossInstanceComparisonResponse'];
 type ResolvedInstanceStateWire = CrossInstanceComparisonResponse['instances'][number];
@@ -116,10 +117,11 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
   // Strict digits-only: reject leading-numeric junk like "1e5"/"1abc"/" 1" outright
   // per the fail-fast, no-ambiguous-ids policy for this endpoint.
   const databaseIdParam = params.databaseId;
-  if (!databaseIdParam || !/^\d+$/.test(databaseIdParam)) {
+  const databaseIdResult = parsePositiveInteger(databaseIdParam, 'databaseId');
+  if ('error' in databaseIdResult) {
     return json({ error: 'Invalid databaseId' } satisfies ErrorResponse, { status: 400 });
   }
-  const databaseId = Number.parseInt(databaseIdParam, 10);
+  const databaseId = databaseIdResult.value;
 
   const cache = pcdManager.getCache(databaseId);
   if (!cache?.isBuilt()) {
@@ -144,14 +146,16 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
     return json({ error: 'instanceIds is required' } satisfies ErrorResponse, { status: 400 });
   }
 
-  const rawInstanceIds = instanceIdsParam.split(',').map((part) => part.trim());
-  if (rawInstanceIds.length === 0 || rawInstanceIds.some((part) => !/^\d+$/.test(part))) {
-    return json({ error: 'Invalid instanceIds: each id must be a positive integer' } satisfies ErrorResponse, {
-      status: 400,
-    });
+  const instanceIds: number[] = [];
+  for (const part of instanceIdsParam.split(',')) {
+    const instanceIdResult = parsePositiveInteger(part.trim(), 'instanceIds');
+    if ('error' in instanceIdResult) {
+      return json({ error: 'Invalid instanceIds: each id must be a positive integer' } satisfies ErrorResponse, {
+        status: 400,
+      });
+    }
+    instanceIds.push(instanceIdResult.value);
   }
-
-  const instanceIds = rawInstanceIds.map((part) => Number.parseInt(part, 10));
 
   // Cap check happens before the per-id existence lookups below, so an oversized
   // instanceIds list is rejected without doing any DB work.

@@ -1,8 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 import { trashGuideManager } from '#lib/server/trashguide/manager.ts';
-import { logTrashGuideRouteError, mapReadErrorStatus, parseSourceId, toErrorBody } from '../../_helpers.ts';
+import { logTrashGuideRouteError, mapReadErrorStatus, toErrorBody } from '../../_helpers.ts';
 import { enqueueManualTrashGuideSourceSync, getTrashGuideSyncStatus } from '#jobs/helpers/trashGuideSyncQueue.ts';
+import { parsePositiveInteger } from '#http/params.ts';
 
 function statusUrlFor(sourceId: number): string {
   return `/api/v1/trash-guide/sources/${sourceId}/sync`;
@@ -20,7 +21,7 @@ function statusUrlFor(sourceId: number): string {
  * @throws {never} Returns errors in JSON payloads instead of throwing.
  */
 export const POST: RequestHandler = async ({ params }) => {
-  const sourceIdResult = parseSourceId(params.id);
+  const sourceIdResult = parsePositiveInteger(params.id, 'source id');
   if ('error' in sourceIdResult) {
     return json({ error: sourceIdResult.error }, { status: 400 });
   }
@@ -80,7 +81,7 @@ export const POST: RequestHandler = async ({ params }) => {
  * @throws {never} Returns errors in JSON payloads instead of throwing.
  */
 export const GET: RequestHandler = async ({ params }) => {
-  const sourceIdResult = parseSourceId(params.id);
+  const sourceIdResult = parsePositiveInteger(params.id, 'source id');
   if ('error' in sourceIdResult) {
     return json({ error: sourceIdResult.error }, { status: 400 });
   }
