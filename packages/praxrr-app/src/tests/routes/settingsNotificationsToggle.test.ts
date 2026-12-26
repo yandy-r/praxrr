@@ -85,5 +85,9 @@ serviceTest('toggleEnabled: unknown service fails and changes nothing', async ()
 
 Deno.test('notifications page submits the toggleEnabled action', async () => {
   const page = await Deno.readTextFile(new URL('../../routes/settings/notifications/+page.svelte', import.meta.url));
-  assertStringIncludes(page, 'action="?/toggleEnabled"');
+  const form = page.split('<form').find((chunk) => chunk.includes('action="?/toggleEnabled"'));
+  assert(form, 'no form submits ?/toggleEnabled');
+  assertStringIncludes(form, 'name="id" value={row.id}');
+  assertStringIncludes(form, `name="enabled" value={row.enabled ? 'false' : 'true'}`);
+  assertStringIncludes(form, 'type="submit"');
 });
