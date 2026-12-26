@@ -102,7 +102,7 @@
   $: primaryKeys = Array.from(primarySelected);
   $: selectedKeys = Array.from(selected);
   $: selectedChanges = draftChanges.filter((change) => selected.has(change.key));
-  // Derive from `selectedChanges` directly so Svelte tracks it as a dependency (YAN-502).
+  // Derive from `selectedChanges` directly so Svelte tracks it as a dependency.
   $: selectedOpIds = collectSelectedOpIds(selectedChanges);
   $: selectedFilePaths = collectSelectedFilePaths(selectedChanges);
   $: selectionKey = buildChangeSelectionKey(selectedOpIds, selectedFilePaths);
@@ -344,7 +344,7 @@
         // A stopped stream (auth stop, session expiry) delivers no events, so refresh right away instead.
         const liveEvents = get(eventsStore.status) !== 'stopped';
         if (liveEvents && Number.isSafeInteger(jobId) && jobId > 0 && pullWatcher === watcher) {
-          // The Incoming list refreshes when this job finishes (YAN-1688), not before it runs.
+          // The Incoming list refreshes when this job finishes, not before it runs.
           tracking = true;
           watcher.track(jobId, (e) => void handlePullFinished(watcher, databaseId, e), {
             requestedAt,

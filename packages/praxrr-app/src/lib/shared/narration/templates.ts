@@ -72,8 +72,7 @@ export function resolvePreviewSectionOutcomePhrase(outcome: SyncPreviewSectionOu
 
 /**
  * Closed user-facing explanation for an upstream preview error. This narration boundary does not
- * render the free-form error retained by the upstream preview contract; issue #235 still owns that
- * broader transport and persistence contract.
+ * render the free-form error retained by the upstream preview contract.
  */
 export function resolvePreviewErrorDetail(): string {
   return 'Preview generation reported an error. Review the instance connection and configuration, then regenerate the preview.';

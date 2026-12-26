@@ -42,7 +42,7 @@ function badRequest(error: string): Response {
 }
 
 /**
- * Notification dedup carry for a NARROWING ack (plan D7: re-alert only for a NEW un-acked entity).
+ * Notification dedup carry for a NARROWING ack (re-alert only for a NEW un-acked entity).
  * When the change only adds acknowledgements (every previously active ack stays active) and leaves
  * something still alerting, the remaining un-acked set was already covered by the prior alert, so
  * the stored notified signature moves from the pre-change to the post-change effective signature

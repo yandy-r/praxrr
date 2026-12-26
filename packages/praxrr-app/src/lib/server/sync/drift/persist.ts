@@ -61,7 +61,7 @@ export function shouldNotify(
 }
 
 /**
- * `drift_detected_at` (drift event identity, plan D1): kept while a content refresh sees the same
+ * `drift_detected_at` (drift event identity): kept while a content refresh sees the same
  * signature, re-stamped when the signature changes (including drift returning after recovery),
  * null when nothing alerts. A degraded check preserves the prior value with the prior content.
  */
@@ -200,7 +200,7 @@ export async function checkAndPersistInstance(
     };
     driftStatusQueries.upsert(upsertInput);
 
-    // A fresh diff invalidates an instance ack whose reviewed CONTENT no longer matches (plan D5)
+    // A fresh diff invalidates an instance ack whose reviewed CONTENT no longer matches
     // and prunes entity acks whose entity is gone or drifted further (fingerprint changed).
     // Snoozes are deliberately untouched (expiry only).
     if (contentRefresh) {

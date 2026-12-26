@@ -385,10 +385,10 @@ const TOOLS: readonly McpTool[] = [
   },
 ];
 
-// Enforce the read-only invariant at module load: PR #1 registers no write tool.
+// Enforce the read-only invariant at module load.
 for (const tool of TOOLS) {
   if (tool.annotations.readOnlyHint !== true) {
-    throw new Error(`MCP tool "${tool.name}" must be read-only in PR #1`);
+    throw new Error(`MCP tool "${tool.name}" must be read-only`);
   }
 }
 

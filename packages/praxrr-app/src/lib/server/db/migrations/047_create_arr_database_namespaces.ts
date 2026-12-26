@@ -6,7 +6,7 @@ import type { Migration } from '../migrations.ts';
  * Stores a per-(Arr instance, database) namespace index used to generate
  * zero-width Unicode suffixes for CF and QP names during sync. This prevents
  * name collisions when multiple databases are synced to the same Arr instance
- * and enables cleanup detection (#179).
+ * and enables cleanup detection.
  */
 
 export const migration: Migration = {

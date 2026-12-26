@@ -197,7 +197,7 @@ export const actions: Actions = {
     }
 
     try {
-      // Taken before enqueueing so the page can ignore replayed finishes of earlier runs (YAN-1688).
+      // Taken before enqueueing so the page can ignore replayed finishes of earlier runs.
       const requestedAt = new Date().toISOString();
       const result = enqueueManualPcdSync(id);
 

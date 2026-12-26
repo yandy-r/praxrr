@@ -54,7 +54,6 @@ export function resetPluginsEnabledCacheForTests(): void {
 
 /**
  * Run `fn` with the in-memory feature cache forced to `enabled`, restoring afterward.
- * Prefer this over mutating deprecated env-backed config fields.
  */
 export async function withPluginsFeature<T>(enabled: boolean, fn: () => Promise<T> | T): Promise<T> {
   const previous = cached;
