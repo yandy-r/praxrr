@@ -172,17 +172,19 @@ export const upgradeConfigsQueries = {
   },
 
   /**
-   * Increment the current filter index (for round-robin mode)
-   * Wraps around to 0 when reaching the end
+   * Move the current filter index past the filter that ran (for round-robin mode).
+   * Wraps around to 0 when reaching the end. If that filter was deleted or
+   * disabled during the run, steps on from the stored index instead.
    */
-  incrementFilterIndex(arrInstanceId: number): number {
+  advanceFilterIndex(arrInstanceId: number, ranFilterId: string): number {
     const config = this.getByArrInstanceId(arrInstanceId);
     if (!config) return 0;
 
     const enabledFilters = config.filters.filter((f) => f.enabled);
     if (enabledFilters.length === 0) return 0;
 
-    const nextIndex = (config.currentFilterIndex + 1) % enabledFilters.length;
+    const ranIndex = enabledFilters.findIndex((f) => f.id === ranFilterId);
+    const nextIndex = ((ranIndex === -1 ? config.currentFilterIndex : ranIndex) + 1) % enabledFilters.length;
 
     db.execute(
       'UPDATE upgrade_configs SET current_filter_index = ?, updated_at = CURRENT_TIMESTAMP WHERE arr_instance_id = ?',

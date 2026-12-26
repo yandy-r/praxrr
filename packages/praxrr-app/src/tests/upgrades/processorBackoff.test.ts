@@ -2,6 +2,7 @@
  * Processor-level tests for adaptive filter backoff (YAN-586): a sleeping
  * filter's scheduled turn is skipped without searching, wakes when more items
  * match, backs off after repeated empty runs, and manual runs ignore backoff.
+ * Under round-robin a skipped turn passes to the next filter in the same run (YAN-3562).
  * The Radarr client and the persisted state are stubbed; nothing hits the network.
  */
 
@@ -21,7 +22,9 @@ import { arrInstancesQueries, type ArrInstance } from '#db/queries/arrInstances.
 import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
 import { upgradeRunsQueries } from '#db/queries/upgradeRuns.ts';
 import { notifications } from '#lib/server/notifications/definitions/index.ts';
-import { createInstance } from '../helpers/jobFixtures.ts';
+import { jobQueueRegistry } from '#jobs/queueRegistry.ts';
+import '#jobs/handlers/arrUpgrade.ts';
+import { createInstance, createJob } from '../helpers/jobFixtures.ts';
 import { getFilterTagLabel } from '../../lib/server/upgrades/cooldown.ts';
 import { backoffMatchSignature } from '../../lib/shared/upgrades/backoff.ts';
 import { db } from '#db/db.ts';
@@ -90,15 +93,29 @@ function sleepingState(lastMatchedCount: number): FilterBackoffState {
   };
 }
 
+/** Filters named after their id, sharing the harness library */
+function roundRobinConfig(
+  filters: { id: string; backoff?: FilterBackoffState; enabled?: boolean }[],
+  overrides: Partial<UpgradeConfig> = {}
+): UpgradeConfig {
+  return {
+    ...configWith(filterWith()),
+    filters: filters.map(({ id, backoff, enabled = true }) => ({ ...filterWith(backoff), id, name: id, enabled })),
+    ...overrides,
+  };
+}
+
 interface Harness {
   saved: FilterBackoffState[];
+  savedFilterIds: string[];
+  libraryFetches: number;
   releaseCalls: number;
   restore: () => void;
 }
 
 /** Stub the Radarr client, persistence and notifications; `movies` and `releases` drive each run. */
 function harness(movieCount: number, releases: () => RadarrRelease[], opts: { allTagged?: boolean } = {}): Harness {
-  const state: Harness = { saved: [], releaseCalls: 0, restore: () => {} };
+  const state: Harness = { saved: [], savedFilterIds: [], libraryFetches: 0, releaseCalls: 0, restore: () => {} };
   const restores: (() => void)[] = [withNoopLogger()];
   const proto = RadarrClient.prototype as unknown as Record<string, unknown>;
   const patch = (target: Record<string, unknown>, key: string, value: unknown) => {
@@ -111,7 +128,10 @@ function harness(movieCount: number, releases: () => RadarrRelease[], opts: { al
 
   patch(arrInstancesQueries as unknown as Record<string, unknown>, 'getById', () => INSTANCE);
   const tags = opts.allTagged ? [FILTER_TAG.id] : [];
-  patch(proto, 'getMovies', () => Promise.resolve(Array.from({ length: movieCount }, (_, i) => movie(i + 1, tags))));
+  patch(proto, 'getMovies', () => {
+    state.libraryFetches++;
+    return Promise.resolve(Array.from({ length: movieCount }, (_, i) => movie(i + 1, tags)));
+  });
   patch(proto, 'updateMovie', () => Promise.reject(new Error('Radarr unavailable')));
   patch(proto, 'getQualityProfiles', () => Promise.resolve([]));
   patch(proto, 'getMovieFiles', () => Promise.resolve([]));
@@ -123,7 +143,8 @@ function harness(movieCount: number, releases: () => RadarrRelease[], opts: { al
   patch(
     upgradeConfigsQueries as unknown as Record<string, unknown>,
     'updateFilterBackoff',
-    (_instanceId: number, _filterId: string, _signature: string, backoff: FilterBackoffState) => {
+    (_instanceId: number, filterId: string, _signature: string, backoff: FilterBackoffState) => {
+      state.savedFilterIds.push(filterId);
       state.saved.push(backoff);
       return true;
     }
@@ -261,6 +282,126 @@ class ProcessorBackoffTest extends BaseTest {
       } finally {
         upgradeConfigsQueries.getByArrInstanceId = originalGet;
         (db as unknown as { execute: unknown }).execute = originalExecute;
+      }
+    });
+
+    this.test('round robin: a sleeping filter passes its turn to the next enabled filter', async () => {
+      const h = harness(3, () => [betterRelease()]);
+      try {
+        const config = roundRobinConfig([
+          { id: 'awake' },
+          { id: 'asleep', backoff: sleepingState(3) },
+          { id: 'disabled', enabled: false },
+        ]);
+        // Index 1 is the sleeping filter; the rotation wraps to the first one.
+        const log = await processUpgradeConfig({ ...config, currentFilterIndex: 1 }, INSTANCE);
+        assertEquals(log.status, 'success');
+        assertEquals(log.filter.id, 'awake');
+        assertEquals(log.config.selectedFilter, 'awake');
+        assert(h.releaseCalls > 0);
+        assertEquals(h.libraryFetches, 1);
+        assertEquals(h.savedFilterIds, ['asleep', 'awake']);
+        assertEquals(h.saved[0].sleeping, true);
+      } finally {
+        h.restore();
+      }
+    });
+
+    this.test('round robin: each filter is tried once when all are asleep', async () => {
+      const h = harness(3, () => [betterRelease()]);
+      try {
+        const config = roundRobinConfig(
+          ['a', 'b', 'c'].map((id) => ({ id, backoff: sleepingState(3) })),
+          { currentFilterIndex: 1 }
+        );
+        const log = await processUpgradeConfig(config, INSTANCE);
+        assertEquals(log.status, 'skipped');
+        assertEquals(log.filter.id, 'b');
+        assertEquals(h.savedFilterIds, ['b', 'c', 'a']);
+        assertEquals(log.results.errors.length, 3);
+        assertEquals(h.releaseCalls, 0);
+        assertEquals(h.libraryFetches, 1);
+      } finally {
+        h.restore();
+      }
+    });
+
+    this.test('round robin: a sleeping filter that wakes keeps its turn', async () => {
+      const h = harness(4, () => [betterRelease()]);
+      try {
+        const config = roundRobinConfig([{ id: 'waking', backoff: sleepingState(3) }, { id: 'awake' }]);
+        const log = await processUpgradeConfig(config, INSTANCE);
+        assertEquals(log.filter.id, 'waking');
+        assertEquals(h.savedFilterIds, ['waking']);
+      } finally {
+        h.restore();
+      }
+    });
+
+    this.test('random mode does not skip ahead', async () => {
+      const h = harness(3, () => [betterRelease()]);
+      const originalRandom = Math.random;
+      Math.random = () => 0;
+      try {
+        const config = roundRobinConfig([{ id: 'asleep', backoff: sleepingState(3) }, { id: 'awake' }], {
+          filterMode: 'random',
+        });
+        const log = await processUpgradeConfig(config, INSTANCE);
+        assertEquals(log.status, 'skipped');
+        assertEquals(h.savedFilterIds, ['asleep']);
+      } finally {
+        Math.random = originalRandom;
+        h.restore();
+      }
+    });
+
+    this.test('advanceFilterIndex moves past the filter that ran', () => {
+      const originalGet = upgradeConfigsQueries.getByArrInstanceId;
+      const originalExecute = db.execute;
+      const written: unknown[] = [];
+      let config = roundRobinConfig([{ id: 'a' }, { id: 'off', enabled: false }, { id: 'b' }, { id: 'c' }]);
+      upgradeConfigsQueries.getByArrInstanceId = () => config;
+      (db as unknown as { execute: (...args: unknown[]) => number }).execute = (...args: unknown[]) => {
+        written.push(args[1]);
+        return 1;
+      };
+      try {
+        const advance = (ranFilterId: string) => upgradeConfigsQueries.advanceFilterIndex(INSTANCE.id, ranFilterId);
+        assertEquals(advance('a'), 1);
+        // 'a' was selected but asleep and 'b' ran: the next run starts at 'c'.
+        assertEquals(advance('b'), 2);
+        assertEquals(advance('c'), 0);
+        // Deleted or disabled while it ran: step on from the stored index.
+        config = { ...config, currentFilterIndex: 1 };
+        assertEquals(advance('gone'), 2);
+        assertEquals(advance('off'), 2);
+        assertEquals(written, [1, 2, 0, 2, 2]);
+      } finally {
+        upgradeConfigsQueries.getByArrInstanceId = originalGet;
+        (db as unknown as { execute: unknown }).execute = originalExecute;
+      }
+    });
+
+    this.test('upgrade job advances the rotation past the filter that ran', async () => {
+      const h = harness(3, () => [betterRelease()]);
+      const handler = jobQueueRegistry.get('arr.upgrade');
+      assert(handler);
+      const { getByArrInstanceId, advanceFilterIndex, updateLastRun } = upgradeConfigsQueries;
+      const advancedPast: string[] = [];
+      upgradeConfigsQueries.getByArrInstanceId = () =>
+        roundRobinConfig([{ id: 'asleep', backoff: sleepingState(3) }, { id: 'awake' }, { id: 'later' }]);
+      upgradeConfigsQueries.advanceFilterIndex = (_instanceId, ranFilterId) => {
+        advancedPast.push(ranFilterId);
+        return 0;
+      };
+      upgradeConfigsQueries.updateLastRun = () => {};
+      try {
+        const result = await handler(createJob('arr.upgrade', INSTANCE.id, 'schedule'));
+        assertEquals(result.status, 'success');
+        assertEquals(advancedPast, ['awake']);
+      } finally {
+        Object.assign(upgradeConfigsQueries, { getByArrInstanceId, advanceFilterIndex, updateLastRun });
+        h.restore();
       }
     });
 

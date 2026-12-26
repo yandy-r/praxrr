@@ -15,7 +15,8 @@
  * - A productive run resets the state.
  * - While backed off, the filter's turn is a cheap check: it evaluates the
  *   filter against the library without searching, and wakes as soon as more
- *   items match than on its last turn.
+ *   items match than on its last turn. Under round-robin the run then goes to
+ *   the next enabled filter that is not backed off.
  */
 
 import type { FilterBackoffSettings, FilterBackoffState, FilterConfig } from './filterTypes.ts';
