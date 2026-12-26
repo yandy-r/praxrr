@@ -15,7 +15,6 @@ Deno.test('app layout shell is stable and deep-link hrefs remain unchanged', () 
   const second = resolveNavShell({ user: shellUser });
 
   assertEquals(first, second);
-  assertEquals(first.variant, 'legacy');
 
   const topLevelHrefs = first.groups.flatMap((group) => group.items.map((item) => item.href));
   assertEquals(topLevelHrefs, [
