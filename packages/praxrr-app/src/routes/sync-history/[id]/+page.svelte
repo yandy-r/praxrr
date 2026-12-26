@@ -7,6 +7,7 @@
   import { DRIFT_REMEDIATION_TRIGGER_LABEL } from '#ui/drift/driftStatus.ts';
   import type { SyncHistoryDetail } from '#db/queries/syncHistory.ts';
   import type { PageData } from './$types';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -17,12 +18,6 @@
   let loadError: string | null = null;
   let notFound = false;
   let detailRequestId = 0;
-
-  function formatWhen(iso: string | null): string {
-    if (!iso) return '—';
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? '—' : parsed.toLocaleString();
-  }
 
   function formatDuration(ms: number | null): string {
     if (ms === null || ms < 0) return '—';
@@ -133,11 +128,11 @@
     <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-4">
       <div>
         <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Started</dt>
-        <dd class="text-neutral-900 dark:text-neutral-100">{formatWhen(detail.startedAt)}</dd>
+        <dd class="text-neutral-900 dark:text-neutral-100">{formatDateTime(detail.startedAt, '—')}</dd>
       </div>
       <div>
         <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Finished</dt>
-        <dd class="text-neutral-900 dark:text-neutral-100">{formatWhen(detail.finishedAt)}</dd>
+        <dd class="text-neutral-900 dark:text-neutral-100">{formatDateTime(detail.finishedAt, '—')}</dd>
       </div>
       <div>
         <dt class="text-xs tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Duration</dt>
@@ -201,7 +196,7 @@
               : ''}
           </p>
           <p class="text-xs">
-            Drift detected {formatWhen(detail.driftDetectedAt)} · signature
+            Drift detected {formatDateTime(detail.driftDetectedAt, '—')} · signature
             <span class="font-mono" title={detail.driftSignature}>{detail.driftSignature.slice(0, 12)}</span>
           </p>
         </div>

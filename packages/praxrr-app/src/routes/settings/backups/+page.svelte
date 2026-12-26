@@ -13,6 +13,7 @@
   import SearchAction from '#lib/client/ui/actions/SearchAction.svelte';
   import PageTitle from '#ui/meta/PageTitle.svelte';
   import { getPersistentSearchStore } from '#lib/client/stores/search.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -57,10 +58,6 @@
 
   function triggerCleanupBackups() {
     cleanupFormRef?.requestSubmit();
-  }
-
-  function formatDateTime(date: Date): string {
-    return new Date(date).toLocaleString();
   }
 
   function openDeleteModal(filename: string, formRef: HTMLFormElement) {
@@ -205,7 +202,7 @@
       {#if column.key === 'filename'}
         <Badge variant="neutral" mono>{row.filename}</Badge>
       {:else if column.key === 'created'}
-        <Badge variant="neutral" mono>{formatDateTime(row.created)}</Badge>
+        <Badge variant="neutral" mono>{formatDateTime(row.created, '-')}</Badge>
       {:else if column.key === 'sizeFormatted'}
         <Badge variant="neutral" mono>{row.sizeFormatted}</Badge>
       {/if}

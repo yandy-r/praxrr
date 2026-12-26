@@ -11,6 +11,7 @@
   import type { Column } from '#ui/table/types.ts';
   import type { TestRelease } from '#shared/pcd/display.ts';
   import type { components } from '#api/v1.d.ts';
+  import { formatMediaSize } from '#lib/client/utils/format.ts';
 
   type ReleaseEvaluation = components['schemas']['ReleaseEvaluation'];
 
@@ -114,14 +115,6 @@
   function getRowId(row: TestRelease): number {
     return row.id;
   }
-
-  function formatSize(bytes: number | null): string {
-    if (bytes === null) return '—';
-    const gb = bytes / (1024 * 1024 * 1024);
-    if (gb >= 1) return `${gb.toFixed(1)} GB`;
-    const mb = bytes / (1024 * 1024);
-    return `${mb.toFixed(0)} MB`;
-  }
 </script>
 
 <div class="space-y-3">
@@ -146,7 +139,7 @@
             </span>
           {:else if column.key === 'size_bytes'}
             <span class="font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
-              {formatSize(release.size_bytes)}
+              {formatMediaSize(release.size_bytes, '—')}
             </span>
           {:else if column.key === 'indexers'}
             {#if release.indexers.length > 0}

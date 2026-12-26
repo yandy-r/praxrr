@@ -9,16 +9,11 @@
   import { bandFor } from '#shared/health/index.ts';
   import type { ConfigHealthSummaryResponse } from '#server/health/responses.ts';
   import type { PageData } from './$types';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
   type ErrorResponse = { error: string };
-
-  function formatWhen(iso: string | null): string {
-    if (!iso) return 'Never';
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? 'Never' : parsed.toLocaleString();
-  }
 
   let summary: ConfigHealthSummaryResponse | null = null;
   let loading = false;
@@ -150,7 +145,7 @@
                   <span class="font-semibold {HEALTH_BAND_TEXT_CLASS[instance.band]}">
                     {instance.band === 'unknown' ? '—' : instance.score}
                   </span>
-                  <span>Scored {formatWhen(instance.generatedAt)}</span>
+                  <span>Scored {formatDateTime(instance.generatedAt, 'Never')}</span>
                 </div>
               </div>
             </Card>

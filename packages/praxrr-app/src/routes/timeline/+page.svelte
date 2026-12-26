@@ -12,6 +12,7 @@
   } from '#server/timeline/types.ts';
   import type { PageData } from './$types';
   import { TIMELINE_SOURCE_KEYS, emptyTimelineResponse, sourceParam } from './timelineQuery.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -194,11 +195,6 @@
     return `/api/v1/timeline/export?${params.toString()}`;
   }
 
-  function formatWhen(iso: string): string {
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? iso : parsed.toLocaleString();
-  }
-
   onMount(load);
 
   $: noSourceSelected = sourceParam(sourceFilters) === '';
@@ -354,7 +350,9 @@
           {#if event.annotations.length}
             <span class="text-accent-600 dark:text-accent-400 text-xs">📝 {event.annotations.length}</span>
           {/if}
-          <span class="ml-auto text-xs text-neutral-500 dark:text-neutral-400">{formatWhen(event.timestamp)}</span>
+          <span class="ml-auto text-xs text-neutral-500 dark:text-neutral-400">
+            {formatDateTime(event.timestamp, event.timestamp)}
+          </span>
         </button>
       {/each}
     </div>
@@ -383,7 +381,9 @@
       <div class="flex items-start justify-between gap-2">
         <div>
           <h2 class="text-lg font-semibold">{selected.title}</h2>
-          <p class="text-sm text-neutral-500 dark:text-neutral-400">{formatWhen(selected.timestamp)}</p>
+          <p class="text-sm text-neutral-500 dark:text-neutral-400">
+            {formatDateTime(selected.timestamp, selected.timestamp)}
+          </p>
         </div>
         <Button text="Close" variant="ghost" on:click={closeDrawer} />
       </div>
@@ -423,7 +423,7 @@
               <li class="rounded border border-neutral-200 p-2 text-sm dark:border-neutral-800">
                 <p class="break-words">{note.body}</p>
                 <div class="mt-1 flex items-center justify-between text-xs text-neutral-400">
-                  <span>{note.authorName ?? 'Unknown'} · {formatWhen(note.createdAt)}</span>
+                  <span>{note.authorName ?? 'Unknown'} · {formatDateTime(note.createdAt, note.createdAt)}</span>
                   <button type="button" class="text-red-500 hover:underline" on:click={() => deleteNote(note.id)}>
                     Delete
                   </button>

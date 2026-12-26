@@ -15,6 +15,7 @@
   } from '#ui/drift/driftStatus.ts';
   import type { DriftInstanceSummary, DriftSettingsResponse } from '#sync/drift/responses.ts';
   import type { PageData } from './$types';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -38,12 +39,6 @@
   }
 
   type ErrorResponse = { error: string };
-
-  function formatWhen(iso: string | null): string {
-    if (!iso) return 'Never';
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? 'Never' : parsed.toLocaleString();
-  }
 
   let summary: DriftSummaryResponse | null = null;
   let loading = false;
@@ -251,7 +246,7 @@
                   <span>Missing {instance.counts.missing}</span>
                   <span>Unmanaged {instance.counts.unmanaged}</span>
                   <span>Pending removal {instance.counts.prune}</span>
-                  <span>Checked {formatWhen(instance.checkedAt)}</span>
+                  <span>Checked {formatDateTime(instance.checkedAt, 'Never')}</span>
                 </div>
               </div>
             </Card>
@@ -302,7 +297,10 @@
         </div>
         {#if summary}
           <p class="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
-            Last run {formatWhen(summary.settings.lastRunAt)} · Next run {formatWhen(summary.settings.nextRunAt)}
+            Last run {formatDateTime(summary.settings.lastRunAt, 'Never')} · Next run {formatDateTime(
+              summary.settings.nextRunAt,
+              'Never'
+            )}
           </p>
         {/if}
       </Card>

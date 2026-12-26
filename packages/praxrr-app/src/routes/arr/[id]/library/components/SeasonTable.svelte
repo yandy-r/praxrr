@@ -4,17 +4,10 @@
   import type { Column } from '#ui/table/types.ts';
   import type { SonarrSeasonItem, SonarrEpisodeItem } from '#utils/arr/types.ts';
   import EpisodeTable from './EpisodeTable.svelte';
+  import { formatMediaSize } from '#lib/client/utils/format.ts';
 
   export let seasons: SonarrSeasonItem[];
   export let episodesBySeasonNumber: Map<number, SonarrEpisodeItem[]>;
-
-  function formatSize(bytes: number): string {
-    if (!bytes) return '-';
-    const gb = bytes / (1024 * 1024 * 1024);
-    if (gb >= 1) return `${gb.toFixed(1)} GB`;
-    const mb = bytes / (1024 * 1024);
-    return `${mb.toFixed(0)} MB`;
-  }
 
   function getSeasonLabel(seasonNumber: number): string {
     return seasonNumber === 0 ? 'Specials' : `Season ${seasonNumber}`;
@@ -64,7 +57,7 @@
         {row.episodeFileCount}/{row.episodeCount}
       </Badge>
     {:else if column.key === 'sizeOnDisk'}
-      <Badge variant="neutral" mono>{formatSize(row.sizeOnDisk)}</Badge>
+      <Badge variant="neutral" mono>{formatMediaSize(row.sizeOnDisk || null, '-')}</Badge>
     {/if}
   </svelte:fragment>
 

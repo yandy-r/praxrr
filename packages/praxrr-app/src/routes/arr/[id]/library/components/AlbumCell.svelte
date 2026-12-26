@@ -2,9 +2,10 @@
   // Lidarr album row cell (and its loading skeleton) for the library table.
   import { CircleAlert, Check } from 'lucide-svelte';
   import Badge from '#ui/badge/Badge.svelte';
-  import { formatDate, formatSize, getLidarrProgressPercent } from '../libraryColumns';
+  import { getLidarrProgressPercent } from '../libraryColumns';
   import type { Column } from '#ui/table/types.ts';
   import type { LidarrLibraryItem } from '#utils/arr/types.ts';
+  import { formatMediaSize, formatShortDate } from '#lib/client/utils/format.ts';
 
   export let row: LidarrLibraryItem;
   export let column: Column<LidarrLibraryItem>;
@@ -77,7 +78,7 @@
     {/if}
   </div>
 {:else if column.key === 'sizeOnDisk'}
-  <Badge variant="neutral" mono>{formatSize(row.sizeOnDisk)}</Badge>
+  <Badge variant="neutral" mono>{formatMediaSize(row.sizeOnDisk || null, '-')}</Badge>
 {:else if column.key === 'dateAdded'}
-  <Badge variant="neutral" mono>{formatDate(row.dateAdded)}</Badge>
+  <Badge variant="neutral" mono>{formatShortDate(row.dateAdded, '-')}</Badge>
 {/if}

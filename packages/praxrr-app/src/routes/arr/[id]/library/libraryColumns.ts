@@ -282,20 +282,6 @@ export const lidarrSkeletonData: LidarrLibraryItem[] = Array.from({ length: 12 }
   dateAdded: '',
 }));
 
-export function formatDate(isoString?: string): string {
-  if (!isoString) return '-';
-  const date = new Date(isoString);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
-}
-
-export function formatSize(bytes: number): string {
-  if (!bytes) return '-';
-  const gb = bytes / (1024 * 1024 * 1024);
-  if (gb >= 1) return `${gb.toFixed(1)} GB`;
-  const mb = bytes / (1024 * 1024);
-  return `${mb.toFixed(0)} MB`;
-}
-
 export function getLidarrProgressPercent(row: LidarrLibraryItem): number {
   if (row.trackCount > 0) {
     return (row.trackFileCount / row.trackCount) * 100;

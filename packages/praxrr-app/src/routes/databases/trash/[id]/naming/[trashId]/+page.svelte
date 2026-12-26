@@ -4,22 +4,13 @@
   import DetailField from '../../components/DetailField.svelte';
   import CodeBlock from '#ui/display/CodeBlock.svelte';
   import { page } from '#stores/page.ts';
+  import { MEDIUM_DATE_TIME, formatDateTime } from '#lib/client/utils/format.ts';
 
   $: source = $page.data.source;
   $: entity = $page.data.entity;
   $: fetchedAt = $page.data.fetchedAt;
 
   $: templateEntries = entity?.templates ? Object.entries(entity.templates) : [];
-
-  function formatDate(date: string): string {
-    return new Date(date).toLocaleString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-  }
 
   function formatKey(key: string): string {
     return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -37,7 +28,7 @@
     <DetailCard title="Details">
       <DetailField label="Name" value={entity.name} />
       <DetailField label="File Path" value={entity.file_path} mono />
-      <DetailField label="Fetched At" value={formatDate(fetchedAt)} />
+      <DetailField label="Fetched At" value={formatDateTime(fetchedAt, '-', MEDIUM_DATE_TIME)} />
     </DetailCard>
 
     {#if templateEntries.length > 0}

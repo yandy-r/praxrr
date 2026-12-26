@@ -4,7 +4,9 @@
   import { ExternalLink, FileText } from 'lucide-svelte';
   import type { Commit } from '#utils/git/types.ts';
   import type { Column } from '#ui/table/types.ts';
-  import { getDateSortValue, formatDate } from './changesHelpers';
+  import { parseUTC } from '#shared/utils/dates.ts';
+  import { getDateSortValue } from './changesHelpers';
+  import { formatRelativeDate } from '#lib/client/utils/format.ts';
 
   export let commits: Commit[];
   export let repositoryUrl: string;
@@ -57,7 +59,7 @@
       </span>
     {:else if column.key === 'date'}
       <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-        {formatDate(row.date)}
+        {formatRelativeDate(parseUTC(row.date), '-')}
       </span>
     {/if}
   </svelte:fragment>

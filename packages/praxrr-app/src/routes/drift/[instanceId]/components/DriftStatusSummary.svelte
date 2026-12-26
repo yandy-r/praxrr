@@ -9,7 +9,7 @@
   import { narrateDriftReason, narrateDriftCounts } from '#shared/narration/index.ts';
   import type { NarrationLevel } from '#shared/narration/index.ts';
   import type { DriftDetailResponse } from '#sync/drift/responses.ts';
-  import { formatWhen } from '../driftDetailPage.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let detail: DriftDetailResponse;
   export let lastRemediation: DriftDetailResponse['lastRemediation'] | null;
@@ -25,9 +25,9 @@
   {#if detail.suppression.state !== 'none'}
     <span>Alerting {detail.suppression.effectiveDrifted + detail.suppression.effectiveMissing}</span>
   {/if}
-  <span>Checked {formatWhen(detail.checkedAt)}</span>
+  <span>Checked {formatDateTime(detail.checkedAt, 'Never')}</span>
   {#if detail.driftDetectedAt}
-    <span>Drift detected {formatWhen(detail.driftDetectedAt)}</span>
+    <span>Drift detected {formatDateTime(detail.driftDetectedAt, 'Never')}</span>
   {/if}
 </div>
 
@@ -39,7 +39,7 @@
     <Badge variant={driftRemediationStatusVariant(lastRemediation.status)}>
       {DRIFT_REMEDIATION_STATUS_LABEL[lastRemediation.status]}
     </Badge>
-    <span>{formatWhen(lastRemediation.at)}</span>
+    <span>{formatDateTime(lastRemediation.at, 'Never')}</span>
     {#if lastRemediation.syncHistoryId !== null}
       <a
         href={`/sync-history/${lastRemediation.syncHistoryId}`}

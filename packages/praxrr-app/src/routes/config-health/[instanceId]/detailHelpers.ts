@@ -14,12 +14,6 @@ export const DEFAULT_TREND_FILTER: TrendFilterSelection = {
   profile: null,
 };
 
-export function formatWhen(iso: string | null): string {
-  if (!iso) return 'Never';
-  const parsed = new Date(iso);
-  return Number.isNaN(parsed.getTime()) ? 'Never' : parsed.toLocaleString();
-}
-
 export function formatScore(score: number | null): string {
   return score === null ? '—' : String(score);
 }

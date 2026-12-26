@@ -11,6 +11,7 @@
   import PageTitle from '#ui/meta/PageTitle.svelte';
   import JobHistory from './components/JobHistory.svelte';
   import { CheckCircle, XCircle, AlertCircle, MinusCircle } from 'lucide-svelte';
+  import { formatDateTime, formatDuration, formatRelativeTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -38,47 +39,6 @@
 
   function getJobLabel(job: Job): string {
     return job.displayName ?? formatJobName(job.name);
-  }
-
-  function formatDuration(ms: number | null): string {
-    if (!ms) return '-';
-    if (ms < 1000) return `${ms}ms`;
-    if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
-    return `${(ms / 60000).toFixed(1)}m`;
-  }
-
-  function formatDateTime(dateStr: string | null): string {
-    const parsed = parseUTC(dateStr);
-    if (!parsed) return 'Never';
-    return parsed.toLocaleString();
-  }
-
-  // Get relative time (e.g., "in 5 minutes", "2 hours ago")
-  function getRelativeTime(dateStr: string | null): string {
-    const date = parseUTC(dateStr);
-    if (!date) return '-';
-
-    const now = new Date();
-    const diff = date.getTime() - now.getTime();
-    const absDiff = Math.abs(diff);
-
-    const seconds = Math.floor(absDiff / 1000);
-    const minutes = Math.floor(seconds / 60);
-    const hours = Math.floor(minutes / 60);
-    const days = Math.floor(hours / 24);
-
-    const isPast = diff < 0;
-
-    if (days > 0) {
-      return isPast ? `${days}d ago` : `in ${days}d`;
-    }
-    if (hours > 0) {
-      return isPast ? `${hours}h ago` : `in ${hours}h`;
-    }
-    if (minutes > 0) {
-      return isPast ? `${minutes}m ago` : `in ${minutes}m`;
-    }
-    return isPast ? `${seconds}s ago` : `in ${seconds}s`;
   }
 </script>
 
@@ -125,7 +85,7 @@
           {/if}
         {:else if column.key === 'last_run_at'}
           <div class="flex items-center gap-2">
-            <Badge variant="neutral" mono>{getRelativeTime(row.last_run_at)}</Badge>
+            <Badge variant="neutral" mono>{formatRelativeTime(parseUTC(row.last_run_at), '-')}</Badge>
             {#if row.last_run_status === 'success'}
               <Badge variant="success" icon={CheckCircle}>Success</Badge>
             {:else if row.last_run_status === 'skipped'}
@@ -136,7 +96,7 @@
           </div>
         {:else if column.key === 'next_run_at'}
           {#if row.enabled}
-            <Badge variant="neutral" mono>{getRelativeTime(row.next_run_at)}</Badge>
+            <Badge variant="neutral" mono>{formatRelativeTime(parseUTC(row.next_run_at), '-')}</Badge>
           {:else}
             <span class="text-neutral-400 dark:text-neutral-600">-</span>
           {/if}
@@ -157,7 +117,7 @@
                 Last Run
               </div>
               <div class="mt-1">
-                <Badge variant="neutral" mono>{formatDateTime(row.last_run_at)}</Badge>
+                <Badge variant="neutral" mono>{formatDateTime(parseUTC(row.last_run_at), 'Never')}</Badge>
               </div>
             </div>
 
@@ -167,7 +127,7 @@
                 Duration
               </div>
               <div class="mt-1">
-                <Badge variant="neutral" mono>{formatDuration(row.last_run_duration)}</Badge>
+                <Badge variant="neutral" mono>{formatDuration(row.last_run_duration || null, '-')}</Badge>
               </div>
             </div>
 
@@ -178,7 +138,7 @@
               </div>
               <div class="mt-1">
                 {#if row.enabled}
-                  <Badge variant="neutral" mono>{formatDateTime(row.next_run_at)}</Badge>
+                  <Badge variant="neutral" mono>{formatDateTime(parseUTC(row.next_run_at), 'Never')}</Badge>
                 {:else}
                   <Badge variant="neutral">Disabled</Badge>
                 {/if}

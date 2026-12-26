@@ -17,7 +17,6 @@
   import {
     actionVariant,
     formatSection,
-    formatWhen,
     mutationCount,
     plannedEntities,
     previewSummary,
@@ -25,6 +24,7 @@
   } from './canaryDetail.ts';
   import CanaryRolloutSummary from './components/CanaryRolloutSummary.svelte';
   import CanaryRolloutResults from './components/CanaryRolloutResults.svelte';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -227,7 +227,8 @@
         Remaining-target preview
       </h2>
       <span class="text-xs text-neutral-500 dark:text-neutral-400">
-        Generated {formatWhen(remainingPreview.generatedAt)} for {remainingCount} remaining {remainingCount === 1
+        Generated {formatDateTime(remainingPreview.generatedAt, '—')} for {remainingCount} remaining {remainingCount ===
+        1
           ? 'instance'
           : 'instances'}
       </span>

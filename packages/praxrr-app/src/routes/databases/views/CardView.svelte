@@ -5,6 +5,7 @@
   import { createEventDispatcher } from 'svelte';
   import DatabaseAvatar from '../components/DatabaseAvatar.svelte';
   import type { UnifiedDatabaseItem } from '../types';
+  import { SHORT_DATE_TIME, formatDateTime } from '#lib/client/utils/format.ts';
 
   export let items: UnifiedDatabaseItem[];
   const dispatch = createEventDispatcher<{
@@ -17,17 +18,6 @@
     if (minutes === 60) return 'Hourly';
     if (minutes < 1440) return `Every ${minutes / 60}h`;
     return `Every ${minutes / 1440}d`;
-  }
-
-  function formatLastSynced(date: string | null): string {
-    const d = parseUTC(date);
-    if (!d) return 'Never';
-    return d.toLocaleString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
   }
 
   function getItemHref(item: UnifiedDatabaseItem): string {
@@ -119,7 +109,7 @@
           {item.repositoryUrl.replace('https://github.com/', '')}
         </Badge>
         <Badge variant="neutral" mono>{formatSyncStrategy(item.syncStrategy)}</Badge>
-        <Badge variant="neutral" mono>{formatLastSynced(item.lastSyncedAt)}</Badge>
+        <Badge variant="neutral" mono>{formatDateTime(parseUTC(item.lastSyncedAt), 'Never', SHORT_DATE_TIME)}</Badge>
         {#if item.type === 'trash' && item.scoreProfile && item.scoreProfile !== 'default'}
           <Badge variant="neutral" mono>{item.scoreProfile}</Badge>
         {/if}

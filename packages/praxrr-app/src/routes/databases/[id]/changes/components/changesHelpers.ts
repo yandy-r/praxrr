@@ -109,28 +109,6 @@ export function getDateSortValue(dateStr: string): number {
   return parsed ? parsed.getTime() : Number.NEGATIVE_INFINITY;
 }
 
-export function formatDate(dateStr: string): string {
-  const date = parseDate(dateStr);
-  if (!date) return '-';
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffMs < 0) return date.toLocaleDateString();
-  if (diffDays === 0) {
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    if (diffHours === 0) {
-      const diffMins = Math.floor(diffMs / (1000 * 60));
-      return `${diffMins}m ago`;
-    }
-    return `${diffHours}h ago`;
-  }
-  if (diffDays === 1) return 'Yesterday';
-  if (diffDays < 7) return `${diffDays}d ago`;
-
-  return date.toLocaleDateString();
-}
-
 export function formatExportedAt(value: string | null | undefined): string {
   if (!value) return '-';
   const parsed = parseUTC(value);

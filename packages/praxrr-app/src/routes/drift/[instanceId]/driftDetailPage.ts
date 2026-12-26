@@ -48,12 +48,6 @@ export const MODE_OPTIONS = (['off', 'notify', 'auto'] as const).map((mode) => (
   description: DRIFT_REMEDIATION_MODE_DESCRIPTION[mode],
 }));
 
-export function formatWhen(iso: string | null): string {
-  if (!iso) return 'Never';
-  const parsed = new Date(iso);
-  return Number.isNaN(parsed.getTime()) ? 'Never' : parsed.toLocaleString();
-}
-
 export function changeId(change: DriftEntityChangeResponse): string {
   return `${change.section}:${change.entityType}:${change.name}:${change.remoteId ?? ''}`;
 }

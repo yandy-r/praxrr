@@ -5,20 +5,11 @@
   import Markdown from '#ui/display/Markdown.svelte';
   import { ExternalLink } from 'lucide-svelte';
   import { page } from '#stores/page.ts';
+  import { MEDIUM_DATE_TIME, formatDateTime } from '#lib/client/utils/format.ts';
 
   $: source = $page.data.source;
   $: entity = $page.data.entity;
   $: fetchedAt = $page.data.fetchedAt;
-
-  function formatDate(date: string): string {
-    return new Date(date).toLocaleString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-  }
 </script>
 
 <svelte:head>
@@ -67,7 +58,7 @@
 
     <DetailCard title="Metadata">
       <DetailField label="File Path" value={entity.file_path} mono />
-      <DetailField label="Fetched At" value={formatDate(fetchedAt)} />
+      <DetailField label="Fetched At" value={formatDateTime(fetchedAt, '-', MEDIUM_DATE_TIME)} />
     </DetailCard>
   </div>
 {/if}

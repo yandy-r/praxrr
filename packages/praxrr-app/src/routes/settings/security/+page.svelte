@@ -33,6 +33,7 @@
     WebAuthnError,
     type WebAuthnCredentialSummary,
   } from '#lib/client/utils/webauthn.ts';
+  import { formatDateTime, formatTimeAgo } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
   export let form: ActionData;
@@ -84,11 +85,6 @@
     alertStore.add('error', form.passkeyError);
   }
 
-  function formatDate(dateStr: string): string {
-    const date = parseUTC(dateStr);
-    return date ? date.toLocaleString() : '';
-  }
-
   interface SessionRow {
     public_id: string;
     created_at: string;
@@ -99,25 +95,6 @@
     os: string | null;
     device_type: string | null;
     isCurrent: boolean;
-  }
-
-  function formatRelativeTime(dateStr: string | null): string {
-    if (!dateStr) return 'Never';
-    const date = parseUTC(dateStr);
-    if (!date) return 'Unknown';
-
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffSecs = Math.floor(diffMs / 1000);
-    const diffMins = Math.floor(diffSecs / 60);
-    const diffHours = Math.floor(diffMins / 60);
-    const diffDays = Math.floor(diffHours / 24);
-
-    if (diffSecs < 60) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleDateString();
   }
 
   const sessionColumns: Column<SessionRow>[] = [
@@ -149,7 +126,7 @@
       key: 'last_active_at',
       header: 'Last Active',
       headerIcon: Clock,
-      cell: (row) => formatRelativeTime(row.last_active_at),
+      cell: (row) => formatTimeAgo(parseUTC(row.last_active_at), 'Never', { justNow: true, dateAfterDays: 7 }),
     },
   ];
 
@@ -220,7 +197,7 @@
       header: 'Created',
       headerIcon: Clock,
       cell: (row) => ({
-        html: `<span class="text-xs text-neutral-500 dark:text-neutral-400">${formatDate(row.createdAt)}</span>`,
+        html: `<span class="text-xs text-neutral-500 dark:text-neutral-400">${formatDateTime(parseUTC(row.createdAt), '')}</span>`,
       }),
     },
     {
@@ -228,7 +205,7 @@
       header: 'Last Used',
       headerIcon: Clock,
       cell: (row) => ({
-        html: `<span class="text-xs text-neutral-500 dark:text-neutral-400">${row.lastUsedAt ? formatDate(row.lastUsedAt) : '—'}</span>`,
+        html: `<span class="text-xs text-neutral-500 dark:text-neutral-400">${formatDateTime(parseUTC(row.lastUsedAt), '—')}</span>`,
       }),
     },
     {

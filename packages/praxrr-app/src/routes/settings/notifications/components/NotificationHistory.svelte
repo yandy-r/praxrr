@@ -7,6 +7,7 @@
   import Table from '#ui/table/Table.svelte';
   import Badge from '#ui/badge/Badge.svelte';
   import type { Column } from '#ui/table/types.ts';
+  import { formatTimeAgo } from '#lib/client/utils/format.ts';
 
   export let history: NotificationHistoryRecord[];
   export let services: Array<{ id: string; name: string }>;
@@ -21,26 +22,6 @@
   ];
 
   let resendingId: number | null = null;
-
-  function formatDateTime(date: string): string {
-    const d = parseUTC(date);
-    return d ? d.toLocaleString() : '-';
-  }
-
-  function getRelativeTime(date: string): string {
-    const d = parseUTC(date);
-    if (!d) return '-';
-    const now = new Date();
-    const diff = now.getTime() - d.getTime();
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(minutes / 60);
-    const days = Math.floor(hours / 24);
-
-    if (days > 0) return `${days}d ago`;
-    if (hours > 0) return `${hours}h ago`;
-    if (minutes > 0) return `${minutes}m ago`;
-    return 'Just now';
-  }
 
   function getServiceName(serviceId: string): string {
     const service = services.find((s) => s.id === serviceId);
@@ -83,7 +64,7 @@
       {:else if column.key === 'attempts'}
         <Badge variant="neutral" mono>{row.attempts}</Badge>
       {:else if column.key === 'sent_at'}
-        <Badge variant="neutral" mono>{getRelativeTime(row.sent_at)}</Badge>
+        <Badge variant="neutral" mono>{formatTimeAgo(parseUTC(row.sent_at), '-', { justNow: true })}</Badge>
       {/if}
     </svelte:fragment>
 

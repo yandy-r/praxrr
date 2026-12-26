@@ -26,6 +26,7 @@
   import { subscribeLive } from '#lib/client/events/liveInvalidate.ts';
   import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
   import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
+  import { formatDateTime } from '#lib/client/utils/format.ts';
 
   export let data: PageData;
 
@@ -105,18 +106,13 @@
     return `<span style="background-color: var(--arr-${arrType}-color); color: #111827;" class="${BADGE_BASE}">${escapeHtml(arrType)}</span>`;
   }
 
-  function formatWhen(iso: string): string {
-    const parsed = new Date(iso);
-    return Number.isNaN(parsed.getTime()) ? iso : parsed.toLocaleString();
-  }
-
   const columns: Column<SyncHistorySummary>[] = [
     {
       key: 'startedAt',
       header: 'Started',
       width: '180px',
       cell: (row) => ({
-        html: `<span class="font-mono text-xs text-neutral-600 dark:text-neutral-400">${escapeHtml(formatWhen(row.startedAt))}</span>`,
+        html: `<span class="font-mono text-xs text-neutral-600 dark:text-neutral-400">${escapeHtml(formatDateTime(row.startedAt, row.startedAt))}</span>`,
       }),
     },
     {

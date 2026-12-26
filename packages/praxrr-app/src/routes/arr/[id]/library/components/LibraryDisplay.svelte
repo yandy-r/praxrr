@@ -36,9 +36,9 @@
     allLidarrColumns,
     lidarrDefaultSort,
     lidarrSkeletonData,
-    formatDate,
   } from '../libraryColumns';
   import AlbumCell from './AlbumCell.svelte';
+  import { formatShortDate } from '#lib/client/utils/format.ts';
 
   export let libraryUnavailableMessage: string | null;
   export let libraryError: string | null;
@@ -410,7 +410,7 @@
                     <Badge variant="neutral" mono>{row.albumType}</Badge>
                   {/if}
                   {#if row.releaseDate}
-                    <Badge variant="neutral" mono>{formatDate(row.releaseDate)}</Badge>
+                    <Badge variant="neutral" mono>{formatShortDate(row.releaseDate, '-')}</Badge>
                   {/if}
                 </div>
               {/if}
