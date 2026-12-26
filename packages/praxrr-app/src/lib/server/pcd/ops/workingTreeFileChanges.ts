@@ -6,7 +6,7 @@ type DraftEntityChange = ReturnType<typeof listDraftEntityChanges>[number];
 /**
  * Upper bound on untracked file entries the Changes API returns. `getStatus` lists every file inside
  * an untracked directory (`-uall`), so a dropped folder or editor junk could otherwise produce
- * thousands of rows; anything past the cap is reported as an overflow count instead (YAN-753).
+ * thousands of rows; anything past the cap is reported as an overflow count instead.
  */
 export const MAX_UNTRACKED_FILE_CHANGES = 200;
 

@@ -87,7 +87,7 @@ export const actions: Actions = {
 
     const formData = await request.formData();
 
-    // Parse without `|| default` coercion so 0/empty/garbage is validated, not silently replaced (YAN-495).
+    // Parse without `|| default` coercion so 0/empty/garbage is validated, not silently replaced.
     const minimumScore = parseIntegerField(formData.get('minimumScore'));
     if (minimumScore === null) {
       return fail(400, { error: 'Minimum score must be an integer' });

@@ -3,7 +3,7 @@
  *
  * A YAML entity import rewrites a profile's create op in place, so an upstream rename leaves no
  * rename op behind and the user op's names no longer find the profile. The creating op survives
- * the rename, so a conflict override can still locate the profile through it (YAN-3537).
+ * the rename, so a conflict override can still locate the profile through it.
  */
 
 import type { PCDCache } from '../database/cache.ts';

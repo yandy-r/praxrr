@@ -135,7 +135,7 @@ async function loadChanges(id: number, database: DatabaseInstance): Promise<Chan
     draftChanges = listDraftEntityChanges(id);
 
     // Append working-tree file changes (modified + untracked, excluding deps/ and ops/); untracked
-    // entries are capped so a large untracked tree cannot flood the response (YAN-753).
+    // entries are capped so a large untracked tree cannot flood the response.
     const fileChanges = buildWorkingTreeFileChanges(status, new Date().toISOString());
     draftChanges.push(...fileChanges.changes);
     untrackedOverflow = fileChanges.untrackedOverflow;

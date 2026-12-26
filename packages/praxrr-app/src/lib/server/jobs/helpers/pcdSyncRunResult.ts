@@ -1,6 +1,6 @@
 /**
  * Looks up the safe outcome of one finished `pcd.sync` run so the Changes page can show why a
- * queued pull failed (YAN-1688). Only the pre-authored evidence copy is returned; raw error text
+ * queued pull failed. Only the pre-authored evidence copy is returned; raw error text
  * never leaves the server.
  */
 import { jobRunHistoryQueries } from '#db/queries/jobRunHistory.ts';

@@ -3,7 +3,7 @@ import type { SortDirection, SortState } from './types.ts';
 /**
  * Three-state header sort cycle, anchored on the column's first direction (its `defaultSortDirection`,
  * else ascending): first → opposite → cleared. A column whose default is `desc` therefore still reaches
- * ascending order (YAN-503).
+ * ascending order.
  */
 export function nextSortState(
   current: SortState | null,

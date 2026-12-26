@@ -1,5 +1,5 @@
 /**
- * Waits for the `pcd.sync` job queued by the Changes page "Pull" button to finish (YAN-1688).
+ * Waits for the `pcd.sync` job queued by the Changes page "Pull" button to finish.
  *
  * The watcher starts listening to live `job.finished` events before the pull request is sent, so a
  * run that finishes before the form action responds is buffered instead of lost. Once the queued

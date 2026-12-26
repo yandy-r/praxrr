@@ -8,7 +8,7 @@ export const TIMELINE_SOURCE_KEYS: TimelineSource[] = ['sync', 'canary', 'snapsh
 /**
  * Value for the `source` query param: `null` when every source is selected (no filter), a
  * comma-separated list for a subset, or `''` when none is selected. The API treats a missing
- * param as "all sources", so callers must not send a request for the `''` case (YAN-505).
+ * param as "all sources", so callers must not send a request for the `''` case.
  */
 export function sourceParam(filters: Record<TimelineSource, boolean>): string | null {
   const chosen = TIMELINE_SOURCE_KEYS.filter((key) => filters[key]);
