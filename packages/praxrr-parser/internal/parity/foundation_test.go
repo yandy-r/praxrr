@@ -23,7 +23,7 @@ const (
 	wantModulePath      = "github.com/yandy-r/praxrr/packages/praxrr-parser"
 	wantLanguageVersion = "1.25.0"
 	wantToolchain       = "go1.26.12"
-	wantRegexp2Version  = "v2.15.1"
+	wantRegexp2Version  = "v2.16.0"
 	wantCorpusRecords   = 114
 )
 
