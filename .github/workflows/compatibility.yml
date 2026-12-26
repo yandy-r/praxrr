@@ -15,6 +15,8 @@ on:
       - 'compose.yml'
       - 'compose.dev.yml'
       - 'deno.json'
+      - '.github/actions/setup-deno/**'
+      - 'scripts/deno-version.sh'
       - 'scripts/compat-check.ts'
       - 'scripts/check-parser-go.sh'
       - 'scripts/check-dist-paths.sh'
@@ -41,7 +43,6 @@ permissions:
   pull-requests: read
 
 env:
-  DENO_VERSION: '2.9.8'
   GO_VERSION: '1.26.12'
 
 jobs:
@@ -64,6 +65,9 @@ jobs:
               - 'packages/praxrr-schema/**'
               - 'packages/praxrr-db/**'
               - 'scripts/compat-check.ts'
+              - 'Dockerfile'
+              - '.github/actions/setup-deno/**'
+              - 'scripts/deno-version.sh'
             app_paths:
               - 'packages/praxrr-app/**'
               - 'packages/praxrr-parser/**'
@@ -77,6 +81,8 @@ jobs:
               - 'scripts/generate-pcd-types.ts'
               - 'scripts/generate-pcd-types/**'
               - 'deno.json'
+              - '.github/actions/setup-deno/**'
+              - 'scripts/deno-version.sh'
             parser_paths:
               - 'packages/praxrr-parser/**'
               - 'packages/praxrr-app/src/lib/server/utils/arr/parser/**'
@@ -125,9 +131,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Deno
-        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
-        with:
-          deno-version: ${{ env.DENO_VERSION }}
+        uses: ./.github/actions/setup-deno
 
       - name: Run contract compatibility checks
         run: |
@@ -147,9 +151,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Deno
-        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
-        with:
-          deno-version: ${{ env.DENO_VERSION }}
+        uses: ./.github/actions/setup-deno
 
       - name: Run app checks
         run: |
@@ -196,9 +198,7 @@ jobs:
           cache-dependency-path: packages/praxrr-parser/go.sum
 
       - name: Setup Deno
-        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
-        with:
-          deno-version: ${{ env.DENO_VERSION }}
+        uses: ./.github/actions/setup-deno
 
       - name: Install Deno dependencies
         run: |

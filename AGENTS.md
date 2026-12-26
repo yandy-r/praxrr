@@ -8,7 +8,8 @@ Praxrr manages quality profiles, custom formats, and release profiles for Radarr
 
 ## Tech Stack
 
-- **Runtime:** Deno 2.x
+- **Runtime:** Deno 2.x. The `FROM denoland/deno:X.Y.Z AS builder` tag in `Dockerfile` is the only place the
+  version is pinned; workflows install it through `.github/actions/setup-deno` (`scripts/deno-version.sh`).
 - **Web framework:** SvelteKit 3 (Vite + `@sveltejs/adapter-node`, compiled into one binary with
   `deno compile`), Svelte 5
 - **Database:** SQLite (app DB via Kysely) + in-memory SQLite (PCD cache)

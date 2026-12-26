@@ -14,6 +14,9 @@ on:
       - 'scripts/dump-metrics.ts'
       - 'deno.json'
       - 'deno.lock'
+      - 'Dockerfile'
+      - '.github/actions/setup-deno/**'
+      - 'scripts/deno-version.sh'
       - '.github/workflows/test.yml'
   push:
     branches: [main]
@@ -26,7 +29,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DENO_VERSION: '2.9.8'
   # promtool ships in the Prometheus release tarball; bump both together.
   PROMETHEUS_VERSION: '3.17.0'
   PROMETHEUS_SHA256: '9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427'
@@ -37,9 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Deno
-        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
-        with:
-          deno-version: ${{ env.DENO_VERSION }}
+        uses: ./.github/actions/setup-deno
       - name: Install dependencies
         run: |
           if ! deno install --node-modules-dir --allow-scripts=npm:better-sqlite3; then
@@ -67,9 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Deno
-        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
-        with:
-          deno-version: ${{ env.DENO_VERSION }}
+        uses: ./.github/actions/setup-deno
       - name: Install dependencies
         run: |
           if ! deno install --node-modules-dir --allow-scripts=npm:better-sqlite3; then
