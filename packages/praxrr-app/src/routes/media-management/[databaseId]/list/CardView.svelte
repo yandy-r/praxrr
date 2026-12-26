@@ -1,5 +1,4 @@
 <script lang="ts" generics="T extends ListRow">
-  import { SvelteSet } from 'svelte/reactivity';
   import CardGrid from '#ui/card/CardGrid.svelte';
   import Card from '#ui/card/Card.svelte';
   import Label from '#ui/label/Label.svelte';
@@ -31,13 +30,10 @@
   export let cardTags: (row: T) => ListTag[] = () => [];
 
   const labelVariants = { neutral: 'secondary', success: 'success', warning: 'warning' } as const;
-
-  let loadedImages = new SvelteSet<string>();
 </script>
 
 <CardGrid columns={1} flush>
   {#each configs as row (getRowKey(row))}
-    {@const rowKey = getRowKey(row)}
     {@const arrLabel = getArrTypeLabel(row.arr_type)}
     {@const logo = getArrLogo(row.arr_type)}
     <Card hoverable className="relative">
@@ -46,17 +42,9 @@
       <div class="flex items-center gap-4">
         <!-- Logo + Name -->
         <div class="flex min-w-0 flex-1 items-center gap-3">
-          <div class="relative h-10 w-10 flex-shrink-0">
+          <div class="h-10 w-10 flex-shrink-0">
             {#if logo}
-              {#if !loadedImages.has(rowKey)}
-                <div class="absolute inset-0 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-700"></div>
-              {/if}
-              <img
-                src={logo}
-                alt="{arrLabel} logo"
-                class="h-10 w-10 rounded-lg {loadedImages.has(rowKey) ? 'opacity-100' : 'opacity-0'}"
-                on:load={() => loadedImages.add(rowKey)}
-              />
+              <img src={logo} alt="{arrLabel} logo" class="h-10 w-10 rounded-lg" />
             {:else}
               <div
                 class="flex h-10 w-10 items-center justify-center rounded-lg bg-neutral-100 text-xs font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-200"
