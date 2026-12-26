@@ -22,6 +22,7 @@ import {
   type PluginManifest,
   type PluginManifestIssue,
 } from './types.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 /** The complete set of accepted top-level manifest keys; anything else is rejected fail-closed. */
 const KNOWN_MANIFEST_KEYS: readonly string[] = [
@@ -66,10 +67,6 @@ function isExtensionPointId(value: unknown): value is ExtensionPointId {
   return typeof value === 'string' && EXTENSION_POINT_ID_SET.includes(value);
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function issue(field: string, code: string, message: string): PluginManifestIssue {
   return { field, code, message };
 }
@@ -110,7 +107,7 @@ function validateEngines(raw: unknown, errors: PluginManifestIssue[]): PluginEng
   if (raw === undefined) {
     return undefined;
   }
-  if (!isPlainObject(raw)) {
+  if (!isRecord(raw)) {
     errors.push(issue('engines', 'invalid_type', 'engines must be an object'));
     return undefined;
   }
@@ -133,7 +130,7 @@ function validateEngines(raw: unknown, errors: PluginManifestIssue[]): PluginEng
  * {@link PluginManifest} on success or all {@link PluginManifestIssue}s on failure.
  */
 export function validatePluginManifest(raw: unknown): ManifestValidationResult {
-  if (!isPlainObject(raw)) {
+  if (!isRecord(raw)) {
     return { ok: false, errors: [issue('', 'invalid_type', 'manifest must be a JSON object')] };
   }
 

@@ -18,8 +18,6 @@ interface UserComplexityTierRecord {
 
 interface UserComplexityTiersStore {
   section: (sectionKey: SectionKey, defaultTier?: ComplexityTier) => UserComplexityTierSectionStore;
-  authRequired: Readable<boolean>;
-  clearAuthRequired: () => void;
   clearOnAuthChange: () => void;
 }
 
@@ -251,10 +249,6 @@ const createSectionStore = (
 
 const createUserComplexityTiersStore = (): UserComplexityTiersStore => ({
   section: createSectionStore,
-  authRequired: {
-    subscribe: sectionSync.authRequired.subscribe,
-  },
-  clearAuthRequired: () => sectionSync.authRequired.set(false),
   clearOnAuthChange: sectionSync.clearOnAuthChange,
 });
 

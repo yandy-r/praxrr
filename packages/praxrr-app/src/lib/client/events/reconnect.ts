@@ -3,6 +3,7 @@
  * defensive parsing of SSE `data:` payloads. No `$app/*` or `svelte` imports so Deno tests can load it.
  */
 import { LIVE_EVENT_TYPES, type LiveEvent, type LiveHelloEvent } from '#shared/events/types.ts';
+import { isPlainObject } from '#shared/utils/isRecord.ts';
 
 const BACKOFF_BASE_MS = 1_000;
 const BACKOFF_MAX_MS = 30_000;
@@ -50,12 +51,6 @@ export function cursorAfterHello(current: string | null, hello: HelloHead): stri
     if (dash > 0 && current.slice(0, dash) === hello.bootId) return current;
   }
   return helloCursor(hello);
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
 }
 
 /** Parses one SSE payload. Unknown or malformed events return `null` (forward compatible). */

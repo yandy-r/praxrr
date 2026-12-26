@@ -9,6 +9,7 @@ import { uuid } from '#shared/utils/uuid.ts';
 import { logger } from '#logger/logger.ts';
 import { findNameConflict } from '#pcd/entities/nameUniqueness.ts';
 import type { CompiledQuery } from 'kysely';
+import { esc } from '../conditions/conditionSql.ts';
 
 interface UpdateGeneralInput {
   name: string;
@@ -25,13 +26,6 @@ interface UpdateGeneralOptions {
   current: CustomFormatGeneral;
   /** The new values */
   input: UpdateGeneralInput;
-}
-
-/**
- * Escape a string for SQL
- */
-function esc(value: string): string {
-  return value.replace(/'/g, "''");
 }
 
 /**

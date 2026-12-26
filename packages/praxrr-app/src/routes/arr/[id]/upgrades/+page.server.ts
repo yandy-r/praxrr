@@ -6,7 +6,7 @@ import { upgradeRunsQueries } from '#db/queries/upgradeRuns.ts';
 import { jobQueueQueries } from '#db/queries/jobQueue.ts';
 import { logger } from '#logger/logger.ts';
 import type { FilterConfig, FilterMode } from '#shared/upgrades/filters.ts';
-import { carryOverBackoff } from '#shared/upgrades/backoff.ts';
+import { carryOverBackoff, validateBackoffSettings } from '#shared/upgrades/backoff.ts';
 import { clearDryRunExclusions } from '#lib/server/upgrades/processor.ts';
 import { logDryRunCacheCleared } from '#lib/server/upgrades/logger.ts';
 import { scheduleUpgradeForInstance } from '#lib/server/jobs/init.ts';
@@ -111,6 +111,12 @@ export const actions: Actions = {
       const filterMode = (formData.get('filterMode') as FilterMode) || 'round_robin';
       const filtersJson = formData.get('filters') as string;
       const submittedFilters: FilterConfig[] = filtersJson ? JSON.parse(filtersJson) : [];
+      for (const filter of submittedFilters) {
+        const settingsError = validateBackoffSettings(filter.backoffSettings);
+        if (settingsError) {
+          return fail(400, { error: `Filter "${filter.name}": ${settingsError}` });
+        }
+      }
       // Backoff state is owned by the upgrade job; never take the client's copy.
       // Switching Dry Run invalidates it: dry-run exclusions are not live evidence.
       const stored = upgradeConfigsQueries.getByArrInstanceId(id);
@@ -149,6 +155,7 @@ export const actions: Actions = {
             selector: f.selector,
             count: f.count,
             cutoff: f.cutoff,
+            backoffSettings: f.backoffSettings,
           })),
         },
       });

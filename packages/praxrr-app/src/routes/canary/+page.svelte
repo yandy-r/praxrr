@@ -28,6 +28,7 @@
   import type { PageData } from './$types';
   import { subscribeLive } from '#lib/client/events/liveInvalidate.ts';
   import { LIVE_DEPENDENCY_KEYS } from '#shared/events/types.ts';
+  import { escapeHtml } from '#lib/client/utils/escapeHtml.ts';
 
   export let data: PageData;
 
@@ -102,15 +103,6 @@
     danger: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
     neutral: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
   };
-
-  function escapeHtml(value: string): string {
-    return value
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
 
   function rolloutStatusBadgeHtml(status: CanaryRolloutStatus): string {
     const variant = canaryRolloutStatusVariant(status);

@@ -10,7 +10,7 @@ import {
   toTrashGuideId,
   isTrashGuideId,
 } from './types.ts';
-import { isRecord } from './utils.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 import {
   asArray,
   asRecord,

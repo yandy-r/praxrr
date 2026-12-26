@@ -10,6 +10,7 @@ import {
   parseSectionKey,
   parseStrictParam,
 } from '../section-preferences/_helpers.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 type ErrorResponse = {
   error: string;
@@ -289,10 +290,6 @@ function clampCount(value: number): number {
   }
 
   return Math.max(0, Math.min(MAX_COMPLEXITY_ACTIVITY_COUNT, Math.trunc(value)));
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function toComplexityTierRecord(tier: UserComplexityTier): ComplexityTierRecord {

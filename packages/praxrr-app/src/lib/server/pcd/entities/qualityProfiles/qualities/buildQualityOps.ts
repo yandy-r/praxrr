@@ -13,6 +13,7 @@ import type { OperationLayer } from '#pcd/index.ts';
 import type { OrderedItem } from '#shared/pcd/display.ts';
 import { qualities as readQualities } from './read.ts';
 import type { CompiledQuery } from 'kysely';
+import { esc } from '../../customFormats/conditions/conditionSql.ts';
 
 export interface UpdateQualitiesInput {
   orderedItems: OrderedItem[];
@@ -48,10 +49,6 @@ interface BuildQualityLadderOptions {
   input: UpdateQualitiesInput;
   /** Goal path only: reject a ladder that would REMOVE any current row (defensive full-coverage guard). */
   forbidRemovals?: boolean;
-}
-
-function esc(str: string): string {
-  return str.replace(/'/g, "''");
 }
 
 function rowKey(item: OrderedItem): string {

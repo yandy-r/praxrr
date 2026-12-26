@@ -9,6 +9,7 @@ import {
   _handleSyncPreviewApplyRequest,
   type SyncPreviewApplyDependencies,
 } from '../../routes/api/v1/sync/preview/[previewId]/apply/+server.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 interface DiscriminatorMapping {
   readonly path: string;
@@ -256,10 +257,6 @@ const GENERATED_PLUGIN_ERROR_SAMPLE = {
   code: 'plugin_not_found',
   error: 'Plugin not found in the requested API-version namespace',
 } satisfies AppPluginErrorResponse & PortablePluginErrorResponse;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function collectDiscriminatorMappings(value: unknown, path = '$'): DiscriminatorMapping[] {
   if (Array.isArray(value)) {

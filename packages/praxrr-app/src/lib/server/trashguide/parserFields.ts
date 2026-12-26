@@ -1,5 +1,5 @@
 import { toTrashGuideId } from './types.ts';
-import { isRecord } from './utils.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 export function readNestedItemNames(value: unknown, context: string): readonly string[] {
   if (!Array.isArray(value)) {

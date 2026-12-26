@@ -4,6 +4,7 @@ import { setupStateQueries, type WizardStep } from '#db/queries/setupState.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
 import { assertSetupInProgress, getSetupProgress } from '#server/setup/progress.ts';
 import { resolveDefaultDatabaseConfig } from '#server/setup/defaultDatabase.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 type ErrorResponse = {
   error: string;
@@ -12,10 +13,6 @@ type ErrorResponse = {
 type PatchStateBody = {
   currentStep: unknown;
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /**
  * GET /api/v1/setup/state

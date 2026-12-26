@@ -6,7 +6,7 @@ import {
   TrashGuideParserError,
   isTrashGuideSupportedArrType,
 } from './types.ts';
-import { isRecord } from './utils.ts';
+import { isRecord } from '#shared/utils/isRecord.ts';
 
 export function sortByIdentity(
   a: { readonly trash_id: string; readonly file_path: string },

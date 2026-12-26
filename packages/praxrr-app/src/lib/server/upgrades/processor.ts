@@ -26,6 +26,7 @@ import {
   evaluateBackoffGate,
   readBackoffState,
   recordFilterRun,
+  resolveBackoffSettings,
   type FilterBackoffState,
 } from '#shared/upgrades/backoff.ts';
 import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
@@ -89,23 +90,25 @@ async function sendUpgradeNotification(log: UpgradeJobLog, manual: boolean): Pro
 }
 
 /**
- * Get the next filter to run based on the config's mode
+ * Filters to try in this run, in order. Round robin starts at the current
+ * filter and goes once around the rest, so a backed-off filter can pass its
+ * turn on; random mode picks a single filter.
  */
-function getNextFilter(config: UpgradeConfig): FilterConfig | null {
+function getCandidateFilters(config: UpgradeConfig): FilterConfig[] {
   const enabledFilters = config.filters.filter((f) => f.enabled);
 
   if (enabledFilters.length === 0) {
-    return null;
+    return [];
   }
 
   if (config.filterMode === 'random') {
     const randomIndex = Math.floor(Math.random() * enabledFilters.length);
-    return enabledFilters[randomIndex];
+    return [enabledFilters[randomIndex]];
   }
 
   // Round robin
   const index = config.currentFilterIndex % enabledFilters.length;
-  return enabledFilters[index];
+  return [...enabledFilters.slice(index), ...enabledFilters.slice(0, index)];
 }
 
 /**
@@ -163,7 +166,10 @@ async function saveFilterBackoff(
   state: FilterBackoffState
 ): Promise<void> {
   try {
-    upgradeConfigsQueries.updateFilterBackoff(config.arrInstanceId, filter.id, backoffMatchSignature(filter), state);
+    upgradeConfigsQueries.updateFilterBackoff(config.arrInstanceId, filter.id, backoffMatchSignature(filter), state, {
+      dryRun: config.dryRun,
+      backoff: filter.backoff,
+    });
   } catch (error) {
     // Best effort: losing one update only delays backoff by a run.
     await logger.warn(`Failed to save backoff state for filter "${filter.name}"`, {
@@ -184,14 +190,15 @@ export async function processUpgradeConfig(
   const startedAt = new Date();
   const logId = crypto.randomUUID();
 
-  const filter = getNextFilter(config);
+  const candidates = getCandidateFilters(config);
 
-  if (!filter) {
+  if (candidates.length === 0) {
     const log = createSkippedLog(config, instance, 'No enabled filters');
     await logUpgradeSkipped(instance.id, instance.name, 'No enabled filters');
     return log;
   }
 
+  let filter = candidates[0];
   const client = (await getArrInstanceClient('radarr', instance.id, instance.url)) as RadarrClient;
 
   try {
@@ -208,30 +215,53 @@ export async function processUpgradeConfig(
     const tags = await client.getTags();
     const tagMap = new Map(tags.map((t) => [t.id, t.label]));
 
-    const normalizedItems = normalizeRadarrItems(movies, movieFileMap, profileMap, filter.cutoff, tagMap);
+    const matchItems = (candidate: FilterConfig): UpgradeItem[] =>
+      normalizeRadarrItems(movies, movieFileMap, profileMap, candidate.cutoff, tagMap).filter((item) =>
+        evaluateGroup(item as unknown as Record<string, unknown>, candidate.group)
+      );
+    const readState = (candidate: FilterConfig): FilterBackoffState =>
+      resolveBackoffSettings(candidate.backoffSettings).enabled
+        ? readBackoffState(candidate.backoff)
+        : createBackoffState();
 
-    const matchedItems = normalizedItems.filter((item) =>
-      evaluateGroup(item as unknown as Record<string, unknown>, filter.group)
-    );
+    let matchedItems = matchItems(filter);
+    let backoffState = readState(filter);
 
     // Adaptive backoff: a sleeping filter's scheduled turn only checks whether
-    // more items match now. Manual runs always go ahead.
-    let backoffState = readBackoffState(filter.backoff);
+    // more items match now, then passes to the next candidate. Manual runs
+    // always go ahead, and so does a filter with backoff turned off.
     if (!manual) {
-      const gate = evaluateBackoffGate(backoffState, matchedItems.length);
-      if (gate.action === 'skip') {
+      const skipReasons: string[] = [];
+      const firstMatchedCount = matchedItems.length;
+      let gate = evaluateBackoffGate(backoffState, matchedItems.length);
+
+      while (gate.action === 'skip') {
         await saveFilterBackoff(config, filter, gate.state);
         const reason = `Filter "${filter.name}" ${describeBackoff(gate.state)?.toLowerCase() ?? 'is backed off'}`;
         await logUpgradeSkipped(instance.id, instance.name, reason);
-        const log = createSkippedLog(config, instance, reason);
-        log.id = logId;
-        log.startedAt = startedAt.toISOString();
-        log.config.selectedFilter = filter.name;
-        log.library = { totalItems: movies.length, fetchDurationMs };
-        log.filter = { ...log.filter, id: filter.id, name: filter.name, rules: filter.group };
-        log.filter.matchedCount = matchedItems.length;
-        return log;
+        skipReasons.push(reason);
+
+        const next = candidates[skipReasons.length];
+        if (!next) {
+          // Every candidate is asleep: report the filter whose turn it was.
+          const [first] = candidates;
+          const log = createSkippedLog(config, instance, reason);
+          log.id = logId;
+          log.startedAt = startedAt.toISOString();
+          log.config.selectedFilter = first.name;
+          log.library = { totalItems: movies.length, fetchDurationMs };
+          log.filter = { ...log.filter, id: first.id, name: first.name, rules: first.group };
+          log.filter.matchedCount = firstMatchedCount;
+          log.results.errors = skipReasons;
+          return log;
+        }
+
+        filter = next;
+        matchedItems = matchItems(filter);
+        backoffState = readState(filter);
+        gate = evaluateBackoffGate(backoffState, matchedItems.length);
       }
+
       if (gate.woke) {
         await logFilterBackoff(
           instance.name,
@@ -467,7 +497,9 @@ export async function processUpgradeConfig(
       const next = recordFilterRun(
         backoffState,
         { matchedCount: matchedItems.length, afterCooldown: afterCooldownCount, upgradesFound: successful },
-        config.schedule
+        config.schedule,
+        new Date(),
+        resolveBackoffSettings(filter.backoffSettings)
       );
       await saveFilterBackoff(config, filter, next);
       if (next.sleeping && next.backoffMultiplier !== backoffState.backoffMultiplier) {
@@ -492,9 +524,9 @@ export async function processUpgradeConfig(
     log.startedAt = startedAt.toISOString();
     log.completedAt = new Date().toISOString();
     log.status = 'failed';
-    log.config.selectedFilter = filter?.name ?? '';
-    log.filter.id = filter?.id ?? '';
-    log.filter.name = filter?.name ?? '';
+    log.config.selectedFilter = filter.name;
+    log.filter.id = filter.id;
+    log.filter.name = filter.name;
 
     return log;
   } finally {
