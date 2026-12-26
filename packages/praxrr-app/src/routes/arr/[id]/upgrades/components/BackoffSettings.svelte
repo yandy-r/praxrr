@@ -36,12 +36,12 @@
   function emit() {
     threshold = Math.round(threshold ?? DEFAULT_BACKOFF_SETTINGS.emptyRunThreshold);
     multiplier = Math.round(multiplier ?? DEFAULT_BACKOFF_SETTINGS.maxMultiplier);
-    hours = Math.round(hours ?? DEFAULT_BACKOFF_SETTINGS.maxDelayMinutes / MINUTES_PER_HOUR);
+    hours = hours ?? DEFAULT_BACKOFF_SETTINGS.maxDelayMinutes / MINUTES_PER_HOUR;
     const next: FilterBackoffSettings = {
       enabled,
       emptyRunThreshold: threshold,
       maxMultiplier: multiplier,
-      maxDelayMinutes: hours * MINUTES_PER_HOUR,
+      maxDelayMinutes: Math.round(hours * MINUTES_PER_HOUR),
     };
     // Number inputs also emit on blur; leaving one untouched must not mark the page dirty.
     const current = resolveBackoffSettings(settings);

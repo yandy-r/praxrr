@@ -3,7 +3,7 @@
   import { createEmptyFilterConfig, type FilterConfig } from '#shared/upgrades/filters.ts';
   import { uuid } from '#shared/utils/uuid.ts';
   import { selectors } from '#shared/upgrades/selectors.ts';
-  import { describeBackoff, resolveBackoffSettings } from '#shared/upgrades/backoff.ts';
+  import { describeBackoff, resolveBackoffSettings, validateBackoffSettings } from '#shared/upgrades/backoff.ts';
   import { createSearchStore, getPersistentSearchStore, type SearchStore } from '#lib/client/stores/search.ts';
   import type { Readable } from 'svelte/store';
   import { page } from '#stores/page.ts';
@@ -188,15 +188,19 @@
         return;
       }
 
+      const backoffError = validateBackoffSettings(imported.backoffSettings);
+      if (backoffError) {
+        alertStore.add('error', `Invalid filter format: ${backoffError}`);
+        return;
+      }
+
       // Overwrite filter settings but keep id and name
       filter.group = imported.group;
       filter.selector = imported.selector ?? filter.selector;
       filter.count = imported.count ?? filter.count;
       filter.cutoff = imported.cutoff ?? filter.cutoff;
       filter.enabled = imported.enabled ?? filter.enabled;
-      if (imported.backoffSettings) {
-        filter.backoffSettings = resolveBackoffSettings(imported.backoffSettings);
-      }
+      filter.backoffSettings = imported.backoffSettings ?? filter.backoffSettings;
 
       filters = filters;
       notifyChange();

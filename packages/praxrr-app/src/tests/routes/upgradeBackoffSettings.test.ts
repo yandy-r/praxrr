@@ -8,7 +8,7 @@ import { runMigrations } from '#db/migrations.ts';
 import { arrInstancesQueries } from '#db/queries/arrInstances.ts';
 import { upgradeConfigsQueries } from '#db/queries/upgradeConfigs.ts';
 import { jobDispatcher } from '#jobs/dispatcher.ts';
-import { createBackoffState, DEFAULT_BACKOFF_SETTINGS } from '#shared/upgrades/backoff.ts';
+import { backoffMatchSignature, createBackoffState, DEFAULT_BACKOFF_SETTINGS } from '#shared/upgrades/backoff.ts';
 import { createEmptyFilterConfig, type FilterConfig } from '#shared/upgrades/filters.ts';
 import { actions as upgradeActions } from '../../routes/arr/[id]/upgrades/+page.server.ts';
 
@@ -117,4 +117,26 @@ migratedTest('upgrades save rejects invalid backoff settings with 400 and persis
     assert(result.data?.error?.startsWith('Filter "Bad": '), result.data?.error);
   }
   assertEquals(upgradeConfigsQueries.getByArrInstanceId(id), undefined);
+});
+
+migratedTest('a run that outlives a backoff reset cannot restore its old state', async () => {
+  const id = seedRadarr();
+  const filter = createEmptyFilterConfig('A');
+  const backoff = { ...createBackoffState(4), emptyRunCount: 2 };
+  const slept = { ...backoff, emptyRunCount: 3, backoffMultiplier: 2, sleeping: true };
+  const signature = backoffMatchSignature(filter);
+  const finishRun = () => upgradeConfigsQueries.updateFilterBackoff(id, filter.id, signature, slept, backoff);
+  const seed = () => upgradeConfigsQueries.upsert(id, { dryRun: true, filters: [{ ...filter, backoff }] });
+
+  // Backoff switched off and on again while the run was in flight.
+  seed();
+  await save(id, [{ ...filter, backoffSettings: { ...DEFAULT_BACKOFF_SETTINGS, enabled: false } }]);
+  await save(id, [{ ...filter, backoffSettings: DEFAULT_BACKOFF_SETTINGS }]);
+  assertEquals(finishRun(), false);
+  assertEquals(storedFilter(id)?.backoff, undefined);
+
+  // Without a reset the same result is stored.
+  seed();
+  assertEquals(finishRun(), true);
+  assertEquals(storedFilter(id)?.backoff, slept);
 });
