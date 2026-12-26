@@ -112,6 +112,10 @@ Keep all four in sync. Imports include the file extension (`#lib/foo.ts`, `#ui/x
 | `#shared/`        | `packages/praxrr-app/src/lib/shared/`                       |
 | `#stores/`        | `packages/praxrr-app/src/lib/client/stores/`                |
 | `#ui/`            | `packages/praxrr-app/src/lib/client/ui/`                    |
+| `#assets/`        | `packages/praxrr-app/src/lib/client/assets/`                |
+| `#alerts/`        | `packages/praxrr-app/src/lib/client/alerts/`                |
+| `#server/`        | `packages/praxrr-app/src/lib/server/`                       |
+| `#trashguide/`    | `packages/praxrr-app/src/lib/server/trashguide/`            |
 | `#db/`            | `packages/praxrr-app/src/lib/server/db/`                    |
 | `#pcd/`           | `packages/praxrr-app/src/lib/server/pcd/`                   |
 | `#jobs/`          | `packages/praxrr-app/src/lib/server/jobs/`                  |
