@@ -307,6 +307,30 @@ class ProcessorBackoffTest extends BaseTest {
       }
     });
 
+    this.test('round robin: the filter that runs uses its own rules and backoff state', async () => {
+      const h = harness(3, () => []);
+      try {
+        const config = roundRobinConfig([{ id: 'asleep', backoff: sleepingState(3) }, { id: 'awake' }]);
+        config.filters[1].count = 1;
+        config.filters[1].group = {
+          type: 'group',
+          match: 'all',
+          children: [{ type: 'rule', field: 'title', operator: 'eq', value: 'Movie 2' }],
+        };
+        const log = await processUpgradeConfig(config, INSTANCE);
+        assertEquals(log.filter.id, 'awake');
+        assertEquals(log.filter.matchedCount, 1);
+        assertEquals(
+          log.selection.items.map((item) => item.title),
+          ['Movie 2']
+        );
+        // One empty run of its own, not the sleeping filter's count plus one.
+        assertEquals(h.saved[1], { ...createBackoffState(1), emptyRunCount: 1 });
+      } finally {
+        h.restore();
+      }
+    });
+
     this.test('round robin: each filter is tried once when all are asleep', async () => {
       const h = harness(3, () => [betterRelease()]);
       try {
