@@ -112,8 +112,8 @@ class NotificationBuilder {
  *
  * @example
  * // Generic notification (works for all services)
- * await notify('pcd.linked')
- *   .generic('Database Linked', 'Database "MyDB" has been linked successfully')
+ * await notify('sync.failed')
+ *   .generic('Sync Failed', 'Sync to "Radarr Main" failed')
  *   .send();
  *
  * @example
