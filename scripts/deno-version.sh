@@ -6,7 +6,9 @@ set -euo pipefail
 
 root="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
-if bypass="$(grep -rnE 'denoland/setup-deno|DENO_VERSION|deno-version:|denoland/deno:' "$root/.github/workflows")"; then
+# The second grep drops YAML comment lines.
+if bypass="$(grep -rnE 'denoland/setup-deno|DENO_VERSION|deno-version:|denoland/deno:' "$root/.github/workflows" |
+  grep -vE '^[^:]+:[0-9]+:[[:space:]]*#')"; then
   printf 'Workflows must set up Deno with ./.github/actions/setup-deno:\n%s\n' "$bypass" >&2
   exit 1
 fi
