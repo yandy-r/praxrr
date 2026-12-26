@@ -41,6 +41,11 @@ export default defineConfig({
       outDir: distSvelteKitOutput,
     }),
   ],
+  // lucide-svelte ships extensionless imports that only resolve when Vite inlines it. vite-plugin-svelte
+  // does not inline it on its own: it is listed in the repo-root package.json, not in this Vite root's.
+  ssr: {
+    noExternal: ['lucide-svelte'],
+  },
   server: {
     port: 6969,
     host: true,
