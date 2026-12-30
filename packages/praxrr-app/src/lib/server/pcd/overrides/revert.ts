@@ -31,13 +31,6 @@ import {
 import type { EntityGroup } from './types.ts';
 
 export { isOverrideRevertError, OverrideRevertError } from './revertTypes.ts';
-export type {
-  OverrideRevertErrorReason,
-  RevertEntityOverridesInput,
-  RevertResult,
-  UndoLastActionInput,
-  UndoResult,
-} from './revertTypes.ts';
 
 // ── Revert ──
 

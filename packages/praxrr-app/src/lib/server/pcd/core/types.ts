@@ -17,11 +17,6 @@ export type OperationLayer = 'base' | 'user';
 export type OperationType = 'create' | 'update' | 'delete';
 
 /**
- * Writable layers (excludes schema which is read-only)
- */
-export type WritableLayer = 'base' | 'tweaks' | 'user';
-
-/**
  * A loaded SQL operation from disk
  */
 export interface Operation {

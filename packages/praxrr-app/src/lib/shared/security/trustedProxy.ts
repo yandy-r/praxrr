@@ -14,8 +14,6 @@
 
 import { containsParsedIp, parseCidrToken, parseIpLiteral, type CidrRange } from './ip.ts';
 
-export type { CidrRange } from './ip.ts';
-
 export type TrustedProxyMode = 'unset' | 'explicit' | 'wildcard';
 
 export interface TrustedProxyConfig {

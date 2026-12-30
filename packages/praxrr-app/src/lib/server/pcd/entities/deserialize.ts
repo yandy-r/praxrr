@@ -37,20 +37,13 @@ import {
   deserializeLidarrMetadataProfile,
 } from './deserializeSimple.ts';
 
-export type {
-  SkippedEntityNames,
-  DropLogLevel,
-  EntityDeserializerOptions,
-  EntityDeserializer,
-  DeserializeByEntityTypeOptions,
-} from './deserializeTypes.ts';
+export type { SkippedEntityNames, EntityDeserializer } from './deserializeTypes.ts';
 export { deserializeCustomFormat, deserializeQualityProfile } from './deserializeProfiles.ts';
 export {
   deserializeDelayProfile,
   deserializeRegularExpression,
   deserializeRadarrNaming,
   deserializeSonarrNaming,
-  deserializeLidarrNaming,
   deserializeRadarrMediaSettings,
   deserializeSonarrMediaSettings,
   deserializeLidarrMediaSettings,

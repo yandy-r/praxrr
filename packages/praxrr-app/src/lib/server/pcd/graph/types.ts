@@ -76,8 +76,6 @@ export interface GraphImpact {
   truncated: boolean;
 }
 
-/** Default impact traversal depth when the caller does not specify one. */
-export const IMPACT_DEFAULT_DEPTH = 2;
 /** Hard upper bound on impact traversal depth (clamp target). */
 export const IMPACT_MAX_DEPTH = 3;
 /** Distinct-node visit cap for a single impact traversal; hitting it sets `truncated`. */

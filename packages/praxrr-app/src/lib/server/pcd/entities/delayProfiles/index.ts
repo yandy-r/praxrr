@@ -2,7 +2,7 @@
  * Delay Profile CRUD operations
  */
 
-export { list, get, getByName } from './read.ts';
+export { list, getByName } from './read.ts';
 
 export { create } from './create.ts';
 

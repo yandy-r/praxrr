@@ -5,28 +5,6 @@
 
 export * from './types.ts';
 export * from './presets.ts';
-export {
-  classifyCustomFormat,
-  detectResolutionLevel,
-  CATEGORY_RULES,
-  FALLBACK_RULE_ID,
-  EXCLUDED_RULE_ID,
-} from './classifier.ts';
-export type { ResolutionLevel, CfClassification } from './classifier.ts';
-export {
-  CATEGORY_POLICY,
-  LIDARR_AUDIO_POLICY,
-  UNWANTED_SCORE,
-  CEILING_ABOVE_PENALTY,
-  CEILING_MATCH_BONUS,
-  CEILING_BELOW_BONUS,
-  scoreCategory,
-  ceilingGate,
-  computeThresholds,
-  signedWeight,
-  strictness,
-  ceilingLevel,
-} from './policy.ts';
-export { computeGoalPlan, diffGoalPlans } from './engine.ts';
-export { buildCeilingLadder, JUNK_QUALITIES, GoalLadderMappingError } from './ladder.ts';
-export type { GoalQualityFact, GoalQualityLadder, GoalQualityLadderItem } from './ladder.ts';
+export { computeGoalPlan } from './engine.ts';
+export { buildCeilingLadder, GoalLadderMappingError } from './ladder.ts';
+export type { GoalQualityFact } from './ladder.ts';

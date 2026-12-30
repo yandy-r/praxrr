@@ -12,8 +12,6 @@ import { inverseOpMetadataEntity } from '../resolved/layerDiff.ts';
 import type { ResolvedEntityType } from '../resolved/types.ts';
 import { type EntityGroup, type EntityRef, USER_OP_ACTION_ID_KEY } from './types.ts';
 
-export type { EntityGroup } from './types.ts';
-
 const ARR_AGNOSTIC_TYPES: ReadonlySet<ResolvedEntityType> = new Set<ResolvedEntityType>([
   'delayProfile',
   'regularExpression',

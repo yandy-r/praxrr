@@ -10,8 +10,6 @@ import { writeOperation, type OperationLayer } from '#pcd/index.ts';
 import { logger } from '#logger/logger.ts';
 import { buildQualityLadderOps, type UpdateQualitiesInput } from './buildQualityOps.ts';
 
-export type { UpdateQualitiesInput } from './buildQualityOps.ts';
-
 interface UpdateQualitiesOptions {
   databaseId: number;
   cache: PCDCache;
