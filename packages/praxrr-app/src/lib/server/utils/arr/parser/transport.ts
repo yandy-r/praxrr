@@ -204,12 +204,16 @@ class ParserClient extends BaseHttpClient {
   }
 }
 
-// Singleton client instance - lazy initialized
+// Singleton client instance - lazy initialized, rebuilt if config.parserUrl changes
 let parserClient: ParserClient | null = null;
+let parserClientUrl: string | null = null;
 
 export function getClient(): ParserClient {
-  if (!parserClient) {
-    parserClient = new ParserClient(config.parserUrl);
+  const url = config.parserUrl;
+  if (!parserClient || parserClientUrl !== url) {
+    parserClient = new ParserClient(url);
+    parserClientUrl = url;
+    parseBatchLimits = null;
   }
   return parserClient;
 }

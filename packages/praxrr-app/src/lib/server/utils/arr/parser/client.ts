@@ -85,9 +85,9 @@ export async function getParserVersion(): Promise<string | null> {
  * behavior, but the refresh itself returns null. That prevents misses from
  * being written under a potentially stale namespace.
  */
-export async function refreshParserVersion(): Promise<string | null> {
+export async function refreshParserVersion(timeoutMs?: number): Promise<string | null> {
   try {
-    const data = await getClient().health();
+    const data = await getClient().health(timeoutMs);
     const version = recordParserVersion(data.version);
     if (!version) {
       throw new Error('Parser health response omitted behavior version');
@@ -262,22 +262,47 @@ export async function parseWithCacheBatch(
   return results;
 }
 
+/** Default age cap (days) for `pattern_match_cache` entries whose pattern-set hash may be stale. */
+export const DEFAULT_PATTERN_MATCH_CACHE_MAX_AGE_DAYS = 30;
+
+export interface ParserCacheCleanupOptions {
+  /** Age cap (in days) for `pattern_match_cache` entries. Defaults to {@link DEFAULT_PATTERN_MATCH_CACHE_MAX_AGE_DAYS}. */
+  patternMaxAgeDays?: number;
+  /** Optional timeout (ms) for the `/health` behavior-version probe. */
+  healthTimeoutMs?: number;
+}
+
 /**
- * Clean up old cache entries from previous parser versions
- * Call this on startup or periodically
+ * Clean up stale parser cache entries across `parsed_release_cache` and `pattern_match_cache`.
+ *
+ * Evicts parse rows from other parser versions, pattern rows outside the current
+ * `v1:<version>:` namespace, and pattern rows older than `patternMaxAgeDays`. Skips both
+ * tables when the parser is unavailable so proven entries are never evicted blindly.
  */
-export async function cleanupOldCacheEntries(): Promise<number> {
+export async function cleanupOldCacheEntries(options?: ParserCacheCleanupOptions): Promise<number> {
   // Never delete other namespaces based on a stale in-memory version.
-  const parserVersion = await refreshParserVersion();
+  const parserVersion = await refreshParserVersion(options?.healthTimeoutMs);
   if (!parserVersion) {
     return 0;
   }
 
-  const deleted = parsedReleaseCacheQueries.deleteOldVersions(parserVersion);
+  const patternMaxAgeDays = options?.patternMaxAgeDays ?? DEFAULT_PATTERN_MATCH_CACHE_MAX_AGE_DAYS;
+  const parsedDeleted = parsedReleaseCacheQueries.deleteOldVersions(parserVersion);
+  const patternOldVersionDeleted = patternMatchCacheQueries.deleteOldVersions(parserVersion);
+  const patternAgedDeleted = patternMatchCacheQueries.deleteOlderThan(patternMaxAgeDays);
+  const deleted = parsedDeleted + patternOldVersionDeleted + patternAgedDeleted;
+
   if (deleted > 0) {
     await logger.info(`Cleaned up ${deleted} stale parser cache entries`, {
       source: 'ParserCache',
-      meta: { deleted, currentVersion: parserVersion },
+      meta: {
+        deleted,
+        parsedDeleted,
+        patternOldVersionDeleted,
+        patternAgedDeleted,
+        patternMaxAgeDays,
+        currentVersion: parserVersion,
+      },
     });
   }
   return deleted;

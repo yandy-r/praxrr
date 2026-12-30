@@ -56,6 +56,7 @@
         { label: 'Duration', value: `${(settings.lastRun.durationMs / 1000).toFixed(1)} s` },
         { label: 'History rows deleted', value: settings.lastRun.historyRowsDeleted.toLocaleString() },
         { label: 'Inactive ops deleted', value: settings.lastRun.opsDeleted.toLocaleString() },
+        { label: 'Parser cache rows deleted', value: (settings.lastRun.parserCacheRowsDeleted ?? 0).toLocaleString() },
         { label: 'VACUUM', value: settings.lastRun.vacuum ? VACUUM_LABELS[settings.lastRun.vacuum] : 'Not reached' },
         {
           label: 'Size before and after',
@@ -96,7 +97,8 @@
         <button type="button" class="flex-1 text-left" on:click={() => (enabled = !enabled)}>
           <span class="text-sm font-medium text-neutral-900 dark:text-neutral-50">Enable Nightly Maintenance</span>
           <p class="text-xs text-neutral-500 dark:text-neutral-400">
-            Runs at 03:00 server time. Prunes old operation history and inactive operations.
+            Runs at 03:00 server time. Prunes old operation history, inactive operations, and stale parser cache
+            entries.
           </p>
         </button>
       </div>

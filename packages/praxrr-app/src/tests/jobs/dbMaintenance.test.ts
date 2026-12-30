@@ -1,10 +1,12 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- SvelteKit app ambient types for route tests
 /// <reference path="../../app.d.ts" />
 
-import { assert, assertEquals, assertExists } from '@std/assert';
+import { assert, assertEquals, assertExists, assertStringIncludes } from '@std/assert';
 import { db } from '#db/db.ts';
 import { dbMaintenanceSettingsQueries } from '#db/queries/dbMaintenanceSettings.ts';
 import { jobQueueQueries } from '#db/queries/jobQueue.ts';
+import { parsedReleaseCacheQueries } from '#db/queries/parsedReleaseCache.ts';
+import { getPatternMatchCacheNamespace, patternMatchCacheQueries } from '#db/queries/patternMatchCache.ts';
 import { pcdOpHistoryQueries, type PcdOpHistoryStatus } from '#db/queries/pcdOpHistory.ts';
 import { pcdSnapshotQueries } from '#db/queries/pcdSnapshots.ts';
 import { getStorageStats } from '#db/storage.ts';
@@ -22,6 +24,7 @@ import { computePublishedOpIds, computeStateHash } from '#pcd/snapshots/fingerpr
 import { verifySnapshot } from '#pcd/snapshots/reconstruct.ts';
 import { restore } from '#pcd/snapshots/rollback/restore.ts';
 import { actions, load } from '../../routes/settings/general/+page.server.ts';
+import { cleanupOldCacheEntries, clearParserVersionCache, getParserVersion } from '#arr/parser/client.ts';
 import {
   BASE_REGEX_NAME,
   overridesTest,
@@ -31,6 +34,17 @@ import {
 import { createTestDatabase, insertOp, migratedTest } from '../pcd/snapshots/rollbackTestHelpers.ts';
 
 import '#jobs/handlers/dbMaintenance.ts';
+
+// Keep non-parser maintenance tests hermetic even if a local parser or other service uses port 5000.
+function unusedLocalPort(): number {
+  const listener = Deno.listen({ hostname: '127.0.0.1', port: 0 });
+  const { port } = listener.addr as Deno.NetAddr;
+  listener.close();
+  return port;
+}
+Deno.env.set('PARSER_HOST', '127.0.0.1');
+Deno.env.set('PARSER_PORT', String(unusedLocalPort()));
+clearParserVersionCache();
 
 type OpState = NonNullable<Parameters<typeof insertOp>[0]['state']>;
 
@@ -434,4 +448,154 @@ migratedTest('settings: saving validates, persists and (un)schedules the job', a
     jobDispatcher.notifyJobEnqueued = originalNotify;
     jobDispatcher.stop();
   }
+});
+
+// ── Parser cache eviction ──
+
+async function withParserHealthStub(
+  handler: (request: Request) => Response | Promise<Response>,
+  fn: () => Promise<void>
+): Promise<void> {
+  const originalHost = Deno.env.get('PARSER_HOST');
+  const originalPort = Deno.env.get('PARSER_PORT');
+  const server = Deno.serve({ hostname: '127.0.0.1', port: 0, onListen() {}, handler });
+  const port = (server.addr as Deno.NetAddr).port;
+
+  Deno.env.set('PARSER_HOST', '127.0.0.1');
+  Deno.env.set('PARSER_PORT', String(port));
+  clearParserVersionCache();
+
+  try {
+    await fn();
+  } finally {
+    clearParserVersionCache();
+    if (originalHost === undefined) Deno.env.delete('PARSER_HOST');
+    else Deno.env.set('PARSER_HOST', originalHost);
+    if (originalPort === undefined) Deno.env.delete('PARSER_PORT');
+    else Deno.env.set('PARSER_PORT', originalPort);
+    await server.shutdown();
+  }
+}
+
+migratedTest(
+  'parser cache: evicts old parser versions and aged pattern hashes, preserving current entries',
+  async () => {
+    const currentVersion = '2.1.0+go_build%1';
+    const oldVersion = '2.0.0-go.1';
+    const caseVariantVersion = '2.1.0+GO_build%1';
+
+    const currentNsFresh = getPatternMatchCacheNamespace(currentVersion, 'hash-fresh');
+    const currentNsAged = getPatternMatchCacheNamespace(currentVersion, 'hash-stale');
+    const oldNs = getPatternMatchCacheNamespace(oldVersion, 'hash-old');
+    const caseVariantNs = getPatternMatchCacheNamespace(caseVariantVersion, 'hash-case');
+    const legacyUnprefixedNs = 'deadbeefcafebabe';
+
+    parsedReleaseCacheQueries.set('Current.Movie:movie', currentVersion, '{"ok":true}');
+    parsedReleaseCacheQueries.set('Old.Movie:movie', oldVersion, '{"ok":true}');
+
+    patternMatchCacheQueries.set('Fresh.Title', currentNsFresh, '{"a":true}');
+    patternMatchCacheQueries.set('Aged.Title', currentNsAged, '{"a":true}');
+    patternMatchCacheQueries.set('OldVersion.Title', oldNs, '{"a":true}');
+    patternMatchCacheQueries.set('CaseVariant.Title', caseVariantNs, '{"a":true}');
+    patternMatchCacheQueries.set('Legacy.Title', legacyUnprefixedNs, '{"a":true}');
+    db.execute(
+      'UPDATE pattern_match_cache SET created_at = ? WHERE title = ? AND patterns_hash = ?',
+      daysAgo(45),
+      'Aged.Title',
+      currentNsAged
+    );
+
+    await withParserHealthStub(
+      () => Response.json({ status: 'ok', version: currentVersion }),
+      async () => {
+        const first = await runDbMaintenance();
+        assertEquals(first.parserCacheRowsDeleted, 5);
+        assertEquals(parsedReleaseCacheQueries.getStats(), { total: 1, byVersion: { [currentVersion]: 1 } });
+        assertEquals(patternMatchCacheQueries.getStats(), { total: 1, byHash: { [currentNsFresh]: 1 } });
+
+        // Idempotent on repeat run.
+        const second = await runDbMaintenance();
+        assertEquals(second.parserCacheRowsDeleted, 0);
+        assertEquals(parsedReleaseCacheQueries.getStats().total, 1);
+        assertEquals(patternMatchCacheQueries.getStats().total, 1);
+      }
+    );
+  }
+);
+
+migratedTest('parser cache: skips eviction when the parser is unavailable', async () => {
+  const version = '2.0.0-go.1';
+  const ns = getPatternMatchCacheNamespace(version, 'hash-aged');
+
+  parsedReleaseCacheQueries.set('Old.Movie:movie', version, '{"ok":true}');
+  patternMatchCacheQueries.set('Aged.Title', ns, '{"a":true}');
+  db.execute('UPDATE pattern_match_cache SET created_at = ?', daysAgo(90));
+
+  let available = true;
+  await withParserHealthStub(
+    () => (available ? Response.json({ status: 'ok', version: '2.1.0-go.1' }) : new Response('down', { status: 503 })),
+    async () => {
+      // Prime the in-memory cached version, then take the parser down: maintenance must not
+      // trust the stale cached version to evict either cache table.
+      assertEquals(await getParserVersion(), '2.1.0-go.1');
+      available = false;
+
+      const result = await runDbMaintenance();
+      assertEquals(result.status, 'success');
+      assertEquals(result.parserCacheRowsDeleted, 0);
+      assertEquals(parsedReleaseCacheQueries.getStats().total, 1);
+      assertEquals(patternMatchCacheQueries.getStats().total, 1);
+    }
+  );
+});
+
+migratedTest(
+  'parser cache: honors maintenance retentionDays for pattern age cap and reports count in job output',
+  async () => {
+    const version = '2.2.0-go.1';
+    const freshNs = getPatternMatchCacheNamespace(version, 'hash-3d');
+    const staleNs = getPatternMatchCacheNamespace(version, 'hash-10d');
+
+    dbMaintenanceSettingsQueries.update({ enabled: true, retentionDays: 7, vacuumEnabled: false });
+    patternMatchCacheQueries.set('Recent.Title', freshNs, '{"a":true}');
+    patternMatchCacheQueries.set('Stale.Title', staleNs, '{"a":false}');
+    db.execute('UPDATE pattern_match_cache SET created_at = ? WHERE title = ?', daysAgo(3), 'Recent.Title');
+    db.execute('UPDATE pattern_match_cache SET created_at = ? WHERE title = ?', daysAgo(10), 'Stale.Title');
+
+    await withParserHealthStub(
+      () => Response.json({ status: 'ok', version }),
+      async () => {
+        const outcome = await runHandler('manual');
+        assertEquals(outcome.status, 'success');
+        assertStringIncludes(outcome.output ?? '', '1 parser cache row(s)');
+        assertEquals(patternMatchCacheQueries.getStats(), { total: 1, byHash: { [freshNs]: 1 } });
+      }
+    );
+  }
+);
+
+migratedTest('parser cache: query eviction helpers treat invalid inputs as safe no-ops', async () => {
+  const version = '2.3.0-go.1';
+  const ns = getPatternMatchCacheNamespace(version, 'hash-1');
+  parsedReleaseCacheQueries.set('Movie:movie', version, '{"ok":true}');
+  patternMatchCacheQueries.set('Title', ns, '{"a":true}');
+  db.execute('UPDATE pattern_match_cache SET created_at = ?', daysAgo(40));
+
+  assertEquals(parsedReleaseCacheQueries.deleteOldVersions(''), 0);
+  assertEquals(patternMatchCacheQueries.deleteOldVersions(''), 0);
+  assertEquals(patternMatchCacheQueries.deleteOlderThan(0), 0);
+  assertEquals(patternMatchCacheQueries.deleteOlderThan(-10), 0);
+  assertEquals(patternMatchCacheQueries.deleteOlderThan(Number.NaN), 0);
+  assertEquals(parsedReleaseCacheQueries.getStats().total, 1);
+  assertEquals(patternMatchCacheQueries.getStats().total, 1);
+
+  // Direct call with default options applies the 30-day age cap.
+  await withParserHealthStub(
+    () => Response.json({ status: 'ok', version }),
+    async () => {
+      assertEquals(await cleanupOldCacheEntries(), 1);
+      assertEquals(parsedReleaseCacheQueries.getStats().total, 1);
+      assertEquals(patternMatchCacheQueries.getStats().total, 0);
+    }
+  );
 });

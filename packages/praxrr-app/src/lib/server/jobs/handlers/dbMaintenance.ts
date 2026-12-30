@@ -23,7 +23,8 @@ const dbMaintenanceHandler: JobHandler = async (job) => {
   try {
     const result = await runDbMaintenance();
     const output =
-      `Pruned ${result.historyRowsDeleted} op history row(s) and ${result.opsDeleted} inactive op(s); ` +
+      `Pruned ${result.historyRowsDeleted} op history row(s), ${result.opsDeleted} inactive op(s), ` +
+      `and ${result.parserCacheRowsDeleted ?? 0} parser cache row(s); ` +
       (result.vacuum ? VACUUM_SUMMARY[result.vacuum] : 'VACUUM skipped');
     return { status: 'success', output, rescheduleAt: nextRun() };
   } catch (error) {
