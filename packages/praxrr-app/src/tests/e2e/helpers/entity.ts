@@ -599,27 +599,6 @@ export async function updateRegexPattern(page: Page, pattern: string): Promise<v
 }
 
 /**
- * Update a regex description. Uses MarkdownInput.
- */
-export async function updateRegexDescription(page: Page, description: string): Promise<void> {
-  await fillMarkdownInput(page, 'description', description);
-
-  await page.getByRole('button', { name: 'Save Changes' }).click();
-  await page.waitForLoadState('networkidle');
-}
-
-export async function goToDelayProfile(page: Page, databaseId: number, name: string): Promise<void> {
-  await page.goto(`/delay-profiles/${databaseId}`);
-  await page.waitForLoadState('networkidle');
-
-  await page.getByPlaceholder(/search/i).fill(name);
-  await page.waitForTimeout(500);
-
-  await page.locator('table tbody tr', { hasText: name }).first().click();
-  await page.waitForLoadState('networkidle');
-}
-
-/**
  * Navigate to a quality profile's general page by searching for it.
  */
 async function goToQualityProfile(page: Page, databaseId: number, name: string): Promise<void> {
@@ -720,13 +699,4 @@ export async function addQpTag(page: Page, tag: string): Promise<void> {
   const input = page.locator('#tags-input');
   await input.fill(tag);
   await input.press('Enter');
-}
-
-/**
- * Remove a tag on quality profile general page.
- */
-export async function removeQpTag(page: Page, tag: string): Promise<void> {
-  const container = page.locator('#tags-input').locator('xpath=ancestor::div[contains(@class,"flex")]');
-  const tagRow = container.locator('span', { hasText: tag }).first();
-  await tagRow.getByRole('button', { name: 'Remove tag' }).click();
 }

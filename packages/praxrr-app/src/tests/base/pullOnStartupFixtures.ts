@@ -8,12 +8,7 @@
  */
 
 import type { ArrInstance } from '#db/queries/arrInstances.ts';
-import type {
-  JobRunStatus,
-  ArrPullStartupCounters,
-  ArrPullStartupInstanceResult,
-  ArrPullStartupRunResult,
-} from '#jobs/queueTypes.ts';
+import type { JobRunStatus } from '#jobs/queueTypes.ts';
 import type {
   StartupPullArrType,
   StartupPullSection,
@@ -23,19 +18,11 @@ import type {
   StartupPullMatchResult,
   StartupPullMatchRequest,
   StartupPullEntityDescriptor,
-  StartupPullInstanceInput,
   StartupPullCounters,
   StartupPullInstanceResult,
   StartupPullRunStatus,
   StartupPullRunSummary,
 } from '#lib/server/pull/startup/types.ts';
-import type { StartupAdapterResultEnvelope } from '#lib/server/pull/startup/handlers/shared.ts';
-import type { StartupDefaultFilterDecision } from '#lib/server/pull/startup/defaultFilters.ts';
-import type {
-  ApplySectionOutcome,
-  ApplySectionReason,
-  ApplySelectionsResult,
-} from '#lib/server/pull/startup/applySelections.ts';
 
 const NOW_ISO = '2026-02-21T00:00:00.000Z';
 const LATER_ISO = '2026-02-21T00:00:01.000Z';
@@ -82,10 +69,6 @@ export function buildLidarrInstance(overrides: ArrInstanceFixtureOptions = {}): 
   return buildArrInstance('lidarr', overrides);
 }
 
-export function buildDisabledInstance(arrType: StartupPullArrType): ArrInstance {
-  return buildArrInstance(arrType, { enabled: 0 });
-}
-
 function getDefaultInstanceId(arrType: StartupPullArrType): number {
   switch (arrType) {
     case 'radarr':
@@ -108,40 +91,6 @@ function getDefaultPort(arrType: StartupPullArrType): number {
   }
 }
 
-interface InstanceInputFixtureOptions {
-  instanceId?: number;
-  instanceName?: string;
-  arrType?: StartupPullArrType;
-  url?: string;
-  databaseIds?: readonly number[];
-}
-
-function buildInstanceInput(
-  arrType: StartupPullArrType,
-  overrides: InstanceInputFixtureOptions = {}
-): StartupPullInstanceInput {
-  const id = overrides.instanceId ?? getDefaultInstanceId(arrType);
-  return {
-    instanceId: id,
-    instanceName: overrides.instanceName ?? `${arrType}-test-${id}`,
-    arrType: overrides.arrType ?? arrType,
-    url: overrides.url ?? `http://127.0.0.1:${getDefaultPort(arrType)}`,
-    databaseIds: overrides.databaseIds ?? [1],
-  };
-}
-
-export function buildRadarrInput(overrides: InstanceInputFixtureOptions = {}): StartupPullInstanceInput {
-  return buildInstanceInput('radarr', overrides);
-}
-
-export function buildSonarrInput(overrides: InstanceInputFixtureOptions = {}): StartupPullInstanceInput {
-  return buildInstanceInput('sonarr', overrides);
-}
-
-export function buildLidarrInput(overrides: InstanceInputFixtureOptions = {}): StartupPullInstanceInput {
-  return buildInstanceInput('lidarr', overrides);
-}
-
 interface EntityDescriptorFixtureOptions {
   id?: number | string;
   name?: string;
@@ -162,90 +111,6 @@ export function buildEntityDescriptor(
     section: overrides.section ?? section,
     arrType: overrides.arrType ?? arrType,
     databaseId: overrides.databaseId ?? 1,
-    fingerprint: overrides.fingerprint ?? null,
-  };
-}
-
-export function buildQualityProfileDescriptor(
-  arrType: StartupPullArrType,
-  overrides: EntityDescriptorFixtureOptions = {}
-): StartupPullEntityDescriptor {
-  return buildEntityDescriptor(arrType, 'qualityProfiles', {
-    name: overrides.name ?? 'HD Bluray + WEB',
-    ...overrides,
-  });
-}
-
-export function buildDelayProfileDescriptor(
-  arrType: StartupPullArrType,
-  overrides: EntityDescriptorFixtureOptions = {}
-): StartupPullEntityDescriptor {
-  return buildEntityDescriptor(arrType, 'delayProfiles', {
-    name: overrides.name ?? 'Standard Delay',
-    ...overrides,
-  });
-}
-
-export function buildNamingDescriptor(
-  arrType: StartupPullArrType,
-  overrides: EntityDescriptorFixtureOptions = {}
-): StartupPullEntityDescriptor {
-  return buildEntityDescriptor(arrType, 'naming', {
-    id: overrides.id ?? 'naming',
-    name: overrides.name ?? 'naming',
-    ...overrides,
-  });
-}
-
-export function buildMediaSettingsDescriptor(
-  arrType: StartupPullArrType,
-  overrides: EntityDescriptorFixtureOptions = {}
-): StartupPullEntityDescriptor {
-  return buildEntityDescriptor(arrType, 'mediaSettings', {
-    id: overrides.id ?? 'mediaManagement',
-    name: overrides.name ?? 'mediaManagement',
-    ...overrides,
-  });
-}
-
-export function buildQualityDefinitionsDescriptor(
-  arrType: StartupPullArrType,
-  overrides: EntityDescriptorFixtureOptions = {}
-): StartupPullEntityDescriptor {
-  return buildEntityDescriptor(arrType, 'qualityDefinitions', {
-    id: overrides.id ?? 'qualityDefinitions',
-    name: overrides.name ?? 'qualityDefinitions',
-    ...overrides,
-  });
-}
-
-export function buildMetadataProfileDescriptor(
-  overrides: EntityDescriptorFixtureOptions = {}
-): StartupPullEntityDescriptor {
-  return buildEntityDescriptor('lidarr', 'metadataProfiles', {
-    name: overrides.name ?? 'Standard Metadata',
-    ...overrides,
-  });
-}
-
-interface RemoteDescriptorFixtureOptions {
-  id?: number | string;
-  name?: string;
-  section?: StartupPullSection;
-  arrType?: StartupPullArrType;
-  fingerprint?: string | null;
-}
-
-export function buildRemoteDescriptor(
-  arrType: StartupPullArrType,
-  section: StartupPullSection,
-  overrides: RemoteDescriptorFixtureOptions = {}
-): Omit<StartupPullEntityDescriptor, 'databaseId'> {
-  return {
-    id: overrides.id ?? 1,
-    name: overrides.name ?? `${section}-remote-${arrType}`,
-    section: overrides.section ?? section,
-    arrType: overrides.arrType ?? arrType,
     fingerprint: overrides.fingerprint ?? null,
   };
 }
@@ -357,25 +222,6 @@ export function buildMatchedExactNameResult(
 }
 
 /**
- * Build a matched result from a fingerprint match.
- */
-export function buildMatchedFingerprintResult(
-  arrType: StartupPullArrType,
-  section: StartupPullSection,
-  overrides: MatchResultFixtureOptions = {}
-): StartupPullMatchResult {
-  return buildMatchResult(arrType, section, 'matched', {
-    reason: 'matched_fingerprint',
-    matchMethod: 'metadata_fingerprint',
-    matchedEntityId: overrides.matchedEntityId ?? 1,
-    matchedEntityName: overrides.matchedEntityName ?? `${section}-entity-${arrType}`,
-    matchedCount: 1,
-    candidatesChecked: overrides.candidatesChecked ?? 1,
-    ...overrides,
-  });
-}
-
-/**
  * Build a no-match result (entity not found in candidates).
  */
 export function buildNoMatchResult(
@@ -418,21 +264,6 @@ export function buildConflictedResult(
     matchMethod: overrides.matchMethod ?? 'exact_name',
     matchedCount: overrides.matchedCount ?? 2,
     candidatesChecked: overrides.candidatesChecked ?? 2,
-    ...overrides,
-  });
-}
-
-/**
- * Build an unsupported section result.
- */
-export function buildUnsupportedSectionResult(
-  arrType: StartupPullArrType,
-  section: StartupPullSection,
-  overrides: MatchResultFixtureOptions = {}
-): StartupPullMatchResult {
-  return buildMatchResult(arrType, section, 'no_match', {
-    reason: 'unsupported_section',
-    candidatesChecked: 0,
     ...overrides,
   });
 }
@@ -515,30 +346,6 @@ export function buildSkippedInstanceResult(
   return buildInstanceResult(arrType, 'skipped', overrides);
 }
 
-function buildAdapterEnvelope(
-  status: JobRunStatus = 'skipped',
-  overrides: CountersFixtureOptions = {}
-): StartupAdapterResultEnvelope {
-  return {
-    status,
-    counters: buildCounters(overrides),
-  };
-}
-
-export function buildSuccessAdapterEnvelope(overrides: CountersFixtureOptions = {}): StartupAdapterResultEnvelope {
-  return buildAdapterEnvelope('success', overrides);
-}
-
-export function buildFailureAdapterEnvelope(
-  error?: string,
-  overrides: CountersFixtureOptions = {}
-): StartupAdapterResultEnvelope {
-  return {
-    ...buildAdapterEnvelope('failure', { failed: 1, ...overrides }),
-    error,
-  };
-}
-
 interface RunSummaryFixtureOptions extends CountersFixtureOptions {
   runId?: string;
   status?: StartupPullRunStatus;
@@ -558,95 +365,6 @@ export function buildRunSummary(overrides: RunSummaryFixtureOptions = {}): Start
     finishedAt: overrides.finishedAt ?? LATER_ISO,
     instances,
     ...counters,
-  };
-}
-
-export function buildEmptyRunSummary(overrides: RunSummaryFixtureOptions = {}): StartupPullRunSummary {
-  return buildRunSummary({
-    status: 'skipped',
-    instances: [],
-    ...overrides,
-  });
-}
-
-export function buildDisabledRunSummary(): StartupPullRunSummary {
-  return buildRunSummary({
-    status: 'disabled',
-    instances: [],
-  });
-}
-
-export function buildPartialRunSummary(
-  successInstance: StartupPullInstanceResult,
-  failedInstance: StartupPullInstanceResult,
-  overrides: RunSummaryFixtureOptions = {}
-): StartupPullRunSummary {
-  return buildRunSummary({
-    status: 'partial',
-    instances: [successInstance, failedInstance],
-    ...overrides,
-  });
-}
-
-export function buildArrPullStartupRunResult(
-  overrides: Partial<ArrPullStartupRunResult> = {}
-): ArrPullStartupRunResult {
-  return {
-    runId: overrides.runId ?? STABLE_RUN_ID,
-    status: overrides.status ?? 'success',
-    startedAt: overrides.startedAt ?? NOW_ISO,
-    finishedAt: overrides.finishedAt ?? LATER_ISO,
-    instances: overrides.instances ?? [],
-    imported: overrides.imported ?? 0,
-    skippedDefault: overrides.skippedDefault ?? 0,
-    skippedNoMatch: overrides.skippedNoMatch ?? 0,
-    conflicted: overrides.conflicted ?? 0,
-    failed: overrides.failed ?? 0,
-  };
-}
-
-export function buildNotDefaultDecision(): StartupDefaultFilterDecision {
-  return {
-    skip: false,
-    confidence: null,
-    reason: null,
-  };
-}
-
-export function buildCertainDefaultDecision(reason: string): StartupDefaultFilterDecision {
-  return {
-    skip: true,
-    confidence: 'certain',
-    reason,
-  };
-}
-
-export function buildUncertainDefaultDecision(reason: string): StartupDefaultFilterDecision {
-  return {
-    skip: true,
-    confidence: 'uncertain',
-    reason,
-  };
-}
-
-export function buildAppliedOutcome(count: number): ApplySectionOutcome {
-  return { written: true, reason: 'applied', count };
-}
-
-export function buildUnchangedOutcome(count: number): ApplySectionOutcome {
-  return { written: false, reason: 'unchanged', count };
-}
-
-function buildNoMatchesOutcome(): ApplySectionOutcome {
-  return { written: false, reason: 'no_matches', count: 0 };
-}
-
-export function buildApplySelectionsResult(overrides: Partial<ApplySelectionsResult> = {}): ApplySelectionsResult {
-  return {
-    qualityProfiles: overrides.qualityProfiles ?? buildNoMatchesOutcome(),
-    delayProfiles: overrides.delayProfiles ?? buildNoMatchesOutcome(),
-    mediaManagement: overrides.mediaManagement ?? buildNoMatchesOutcome(),
-    metadataProfiles: overrides.metadataProfiles ?? buildNoMatchesOutcome(),
   };
 }
 
@@ -714,92 +432,6 @@ export function buildNonDefaultDelayProfile(arrType: StartupPullArrType): Record
     order: 5,
     tags: [1, 2],
   };
-}
-
-/**
- * Quality profile from Arr API.
- */
-export function buildArrQualityProfile(id: number, name: string): Record<string, unknown> {
-  return {
-    id,
-    name,
-    upgradeAllowed: true,
-    cutoff: 7,
-    items: [],
-    minFormatScore: 0,
-    cutoffFormatScore: 0,
-    formatItems: [],
-  };
-}
-
-/**
- * Metadata profile from Lidarr API.
- */
-export function buildLidarrMetadataProfile(id: number, name: string): Record<string, unknown> {
-  return {
-    id,
-    name,
-    primaryAlbumTypes: [
-      {
-        albumType: { id: 1, name: 'Album' },
-        allowed: true,
-      },
-    ],
-    secondaryAlbumTypes: [
-      {
-        albumType: { id: 1, name: 'Studio' },
-        allowed: true,
-      },
-    ],
-    releaseStatuses: [
-      {
-        releaseStatus: { id: 1, name: 'Official' },
-        allowed: true,
-      },
-    ],
-  };
-}
-
-/**
- * Expected counters for a run where all entities matched by exact name.
- */
-export function buildAllImportedCounters(count: number): StartupPullCounters {
-  return buildCounters({ imported: count });
-}
-
-/**
- * Expected counters for a run where all entities were skipped as defaults.
- */
-export function buildAllSkippedDefaultCounters(count: number): StartupPullCounters {
-  return buildCounters({ skippedDefault: count });
-}
-
-/**
- * Expected counters for a run where all entities had no match.
- */
-export function buildAllNoMatchCounters(count: number): StartupPullCounters {
-  return buildCounters({ skippedNoMatch: count });
-}
-
-/**
- * Expected counters for a run where all entities were conflicted.
- */
-export function buildAllConflictedCounters(count: number): StartupPullCounters {
-  return buildCounters({ conflicted: count });
-}
-
-/**
- * Expected counters for a fully failed instance.
- */
-export function buildAllFailedCounters(count: number): StartupPullCounters {
-  return buildCounters({ failed: count });
-}
-
-/**
- * Build a mixed-outcome counter expectation for realistic scenarios.
- */
-export function buildMixedCounters(options: CountersFixtureOptions): StartupPullCounters {
-  return buildCounters(options);
 }
 
 /**
@@ -970,15 +602,6 @@ function aggregateFixtureCounters(instances: readonly StartupPullInstanceResult[
   }
   return counters;
 }
-
-/**
- * Stable test timestamp constants for deterministic assertions.
- */
-export const FIXTURE_TIMESTAMPS = {
-  now: NOW_ISO,
-  later: LATER_ISO,
-  stableRunId: STABLE_RUN_ID,
-} as const;
 
 /**
  * All supported arr types for table-driven test iteration.
