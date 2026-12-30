@@ -51,14 +51,6 @@ export interface User {
  */
 export const usersQueries = {
   /**
-   * Check if any users exist (for first-run setup detection)
-   */
-  exists(): boolean {
-    const result = db.queryFirst<{ count: number }>('SELECT COUNT(*) as count FROM users');
-    return (result?.count ?? 0) > 0;
-  },
-
-  /**
    * Check if any local (non-OIDC) users exist
    * OIDC users are rows with the exact 'oidc:' prefix AND the placeholder hash
    */

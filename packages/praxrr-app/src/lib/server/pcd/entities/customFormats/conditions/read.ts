@@ -3,7 +3,7 @@
  */
 
 import type { PCDCache } from '#pcd/index.ts';
-import type { ConditionData, ConditionListItem, CustomFormatWithConditions } from '#shared/pcd/display.ts';
+import type { ConditionData, CustomFormatWithConditions } from '#shared/pcd/display.ts';
 
 type Kb = PCDCache['kb'];
 
@@ -241,26 +241,5 @@ export async function getAllConditionsForEvaluation(cache: PCDCache): Promise<Cu
   return formats.map((f) => ({
     name: f.name,
     conditions: conditionsByFormat.get(f.name) || [],
-  }));
-}
-
-/**
- * Get all conditions for a custom format (basic info for list display)
- */
-export async function listConditions(cache: PCDCache, formatName: string): Promise<ConditionListItem[]> {
-  const db = cache.kb;
-
-  const conditions = await db
-    .selectFrom('custom_format_conditions')
-    .select(['name', 'type', 'negate', 'required'])
-    .where('custom_format_name', '=', formatName)
-    .orderBy('name')
-    .execute();
-
-  return conditions.map((c) => ({
-    name: c.name,
-    type: c.type,
-    negate: c.negate === 1,
-    required: c.required === 1,
   }));
 }

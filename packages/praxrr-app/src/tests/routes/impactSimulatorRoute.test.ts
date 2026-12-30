@@ -295,7 +295,6 @@ function installParserCacheStubs(): RestoreFunction {
   const originalParsedSet = parsedReleaseCacheQueries.set;
   const originalParsedDelete = parsedReleaseCacheQueries.delete;
   const originalPatternGetBatch = patternMatchCacheQueries.getBatch;
-  const originalPatternSet = patternMatchCacheQueries.set;
   const originalPatternSetBatch = patternMatchCacheQueries.setBatch;
 
   parsedReleaseCacheQueries.get = (cacheKey, parserVersion) => {
@@ -322,9 +321,6 @@ function installParserCacheStubs(): RestoreFunction {
     }
     return results;
   };
-  patternMatchCacheQueries.set = (title, patternsHash, matchResults) => {
-    patternCache.set(`${patternsHash}:${title}`, matchResults);
-  };
   patternMatchCacheQueries.setBatch = (entries, patternsHash) => {
     for (const entry of entries) {
       patternCache.set(`${patternsHash}:${entry.title}`, entry.matchResults);
@@ -337,7 +333,6 @@ function installParserCacheStubs(): RestoreFunction {
       parsedReleaseCacheQueries.set = originalParsedSet;
       parsedReleaseCacheQueries.delete = originalParsedDelete;
       patternMatchCacheQueries.getBatch = originalPatternGetBatch;
-      patternMatchCacheQueries.set = originalPatternSet;
       patternMatchCacheQueries.setBatch = originalPatternSetBatch;
     },
     reset: () => {

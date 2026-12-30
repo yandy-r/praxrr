@@ -155,19 +155,6 @@ export const upgradeRunsQueries = {
     return row ? rowToLog(row) : undefined;
   },
 
-  /**
-   * Get recent runs across all instances
-   */
-  getRecent(limit = 50): UpgradeJobLog[] {
-    const rows = db.query<UpgradeRunRow>(
-      `SELECT * FROM upgrade_runs
-			ORDER BY started_at DESC
-			LIMIT ?`,
-      limit
-    );
-    return rows.map(rowToLog);
-  },
-
   /** Delete runs older than `days` days for `history.cleanup` (the newest run of each instance is kept). Returns rows deleted. */
   pruneOlderThan(days: number): number {
     return pruneRunsOlderThan(UPGRADE_RUNS_RETENTION, days);
@@ -176,42 +163,5 @@ export const upgradeRunsQueries = {
   /** Keep only the newest `max` runs for `history.cleanup` (the newest run of each instance is kept). Returns rows deleted. */
   pruneBeyondMaxEntries(max: number): number {
     return pruneRunsBeyondMaxEntries(UPGRADE_RUNS_RETENTION, max);
-  },
-
-  /**
-   * Get stats summary for an instance
-   */
-  getStats(instanceId: number): {
-    totalRuns: number;
-    successfulRuns: number;
-    failedRuns: number;
-    totalSearches: number;
-    totalUpgrades: number;
-  } {
-    const result = db.queryFirst<{
-      total_runs: number;
-      successful_runs: number;
-      failed_runs: number;
-      total_searches: number;
-      total_upgrades: number;
-    }>(
-      `SELECT
-				COUNT(*) as total_runs,
-				SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) as successful_runs,
-				SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed_runs,
-				SUM(searches_triggered) as total_searches,
-				SUM(successful) as total_upgrades
-			FROM upgrade_runs
-			WHERE instance_id = ?`,
-      instanceId
-    );
-
-    return {
-      totalRuns: result?.total_runs ?? 0,
-      successfulRuns: result?.successful_runs ?? 0,
-      failedRuns: result?.failed_runs ?? 0,
-      totalSearches: result?.total_searches ?? 0,
-      totalUpgrades: result?.total_upgrades ?? 0,
-    };
   },
 };

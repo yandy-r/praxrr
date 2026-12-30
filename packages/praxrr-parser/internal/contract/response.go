@@ -253,15 +253,6 @@ func NewRevisionResponse() RevisionResponse {
 	return RevisionResponse{Version: 1}
 }
 
-// NewEpisodeResponse returns the C# model's initialized episode defaults.
-func NewEpisodeResponse() EpisodeResponse {
-	return EpisodeResponse{
-		EpisodeNumbers:         []int{},
-		AbsoluteEpisodeNumbers: []int{},
-		ReleaseType:            ReleaseTypeUnknown,
-	}
-}
-
 // NewParseResponse returns the C# model's initialized response defaults.
 func NewParseResponse() ParseResponse {
 	return ParseResponse{

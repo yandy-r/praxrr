@@ -164,14 +164,6 @@ export const trashGuideSourcesQueries = {
   },
 
   /**
-   * Get a TRaSH source by name
-   */
-  getByName(name: string): TrashGuideSource | undefined {
-    const row = db.queryFirst<TrashGuideSourceRow>(`${sourceSelect} WHERE name = ? ORDER BY id LIMIT 1`, name);
-    return row ? rowToSource(row) : undefined;
-  },
-
-  /**
    * Get all TRaSH sources
    */
   getAll(): TrashGuideSource[] {
@@ -183,31 +175,6 @@ export const trashGuideSourcesQueries = {
    */
   getByArrType(arrType: TrashGuideSourceArrType): TrashGuideSource[] {
     return db.query<TrashGuideSourceRow>(`${sourceSelect} WHERE arr_type = ? ORDER BY name`, arrType).map(rowToSource);
-  },
-
-  /**
-   * Get enabled TRaSH sources
-   */
-  getEnabled(): TrashGuideSource[] {
-    return db.query<TrashGuideSourceRow>(`${sourceSelect} WHERE enabled = 1 ORDER BY name`).map(rowToSource);
-  },
-
-  /**
-   * Get TRaSH sources due for auto sync
-   */
-  getDueForSync(): TrashGuideSource[] {
-    return db
-      .query<TrashGuideSourceRow>(
-        `${sourceSelect}
-       WHERE enabled = 1
-       AND sync_strategy > 0
-       AND (
-         last_synced_at IS NULL
-         OR datetime(replace(replace(last_synced_at, 'T', ' '), 'Z', ''), '+' || sync_strategy || ' minutes') <= datetime('now')
-       )
-       ORDER BY last_synced_at ASC NULLS FIRST`
-      )
-      .map(rowToSource);
   },
 
   /**

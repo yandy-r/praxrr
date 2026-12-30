@@ -14,7 +14,7 @@ import { toParseResult } from './parseResult.ts';
 import { getClient, getParseBatchLimits, type ParseItem } from './transport.ts';
 import { parsedReleaseCacheQueries } from '#db/queries/parsedReleaseCache.ts';
 import { patternMatchCacheQueries, getPatternMatchCacheNamespace } from '#db/queries/patternMatchCache.ts';
-import type { QualityInfo, ParseResult, MediaType } from './types.ts';
+import type { ParseResult, MediaType } from './types.ts';
 
 // Last successfully observed parser behavior version. Cache callers refresh it
 // per request so parser restarts and runtime rollbacks cannot reuse another
@@ -37,19 +37,6 @@ function recordParserVersion(version: unknown): string | null {
  */
 export async function parse(title: string, type: MediaType): Promise<ParseResult> {
   return toParseResult(await getClient().parse(title, type));
-}
-
-/**
- * Parse quality info from a release title (legacy - use parse() for full results)
- */
-export async function parseQuality(title: string, type: MediaType): Promise<QualityInfo> {
-  const result = await parse(title, type);
-  return {
-    source: result.source,
-    resolution: result.resolution,
-    modifier: result.modifier,
-    revision: result.revision,
-  };
 }
 
 /**

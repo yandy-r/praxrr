@@ -64,14 +64,4 @@ export const syncHistorySettingsQueries = {
     const affected = db.execute(`UPDATE sync_history_settings SET ${updates.join(', ')} WHERE id = 1`, ...params);
     return affected > 0;
   },
-
-  /** Restore defaults (used by tests / admin reset). */
-  reset(): boolean {
-    const affected = db.execute(
-      `UPDATE sync_history_settings
-			 SET enabled = 1, retention_days = 90, retention_max_entries = 10000, updated_at = CURRENT_TIMESTAMP
-			 WHERE id = 1`
-    );
-    return affected > 0;
-  },
 };

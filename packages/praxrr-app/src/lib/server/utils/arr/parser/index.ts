@@ -6,7 +6,6 @@
 export * from './types.ts';
 export {
   parse,
-  parseQuality,
   isParserHealthy,
   getParserVersion,
   refreshParserVersion,

@@ -130,17 +130,3 @@ export function validateOperations(operations: Operation[]): void {
 export function getPCDPath(uuid: string): string {
   return `${config.paths.databases}/${uuid}`;
 }
-
-/**
- * Get the user ops directory path for a PCD
- */
-export function getUserOpsPath(pcdPath: string): string {
-  return `${pcdPath}/user_ops`;
-}
-
-/**
- * Get the base ops directory path for a PCD
- */
-export function getBaseOpsPath(pcdPath: string): string {
-  return `${pcdPath}/ops`;
-}

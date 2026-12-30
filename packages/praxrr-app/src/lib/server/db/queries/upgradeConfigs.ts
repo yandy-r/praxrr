@@ -66,22 +66,6 @@ export const upgradeConfigsQueries = {
   },
 
   /**
-   * Get all upgrade configs
-   */
-  getAll(): UpgradeConfig[] {
-    const rows = db.query<UpgradeConfigRow>('SELECT * FROM upgrade_configs');
-    return rows.map(rowToConfig);
-  },
-
-  /**
-   * Get all enabled upgrade configs
-   */
-  getEnabled(): UpgradeConfig[] {
-    const rows = db.query<UpgradeConfigRow>('SELECT * FROM upgrade_configs WHERE enabled = 1');
-    return rows.map(rowToConfig);
-  },
-
-  /**
    * Create or update an upgrade config for an arr instance
    * Uses upsert pattern since there's one config per instance
    */

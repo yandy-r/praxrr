@@ -24,19 +24,6 @@ interface UpdateGeneralOptions {
   input: UpdateGeneralInput;
 }
 
-interface UpdateLanguagesInput {
-  languageName: string | null;
-  type: 'must' | 'only' | 'not' | 'simple';
-}
-
-interface UpdateLanguagesOptions {
-  databaseId: number;
-  cache: PCDCache;
-  layer: OperationLayer;
-  profileName: string;
-  input: UpdateLanguagesInput;
-}
-
 /**
  * Update quality profile general information
  */
@@ -293,54 +280,4 @@ WHERE NOT EXISTS (
   }
 
   return lastResult ?? { success: true };
-}
-
-/**
- * Update quality profile language configuration
- */
-export async function updateLanguages(options: UpdateLanguagesOptions) {
-  const { databaseId, cache, layer, profileName, input } = options;
-  const db = cache.kb;
-
-  const queries = [];
-
-  // 1. Delete existing languages for this profile
-  const deleteLanguages = db
-    .deleteFrom('quality_profile_languages')
-    .where('quality_profile_name', '=', profileName)
-    .compile();
-  queries.push(deleteLanguages);
-
-  // 2. Insert new language if one is selected
-  if (input.languageName !== null) {
-    const insertLanguage = {
-      sql: `INSERT INTO quality_profile_languages (quality_profile_name, language_name, type) VALUES ('${esc(profileName)}', '${esc(input.languageName)}', '${input.type}')`,
-      parameters: [],
-      query: {} as never,
-    };
-    queries.push(insertLanguage);
-  }
-
-  await logger.info(`Save quality profile languages "${profileName}"`, {
-    source: 'QualityProfile',
-    meta: {
-      profileName,
-      languageName: input.languageName,
-      type: input.type,
-    },
-  });
-
-  const result = await writeOperation({
-    databaseId,
-    layer,
-    description: `update-quality-profile-languages-${profileName}`,
-    queries,
-    metadata: {
-      operation: 'update',
-      entity: 'quality_profile',
-      name: profileName,
-    },
-  });
-
-  return result;
 }

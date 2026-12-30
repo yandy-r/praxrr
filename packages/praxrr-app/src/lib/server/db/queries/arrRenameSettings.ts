@@ -81,22 +81,6 @@ export const arrRenameSettingsQueries = {
   },
 
   /**
-   * Get all rename settings
-   */
-  getAll(): RenameSettings[] {
-    const rows = db.query<RenameSettingsRow>('SELECT * FROM arr_rename_settings');
-    return rows.map(rowToSettings);
-  },
-
-  /**
-   * Get all enabled rename settings
-   */
-  getEnabled(): RenameSettings[] {
-    const rows = db.query<RenameSettingsRow>('SELECT * FROM arr_rename_settings WHERE enabled = 1');
-    return rows.map(rowToSettings);
-  },
-
-  /**
    * Create or update rename settings for an arr instance
    * Uses upsert pattern since there's one config per instance
    */

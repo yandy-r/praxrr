@@ -9,7 +9,7 @@ export { general } from './general/index.ts';
 export { updateGeneral } from './general/index.ts';
 
 // Condition queries/mutations
-export { getAllConditionsForEvaluation, getConditionsForEvaluation, listConditions } from './conditions/index.ts';
+export { getAllConditionsForEvaluation, getConditionsForEvaluation } from './conditions/index.ts';
 export { updateConditions } from './conditions/index.ts';
 
 // Test queries/mutations

@@ -135,11 +135,6 @@ export const jobQueueQueries = {
     return row ? rowToRecord(row) : undefined;
   },
 
-  listRecent(limit: number = 50): JobQueueRecord[] {
-    const rows = db.query<JobQueueRow>(`SELECT * FROM job_queue ORDER BY run_at DESC LIMIT ?`, limit);
-    return rows.map(rowToRecord);
-  },
-
   /** Running jobs plus queued jobs that are due now (any source); future-dated rows are excluded. */
   listActive(limit: number = 50): JobQueueRecord[] {
     const rows = db.query<JobQueueRow>(

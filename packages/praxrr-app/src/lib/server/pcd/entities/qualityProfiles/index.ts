@@ -9,7 +9,7 @@ export { list, names, select } from './list.ts';
 
 // General queries and mutations
 export { general, languages } from './general/index.ts';
-export { updateGeneral, updateLanguages } from './general/index.ts';
+export { updateGeneral } from './general/index.ts';
 
 // Scoring queries and mutations
 export { allCfScores, QualityProfileScoringNotFoundError, scoring } from './scoring/index.ts';

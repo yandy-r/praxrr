@@ -151,11 +151,6 @@ func TestInitializedResponseFieldPresence(t *testing.T) {
 			want:  `{"title":"","type":"","source":"","resolution":0,"modifier":"","revision":{"version":1,"real":0,"isRepack":false},"languages":[],"releaseGroup":null,"movieTitles":[],"year":0,"edition":null,"imdbId":null,"tmdbId":0,"hardcodedSubs":null,"releaseHash":null,"episode":null}`,
 		},
 		{
-			name:  "episode",
-			value: NewEpisodeResponse(),
-			want:  `{"seriesTitle":null,"seasonNumber":0,"episodeNumbers":[],"absoluteEpisodeNumbers":[],"airDate":null,"fullSeason":false,"isPartialSeason":false,"isMultiSeason":false,"isMiniSeries":false,"special":false,"releaseType":"Unknown"}`,
-		},
-		{
 			name:  "match",
 			value: NewMatchResponse(),
 			want:  `{"results":{}}`,

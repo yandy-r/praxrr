@@ -56,29 +56,4 @@ export const parsedReleaseCacheQueries = {
     }
     return db.execute('DELETE FROM parsed_release_cache WHERE parser_version != ?', currentVersion);
   },
-
-  /**
-   * Clear all cached entries
-   */
-  clear(): number {
-    return db.execute('DELETE FROM parsed_release_cache');
-  },
-
-  /**
-   * Get cache stats
-   */
-  getStats(): { total: number; byVersion: Record<string, number> } {
-    const total = db.queryFirst<{ count: number }>('SELECT COUNT(*) as count FROM parsed_release_cache')?.count ?? 0;
-
-    const versionCounts = db.query<{ parser_version: string; count: number }>(
-      'SELECT parser_version, COUNT(*) as count FROM parsed_release_cache GROUP BY parser_version'
-    );
-
-    const byVersion: Record<string, number> = {};
-    for (const row of versionCounts) {
-      byVersion[row.parser_version] = row.count;
-    }
-
-    return { total, byVersion };
-  },
 };
