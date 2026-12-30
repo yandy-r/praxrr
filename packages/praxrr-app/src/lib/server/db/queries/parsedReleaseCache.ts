@@ -51,6 +51,9 @@ export const parsedReleaseCacheQueries = {
    * Call this periodically or on startup to clean up stale cache entries
    */
   deleteOldVersions(currentVersion: string): number {
+    if (currentVersion.length === 0) {
+      return 0;
+    }
     return db.execute('DELETE FROM parsed_release_cache WHERE parser_version != ?', currentVersion);
   },
 

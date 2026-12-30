@@ -1,3 +1,4 @@
+import { cleanupOldCacheEntries } from '#arr/parser/index.ts';
 import { db } from '#db/db.ts';
 import { dbMaintenanceSettingsQueries } from '#db/queries/dbMaintenanceSettings.ts';
 import { pcdOpHistoryQueries } from '#db/queries/pcdOpHistory.ts';
@@ -8,6 +9,8 @@ import type { DbMaintenanceRunResult, DbVacuumOutcome } from '#shared/maintenanc
 
 /** Rows per DELETE. Queries block the event loop, so a large backlog goes in short steps. */
 const HISTORY_BATCH_SIZE = 2000;
+/** Cap the parser `/health` probe so an unresponsive parser cannot stall nightly maintenance. */
+const PARSER_CLEANUP_HEALTH_TIMEOUT_MS = 2_000;
 
 async function pruneHistory(databaseId: number, retentionDays: number, onDeleted: (rows: number) => void) {
   for (;;) {
@@ -30,6 +33,7 @@ export async function runDbMaintenance(): Promise<DbMaintenanceRunResult> {
   const sizeBytesBefore = getTotalSizeBytes();
   let historyRowsDeleted = 0;
   let opsDeleted = 0;
+  let parserCacheRowsDeleted = 0;
   let vacuum: DbVacuumOutcome | null = null;
 
   const record = (status: DbMaintenanceRunResult['status']): DbMaintenanceRunResult => {
@@ -39,6 +43,7 @@ export async function runDbMaintenance(): Promise<DbMaintenanceRunResult> {
       durationMs: Date.now() - startedAt,
       historyRowsDeleted,
       opsDeleted,
+      parserCacheRowsDeleted,
       vacuum,
       sizeBytesBefore,
       sizeBytesAfter: getTotalSizeBytes(),
@@ -55,6 +60,11 @@ export async function runDbMaintenance(): Promise<DbMaintenanceRunResult> {
         await pruneHistory(id, retentionDays, (rows) => (historyRowsDeleted += rows));
       });
     }
+
+    parserCacheRowsDeleted = await cleanupOldCacheEntries({
+      patternMaxAgeDays: retentionDays,
+      healthTimeoutMs: PARSER_CLEANUP_HEALTH_TIMEOUT_MS,
+    });
 
     optimizeAndCheckpoint();
     vacuum = !vacuumEnabled ? 'disabled' : vacuumIfWorthwhile() ? 'completed' : 'not_needed';

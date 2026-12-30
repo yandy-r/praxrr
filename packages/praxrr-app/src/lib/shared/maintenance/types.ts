@@ -15,6 +15,8 @@ export interface DbMaintenanceRunResult {
   readonly durationMs: number;
   readonly historyRowsDeleted: number;
   readonly opsDeleted: number;
+  /** Stale parser parse and pattern-match cache rows evicted; absent on runs recorded before this field existed. */
+  readonly parserCacheRowsDeleted?: number;
   /** Null when the run failed before it got to VACUUM. */
   readonly vacuum: DbVacuumOutcome | null;
   /** Database file plus write-ahead log. */
