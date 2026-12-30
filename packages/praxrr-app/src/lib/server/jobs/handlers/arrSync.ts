@@ -29,13 +29,8 @@ import {
   type SyncJobResult,
 } from './arrSyncReviewDependencies.ts';
 
-export type {
-  ExecuteReviewedSyncJobInput,
-  ReviewedSyncExecutionDependencies,
-  ReviewedSyncJobResult,
-  SyncJobResult,
-} from './arrSyncReviewDependencies.ts';
-export { getSectionsInProgress, setSectionStatusPending, setSectionsStatusPending } from './arrSyncSections.ts';
+export type { ReviewedSyncExecutionDependencies } from './arrSyncReviewDependencies.ts';
+export { getSectionsInProgress } from './arrSyncSections.ts';
 export { __testOnly } from './arrSyncSnapshots.ts';
 
 // Register sync handlers

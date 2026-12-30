@@ -4,17 +4,4 @@
  */
 
 export * from './types.ts';
-export {
-  parse,
-  isParserHealthy,
-  getParserVersion,
-  refreshParserVersion,
-  clearParserVersionCache,
-  parseWithCache,
-  parseWithCacheBatch,
-  DEFAULT_PATTERN_MATCH_CACHE_MAX_AGE_DAYS,
-  cleanupOldCacheEntries,
-  type ParserCacheCleanupOptions,
-  matchPatterns,
-  matchPatternsBatch,
-} from './client.ts';
+export { isParserHealthy, parseWithCacheBatch, cleanupOldCacheEntries, matchPatternsBatch } from './client.ts';

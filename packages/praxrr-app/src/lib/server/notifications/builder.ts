@@ -8,17 +8,7 @@ import type { Notification, NotificationContext, NotificationSeverity } from './
 import { EmbedBuilder, type DiscordEmbed } from './notifiers/discord/embed.ts';
 
 // Re-export Discord embed utilities for convenience
-export {
-  EmbedBuilder,
-  createEmbed,
-  Colors,
-  Icons,
-  getInstanceIcon,
-  type DiscordEmbed,
-  type EmbedField,
-  type EmbedAuthor,
-  type EmbedFooter,
-} from './notifiers/discord/embed.ts';
+export { EmbedBuilder, createEmbed, Colors, getInstanceIcon } from './notifiers/discord/embed.ts';
 
 /**
  * Discord-specific builder for adding embeds

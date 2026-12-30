@@ -8,7 +8,6 @@ import { filterFields } from './filterFields.ts';
 import type { FilterConfig, FilterGroup, FilterMode, FilterRule } from './filterTypes.ts';
 
 export type {
-  FilterBackoffSettings,
   FilterBackoffState,
   FilterConfig,
   FilterGroup,

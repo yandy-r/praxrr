@@ -14,33 +14,6 @@ export class PCDError extends Error {
 }
 
 /**
- * Error during cache building
- */
-export class CacheBuildError extends PCDError {
-  constructor(
-    message: string,
-    public readonly databaseInstanceId?: number
-  ) {
-    super(message);
-    this.name = 'CacheBuildError';
-  }
-}
-
-/**
- * Error during operation execution
- */
-export class OperationError extends PCDError {
-  constructor(
-    message: string,
-    public readonly operation?: string,
-    public readonly layer?: string
-  ) {
-    super(message);
-    this.name = 'OperationError';
-  }
-}
-
-/**
  * Error during SQL validation
  */
 export class ValidationError extends PCDError {

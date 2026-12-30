@@ -5,7 +5,7 @@
  */
 
 // Queries
-export { general, languages } from './read.ts';
+export { general } from './read.ts';
 
 // Mutations
 export { updateGeneral } from './update.ts';

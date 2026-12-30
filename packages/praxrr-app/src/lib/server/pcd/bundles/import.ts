@@ -50,17 +50,8 @@ import {
 import { executeEntity } from './importEntityWrite.ts';
 import { describeIncompleteRollback, rollbackLiveImport, SOURCE } from './importRollback.ts';
 
-export {
-  planBundle,
-  validateBundleEntries,
-  type BundleOutcomeAction,
-  type ImportedBundleEntity,
-} from './importPlan.ts';
-export {
-  ImportRollbackIncompleteError,
-  importEntityWithRollback,
-  type BundleRollbackResult,
-} from './importRollback.ts';
+export { planBundle } from './importPlan.ts';
+export { ImportRollbackIncompleteError, importEntityWithRollback } from './importRollback.ts';
 
 const ALL_LAYERS = new Set<'schema' | 'base' | 'tweaks' | 'user'>(['schema', 'base', 'tweaks', 'user']);
 

@@ -77,4 +77,4 @@ export function parseDesiredState(raw: string | null): Record<string, unknown> |
   }
 }
 
-export type { AutoAlignDecision, ConflictStrategy, ParsedOpMetadata } from './types.ts';
+export type { ConflictStrategy } from './types.ts';

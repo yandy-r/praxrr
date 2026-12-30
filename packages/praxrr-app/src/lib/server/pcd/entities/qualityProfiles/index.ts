@@ -8,7 +8,7 @@
 export { list, names, select } from './list.ts';
 
 // General queries and mutations
-export { general, languages } from './general/index.ts';
+export { general } from './general/index.ts';
 export { updateGeneral } from './general/index.ts';
 
 // Scoring queries and mutations

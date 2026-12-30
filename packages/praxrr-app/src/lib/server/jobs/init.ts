@@ -59,7 +59,6 @@ export async function initializeJobs(): Promise<void> {
 }
 
 export {
-  scheduleAllJobs,
   scheduleArrSyncForInstance,
   scheduleUpgradeForInstance,
   scheduleRenameForInstance,
@@ -70,6 +69,5 @@ export {
   scheduleSyncHistoryCleanup,
   scheduleConfigHealthSnapshot,
   scheduleConfigHealthCleanup,
-  scheduleHistoryCleanup,
   scheduleDbMaintenance,
 } from './schedule.ts';

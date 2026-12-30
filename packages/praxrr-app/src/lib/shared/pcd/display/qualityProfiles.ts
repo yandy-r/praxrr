@@ -55,17 +55,6 @@ export type QualityProfileGeneral = Pick<QualityProfilesRow, 'id' | 'name'> & {
   language: string | null; // Language name, null means "Any"
 };
 
-/** Language configuration for a quality profile */
-export interface QualityProfileLanguage {
-  name: string;
-  type: 'must' | 'only' | 'not' | 'simple';
-}
-
-/** Quality profile languages information */
-export interface QualityProfileLanguages {
-  languages: QualityProfileLanguage[];
-}
-
 /** Quality group with members for display */
 export interface QualityGroup {
   name: string;

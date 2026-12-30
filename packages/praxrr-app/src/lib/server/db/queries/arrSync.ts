@@ -11,12 +11,9 @@ export {
   type ProfileSelection,
   InvalidProfileSelectionError,
   normalizeProfileSelections,
-  type SyncConfig,
   type QualityProfilesSyncData,
-  type DelayProfilesSyncData,
   type MediaManagementSyncData,
   type MetadataProfilesSyncData,
-  type SyncConfigStatus,
   type ReviewedSyncClaim,
 } from './arrSyncTypes.ts';
 

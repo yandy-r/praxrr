@@ -20,8 +20,6 @@ import type { ExtensionPointId, PluginJsonValue } from '#shared/plugins/index.ts
 import type { RegisteredPlugin } from './registry.ts';
 import { PluginRuntimeUnavailableError } from './errors.ts';
 
-export type { PluginJsonValue } from '#shared/plugins/index.ts';
-
 /** Immutable, secret-free metadata handed to a plugin alongside its projected input at dispatch time. */
 export interface PluginInvocationMeta {
   readonly pluginId: string;

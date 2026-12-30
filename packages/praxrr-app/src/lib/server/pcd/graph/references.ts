@@ -52,8 +52,6 @@ export function getCustomFormatDependentScores(
   return query.execute();
 }
 
-export type CustomFormatDependentScoreRow = Awaited<ReturnType<typeof getCustomFormatDependentScores>>[number];
-
 /**
  * Every custom-format condition that references `regularExpressionName` via
  * `condition_patterns`, joined to its parent `custom_format_conditions` row for the
@@ -74,7 +72,3 @@ export function getRegularExpressionDependentConditions(cache: PCDCache, regular
     .orderBy('cp.condition_name')
     .execute();
 }
-
-export type RegularExpressionDependentConditionRow = Awaited<
-  ReturnType<typeof getRegularExpressionDependentConditions>
->[number];

@@ -11,4 +11,4 @@ export { availableQualityCandidates } from './available.ts';
 // Mutations
 export { updateQualities } from './update.ts';
 export { buildQualityLadderOps } from './buildQualityOps.ts';
-export type { UpdateQualitiesInput, BuiltQualityLadder, QualityLadderRowOp } from './buildQualityOps.ts';
+export type { UpdateQualitiesInput } from './buildQualityOps.ts';

@@ -22,7 +22,7 @@ export {
   getSource,
   INDEXER_FLAGS,
 } from './conditionMappings.ts';
-export { getAllQualities, getQuality, mapQualityName, QUALITIES, type QualityDefinition } from './qualityMappings.ts';
+export { getAllQualities, getQuality, mapQualityName, QUALITIES } from './qualityMappings.ts';
 export {
   getLanguage,
   getLanguageForProfile,

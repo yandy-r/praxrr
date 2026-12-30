@@ -4,7 +4,7 @@
  */
 
 import { PCDCache } from './cache.ts';
-import { setCache, getRegisteredCache, deleteCache, getCachedDatabaseIds, isCacheScoped } from './registry.ts';
+import { setCache, getRegisteredCache, deleteCache, isCacheScoped } from './registry.ts';
 import { withDatabaseOverrideLock } from '../core/databaseLock.ts';
 import type { CacheBuildStats } from '../core/types.ts';
 import { databaseInstancesQueries } from '#db/queries/databaseInstances.ts';
@@ -212,15 +212,5 @@ export function invalidate(databaseInstanceId: number): void {
   if (cache) {
     cache.close();
     deleteCache(databaseInstanceId);
-  }
-}
-
-/**
- * Invalidate all caches
- */
-export function invalidateAll(): void {
-  const ids = getCachedDatabaseIds();
-  for (const id of ids) {
-    invalidate(id);
   }
 }

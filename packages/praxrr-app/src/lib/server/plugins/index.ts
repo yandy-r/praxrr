@@ -6,11 +6,10 @@
  * its inert default, and the full error taxonomy (trashguide `index.ts` barrel pattern).
  */
 
-export { pluginHost, PluginHost, type PluginHostDependencies, type PluginReloadSummary } from './host.ts';
+export { pluginHost, PluginHost } from './host.ts';
 export {
   isPluginsEnabled,
   loadPluginsFeatureFlag,
-  persistPluginsEnabled,
   resetPluginsEnabledCacheForTests,
   setPluginsEnabledCacheForTests,
   withPluginsFeature,
@@ -23,28 +22,7 @@ export {
   setPluginEnabled,
   setPluginSettings,
   toPluginErrorResponse,
-  toPluginManifestResponse,
-  toPluginResponse,
-  type PluginDetailResponse,
-  type PluginErrorCode,
-  type PluginErrorResponse,
-  type PluginListOutcome,
-  type PluginListResponse,
-  type PluginManifestResponse,
-  type PluginMutationOutcome,
-  type PluginMutationResponse,
-  type PluginReadOutcome,
-  type PluginReloadOutcome,
-  type PluginReloadResponse,
-  type PluginResponse,
-  type PluginSettingsOutcome,
-  type PluginSettingsResponse,
 } from './responses.ts';
 export { pluginRegistry, PluginRegistry, type RegisteredPlugin } from './registry.ts';
-export {
-  UnavailablePluginExecutor,
-  type PluginExecutor,
-  type PluginExecutionRequest,
-  type PluginInvocationMeta,
-} from './executor.ts';
+export { UnavailablePluginExecutor, type PluginExecutor, type PluginExecutionRequest } from './executor.ts';
 export * from './errors.ts';

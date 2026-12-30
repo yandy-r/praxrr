@@ -23,16 +23,12 @@ export {
   TrashGuideSourceConflictError,
   TrashGuideSourceNotFoundError,
   TrashGuideSourceValidationError,
-  type TrashGuideLinkOptions,
   type TrashGuideSourceCreateInput,
-  type TrashGuideSourceEntityCounts,
   type TrashGuideSourceResponse,
   type TrashGuideSourceUpdateInput,
-  type TrashGuideSourceValidationErrorCode,
   type TrashGuideSyncFailure,
   type TrashGuideSyncResult,
   type TrashGuideSyncSuccess,
-  type UsableParseResult,
 } from './managerTypes.ts';
 
 const TRASHGUIDE_CLONES_DIR = `${config.paths.data}/trashguide`;
