@@ -150,19 +150,6 @@ export const renameRunsQueries = {
     return row ? rowToLog(row) : undefined;
   },
 
-  /**
-   * Get recent runs across all instances
-   */
-  getRecent(limit = 50): RenameJobLog[] {
-    const rows = db.query<RenameRunRow>(
-      `SELECT * FROM rename_runs
-			ORDER BY started_at DESC
-			LIMIT ?`,
-      limit
-    );
-    return rows.map(rowToLog);
-  },
-
   /** Delete runs older than `days` days for `history.cleanup` (the newest run of each instance is kept). Returns rows deleted. */
   pruneOlderThan(days: number): number {
     return pruneRunsOlderThan(RENAME_RUNS_RETENTION, days);
@@ -171,42 +158,5 @@ export const renameRunsQueries = {
   /** Keep only the newest `max` runs for `history.cleanup` (the newest run of each instance is kept). Returns rows deleted. */
   pruneBeyondMaxEntries(max: number): number {
     return pruneRunsBeyondMaxEntries(RENAME_RUNS_RETENTION, max);
-  },
-
-  /**
-   * Get stats summary for an instance
-   */
-  getStats(instanceId: number): {
-    totalRuns: number;
-    successfulRuns: number;
-    failedRuns: number;
-    totalFilesRenamed: number;
-    totalFoldersRenamed: number;
-  } {
-    const result = db.queryFirst<{
-      total_runs: number;
-      successful_runs: number;
-      failed_runs: number;
-      total_files_renamed: number;
-      total_folders_renamed: number;
-    }>(
-      `SELECT
-				COUNT(*) as total_runs,
-				SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) as successful_runs,
-				SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed_runs,
-				SUM(files_renamed) as total_files_renamed,
-				SUM(folders_renamed) as total_folders_renamed
-			FROM rename_runs
-			WHERE instance_id = ?`,
-      instanceId
-    );
-
-    return {
-      totalRuns: result?.total_runs ?? 0,
-      successfulRuns: result?.successful_runs ?? 0,
-      failedRuns: result?.failed_runs ?? 0,
-      totalFilesRenamed: result?.total_files_renamed ?? 0,
-      totalFoldersRenamed: result?.total_folders_renamed ?? 0,
-    };
   },
 };

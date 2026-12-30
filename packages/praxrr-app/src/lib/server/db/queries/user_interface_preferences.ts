@@ -62,18 +62,6 @@ export const userInterfacePreferencesQueries = {
   },
 
   /**
-   * List all preferences for a user.
-   */
-  getByUserId(userId: number): UserInterfacePreference[] {
-    return db
-      .query<UserInterfacePreferenceRow>(
-        'SELECT * FROM user_interface_preferences WHERE user_id = ? ORDER BY section_key',
-        userId
-      )
-      .map(rowToPreference);
-  },
-
-  /**
    * Create or update a preference value.
    * Writes are idempotent: if mode matches current state, no DB write occurs.
    * Uses application-set updated_at with millisecond precision for conflict detection.

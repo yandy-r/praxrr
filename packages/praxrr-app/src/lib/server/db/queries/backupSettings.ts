@@ -73,22 +73,4 @@ export const backupSettingsQueries = {
 
     return affected > 0;
   },
-
-  /**
-   * Reset backup settings to defaults
-   */
-  reset(): boolean {
-    const affected = db.execute(`
-			UPDATE backup_settings SET
-				schedule = 'daily',
-				retention_days = 30,
-				enabled = 1,
-				include_database = 1,
-				compression_enabled = 1,
-				updated_at = CURRENT_TIMESTAMP
-			WHERE id = 1
-		`);
-
-    return affected > 0;
-  },
 };

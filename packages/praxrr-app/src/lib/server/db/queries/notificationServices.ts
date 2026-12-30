@@ -62,16 +62,6 @@ export const notificationServicesQueries = {
   },
 
   /**
-   * Get notification services by type
-   */
-  getByType(serviceType: string): NotificationService[] {
-    return db.query<NotificationService>(
-      'SELECT * FROM notification_services WHERE service_type = ? ORDER BY created_at DESC',
-      serviceType
-    );
-  },
-
-  /**
    * Create a new notification service
    */
   create(input: CreateNotificationServiceInput): boolean {

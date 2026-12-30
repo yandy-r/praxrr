@@ -8,4 +8,4 @@
 export { general, languages } from './read.ts';
 
 // Mutations
-export { updateGeneral, updateLanguages } from './update.ts';
+export { updateGeneral } from './update.ts';

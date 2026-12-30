@@ -84,11 +84,4 @@ export const githubCacheQueries = {
       graceMinutes
     );
   },
-
-  /**
-   * Clear all cached entries
-   */
-  clear(): number {
-    return db.execute('DELETE FROM github_cache');
-  },
 };

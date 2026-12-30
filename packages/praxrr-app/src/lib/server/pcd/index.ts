@@ -39,13 +39,7 @@ export type { Manifest } from './manifest/manifest.ts';
 export { processDependencies, syncDependencies, validateDependencies } from './git/dependencies.ts';
 
 export { loadAllOperations } from './ops/loadOps.ts';
-export {
-  loadOperationsFromDir,
-  validateOperations,
-  getPCDPath,
-  getUserOpsPath,
-  getBaseOpsPath,
-} from './utils/operations.ts';
+export { loadOperationsFromDir, validateOperations, getPCDPath } from './utils/operations.ts';
 export { compiledQueryToSql, formatValue } from './utils/sql.ts';
 
 export type {

@@ -3,9 +3,6 @@ import type { ArrType, CustomFormatConditionsRow } from '../types.ts';
 /** Condition reference for display (minimal info) */
 export type ConditionRef = Pick<CustomFormatConditionsRow, 'name' | 'type' | 'required' | 'negate'>;
 
-/** Condition item for list display */
-export type ConditionListItem = ConditionRef;
-
 /** Full condition data for evaluation and editing (assembled from multiple tables) */
 export interface ConditionData {
   name: string;

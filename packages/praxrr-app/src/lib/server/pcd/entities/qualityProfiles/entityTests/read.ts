@@ -4,7 +4,6 @@
 
 import type { PCDCache } from '#pcd/index.ts';
 import type { TestEntity } from '#shared/pcd/display.ts';
-import type { TestEntitiesRow } from '#shared/pcd/types.ts';
 
 /**
  * Get all test entities with their releases
@@ -64,28 +63,6 @@ export async function list(cache: PCDCache): Promise<TestEntity[]> {
       updated_at: r.updated_at,
     })),
   }));
-}
-
-/**
- * Get a single test entity by composite key (type + tmdb_id)
- */
-export async function getEntity(
-  cache: PCDCache,
-  type: 'movie' | 'series',
-  tmdbId: number
-): Promise<TestEntitiesRow | null> {
-  const db = cache.kb;
-
-  const entity = await db
-    .selectFrom('test_entities')
-    .select(['id', 'type', 'tmdb_id', 'title', 'year', 'poster_path', 'created_at', 'updated_at'])
-    .where('type', '=', type)
-    .where('tmdb_id', '=', tmdbId)
-    .executeTakeFirst();
-
-  if (!entity) return null;
-
-  return entity as TestEntitiesRow;
 }
 
 /**

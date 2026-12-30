@@ -49,18 +49,4 @@ export const tmdbSettingsQueries = {
 
     return affected > 0;
   },
-
-  /**
-   * Reset TMDB settings to defaults
-   */
-  reset(): boolean {
-    const affected = db.execute(`
-			UPDATE tmdb_settings SET
-				api_key = '',
-				updated_at = CURRENT_TIMESTAMP
-			WHERE id = 1
-		`);
-
-    return affected > 0;
-  },
 };

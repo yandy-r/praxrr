@@ -67,21 +67,4 @@ export const aiSettingsQueries = {
 
     return affected > 0;
   },
-
-  /**
-   * Reset AI settings to defaults
-   */
-  reset(): boolean {
-    const affected = db.execute(`
-			UPDATE ai_settings SET
-				enabled = 0,
-				api_url = 'https://api.openai.com/v1',
-				api_key = '',
-				model = 'gpt-4o-mini',
-				updated_at = CURRENT_TIMESTAMP
-			WHERE id = 1
-		`);
-
-    return affected > 0;
-  },
 };

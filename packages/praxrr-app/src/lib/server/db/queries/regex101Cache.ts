@@ -34,11 +34,4 @@ export const regex101CacheQueries = {
     const affected = db.execute('DELETE FROM regex101_cache WHERE regex101_id = ?', regex101Id);
     return affected > 0;
   },
-
-  /**
-   * Clear all cached entries
-   */
-  clear(): number {
-    return db.execute('DELETE FROM regex101_cache');
-  },
 };

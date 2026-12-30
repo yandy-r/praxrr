@@ -111,13 +111,6 @@ export interface Revision {
   isRepack: boolean;
 }
 
-export interface QualityInfo {
-  source: QualitySource;
-  resolution: Resolution;
-  modifier: QualityModifier;
-  revision: Revision;
-}
-
 export interface EpisodeInfo {
   seriesTitle: string | null;
   seasonNumber: number;

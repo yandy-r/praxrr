@@ -477,6 +477,34 @@ async function withParserHealthStub(
   }
 }
 
+function seedPatternCacheEntry(title: string, patternsHash: string, matchResults: string): void {
+  patternMatchCacheQueries.setBatch([{ title, matchResults }], patternsHash);
+}
+
+function getParsedReleaseCacheStats(): { total: number; byVersion: Record<string, number> } {
+  const total = db.queryFirst<{ count: number }>('SELECT COUNT(*) as count FROM parsed_release_cache')?.count ?? 0;
+  const rows = db.query<{ parser_version: string; count: number }>(
+    'SELECT parser_version, COUNT(*) as count FROM parsed_release_cache GROUP BY parser_version'
+  );
+  const byVersion: Record<string, number> = {};
+  for (const row of rows) {
+    byVersion[row.parser_version] = row.count;
+  }
+  return { total, byVersion };
+}
+
+function getPatternMatchCacheStats(): { total: number; byHash: Record<string, number> } {
+  const total = db.queryFirst<{ count: number }>('SELECT COUNT(*) as count FROM pattern_match_cache')?.count ?? 0;
+  const rows = db.query<{ patterns_hash: string; count: number }>(
+    'SELECT patterns_hash, COUNT(*) as count FROM pattern_match_cache GROUP BY patterns_hash'
+  );
+  const byHash: Record<string, number> = {};
+  for (const row of rows) {
+    byHash[row.patterns_hash] = row.count;
+  }
+  return { total, byHash };
+}
+
 migratedTest(
   'parser cache: evicts old parser versions and aged pattern hashes, preserving current entries',
   async () => {
@@ -493,11 +521,11 @@ migratedTest(
     parsedReleaseCacheQueries.set('Current.Movie:movie', currentVersion, '{"ok":true}');
     parsedReleaseCacheQueries.set('Old.Movie:movie', oldVersion, '{"ok":true}');
 
-    patternMatchCacheQueries.set('Fresh.Title', currentNsFresh, '{"a":true}');
-    patternMatchCacheQueries.set('Aged.Title', currentNsAged, '{"a":true}');
-    patternMatchCacheQueries.set('OldVersion.Title', oldNs, '{"a":true}');
-    patternMatchCacheQueries.set('CaseVariant.Title', caseVariantNs, '{"a":true}');
-    patternMatchCacheQueries.set('Legacy.Title', legacyUnprefixedNs, '{"a":true}');
+    seedPatternCacheEntry('Fresh.Title', currentNsFresh, '{"a":true}');
+    seedPatternCacheEntry('Aged.Title', currentNsAged, '{"a":true}');
+    seedPatternCacheEntry('OldVersion.Title', oldNs, '{"a":true}');
+    seedPatternCacheEntry('CaseVariant.Title', caseVariantNs, '{"a":true}');
+    seedPatternCacheEntry('Legacy.Title', legacyUnprefixedNs, '{"a":true}');
     db.execute(
       'UPDATE pattern_match_cache SET created_at = ? WHERE title = ? AND patterns_hash = ?',
       daysAgo(45),
@@ -510,14 +538,14 @@ migratedTest(
       async () => {
         const first = await runDbMaintenance();
         assertEquals(first.parserCacheRowsDeleted, 5);
-        assertEquals(parsedReleaseCacheQueries.getStats(), { total: 1, byVersion: { [currentVersion]: 1 } });
-        assertEquals(patternMatchCacheQueries.getStats(), { total: 1, byHash: { [currentNsFresh]: 1 } });
+        assertEquals(getParsedReleaseCacheStats(), { total: 1, byVersion: { [currentVersion]: 1 } });
+        assertEquals(getPatternMatchCacheStats(), { total: 1, byHash: { [currentNsFresh]: 1 } });
 
         // Idempotent on repeat run.
         const second = await runDbMaintenance();
         assertEquals(second.parserCacheRowsDeleted, 0);
-        assertEquals(parsedReleaseCacheQueries.getStats().total, 1);
-        assertEquals(patternMatchCacheQueries.getStats().total, 1);
+        assertEquals(getParsedReleaseCacheStats().total, 1);
+        assertEquals(getPatternMatchCacheStats().total, 1);
       }
     );
   }
@@ -528,7 +556,7 @@ migratedTest('parser cache: skips eviction when the parser is unavailable', asyn
   const ns = getPatternMatchCacheNamespace(version, 'hash-aged');
 
   parsedReleaseCacheQueries.set('Old.Movie:movie', version, '{"ok":true}');
-  patternMatchCacheQueries.set('Aged.Title', ns, '{"a":true}');
+  seedPatternCacheEntry('Aged.Title', ns, '{"a":true}');
   db.execute('UPDATE pattern_match_cache SET created_at = ?', daysAgo(90));
 
   let available = true;
@@ -543,8 +571,8 @@ migratedTest('parser cache: skips eviction when the parser is unavailable', asyn
       const result = await runDbMaintenance();
       assertEquals(result.status, 'success');
       assertEquals(result.parserCacheRowsDeleted, 0);
-      assertEquals(parsedReleaseCacheQueries.getStats().total, 1);
-      assertEquals(patternMatchCacheQueries.getStats().total, 1);
+      assertEquals(getParsedReleaseCacheStats().total, 1);
+      assertEquals(getPatternMatchCacheStats().total, 1);
     }
   );
 });
@@ -557,8 +585,8 @@ migratedTest(
     const staleNs = getPatternMatchCacheNamespace(version, 'hash-10d');
 
     dbMaintenanceSettingsQueries.update({ enabled: true, retentionDays: 7, vacuumEnabled: false });
-    patternMatchCacheQueries.set('Recent.Title', freshNs, '{"a":true}');
-    patternMatchCacheQueries.set('Stale.Title', staleNs, '{"a":false}');
+    seedPatternCacheEntry('Recent.Title', freshNs, '{"a":true}');
+    seedPatternCacheEntry('Stale.Title', staleNs, '{"a":false}');
     db.execute('UPDATE pattern_match_cache SET created_at = ? WHERE title = ?', daysAgo(3), 'Recent.Title');
     db.execute('UPDATE pattern_match_cache SET created_at = ? WHERE title = ?', daysAgo(10), 'Stale.Title');
 
@@ -568,7 +596,7 @@ migratedTest(
         const outcome = await runHandler('manual');
         assertEquals(outcome.status, 'success');
         assertStringIncludes(outcome.output ?? '', '1 parser cache row(s)');
-        assertEquals(patternMatchCacheQueries.getStats(), { total: 1, byHash: { [freshNs]: 1 } });
+        assertEquals(getPatternMatchCacheStats(), { total: 1, byHash: { [freshNs]: 1 } });
       }
     );
   }
@@ -578,7 +606,7 @@ migratedTest('parser cache: query eviction helpers treat invalid inputs as safe 
   const version = '2.3.0-go.1';
   const ns = getPatternMatchCacheNamespace(version, 'hash-1');
   parsedReleaseCacheQueries.set('Movie:movie', version, '{"ok":true}');
-  patternMatchCacheQueries.set('Title', ns, '{"a":true}');
+  seedPatternCacheEntry('Title', ns, '{"a":true}');
   db.execute('UPDATE pattern_match_cache SET created_at = ?', daysAgo(40));
 
   assertEquals(parsedReleaseCacheQueries.deleteOldVersions(''), 0);
@@ -586,16 +614,16 @@ migratedTest('parser cache: query eviction helpers treat invalid inputs as safe 
   assertEquals(patternMatchCacheQueries.deleteOlderThan(0), 0);
   assertEquals(patternMatchCacheQueries.deleteOlderThan(-10), 0);
   assertEquals(patternMatchCacheQueries.deleteOlderThan(Number.NaN), 0);
-  assertEquals(parsedReleaseCacheQueries.getStats().total, 1);
-  assertEquals(patternMatchCacheQueries.getStats().total, 1);
+  assertEquals(getParsedReleaseCacheStats().total, 1);
+  assertEquals(getPatternMatchCacheStats().total, 1);
 
   // Direct call with default options applies the 30-day age cap.
   await withParserHealthStub(
     () => Response.json({ status: 'ok', version }),
     async () => {
       assertEquals(await cleanupOldCacheEntries(), 1);
-      assertEquals(parsedReleaseCacheQueries.getStats().total, 1);
-      assertEquals(patternMatchCacheQueries.getStats().total, 0);
+      assertEquals(getParsedReleaseCacheStats().total, 1);
+      assertEquals(getPatternMatchCacheStats().total, 0);
     }
   );
 });

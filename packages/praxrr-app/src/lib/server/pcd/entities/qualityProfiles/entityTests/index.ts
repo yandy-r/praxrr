@@ -2,7 +2,7 @@
  * Entity test queries and mutations
  */
 
-export { list, getEntity, getReleaseById } from './read.ts';
+export { list, getReleaseById } from './read.ts';
 
 export { create } from './create.ts';
 
