@@ -11,9 +11,3 @@
   --sl-color-accent: #51d9aa;
   --sl-color-accent-high: #b8f4dd;
 }
-
-.praxrr-docs-panel {
-  border: 1px solid var(--sl-color-gray-5);
-  border-radius: 0.5rem;
-  padding: 1rem;
-}
