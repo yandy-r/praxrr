@@ -1,15 +1,11 @@
 <script lang="ts">
-  import { enhance } from '$app/forms';
-  import { tick } from 'svelte';
-  import StickyCard from '#ui/card/StickyCard.svelte';
+  import EntityFormShell from '#ui/form/EntityFormShell.svelte';
   import Button from '#ui/button/Button.svelte';
-  import Modal from '#ui/modal/Modal.svelte';
   import InfoModal from '#ui/modal/InfoModal.svelte';
   import FormInput from '#ui/form/FormInput.svelte';
   import Toggle from '#ui/toggle/Toggle.svelte';
-  import { alertStore } from '#alerts/store.ts';
-  import { Save, Trash2, Info } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
+  import { Info } from 'lucide-svelte';
+  import { current, initEdit, initCreate, update } from '#lib/client/stores/dirty.ts';
   import type { LidarrNamingRow } from '#shared/pcd/display.ts';
   import { SONARR_COLON_REPLACEMENT_OPTIONS } from '#shared/pcd/mediaManagement.ts';
 
@@ -54,13 +50,7 @@
 
   $: formData = $current as LidarrNamingFormData;
 
-  let saving = false;
-  let deleting = false;
-  let showDeleteModal = false;
   let showInfoModal = false;
-  let selectedLayer: 'user' | 'base' = canWriteToBase ? 'base' : 'user';
-  let mainFormElement: HTMLFormElement;
-  let deleteFormElement: HTMLFormElement;
 
   $: title = mode === 'create' ? 'New Lidarr Naming Config' : 'Edit Lidarr Naming Config';
   $: description =
@@ -73,63 +63,46 @@
     formData.multiDiscTrackFormat.trim() !== '' &&
     formData.artistFolderFormat.trim() !== '';
   $: showCustomColonInput = formData.colonReplacementFormat === 'custom';
-
-  async function handleSaveClick() {
-    if (saving) return;
-    saving = true;
-    selectedLayer = canWriteToBase ? 'base' : 'user';
-    await tick();
-    mainFormElement?.requestSubmit();
-  }
-
-  async function handleDeleteClick() {
-    showDeleteModal = true;
-  }
-
-  async function handleDeleteConfirm() {
-    selectedLayer = canWriteToBase ? 'base' : 'user';
-    showDeleteModal = false;
-    await tick();
-    deleteFormElement?.requestSubmit();
-  }
-
-  function handleDeleteCancel() {
-    showDeleteModal = false;
-  }
 </script>
 
-<StickyCard position="top">
-  <div slot="left">
-    <h1 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50">{title}</h1>
-    <p class="text-sm text-neutral-500 dark:text-neutral-400">{description}</p>
-  </div>
-  <div slot="right" class="flex items-center gap-2">
+<EntityFormShell
+  {mode}
+  {title}
+  {description}
+  headingLevel="h1"
+  {canWriteToBase}
+  {actionUrl}
+  {isValid}
+  detachedForm={true}
+  submitText={mode === 'create' ? 'Create' : 'Save'}
+  savingText="Saving..."
+  saveSuccessMessage={mode === 'create' ? 'Naming config created!' : 'Naming config updated!'}
+  deleteSuccessMessage="Naming config deleted"
+  deleteModalHeader="Delete Lidarr naming config"
+  deleteModalMessage="This will remove the naming config and write a delete op. You can recreate it later if needed."
+>
+  <svelte:fragment slot="header-actions">
     <Button
       text="Info"
       icon={Info}
       iconColor="text-blue-600 dark:text-blue-400"
       on:click={() => (showInfoModal = true)}
     />
-    {#if mode === 'edit'}
-      <Button
-        text={deleting ? 'Deleting...' : 'Delete'}
-        icon={Trash2}
-        iconColor="text-red-600 dark:text-red-400"
-        disabled={deleting || saving}
-        on:click={handleDeleteClick}
-      />
-    {/if}
-    <Button
-      text={saving ? 'Saving...' : mode === 'create' ? 'Create' : 'Save'}
-      icon={Save}
-      iconColor="text-blue-600 dark:text-blue-400"
-      disabled={saving || !isValid || !$isDirty}
-      on:click={handleSaveClick}
-    />
-  </div>
-</StickyCard>
+  </svelte:fragment>
 
-<div class="mt-6 md:px-4">
+  <svelte:fragment slot="hidden-fields">
+    <input type="hidden" name="arrType" value="lidarr" />
+    <input type="hidden" name="name" value={formData.name} />
+    <input type="hidden" name="rename" value={formData.rename} />
+    <input type="hidden" name="standardTrackFormat" value={formData.standardTrackFormat} />
+    <input type="hidden" name="artistName" value={formData.artistName} />
+    <input type="hidden" name="multiDiscTrackFormat" value={formData.multiDiscTrackFormat} />
+    <input type="hidden" name="artistFolderFormat" value={formData.artistFolderFormat} />
+    <input type="hidden" name="replaceIllegalCharacters" value={formData.replaceIllegalCharacters} />
+    <input type="hidden" name="colonReplacementFormat" value={formData.colonReplacementFormat} />
+    <input type="hidden" name="customColonReplacementFormat" value={formData.customColonReplacementFormat} />
+  </svelte:fragment>
+
   <div class="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
     <div class="space-y-4">
       <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Basic Info</h2>
@@ -232,76 +205,7 @@
       </div>
     {/if}
   </div>
-</div>
-
-<form
-  bind:this={mainFormElement}
-  method="POST"
-  action={actionUrl}
-  class="hidden"
-  use:enhance={() => {
-    saving = true;
-    return async ({ result, update: formUpdate }) => {
-      if (result.type === 'failure' && result.data) {
-        alertStore.add('error', (result.data as { error?: string }).error || 'Operation failed');
-      } else if (result.type === 'redirect') {
-        alertStore.add('success', mode === 'create' ? 'Naming config created!' : 'Naming config updated!');
-        initEdit(formData);
-      }
-      await formUpdate();
-      saving = false;
-    };
-  }}
->
-  <input type="hidden" name="arrType" value="lidarr" />
-  <input type="hidden" name="name" value={formData.name} />
-  <input type="hidden" name="rename" value={formData.rename} />
-  <input type="hidden" name="standardTrackFormat" value={formData.standardTrackFormat} />
-  <input type="hidden" name="artistName" value={formData.artistName} />
-  <input type="hidden" name="multiDiscTrackFormat" value={formData.multiDiscTrackFormat} />
-  <input type="hidden" name="artistFolderFormat" value={formData.artistFolderFormat} />
-  <input type="hidden" name="replaceIllegalCharacters" value={formData.replaceIllegalCharacters} />
-  <input type="hidden" name="colonReplacementFormat" value={formData.colonReplacementFormat} />
-  <input type="hidden" name="customColonReplacementFormat" value={formData.customColonReplacementFormat} />
-  <input type="hidden" name="layer" value={selectedLayer} />
-</form>
-
-{#if mode === 'edit'}
-  <form
-    bind:this={deleteFormElement}
-    method="POST"
-    action="?/delete"
-    class="hidden"
-    use:enhance={() => {
-      deleting = true;
-      return async ({ result, update: formUpdate }) => {
-        if (result.type === 'failure' && result.data) {
-          alertStore.add('error', (result.data as { error?: string }).error || 'Failed to delete');
-        } else if (result.type === 'redirect') {
-          alertStore.add('success', 'Naming config deleted');
-          markClean();
-        }
-        await formUpdate();
-        deleting = false;
-      };
-    }}
-  >
-    <input type="hidden" name="layer" value={selectedLayer} />
-  </form>
-{/if}
-
-<Modal
-  open={showDeleteModal}
-  header="Delete Lidarr naming config"
-  bodyMessage="This will remove the naming config and write a delete op. You can recreate it later if needed."
-  confirmText="Delete"
-  cancelText="Cancel"
-  confirmDanger={true}
-  confirmDisabled={deleting}
-  loading={deleting}
-  on:confirm={handleDeleteConfirm}
-  on:cancel={handleDeleteCancel}
-/>
+</EntityFormShell>
 
 <InfoModal bind:open={showInfoModal} header="Lidarr Naming Configuration">
   <div class="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
