@@ -1,6 +1,6 @@
 {
   "name": "schema",
-  "version": "1.0.0",
+  "version": "0.7.1",
   "description": "Base schema for all Praxrr Compliant Databases - defines the structural foundation that all PCDs build upon",
   "arr_types": ["radarr", "sonarr", "lidarr"],
 
@@ -20,6 +20,6 @@
     "issues": "https://github.com/yandy-r/praxrr-schema/issues"
   },
   "praxrr": {
-    "minimum_version": "2.0.0"
+    "minimum_version": "0.1.0"
   }
 }

@@ -18,6 +18,7 @@ import { deleteCache, setCache } from '#pcd/database/registry.ts';
 import type { PCDCache } from '#pcd/index.ts';
 import { PCDCache as PCDCacheClass } from '#pcd/database/cache.ts';
 import { readMigrationEntitySources } from '#pcd/migration/reader.ts';
+import { loadManifest } from '#pcd/manifest/manifest.ts';
 import { ENTITY_TYPES } from '#shared/pcd/portable.ts';
 import { importBaseOps } from '#pcd/ops/importBaseOps.ts';
 
@@ -27,10 +28,13 @@ type CompatibilityError = {
   details?: string;
 };
 
-type FailureStage = 'schema_ops' | 'yaml_entities' | 'operation_writes';
+type FailureStage = 'manifests' | 'schema_ops' | 'yaml_entities' | 'operation_writes';
 
+const SCHEMA_ROOT_PATH = 'packages/praxrr-schema';
 const SCHEMA_OPS_DIR_PATH = 'packages/praxrr-schema/ops';
 const PCD_ENTITIES_ROOT_PATH = 'packages/praxrr-db';
+const SCHEMA_DEPENDENCY_URL = 'https://github.com/yandy-r/praxrr-schema';
+const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)$/;
 const COMPAT_DATABASE_ID = 90_900_001;
 const REQUIRED_MEDIA_MANAGEMENT_ENTITY_SOURCES = [
   'media-management/radarr-naming/radarr.yaml',
@@ -392,7 +396,105 @@ async function validateWritesCompile(pcdPath: string): Promise<void> {
   }
 }
 
+function parseSemver(version: string, label: string): [number, number, number] {
+  const match = SEMVER_RE.exec(version);
+  if (!match) {
+    fail('manifests', `Invalid semver for ${label}: "${version}"`);
+  }
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function compareSemver(a: string, b: string, aLabel: string, bLabel: string): number {
+  const pa = parseSemver(a, aLabel);
+  const pb = parseSemver(b, bLabel);
+  for (let i = 0; i < 3; i++) {
+    if (pa[i] !== pb[i]) return pa[i] - pb[i];
+  }
+  return 0;
+}
+
+async function gitSafe(args: string[]): Promise<string | null> {
+  try {
+    const { code, stdout } = await new Deno.Command('git', {
+      args,
+      cwd: Deno.cwd(),
+      stdin: 'null',
+      stdout: 'piped',
+      stderr: 'piped',
+    }).output();
+    if (code !== 0) return null;
+    return new TextDecoder().decode(stdout).trim();
+  } catch {
+    return null;
+  }
+}
+
+async function validateManifests(): Promise<void> {
+  const root = Deno.cwd();
+  const dbManifest = await loadManifest(path.join(root, PCD_ENTITIES_ROOT_PATH)).catch((error) =>
+    fail('manifests', 'Invalid packages/praxrr-db/pcd.json manifest', error)
+  );
+  const schemaManifest = await loadManifest(path.join(root, SCHEMA_ROOT_PATH)).catch((error) =>
+    fail('manifests', 'Invalid packages/praxrr-schema/pcd.json manifest', error)
+  );
+
+  const appPkg = JSON.parse(await Deno.readTextFile(path.join(root, 'package.json')));
+  const dbDeno = JSON.parse(await Deno.readTextFile(path.join(root, PCD_ENTITIES_ROOT_PATH, 'deno.json')));
+  const schemaDeno = JSON.parse(await Deno.readTextFile(path.join(root, SCHEMA_ROOT_PATH, 'deno.json')));
+  const releaseManifest = JSON.parse(await Deno.readTextFile(path.join(root, '.release-please-manifest.json')));
+
+  if (schemaManifest.version !== schemaDeno.version || schemaManifest.version !== releaseManifest[SCHEMA_ROOT_PATH]) {
+    fail(
+      'manifests',
+      `packages/praxrr-schema/pcd.json version (${schemaManifest.version}) must match deno.json (${schemaDeno.version}) and .release-please-manifest.json (${releaseManifest[SCHEMA_ROOT_PATH]})`
+    );
+  }
+
+  if (dbManifest.version !== dbDeno.version || dbManifest.version !== releaseManifest[PCD_ENTITIES_ROOT_PATH]) {
+    fail(
+      'manifests',
+      `packages/praxrr-db/pcd.json version (${dbManifest.version}) must match deno.json (${dbDeno.version}) and .release-please-manifest.json (${releaseManifest[PCD_ENTITIES_ROOT_PATH]})`
+    );
+  }
+
+  const pinnedSchemaRef = dbManifest.dependencies?.[SCHEMA_DEPENDENCY_URL];
+  const expectedSchemaRef = `v${schemaDeno.version}`;
+  if (pinnedSchemaRef !== expectedSchemaRef) {
+    fail(
+      'manifests',
+      `packages/praxrr-db/pcd.json pins ${SCHEMA_DEPENDENCY_URL} to "${pinnedSchemaRef ?? ''}", expected "${expectedSchemaRef}"`
+    );
+  }
+
+  if (
+    compareSemver(
+      schemaManifest.praxrr.minimum_version,
+      appPkg.version,
+      'praxrr-schema minimum_version',
+      'app version'
+    ) > 0
+  ) {
+    fail(
+      'manifests',
+      `packages/praxrr-schema/pcd.json praxrr.minimum_version (${schemaManifest.praxrr.minimum_version}) exceeds app version (${appPkg.version})`
+    );
+  }
+
+  // Verify the pinned schema tag resolves locally when release tags are present (skipped on shallow CI checkouts).
+  const schemaTags = await gitSafe(['tag', '-l', 'schema/v*']);
+  if (schemaTags && schemaTags.length > 0) {
+    const resolved = await gitSafe(['rev-parse', '--verify', '--quiet', `refs/tags/schema/${pinnedSchemaRef}`]);
+    if (!resolved) {
+      fail(
+        'manifests',
+        `Pinned schema ref "${pinnedSchemaRef}" in packages/praxrr-db/pcd.json does not resolve to local tag "schema/${pinnedSchemaRef}"`
+      );
+    }
+  }
+}
+
 async function main(): Promise<void> {
+  await validateManifests();
   const schemaArtifacts = await loadSchemaArtifacts(path.join(Deno.cwd(), SCHEMA_OPS_DIR_PATH));
   const compatibilityRepo = await createCompatPCDPath();
 

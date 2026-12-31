@@ -372,7 +372,8 @@ requires at build time.
 > **Runtime check.** The app clones dependency keys as git repositories. A key must be an
 > `https` URL ending in a plain repository name, and the value is a git ref (tag or branch),
 > not a semver range. `validateManifest` rejects the name→semver keys in the examples below.
-> `packages/praxrr-db/pcd.json` uses `"https://github.com/yandy-r/praxrr-schema": "1.0.0"`.
+> `packages/praxrr-db/pcd.json` pins the schema release tag, e.g.
+> `"https://github.com/yandy-r/praxrr-schema": "v0.7.1"`.
 > The clone directory is `deps/<last path segment>`, names must be unique, and `deps/` plus
 > each dependency directory must be real directories rather than symlinks. A ref must be
 > non-empty and must not start with `-`.

@@ -65,7 +65,7 @@ release that flips them.
 
 ## Releasing
 
-Tags follow `app/vX.Y.Z`, `db/vX.Y.Z`, and `schema/vX.Y.Z`. Version files: `package.json`, `packages/praxrr-app/deno.json`, `packages/praxrr-api/deno.json` (always the app version), `packages/praxrr-db/deno.json`, `packages/praxrr-schema/deno.json`, `.release-please-manifest.json`. Changelog: none yet. `deno task publish:app|db|schema <version>` bumps, commits, tags, and pushes each component; `.github/workflows/publish-release.yml` publishes app artifacts on `app/v*` tags.
+Tags follow `app/vX.Y.Z`, `db/vX.Y.Z`, and `schema/vX.Y.Z`. Version files: `package.json`, `packages/praxrr-app/deno.json`, `packages/praxrr-api/deno.json` (always the app version), `packages/praxrr-db/deno.json`, `packages/praxrr-db/pcd.json`, `packages/praxrr-schema/deno.json`, `packages/praxrr-schema/pcd.json`, `.release-please-manifest.json`. Changelog: none yet. `deno task publish:app|db|schema <version>` bumps, commits, tags, and pushes each component; `.github/workflows/publish-release.yml` publishes app artifacts on `app/v*` tags.
 
 ### Every release — from `main`
 
