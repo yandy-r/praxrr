@@ -54,7 +54,7 @@
               type="checkbox"
               class="mt-0.5"
               checked={selected.has(profile.name)}
-              onchange={(event) => toggle(profile.name, (event.currentTarget as HTMLInputElement).checked)}
+              on:change={(event) => toggle(profile.name, (event.currentTarget as HTMLInputElement).checked)}
             />
             <span class="min-w-0 flex-1">
               <span class="block font-medium text-neutral-900 dark:text-neutral-50">{profile.name}</span>

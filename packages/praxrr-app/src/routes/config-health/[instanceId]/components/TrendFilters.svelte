@@ -137,7 +137,7 @@
     </div>
   </div>
 
-  <form onsubmit={submitForm} novalidate>
+  <form on:submit={submitForm} novalidate>
     <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <div class="min-w-0 space-y-1">
         <label for="trend-instance" class="block text-sm text-neutral-600 dark:text-neutral-300">Instance</label>
@@ -145,7 +145,7 @@
           id="trend-instance"
           value={instanceId}
           {disabled}
-          onchange={changeInstance}
+          on:change={changeInstance}
           class="w-full min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
         >
           {#each instances as instance (instance.id)}
@@ -175,7 +175,7 @@
           id="trend-range"
           bind:value={draftRange}
           {disabled}
-          onchange={clearValidation}
+          on:change={clearValidation}
           class="w-full min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
         >
           <option value="7">Last 7 days</option>
@@ -198,7 +198,7 @@
               {disabled}
               aria-invalid={Boolean(validationError)}
               aria-describedby={validationError ? 'trend-filter-error' : undefined}
-              oninput={clearValidation}
+              on:input={clearValidation}
               class="w-full min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
             />
           </div>
@@ -211,7 +211,7 @@
               {disabled}
               aria-invalid={Boolean(validationError)}
               aria-describedby={validationError ? 'trend-filter-error' : undefined}
-              oninput={clearValidation}
+              on:input={clearValidation}
               class="w-full min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
             />
           </div>
@@ -231,7 +231,7 @@
         <button
           type="button"
           {disabled}
-          onclick={resetDraft}
+          on:click={resetDraft}
           class="rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
         >
           Reset draft

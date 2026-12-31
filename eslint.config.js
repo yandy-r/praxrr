@@ -6,6 +6,7 @@ import svelte from 'eslint-plugin-svelte';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import ts from 'typescript-eslint';
+import preferOnDirective from './scripts/eslint/prefer-on-directive.js';
 
 const gitignorePath = fileURLToPath(new URL('./.gitignore', import.meta.url));
 
@@ -38,10 +39,19 @@ export default defineConfig(
   },
   {
     files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
+    plugins: {
+      praxrr: {
+        rules: {
+          'prefer-on-directive': preferOnDirective,
+        },
+      },
+    },
     rules: {
       '@typescript-eslint/no-unused-vars': 'off',
       // Raw HTML sinks must go through $shared/markdown or carry a justified line-level disable.
       'svelte/no-at-html-tags': 'error',
+      // AGENTS.md: Svelte 5 without runes — DOM event handlers use on:event directives.
+      'praxrr/prefer-on-directive': 'error',
     },
     languageOptions: {
       parserOptions: {

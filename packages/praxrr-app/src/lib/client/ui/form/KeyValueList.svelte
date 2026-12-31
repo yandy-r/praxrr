@@ -148,7 +148,7 @@
           <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">{keyLabel}</span>
           <button
             type="button"
-            onclick={() => (isLocked ? onLockedDeleteAttempt?.() : removeEntry(index))}
+            on:click={() => (isLocked ? onLockedDeleteAttempt?.() : removeEntry(index))}
             class="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
             aria-label="Remove entry"
           >
@@ -272,7 +272,7 @@
         {/if}
         <button
           type="button"
-          onclick={() => (isLocked ? onLockedDeleteAttempt?.() : removeEntry(index))}
+          on:click={() => (isLocked ? onLockedDeleteAttempt?.() : removeEntry(index))}
           class="flex h-[38px] w-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
           aria-label="Remove entry"
         >
@@ -284,7 +284,7 @@
     <!-- Add button -->
     <button
       type="button"
-      onclick={addEntry}
+      on:click={addEntry}
       class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
     >
       <Plus size={16} />

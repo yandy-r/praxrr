@@ -50,7 +50,7 @@
         <button
           type="button"
           class="text-accent-600 dark:text-accent-500 text-xs font-medium hover:underline"
-          onclick={() => (verbose = !verbose)}
+          on:click={() => (verbose = !verbose)}
         >
           {verbose ? 'Hide details' : 'Show details'}
         </button>

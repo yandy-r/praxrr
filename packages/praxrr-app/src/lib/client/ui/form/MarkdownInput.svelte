@@ -162,7 +162,7 @@
         {#each toolbarButtons as btn}
           <button
             type="button"
-            onclick={btn.action}
+            on:click={btn.action}
             title={btn.title}
             aria-label={btn.title}
             disabled={disabled || showPreview}
@@ -174,7 +174,7 @@
       </div>
       <button
         type="button"
-        onclick={() => (showPreview = !showPreview)}
+        on:click={() => (showPreview = !showPreview)}
         title={showPreview ? 'Edit' : 'Preview'}
         class="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors {showPreview
           ? 'bg-neutral-200 text-neutral-900 dark:bg-neutral-700 dark:text-neutral-100'
@@ -211,8 +211,8 @@
         {placeholder}
         {rows}
         {disabled}
-        oninput={handleInput}
-        onkeydown={handleKeydown}
+        on:input={handleInput}
+        on:keydown={handleKeydown}
         class="block w-full rounded-t-none rounded-b-xl border border-t-0 border-neutral-300 px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {stateClass}"
       ></textarea>
     {:else}
@@ -225,8 +225,8 @@
         {value}
         {placeholder}
         {disabled}
-        oninput={handleInput}
-        onkeydown={handleKeydown}
+        on:input={handleInput}
+        on:keydown={handleKeydown}
         class="block w-full rounded-t-none rounded-b-xl border border-t-0 border-neutral-300 px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {stateClass}"
       />
     {/if}

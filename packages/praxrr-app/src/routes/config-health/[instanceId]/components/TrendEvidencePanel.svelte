@@ -57,7 +57,7 @@
       <button
         type="button"
         class="flex items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
-        onclick={refreshTrends}
+        on:click={refreshTrends}
       >
         <RefreshCw size={14} class={trendLoading ? 'animate-spin' : ''} />
         Refresh history
@@ -87,7 +87,7 @@
       <button
         type="button"
         class="text-accent-600 dark:text-accent-400 mt-2 font-medium hover:underline"
-        onclick={showAllRetained}
+        on:click={showAllRetained}
       >
         Show all retained history
       </button>

@@ -53,7 +53,7 @@
     {#each arrTypeOptions as option}
       <button
         type="button"
-        onclick={() => (selectedArrType = option.value)}
+        on:click={() => (selectedArrType = option.value)}
         class="hover:border-accent-500 dark:hover:border-accent-400 flex items-center gap-4 rounded-lg border border-neutral-200 bg-white p-6 text-left transition-colors dark:border-neutral-800 dark:bg-neutral-900"
       >
         <div class="flex h-12 w-12 items-center justify-center">

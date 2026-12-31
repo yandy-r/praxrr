@@ -156,7 +156,7 @@
     ? 'fixed'
     : 'absolute top-full ' + marginClass} {positionClass}"
   style="min-width: {minWidth}; {fixed ? fixedStyle : ''}"
-  onkeydown={handleKeydown}
+  on:keydown={handleKeydown}
 >
   <slot />
 </div>

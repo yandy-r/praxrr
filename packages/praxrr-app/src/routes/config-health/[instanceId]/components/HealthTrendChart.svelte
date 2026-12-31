@@ -207,7 +207,7 @@
           ? `${formatTimestamp(selectedPoint.generatedAt)}, ${pointStateLabel(selectedPoint)}`
           : ''}
         aria-describedby="health-trend-keyboard-help health-trend-summary"
-        onkeydown={handleChartKeydown}
+        on:keydown={handleChartKeydown}
       >
         Keyboard point selector: <span class="font-semibold">{selectedIndex + 1} of {result.points.length}</span>
       </div>
@@ -266,7 +266,7 @@
                 type="button"
                 class="min-h-11 rounded-lg border border-neutral-300 px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
                 disabled={selectedIndex === 0}
-                onclick={() => selectPoint(selectedIndex - 1)}
+                on:click={() => selectPoint(selectedIndex - 1)}
               >
                 Previous point
               </button>
@@ -274,7 +274,7 @@
                 type="button"
                 class="min-h-11 rounded-lg border border-neutral-300 px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
                 disabled={selectedIndex >= result.points.length - 1}
-                onclick={() => selectPoint(selectedIndex + 1)}
+                on:click={() => selectPoint(selectedIndex + 1)}
               >
                 Next point
               </button>

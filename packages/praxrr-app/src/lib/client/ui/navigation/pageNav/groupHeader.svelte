@@ -40,7 +40,7 @@
   <!-- Chevron toggle button (right side) - square left, rounded right -->
   {#if hasItems}
     <button
-      onclick={onToggle}
+      on:click={onToggle}
       class="flex items-center self-stretch rounded-r-lg pr-1.5 pl-1.5 transition-colors group-hover/header:bg-neutral-200 hover:!bg-neutral-300 dark:group-hover/header:bg-neutral-800 dark:hover:!bg-neutral-700 {isActive
         ? 'bg-neutral-200 hover:!bg-neutral-300 dark:bg-neutral-800 dark:hover:!bg-neutral-700'
         : ''}"

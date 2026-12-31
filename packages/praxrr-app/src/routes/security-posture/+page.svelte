@@ -114,7 +114,7 @@
       disabled={loading}
       aria-busy={loading}
       aria-label={loading ? 'Refreshing security posture' : 'Refresh security posture'}
-      onclick={loadSummary}
+      on:click={loadSummary}
     >
       <RefreshCw size={14} class={loading ? 'animate-spin' : ''} aria-hidden="true" />
       {loading ? 'Refreshing…' : 'Refresh'}
@@ -133,7 +133,7 @@
       <button
         type="button"
         class="rounded-lg border border-red-400 px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100 dark:border-red-700 dark:text-red-200 dark:hover:bg-red-900/40"
-        onclick={loadSummary}
+        on:click={loadSummary}
       >
         Retry
       </button>
@@ -232,7 +232,7 @@
         <button
           type="button"
           class="text-accent-600 dark:text-accent-500 text-xs font-medium hover:underline"
-          onclick={() => (verbose = !verbose)}
+          on:click={() => (verbose = !verbose)}
         >
           {verbose ? 'Hide details' : 'Show details'}
         </button>
