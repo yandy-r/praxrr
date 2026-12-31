@@ -69,7 +69,6 @@ export function parseCheckConstraints(createSql: string): CheckConstraint[] {
 }
 
 export function introspectDatabase(db: Database): TableInfo[] {
-  // Get all table names and their CREATE statements
   const tables = db
     .prepare(
       `SELECT name, sql FROM sqlite_master
@@ -81,13 +80,10 @@ export function introspectDatabase(db: Database): TableInfo[] {
   const tableInfos: TableInfo[] = [];
 
   for (const { name, sql } of tables) {
-    // Get column info
     const columns = db.prepare(`PRAGMA table_info('${name}')`).all() as ColumnInfo[];
 
-    // Get foreign key info
     const foreignKeys = db.prepare(`PRAGMA foreign_key_list('${name}')`).all() as ForeignKeyInfo[];
 
-    // Parse CHECK constraints from CREATE TABLE SQL
     const checkConstraints = parseCheckConstraints(sql || '');
 
     tableInfos.push({ name, columns, foreignKeys, checkConstraints, createSql: sql || '' });

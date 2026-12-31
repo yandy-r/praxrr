@@ -249,7 +249,6 @@
   $: endIndex = Math.min(startIndex + itemsPerPage, sortedLogs.length);
   $: paginatedLogs = sortedLogs.slice(startIndex, endIndex);
 
-  // Ensure currentPage stays within bounds when itemsPerPage changes
   $: if (currentPage > totalPages) {
     currentPage = totalPages;
   }

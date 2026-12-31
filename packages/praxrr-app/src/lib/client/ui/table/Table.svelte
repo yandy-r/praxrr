@@ -4,9 +4,6 @@
   import { createProgressiveList } from '#lib/client/utils/progressiveList.ts';
   import { nextSortState } from './sort.ts';
 
-  /**
-   * Props
-   */
   export let columns: Column<T>[];
   export let data: T[];
   export let hoverable: boolean = true;
@@ -62,9 +59,6 @@
       );
   }
 
-  /**
-   * Get alignment class
-   */
   function getAlignClass(align?: 'left' | 'center' | 'right'): string {
     switch (align) {
       case 'center':
@@ -159,7 +153,6 @@
     sortedData = sortData(data);
   }
 
-  // Progressive loading
   const progressive = pageSize ? createProgressiveList({ pageSize }) : null;
   const progressiveCount = progressive?.visibleCount;
   $: if (progressive) progressive.setTotalCount(sortedData.length);
@@ -190,7 +183,6 @@
           {#if rowUrl}
             <a href={rowUrl} class="absolute inset-0 z-10" aria-label={rowLinkLabel(row, rowIndex)}></a>
           {/if}
-          <!-- Primary row: first column as title + actions -->
           <div class="flex items-center justify-between gap-3 px-4 py-3">
             <div class="min-w-0 flex-1 font-medium text-neutral-900 dark:text-neutral-100">
               {#if columns[0].cell}
@@ -216,7 +208,6 @@
             {/if}
           </div>
 
-          <!-- Secondary columns as label-value pairs -->
           {#if columns.length > 1}
             <div class="space-y-2 border-t border-neutral-200 px-4 py-3 dark:border-neutral-700/60">
               {#each columns.slice(1) as column, colIndex}
@@ -254,7 +245,6 @@
   <!-- Desktop Table Layout -->
   <div class="overflow-x-auto rounded-xl border border-neutral-300 dark:border-neutral-700/60">
     <table class="w-full">
-      <!-- Header -->
       <thead class="border-b border-neutral-300 bg-neutral-50 dark:border-neutral-700/60 dark:bg-neutral-800/50">
         <tr>
           {#each columns as column}
@@ -308,7 +298,6 @@
               {/if}
             </th>
           {/each}
-          <!-- Actions column slot -->
           {#if $$slots.actions}
             <th
               class={`${compact ? 'px-4 py-2.5' : 'px-6 py-3'} text-right text-xs font-semibold text-neutral-500 dark:text-neutral-400`}
@@ -319,7 +308,6 @@
         </tr>
       </thead>
 
-      <!-- Body -->
       <tbody class="divide-y divide-neutral-200 bg-white dark:divide-neutral-700/40 dark:bg-neutral-900/50">
         {#if displayData.length === 0}
           <tr>
@@ -367,7 +355,6 @@
                 </td>
               {/each}
 
-              <!-- Actions slot -->
               {#if $$slots.actions}
                 <td class={`${compact ? 'px-4 py-2' : 'px-6 py-4'} text-right text-sm`}>
                   <slot name="actions" {row} {rowIndex} />

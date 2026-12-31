@@ -13,7 +13,6 @@ interface BackupFile {
   sizeFormatted: string;
 }
 
-// Helper to format file size
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
@@ -49,7 +48,6 @@ export const load = async () => {
     });
   }
 
-  // Sort by creation date (newest first)
   backups.sort((a, b) => b.created.getTime() - a.created.getTime());
 
   return {
@@ -124,7 +122,6 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid file type. Only .tar.gz files are allowed.' });
     }
 
-    // Validate file size (max 1GB)
     const maxSize = 1024 * 1024 * 1024; // 1GB
     if (file.size > maxSize) {
       return fail(400, { error: 'File too large. Maximum size is 1GB.' });

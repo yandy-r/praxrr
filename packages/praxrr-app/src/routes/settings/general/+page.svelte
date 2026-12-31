@@ -31,16 +31,12 @@
     </p>
   </div>
   <div class="space-y-8">
-    <!-- UI Preferences -->
     <UISettings />
 
-    <!-- Arr Instance Defaults -->
     <ArrDefaultsSettings settings={data.generalSettings} />
 
-    <!-- Setup Guide -->
     <SetupGuideSettings />
 
-    <!-- Backup Configuration -->
     <CollapsibleCard
       title="Backup Configuration"
       description="Configure automatic backups, schedule, and retention policy"
@@ -49,7 +45,6 @@
       <BackupSettings settings={data.backupSettings} />
     </CollapsibleCard>
 
-    <!-- Database Maintenance -->
     <CollapsibleCard
       title="Database Maintenance"
       description="Nightly cleanup of the app database, with its current size and last result"
@@ -58,7 +53,6 @@
       <DbMaintenanceSettings settings={data.dbMaintenance.settings} storage={data.dbMaintenance.storage} />
     </CollapsibleCard>
 
-    <!-- Logging Configuration -->
     <CollapsibleCard
       title="Logging Configuration"
       description="Configure how Praxrr handles application logs, rotation, and retention"
@@ -67,7 +61,6 @@
       <LoggingSettings settings={data.logSettings} />
     </CollapsibleCard>
 
-    <!-- AI Configuration -->
     <CollapsibleCard
       title="AI Configuration"
       description="Configure AI-powered features like commit message generation. Works with OpenAI, Ollama, LM Studio, or any OpenAI-compatible API."
@@ -84,7 +77,6 @@
       />
     </CollapsibleCard>
 
-    <!-- TMDB Configuration -->
     <CollapsibleCard
       title="TMDB Configuration"
       description="Configure TMDB API access for searching movies and TV series."

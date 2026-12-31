@@ -24,7 +24,6 @@
   }}
 >
   <div class="space-y-6">
-    <!-- Enable Backups -->
     <div class="space-y-3">
       <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Enable Features</h3>
       <div class="space-y-2">
@@ -64,7 +63,6 @@
       </div>
     </div>
 
-    <!-- Schedule Configuration -->
     <div class="space-y-3">
       <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Backup Schedule</h3>
       <div class="space-y-2">
@@ -87,7 +85,6 @@
       </div>
     </div>
 
-    <!-- Retention Policy -->
     <div class="space-y-3">
       <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Retention Policy</h3>
       <div class="space-y-2">
@@ -99,7 +96,6 @@
       </div>
     </div>
 
-    <!-- Action Buttons -->
     <div class="flex justify-end gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800">
       <button
         type="submit"

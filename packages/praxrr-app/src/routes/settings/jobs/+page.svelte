@@ -45,7 +45,6 @@
 <PageTitle parts={['Jobs', 'Settings']} />
 
 <div class="p-4 md:p-8">
-  <!-- Header -->
   <div class="mb-8">
     <h1 class="text-2xl font-bold text-neutral-900 md:text-3xl dark:text-neutral-50">Background Jobs</h1>
     <p class="mt-3 text-base text-neutral-600 md:text-lg dark:text-neutral-400">
@@ -55,7 +54,6 @@
 
   <ActiveJobs jobs={data.activeJobs} />
 
-  <!-- Jobs Table -->
   <div class="mb-8">
     <ExpandableTable
       {columns}
@@ -105,13 +103,11 @@
 
       <svelte:fragment slot="expanded" let:row>
         <div class="space-y-3 px-6 py-4 text-sm">
-          <!-- Description -->
           {#if row.description}
             <p class="text-neutral-600 dark:text-neutral-400">{row.description}</p>
           {/if}
 
           <div class="grid grid-cols-3 gap-4">
-            <!-- Last Run Details -->
             <div>
               <div class="text-xs font-medium tracking-wider text-neutral-500 uppercase dark:text-neutral-500">
                 Last Run
@@ -121,7 +117,6 @@
               </div>
             </div>
 
-            <!-- Duration -->
             <div>
               <div class="text-xs font-medium tracking-wider text-neutral-500 uppercase dark:text-neutral-500">
                 Duration
@@ -131,7 +126,6 @@
               </div>
             </div>
 
-            <!-- Next Run Details -->
             <div>
               <div class="text-xs font-medium tracking-wider text-neutral-500 uppercase dark:text-neutral-500">
                 Next Run
@@ -146,7 +140,6 @@
             </div>
           </div>
 
-          <!-- Error Message -->
           {#if row.last_run_error}
             <div
               class="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-900/20"
@@ -163,6 +156,5 @@
     </ExpandableTable>
   </div>
 
-  <!-- Job History -->
   <JobHistory jobRuns={data.jobRuns} />
 </div>

@@ -30,7 +30,6 @@
 
   const dispatch = createEventDispatcher<{ click: MouseEvent }>();
 
-  // Shape classes
   const shapeClasses: Record<string, string> = {
     square: 'rounded-none',
     circle: 'rounded-full',

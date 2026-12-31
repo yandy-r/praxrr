@@ -128,7 +128,6 @@
 
   <div class="space-y-2">
     {#if entries.length > 0}
-      <!-- Header (desktop only) -->
       <div
         class="hidden text-xs font-medium text-neutral-500 md:grid md:grid-cols-[1fr_auto_auto] md:gap-2 dark:text-neutral-400"
       >
@@ -138,11 +137,9 @@
       </div>
     {/if}
 
-    <!-- Entries -->
     {#each entries as entry, index (index)}
       {@const isLocked = lockedFirst && index === 0}
       {@const [vMajor, vMinor, vPatch] = parseVersion(entry.value)}
-      <!-- Mobile: stacked layout -->
       <div class="space-y-2 rounded-lg border border-neutral-200 p-3 md:hidden dark:border-neutral-700">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">{keyLabel}</span>
@@ -213,7 +210,6 @@
         {/if}
       </div>
 
-      <!-- Desktop: grid layout -->
       <div class="hidden md:grid md:grid-cols-[1fr_auto_auto] md:gap-2">
         <FormInput
           label={keyLabel}
@@ -281,7 +277,6 @@
       </div>
     {/each}
 
-    <!-- Add button -->
     <button
       type="button"
       on:click={addEntry}

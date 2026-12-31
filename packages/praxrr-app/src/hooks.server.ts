@@ -40,7 +40,6 @@ import { revokeOidcSessionsOnAllowlistChange } from '#auth/oidcAllowlistSessionR
 import { applyPendingRestoreAtStartup } from '#server/backups/applyRestore.ts';
 import { isHealthProbe } from '#server/health/probes.ts';
 
-// Initialize configuration on server startup
 await config.init();
 
 // Apply a staged backup restore before the database is opened (never throws; keeps live data on failure).
@@ -76,19 +75,15 @@ try {
   throw error;
 }
 
-// Initialize database
 await db.initialize();
 
-// Run database migrations
 await runMigrations();
 
-// Sync app version from build into database
 appInfoQueries.updateVersion(__APP_VERSION__);
 
 // Load log settings from database (must be after migrations)
 logSettings.load();
 
-// Log container config (if running in Docker)
 await logContainerConfig();
 
 // Initialize PCD caches (must be after migrations and log settings)
@@ -113,7 +108,6 @@ if (isPluginsEnabled()) {
   });
 }
 
-// Auto-link default database on first startup (only once)
 if (!setupStateQueries.isDefaultDatabaseLinked()) {
   const defaultDatabaseConfig = resolveDefaultDatabaseConfig();
   const defaultDatabaseUrl = defaultDatabaseConfig.url ?? '';
@@ -207,7 +201,6 @@ try {
   });
 }
 
-// Initialize and start job queue
 await initializeJobs();
 if (config.pullOnStart) {
   try {
@@ -239,7 +232,6 @@ if (config.pullOnStart) {
   });
 }
 
-// Clean expired sessions on startup
 const expiredCount = cleanupExpiredSessions();
 if (expiredCount > 0) {
   await logger.info(`Cleaned up ${expiredCount} expired session${expiredCount === 1 ? '' : 's'}`, {
@@ -248,7 +240,6 @@ if (expiredCount > 0) {
   });
 }
 
-// Remove sessions whose user kind doesn't match the current auth mode
 const mismatchedCount = cleanupModeMismatchedSessions();
 if (mismatchedCount > 0) {
   await logger.info(
@@ -264,13 +255,11 @@ if (mismatchedCount > 0) {
 // between OIDC startups (see fingerprintOidcAllowlist for what "effective" means)
 await revokeOidcSessionsOnAllowlistChange();
 
-// Log server ready
 await logger.info('Server ready', {
   source: 'Startup',
   meta: getServerInfo(),
 });
 
-// Print startup banner with URL
 printBanner();
 
 /**
@@ -318,12 +307,10 @@ const authHandle: Handle = async ({ event, resolve }) => {
     throw redirect(303, '/');
   }
 
-  // Public paths don't need auth
   if (isPublicPath(event.url.pathname)) {
     return resolve(event);
   }
 
-  // Not authenticated - redirect or return 401
   if (!auth.user) {
     if (event.url.pathname.startsWith('/api')) {
       const ip = getClientIp(event);
@@ -365,7 +352,6 @@ const authHandle: Handle = async ({ event, resolve }) => {
   const wizardRedirect = resolveWizardRedirect(event);
   if (wizardRedirect) throw redirect(303, wizardRedirect);
 
-  // Authenticated - attach user to locals for use in routes
   return resolve(event);
 };
 

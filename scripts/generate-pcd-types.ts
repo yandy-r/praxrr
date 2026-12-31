@@ -26,7 +26,6 @@ async function main(): Promise<void> {
   }
 
   try {
-    // Load schema
     let schemaSql: string;
     let sourceVersion = args.version;
     const localPath = args.localPath ?? DEFAULT_LOCAL_SCHEMA_PATH;
@@ -42,7 +41,6 @@ async function main(): Promise<void> {
 
     console.log(`Schema loaded (${schemaSql.length} bytes)`);
 
-    // Create in-memory database and run schema
     console.log('Creating database and applying schema...');
     const db = new Database(':memory:');
 
@@ -53,23 +51,18 @@ async function main(): Promise<void> {
       Deno.exit(1);
     }
 
-    // Introspect database
     console.log('Introspecting database structure...');
     const tables = introspectDatabase(db);
     console.log(`Found ${tables.length} tables`);
 
-    // Generate types
     console.log('Generating TypeScript types...');
     const typesContent = generateTypesFile(tables, sourceVersion);
 
-    // Ensure output directory exists
     await Deno.mkdir(OUTPUT_DIR, { recursive: true });
 
-    // Write output
     await Deno.writeTextFile(OUTPUT_PATH, typesContent);
     console.log(`\nTypes written to: ${OUTPUT_PATH}`);
 
-    // Summary
     console.log('\nGenerated types for:');
     for (const table of tables) {
       console.log(`  - ${table.name} (${table.columns.length} columns)`);

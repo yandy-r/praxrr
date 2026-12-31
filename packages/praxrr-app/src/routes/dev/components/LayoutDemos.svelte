@@ -33,7 +33,6 @@
   ];
 </script>
 
-<!-- Actions -->
 {#if visibleIds.has('actions')}
   <ComponentCard
     name="Actions"
@@ -80,7 +79,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Arr -->
 {#if visibleIds.has('arr')}
   <ComponentCard
     name="Arr"
@@ -129,7 +127,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Badge -->
 {#if visibleIds.has('badge')}
   <ComponentCard
     name="Badge"
@@ -166,7 +163,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Button -->
 {#if visibleIds.has('button')}
   <ComponentCard
     name="Button"
@@ -214,7 +210,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Card -->
 {#if visibleIds.has('card')}
   <ComponentCard
     name="Card"
@@ -310,7 +305,6 @@
   </ComponentCard>
 {/if}
 
-<!-- CardGrid -->
 {#if visibleIds.has('card-grid')}
   <ComponentCard
     name="CardGrid"
@@ -393,7 +387,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Dropdown -->
 {#if visibleIds.has('dropdown')}
   <ComponentCard
     name="Dropdown"

@@ -237,7 +237,6 @@
       </div>
     {/each}
 
-    <!-- Database (special case with custom content) -->
     {#if data.migration.applied.length > 0}
       {@const currentMigration = data.migration.applied.find((m) => m.latest) ?? data.migration.applied[0]}
       <div class="space-y-2">
@@ -304,7 +303,6 @@
       </div>
     {/if}
 
-    <!-- Releases Section -->
     {#await data.streamed.releasesData}
       <div class="space-y-2">
         <div class="flex items-center gap-2">
@@ -405,7 +403,6 @@
       <!-- Silently handle errors - don't show releases section if fetch fails -->
     {/await}
 
-    <!-- Dev Team Section -->
     <div class="space-y-2">
       <div class="flex items-center gap-2">
         <Users class="h-4 w-4 text-neutral-600 dark:text-neutral-400" />
@@ -436,14 +433,12 @@
       </Table>
     </div>
 
-    <!-- Greetz -->
     <div class="mt-6 text-center">
       <p class="text-sm text-neutral-500 dark:text-neutral-400">
         <span class="font-medium">Greetz:</span> Ba11in0nABudget, SFusion, some_guy, delavicci, screamz, raphh
       </p>
     </div>
 
-    <!-- Dedication -->
     <div class="mt-4 text-center">
       <p class="text-sm text-neutral-500 italic dark:text-neutral-400">
         This project is dedicated to Faiza, for helping me find my heart.

@@ -9,7 +9,6 @@
 </script>
 
 <div class="rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-  <!-- Header -->
   <div class="border-b border-neutral-200 px-6 py-4 dark:border-neutral-800">
     <h2 class="text-lg font-semibold text-neutral-900 md:text-xl dark:text-neutral-50">Arr Instance Defaults</h2>
     <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
@@ -17,7 +16,6 @@
     </p>
   </div>
 
-  <!-- Form -->
   <form
     method="POST"
     action="?/updateArrDefaults"
@@ -34,7 +32,6 @@
     }}
   >
     <div class="space-y-6">
-      <!-- Delay Profile Defaults -->
       <div class="space-y-3">
         <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Delay Profiles</h3>
         <div class="space-y-2">
@@ -66,7 +63,6 @@
         </div>
       </div>
 
-      <!-- Action Buttons -->
       <div class="flex justify-end gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800">
         <button
           type="submit"

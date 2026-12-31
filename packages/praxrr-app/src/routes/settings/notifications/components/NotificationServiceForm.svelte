@@ -25,10 +25,8 @@
   $: selectedDescriptor = getProviderDescriptor(selectedType);
   $: selectedIcon = getProviderIcon(selectedType);
 
-  // Group notification types by category
   const groupedTypes = groupNotificationTypesByCategory();
 
-  // Track enabled types state
   let enabledTypesState: Record<string, boolean> = {};
 
   $: {

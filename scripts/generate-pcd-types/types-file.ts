@@ -12,7 +12,6 @@ import type { TableInfo } from './introspect.ts';
 export function generateTypesFile(tables: TableInfo[], version: string): string {
   const lines: string[] = [];
 
-  // Header
   lines.push(`/**
  * PCD Database Schema Types
  *
@@ -26,7 +25,6 @@ export function generateTypesFile(tables: TableInfo[], version: string): string 
 import type { Generated } from 'kysely';
 `);
 
-  // Group tables by entity - ordered by importance/usage
   const qualityProfileTables = [
     'quality_profiles',
     'quality_profile_tags',
@@ -71,7 +69,6 @@ import type { Generated } from 'kysely';
 
   const coreTables = ['tags', 'languages', 'qualities', 'quality_api_mappings', 'lidarr_quality_definitions'];
 
-  // Categories in display order
   const categories = [
     'QUALITY PROFILES',
     'CUSTOM FORMATS',
@@ -109,7 +106,6 @@ import type { Generated } from 'kysely';
     }
   }
 
-  // Sort tables within each category by the predefined order
   const sortByOrder = (tables: TableInfo[], order: string[]): TableInfo[] => {
     return tables.sort((a, b) => {
       const aIndex = order.indexOf(a.name);
@@ -134,7 +130,6 @@ import type { Generated } from 'kysely';
   categorized.set('MEDIA MANAGEMENT', sortByOrder(categorized.get('MEDIA MANAGEMENT')!, mediaManagementTables));
   categorized.set('CORE', sortByOrder(categorized.get('CORE')!, coreTables));
 
-  // Generate Kysely table interfaces
   lines.push('// ============================================================================');
   lines.push('// KYSELY TABLE INTERFACES');
   lines.push('// ============================================================================');
@@ -153,7 +148,6 @@ import type { Generated } from 'kysely';
     }
   }
 
-  // Generate database interface
   lines.push('// ============================================================================');
   lines.push('// DATABASE INTERFACE');
   lines.push('// ============================================================================');
@@ -161,7 +155,6 @@ import type { Generated } from 'kysely';
   lines.push(generateDatabaseInterface(tables));
   lines.push('');
 
-  // Generate row types
   lines.push('// ============================================================================');
   lines.push('// ROW TYPES (Query Results)');
   lines.push('// ============================================================================');
@@ -180,7 +173,6 @@ import type { Generated } from 'kysely';
     }
   }
 
-  // Generate common types
   lines.push('// ============================================================================');
   lines.push('// COMMON TYPES');
   lines.push('// ============================================================================');
@@ -217,7 +209,6 @@ import type { Generated } from 'kysely';
   lines.push('}');
   lines.push('');
 
-  // Generate helper types
   lines.push('// ============================================================================');
   lines.push('// HELPER TYPES');
   lines.push('// ============================================================================');

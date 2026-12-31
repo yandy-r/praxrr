@@ -16,7 +16,6 @@
   let loading = false;
   let selectedLayer: 'user' | 'base' = 'user';
 
-  // Pre-populate name when modal opens
   $: if (open && sourceName) {
     newName = `${sourceName} (Copy)`;
     selectedLayer = canWriteToBase ? 'base' : 'user';
@@ -30,7 +29,6 @@
 
     loading = true;
     try {
-      // Export the source entity
       const params = new URLSearchParams({
         databaseId: String(databaseId),
         entityType,
@@ -43,7 +41,6 @@
         return;
       }
 
-      // Rename and import
       exportJson.data.name = newName.trim();
       const importRes = await fetch('/api/v1/pcd/import', {
         method: 'POST',

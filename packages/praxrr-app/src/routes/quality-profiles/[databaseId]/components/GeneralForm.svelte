@@ -9,7 +9,6 @@
   import { uniqueId } from '#lib/client/utils/uniqueId.ts';
   import { current, initEdit, initCreate, update } from '#lib/client/stores/dirty.ts';
 
-  // Form data shape
   interface GeneralFormData {
     name: string;
     tags: string[];
@@ -18,20 +17,17 @@
     [key: string]: unknown;
   }
 
-  // Language option
   interface LanguageOption {
     id: number;
     name: string;
   }
 
-  // Props
   export let mode: 'create' | 'edit';
   export let canWriteToBase: boolean = false;
   export let actionUrl: string = '';
   export let initialData: GeneralFormData;
   export let availableLanguages: LanguageOption[] = [];
 
-  // Event handlers
   export let onCancel: (() => void) | undefined = undefined;
 
   const defaults: GeneralFormData = {
@@ -47,20 +43,17 @@
     initEdit(initialData);
   }
 
-  // Display text based on mode
   $: title = mode === 'create' ? 'New Quality Profile' : 'General';
   $: description_ =
     mode === 'create'
       ? `After saving, you'll be able to configure qualities, scoring, and languages.`
       : `Update quality profile settings`;
 
-  // Reactive getters for current values
   $: name = ($current.name ?? '') as string;
   $: tags = ($current.tags ?? []) as string[];
   $: description = ($current.description ?? '') as string;
   $: selectedLanguageName = ($current.language ?? null) as string | null;
 
-  // Language autocomplete state
   let languageSearchQuery = initialData.language || 'Any';
   let showLanguageDropdown = false;
   let languageInputElement: HTMLInputElement | HTMLTextAreaElement | null = null;
@@ -180,7 +173,6 @@
     }, 200);
   }
 
-  // Validation
   $: isValid = name.trim() !== '';
 </script>
 

@@ -91,20 +91,13 @@
         if (aVal == null && bVal == null) comparison = 0;
         else if (aVal == null) comparison = 1;
         else if (bVal == null) comparison = -1;
-        // String comparison (case-insensitive)
         else if (typeof aVal === 'string' && typeof bVal === 'string') {
           comparison = aVal.localeCompare(bVal, undefined, { sensitivity: 'base' });
-        }
-        // Number/Date comparison
-        else if (typeof aVal === 'number' && typeof bVal === 'number') {
+        } else if (typeof aVal === 'number' && typeof bVal === 'number') {
           comparison = aVal - bVal;
-        }
-        // Boolean
-        else if (typeof aVal === 'boolean' && typeof bVal === 'boolean') {
+        } else if (typeof aVal === 'boolean' && typeof bVal === 'boolean') {
           comparison = aVal === bVal ? 0 : aVal ? -1 : 1;
-        }
-        // Fallback to string
-        else {
+        } else {
           comparison = String(aVal).localeCompare(String(bVal));
         }
       }
@@ -115,7 +108,6 @@
 
   $: sortedData = getSortedData(data, sortState);
 
-  // Progressive loading
   const progressive = pageSize ? createProgressiveList({ pageSize }) : null;
   const progressiveCount = progressive?.visibleCount;
   $: if (progressive) progressive.setTotalCount(sortedData.length);
@@ -167,7 +159,6 @@
         <div
           class="overflow-hidden rounded-xl border border-neutral-300 bg-white dark:border-neutral-700/60 dark:bg-neutral-800/50"
         >
-          <!-- Card Header - clickable to expand -->
           <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -- role=button header with nested interactive actions; click and Enter/Space both toggle via handleRowClick. -->
           <div
             role="button"
@@ -182,7 +173,6 @@
               }
             }}
           >
-            <!-- Primary row: first column as title + actions + chevron -->
             <div class="flex items-start justify-between gap-3 px-4 py-3">
               <div class="min-w-0 flex-1 font-medium break-all text-neutral-900 dark:text-neutral-100">
                 <slot name="cell" {row} column={mobilePrimaryColumn} {index} expanded={expandedRows.has(rowId)}>
@@ -210,7 +200,6 @@
               </div>
             </div>
 
-            <!-- Secondary columns as label-value pairs -->
             {#if mobileSecondaryColumns.length > 0}
               <div class="space-y-2 border-t border-neutral-200 px-4 py-3 dark:border-neutral-700/60">
                 {#each mobileSecondaryColumns as column, colIndex}
@@ -227,7 +216,6 @@
             {/if}
           </div>
 
-          <!-- Expanded Content -->
           {#if !shouldDisableExpand(row) && expandedRows.has(rowId)}
             <div class="border-t border-neutral-200 bg-neutral-50 dark:border-neutral-700/60 dark:bg-neutral-900/30">
               <slot name="expanded" {row}>
@@ -248,7 +236,6 @@
     <table class="w-full">
       <thead class="border-b border-neutral-300 bg-neutral-50 dark:border-neutral-700/60 dark:bg-neutral-800/50">
         <tr>
-          <!-- Expand column (left) -->
           {#if chevronPosition === 'left'}
             <th class="{compact ? 'px-2 py-2.5' : 'px-3 py-3'} w-8"></th>
           {/if}
@@ -301,7 +288,6 @@
               Actions
             </th>
           {/if}
-          <!-- Expand column (right) -->
           {#if chevronPosition === 'right'}
             <th class="{compact ? 'px-2 py-2.5' : 'px-3 py-3'} w-8"></th>
           {/if}
@@ -321,7 +307,6 @@
           {#each displayData as row, index}
             {@const rowId = getRowId(row)}
 
-            <!-- Main Row -->
             <tr
               class="cursor-pointer transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
               tabindex="0"
@@ -334,7 +319,6 @@
                 }
               }}
             >
-              <!-- Expand Icon (left) -->
               {#if chevronPosition === 'left'}
                 <td class="{compact ? 'px-2 py-2' : 'px-3 py-3'} text-neutral-400">
                   {#if !shouldDisableExpand(row)}
@@ -374,7 +358,6 @@
                 </td>
               {/if}
 
-              <!-- Expand Icon (right) -->
               {#if chevronPosition === 'right'}
                 <td class="{compact ? 'px-2 py-2' : 'px-3 py-3'} text-right text-neutral-400">
                   {#if !shouldDisableExpand(row)}
@@ -392,7 +375,6 @@
               {/if}
             </tr>
 
-            <!-- Expanded Row -->
             {#if !shouldDisableExpand(row) && expandedRows.has(rowId)}
               <tr class="bg-neutral-50 dark:bg-neutral-900/30">
                 <td
@@ -401,7 +383,6 @@
                 >
                   <div class={flushExpanded ? '' : 'ml-6'}>
                     <slot name="expanded" {row}>
-                      <!-- Default expanded content -->
                       <div class="text-sm text-neutral-500 dark:text-neutral-400">No additional details</div>
                     </slot>
                   </div>

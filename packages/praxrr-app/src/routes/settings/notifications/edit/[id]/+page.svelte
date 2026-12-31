@@ -10,7 +10,6 @@
 <PageTitle parts={[data.service.name, 'Notifications', 'Settings']} />
 
 <div class="p-8">
-  <!-- Header -->
   <div class="mb-8">
     <a
       href="/settings/notifications"
@@ -26,7 +25,6 @@
     </div>
   </div>
 
-  <!-- Form -->
   <NotificationServiceForm
     mode="edit"
     initialData={{

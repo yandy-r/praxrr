@@ -41,7 +41,6 @@ export const load = () => {
     };
   });
 
-  // Get recent notification history (last 50)
   const history = notificationHistoryQueries.getRecent(50);
 
   return {
