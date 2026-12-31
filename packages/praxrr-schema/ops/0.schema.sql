@@ -46,7 +46,7 @@ CREATE TABLE qualities (
 -- Uses stable key: quality_name
 CREATE TABLE quality_api_mappings (
     quality_name VARCHAR(100) NOT NULL,
-    arr_type VARCHAR(20) NOT NULL,  -- 'radarr', 'sonarr'
+    arr_type VARCHAR(20) NOT NULL,
     api_name VARCHAR(100) NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (quality_name, arr_type),
@@ -101,7 +101,7 @@ CREATE TABLE custom_format_conditions (
     custom_format_name VARCHAR(100) NOT NULL,
     name VARCHAR(100) NOT NULL,
     type VARCHAR(50) NOT NULL,
-    arr_type VARCHAR(20) NOT NULL DEFAULT 'all',  -- 'radarr', 'sonarr', 'all'
+    arr_type VARCHAR(20) NOT NULL DEFAULT 'all',
     negate INTEGER NOT NULL DEFAULT 0,
     required INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -193,7 +193,7 @@ CREATE TABLE quality_profile_qualities (
 CREATE TABLE quality_profile_custom_formats (
     quality_profile_name VARCHAR(100) NOT NULL,
     custom_format_name VARCHAR(100) NOT NULL,
-    arr_type VARCHAR(20) NOT NULL,  -- 'radarr', 'sonarr', 'all'
+    arr_type VARCHAR(20) NOT NULL,
     score INTEGER NOT NULL,
     PRIMARY KEY (quality_profile_name, custom_format_name, arr_type),
     FOREIGN KEY (quality_profile_name) REFERENCES quality_profiles(name) ON DELETE CASCADE ON UPDATE CASCADE,
@@ -486,8 +486,6 @@ CREATE TABLE sonarr_media_settings (
 -- ============================================================================
 
 -- Delay profiles control download timing preferences
--- Note: Tags removed - Radarr/Sonarr only allows updating the default profile (id=1)
--- which must have empty tags. Only one delay profile can be synced per arr instance.
 CREATE TABLE delay_profiles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(100) UNIQUE NOT NULL,
