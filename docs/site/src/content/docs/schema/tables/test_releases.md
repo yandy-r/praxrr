@@ -28,7 +28,7 @@ Sample releases attached to test entities via composite FK `(entity_type, entity
 
 - [test_entities](/schema/tables/test_entities/) — test_entities (entity_type, entity_tmdb_id)
 
-- FOREIGN KEY (entity_type, entity_tmdb_id) REFERENCES test_entities(type, tmdb_id) ON DELETE CASCADE
+- FOREIGN KEY (entity_type, entity_tmdb_id) REFERENCES test_entities(type, tmdb_id) ON DELETE CASCADE ON UPDATE CASCADE
 
 ## Constraints
 

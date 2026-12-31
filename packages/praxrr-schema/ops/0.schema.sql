@@ -548,7 +548,7 @@ CREATE TABLE test_releases (
     flags TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (entity_type, entity_tmdb_id) REFERENCES test_entities(type, tmdb_id) ON DELETE CASCADE
+    FOREIGN KEY (entity_type, entity_tmdb_id) REFERENCES test_entities(type, tmdb_id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE INDEX idx_test_releases_entity ON test_releases(entity_type, entity_tmdb_id);
