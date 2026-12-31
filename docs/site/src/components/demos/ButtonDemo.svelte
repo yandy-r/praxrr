@@ -60,7 +60,7 @@
       class="inline-flex cursor-pointer items-center justify-center font-medium transition-colors {sizeClasses[
         size
       ]} {variantClasses[variant]}"
-      onclick={handleClick}
+      on:click={handleClick}
     >
       Click me
     </button>

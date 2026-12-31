@@ -47,7 +47,7 @@
   aria-checked={ariaChecked}
   aria-selected={ariaSelected}
   aria-current={ariaCurrent}
-  onclick={handleClick}
+  on:click={handleClick}
 >
   {#if icon}
     <svelte:component this={icon} size={iconSize} />

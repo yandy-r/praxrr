@@ -268,7 +268,7 @@
           title="Re-read the current computed health (does not save a trend snapshot)"
           class="flex items-center gap-2 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
           disabled={detailLoading || recomputing}
-          onclick={loadDetail}
+          on:click={loadDetail}
         >
           <RefreshCw size={14} class={detailLoading ? 'animate-spin' : ''} />
           Refresh
@@ -278,7 +278,7 @@
           title="Recompute from stored drift and configuration and save a trend snapshot"
           class="bg-accent-600 hover:bg-accent-700 dark:bg-accent-500 dark:hover:bg-accent-600 flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60"
           disabled={recomputing || (detailLoading && !detail)}
-          onclick={recompute}
+          on:click={recompute}
         >
           <RefreshCw size={14} class={recomputing ? 'animate-spin' : ''} />
           Recompute
@@ -294,7 +294,7 @@
         <button
           type="button"
           class="rounded-lg border border-red-400 px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100 dark:border-red-700 dark:text-red-200 dark:hover:bg-red-900/40"
-          onclick={loadDetail}
+          on:click={loadDetail}
         >
           Retry current health
         </button>
@@ -343,7 +343,7 @@
           <button
             type="button"
             class="rounded-lg border border-red-400 px-3 py-2 text-sm font-medium text-red-900 hover:bg-red-100 dark:border-red-700 dark:text-red-200 dark:hover:bg-red-900/40"
-            onclick={retryTrends}
+            on:click={retryTrends}
           >
             Retry trend request
           </button>

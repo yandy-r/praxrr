@@ -65,7 +65,7 @@
           aria-expanded={isAdvanced}
           aria-controls={advancedPanelId}
           aria-label={toggleAriaLabel}
-          onclick={toggleMode}
+          on:click={toggleMode}
         >
           <ChevronDown
             size={14}

@@ -316,8 +316,8 @@
           {#if availableLanguages.length > 0}
             <div class="space-y-2">
               <!-- svelte-ignore a11y-no-static-element-interactions -->
-              <!-- Reason: onkeydown here only intercepts keys for the inner combobox input (ArrowUp/Down/Enter/Escape); the wrapper itself is not an interactive element -->
-              <div class="relative" onkeydown={handleLanguageKeydown}>
+              <!-- Reason: on:keydown here only intercepts keys for the inner combobox input (ArrowUp/Down/Enter/Escape); the wrapper itself is not an interactive element -->
+              <div class="relative" on:keydown={handleLanguageKeydown}>
                 <FormInput
                   label="Language"
                   name="language-search"
@@ -341,7 +341,7 @@
                     {#if selectedLanguageName}
                       <button
                         type="button"
-                        onclick={clearLanguage}
+                        on:click={clearLanguage}
                         aria-label="Clear language"
                         class="text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300"
                       >
@@ -372,8 +372,8 @@
                         tabindex="-1"
                         role="option"
                         aria-selected={language.name === selectedLanguageName}
-                        onmouseenter={() => (languageHighlightedIndex = index)}
-                        onmousedown={() => selectLanguage(language)}
+                        on:mouseenter={() => (languageHighlightedIndex = index)}
+                        on:mousedown={() => selectLanguage(language)}
                         class="w-full px-3 py-2 text-left text-sm text-neutral-900 transition-colors dark:text-neutral-100 {languageHighlightedIndex ===
                         index
                           ? 'bg-neutral-100 dark:bg-neutral-700'

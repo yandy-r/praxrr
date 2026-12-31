@@ -308,7 +308,7 @@
             aria-label="First evidence page"
             aria-controls="health-trend-table"
             disabled={currentPage === 1}
-            onclick={() => (currentPage = 1)}
+            on:click={() => (currentPage = 1)}
           >
             First
           </button>
@@ -318,7 +318,7 @@
             aria-label="Previous evidence page"
             aria-controls="health-trend-table"
             disabled={currentPage === 1}
-            onclick={() => (currentPage = Math.max(1, currentPage - 1))}
+            on:click={() => (currentPage = Math.max(1, currentPage - 1))}
           >
             Previous
           </button>
@@ -343,7 +343,7 @@
             aria-label="Next evidence page"
             aria-controls="health-trend-table"
             disabled={currentPage === totalPages}
-            onclick={() => (currentPage = Math.min(totalPages, currentPage + 1))}
+            on:click={() => (currentPage = Math.min(totalPages, currentPage + 1))}
           >
             Next
           </button>
@@ -353,7 +353,7 @@
             aria-label="Last evidence page"
             aria-controls="health-trend-table"
             disabled={currentPage === totalPages}
-            onclick={() => (currentPage = totalPages)}
+            on:click={() => (currentPage = totalPages)}
           >
             Last
           </button>

@@ -51,7 +51,7 @@
     type="button"
     class="flex w-full items-center justify-between gap-3 border-b border-neutral-200 px-6 py-4 text-left dark:border-neutral-800"
     aria-expanded={isOpen}
-    onclick={toggle}
+    on:click={toggle}
   >
     <div class="min-w-0">
       <h2 class="text-lg font-semibold text-neutral-900 md:text-xl dark:text-neutral-50">

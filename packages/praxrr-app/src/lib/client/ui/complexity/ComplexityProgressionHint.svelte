@@ -74,14 +74,14 @@
       <button
         type="button"
         class="rounded-md bg-amber-900 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-800 dark:bg-amber-200 dark:text-amber-950 dark:hover:bg-amber-100"
-        onclick={acceptSuggestion}
+        on:click={acceptSuggestion}
       >
         Switch
       </button>
       <button
         type="button"
         class="rounded-md border border-amber-300 px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-amber-100 dark:border-amber-700 dark:hover:bg-amber-900/50"
-        onclick={dismissSuggestion}
+        on:click={dismissSuggestion}
       >
         Not now
       </button>

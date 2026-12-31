@@ -263,7 +263,7 @@
               class="rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
               aria-expanded={showExplanationDetails}
               aria-controls="sync-preview-explanation-details"
-              onclick={toggleExplanationDetails}
+              on:click={toggleExplanationDetails}
             >
               {showExplanationDetails ? 'Hide explanation details' : 'Show explanation details'}
             </button>

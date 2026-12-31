@@ -49,11 +49,11 @@
   >
     <Icon size={14} aria-hidden="true" class="flex-shrink-0 {iconColors[type]}" />
     <span aria-hidden="true" class="min-w-0 truncate">{message}</span>
-    <a href={action.href} onclick={dismiss} class="flex-shrink-0 underline underline-offset-2">{action.label}</a>
+    <a href={action.href} on:click={dismiss} class="flex-shrink-0 underline underline-offset-2">{action.label}</a>
     <button
       type="button"
       aria-label="Dismiss notification"
-      onclick={dismiss}
+      on:click={dismiss}
       class="ml-auto flex-shrink-0 opacity-70 hover:opacity-100"
     >
       <X size={14} />
@@ -66,8 +66,8 @@
     role="button"
     aria-label="Dismiss notification"
     tabindex="0"
-    onclick={dismiss}
-    onkeydown={(e) => {
+    on:click={dismiss}
+    on:keydown={(e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         dismiss();

@@ -100,9 +100,9 @@
         {rows}
         {...$$restProps}
         bind:this={inputElement}
-        oninput={handleInput}
-        onfocus={handleFocus}
-        onblur={handleBlur}
+        on:input={handleInput}
+        on:focus={handleFocus}
+        on:blur={handleBlur}
         class="block w-full border border-neutral-300 text-neutral-900 placeholder-neutral-400 transition-colors focus:border-neutral-300 focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 dark:focus:border-neutral-600 {sizeClasses} {fontClass} {pickerClass} {stateClass} {inputClass} {hasSuffix
           ? 'pr-10'
           : ''}"></textarea>
@@ -125,9 +125,9 @@
         {readonly}
         {...$$restProps}
         bind:this={inputElement}
-        oninput={handleInput}
-        onfocus={handleFocus}
-        onblur={handleBlur}
+        on:input={handleInput}
+        on:focus={handleFocus}
+        on:blur={handleBlur}
         autocomplete={autocomplete ? (autocomplete as typeof HTMLInputElement.prototype.autocomplete) : undefined}
         class="block w-full border border-neutral-300 text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {sizeClasses} {fontClass} {pickerClass} {stateClass} {inputClass} {privatePaddingClass}"
       />
@@ -142,7 +142,7 @@
         class="absolute top-1/2 right-3 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300"
         aria-label={showPassword ? 'Hide password' : 'Show password'}
         aria-pressed={showPassword}
-        onclick={() => (showPassword = !showPassword)}
+        on:click={() => (showPassword = !showPassword)}
       >
         {#if showPassword}
           <EyeOff size={18} />
@@ -164,9 +164,9 @@
         rows={1}
         {...$$restProps}
         bind:this={inputElement}
-        oninput={handleInput}
-        onfocus={handleFocus}
-        onblur={handleBlur}
+        on:input={handleInput}
+        on:focus={handleFocus}
+        on:blur={handleBlur}
         class="block w-full resize-none overflow-hidden border border-neutral-300 text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {sizeClasses} {fontClass} {pickerClass} {stateClass} {inputClass} {hasSuffix
           ? 'pr-10'
           : ''}"
@@ -190,9 +190,9 @@
         {readonly}
         {...$$restProps}
         bind:this={inputElement}
-        oninput={handleInput}
-        onfocus={handleFocus}
-        onblur={handleBlur}
+        on:input={handleInput}
+        on:focus={handleFocus}
+        on:blur={handleBlur}
         autocomplete={autocomplete ? (autocomplete as typeof HTMLInputElement.prototype.autocomplete) : undefined}
         class="block w-full border border-neutral-300 text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {sizeClasses} {fontClass} {pickerClass} {stateClass} {inputClass} {hasSuffix
           ? 'pr-10'
