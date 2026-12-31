@@ -1038,3 +1038,20 @@ quality API mappings (30 Radarr, 22 Sonarr, 38 Lidarr).
 
 **Downstream impact:** No schema change in this entry; it documents tables PCDs
 already gain on recompile.
+
+---
+
+## 2026-12-31 -- test_releases ON UPDATE CASCADE (YAN-3968)
+
+### Fixed
+
+- **`test_releases`** foreign key now declares `ON UPDATE CASCADE`, matching
+  every other foreign key in `ops/0.schema.sql`. Updating
+  `test_entities.tmdb_id` previously failed with `FOREIGN KEY constraint
+failed` whenever the entity had releases; it now cascades to
+  `test_releases.entity_tmdb_id`.
+
+**Downstream impact:** None. The PCD cache is rebuilt in memory by replaying
+schema ops on each compile, so installed databases pick up the new DDL on
+their next cache build. No rows are dropped or rewritten, and no data
+migration is required.
