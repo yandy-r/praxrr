@@ -55,11 +55,16 @@ Deno.test('praxrr/prefer-on-directive: flags shorthand and capture DOM event att
     </script>
     <button type="button" {onclick}>Click</button>
     <div onclickcapture={handleCapture}></div>
+    <div ongotpointercapture={handleCapture} onlostpointercapture={handleCapture}></div>
+    <div ongotpointercapturecapture={handleCapture}></div>
   `);
 
-  assertEquals(messages.length, 2);
-  assertStringIncludes(messages[0].message, 'on:click');
-  assertStringIncludes(messages[1].message, 'on:click|capture');
+  assertEquals(messages.length, 5);
+  assertStringIncludes(messages[0].message, "'on:click'");
+  assertStringIncludes(messages[1].message, "'on:click|capture'");
+  assertStringIncludes(messages[2].message, "'on:gotpointercapture'");
+  assertStringIncludes(messages[3].message, "'on:lostpointercapture'");
+  assertStringIncludes(messages[4].message, "'on:gotpointercapture|capture'");
 });
 
 Deno.test('praxrr/prefer-on-directive: flags svelte:window, svelte:document, and svelte:body event attributes', () => {

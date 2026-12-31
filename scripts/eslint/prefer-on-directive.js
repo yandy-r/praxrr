@@ -3,17 +3,19 @@
 // svelte:window / svelte:document / svelte:body elements, while leaving child component callback props untouched.
 
 const SPECIAL_DOM_ELEMENTS = new Set(['svelte:window', 'svelte:document', 'svelte:body']);
+const NATIVE_CAPTURE_EVENTS = new Set(['gotpointercapture', 'lostpointercapture']);
 const DOM_EVENT_ATTR_RE = /^on[a-z]+$/;
 
 /**
  * Returns the target `on:` directive name for a DOM event attribute name, e.g.
- * `onclick` -> `click`, `onclickcapture` -> `click|capture`.
+ * `onclick` -> `click`, `onclickcapture` -> `click|capture`,
+ * `ongotpointercapture` -> `gotpointercapture`.
  * @param {string} attrName
  * @returns {string}
  */
 function toDirectiveName(attrName) {
   const eventPart = attrName.slice(2);
-  if (eventPart.endsWith('capture') && eventPart.length > 'capture'.length) {
+  if (!NATIVE_CAPTURE_EVENTS.has(eventPart) && eventPart.endsWith('capture') && eventPart.length > 'capture'.length) {
     return `${eventPart.slice(0, -'capture'.length)}|capture`;
   }
   return eventPart;
