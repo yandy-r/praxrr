@@ -108,6 +108,7 @@ import { migration as migration20261215CreateDbMaintenanceSettings } from './mig
 import { migration as migration20261216AllowMetadataProfilesInArrManagedEntities } from './migrations/20261216_allow_metadata_profiles_in_arr_managed_entities.ts';
 import { migration as migration20261217BackfillSetupWizardCompleted } from './migrations/20261217_backfill_setup_wizard_completed.ts';
 import { migration as migration20261218ExtendPcdSnapshotTriggerOverrideRevert } from './migrations/20261218_extend_pcd_snapshot_trigger_override_revert.ts';
+import { migration as migration20261230DropLegacyJobsTables } from './migrations/20261230_drop_legacy_jobs_tables.ts';
 
 export interface Migration {
   version: number;
@@ -433,6 +434,7 @@ export function loadMigrations(): Migration[] {
     migration20261216AllowMetadataProfilesInArrManagedEntities,
     migration20261217BackfillSetupWizardCompleted,
     migration20261218ExtendPcdSnapshotTriggerOverrideRevert,
+    migration20261230DropLegacyJobsTables,
   ];
 
   assertUniqueMigrationVersions(migrations);
