@@ -12,7 +12,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
 
-  // Props
   export let orientation: 'horizontal' | 'vertical' = 'horizontal';
   export let direction: 'start' | 'end' = 'start'; // start = min at left/top
   export let min: number = 0;
@@ -26,11 +25,9 @@
 
   const dispatch = createEventDispatcher();
 
-  // Track container and dragging state
   let container: HTMLDivElement;
   let draggingIndex: number | null = null;
 
-  // Color classes for markers
   const colorClasses: Record<MarkerColor, { dot: string; badge: string }> = {
     accent: {
       dot: 'bg-accent-500',
@@ -73,9 +70,7 @@
       percent = 100 - percent;
     }
     const rawValue = min + (percent / 100) * (max - min);
-    // Round to step
     const stepped = Math.round(rawValue / step) * step;
-    // Clamp to min/max
     return Math.max(min, Math.min(max, stepped));
   }
 
@@ -93,12 +88,10 @@
     let minVal = min;
     let maxVal = max;
 
-    // Constrain by previous marker
     if (index > 0) {
       minVal = markers[index - 1].value + separationValue;
     }
 
-    // Constrain by next marker
     if (index < markers.length - 1) {
       maxVal = markers[index + 1].value - separationValue;
     }
@@ -146,7 +139,6 @@
     const bounds = getMarkerBounds(draggingIndex);
     newValue = Math.max(bounds.minVal, Math.min(bounds.maxVal, newValue));
 
-    // Round to step again after constraints
     newValue = Math.round(newValue / step) * step;
 
     if (markers[draggingIndex].value !== newValue) {
@@ -163,7 +155,6 @@
       const bounds = getMarkerBounds(index);
       let value = marker.value;
 
-      // Clamp to scale bounds
       value = Math.max(min, Math.min(max, value));
 
       // Note: We don't enforce neighbor constraints here to allow external updates
@@ -183,7 +174,6 @@
 </script>
 
 <div class="relative select-none" class:w-full={orientation === 'horizontal'} class:h-full={orientation === 'vertical'}>
-  <!-- Track container -->
   <div
     bind:this={container}
     class="relative"
@@ -192,14 +182,12 @@
     class:w-full={orientation === 'horizontal'}
     class:h-full={orientation === 'vertical'}
   >
-    <!-- Track line -->
     <div
       class="absolute rounded-full bg-neutral-200 dark:bg-neutral-700 {orientation === 'horizontal'
         ? 'top-1/2 h-1 w-full -translate-y-1/2'
         : 'left-1/2 h-full w-1 -translate-x-1/2'}"
     ></div>
 
-    <!-- Markers -->
     {#each markers as marker, index}
       {@const percent = valueToPercent(marker.value)}
       {@const colors = colorClasses[marker.color]}
@@ -207,7 +195,6 @@
         class="absolute {orientation === 'horizontal' ? 'top-1/2 -translate-y-1/2' : 'left-1/2 -translate-x-1/2'}"
         style="{orientation === 'horizontal' ? 'left' : 'top'}: {percent}%;"
       >
-        <!-- Dot -->
         <button
           type="button"
           on:mousedown={(e) => handleDragStart(index, e)}
@@ -219,7 +206,6 @@
           aria-label="Drag to adjust {marker.label}"
         ></button>
 
-        <!-- Badge label (alternate above/below) -->
         <div
           class="absolute whitespace-nowrap {orientation === 'horizontal'
             ? `left-0 -translate-x-1/2 ${index % 2 === 0 ? 'top-6' : 'bottom-6'}`

@@ -171,7 +171,6 @@
   }}
 >
   <div class="space-y-6">
-    <!-- Stored API Read Access Token -->
     <div>
       <label for="tmdb_stored_api_key" class="mb-2 block text-sm font-semibold text-neutral-900 dark:text-neutral-50">
         Stored API Read Access Token
@@ -217,7 +216,6 @@
       </div>
     </div>
 
-    <!-- Update API Read Access Token -->
     <div>
       <label for="tmdb_api_key" class="mb-2 block text-sm font-semibold text-neutral-900 dark:text-neutral-50">
         Update API Read Access Token
@@ -249,7 +247,6 @@
     </div>
   </div>
 
-  <!-- Action buttons -->
   <div
     class="mt-6 flex flex-col gap-3 border-t border-neutral-200 pt-6 md:flex-row md:items-center md:justify-between dark:border-neutral-800"
   >

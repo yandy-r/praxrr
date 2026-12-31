@@ -66,7 +66,6 @@
       // If we're over the same item we last swapped to, we're already in the right position
       // Don't do anything - this prevents flickering in the dead zones
 
-      // Only reorder if we've moved to a different item
       if (lastTargetIndex === targetIndex) return;
 
       moveItemToPosition(targetIndex);

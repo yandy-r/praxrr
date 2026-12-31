@@ -9,26 +9,22 @@ import type { CheckConstraint, ColumnInfo, TableInfo } from './introspect.ts';
  * Check if a column name matches boolean naming patterns
  */
 export function isBooleanColumn(columnName: string, columnType: string): boolean {
-  // Must be INTEGER type
   if (!columnType.toUpperCase().includes('INT')) {
     return false;
   }
 
   const name = columnName.toLowerCase();
 
-  // Prefix patterns
   const booleanPrefixes = ['is_', 'has_', 'bypass_', 'enable_', 'include_', 'except_', 'replace_'];
   if (booleanPrefixes.some((prefix) => name.startsWith(prefix))) {
     return true;
   }
 
-  // Suffix patterns
   const booleanSuffixes = ['_allowed', '_enabled'];
   if (booleanSuffixes.some((suffix) => name.endsWith(suffix))) {
     return true;
   }
 
-  // Exact matches
   const booleanExactNames = ['negate', 'required', 'enabled', 'allowed', 'rename', 'should_match', 'upgrades_allowed'];
   if (booleanExactNames.includes(name)) {
     return true;
@@ -74,26 +70,22 @@ export function getSemanticType(
   checkConstraints: CheckConstraint[],
   nullable: boolean
 ): string {
-  // 1. Check for manual type override (for columns that store numbers but need string types)
   const overrideKey = `${tableName}.${column.name}`;
   const override = COLUMN_TYPE_OVERRIDES[overrideKey];
   if (override) {
     return nullable ? `(${override}) | null` : override;
   }
 
-  // 2. Check if this column has a CHECK IN constraint (union type)
   const constraint = checkConstraints.find((c) => c.column === column.name);
   if (constraint && constraint.values.length > 0) {
     const unionType = constraint.values.map((v) => `'${v}'`).join(' | ');
     return nullable ? `(${unionType}) | null` : unionType;
   }
 
-  // 3. Check if this is a boolean column based on naming patterns
   if (isBooleanColumn(column.name, column.type)) {
     return nullable ? 'boolean | null' : 'boolean';
   }
 
-  // 4. Fall back to standard SQLite type mapping
   return sqliteTypeToTs(column.type, nullable);
 }
 
@@ -116,7 +108,6 @@ export function isGenerated(column: ColumnInfo): boolean {
     return true;
   }
 
-  // Has a default value
   if (column.dflt_value !== null) {
     return true;
   }
@@ -152,7 +143,6 @@ export function generateTableInterface(table: TableInfo): string {
     const generated = isGenerated(column);
 
     if (generated) {
-      // Wrap in Generated<T> for auto-generated columns
       const baseType = nullable ? tsType.replace(' | null', '') : tsType;
       lines.push(`  ${column.name}: Generated<${baseType}>${nullable ? ' | null' : ''};`);
     } else {

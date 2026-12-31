@@ -24,16 +24,13 @@
     { key: 'stats', header: 'Stats' },
   ];
 
-  // Modal state
   let showDeleteModal = false;
   let selectedService: string | null = null;
   let selectedServiceName: string | null = null;
   let deleteFormRef: HTMLFormElement | null = null;
 
-  // Test notification loading state
   let testingServiceId: string | null = null;
 
-  // Enable/disable loading state
   let togglingServiceId: string | null = null;
 
   function openDeleteModal(id: string, name: string, formRef: HTMLFormElement) {
@@ -68,7 +65,6 @@
 <PageTitle parts={['Notifications', 'Settings']} />
 
 <div class="p-4 md:p-8">
-  <!-- Header -->
   <div class="mb-8">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
@@ -78,7 +74,6 @@
         </p>
       </div>
 
-      <!-- Add Service Button -->
       <Button
         href="/settings/notifications/new"
         icon={Plus}
@@ -89,7 +84,6 @@
     </div>
   </div>
 
-  <!-- Services Table -->
   <Table
     {columns}
     data={data.services}
@@ -137,7 +131,6 @@
 
     <svelte:fragment slot="actions" let:row>
       <div class="flex items-center gap-1">
-        <!-- Test Button -->
         <form
           method="POST"
           action="?/testNotification"
@@ -172,7 +165,6 @@
           </button>
         </form>
 
-        <!-- Enable/Disable Button -->
         <form
           method="POST"
           action="?/toggleEnabled"
@@ -208,7 +200,6 @@
           </button>
         </form>
 
-        <!-- Edit Button -->
         <a
           href="/settings/notifications/edit/{row.id}"
           class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-neutral-300 bg-white text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700"
@@ -217,7 +208,6 @@
           <Pencil size={12} />
         </a>
 
-        <!-- Delete Button -->
         <form
           method="POST"
           action="?/delete"
@@ -249,13 +239,11 @@
     </svelte:fragment>
   </Table>
 
-  <!-- Notification History Component -->
   <div class="mt-8">
     <NotificationHistory history={data.history} services={data.services} />
   </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
 <Modal
   open={showDeleteModal}
   header="Delete Service"

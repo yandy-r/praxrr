@@ -27,7 +27,6 @@
   export let availableQualities: string[] = [];
   export let initialData: QualityDefinitionsConfig | null;
 
-  // Form state
   let configName = initialData?.name ?? '';
   let entries: QualityDefinitionEntry[] = initialData?.entries ?? [];
 
@@ -40,7 +39,6 @@
     }));
   }
 
-  // Dirty tracking
   interface DirtyFormData {
     name: string;
     entries: QualityDefinitionEntry[];
@@ -118,13 +116,11 @@
       groups.set(res, []);
     }
 
-    // Group entries
     for (const entry of entries) {
       const resolution = getResolutionGroup(entry.quality_name);
       groups.get(resolution)?.push(entry);
     }
 
-    // Convert to array, filtering empty groups
     const result: QualityGroup[] = [];
     for (const res of RESOLUTION_GROUP_ORDER) {
       const groupEntries = groups.get(res) || [];
@@ -139,7 +135,6 @@
     return result;
   })();
 
-  // Markers for each quality
   function createMarkers(entry: QualityDefinitionEntry): Marker[] {
     const scaleMax = baseScaleMax;
     return [

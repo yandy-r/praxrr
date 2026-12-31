@@ -28,10 +28,8 @@
 
   let expandedIds: Set<number> = new Set();
 
-  // Filtered runs based on toggle
   $: filteredRuns = showSkipped ? jobRuns : jobRuns.filter((run) => run.status !== 'skipped');
 
-  // Count of hidden skipped runs
   $: skippedCount = jobRuns.filter((run) => run.status === 'skipped').length;
 
   const columns: Column<JobRun>[] = [

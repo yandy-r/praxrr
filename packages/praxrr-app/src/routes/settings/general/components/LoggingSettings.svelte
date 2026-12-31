@@ -8,7 +8,6 @@
 
   export let settings: LogSettings;
 
-  // Default values
   const DEFAULTS = {
     retention_days: 30,
     min_level: 'INFO',
@@ -17,7 +16,6 @@
     console_logging: true,
   };
 
-  // Reset to defaults (client-side only)
   function resetToDefaults() {
     settings.retention_days = DEFAULTS.retention_days;
     settings.min_level = DEFAULTS.min_level as 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
@@ -42,11 +40,9 @@
   }}
 >
   <div class="space-y-6">
-    <!-- Toggles Section -->
     <div class="space-y-3">
       <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Enable Features</h3>
       <div class="space-y-2">
-        <!-- Enable Logging -->
         <div class="flex items-center gap-3">
           <IconCheckbox
             label="Enable Logging"
@@ -61,7 +57,6 @@
           </button>
         </div>
 
-        <!-- File Logging -->
         <div class="flex items-center gap-3">
           <IconCheckbox
             label="File Logging"
@@ -80,7 +75,6 @@
           </button>
         </div>
 
-        <!-- Console Logging -->
         <div class="flex items-center gap-3">
           <IconCheckbox
             label="Console Logging"
@@ -101,10 +95,8 @@
       </div>
     </div>
 
-    <!-- Divider -->
     <div class="border-t border-neutral-200 dark:border-neutral-800"></div>
 
-    <!-- Log Level -->
     <div>
       <label for="min_level" class="mb-2 block text-sm font-semibold text-neutral-900 dark:text-neutral-50">
         Minimum Log Level
@@ -126,10 +118,8 @@
       </p>
     </div>
 
-    <!-- Divider -->
     <div class="border-t border-neutral-200 dark:border-neutral-800"></div>
 
-    <!-- Retention -->
     <div>
       <h3 class="mb-3 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Retention Policy</h3>
       <div>
@@ -152,7 +142,6 @@
     </div>
   </div>
 
-  <!-- Action buttons -->
   <div
     class="mt-6 flex flex-col gap-3 border-t border-neutral-200 pt-6 md:flex-row md:items-center md:justify-between dark:border-neutral-800"
   >

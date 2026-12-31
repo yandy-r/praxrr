@@ -10,7 +10,6 @@
   import type { SectionModeMap } from '#shared/disclosure/sectionKeys.ts';
   import { current, initEdit, initCreate, update } from '#lib/client/stores/dirty.ts';
 
-  // Form data shape
   interface DelayProfileFormData {
     name: string;
     preferredProtocol: PreferredProtocol;
@@ -22,14 +21,12 @@
     [key: string]: unknown;
   }
 
-  // Props
   export let mode: 'create' | 'edit';
   export let databaseName: string;
   export let canWriteToBase: boolean = false;
   export let actionUrl: string = '';
   export let initialData: DelayProfileFormData;
 
-  // Event handlers
   export let onCancel: () => void;
 
   const defaults: DelayProfileFormData = {
@@ -50,15 +47,12 @@
     initEdit(initialData);
   }
 
-  // Typed accessor for current form data
   $: formData = $current as DelayProfileFormData;
 
-  // Display text based on mode
   $: title = mode === 'create' ? 'New Delay Profile' : 'Edit Delay Profile';
   $: description =
     mode === 'create' ? `Create a new delay profile for ${databaseName}` : `Update delay profile settings`;
 
-  // Computed states based on protocol
   $: usenetEnabled = formData.preferredProtocol !== 'only_torrent';
   $: torrentEnabled = formData.preferredProtocol !== 'only_usenet';
 

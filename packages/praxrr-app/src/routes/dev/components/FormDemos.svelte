@@ -49,7 +49,6 @@
   let checkedCircle = true;
 </script>
 
-<!-- FormInput -->
 {#if visibleIds.has('form-input')}
   <ComponentCard
     name="FormInput"
@@ -91,7 +90,6 @@
   </ComponentCard>
 {/if}
 
-<!-- NumberInput -->
 {#if visibleIds.has('number-input')}
   <ComponentCard
     name="NumberInput"
@@ -131,7 +129,6 @@
   </ComponentCard>
 {/if}
 
-<!-- IconCheckbox -->
 {#if visibleIds.has('icon-checkbox')}
   <ComponentCard
     name="IconCheckbox"
@@ -213,7 +210,6 @@
   </ComponentCard>
 {/if}
 
-<!-- TagInput -->
 {#if visibleIds.has('tag-input')}
   <ComponentCard
     name="TagInput"
@@ -231,7 +227,6 @@
   </ComponentCard>
 {/if}
 
-<!-- SearchDropdown -->
 {#if visibleIds.has('search-dropdown')}
   <ComponentCard
     name="SearchDropdown"
@@ -257,7 +252,6 @@
   </ComponentCard>
 {/if}
 
-<!-- MarkdownInput -->
 {#if visibleIds.has('markdown-input')}
   <ComponentCard
     name="MarkdownInput"
@@ -292,7 +286,6 @@
   </ComponentCard>
 {/if}
 
-<!-- RangeScale -->
 {#if visibleIds.has('range-scale')}
   <ComponentCard
     name="RangeScale"
@@ -317,7 +310,6 @@
   </ComponentCard>
 {/if}
 
-<!-- KeyValueList -->
 {#if visibleIds.has('key-value-list')}
   <ComponentCard
     name="KeyValueList"

@@ -137,7 +137,6 @@
 
   <Card>
     <div class="space-y-6">
-      <!-- Opt-in -->
       <label class="flex items-start gap-3 text-sm text-neutral-700 dark:text-neutral-300">
         <input
           type="checkbox"
@@ -153,7 +152,6 @@
         </span>
       </label>
 
-      <!-- Default canary instance -->
       <label class="flex flex-col gap-1.5 text-sm">
         <span class="font-medium text-neutral-900 dark:text-neutral-50">Default canary instance</span>
         <span class="text-xs text-neutral-500 dark:text-neutral-400">
@@ -177,7 +175,6 @@
         {/if}
       </label>
 
-      <!-- Default max batch size -->
       <label class="flex flex-col gap-1.5 text-sm">
         <span class="font-medium text-neutral-900 dark:text-neutral-50">Default max batch size</span>
         <span class="text-xs text-neutral-500 dark:text-neutral-400">
@@ -193,7 +190,6 @@
         />
       </label>
 
-      <!-- Default partial policy -->
       <label class="flex flex-col gap-1.5 text-sm">
         <span class="font-medium text-neutral-900 dark:text-neutral-50">Default partial policy</span>
         <span class="text-xs text-neutral-500 dark:text-neutral-400">
@@ -211,7 +207,6 @@
         </select>
       </label>
 
-      <!-- Action -->
       <div class="flex justify-end border-t border-neutral-200 pt-6 dark:border-neutral-800">
         <button
           type="button"

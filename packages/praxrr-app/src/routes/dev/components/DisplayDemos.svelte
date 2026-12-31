@@ -40,7 +40,6 @@
   let demoToggleAmber = false;
 </script>
 
-<!-- Label -->
 {#if visibleIds.has('label')}
   <ComponentCard
     name="Label"
@@ -90,7 +89,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Meta -->
 {#if visibleIds.has('meta')}
   <ComponentCard
     name="Meta"
@@ -126,7 +124,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Modal -->
 {#if visibleIds.has('modal')}
   <ComponentCard
     name="Modal"
@@ -179,7 +176,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Navigation -->
 {#if visibleIds.has('navigation')}
   <ComponentCard
     name="Tabs"
@@ -211,7 +207,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Table -->
 {#if visibleIds.has('table')}
   <ComponentCard
     name="Table"
@@ -275,7 +270,6 @@
   </ComponentCard>
 {/if}
 
-<!-- Toggle -->
 {#if visibleIds.has('toggle')}
   <ComponentCard
     name="Toggle"

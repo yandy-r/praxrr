@@ -13,7 +13,6 @@
   import InstanceBasicFields from './InstanceBasicFields.svelte';
   import InstanceSyncSettingsFields from './InstanceSyncSettingsFields.svelte';
 
-  // Props
   export let mode: 'create' | 'edit';
   export let instance: DatabaseInstance | undefined = undefined;
   export let hasStoredPersonalAccessToken = false;
@@ -66,7 +65,6 @@
   $: showGitIdentity = hasTokenForIdentity;
   $: requiresGitIdentity = hasTokenForIdentity && localOpsEnabled !== 'true';
 
-  // UI state
   let saving = false;
   let deleting = false;
   let showDeleteModal = false;
@@ -77,7 +75,6 @@
   let isStoredPersonalAccessTokenRevealed = false;
   let storedPersonalAccessTokenDisplayValue = '';
 
-  // Submit handler
   function handleSave() {
     if (!name) {
       alertStore.add('error', 'Name is required');
@@ -225,7 +222,6 @@
       : personalAccessTokenMasked || '••••••••'
     : '';
 
-  // Display text based on mode
   $: title = mode === 'create' ? 'Link Database' : 'Settings';
   $: description =
     mode === 'create'

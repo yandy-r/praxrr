@@ -18,7 +18,6 @@
   let isFocused = false;
   let modalOpen = false;
 
-  // Mobile detection
   let isMobile = false;
   let mediaQuery: MediaQueryList | null = null;
 
@@ -45,7 +44,6 @@
 
   $: useMobileMode = responsive && isMobile;
 
-  // Reactive query binding
   $: query = $searchStore.query;
 
   function handleInput(e: Event) {
@@ -100,7 +98,6 @@
 </script>
 
 {#if useMobileMode}
-  <!-- Mobile: Search button -->
   <div class="relative flex min-w-0 flex-1">
     <button
       type="button"
@@ -120,7 +117,6 @@
     </button>
   </div>
 
-  <!-- Mobile: Search modal -->
   {#if modalOpen}
     <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -- backdrop click-to-close; Escape is handled in the input's keydown handler. -->
     <div
@@ -133,19 +129,16 @@
         transition:fly={{ y: -20, duration: 200 }}
       >
         <div class="relative flex items-center p-3">
-          <!-- Search icon -->
           <div class="pointer-events-none absolute left-6 flex items-center">
             <Search size={18} class="text-neutral-500 dark:text-neutral-400" />
           </div>
 
-          <!-- Active query badge -->
           {#if activeQuery}
             <div class="ml-10 flex flex-shrink-0 items-center pr-2">
               <Badge variant="accent" size="sm">{activeQuery}</Badge>
             </div>
           {/if}
 
-          <!-- Input -->
           <input
             bind:this={modalInputRef}
             type="text"
@@ -158,7 +151,6 @@
               : 'pl-10'}"
           />
 
-          <!-- Clear/Close button -->
           {#if query}
             <button
               aria-label="Clear search"
@@ -189,24 +181,20 @@
     </div>
   {/if}
 {:else}
-  <!-- Desktop: Inline search -->
   <div class="relative flex flex-1">
     <div
       class="relative flex h-10 w-full items-center rounded-xl border border-neutral-300 bg-white transition-colors dark:border-neutral-700/60 dark:bg-neutral-800/50"
     >
-      <!-- Search icon -->
       <div class="pointer-events-none absolute left-3 flex items-center">
         <Search size={18} class="text-neutral-500 dark:text-neutral-400" />
       </div>
 
-      <!-- Active query badge -->
       {#if activeQuery}
         <div class="ml-10 flex h-full flex-shrink-0 items-center">
           <Badge variant="accent" size="sm">{activeQuery}</Badge>
         </div>
       {/if}
 
-      <!-- Input -->
       <input
         bind:this={inputRef}
         type="text"
@@ -221,7 +209,6 @@
           : 'pl-10'}"
       />
 
-      <!-- Clear button -->
       {#if query}
         <button
           aria-label="Clear search"

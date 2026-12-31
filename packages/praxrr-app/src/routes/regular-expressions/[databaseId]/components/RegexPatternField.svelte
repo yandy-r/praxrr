@@ -9,7 +9,6 @@
 
   type Regex101UnitTest = components['schemas']['Regex101UnitTest'];
 
-  // Props
   export let pattern: string = '';
   export let regex101Id: string = '';
   export let onPatternChange: ((value: string) => void) | undefined = undefined;
@@ -29,7 +28,6 @@
     onRegex101IdChange?.(sanitizedValue);
   }
 
-  // Internal state
   let unitTests: Regex101UnitTest[] = [];
   let loading = false;
   let error: string | null = null;
@@ -74,12 +72,10 @@
     }
   }
 
-  // Skeleton data for loading state
   const skeletonTests = Array.from({ length: 3 }, (_, i) => ({ id: i }));
 </script>
 
 <div class="space-y-4">
-  <!-- Regex Pattern -->
   <FormInput
     label="Regular Expression"
     name="pattern"
@@ -93,7 +89,6 @@
     on:input={(e) => handlePatternChange(e.detail)}
   />
 
-  <!-- Regex101 ID -->
   <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
     <div class="flex-1">
       <FormInput
@@ -119,7 +114,6 @@
     {/if}
   </div>
 
-  <!-- Unit Tests Section -->
   {#if regex101Id}
     <div class="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-800/50">
       <h4 class="mb-3 text-sm font-medium text-neutral-700 dark:text-neutral-300">
@@ -130,7 +124,6 @@
       </h4>
 
       {#if loading}
-        <!-- Skeleton Loading -->
         <div class="space-y-2">
           {#each skeletonTests as skeleton (skeleton.id)}
             <div
@@ -146,7 +139,6 @@
           {/each}
         </div>
       {:else if error}
-        <!-- Error State -->
         <div
           class="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
         >
@@ -154,19 +146,15 @@
           <span>{error}</span>
         </div>
       {:else if unitTests.length === 0}
-        <!-- No Tests -->
         <p class="text-sm text-neutral-500 dark:text-neutral-400">No unit tests found for this regex.</p>
       {:else}
-        <!-- Unit Tests List -->
         <div class="space-y-2">
           {#each unitTests as test, idx (idx)}
             <div
               class="flex items-start gap-3 rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-700 dark:bg-neutral-900"
             >
-              <!-- Pass/Fail indicator -->
               <div class="mt-0.5 flex-shrink-0">
                 {#if test.passed === undefined}
-                  <!-- No test result yet -->
                   <div class="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
                     <span class="text-xs font-medium text-neutral-400 dark:text-neutral-500">?</span>
                   </div>
@@ -181,7 +169,6 @@
                 {/if}
               </div>
 
-              <!-- Test content -->
               <div class="min-w-0 flex-1">
                 {#if test.description}
                   <p class="text-xs text-neutral-500 dark:text-neutral-400">{test.description}</p>
@@ -191,7 +178,6 @@
                 </code>
               </div>
 
-              <!-- Expected behavior badge -->
               <span
                 class="flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium
 								{test.criteria === 'DOES_MATCH'

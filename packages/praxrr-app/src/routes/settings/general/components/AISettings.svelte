@@ -27,7 +27,6 @@
   const revealTimeoutMs = 30_000;
   $: hasStoredKey = settings.has_api_key || Boolean(settings.api_key_masked);
 
-  // Default values
   const DEFAULTS = {
     enabled: false,
     api_url: 'https://api.openai.com/v1',
@@ -147,7 +146,6 @@
   }}
 >
   <div class="space-y-6">
-    <!-- Enable Toggle -->
     <div class="flex items-center gap-3">
       <IconCheckbox
         label="Enable AI Features"
@@ -162,10 +160,8 @@
       </button>
     </div>
 
-    <!-- Divider -->
     <div class="border-t border-neutral-200 dark:border-neutral-800"></div>
 
-    <!-- Stored API Key -->
     <div>
       <label for="ai-stored-api-key" class="mb-2 block text-sm font-semibold text-neutral-900 dark:text-neutral-50">
         Stored API Key
@@ -204,7 +200,6 @@
     </div>
 
     {#if settings.enabled}
-      <!-- API URL -->
       <div>
         <label for="api_url" class="mb-2 block text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           API URL
@@ -222,7 +217,6 @@
         </p>
       </div>
 
-      <!-- API Key -->
       <div>
         <label for="api_key" class="mb-2 block text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           Update API Key
@@ -255,7 +249,6 @@
         </p>
       </div>
 
-      <!-- Model -->
       <div>
         <label for="model" class="mb-2 block text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           Model
@@ -279,7 +272,6 @@
     {/if}
   </div>
 
-  <!-- Action buttons -->
   <div
     class="mt-6 flex flex-col gap-3 border-t border-neutral-200 pt-6 md:flex-row md:items-center md:justify-between dark:border-neutral-800"
   >

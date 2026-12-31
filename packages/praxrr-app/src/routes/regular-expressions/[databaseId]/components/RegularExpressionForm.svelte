@@ -11,7 +11,6 @@
   import { formatCascadeSummary } from '#ui/graph/cascadeSummary.ts';
   import type { components } from '#api/v1.d.ts';
 
-  // Form data shape
   interface RegularExpressionFormData {
     name: string;
     tags: string[];
@@ -21,7 +20,6 @@
     [key: string]: unknown;
   }
 
-  // Props
   export let mode: 'create' | 'edit';
   export let databaseName: string;
   export let canWriteToBase: boolean = false;
@@ -31,7 +29,6 @@
   // because this form does not import the page store.
   export let impact: components['schemas']['GraphImpactResponse'] | null = null;
 
-  // Event handlers
   export let onCancel: () => void;
 
   const defaults: RegularExpressionFormData = {
@@ -48,10 +45,8 @@
     initEdit(initialData);
   }
 
-  // Typed accessor for current form data
   $: formData = $current as RegularExpressionFormData;
 
-  // Display text based on mode
   $: title = mode === 'create' ? 'New Regular Expression' : 'Edit Regular Expression';
   $: description_ =
     mode === 'create' ? `Create a new regular expression for ${databaseName}` : `Update regular expression settings`;

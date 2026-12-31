@@ -248,7 +248,6 @@
   </div>
 
   <div class="space-y-8">
-    <!-- Change Password -->
     {#if data.passwordEnabled}
       <div class="rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <div class="border-b border-neutral-200 px-6 py-4 dark:border-neutral-800">
@@ -319,7 +318,6 @@
     />
 
     {#if data.passkeysEnabled}
-      <!-- Passkeys -->
       <div class="rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <div class="border-b border-neutral-200 px-6 py-4 dark:border-neutral-800">
           <h2 class="text-lg font-semibold text-neutral-900 md:text-xl dark:text-neutral-50">Passkeys</h2>
@@ -391,7 +389,6 @@
       </div>
     {/if}
 
-    <!-- Active Sessions -->
     <CollapsibleCard
       title="Active Sessions"
       description="Manage your logged-in sessions across devices"

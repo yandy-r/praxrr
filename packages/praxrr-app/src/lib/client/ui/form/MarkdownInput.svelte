@@ -2,7 +2,6 @@
   import { Bold, Italic, List, ListOrdered, Link, Code, Eye, Edit3 } from 'lucide-svelte';
   import { parseMarkdown } from '#shared/markdown/markdown.ts';
 
-  // Props
   export let value: string = '';
   export let placeholder: string = '';
   export let label: string = '';
@@ -14,7 +13,6 @@
   export let id: string = name;
   export let onchange: ((value: string) => void) | undefined = undefined;
 
-  // State
   let showPreview = false;
   let textareaElement: HTMLTextAreaElement;
   let inputElement: HTMLInputElement;
@@ -42,7 +40,6 @@
     value = newValue;
     onchange?.(value);
 
-    // Restore cursor position
     requestAnimationFrame(() => {
       element.focus();
       element.setSelectionRange(start + before.length, start + before.length + selectedText.length);
@@ -152,7 +149,6 @@
 
   <!-- Input container - no gap between toolbar and input -->
   <div>
-    <!-- Toolbar -->
     <div
       class="flex items-center justify-between rounded-t-xl border border-neutral-300 bg-neutral-50/80 px-2 py-1 dark:border-neutral-700/60 dark:bg-neutral-800/40 {showPreview
         ? 'border-b-0'
@@ -191,7 +187,6 @@
     </div>
 
     {#if showPreview}
-      <!-- Preview -->
       <div
         class="prose prose-sm max-w-none rounded-b-xl border border-neutral-300 bg-white px-3 py-2 text-neutral-900 dark:border-neutral-700/60 dark:bg-neutral-800/50 dark:text-neutral-100"
       >
@@ -202,7 +197,6 @@
         <input type="hidden" {name} {value} />
       {/if}
     {:else if multiline}
-      <!-- Textarea -->
       <textarea
         bind:this={textareaElement}
         {id}
@@ -216,7 +210,6 @@
         class="block w-full rounded-t-none rounded-b-xl border border-t-0 border-neutral-300 px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:outline-none dark:border-neutral-700/60 dark:text-neutral-50 dark:placeholder-neutral-500 {stateClass}"
       ></textarea>
     {:else}
-      <!-- Single-line input -->
       <input
         bind:this={inputElement}
         type="text"

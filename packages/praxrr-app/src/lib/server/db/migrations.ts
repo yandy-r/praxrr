@@ -1,7 +1,6 @@
 import { logger } from '#logger/logger.ts';
 import { db } from './db.ts';
 
-// Static imports for all migrations
 import { migration as migration001 } from './migrations/001_create_arr_instances.ts';
 import { migration as migration002 } from './migrations/002_remove_sync_profile.ts';
 import { migration as migration003 } from './migrations/003_create_log_settings.ts';
@@ -164,7 +163,6 @@ class MigrationRunner {
     try {
       if (migration.afterUp) {
         await db.transaction(async () => {
-          // Execute the migration schema first
           db.exec(migration.up);
         });
 
@@ -182,10 +180,8 @@ class MigrationRunner {
       }
 
       await db.transaction(async () => {
-        // Execute the migration
         db.exec(migration.up);
 
-        // Record the migration
         db.execute(
           `INSERT INTO ${this.migrationsTable} (version, name) VALUES (?, ?)`,
           migration.version,
@@ -212,10 +208,8 @@ class MigrationRunner {
 
     try {
       await db.transaction(async () => {
-        // Execute the rollback
         db.exec(down);
 
-        // Remove the migration record
         db.execute(`DELETE FROM ${this.migrationsTable} WHERE version = ?`, migration.version);
       });
     } catch (error) {
@@ -234,7 +228,6 @@ class MigrationRunner {
     this.initialize();
     assertUniqueMigrationVersions(migrations);
 
-    // Sort migrations by version
     const sortedMigrations = [...migrations].sort((a, b) => a.version - b.version);
 
     const applied: Array<{ version: number; name: string }> = [];
@@ -273,7 +266,6 @@ class MigrationRunner {
       return;
     }
 
-    // Sort migrations by version in descending order
     const sortedMigrations = [...migrations]
       .filter((m) => m.version > targetVersion && m.version <= currentVersion)
       .sort((a, b) => b.version - a.version);
@@ -315,7 +307,6 @@ class MigrationRunner {
   }
 }
 
-// Export singleton instance
 export const migrationRunner = new MigrationRunner();
 
 /**
@@ -439,7 +430,6 @@ export function loadMigrations(): Migration[] {
 
   assertUniqueMigrationVersions(migrations);
 
-  // Sort by version number
   return migrations.sort((a, b) => a.version - b.version);
 }
 

@@ -19,10 +19,8 @@
 
   type Backup = (typeof data.backups)[0];
 
-  // Search store
   const searchStore = getPersistentSearchStore('settingsBackupsSearch');
 
-  // Filtered backups
   $: filteredBackups = searchStore.filterItems(data.backups, ['filename']);
 
   const columns: Column<Backup>[] = [
@@ -31,14 +29,12 @@
     { key: 'sizeFormatted', header: 'Size', sortable: true, width: 'w-32' },
   ];
 
-  // Modal state
   let showDeleteModal = false;
   let showRestoreModal = false;
   let selectedBackup: string | null = null;
   let deleteFormRef: HTMLFormElement | null = null;
   let restoreFormRef: HTMLFormElement | null = null;
 
-  // File upload
   let fileInput: HTMLInputElement;
   let uploadFormRef: HTMLFormElement;
   let createFormRef: HTMLFormElement;
@@ -106,7 +102,6 @@
 <PageTitle parts={['Backups', 'Settings']} />
 
 <div class="p-4 md:p-8">
-  <!-- Header -->
   <div class="mb-8">
     <h1 class="text-2xl font-bold text-neutral-900 md:text-3xl dark:text-neutral-50">Backups</h1>
     <p class="mt-3 text-base text-neutral-600 md:text-lg dark:text-neutral-400">
@@ -114,7 +109,6 @@
     </p>
   </div>
 
-  <!-- Hidden forms for upload and create -->
   <form
     bind:this={uploadFormRef}
     method="POST"
@@ -180,7 +174,6 @@
     }}
   ></form>
 
-  <!-- Actions Bar -->
   <div class="mb-4">
     <ActionsBar>
       <SearchAction {searchStore} placeholder="Search backups..." />
@@ -190,7 +183,6 @@
     </ActionsBar>
   </div>
 
-  <!-- Backups Table -->
   <Table
     {columns}
     data={filteredBackups}
@@ -280,7 +272,6 @@
   </Table>
 </div>
 
-<!-- Delete Confirmation Modal -->
 <Modal
   open={showDeleteModal}
   header="Delete Backup"
@@ -294,7 +285,6 @@
   on:cancel={cancelDelete}
 />
 
-<!-- Restore Confirmation Modal -->
 <Modal
   open={showRestoreModal}
   header="Restore Backup"

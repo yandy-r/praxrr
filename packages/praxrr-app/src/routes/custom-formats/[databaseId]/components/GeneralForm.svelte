@@ -21,7 +21,6 @@
   import DependencyImpact from '#ui/graph/DependencyImpact.svelte';
   import { formatCascadeSummary } from '#ui/graph/cascadeSummary.ts';
 
-  // Form data shape
   interface GeneralFormData {
     [key: string]: unknown;
     name: string;
@@ -30,13 +29,11 @@
     includeInRename: boolean;
   }
 
-  // Props
   export let mode: 'create' | 'edit';
   export let canWriteToBase: boolean = false;
   export let actionUrl: string = '';
   export let initialData: GeneralFormData;
 
-  // Event handlers
   export let onCancel: (() => void) | undefined = undefined;
 
   const sectionTiers: SectionTierMap = $page.data.customFormatSectionTiers ?? {};
@@ -55,19 +52,16 @@
     initEdit(initialData);
   }
 
-  // Display text based on mode
   $: title = mode === 'create' ? 'New Custom Format' : 'General';
   $: description_ =
     mode === 'create' ? `After saving, you'll be able to add conditions and tests.` : `Update custom format settings`;
   $: enableComplexityTiers = mode === 'edit' && !!$page.data.customFormatSectionTiers;
 
-  // Reactive getters for current values
   $: name = ($current.name ?? '') as string;
   $: tags = ($current.tags ?? []) as string[];
   $: description = ($current.description ?? '') as string;
   $: includeInRename = ($current.includeInRename ?? false) as boolean;
 
-  // Validation
   $: isValid = name.trim() !== '';
 
   // Reverse-dependency impact (eager-loaded server-side) for the "Used by" panel and the

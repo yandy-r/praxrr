@@ -33,7 +33,6 @@
     copyApiKeyToClipboard,
   } from './instanceFormHelpers.ts';
 
-  // Props
   export let mode: 'create' | 'edit';
   export let instance: ArrInstance | undefined = undefined;
   export let initialType: string = '';
@@ -90,7 +89,6 @@
     (mode === 'edit' || !!type) &&
     !externalUrlValidationError;
 
-  // UI state
   let saving = false;
   let testing = false;
   let deleting = false;
@@ -104,7 +102,6 @@
   let isStoredApiKeyRevealed = false;
   let storedApiKeyDisplayValue = '';
 
-  // Manual test connection
   async function testConnection() {
     if (!canEditCoreConnectionFields) {
       return;
@@ -138,7 +135,6 @@
     }
   }
 
-  // Test connection and submit if successful
   async function handleSave() {
     if (mode === 'edit' && !canEditCoreConnectionFields) {
       saving = true;
@@ -169,7 +165,6 @@
         throw new Error(result.error || result.message || 'Connection test failed');
       }
 
-      // Connection successful, submit the form
       const saveForm = document.getElementById('save-form');
       if (saveForm instanceof HTMLFormElement) {
         saveForm.requestSubmit();
@@ -270,7 +265,6 @@
       : apiKeyMasked || '••••••••'
     : '';
 
-  // Display text based on mode
   $: selectedAppType = isArrAppType(type) ? type : null;
   $: unsupportedWorkflowLabels = selectedAppType
     ? downstreamWorkflowSurfaces

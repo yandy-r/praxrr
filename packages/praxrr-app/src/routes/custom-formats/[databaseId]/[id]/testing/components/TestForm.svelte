@@ -7,7 +7,6 @@
   import Toggle from '#ui/toggle/Toggle.svelte';
   import { initEdit, initCreate, update, clear } from '#lib/client/stores/dirty.ts';
 
-  // Props
   export let mode: 'create' | 'edit';
   export let formatName: string;
   export let canWriteToBase: boolean = false;
@@ -19,10 +18,8 @@
     description: string;
   };
 
-  // Event handlers
   export let onCancel: () => void;
 
-  // Local form state
   let title = initialData.title;
   let type = initialData.type;
   let shouldMatch = initialData.shouldMatch;
@@ -45,13 +42,11 @@
   $: update('shouldMatch', shouldMatch);
   $: update('description', description);
 
-  // Display text based on mode
   $: pageTitle = mode === 'create' ? 'New Test Case' : 'Edit Test Case';
   $: pageDescription = mode === 'create' ? `Add a test case for ${formatName}` : `Update test case settings`;
 
   $: isValid = title.trim() !== '';
 
-  // Options
   const typeOptions = [
     { value: 'movie' as const, label: 'Movie', description: 'Parse as a movie release' },
     { value: 'series' as const, label: 'Series', description: 'Parse as a TV series release' },

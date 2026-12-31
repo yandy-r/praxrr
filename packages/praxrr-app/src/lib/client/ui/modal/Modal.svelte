@@ -7,7 +7,6 @@
   import { focusTrap } from '#lib/client/utils/focusTrap.ts';
   import { uniqueId } from '#lib/client/utils/uniqueId.ts';
 
-  // Props
   export let open = false;
   export let header = 'Confirm';
   export let bodyMessage = 'Are you sure?';
@@ -73,7 +72,6 @@
 </script>
 
 {#if open}
-  <!-- Backdrop -->
   <!-- svelte-ignore a11y-click-events-have-key-events -- scrolling container only; closing on click is delegated to the child overlay below. -->
   <!-- svelte-ignore a11y-no-noninteractive-element-interactions -- see above -->
   <div
@@ -83,7 +81,6 @@
   >
     <!-- svelte-ignore a11y-no-static-element-interactions -- backdrop click-to-close; Escape is handled on the dialog panel above. -->
     <div class="flex min-h-full w-full items-start justify-center sm:items-center" on:click|self={handleCancel}>
-      <!-- Modal -->
       <!-- svelte-ignore a11y-no-noninteractive-element-interactions -- panel hosts the focus trap; interactions are on its interactive children. -->
       <div
         class="relative my-4 flex w-full flex-col {sizeClasses[size]} {heightClasses[
@@ -98,12 +95,10 @@
         in:scale={{ duration: 170, start: 0.97, opacity: 0.5, easing: cubicOut }}
         out:scale={{ duration: 120, start: 0.97, opacity: 0.5, easing: cubicIn }}
       >
-        <!-- Header -->
         <div class="flex-shrink-0 border-b border-neutral-200 px-6 py-4 dark:border-neutral-800">
           <h2 id={titleId} class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">{header}</h2>
         </div>
 
-        <!-- Body -->
         <!-- svelte-ignore a11y-no-noninteractive-tabindex -- focusable scroll region so keyboard users can scroll an overflowing modal body. -->
         <div
           class="flex-1 overflow-auto px-6 py-4"
@@ -118,7 +113,6 @@
           </slot>
         </div>
 
-        <!-- Footer -->
         <div class="flex flex-shrink-0 justify-between border-t border-neutral-200 px-6 py-4 dark:border-neutral-800">
           <Button text={cancelText} icon={X} disabled={loading} on:click={handleCancel} />
           <Button

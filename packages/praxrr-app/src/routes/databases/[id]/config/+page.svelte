@@ -182,7 +182,6 @@
 
   {#if manifest}
     <div class="space-y-5">
-      <!-- Header -->
       <StickyCard position="top">
         <svelte:fragment slot="left">
           <h1 class="text-neutral-900 dark:text-neutral-50">Config</h1>
@@ -208,7 +207,6 @@
           sectionHint="Arr types, tags, license, repository, dependencies, and README."
         >
           <div class="space-y-5">
-            <!-- Name -->
             <FormInput
               label="Name"
               name="name"
@@ -219,7 +217,6 @@
               on:input={(e) => updateManifest('name', e.detail)}
             />
 
-            <!-- Description -->
             <FormInput
               label="Description"
               name="description"
@@ -230,7 +227,6 @@
               on:input={(e) => updateManifest('description', e.detail)}
             />
 
-            <!-- Version -->
             <div class="space-y-1">
               <span class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
                 Version <span class="text-red-500">*</span>
@@ -272,7 +268,6 @@
               </div>
             </div>
 
-            <!-- Minimum Praxrr Version -->
             <div class="space-y-1">
               <span class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
                 Minimum Praxrr Version <span class="text-red-500">*</span>
@@ -320,7 +315,6 @@
 
           <svelte:fragment slot="advanced">
             <div class="space-y-5">
-              <!-- Arr Types -->
               <div class="space-y-1">
                 <span class="block text-sm font-medium text-neutral-700 dark:text-neutral-300"> Arr Types </span>
                 <p class="text-xs text-neutral-500 dark:text-neutral-400">
@@ -335,7 +329,6 @@
                 </div>
               </div>
 
-              <!-- Tags -->
               <div class="space-y-1">
                 <span class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Tags</span>
                 <p class="text-xs text-neutral-500 dark:text-neutral-400">Descriptive keywords for discovery</p>
@@ -348,7 +341,6 @@
                 </div>
               </div>
 
-              <!-- License -->
               <FormInput
                 label="License"
                 name="license"
@@ -358,7 +350,6 @@
                 on:input={(e) => updateManifest('license', e.detail || undefined)}
               />
 
-              <!-- Repository -->
               <FormInput
                 label="Repository"
                 name="repository"
@@ -369,7 +360,6 @@
                 on:input={(e) => updateManifest('repository', e.detail || undefined)}
               />
 
-              <!-- Dependencies -->
               <KeyValueList
                 label="Dependencies"
                 description="Dependencies this database requires. All PCDs must depend on schema at minimum. Additional dependencies coming in a future version."
@@ -404,7 +394,6 @@
                 </div>
               {/if}
 
-              <!-- README -->
               <div class="space-y-1">
                 <span class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">README</span>
                 <p class="text-xs text-neutral-500 dark:text-neutral-400">Documentation for your database</p>
