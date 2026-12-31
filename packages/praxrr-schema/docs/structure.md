@@ -49,7 +49,7 @@ flowchart LR
     subgraph build["Build (Recompose)"]
         direction TB
         PARSE["Parse pcd.json<br/><em>Validate manifest</em>"]
-        RESOLVE["Resolve layers<br/><em>Schema, Deps, Base,<br/>Tweaks, User Ops</em>"]
+        RESOLVE["Resolve layers<br/><em>Schema (from deps/), Base,<br/>Tweaks, User Ops</em>"]
         REPLAY["Replay operations<br/><em>Execute in order</em>"]
         VERIFY["Verify integrity<br/><em>FK checks, row counts</em>"]
         PARSE --> RESOLVE --> REPLAY --> VERIFY
@@ -140,13 +140,12 @@ flowchart TD
     B --> B1["ops/0.schema.sql<br/><em>DDL: CREATE TABLE, indexes, constraints</em>"]
     B1 --> B2["ops/1.languages.sql<br/><em>Seed data: 63 languages</em>"]
     B2 --> B3["ops/2.qualities.sql<br/><em>Seed data: 68 qualities + API mappings</em>"]
-    B3 --> C["Layer 2: Dependencies<br/><em>Reserved for future use</em>"]
-    C --> D["Layer 3: Base PCD"]
+    B3 --> D["Layer 2: Base PCD<br/><em>Base ops stored in the app database</em>"]
     D --> D1["ops/1.create-profiles.sql<br/><em>Profiles, custom formats, scores</em>"]
     D1 --> D2["ops/2.assign-qualities.sql<br/><em>Quality lists, groups, ordering</em>"]
-    D2 --> E["Layer 4: Tweaks"]
+    D2 --> E["Layer 3: Tweaks"]
     E --> E1["tweaks/allow-DV-no-fallback.sql<br/><em>Optional behavioral adjustments</em>"]
-    E1 --> F["Layer 5: User Ops"]
+    E1 --> F["Layer 4: User Ops"]
     F --> F1["user-ops/my-score-change.sql<br/><em>User-specific customizations</em>"]
     F1 --> G["Result: Complete PCD Database"]
 
@@ -166,13 +165,13 @@ sequenceDiagram
     participant FS as Filesystem
     participant DB as SQLite Engine
 
-    RT->>FS: 1. Read pcd.json manifest
-    FS-->>RT: Manifest (name, version, layers)
+    RT->>FS: 1. Read pcd.json manifest (on link, before dependency cloning)
+    FS-->>RT: Manifest (name, version, dependencies)
 
-    RT->>RT: 2. Validate manifest fields
-    RT->>RT: 3. Resolve layer ordering
+    RT->>RT: 2. Validate manifest fields (see manifest.md)
+    RT->>RT: 3. Load schema ops from deps/<schema>/ops, then base, tweaks, user ops
 
-    loop For each layer (1 through 5)
+    loop For each layer (schema, base, tweaks, user)
         RT->>FS: 4. Read ops files in numeric order
         FS-->>RT: SQL statements
 
@@ -527,31 +526,30 @@ customization, and user personalization each have a designated place.
 
 ```mermaid
 graph TD
-    L1["<strong>Layer 1: Schema</strong><br/>DDL only, no data<br/><em>Maintained by Praxrr</em>"]
-    L2["<strong>Layer 2: Dependencies</strong><br/>Other PCD references<br/><em>Reserved for future use</em>"]
-    L3["<strong>Layer 3: Base</strong><br/>Shipped content<br/><em>Profiles, formats, qualities</em>"]
-    L4["<strong>Layer 4: Tweaks</strong><br/>Optional adjustments<br/><em>Allow DV, ban groups, etc.</em>"]
-    L5["<strong>Layer 5: User Ops</strong><br/>User customizations<br/><em>Per-instance changes</em>"]
+    L1["<strong>Layer 1: Schema</strong><br/>Schema dependency ops in deps/<br/><em>Maintained by Praxrr</em>"]
+    L2["<strong>Layer 2: Base</strong><br/>Shipped content<br/><em>Profiles, formats, qualities</em>"]
+    L3["<strong>Layer 3: Tweaks</strong><br/>Optional adjustments<br/><em>Allow DV, ban groups, etc.</em>"]
+    L4["<strong>Layer 4: User Ops</strong><br/>User customizations<br/><em>Per-instance changes</em>"]
 
     L1 -->|"provides tables for"| L2
-    L2 -->|"provides shared data for"| L3
-    L3 -->|"can be adjusted by"| L4
-    L4 -->|"can be overridden by"| L5
+    L2 -->|"can be adjusted by"| L3
+    L3 -->|"can be overridden by"| L4
 
     style L1 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
-    style L2 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,stroke-dasharray:5
-    style L3 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
-    style L4 fill:#fff8e1,stroke:#f9a825,stroke-width:2px
-    style L5 fill:#fce4ec,stroke:#c62828,stroke-width:2px
+    style L2 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style L3 fill:#fff8e1,stroke:#f9a825,stroke-width:2px
+    style L4 fill:#fce4ec,stroke:#c62828,stroke-width:2px
 ```
 
 ### Layer Descriptions
 
 #### Layer 1: Schema
 
-The Schema layer contains all DDL (Data Definition Language) for the PCD system. It creates tables,
-foreign keys, indexes, CHECK constraints, and UNIQUE constraints. It contains **no data**. This
-layer is created and maintained by the Praxrr project itself and is shared by all PCDs.
+The Schema layer contains the DDL (Data Definition Language) for the PCD system plus the seed-data
+files below. It creates tables, foreign keys, indexes, CHECK constraints, and UNIQUE constraints.
+At replay time the app loads this layer from the installed schema dependency's `ops/` directory
+(`deps/<schema directory>/ops`), not from a separate dependency layer. This layer is created and
+maintained by the Praxrr project itself and is shared by all PCDs.
 
 The Schema PCD (`praxrr-schema`) also includes seed data operations for foundational reference data:
 
@@ -577,19 +575,14 @@ The Schema PCD (`praxrr-schema`) also includes seed data operations for foundati
 - Application-specific configurations (naming, media settings)
 - Any data that varies between PCDs
 
-#### Layer 2: Dependencies
+There is no separate dependency layer in replay. Dependencies are installed into `deps/` before
+replay (see [Section 9: Dependencies](#9-dependencies)). Replay loads one `deps/` directory's
+`ops/` files as Layer 1: the first directory whose name contains `schema`, chosen by name rather
+than from the resolved schema dependency URL, so a non-schema dependency whose repository name
+contains `schema` could be picked instead of `praxrr-schema`. No other dependency's operations
+are replayed.
 
-Reserved for future use. When implemented (post-2.0), this layer will allow PCDs to compose with
-other PCDs, importing shared definitions without duplication. See
-[Section 9: Dependencies](#9-dependencies) for details.
-
-**Anticipated use cases:**
-
-- A shared "HDR Formats" PCD that defines common HDR-related custom formats and regex patterns
-- A shared "Audio Formats" PCD with DTS, Atmos, and TrueHD format definitions
-- Regional language packs with pre-configured language profiles
-
-#### Layer 3: Base
+#### Layer 2: Base
 
 The Base layer contains the actual shipped content of a PCD: quality profiles, custom format
 definitions, scoring assignments, quality ordering, and all other configuration data. This is the
@@ -646,7 +639,7 @@ INSERT INTO condition_patterns (custom_format_name, condition_name, regular_expr
 VALUES ('Dolby Vision', 'Has DV', 'DV Pattern');
 ```
 
-#### Layer 4: Tweaks
+#### Layer 3: Tweaks
 
 Tweaks are optional, append-only operations that adjust the behavior of the Base layer. They allow
 PCD authors to ship optional modifications that users can selectively apply. Examples:
@@ -694,7 +687,7 @@ INSERT INTO quality_profile_custom_formats
 VALUES ('1080p Quality HDR', 'Bad Release Group: MeGusta', 'all', -10000);
 ```
 
-#### Layer 5: User Ops
+#### Layer 4: User Ops
 
 User operations are customizations created for a specific instantiation of a database. They make
 heavy use of value guards to detect conflicts when the upstream Base or Tweaks layers change. User
@@ -787,19 +780,20 @@ Every PCD repository contains a `pcd.json` manifest at the root. For the Schema 
 ```json
 {
   "name": "schema",
-  "version": "1.0.0",
-  "description": "Base schema for all Praxrr Compliant Databases",
+  "version": "0.7.1",
+  "description": "Base schema for all Praxrr Compliant Databases - defines the structural foundation that all PCDs build upon",
   "arr_types": ["radarr", "sonarr", "lidarr"],
   "authors": [{ "name": "yandy-r" }],
   "license": "MIT",
   "repository": "https://github.com/yandy-r/praxrr-schema",
-  "praxrr": { "minimum_version": "2.0.0" }
+  "praxrr": { "minimum_version": "0.1.0" }
 }
 ```
 
-The manifest declares the PCD's identity, supported arr types, and the minimum Praxrr version
-required for compatibility. See [`docs/manifest.md`](manifest.md) for the full specification,
-including required fields, validation rules, and versioning guidelines.
+The manifest declares the PCD's identity and, when present, its git dependencies. The app
+validates only the fields listed in [`docs/manifest.md`](manifest.md): it does not compare
+`praxrr.minimum_version` with the running version and does not filter composition by `arr_types`.
+See that document for the exact validation rules.
 
 ---
 
@@ -2166,94 +2160,65 @@ VALUES ('2160p REMUX HDR', 'Remux-2160p', 3, 1, 1);
 
 ## 9. Dependencies
 
-### Current Status
+### Current behaviour
 
-**Dependencies are not part of Praxrr 2.0.** At the current scale (approximately 10 in-use
-databases), forking solves shared-code needs without the complexity of dependency resolution,
-version conflicts, and circular dependency detection.
-
-### Why Not Now
-
-Introducing a dependency system requires solving several hard problems:
-
-- **Version resolution.** When PCD A depends on PCD B v1.2 and PCD C depends on PCD B v1.3, which
-  version of B is used?
-- **Circular dependencies.** PCD A depends on PCD B which depends on PCD A. This must be detected
-  and rejected.
-- **Operation ordering across PCDs.** Dependencies must be replayed before dependents, and the
-  ordering must be deterministic.
-- **Breaking changes.** If PCD B renames a quality, all PCDs that reference that quality name (via
-  name-based FKs) must be updated.
-
-These problems are solvable but add significant complexity. At the current scale, the cost exceeds
-the benefit.
-
-### Future Design (Post-2.0)
-
-The layer system already reserves Layer 2 for dependencies. When clear duplication patterns emerge
-and forking proves insufficient, dependency support will be added in Praxrr 2.1+ without breaking
-existing PCDs.
-
-The anticipated design:
-
-```mermaid
-graph TD
-    Schema["Schema PCD<br/><em>Layer 1: Tables and seed data</em>"]
-    DepA["Shared PCD A<br/><em>Layer 2: Common formats</em>"]
-    DepB["Shared PCD B<br/><em>Layer 2: Common qualities</em>"]
-    Base["Base PCD<br/><em>Layer 3: Profiles and scores</em>"]
-    Tweaks["Tweaks<br/><em>Layer 4: Optional adjustments</em>"]
-    User["User Ops<br/><em>Layer 5: Customizations</em>"]
-
-    Schema --> DepA
-    Schema --> DepB
-    DepA --> Base
-    DepB --> Base
-    Base --> Tweaks
-    Tweaks --> User
-
-    style Schema fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
-    style DepA fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
-    style DepB fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
-    style Base fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
-    style Tweaks fill:#fff8e1,stroke:#f9a825,stroke-width:2px
-    style User fill:#fce4ec,stroke:#c62828,stroke-width:2px
-```
-
-Dependencies would be declared in `pcd.json` and resolved at recompose time. The manifest would gain
-a `dependencies` field (see [`docs/manifest.md`](manifest.md) for the full specification):
+Dependencies exist today, but only in a narrow git-based form. A PCD's
+`dependencies` maps an `https` repository URL to a git ref (tag or branch),
+and the app clones each entry into `deps/<repository name>` at that ref. The
+real example is `packages/praxrr-db/pcd.json`:
 
 ```json
 {
   "dependencies": {
-    "shared-formats": "^1.0.0",
-    "shared-qualities": "^2.1.0"
+    "https://github.com/yandy-r/praxrr-schema": "v0.7.1"
   }
 }
 ```
 
-The anticipated dependency resolution process:
+The rules, enforced by `validateManifest` and the dependency functions in
+`packages/praxrr-app/src/lib/server/pcd/git/dependencies.ts`:
 
-```mermaid
-flowchart TD
-    A["Read pcd.json"] --> B["Parse dependencies field"]
-    B --> C{"Has dependencies?"}
-    C -- No --> H["Proceed to Layer 3"]
-    C -- Yes --> D["Resolve version ranges<br/><em>Find compatible versions</em>"]
-    D --> E{"All resolvable?"}
-    E -- No --> ERR["ERROR: Unresolvable dependency<br/><em>No version satisfies range</em>"]
-    E -- Yes --> F["Topological sort<br/><em>Detect circular deps</em>"]
-    F --> G{"Acyclic?"}
-    G -- No --> ERR2["ERROR: Circular dependency<br/><em>A depends on B depends on A</em>"]
-    G -- Yes --> H2["Replay deps in topo order<br/><em>Layer 2 operations</em>"]
-    H2 --> H
+- `dependencies` is optional and may be empty. When it is non-empty it must
+  include the schema dependency (the exact
+  `https://github.com/yandy-r/praxrr-schema` key, or a single key that
+  normalises to a `*/praxrr-schema` GitHub URL).
+- Keys must be https URLs ending in a plain repository name; clone directory
+  names under `deps/` must be unique. Values must be non-empty refs that do
+  not start with `-`.
+- On link, each dependency is cloned and checked out at its ref, then trimmed
+  to `.git`, `ops/` and `pcd.json`, and its own manifest is validated. On
+  sync, an installed dependency at the wrong ref is fetched and checked out
+  again, or re-cloned when it has no `.git`. Startup validation reports
+  missing or wrong-ref dependencies and runs a sync to fix them.
+- `deps/` and each dependency directory must be real directories, not
+  symlinks, or the operation fails before any cloning.
+- For the schema dependency only, `PRAXRR_SCHEMA_REF` overrides the manifest
+  ref and `PRAXRR_SCHEMA_LOCAL_PATH` copies `ops/` and `pcd.json` from a local
+  directory instead of cloning.
+- Replay loads one `deps/` directory's `ops/` files as Layer 1: the first
+  directory whose name contains `schema`, chosen by name rather than from
+  the resolved schema dependency URL, so a non-schema dependency whose
+  repository name contains `schema` could be picked instead of
+  `praxrr-schema`. Operations from any other installed dependency are not
+  replayed.
 
-    style ERR fill:#fce4ec,stroke:#c62828
-    style ERR2 fill:#fce4ec,stroke:#c62828
-    style H fill:#e8f5e9,stroke:#2e7d32
-```
+See [`docs/manifest.md`](manifest.md#dependencies) for the full validation
+rules.
 
-This will be built when the need justifies the complexity.
+### What does not exist
+
+- No semver ranges: a value such as `"^1.0.0"` is treated as a literal git
+  ref string and fails at checkout if no such ref exists.
+- No name-to-version resolution against a registry, and keys are never
+  matched against a dependency manifest's `name` field.
+- No transitive resolution: a dependency's own `dependencies` are not
+  fetched.
+- No topological ordering and no circular- or self-dependency detection.
+- No separate dependency layer in replay.
+
+A general multi-PCD dependency system (shared format or quality PCDs composed
+into a base PCD) would need those pieces. It is not implemented, and this
+document does not describe a design for it as if it were current behaviour.
 
 ---
 
