@@ -43,6 +43,8 @@ LABEL org.opencontainers.image.description="Release title parser for Praxrr (opt
 LABEL org.opencontainers.image.source="https://github.com/yandy-r/praxrr"
 LABEL org.opencontainers.image.licenses="AGPL-3.0"
 
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
+
 RUN apk add --no-cache ca-certificates tzdata wget && \
 	addgroup -g 1000 parser && \
 	adduser -u 1000 -G parser -D -h /app parser
