@@ -271,7 +271,7 @@ names for the same quality, have different file naming template syntaxes, and ex
 settings. Without these tables, PCD authors would have had to manage this translation logic outside
 the database, losing the benefits of relational integrity and OSQL replayability.
 
-> Cross-reference: [Media Management Tables](docs/structure.md#media-management-tables-7-tables--1)
+> Cross-reference: [Media Management Tables](docs/structure.md#media-management-tables-13-tables)
 
 ### Quality Name Translation Flow
 
@@ -902,7 +902,7 @@ Radarr (movies) and Sonarr (series). With this change, Lidarr (music) quality de
 managed through the same schema, and the validation CI pipeline was extended to verify Lidarr
 qualities against the upstream Lidarr source repository.
 
-> Cross-reference: [Media Management Tables](docs/structure.md#media-management-tables-7-tables--1)
+> Cross-reference: [Media Management Tables](docs/structure.md#media-management-tables-13-tables)
 
 ### How Naming, Settings, and Quality Definitions Relate to Arr Applications
 
@@ -1007,3 +1007,34 @@ alter any table definitions or seed data.
 - **Repository URL** updated from `Dictionarry-Hub/schema` to `yandy-r/praxrr-schema`
 - **Author email** and contributor links updated to reflect the new organization
 - **`pcd.json`** manifest updated with the new repository URL and project name
+
+---
+
+## 2026-02-19 -- Lidarr Naming, Media Settings, and Metadata Profiles
+
+Expands Lidarr support beyond `lidarr_quality_definitions`. This entry was added
+retroactively: these tables were present in `ops/0.schema.sql` but had not been
+documented here or in the media management table inventory.
+
+> Cross-reference: [Media Management Tables](docs/structure.md#media-management-tables-13-tables)
+
+### Added
+
+- **`lidarr_naming`** -- Lidarr naming configuration (track and artist folder formats).
+- **`lidarr_media_settings`** -- Lidarr general media settings (`propers_repacks`,
+  `enable_media_info`), mirroring the Radarr/Sonarr media settings tables.
+- **`lidarr_metadata_profiles`** -- named Lidarr metadata profile definitions.
+- **`lidarr_metadata_profile_primary_types`** -- primary album types allowed per
+  metadata profile, referencing `lidarr_metadata_profiles(name)`.
+- **`lidarr_metadata_profile_secondary_types`** -- secondary album types allowed per
+  metadata profile, referencing `lidarr_metadata_profiles(name)`.
+- **`lidarr_metadata_profile_release_statuses`** -- release statuses allowed per
+  metadata profile, referencing `lidarr_metadata_profiles(name)`.
+
+With these tables the schema defines 42 tables in total. Replaying
+`ops/0.schema.sql`, `ops/1.languages.sql`, and `ops/2.qualities.sql` into an empty
+SQLite database yields 63 languages, 68 qualities (31 video + 37 audio), and 90
+quality API mappings (30 Radarr, 22 Sonarr, 38 Lidarr).
+
+**Downstream impact:** No schema change in this entry; it documents tables PCDs
+already gain on recompile.
