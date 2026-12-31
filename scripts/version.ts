@@ -174,9 +174,18 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function requireStringField(data: Record<string, unknown>, field: string, path: string): string {
+  const value = data[field];
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new Error(`Missing or invalid string field "${field}" in ${path}`);
+  }
+  return value;
+}
+
 /**
  * Surgically updates a single string field value in a JSON file so Prettier formatting
  * (inline arrays, section blank lines) is preserved verbatim.
+ * Validates the match and resulting JSON even during --dry-run.
  */
 async function updateJsonStringField(
   path: string,
@@ -185,17 +194,21 @@ async function updateJsonStringField(
   newValue: string,
   dryRun: boolean
 ): Promise<void> {
-  if (oldValue === newValue || dryRun) return;
+  if (oldValue === newValue) return;
   const text = await Deno.readTextFile(path);
-  const pattern = new RegExp(`("${escapeRegExp(fieldKey)}"\\s*:\\s*)"${escapeRegExp(oldValue)}"`, 'g');
+  const pattern = new RegExp(
+    `(${escapeRegExp(JSON.stringify(fieldKey))}\\s*:\\s*)${escapeRegExp(JSON.stringify(oldValue))}`,
+    'g'
+  );
   const matches = [...text.matchAll(pattern)];
   if (matches.length !== 1) {
     throw new Error(
-      `Expected exactly 1 occurrence of "${fieldKey}": "${oldValue}" in ${path}, found ${matches.length}`
+      `Expected exactly 1 occurrence of ${JSON.stringify(fieldKey)}: ${JSON.stringify(oldValue)} in ${path}, found ${matches.length}`
     );
   }
   const updated = text.replace(pattern, (_match, prefix: string) => `${prefix}${JSON.stringify(newValue)}`);
   JSON.parse(updated);
+  if (dryRun) return;
   await Deno.writeTextFile(path, updated);
 }
 
@@ -268,7 +281,7 @@ async function collectChanges(
       changes.push({ file: VERSION_FILES.dbDenoJson, field: 'version', oldVersion: dbOld, newVersion: dbVersion });
     }
     const dbPcd = await readJson(VERSION_FILES.dbPcdJson);
-    const dbPcdOld = dbPcd.version as string;
+    const dbPcdOld = requireStringField(dbPcd, 'version', VERSION_FILES.dbPcdJson);
     if (dbPcdOld !== dbVersion) {
       changes.push({ file: VERSION_FILES.dbPcdJson, field: 'version', oldVersion: dbPcdOld, newVersion: dbVersion });
     }
@@ -296,7 +309,7 @@ async function collectChanges(
       });
     }
     const schemaPcd = await readJson(VERSION_FILES.schemaPcdJson);
-    const schemaPcdOld = schemaPcd.version as string;
+    const schemaPcdOld = requireStringField(schemaPcd, 'version', VERSION_FILES.schemaPcdJson);
     if (schemaPcdOld !== schemaVersion) {
       changes.push({
         file: VERSION_FILES.schemaPcdJson,
@@ -371,7 +384,13 @@ async function applyChanges(
     await writeJson(VERSION_FILES.dbDenoJson, dbDeno, dryRun);
 
     const dbPcd = await readJson(VERSION_FILES.dbPcdJson);
-    await updateJsonStringField(VERSION_FILES.dbPcdJson, 'version', dbPcd.version as string, dbVersion, dryRun);
+    await updateJsonStringField(
+      VERSION_FILES.dbPcdJson,
+      'version',
+      requireStringField(dbPcd, 'version', VERSION_FILES.dbPcdJson),
+      dbVersion,
+      dryRun
+    );
   }
 
   // praxrr-schema
@@ -384,7 +403,7 @@ async function applyChanges(
     await updateJsonStringField(
       VERSION_FILES.schemaPcdJson,
       'version',
-      schemaPcd.version as string,
+      requireStringField(schemaPcd, 'version', VERSION_FILES.schemaPcdJson),
       schemaVersion,
       dryRun
     );

@@ -1,6 +1,6 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertEquals } from '@std/assert';
+import { assert, assertEquals } from '@std/assert';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 const API_DENO_JSON = 'packages/praxrr-api/deno.json';
@@ -32,15 +32,19 @@ function readVersion(root: string, path: string): string {
 /** Runs the version script against a copy of the version files: no commit, no tag, no push. */
 async function bumpInTempRepo(
   target: string,
-  version: string
+  version: string,
+  extraArgs: string[] = []
 ): Promise<{
   api: string;
   app: string;
   dbDeno: string;
   dbPcd: string;
+  dbPcdRaw: string;
   dbSchemaRef: string;
   schemaDeno: string;
   schemaPcd: string;
+  schemaPcdRaw: string;
+  releaseManifest: Record<string, string>;
 }> {
   const root = await Deno.makeTempDir({ prefix: 'praxrr-version-' });
   try {
@@ -49,20 +53,33 @@ async function bumpInTempRepo(
       await Deno.copyFile(join(REPO_ROOT, path), join(root, path));
     }
     const { success, stderr } = await new Deno.Command(Deno.execPath(), {
-      args: ['run', '-A', '--no-config', join(REPO_ROOT, 'scripts/version.ts'), `--target=${target}`, version],
+      args: [
+        'run',
+        '-A',
+        '--no-config',
+        join(REPO_ROOT, 'scripts/version.ts'),
+        `--target=${target}`,
+        version,
+        ...extraArgs,
+      ],
       cwd: root,
     }).output();
     assertEquals(success, true, new TextDecoder().decode(stderr));
-    const dbPcd = readJsonFile(root, DB_PCD_JSON);
+    const dbPcdRaw = Deno.readTextFileSync(join(root, DB_PCD_JSON));
+    const schemaPcdRaw = Deno.readTextFileSync(join(root, SCHEMA_PCD_JSON));
+    const dbPcd = JSON.parse(dbPcdRaw) as Record<string, unknown>;
     const dbDeps = dbPcd.dependencies as Record<string, string>;
     return {
       api: readVersion(root, API_DENO_JSON),
       app: readVersion(root, APP_DENO_JSON),
       dbDeno: readVersion(root, DB_DENO_JSON),
       dbPcd: dbPcd.version as string,
+      dbPcdRaw,
       dbSchemaRef: dbDeps[SCHEMA_DEPENDENCY_URL],
       schemaDeno: readVersion(root, SCHEMA_DENO_JSON),
       schemaPcd: readVersion(root, SCHEMA_PCD_JSON),
+      schemaPcdRaw,
+      releaseManifest: readJsonFile(root, '.release-please-manifest.json') as Record<string, string>,
     };
   } finally {
     await Deno.remove(root, { recursive: true });
@@ -97,17 +114,49 @@ Deno.test('a schema version bump updates schema pcd.json and praxrr-db pinned sc
   assertEquals(result.schemaPcd, '99.0.0');
   assertEquals(result.dbSchemaRef, 'v99.0.0');
   assertEquals(result.dbPcd, currentDbVersion);
+  assertEquals(result.releaseManifest['packages/praxrr-schema'], '99.0.0');
+  // Surgical field replacement must preserve Prettier inline-array formatting in both pcd.json files.
+  assert(result.dbPcdRaw.includes('"arr_types": ["radarr", "sonarr", "lidarr"]'));
+  assert(result.schemaPcdRaw.includes('"tags": ["schema", "foundation", "base"]'));
 });
 
 Deno.test('an all-target version bump updates both db version and pinned schema ref in db pcd.json', async () => {
   const result = await bumpInTempRepo('all', '99.0.0');
-  assertEquals(result, {
-    api: '99.0.0',
-    app: '99.0.0',
-    dbDeno: '99.0.0',
-    dbPcd: '99.0.0',
-    dbSchemaRef: 'v99.0.0',
-    schemaDeno: '99.0.0',
-    schemaPcd: '99.0.0',
-  });
+  assertEquals(
+    {
+      api: result.api,
+      app: result.app,
+      dbDeno: result.dbDeno,
+      dbPcd: result.dbPcd,
+      dbSchemaRef: result.dbSchemaRef,
+      schemaDeno: result.schemaDeno,
+      schemaPcd: result.schemaPcd,
+      releaseManifest: result.releaseManifest,
+    },
+    {
+      api: '99.0.0',
+      app: '99.0.0',
+      dbDeno: '99.0.0',
+      dbPcd: '99.0.0',
+      dbSchemaRef: 'v99.0.0',
+      schemaDeno: '99.0.0',
+      schemaPcd: '99.0.0',
+      releaseManifest: {
+        '.': '99.0.0',
+        'packages/praxrr-db': '99.0.0',
+        'packages/praxrr-schema': '99.0.0',
+      },
+    }
+  );
+});
+
+Deno.test('a schema dry-run validates pcd.json updates without modifying files', async () => {
+  const currentSchemaVersion = readVersion(REPO_ROOT, SCHEMA_PCD_JSON);
+  const currentSchemaRef = (readJsonFile(REPO_ROOT, DB_PCD_JSON).dependencies as Record<string, string>)[
+    SCHEMA_DEPENDENCY_URL
+  ];
+  const result = await bumpInTempRepo('schema', '99.0.0', ['--dry-run']);
+  assertEquals(result.schemaDeno, currentSchemaVersion);
+  assertEquals(result.schemaPcd, currentSchemaVersion);
+  assertEquals(result.dbSchemaRef, currentSchemaRef);
 });

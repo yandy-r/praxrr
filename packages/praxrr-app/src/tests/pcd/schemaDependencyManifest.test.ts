@@ -5,7 +5,7 @@
  * pinned ref cleanly.
  */
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assert, assertEquals, assertMatch, assertRejects } from '@std/assert';
 import { processDependencies, validateDependencies } from '#pcd/git/dependencies.ts';
 import { loadManifest } from '#pcd/manifest/manifest.ts';
@@ -45,14 +45,6 @@ async function git(cwd: string, args: string[], env: Record<string, string> = {}
     throw new Error(`git ${args.join(' ')} failed: ${new TextDecoder().decode(stderr)}`);
   }
   return new TextDecoder().decode(stdout).trim();
-}
-
-async function gitSafe(cwd: string, args: string[]): Promise<string | null> {
-  try {
-    return await git(cwd, args);
-  } catch {
-    return null;
-  }
 }
 
 async function withHermeticSchemaMirror(
@@ -116,7 +108,10 @@ async function withHermeticSchemaMirror(
     await Deno.writeTextFile(join(pcdPath, 'pcd.json'), JSON.stringify(dbManifest, null, 2) + '\n');
 
     // Route the GitHub schema URL to the local mirror so no network traffic occurs.
-    await Deno.writeTextFile(globalConfig, `[url "file://${schemaRemote}"]\n\tinsteadOf = ${SCHEMA_DEPENDENCY_URL}\n`);
+    await Deno.writeTextFile(
+      globalConfig,
+      `[url "${pathToFileURL(schemaRemote).href}"]\n\tinsteadOf = ${SCHEMA_DEPENDENCY_URL}\n`
+    );
     globalThis.fetch = (() =>
       Promise.resolve(new Response(JSON.stringify({ private: false }), { status: 200 }))) as typeof globalThis.fetch;
 
@@ -159,13 +154,10 @@ Deno.test('monorepo manifests pin praxrr-db to the current schema release tag an
     compareSemver(schemaManifest.praxrr.minimum_version, appPkg.version) <= 0,
     `praxrr-schema minimum_version (${schemaManifest.praxrr.minimum_version}) exceeds app version (${appPkg.version})`
   );
-
-  // When full git tags are available (non-shallow checkout), verify the monorepo release tag exists.
-  const schemaTags = await gitSafe(REPO_ROOT, ['tag', '-l', 'schema/v*']);
-  if (schemaTags && schemaTags.length > 0) {
-    const resolved = await gitSafe(REPO_ROOT, ['rev-parse', '--verify', '--quiet', `refs/tags/schema/${pinnedRef}`]);
-    assert(resolved, `Pinned schema ref "${pinnedRef}" has no matching monorepo tag "schema/${pinnedRef}"`);
-  }
+  assert(
+    compareSemver(dbManifest.praxrr.minimum_version, appPkg.version) <= 0,
+    `praxrr-db minimum_version (${dbManifest.praxrr.minimum_version}) exceeds app version (${appPkg.version})`
+  );
 });
 
 Deno.test('processDependencies clones praxrr-db without PRAXRR_SCHEMA_REF using the pinned schema tag', async () => {

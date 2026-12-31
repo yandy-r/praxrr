@@ -429,6 +429,14 @@ async function gitSafe(args: string[]): Promise<string | null> {
   }
 }
 
+async function readJsonForManifestCheck(filePath: string): Promise<Record<string, unknown>> {
+  try {
+    return JSON.parse(await Deno.readTextFile(filePath)) as Record<string, unknown>;
+  } catch (error) {
+    fail('manifests', `Failed reading JSON file ${filePath}`, error);
+  }
+}
+
 async function validateManifests(): Promise<void> {
   const root = Deno.cwd();
   const dbManifest = await loadManifest(path.join(root, PCD_ENTITIES_ROOT_PATH)).catch((error) =>
@@ -438,27 +446,34 @@ async function validateManifests(): Promise<void> {
     fail('manifests', 'Invalid packages/praxrr-schema/pcd.json manifest', error)
   );
 
-  const appPkg = JSON.parse(await Deno.readTextFile(path.join(root, 'package.json')));
-  const dbDeno = JSON.parse(await Deno.readTextFile(path.join(root, PCD_ENTITIES_ROOT_PATH, 'deno.json')));
-  const schemaDeno = JSON.parse(await Deno.readTextFile(path.join(root, SCHEMA_ROOT_PATH, 'deno.json')));
-  const releaseManifest = JSON.parse(await Deno.readTextFile(path.join(root, '.release-please-manifest.json')));
+  const appPkg = await readJsonForManifestCheck(path.join(root, 'package.json'));
+  const dbDeno = await readJsonForManifestCheck(path.join(root, PCD_ENTITIES_ROOT_PATH, 'deno.json'));
+  const schemaDeno = await readJsonForManifestCheck(path.join(root, SCHEMA_ROOT_PATH, 'deno.json'));
+  const releaseManifest = await readJsonForManifestCheck(path.join(root, '.release-please-manifest.json'));
 
-  if (schemaManifest.version !== schemaDeno.version || schemaManifest.version !== releaseManifest[SCHEMA_ROOT_PATH]) {
+  const appVersion = typeof appPkg.version === 'string' ? appPkg.version : '';
+  const dbVersion = typeof dbDeno.version === 'string' ? dbDeno.version : '';
+  const schemaVersion = typeof schemaDeno.version === 'string' ? schemaDeno.version : '';
+  parseSemver(appVersion, 'package.json version');
+  parseSemver(dbVersion, 'packages/praxrr-db/deno.json version');
+  parseSemver(schemaVersion, 'packages/praxrr-schema/deno.json version');
+
+  if (schemaManifest.version !== schemaVersion || schemaManifest.version !== releaseManifest[SCHEMA_ROOT_PATH]) {
     fail(
       'manifests',
-      `packages/praxrr-schema/pcd.json version (${schemaManifest.version}) must match deno.json (${schemaDeno.version}) and .release-please-manifest.json (${releaseManifest[SCHEMA_ROOT_PATH]})`
+      `packages/praxrr-schema/pcd.json version (${schemaManifest.version}) must match deno.json (${schemaVersion}) and .release-please-manifest.json (${String(releaseManifest[SCHEMA_ROOT_PATH])})`
     );
   }
 
-  if (dbManifest.version !== dbDeno.version || dbManifest.version !== releaseManifest[PCD_ENTITIES_ROOT_PATH]) {
+  if (dbManifest.version !== dbVersion || dbManifest.version !== releaseManifest[PCD_ENTITIES_ROOT_PATH]) {
     fail(
       'manifests',
-      `packages/praxrr-db/pcd.json version (${dbManifest.version}) must match deno.json (${dbDeno.version}) and .release-please-manifest.json (${releaseManifest[PCD_ENTITIES_ROOT_PATH]})`
+      `packages/praxrr-db/pcd.json version (${dbManifest.version}) must match deno.json (${dbVersion}) and .release-please-manifest.json (${String(releaseManifest[PCD_ENTITIES_ROOT_PATH])})`
     );
   }
 
   const pinnedSchemaRef = dbManifest.dependencies?.[SCHEMA_DEPENDENCY_URL];
-  const expectedSchemaRef = `v${schemaDeno.version}`;
+  const expectedSchemaRef = `v${schemaVersion}`;
   if (pinnedSchemaRef !== expectedSchemaRef) {
     fail(
       'manifests',
@@ -467,16 +482,18 @@ async function validateManifests(): Promise<void> {
   }
 
   if (
-    compareSemver(
-      schemaManifest.praxrr.minimum_version,
-      appPkg.version,
-      'praxrr-schema minimum_version',
-      'app version'
-    ) > 0
+    compareSemver(schemaManifest.praxrr.minimum_version, appVersion, 'praxrr-schema minimum_version', 'app version') > 0
   ) {
     fail(
       'manifests',
-      `packages/praxrr-schema/pcd.json praxrr.minimum_version (${schemaManifest.praxrr.minimum_version}) exceeds app version (${appPkg.version})`
+      `packages/praxrr-schema/pcd.json praxrr.minimum_version (${schemaManifest.praxrr.minimum_version}) exceeds app version (${appVersion})`
+    );
+  }
+
+  if (compareSemver(dbManifest.praxrr.minimum_version, appVersion, 'praxrr-db minimum_version', 'app version') > 0) {
+    fail(
+      'manifests',
+      `packages/praxrr-db/pcd.json praxrr.minimum_version (${dbManifest.praxrr.minimum_version}) exceeds app version (${appVersion})`
     );
   }
 
@@ -487,7 +504,7 @@ async function validateManifests(): Promise<void> {
     if (!resolved) {
       fail(
         'manifests',
-        `Pinned schema ref "${pinnedSchemaRef}" in packages/praxrr-db/pcd.json does not resolve to local tag "schema/${pinnedSchemaRef}"`
+        `Pinned schema ref "${pinnedSchemaRef}" in packages/praxrr-db/pcd.json does not resolve to local tag "schema/${pinnedSchemaRef}" (run "git fetch --tags" if local tags are stale)`
       );
     }
   }
