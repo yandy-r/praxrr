@@ -1,0 +1,108 @@
+search:
+  get:
+    operationId: searchTmdb
+    summary: Search TMDB for movies and TV series
+    description: |
+      Searches TMDB using the configured TMDB API Read Access Token. When `type` is `both`,
+      movie and TV searches run in parallel and are merged by descending popularity.
+    tags:
+      - TMDB
+    parameters:
+      - name: query
+        in: query
+        required: true
+        description: Non-empty search query string
+        schema:
+          type: string
+          minLength: 1
+      - name: type
+        in: query
+        required: false
+        description: Media type filter (`movie`, `tv`, or `both`)
+        schema:
+          type: string
+          enum:
+            - movie
+            - tv
+            - both
+          default: both
+      - name: page
+        in: query
+        required: false
+        description: Result page number (positive integer, defaults to 1)
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+    responses:
+      '200':
+        description: Matching TMDB titles
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/tmdb.yaml#/TmdbSearchResponse'
+      '400':
+        description: Invalid query parameters or TMDB API key not configured
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '403':
+        description: The API token lacks the `read` scope.
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/common.yaml#/ScopeForbiddenResponse'
+      '500':
+        description: TMDB search failed
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+
+test:
+  post:
+    operationId: testTmdbConnection
+    summary: Validate a TMDB API Read Access Token
+    description: |
+      Validates the supplied TMDB API Read Access Token against TMDB's authentication endpoint
+      without persisting it. API tokens require the `admin` scope.
+    tags:
+      - TMDB
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/tmdb.yaml#/TmdbTestRequest'
+    responses:
+      '200':
+        description: TMDB API token is valid
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/tmdb.yaml#/TmdbTestSuccessResponse'
+      '400':
+        description: Invalid request body, missing token, or TMDB validation failed
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/tmdb.yaml#/TmdbTestFailureResponse'
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '403':
+        description: The API token lacks the `admin` scope.
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/common.yaml#/ScopeForbiddenResponse'

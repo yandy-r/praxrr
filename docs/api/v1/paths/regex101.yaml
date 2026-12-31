@@ -1,0 +1,62 @@
+snippet:
+  get:
+    operationId: getRegex101Snippet
+    summary: Fetch a regex101 snippet and evaluate its unit tests
+    description: |
+      Loads a regex101 snippet by ID (caching the upstream snippet definition locally) and
+      evaluates its supported `DOES_MATCH`/`DOES_NOT_MATCH` unit tests against the local parser
+      service. When the parser service is unavailable, unit tests are returned without `actual`
+      and `passed` fields.
+    tags:
+      - Regex101
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Regex101 snippet ID with optional version (URL-encoded, e.g. `GMV8jd%2F1`)
+        schema:
+          type: string
+          minLength: 1
+    responses:
+      '200':
+        description: Regex101 snippet with evaluated unit tests
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/regex101.yaml#/Regex101Response'
+      '400':
+        description: Missing or invalid regex101 ID
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '403':
+        description: The API token lacks the `read` scope.
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/common.yaml#/ScopeForbiddenResponse'
+      '404':
+        description: Regex not found on regex101
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '502':
+        description: Upstream regex101 request failed or returned an invalid snippet
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '500':
+        description: Unexpected failure fetching or evaluating the snippet
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'

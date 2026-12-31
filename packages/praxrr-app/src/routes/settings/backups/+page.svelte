@@ -45,7 +45,7 @@
   let cleanupFormRef: HTMLFormElement;
 
   function downloadBackup(filename: string) {
-    window.location.href = `/api/backups/download/${filename}`;
+    window.location.href = `/api/v1/backups/download/${encodeURIComponent(filename)}`;
   }
 
   function triggerFileUpload() {

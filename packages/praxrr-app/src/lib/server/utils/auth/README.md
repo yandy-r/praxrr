@@ -227,8 +227,9 @@ Programmatic access uses named, scoped, revocable API tokens managed in Settings
 dropped by migration `20261205`).
 
 - **Transport**: `X-Api-Key: prx_…` header or `?apikey=prx_…` query parameter.
-- **Where**: only paths under `/api/v1/`; tokens never authenticate page routes, form actions, or
-  the app-internal non-v1 `/api/*` routes (e.g. `/api/backups/download/*`), which need a session.
+- **Where**: only paths under `/api/v1/`, excluding session-only routes such as
+  `/api/v1/backups/download/*` (which carry session data); tokens never authenticate page routes,
+  form actions, or session-only endpoints.
 - **Modes**: checked in every authenticating mode (`on`, `local` from a remote IP, `oidc`). Under
   `off` or a local-IP bypass no token is needed.
 - **Storage**: only the SHA-256 hex of the secret is stored; lookup is by hash, never by

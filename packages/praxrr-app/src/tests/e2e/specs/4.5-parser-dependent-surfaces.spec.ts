@@ -240,7 +240,7 @@ test.describe('4.5 parser-dependent surfaces', () => {
       await expect(page.getByText('Parser service unavailable')).toHaveCount(0);
     }
 
-    const regex101 = await request.get('/api/regex101/__praxrr_e2e_missing__%2F1');
+    const regex101 = await request.get('/api/v1/regex101/__praxrr_e2e_missing__%2F1');
     expect(regex101.status()).toBeGreaterThanOrEqual(400);
     expect(regex101.status()).toBeLessThan(600);
   });

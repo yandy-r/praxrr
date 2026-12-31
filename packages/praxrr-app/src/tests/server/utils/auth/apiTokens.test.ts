@@ -12,8 +12,9 @@ import { runMigrations } from '#db/migrations.ts';
 import { migrateLegacyApiKey } from '#db/migrations/20261021_create_api_tokens.ts';
 import { apiTokensQueries } from '#db/queries/apiTokens.ts';
 import { usersQueries } from '#db/queries/users.ts';
+import { sessionsQueries } from '#db/queries/sessions.ts';
 import { createApiToken, hashApiToken, resolveApiToken, ApiTokenValidationError } from '#auth/apiTokens.ts';
-import { getAuthState } from '#auth/middleware.ts';
+import { getAuthState, isSessionOnlyV1Path } from '#auth/middleware.ts';
 import { enforceTokenScope, requiredScopeFor } from '#auth/scopePolicy.ts';
 import type { AuthPrincipal } from '#auth/principal.ts';
 import { hasScope } from '#shared/auth/apiTokenScopes.ts';
@@ -55,13 +56,18 @@ async function withAuthMode(mode: AuthMode, fn: () => Promise<void> | void): Pro
   }
 }
 
-function fakeEvent(path: string, headers: Record<string, string> = {}): RequestEvent {
+function fakeEvent(
+  path: string,
+  headers: Record<string, string> = {},
+  sessionCookie?: string,
+  clientAddress = '203.0.113.10'
+): RequestEvent {
   const url = new URL(`http://praxrr.test${path}`);
   return {
     url,
     request: new Request(url, { headers }),
-    cookies: { get: () => undefined },
-    getClientAddress: () => '203.0.113.10',
+    cookies: { get: (name: string) => (name === 'session' ? sessionCookie : undefined) },
+    getClientAddress: () => clientAddress,
   } as unknown as RequestEvent;
 }
 
@@ -192,12 +198,43 @@ for (const mode of ['on', 'oidc'] as const) {
       assertEquals(page.user, null);
       assertEquals(page.principal, null);
 
-      // Tokens only authenticate /api/v1/*; legacy app-internal /api/* routes need a session.
-      for (const legacyPath of ['/api/backups/download/backup-2026-01-01-000000.tar.gz', '/api/databases/1/changes']) {
-        const legacy = getAuthState(fakeEvent(legacyPath, { 'X-Api-Key': secret }));
-        assertEquals(legacy.user, null, legacyPath);
-        assertEquals(legacy.principal, null, legacyPath);
+      // Tokens only authenticate /api/v1/* excluding session-only endpoints such as backup downloads.
+      for (const sessionOnlyPath of [
+        '/api/v1/backups/download',
+        '/api/v1/backups/download/backup-2026-01-01-000000.tar.gz',
+        '/api/backups/download/backup-2026-01-01-000000.tar.gz',
+        '/api/databases/1/changes',
+      ]) {
+        const deniedHeader = getAuthState(fakeEvent(sessionOnlyPath, { 'X-Api-Key': secret }));
+        assertEquals(deniedHeader.user, null, sessionOnlyPath);
+        assertEquals(deniedHeader.principal, null, sessionOnlyPath);
+
+        const deniedQuery = getAuthState(fakeEvent(`${sessionOnlyPath}?apikey=${secret}`));
+        assertEquals(deniedQuery.user, null, `${sessionOnlyPath}?apikey`);
+        assertEquals(deniedQuery.principal, null, `${sessionOnlyPath}?apikey`);
       }
+
+      // Even an admin token cannot authenticate session-only backup downloads.
+      const adminToken = createApiToken({ name: `admin-${mode}`, scopes: ['admin'], expiresInDays: null });
+      const adminBackup = getAuthState(
+        fakeEvent('/api/v1/backups/download/backup-2026-01-01-000000.tar.gz', { 'X-Api-Key': adminToken.secret })
+      );
+      assertEquals(adminBackup.user, null);
+      assertEquals(adminBackup.principal, null);
+
+      // A valid session cookie still authenticates backup downloads (even if X-Api-Key is also sent).
+      const userId =
+        mode === 'oidc' ? usersQueries.getOrCreateOidcUser('backup-sub') : usersQueries.getByUsername('admin')!.id;
+      const sessionToken = sessionsQueries.create(userId, 1);
+      const sessionBackup = getAuthState(
+        fakeEvent(
+          '/api/v1/backups/download/backup-2026-01-01-000000.tar.gz',
+          { 'X-Api-Key': adminToken.secret },
+          sessionToken
+        )
+      );
+      assertEquals(sessionBackup.user?.id, userId);
+      assertEquals(sessionBackup.principal?.kind, 'session');
 
       const invalid = getAuthState(fakeEvent('/api/v1/metrics', { 'X-Api-Key': 'prx_nottherightsecret' }));
       assertEquals(invalid.user, null);
@@ -296,11 +333,58 @@ Deno.test('requiredScopeFor maps routes to scopes and fails closed', () => {
     ['HEAD', '/api/v1/pcd/1/commits', 'admin'],
     ['GET', '/api/v1/pcd/1/commits/', 'admin'],
     ['GET', '/api/v1/pcd/1/commits/extra', 'read'],
+    ['GET', '/api/v1/regex101/GMV8jd%2F1', 'read'],
+    ['GET', '/api/v1/tmdb/search', 'read'],
+    ['POST', '/api/v1/tmdb/test', 'admin'],
+    ['GET', '/api/v1/github/avatar/octocat', 'read'],
   ];
   for (const [method, path, scope] of cases) {
     assertEquals(requiredScopeFor(method, path), scope, `${method} ${path}`);
   }
 });
+
+Deno.test('isSessionOnlyV1Path matches backup downloads without over-matching sibling paths', () => {
+  assert(isSessionOnlyV1Path('/api/v1/backups/download'));
+  assert(isSessionOnlyV1Path('/api/v1/backups/download/backup-2026-01-01.tar.gz'));
+  assertFalse(isSessionOnlyV1Path('/api/v1/backups/downloads/other'));
+  assertFalse(isSessionOnlyV1Path('/api/v1/metrics'));
+});
+
+migratedTest(
+  'session-only backup download enforces session under remote AUTH=local and preserves bypass modes',
+  async () => {
+    const userId = usersQueries.create('admin', 'hash');
+    const sessionToken = sessionsQueries.create(userId, 1);
+    const { secret: adminSecret } = createApiToken({ name: 'admin-local', scopes: ['admin'], expiresInDays: null });
+    const backupPath = '/api/v1/backups/download/backup-2026-01-01-000000.tar.gz';
+
+    await withAuthMode('local', () => {
+      const remoteHeader = getAuthState(fakeEvent(backupPath, { 'X-Api-Key': adminSecret }, undefined, '203.0.113.10'));
+      assertEquals(remoteHeader.user, null);
+      assertEquals(remoteHeader.principal, null);
+
+      const remoteQuery = getAuthState(fakeEvent(`${backupPath}?apikey=${adminSecret}`, {}, undefined, '203.0.113.10'));
+      assertEquals(remoteQuery.user, null);
+      assertEquals(remoteQuery.principal, null);
+
+      const remoteSession = getAuthState(
+        fakeEvent(backupPath, { 'X-Api-Key': adminSecret }, sessionToken, '203.0.113.10')
+      );
+      assertEquals(remoteSession.user?.id, userId);
+      assertEquals(remoteSession.principal?.kind, 'session');
+
+      const localBypass = getAuthState(fakeEvent(backupPath, {}, undefined, '127.0.0.1'));
+      assertEquals(localBypass.skipAuth, true);
+      assertEquals(localBypass.principal?.kind, 'bypass');
+    });
+
+    await withAuthMode('off', () => {
+      const offBypass = getAuthState(fakeEvent(backupPath, {}, undefined, '203.0.113.10'));
+      assertEquals(offBypass.skipAuth, true);
+      assertEquals(offBypass.principal?.kind, 'bypass');
+    });
+  }
+);
 
 Deno.test('hasScope: admin implies every scope; otherwise exact membership', () => {
   for (const scope of ['read', 'mcp', 'sync:apply', 'admin'] as const) {

@@ -13,6 +13,7 @@
   import { getPersistentSearchStore, type SearchStore } from '#stores/search.ts';
   import { alertStore } from '#alerts/store.ts';
   import { page } from '#stores/page.ts';
+  import type { components } from '#api/v1.d.ts';
 
   export let open = false;
   export let existingEntities: Array<{ type: 'movie' | 'series'; tmdb_id: number }> = [];
@@ -24,16 +25,7 @@
 
   let selectedLayer: 'user' | 'base' = canWriteToBase ? 'base' : 'user';
 
-  type ResultItem = {
-    id: number;
-    type: 'movie' | 'series';
-    title: string;
-    overview: string;
-    posterPath: string | null;
-    releaseDate: string;
-    voteAverage: number;
-    popularity: number;
-  };
+  type ResultItem = components['schemas']['TmdbSearchResultItem'];
 
   type SortField = 'popularity' | 'rating' | 'title' | 'year';
   type SortDirection = 'asc' | 'desc';
@@ -137,7 +129,7 @@
         query,
         type: searchType,
       });
-      const response = await fetch(`/api/tmdb/search?${params}`);
+      const response = await fetch(`/api/v1/tmdb/search?${params}`);
       const data = await response.json();
 
       if (data.error) {

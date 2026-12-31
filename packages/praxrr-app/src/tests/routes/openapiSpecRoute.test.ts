@@ -20,6 +20,17 @@ Deno.test('GET /api/v1/openapi.json serves the bundled spec without reading repo
     assertEquals(typeof spec.openapi, 'string');
     assert(spec.paths && typeof spec.paths === 'object', 'expected a paths object');
 
+    const paths = spec.paths as Record<string, unknown>;
+    for (const expectedPath of [
+      '/backups/download/{filename}',
+      '/regex101/{id}',
+      '/tmdb/search',
+      '/tmdb/test',
+      '/github/avatar/{owner}',
+    ]) {
+      assert(expectedPath in paths, `expected OpenAPI spec to contain ${expectedPath}`);
+    }
+
     // Self-contained: no relative file $refs left for the client to resolve.
     assertEquals(JSON.stringify(spec).includes('"$ref":"./'), false);
   } finally {

@@ -70,6 +70,14 @@ tags:
     description: Passkey / WebAuthn authentication — register credentials while logged in and sign in passwordlessly (supplements password auth under AUTH=on)
   - name: Notifications
     description: Outbound notification payloads sent by Praxrr to user-configured endpoints
+  - name: Backups
+    description: Backup archive downloads (session-only)
+  - name: Regex101
+    description: Cached regex101 snippet retrieval and local parser evaluation
+  - name: TMDB
+    description: TMDB movie/TV search and credential validation
+  - name: GitHub
+    description: Cached GitHub owner avatar proxy
 
 paths:
   /health:
@@ -816,6 +824,16 @@ paths:
     $ref: './paths/webauthn.yaml#/authenticationOptions'
   /auth/webauthn/authentication/verify:
     $ref: './paths/webauthn.yaml#/authenticationVerify'
+  /backups/download/{filename}:
+    $ref: './paths/backups.yaml#/download'
+  /regex101/{id}:
+    $ref: './paths/regex101.yaml#/snippet'
+  /tmdb/search:
+    $ref: './paths/tmdb.yaml#/search'
+  /tmdb/test:
+    $ref: './paths/tmdb.yaml#/test'
+  /github/avatar/{owner}:
+    $ref: './paths/github.yaml#/avatar'
 
 webhooks:
   notification:
@@ -1684,3 +1702,23 @@ components:
       $ref: './schemas/search.yaml#/CommandPaletteRecentsResponse'
     CommandPaletteRecentsUpdateRequest:
       $ref: './schemas/search.yaml#/CommandPaletteRecentsUpdateRequest'
+    # Regex101
+    Regex101Criteria:
+      $ref: './schemas/regex101.yaml#/Regex101Criteria'
+    Regex101UnitTest:
+      $ref: './schemas/regex101.yaml#/Regex101UnitTest'
+    Regex101Response:
+      $ref: './schemas/regex101.yaml#/Regex101Response'
+    # TMDB
+    TmdbMediaType:
+      $ref: './schemas/tmdb.yaml#/TmdbMediaType'
+    TmdbSearchResultItem:
+      $ref: './schemas/tmdb.yaml#/TmdbSearchResultItem'
+    TmdbSearchResponse:
+      $ref: './schemas/tmdb.yaml#/TmdbSearchResponse'
+    TmdbTestRequest:
+      $ref: './schemas/tmdb.yaml#/TmdbTestRequest'
+    TmdbTestSuccessResponse:
+      $ref: './schemas/tmdb.yaml#/TmdbTestSuccessResponse'
+    TmdbTestFailureResponse:
+      $ref: './schemas/tmdb.yaml#/TmdbTestFailureResponse'

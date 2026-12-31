@@ -1,0 +1,92 @@
+avatar:
+  get:
+    operationId: getGitHubAvatar
+    summary: Fetch a cached GitHub owner avatar
+    description: |
+      Returns the cached GitHub avatar image for a GitHub username or organization, refreshing
+      stale entries in the background. Supports conditional requests via `If-None-Match` using
+      a SHA-256 `ETag`.
+    tags:
+      - GitHub
+    parameters:
+      - name: owner
+        in: path
+        required: true
+        description: GitHub username or organization name
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 39
+          pattern: '^[A-Za-z0-9_-]{1,39}$'
+      - name: If-None-Match
+        in: header
+        required: false
+        description: Previously returned `ETag` for conditional validation
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Avatar image bytes
+        headers:
+          ETag:
+            description: Quoted SHA-256 hex digest of the image bytes
+            schema:
+              type: string
+          Cache-Control:
+            description: Always `private, max-age=0, must-revalidate`
+            schema:
+              type: string
+        content:
+          image/png:
+            schema:
+              type: string
+              format: binary
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/webp:
+            schema:
+              type: string
+              format: binary
+      '304':
+        description: Avatar unchanged since the supplied `ETag`
+        headers:
+          ETag:
+            description: Quoted SHA-256 hex digest of the image bytes
+            schema:
+              type: string
+          Cache-Control:
+            description: Always `private, max-age=0, must-revalidate`
+            schema:
+              type: string
+      '400':
+        description: Missing or invalid GitHub owner parameter
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '403':
+        description: The API token lacks the `read` scope.
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/common.yaml#/ScopeForbiddenResponse'
+      '404':
+        description: Avatar not found
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '500':
+        description: Invalid cached avatar data
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'

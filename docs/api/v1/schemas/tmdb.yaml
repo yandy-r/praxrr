@@ -1,0 +1,104 @@
+TmdbMediaType:
+  type: string
+  enum:
+    - movie
+    - series
+  description: Media type returned by TMDB search
+
+TmdbSearchResultItem:
+  type: object
+  additionalProperties: false
+  required:
+    - id
+    - type
+    - title
+    - overview
+    - posterPath
+    - releaseDate
+    - voteAverage
+    - popularity
+  properties:
+    id:
+      type: integer
+      description: TMDB movie or TV series ID
+    type:
+      $ref: '#/TmdbMediaType'
+    title:
+      type: string
+      description: Movie title or TV series name
+    overview:
+      type: string
+      description: Plot overview text
+    posterPath:
+      type: string
+      nullable: true
+      description: Relative TMDB poster path, or null when unavailable
+    releaseDate:
+      type: string
+      description: Movie release date or TV series first air date
+    voteAverage:
+      type: number
+      description: Average TMDB user score
+    popularity:
+      type: number
+      description: TMDB popularity score
+
+TmdbSearchResponse:
+  type: object
+  additionalProperties: false
+  required:
+    - results
+    - totalPages
+    - totalResults
+    - page
+  properties:
+    results:
+      type: array
+      items:
+        $ref: '#/TmdbSearchResultItem'
+    totalPages:
+      type: integer
+      description: Total available result pages
+    totalResults:
+      type: integer
+      description: Total matching results
+    page:
+      type: integer
+      description: Current result page number
+
+TmdbTestRequest:
+  type: object
+  additionalProperties: false
+  required:
+    - apiKey
+  properties:
+    apiKey:
+      type: string
+      minLength: 1
+      description: TMDB API Read Access Token to validate
+
+TmdbTestSuccessResponse:
+  type: object
+  additionalProperties: false
+  required:
+    - success
+  properties:
+    success:
+      type: boolean
+      enum:
+        - true
+
+TmdbTestFailureResponse:
+  type: object
+  additionalProperties: false
+  required:
+    - success
+    - error
+  properties:
+    success:
+      type: boolean
+      enum:
+        - false
+    error:
+      type: string
+      description: Validation or connection error message

@@ -2733,6 +2733,118 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/backups/download/{filename}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Download a backup archive
+     * @description Streams a generated backup tarball (`backup-*.tar.gz`) as an attachment.
+     *
+     *     **Session-only:** backup archives contain the Praxrr database (including session hashes
+     *     and encrypted credentials), so API tokens are never accepted on this endpoint under any
+     *     authenticating mode (`AUTH=on`, `AUTH=oidc`, or remote `AUTH=local`). Requests must
+     *     present a valid browser session cookie (or run under an auth-bypass mode).
+     */
+    get: operations['downloadBackup'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/regex101/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch a regex101 snippet and evaluate its unit tests
+     * @description Loads a regex101 snippet by ID (caching the upstream snippet definition locally) and
+     *     evaluates its supported `DOES_MATCH`/`DOES_NOT_MATCH` unit tests against the local parser
+     *     service. When the parser service is unavailable, unit tests are returned without `actual`
+     *     and `passed` fields.
+     */
+    get: operations['getRegex101Snippet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/tmdb/search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search TMDB for movies and TV series
+     * @description Searches TMDB using the configured TMDB API Read Access Token. When `type` is `both`,
+     *     movie and TV searches run in parallel and are merged by descending popularity.
+     */
+    get: operations['searchTmdb'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/tmdb/test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Validate a TMDB API Read Access Token
+     * @description Validates the supplied TMDB API Read Access Token against TMDB's authentication endpoint
+     *     without persisting it. API tokens require the `admin` scope.
+     */
+    post: operations['testTmdbConnection'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/github/avatar/{owner}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch a cached GitHub owner avatar
+     * @description Returns the cached GitHub avatar image for a GitHub username or organization, refreshing
+     *     stale entries in the background. Supports conditional requests via `If-None-Match` using
+     *     a SHA-256 `ETag`.
+     */
+    get: operations['getGitHubAvatar'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export interface webhooks {
   notification: {
@@ -7206,6 +7318,81 @@ export interface components {
        *     nothing is stored. Omit for an unconditional write. A mismatch returns 409.
        */
       expectedUpdatedAt?: string | null;
+    };
+    /**
+     * @description Expected match outcome for a regex101 unit test
+     * @enum {string}
+     */
+    Regex101Criteria: 'DOES_MATCH' | 'DOES_NOT_MATCH';
+    Regex101UnitTest: {
+      /** @description Human-readable unit test description */
+      description: string;
+      /** @description Sample string tested against the pattern */
+      testString: string;
+      criteria: components['schemas']['Regex101Criteria'];
+      /** @description Match outcome from the local parser service (omitted when the parser is unavailable) */
+      actual?: boolean;
+      /** @description Whether `actual` satisfied `criteria` (omitted when the parser is unavailable) */
+      passed?: boolean;
+    };
+    Regex101Response: {
+      /** @description Regex101 permalink fragment */
+      permalinkFragment: string;
+      /** @description Regex101 snippet version number */
+      version: number;
+      /** @description Regular expression pattern */
+      regex: string;
+      /** @description Regex flags defined on regex101 */
+      flags: string;
+      /** @description Regex flavor recorded on regex101 (defaults to `pcre2`) */
+      flavor: string;
+      /** @description Supported unit tests evaluated against the local parser service */
+      unitTests: components['schemas']['Regex101UnitTest'][];
+    };
+    /**
+     * @description Media type returned by TMDB search
+     * @enum {string}
+     */
+    TmdbMediaType: 'movie' | 'series';
+    TmdbSearchResultItem: {
+      /** @description TMDB movie or TV series ID */
+      id: number;
+      type: components['schemas']['TmdbMediaType'];
+      /** @description Movie title or TV series name */
+      title: string;
+      /** @description Plot overview text */
+      overview: string;
+      /** @description Relative TMDB poster path, or null when unavailable */
+      posterPath: string | null;
+      /** @description Movie release date or TV series first air date */
+      releaseDate: string;
+      /** @description Average TMDB user score */
+      voteAverage: number;
+      /** @description TMDB popularity score */
+      popularity: number;
+    };
+    TmdbSearchResponse: {
+      results: components['schemas']['TmdbSearchResultItem'][];
+      /** @description Total available result pages */
+      totalPages: number;
+      /** @description Total matching results */
+      totalResults: number;
+      /** @description Current result page number */
+      page: number;
+    };
+    TmdbTestRequest: {
+      /** @description TMDB API Read Access Token to validate */
+      apiKey: string;
+    };
+    TmdbTestSuccessResponse: {
+      /** @enum {boolean} */
+      success: true;
+    };
+    TmdbTestFailureResponse: {
+      /** @enum {boolean} */
+      success: false;
+      /** @description Validation or connection error message */
+      error: string;
     };
     SqliteHealth: {
       status: components['schemas']['ComponentStatus'];
@@ -14617,6 +14804,348 @@ export interface operations {
         };
       };
       /** @description WebAuthn RP resolution failed */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  downloadBackup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Backup archive filename matching `backup-*.tar.gz` without path separators or `..` */
+        filename: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Gzip-compressed backup tarball */
+      200: {
+        headers: {
+          /** @description Attachment header with the requested backup filename */
+          'Content-Disposition'?: string;
+          /** @description Always `no-store` */
+          'Cache-Control'?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/gzip': string;
+        };
+      };
+      /** @description Invalid backup filename */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Authentication required (session cookie only; API tokens are not accepted) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Backup file not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Failed to read backup file */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  getRegex101Snippet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Regex101 snippet ID with optional version (URL-encoded, e.g. `GMV8jd%2F1`) */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Regex101 snippet with evaluated unit tests */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Regex101Response'];
+        };
+      };
+      /** @description Missing or invalid regex101 ID */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The API token lacks the `read` scope. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ScopeForbiddenResponse'];
+        };
+      };
+      /** @description Regex not found on regex101 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Unexpected failure fetching or evaluating the snippet */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Upstream regex101 request failed or returned an invalid snippet */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  searchTmdb: {
+    parameters: {
+      query: {
+        /** @description Non-empty search query string */
+        query: string;
+        /** @description Media type filter (`movie`, `tv`, or `both`) */
+        type?: 'movie' | 'tv' | 'both';
+        /** @description Result page number (positive integer, defaults to 1) */
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Matching TMDB titles */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TmdbSearchResponse'];
+        };
+      };
+      /** @description Invalid query parameters or TMDB API key not configured */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The API token lacks the `read` scope. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ScopeForbiddenResponse'];
+        };
+      };
+      /** @description TMDB search failed */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  testTmdbConnection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TmdbTestRequest'];
+      };
+    };
+    responses: {
+      /** @description TMDB API token is valid */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TmdbTestSuccessResponse'];
+        };
+      };
+      /** @description Invalid request body, missing token, or TMDB validation failed */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TmdbTestFailureResponse'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The API token lacks the `admin` scope. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ScopeForbiddenResponse'];
+        };
+      };
+    };
+  };
+  getGitHubAvatar: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Previously returned `ETag` for conditional validation */
+        'If-None-Match'?: string;
+      };
+      path: {
+        /** @description GitHub username or organization name */
+        owner: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Avatar image bytes */
+      200: {
+        headers: {
+          /** @description Quoted SHA-256 hex digest of the image bytes */
+          ETag?: string;
+          /** @description Always `private, max-age=0, must-revalidate` */
+          'Cache-Control'?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'image/png': string;
+          'image/jpeg': string;
+          'image/webp': string;
+        };
+      };
+      /** @description Avatar unchanged since the supplied `ETag` */
+      304: {
+        headers: {
+          /** @description Quoted SHA-256 hex digest of the image bytes */
+          ETag?: string;
+          /** @description Always `private, max-age=0, must-revalidate` */
+          'Cache-Control'?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid GitHub owner parameter */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The API token lacks the `read` scope. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ScopeForbiddenResponse'];
+        };
+      };
+      /** @description Avatar not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Invalid cached avatar data */
       500: {
         headers: {
           [name: string]: unknown;

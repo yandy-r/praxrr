@@ -131,6 +131,22 @@
     {
       "name": "Notifications",
       "description": "Outbound notification payloads sent by Praxrr to user-configured endpoints"
+    },
+    {
+      "name": "Backups",
+      "description": "Backup archive downloads (session-only)"
+    },
+    {
+      "name": "Regex101",
+      "description": "Cached regex101 snippet retrieval and local parser evaluation"
+    },
+    {
+      "name": "TMDB",
+      "description": "TMDB movie/TV search and credential validation"
+    },
+    {
+      "name": "GitHub",
+      "description": "Cached GitHub owner avatar proxy"
     }
   ],
   "paths": {
@@ -9191,6 +9207,476 @@
           },
           "500": {
             "description": "WebAuthn RP resolution failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/backups/download/{filename}": {
+      "get": {
+        "operationId": "downloadBackup",
+        "summary": "Download a backup archive",
+        "description": "Streams a generated backup tarball (`backup-*.tar.gz`) as an attachment.\n\n**Session-only:** backup archives contain the Praxrr database (including session hashes\nand encrypted credentials), so API tokens are never accepted on this endpoint under any\nauthenticating mode (`AUTH=on`, `AUTH=oidc`, or remote `AUTH=local`). Requests must\npresent a valid browser session cookie (or run under an auth-bypass mode).\n",
+        "tags": ["Backups"],
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "description": "Backup archive filename matching `backup-*.tar.gz` without path separators or `..`",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gzip-compressed backup tarball",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Attachment header with the requested backup filename",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Always `no-store`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/gzip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid backup filename",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required (session cookie only; API tokens are not accepted)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Backup file not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to read backup file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/regex101/{id}": {
+      "get": {
+        "operationId": "getRegex101Snippet",
+        "summary": "Fetch a regex101 snippet and evaluate its unit tests",
+        "description": "Loads a regex101 snippet by ID (caching the upstream snippet definition locally) and\nevaluates its supported `DOES_MATCH`/`DOES_NOT_MATCH` unit tests against the local parser\nservice. When the parser service is unavailable, unit tests are returned without `actual`\nand `passed` fields.\n",
+        "tags": ["Regex101"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Regex101 snippet ID with optional version (URL-encoded, e.g. `GMV8jd%2F1`)",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Regex101 snippet with evaluated unit tests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Regex101Response"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid regex101 ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API token lacks the `read` scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeForbiddenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Regex not found on regex101",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure fetching or evaluating the snippet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream regex101 request failed or returned an invalid snippet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tmdb/search": {
+      "get": {
+        "operationId": "searchTmdb",
+        "summary": "Search TMDB for movies and TV series",
+        "description": "Searches TMDB using the configured TMDB API Read Access Token. When `type` is `both`,\nmovie and TV searches run in parallel and are merged by descending popularity.\n",
+        "tags": ["TMDB"],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "Non-empty search query string",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Media type filter (`movie`, `tv`, or `both`)",
+            "schema": {
+              "type": "string",
+              "enum": ["movie", "tv", "both"],
+              "default": "both"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Result page number (positive integer, defaults to 1)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching TMDB titles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmdbSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or TMDB API key not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API token lacks the `read` scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeForbiddenResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TMDB search failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tmdb/test": {
+      "post": {
+        "operationId": "testTmdbConnection",
+        "summary": "Validate a TMDB API Read Access Token",
+        "description": "Validates the supplied TMDB API Read Access Token against TMDB's authentication endpoint\nwithout persisting it. API tokens require the `admin` scope.\n",
+        "tags": ["TMDB"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TmdbTestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "TMDB API token is valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmdbTestSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body, missing token, or TMDB validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmdbTestFailureResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API token lacks the `admin` scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeForbiddenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/github/avatar/{owner}": {
+      "get": {
+        "operationId": "getGitHubAvatar",
+        "summary": "Fetch a cached GitHub owner avatar",
+        "description": "Returns the cached GitHub avatar image for a GitHub username or organization, refreshing\nstale entries in the background. Supports conditional requests via `If-None-Match` using\na SHA-256 `ETag`.\n",
+        "tags": ["GitHub"],
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "description": "GitHub username or organization name",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 39,
+              "pattern": "^[A-Za-z0-9_-]{1,39}$"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Previously returned `ETag` for conditional validation",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avatar image bytes",
+            "headers": {
+              "ETag": {
+                "description": "Quoted SHA-256 hex digest of the image bytes",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Always `private, max-age=0, must-revalidate`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Avatar unchanged since the supplied `ETag`",
+            "headers": {
+              "ETag": {
+                "description": "Quoted SHA-256 hex digest of the image bytes",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Always `private, max-age=0, must-revalidate`",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid GitHub owner parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API token lacks the `read` scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeForbiddenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Avatar not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Invalid cached avatar data",
             "content": {
               "application/json": {
                 "schema": {
@@ -21509,6 +21995,178 @@
               }
             ],
             "description": "Optional optimistic concurrency token: the `updatedAt` from the last GET/PUT. A string\napplies the write only while the stored token still matches; `null` applies it only while\nnothing is stored. Omit for an unconditional write. A mismatch returns 409.\n"
+          }
+        }
+      },
+      "Regex101Criteria": {
+        "type": "string",
+        "enum": ["DOES_MATCH", "DOES_NOT_MATCH"],
+        "description": "Expected match outcome for a regex101 unit test"
+      },
+      "Regex101UnitTest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "testString", "criteria"],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Human-readable unit test description"
+          },
+          "testString": {
+            "type": "string",
+            "description": "Sample string tested against the pattern"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/Regex101Criteria"
+          },
+          "actual": {
+            "type": "boolean",
+            "description": "Match outcome from the local parser service (omitted when the parser is unavailable)"
+          },
+          "passed": {
+            "type": "boolean",
+            "description": "Whether `actual` satisfied `criteria` (omitted when the parser is unavailable)"
+          }
+        }
+      },
+      "Regex101Response": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["permalinkFragment", "version", "regex", "flags", "flavor", "unitTests"],
+        "properties": {
+          "permalinkFragment": {
+            "type": "string",
+            "description": "Regex101 permalink fragment"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Regex101 snippet version number"
+          },
+          "regex": {
+            "type": "string",
+            "description": "Regular expression pattern"
+          },
+          "flags": {
+            "type": "string",
+            "description": "Regex flags defined on regex101"
+          },
+          "flavor": {
+            "type": "string",
+            "description": "Regex flavor recorded on regex101 (defaults to `pcre2`)"
+          },
+          "unitTests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Regex101UnitTest"
+            },
+            "description": "Supported unit tests evaluated against the local parser service"
+          }
+        }
+      },
+      "TmdbMediaType": {
+        "type": "string",
+        "enum": ["movie", "series"],
+        "description": "Media type returned by TMDB search"
+      },
+      "TmdbSearchResultItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "title", "overview", "posterPath", "releaseDate", "voteAverage", "popularity"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "TMDB movie or TV series ID"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TmdbMediaType"
+          },
+          "title": {
+            "type": "string",
+            "description": "Movie title or TV series name"
+          },
+          "overview": {
+            "type": "string",
+            "description": "Plot overview text"
+          },
+          "posterPath": {
+            "type": "string",
+            "nullable": true,
+            "description": "Relative TMDB poster path, or null when unavailable"
+          },
+          "releaseDate": {
+            "type": "string",
+            "description": "Movie release date or TV series first air date"
+          },
+          "voteAverage": {
+            "type": "number",
+            "description": "Average TMDB user score"
+          },
+          "popularity": {
+            "type": "number",
+            "description": "TMDB popularity score"
+          }
+        }
+      },
+      "TmdbSearchResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["results", "totalPages", "totalResults", "page"],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TmdbSearchResultItem"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Total available result pages"
+          },
+          "totalResults": {
+            "type": "integer",
+            "description": "Total matching results"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Current result page number"
+          }
+        }
+      },
+      "TmdbTestRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["apiKey"],
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "TMDB API Read Access Token to validate"
+          }
+        }
+      },
+      "TmdbTestSuccessResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success"],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [true]
+          }
+        }
+      },
+      "TmdbTestFailureResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success", "error"],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [false]
+          },
+          "error": {
+            "type": "string",
+            "description": "Validation or connection error message"
           }
         }
       }
