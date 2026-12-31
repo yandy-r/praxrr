@@ -60,8 +60,9 @@ curl -sS \
   http://localhost:5173/api/v1/arr/library?instanceId=1 | jq
 ```
 
-Tokens only authenticate `/api/v1/*` requests. They never authenticate pages, form actions, or
-the app-internal non-v1 `/api/*` routes (for example backup downloads), which require a session.
+Tokens only authenticate `/api/v1/*` requests, excluding session-only endpoints such as
+`/api/v1/backups/download/*` (backup archives contain the Praxrr database and session hashes).
+Tokens never authenticate pages, form actions, or session-only routes.
 
 ### Managing tokens
 
@@ -130,13 +131,14 @@ Configured by server `AUTH` mode.
 ## `AUTH=on` (default)
 
 - Full auth required
-- Valid session cookie or valid API token required for protected `/api/v1/*` routes; other
-  protected `/api/*` routes require a session
+- Valid session cookie or valid API token required for protected `/api/v1/*` routes; session-only
+  routes (`/api/v1/backups/download/*`) always require a session cookie
 
 ## `AUTH=local`
 
 - Local-network IPs bypass auth checks
-- Non-local IPs still require a session or API token
+- Non-local IPs still require a session or API token (session cookie only for
+  `/api/v1/backups/download/*`)
 
 ## `AUTH=off`
 
@@ -150,8 +152,9 @@ Configured by server `AUTH` mode.
   routes return 404.
 - New sign-ins must match the allowlist (`OIDC_ALLOWED_SUBJECTS`, `OIDC_ALLOWED_EMAILS`,
   `OIDC_ALLOWED_GROUPS`) or `OIDC_ALLOW_ALL_USERS`. Otherwise the callback returns 403.
-- API tokens authenticate `/api/v1/*` requests, so headless clients (Prometheus, MCP clients,
-  scripts) work without a browser session
+- API tokens authenticate `/api/v1/*` requests (excluding session-only routes such as
+  `/api/v1/backups/download/*`), so headless clients (Prometheus, MCP clients, scripts) work
+  without a browser session
 
 ## Setup flow interaction
 

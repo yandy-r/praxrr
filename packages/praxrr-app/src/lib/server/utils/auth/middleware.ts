@@ -68,13 +68,25 @@ export function isPublicPath(pathname: string): boolean {
 }
 
 /**
+ * `/api/v1/*` paths that require a browser session (or auth-bypass mode) and never accept API
+ * tokens, e.g. backup downloads whose archives contain the Praxrr database and session hashes.
+ */
+const SESSION_ONLY_V1_PATHS = ['/api/v1/backups/download'];
+
+/** Check whether a `/api/v1/*` path rejects API token authentication. */
+export function isSessionOnlyV1Path(pathname: string): boolean {
+  return SESSION_ONLY_V1_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'));
+}
+
+/**
  * Resolve an API token presented on an `/api/v1/` request (X-Api-Key header or `apikey` query
- * param). Tokens never authenticate page routes, form actions, or legacy non-v1 `/api/*` routes
- * (those include backup downloads, which carry session data). Returns null when no token was
- * presented or it is invalid/revoked/expired (the caller then falls through to session auth).
+ * param). Tokens never authenticate page routes, form actions, or session-only `/api/v1/` routes
+ * (such as backup downloads, which carry session data). Returns null when no token was presented,
+ * the path is session-only, or the token is invalid/revoked/expired (the caller then falls through
+ * to session auth).
  */
 function authenticateApiToken(event: RequestEvent): AuthState | null {
-  if (!event.url.pathname.startsWith('/api/v1/')) return null;
+  if (!event.url.pathname.startsWith('/api/v1/') || isSessionOnlyV1Path(event.url.pathname)) return null;
 
   const presented = event.request.headers.get('X-Api-Key') || event.url.searchParams.get('apikey');
   if (!presented) return null;

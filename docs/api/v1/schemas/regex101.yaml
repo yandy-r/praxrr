@@ -1,0 +1,61 @@
+Regex101Criteria:
+  type: string
+  enum:
+    - DOES_MATCH
+    - DOES_NOT_MATCH
+  description: Expected match outcome for a regex101 unit test
+
+Regex101UnitTest:
+  type: object
+  additionalProperties: false
+  required:
+    - description
+    - testString
+    - criteria
+  properties:
+    description:
+      type: string
+      description: Human-readable unit test description
+    testString:
+      type: string
+      description: Sample string tested against the pattern
+    criteria:
+      $ref: '#/Regex101Criteria'
+    actual:
+      type: boolean
+      description: Match outcome from the local parser service (omitted when the parser is unavailable)
+    passed:
+      type: boolean
+      description: Whether `actual` satisfied `criteria` (omitted when the parser is unavailable)
+
+Regex101Response:
+  type: object
+  additionalProperties: false
+  required:
+    - permalinkFragment
+    - version
+    - regex
+    - flags
+    - flavor
+    - unitTests
+  properties:
+    permalinkFragment:
+      type: string
+      description: Regex101 permalink fragment
+    version:
+      type: integer
+      description: Regex101 snippet version number
+    regex:
+      type: string
+      description: Regular expression pattern
+    flags:
+      type: string
+      description: Regex flags defined on regex101
+    flavor:
+      type: string
+      description: Regex flavor recorded on regex101 (defaults to `pcre2`)
+    unitTests:
+      type: array
+      items:
+        $ref: '#/Regex101UnitTest'
+      description: Supported unit tests evaluated against the local parser service

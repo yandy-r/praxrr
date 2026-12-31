@@ -1,0 +1,62 @@
+download:
+  get:
+    operationId: downloadBackup
+    summary: Download a backup archive
+    description: |
+      Streams a generated backup tarball (`backup-*.tar.gz`) as an attachment.
+
+      **Session-only:** backup archives contain the Praxrr database (including session hashes
+      and encrypted credentials), so API tokens are never accepted on this endpoint under any
+      authenticating mode (`AUTH=on`, `AUTH=oidc`, or remote `AUTH=local`). Requests must
+      present a valid browser session cookie (or run under an auth-bypass mode).
+    tags:
+      - Backups
+    parameters:
+      - name: filename
+        in: path
+        required: true
+        description: Backup archive filename matching `backup-*.tar.gz` without path separators or `..`
+        schema:
+          type: string
+          minLength: 1
+    responses:
+      '200':
+        description: Gzip-compressed backup tarball
+        headers:
+          Content-Disposition:
+            description: Attachment header with the requested backup filename
+            schema:
+              type: string
+          Cache-Control:
+            description: Always `no-store`
+            schema:
+              type: string
+        content:
+          application/gzip:
+            schema:
+              type: string
+              format: binary
+      '400':
+        description: Invalid backup filename
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '401':
+        description: Authentication required (session cookie only; API tokens are not accepted)
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '404':
+        description: Backup file not found
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'
+      '500':
+        description: Failed to read backup file
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/arr.yaml#/ErrorResponse'

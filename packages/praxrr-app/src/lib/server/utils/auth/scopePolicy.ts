@@ -5,9 +5,9 @@
  * over whole path segments so a prefix can never over-match a sibling route. Session and bypass
  * principals hold every scope, so this only constrains tokens.
  *
- * Tokens are only accepted under `/api/v1/` (see `authenticateApiToken` in `middleware.ts`); every
- * other path, including legacy non-v1 `/api/*` app-internal routes, requires a session. Rules
- * therefore only need to cover v1 routes.
+ * Tokens are only accepted under `/api/v1/` excluding session-only routes such as
+ * `/api/v1/backups/download/*` (see `authenticateApiToken` in `middleware.ts`); every other path
+ * requires a session. Rules therefore only need to cover token-accessible v1 routes.
  */
 
 import type { RequestEvent } from '@sveltejs/kit';

@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ExternalLink, Check, X, AlertCircle } from 'lucide-svelte';
-  import type { Regex101UnitTest } from '../../../api/regex101/[id]/+server';
+  import type { components } from '#api/v1.d.ts';
   import { alertStore } from '#alerts/store.ts';
   import { sanitizeRegex101Id } from '#lib/client/utils/regex101.ts';
   import Button from '#ui/button/Button.svelte';
   import FormInput from '#ui/form/FormInput.svelte';
+
+  type Regex101UnitTest = components['schemas']['Regex101UnitTest'];
 
   // Props
   export let pattern: string = '';
@@ -54,11 +56,11 @@
     error = null;
 
     try {
-      const response = await fetch(`/api/regex101/${encodeURIComponent(id)}`);
+      const response = await fetch(`/api/v1/regex101/${encodeURIComponent(id)}`);
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.message || `Failed to fetch: ${response.statusText}`);
+        throw new Error(data.error || data.message || `Failed to fetch: ${response.statusText}`);
       }
 
       const data = await response.json();

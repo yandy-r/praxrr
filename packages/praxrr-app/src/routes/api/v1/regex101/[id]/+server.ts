@@ -1,18 +1,19 @@
-import { error, json, type RequestHandler } from '@sveltejs/kit';
+import { json, type RequestHandler } from '@sveltejs/kit';
+import type { components } from '#api/v1.d.ts';
 import { regex101CacheQueries } from '#db/queries/regex101Cache.ts';
 import { matchPatterns } from '#lib/server/utils/arr/parser/client.ts';
 import { logger } from '#logger/logger.ts';
 import { isRecord } from '#shared/utils/isRecord.ts';
 
+type Regex101Criteria = components['schemas']['Regex101Criteria'];
+type Regex101UnitTest = components['schemas']['Regex101UnitTest'];
+type Regex101Response = components['schemas']['Regex101Response'];
+type ErrorResponse = components['schemas']['ErrorResponse'];
+
 interface Regex101TestDefinition {
   description: string;
   testString: string;
-  criteria: 'DOES_MATCH' | 'DOES_NOT_MATCH';
-}
-
-export interface Regex101UnitTest extends Regex101TestDefinition {
-  actual?: boolean;
-  passed?: boolean;
+  criteria: Regex101Criteria;
 }
 
 interface Regex101Snippet {
@@ -24,8 +25,13 @@ interface Regex101Snippet {
   unitTests: Regex101TestDefinition[];
 }
 
-export interface Regex101Response extends Regex101Snippet {
-  unitTests: Regex101UnitTest[];
+type FetchSnippetResult = { ok: true; snippet: Regex101Snippet } | { ok: false; status: number; error: string };
+
+const REGEX101_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}(?:\/[0-9]{1,10})?$/;
+const REGEX101_FETCH_TIMEOUT_MS = 10_000;
+
+function fail(status: number, error: string): Response {
+  return json({ error } satisfies ErrorResponse, { status });
 }
 
 /**
@@ -68,6 +74,7 @@ function decodeSnippet(text: string): Regex101Snippet | undefined {
   if (
     typeof permalinkFragment !== 'string' ||
     typeof version !== 'number' ||
+    !Number.isInteger(version) ||
     typeof regex !== 'string' ||
     (flags != null && typeof flags !== 'string') ||
     (flavor != null && typeof flavor !== 'string') ||
@@ -112,7 +119,7 @@ function getCachedSnippet(id: string): Regex101Snippet | undefined {
   return snippet;
 }
 
-async function fetchSnippet(id: string, fetch: typeof globalThis.fetch): Promise<Regex101Snippet> {
+async function fetchSnippet(id: string, fetch: typeof globalThis.fetch): Promise<FetchSnippetResult> {
   await logger.debug('regex101 cache miss', {
     source: 'Regex101API',
     meta: { id },
@@ -122,52 +129,72 @@ async function fetchSnippet(id: string, fetch: typeof globalThis.fetch): Promise
   const [regexId, version] = id.split('/');
 
   const url = version
-    ? `https://regex101.com/api/regex/${regexId}/${version}`
-    : `https://regex101.com/api/regex/${regexId}`;
+    ? `https://regex101.com/api/regex/${encodeURIComponent(regexId)}/${encodeURIComponent(version)}`
+    : `https://regex101.com/api/regex/${encodeURIComponent(regexId)}`;
 
   const response = await fetch(url, {
     headers: {
       Accept: 'application/json',
       'User-Agent': 'Praxrr/1.0',
     },
+    signal: AbortSignal.timeout(REGEX101_FETCH_TIMEOUT_MS),
   });
 
   if (!response.ok) {
     if (response.status === 404) {
-      throw error(404, 'Regex not found on regex101');
+      return { ok: false, status: 404, error: 'Regex not found on regex101' };
     }
-    throw error(response.status, `Failed to fetch from regex101: ${response.statusText}`);
+    await logger.warn('Upstream regex101 request failed', {
+      source: 'Regex101API',
+      meta: { id, status: response.status, statusText: response.statusText },
+    });
+    return { ok: false, status: 502, error: `Failed to fetch from regex101 (HTTP ${response.status})` };
   }
 
   const snippet = decodeSnippet(await response.text());
   if (!snippet) {
-    throw error(502, 'Invalid regex101 snippet');
+    return { ok: false, status: 502, error: 'Invalid regex101 snippet' };
   }
 
   regex101CacheQueries.set(id, JSON.stringify(snippet));
-  return snippet;
+  return { ok: true, snippet };
 }
 
 /**
- * GET /api/regex101/{id}
+ * GET /api/v1/regex101/{id}
  *
  * Load the regex101 snippet and evaluate its tests with the current parser.
  */
 export const GET: RequestHandler<{ id: string }> = async ({ params, fetch }) => {
   const { id } = params;
   if (!id) {
-    throw error(400, 'Missing regex101 ID');
+    return fail(400, 'Missing regex101 ID');
+  }
+  if (!REGEX101_ID_PATTERN.test(id)) {
+    return fail(400, 'Invalid regex101 ID');
   }
 
   const cached = getCachedSnippet(id);
   try {
-    const snippet = cached ?? (await fetchSnippet(id, fetch));
-    const unitTests = await runRegexTests(snippet.regex, snippet.unitTests);
-    return json({ ...snippet, unitTests });
-  } catch (err) {
-    if (err && typeof err === 'object' && 'status' in err) {
-      throw err;
+    let snippet: Regex101Snippet;
+    if (cached) {
+      snippet = cached;
+    } else {
+      const fetched = await fetchSnippet(id, fetch);
+      if (!fetched.ok) {
+        return fail(fetched.status, fetched.error);
+      }
+      snippet = fetched.snippet;
     }
-    throw error(500, `Failed to fetch regex101 data: ${err instanceof Error ? err.message : 'Unknown error'}`);
+
+    const unitTests = await runRegexTests(snippet.regex, snippet.unitTests);
+    const body: Regex101Response = { ...snippet, unitTests };
+    return json(body);
+  } catch (err) {
+    await logger.error('Failed to fetch regex101 data', {
+      source: 'Regex101API',
+      meta: { id, error: err instanceof Error ? err.message : String(err) },
+    });
+    return fail(500, 'Failed to fetch regex101 data');
   }
 };
