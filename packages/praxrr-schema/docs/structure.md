@@ -138,8 +138,8 @@ layer.
 flowchart TD
     A["Start: Empty SQLite Database"] --> B["Layer 1: Schema PCD"]
     B --> B1["ops/0.schema.sql<br/><em>DDL: CREATE TABLE, indexes, constraints</em>"]
-    B1 --> B2["ops/1.languages.sql<br/><em>Seed data: 64 languages</em>"]
-    B2 --> B3["ops/2.qualities.sql<br/><em>Seed data: 67 qualities + API mappings</em>"]
+    B1 --> B2["ops/1.languages.sql<br/><em>Seed data: 63 languages</em>"]
+    B2 --> B3["ops/2.qualities.sql<br/><em>Seed data: 68 qualities + API mappings</em>"]
     B3 --> C["Layer 2: Dependencies<br/><em>Reserved for future use</em>"]
     C --> D["Layer 3: Base PCD"]
     D --> D1["ops/1.create-profiles.sql<br/><em>Profiles, custom formats, scores</em>"]
@@ -557,9 +557,9 @@ The Schema PCD (`praxrr-schema`) also includes seed data operations for foundati
 
 | Operation File    | Content                                          | Record Count |
 | ----------------- | ------------------------------------------------ | ------------ |
-| `0.schema.sql`    | All 36 table definitions, indexes, constraints   | 36 tables    |
-| `1.languages.sql` | 64 languages sourced from Radarr/Sonarr upstream | 64 rows      |
-| `2.qualities.sql` | 67 qualities + arr-specific API name mappings    | 67 + 90 rows |
+| `0.schema.sql`    | All 42 table definitions, indexes, constraints   | 42 tables    |
+| `1.languages.sql` | 63 languages sourced from Radarr/Sonarr upstream | 63 rows      |
+| `2.qualities.sql` | 68 qualities + arr-specific API name mappings    | 68 + 90 rows |
 
 **What goes in this layer:**
 
@@ -568,7 +568,7 @@ The Schema PCD (`praxrr-schema`) also includes seed data operations for foundati
 - CHECK constraints for enum-like columns
 - Foreign key definitions with `ON DELETE CASCADE ON UPDATE CASCADE`
 - Seed data for languages (sourced from Radarr/Sonarr upstream `Language.cs`)
-- Seed data for qualities (31 video qualities from Radarr/Sonarr, 36 audio qualities from Lidarr)
+- Seed data for qualities (31 video qualities from Radarr/Sonarr, 37 audio qualities from Lidarr)
 - Quality API mappings (30 Radarr, 22 Sonarr, 38 Lidarr)
 
 **What does NOT go in this layer:**
@@ -741,9 +741,9 @@ graph LR
     Root --- LIC["LICENSE.txt"]
 
     Root --- Ops["ops/"]
-    Ops --- S0["0.schema.sql<br/><em>36 tables, indexes, constraints</em>"]
-    Ops --- S1["1.languages.sql<br/><em>64 languages</em>"]
-    Ops --- S2["2.qualities.sql<br/><em>67 qualities + API mappings</em>"]
+    Ops --- S0["0.schema.sql<br/><em>42 tables, indexes, constraints</em>"]
+    Ops --- S1["1.languages.sql<br/><em>63 languages</em>"]
+    Ops --- S2["2.qualities.sql<br/><em>68 qualities + API mappings</em>"]
 
     Root --- Docs["docs/"]
     Docs --- DS["structure.md<br/><em>This document</em>"]
@@ -805,7 +805,7 @@ including required fields, validation rules, and versioning guidelines.
 
 ## 6. Schema Architecture
 
-The Schema PCD defines **36 tables** organized into six functional groups. These groups reflect the
+The Schema PCD defines **42 tables** organized into seven functional groups. These groups reflect the
 dependency hierarchy: Core Entities have no foreign key dependencies, Dependent Entities reference
 Core Entities, Junction Tables connect entities, and so on.
 
@@ -818,7 +818,8 @@ graph TD
     JT["<strong>Junction Tables</strong><br/>7 tables<br/><em>Many-to-many relationships</em>"]
     CT["<strong>Condition Types</strong><br/>9 tables<br/><em>Type-dispatched from conditions</em>"]
     TT["<strong>Testing</strong><br/>3 tables<br/><em>Custom format and profile testing</em>"]
-    MM["<strong>Media Management</strong><br/>7 tables + 1<br/><em>Arr-specific configurations</em>"]
+    MM["<strong>Media Management</strong><br/>13 tables<br/><em>Arr-specific configurations</em>"]
+    DP["<strong>Delay Profiles</strong><br/>1 table<br/><em>Download timing and protocol</em>"]
 
     CE -->|"referenced by"| DE
     CE -->|"joined through"| JT
@@ -888,6 +889,16 @@ graph TD
         rqd["radarr_quality_definitions"]
         sqd["sonarr_quality_definitions"]
         lqd["lidarr_quality_definitions"]
+        rn2["radarr_naming"]
+        sn2["sonarr_naming"]
+        ln2["lidarr_naming"]
+        rms2["radarr_media_settings"]
+        sms2["sonarr_media_settings"]
+        lms2["lidarr_media_settings"]
+        lmp2["lidarr_metadata_profiles"]
+        lmpt2["lidarr_metadata_profile_primary_types"]
+        lmst2["lidarr_metadata_profile_secondary_types"]
+        lmrs2["lidarr_metadata_profile_release_statuses"]
         qam["quality_api_mappings"]
     end
 
@@ -935,6 +946,9 @@ graph TD
     rqd -->|"quality_name"| qualities
     sqd -->|"quality_name"| qualities
     lqd -->|"quality_name"| qualities
+    lmpt2 -->|"metadata_profile_name"| lmp2
+    lmst2 -->|"metadata_profile_name"| lmp2
+    lmrs2 -->|"metadata_profile_name"| lmp2
     qam -->|"quality_name"| qualities
 
     style core fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
@@ -1131,6 +1145,36 @@ erDiagram
         INTEGER max_size
         INTEGER preferred_size
     }
+    lidarr_naming {
+        VARCHAR name PK
+        TEXT standard_track_format
+        TEXT artist_folder_format
+    }
+    lidarr_media_settings {
+        VARCHAR name PK
+        VARCHAR propers_repacks
+        INTEGER enable_media_info
+    }
+    lidarr_metadata_profiles {
+        INTEGER id PK
+        VARCHAR name UK
+        TEXT description
+    }
+    lidarr_metadata_profile_primary_types {
+        VARCHAR metadata_profile_name PK_FK
+        INTEGER type_id PK
+        INTEGER allowed
+    }
+    lidarr_metadata_profile_secondary_types {
+        VARCHAR metadata_profile_name PK_FK
+        INTEGER type_id PK
+        INTEGER allowed
+    }
+    lidarr_metadata_profile_release_statuses {
+        VARCHAR metadata_profile_name PK_FK
+        INTEGER status_id PK
+        INTEGER allowed
+    }
     delay_profiles {
         INTEGER id PK
         VARCHAR name UK
@@ -1173,6 +1217,9 @@ erDiagram
     qualities ||--o{ radarr_quality_definitions : "sized for radarr"
     qualities ||--o{ sonarr_quality_definitions : "sized for sonarr"
     qualities ||--o{ lidarr_quality_definitions : "sized for lidarr"
+    lidarr_metadata_profiles ||--o{ lidarr_metadata_profile_primary_types : "allows primary"
+    lidarr_metadata_profiles ||--o{ lidarr_metadata_profile_secondary_types : "allows secondary"
+    lidarr_metadata_profiles ||--o{ lidarr_metadata_profile_release_statuses : "allows statuses"
 ```
 
 ### Table Group Details
@@ -1185,9 +1232,9 @@ populated in any order.
 | Table                  | Purpose                                          | Key Data                         |
 | ---------------------- | ------------------------------------------------ | -------------------------------- |
 | `tags`                 | Reusable labels applied to multiple entity types | name                             |
-| `languages`            | Languages for profiles and conditions            | 64 entries from upstream         |
+| `languages`            | Languages for profiles and conditions            | 63 entries from upstream         |
 | `regular_expressions`  | Regex patterns with optional regex101 links      | name, pattern, regex101_id       |
-| `qualities`            | Individual quality definitions                   | 67 entries (31 video + 36 audio) |
+| `qualities`            | Individual quality definitions                   | 68 entries (31 video + 37 audio) |
 | `quality_api_mappings` | Maps canonical names to arr-specific API names   | (quality_name, arr_type)         |
 | `custom_formats`       | Pattern/condition definitions for media matching | name, description                |
 
@@ -1204,7 +1251,7 @@ CREATE TABLE tags (
 );
 ```
 
-`languages` -- Seeded with 64 languages sourced from the Radarr and Sonarr `Language.cs` source
+`languages` -- Seeded with 63 languages sourced from the Radarr and Sonarr `Language.cs` source
 files. Includes special values `Unknown`, `Any`, and `Original` alongside standard languages like
 `English`, `French`, `Japanese`, etc. The `name` column serves as the FK target for
 `quality_profile_languages` and `condition_languages`.
@@ -1213,7 +1260,7 @@ files. Includes special values `Unknown`, `Any`, and `Original` alongside standa
 `regex101_id` column provides an optional link to regex101.com for interactive pattern testing.
 The `description` column documents the pattern's purpose.
 
-`qualities` -- Contains 31 video qualities (from `Unknown` through `Raw-HD`) and 36 audio qualities
+`qualities` -- Contains 31 video qualities (from `Unknown` through `Raw-HD`) and 37 audio qualities
 (from `MP3-8` through `WAV`). Video qualities come from Radarr/Sonarr; audio qualities come from
 Lidarr. The canonical `name` is used across all tables as the stable FK reference.
 
@@ -1448,21 +1495,29 @@ VALUES ('movie', 603, 'The.Matrix.1999.2160p.UHD.BluRay.REMUX.DV.HDR.DTS-HD.MA.7
         85899345920, '["English"]');
 ```
 
-#### Media Management Tables (7 tables + 1)
+#### Media Management Tables (13 tables)
 
 Arr-specific configuration tables. These are separated by arr type because each application has
 different configuration requirements.
 
-| Table                        | Arr Type | Purpose                        |
-| ---------------------------- | -------- | ------------------------------ |
-| `radarr_quality_definitions` | Radarr   | Quality size limits for movies |
-| `sonarr_quality_definitions` | Sonarr   | Quality size limits for series |
-| `lidarr_quality_definitions` | Lidarr   | Quality size limits for music  |
-| `radarr_naming`              | Radarr   | File/folder naming conventions |
-| `sonarr_naming`              | Sonarr   | File/folder naming conventions |
-| `radarr_media_settings`      | Radarr   | Propers/repacks, media info    |
-| `sonarr_media_settings`      | Sonarr   | Propers/repacks, media info    |
-| `delay_profiles`             | All      | Download timing and protocol   |
+| Table                                      | Arr Type | Purpose                                   |
+| ------------------------------------------ | -------- | ----------------------------------------- |
+| `radarr_quality_definitions`               | Radarr   | Quality size limits for movies            |
+| `sonarr_quality_definitions`               | Sonarr   | Quality size limits for series            |
+| `lidarr_quality_definitions`               | Lidarr   | Quality size limits for music             |
+| `radarr_naming`                            | Radarr   | File/folder naming conventions            |
+| `sonarr_naming`                            | Sonarr   | File/folder naming conventions            |
+| `lidarr_naming`                            | Lidarr   | Track/artist naming conventions           |
+| `radarr_media_settings`                    | Radarr   | Propers/repacks, media info               |
+| `sonarr_media_settings`                    | Sonarr   | Propers/repacks, media info               |
+| `lidarr_media_settings`                    | Lidarr   | Propers/repacks, media info               |
+| `lidarr_metadata_profiles`                 | Lidarr   | Metadata profile definitions              |
+| `lidarr_metadata_profile_primary_types`    | Lidarr   | Primary album types allowed per profile   |
+| `lidarr_metadata_profile_secondary_types`  | Lidarr   | Secondary album types allowed per profile |
+| `lidarr_metadata_profile_release_statuses` | Lidarr   | Release statuses allowed per profile      |
+
+`delay_profiles` (1 table, all arr types) covers download timing and protocol and is detailed
+under Column-level detail for delay profiles below; it is not a media management table.
 
 ```mermaid
 graph TD
@@ -1479,11 +1534,23 @@ graph TD
     subgraph naming_tables["Naming Configurations"]
         RN["radarr_naming<br/><em>movie_format, movie_folder_format,<br/>colon_replacement_format</em>"]
         SN["sonarr_naming<br/><em>standard/daily/anime episode formats,<br/>series/season folder formats</em>"]
+        LN["lidarr_naming<br/><em>standard_track_format, artist_folder_format</em>"]
     end
 
     subgraph settings_tables["Media Settings"]
         RMS["radarr_media_settings<br/><em>propers_repacks, enable_media_info</em>"]
         SMS["sonarr_media_settings<br/><em>propers_repacks, enable_media_info</em>"]
+        LMS["lidarr_media_settings<br/><em>propers_repacks, enable_media_info</em>"]
+    end
+
+    subgraph metadata_tables["Lidarr Metadata Profiles"]
+        LMP["lidarr_metadata_profiles<br/><em>name, description</em>"]
+        LMPT["lidarr_metadata_profile_primary_types"]
+        LMST["lidarr_metadata_profile_secondary_types"]
+        LMRS["lidarr_metadata_profile_release_statuses"]
+        LMP --> LMPT
+        LMP --> LMST
+        LMP --> LMRS
     end
 
     subgraph delay_table["Delay Profiles"]
@@ -1494,6 +1561,7 @@ graph TD
     style naming_tables fill:#e0f2f1,stroke:#00695c,stroke-width:2px
     style settings_tables fill:#e0f2f1,stroke:#00695c,stroke-width:2px
     style delay_table fill:#e0f2f1,stroke:#00695c,stroke-width:2px
+    style metadata_tables fill:#e0f2f1,stroke:#00695c,stroke-width:2px
 ```
 
 **Column-level detail for quality definitions:**
@@ -1559,6 +1627,19 @@ The CHECK constraints enforce logical consistency:
 | `usenet_delay` NULL only for torrent  | `only_torrent => usenet_delay IS NULL`, otherwise `NOT NULL`   |
 | `torrent_delay` NULL only for usenet  | `only_usenet => torrent_delay IS NULL`, otherwise `NOT NULL`   |
 | Bypass score requires score threshold | `bypass_if_above_cf_score = 1 => minimum_cf_score IS NOT NULL` |
+
+**Column-level detail for Lidarr metadata profiles:**
+
+`lidarr_metadata_profiles` stores named metadata profiles (`name` UNIQUE, optional
+`description`). Its three child tables — `lidarr_metadata_profile_primary_types`,
+`lidarr_metadata_profile_secondary_types`, and `lidarr_metadata_profile_release_statuses` —
+each key rows by `(metadata_profile_name, type_id)` or `(metadata_profile_name, status_id)`
+with an `allowed` flag, and reference `lidarr_metadata_profiles(name)` with
+`ON DELETE CASCADE ON UPDATE CASCADE`.
+
+`lidarr_naming` and `lidarr_media_settings` mirror the Radarr/Sonarr naming and media-settings
+tables for Lidarr: `lidarr_naming` uses track/artist format columns, and
+`lidarr_media_settings` uses the same `propers_repacks` CHECK values as the other arr types.
 
 ---
 

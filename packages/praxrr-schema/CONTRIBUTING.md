@@ -6,7 +6,7 @@ Database (PCD) and, by extension, every Praxrr installation. A single malformed 
 foreign key, or an ill-considered table addition ripples across every database that builds on this
 schema. The bar for changes here is intentionally high.
 
-This repository currently defines **36 tables**, **64 languages**, **67 qualities**, and the
+This repository currently defines **42 tables**, **63 languages**, **68 qualities**, and the
 complete foreign key graph that all PCDs depend on. Changes are not routine maintenance -- they are
 architectural decisions with downstream consequences.
 
@@ -393,8 +393,8 @@ the database from scratch:
 | File              | Purpose                              | Contents                                                              |
 | ----------------- | ------------------------------------ | --------------------------------------------------------------------- |
 | `0.schema.sql`    | DDL -- all table definitions         | `CREATE TABLE` statements, indexes, constraints                       |
-| `1.languages.sql` | Seed data -- 64 languages            | `INSERT INTO languages` values                                        |
-| `2.qualities.sql` | Seed data -- 67 qualities + mappings | `INSERT INTO qualities` and `INSERT INTO quality_api_mappings` values |
+| `1.languages.sql` | Seed data -- 63 languages            | `INSERT INTO languages` values                                        |
+| `2.qualities.sql` | Seed data -- 68 qualities + mappings | `INSERT INTO qualities` and `INSERT INTO quality_api_mappings` values |
 
 Key rules for ops files:
 
