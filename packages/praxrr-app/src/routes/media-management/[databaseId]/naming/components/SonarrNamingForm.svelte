@@ -1,17 +1,13 @@
 <script lang="ts">
-  import { enhance } from '$app/forms';
   import { page } from '#stores/page.ts';
-  import { tick } from 'svelte';
   import { get } from 'svelte/store';
-  import StickyCard from '#ui/card/StickyCard.svelte';
+  import EntityFormShell from '#ui/form/EntityFormShell.svelte';
   import Button from '#ui/button/Button.svelte';
-  import Modal from '#ui/modal/Modal.svelte';
   import InfoModal from '#ui/modal/InfoModal.svelte';
   import FormInput from '#ui/form/FormInput.svelte';
   import Toggle from '#ui/toggle/Toggle.svelte';
-  import { alertStore } from '#alerts/store.ts';
-  import { Save, Trash2, Info } from 'lucide-svelte';
-  import { current, isDirty, initEdit, initCreate, update, markClean } from '#lib/client/stores/dirty.ts';
+  import { Info } from 'lucide-svelte';
+  import { current, initEdit, initCreate, update } from '#lib/client/stores/dirty.ts';
   import type { SonarrNamingRow } from '#shared/pcd/display.ts';
   import { getArrAppMetadata } from '#shared/arr/capabilities.ts';
   import type { ArrAppType } from '#shared/pcd/types.ts';
@@ -23,7 +19,6 @@
   } from '#shared/pcd/mediaManagement.ts';
   import { resolveSonarrFormat, getSonarrTokenCategories } from '#shared/pcd/namingTokens.ts';
   import NamingPreview from './NamingPreview.svelte';
-
   import TokenAutocomplete from './TokenAutocomplete.svelte';
 
   interface SonarrNamingFormData {
@@ -87,55 +82,13 @@
 
   $: formData = $current as SonarrNamingFormData;
 
-  let saving = false;
-  let deleting = false;
-  let showDeleteModal = false;
   let showInfoModal = false;
-  let selectedLayer: 'user' | 'base' = canWriteToBase ? 'base' : 'user';
-  let mainFormElement: HTMLFormElement;
-  let deleteFormElement: HTMLFormElement;
   let appLabel = 'Sonarr';
   let standardEpisodeFormatInput: HTMLInputElement | HTMLTextAreaElement | null = null;
   let dailyEpisodeFormatInput: HTMLInputElement | HTMLTextAreaElement | null = null;
   let animeEpisodeFormatInput: HTMLInputElement | HTMLTextAreaElement | null = null;
   let seriesFolderFormatInput: HTMLInputElement | HTMLTextAreaElement | null = null;
   let seasonFolderFormatInput: HTMLInputElement | HTMLTextAreaElement | null = null;
-
-  const getErrorMessage = (data: unknown, fallback: string): string => {
-    if (!data || typeof data !== 'object') {
-      return fallback;
-    }
-
-    const payload = data as Record<string, unknown>;
-    if (typeof payload.error === 'string' && payload.error.trim()) {
-      return payload.error.trim();
-    }
-
-    if (typeof payload.message === 'string' && payload.message.trim()) {
-      return payload.message.trim();
-    }
-
-    const validationErrors = payload.errors;
-    if (Array.isArray(validationErrors)) {
-      const messages = validationErrors
-        .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
-        .map((entry) => entry.trim());
-      if (messages.length > 0) {
-        return messages.join(', ');
-      }
-    }
-
-    if (validationErrors && typeof validationErrors === 'object') {
-      const messages = Object.values(validationErrors)
-        .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
-        .map((entry) => entry.trim());
-      if (messages.length > 0) {
-        return messages.join(', ');
-      }
-    }
-
-    return fallback;
-  };
 
   const sonarrTokenCategories = getSonarrTokenCategories();
 
@@ -147,63 +100,48 @@
       : `Update ${appLabel.toLowerCase()} naming configuration`;
   $: isValid = formData.name.trim() !== '';
   $: showCustomColonInput = formData.colonReplacementFormat === 'custom';
-
-  async function handleSaveClick() {
-    if (saving) return;
-    saving = true;
-    selectedLayer = canWriteToBase ? 'base' : 'user';
-    await tick();
-    mainFormElement?.requestSubmit();
-  }
-
-  async function handleDeleteClick() {
-    showDeleteModal = true;
-  }
-
-  async function handleDeleteConfirm() {
-    selectedLayer = canWriteToBase ? 'base' : 'user';
-    showDeleteModal = false;
-    await tick();
-    deleteFormElement?.requestSubmit();
-  }
-
-  function handleDeleteCancel() {
-    showDeleteModal = false;
-  }
 </script>
 
-<StickyCard position="top">
-  <div slot="left">
-    <h1 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50">{title}</h1>
-    <p class="text-sm text-neutral-500 dark:text-neutral-400">{description}</p>
-  </div>
-  <div slot="right" class="flex items-center gap-2">
+<EntityFormShell
+  {mode}
+  {title}
+  {description}
+  headingLevel="h1"
+  {canWriteToBase}
+  {actionUrl}
+  {isValid}
+  detachedForm={true}
+  submitText={mode === 'create' ? 'Create' : 'Save'}
+  savingText="Saving..."
+  saveSuccessMessage={mode === 'create' ? 'Naming config created!' : 'Naming config updated!'}
+  deleteSuccessMessage="Naming config deleted"
+  deleteModalHeader={`Delete ${appLabel} naming config`}
+  deleteModalMessage="This will remove the naming config and write a delete op. You can recreate it later if needed."
+>
+  <svelte:fragment slot="header-actions">
     <Button
       text="Info"
       icon={Info}
       iconColor="text-blue-600 dark:text-blue-400"
       on:click={() => (showInfoModal = true)}
     />
-    {#if mode === 'edit'}
-      <Button
-        text={deleting ? 'Deleting...' : 'Delete'}
-        icon={Trash2}
-        iconColor="text-red-600 dark:text-red-400"
-        disabled={deleting || saving}
-        on:click={handleDeleteClick}
-      />
-    {/if}
-    <Button
-      text={saving ? 'Saving...' : mode === 'create' ? 'Create' : 'Save'}
-      icon={Save}
-      iconColor="text-blue-600 dark:text-blue-400"
-      disabled={saving || !isValid || !$isDirty}
-      on:click={handleSaveClick}
-    />
-  </div>
-</StickyCard>
+  </svelte:fragment>
 
-<div class="mt-6 md:px-4">
+  <svelte:fragment slot="hidden-fields">
+    <input type="hidden" name="arrType" value={arrType} />
+    <input type="hidden" name="name" value={formData.name} />
+    <input type="hidden" name="rename" value={formData.rename} />
+    <input type="hidden" name="standardEpisodeFormat" value={formData.standardEpisodeFormat} />
+    <input type="hidden" name="dailyEpisodeFormat" value={formData.dailyEpisodeFormat} />
+    <input type="hidden" name="animeEpisodeFormat" value={formData.animeEpisodeFormat} />
+    <input type="hidden" name="seriesFolderFormat" value={formData.seriesFolderFormat} />
+    <input type="hidden" name="seasonFolderFormat" value={formData.seasonFolderFormat} />
+    <input type="hidden" name="replaceIllegalCharacters" value={formData.replaceIllegalCharacters} />
+    <input type="hidden" name="colonReplacementFormat" value={formData.colonReplacementFormat} />
+    <input type="hidden" name="customColonReplacementFormat" value={formData.customColonReplacementFormat} />
+    <input type="hidden" name="multiEpisodeStyle" value={formData.multiEpisodeStyle} />
+  </svelte:fragment>
+
   <div class="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
     <div class="space-y-4">
       <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Basic Info</h2>
@@ -365,78 +303,7 @@
       </div>
     {/if}
   </div>
-</div>
-
-<form
-  bind:this={mainFormElement}
-  method="POST"
-  action={actionUrl}
-  class="hidden"
-  use:enhance={() => {
-    saving = true;
-    return async ({ result, update: formUpdate }) => {
-      if (result.type === 'failure' && result.data) {
-        alertStore.add('error', getErrorMessage(result.data, 'Operation failed'));
-      } else if (result.type === 'redirect') {
-        alertStore.add('success', mode === 'create' ? 'Naming config created!' : 'Naming config updated!');
-        initEdit(formData);
-      }
-      await formUpdate();
-      saving = false;
-    };
-  }}
->
-  <input type="hidden" name="arrType" value={arrType} />
-  <input type="hidden" name="name" value={formData.name} />
-  <input type="hidden" name="rename" value={formData.rename} />
-  <input type="hidden" name="standardEpisodeFormat" value={formData.standardEpisodeFormat} />
-  <input type="hidden" name="dailyEpisodeFormat" value={formData.dailyEpisodeFormat} />
-  <input type="hidden" name="animeEpisodeFormat" value={formData.animeEpisodeFormat} />
-  <input type="hidden" name="seriesFolderFormat" value={formData.seriesFolderFormat} />
-  <input type="hidden" name="seasonFolderFormat" value={formData.seasonFolderFormat} />
-  <input type="hidden" name="replaceIllegalCharacters" value={formData.replaceIllegalCharacters} />
-  <input type="hidden" name="colonReplacementFormat" value={formData.colonReplacementFormat} />
-  <input type="hidden" name="customColonReplacementFormat" value={formData.customColonReplacementFormat} />
-  <input type="hidden" name="multiEpisodeStyle" value={formData.multiEpisodeStyle} />
-  <input type="hidden" name="layer" value={selectedLayer} />
-</form>
-
-{#if mode === 'edit'}
-  <form
-    bind:this={deleteFormElement}
-    method="POST"
-    action="?/delete"
-    class="hidden"
-    use:enhance={() => {
-      deleting = true;
-      return async ({ result, update: formUpdate }) => {
-        if (result.type === 'failure' && result.data) {
-          alertStore.add('error', getErrorMessage(result.data, 'Failed to delete'));
-        } else if (result.type === 'redirect') {
-          alertStore.add('success', 'Naming config deleted');
-          markClean();
-        }
-        await formUpdate();
-        deleting = false;
-      };
-    }}
-  >
-    <input type="hidden" name="layer" value={selectedLayer} />
-  </form>
-{/if}
-
-<Modal
-  open={showDeleteModal}
-  header={`Delete ${appLabel} naming config`}
-  bodyMessage="This will remove the naming config and write a delete op. You can recreate it later if needed."
-  confirmText="Delete"
-  cancelText="Cancel"
-  confirmDanger={true}
-  confirmDisabled={deleting}
-  loading={deleting}
-  on:confirm={handleDeleteConfirm}
-  on:cancel={handleDeleteCancel}
-/>
+</EntityFormShell>
 
 <InfoModal bind:open={showInfoModal} header={`${appLabel} Naming Configuration`}>
   <div class="space-y-4 text-sm text-neutral-600 dark:text-neutral-400">
