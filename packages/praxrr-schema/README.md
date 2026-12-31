@@ -330,7 +330,7 @@ configuration entities with CHECK constraints enforcing valid protocol/delay com
 
 The full per-table inventory is kept in one place only: the canonical table-group reference in
 [Schema Architecture](docs/structure.md#6-schema-architecture) in `docs/structure.md`. It lists
-all 42 tables with their columns and relationships. This README keeps only the group summary
+all 42 tables and their relationships; column lists there are partial, so see [`ops/0.schema.sql`](ops/0.schema.sql) for complete column definitions. This README keeps only the group summary
 below so the two documents cannot drift apart.
 
 | Group              | Tables | Contents                                                                                                                          |

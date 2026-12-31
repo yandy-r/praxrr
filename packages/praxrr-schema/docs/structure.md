@@ -1148,6 +1148,8 @@ erDiagram
     lidarr_naming {
         VARCHAR name PK
         TEXT standard_track_format
+        TEXT artist_name
+        TEXT multi_disc_track_format
         TEXT artist_folder_format
     }
     lidarr_media_settings {
@@ -1163,16 +1165,19 @@ erDiagram
     lidarr_metadata_profile_primary_types {
         VARCHAR metadata_profile_name PK_FK
         INTEGER type_id PK
+        VARCHAR name
         INTEGER allowed
     }
     lidarr_metadata_profile_secondary_types {
         VARCHAR metadata_profile_name PK_FK
         INTEGER type_id PK
+        VARCHAR name
         INTEGER allowed
     }
     lidarr_metadata_profile_release_statuses {
         VARCHAR metadata_profile_name PK_FK
         INTEGER status_id PK
+        VARCHAR name
         INTEGER allowed
     }
     delay_profiles {
