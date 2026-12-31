@@ -1,11 +1,11 @@
 {
   "name": "Praxrr Database",
-  "version": "0.1.0",
+  "version": "0.7.1",
   "description": "Unofficial Praxrr Database",
   "arr_types": ["radarr", "sonarr", "lidarr"],
 
   "dependencies": {
-    "https://github.com/yandy-r/praxrr-schema": "1.0.0"
+    "https://github.com/yandy-r/praxrr-schema": "v0.7.1"
   },
 
   "authors": [
@@ -23,6 +23,6 @@
   },
 
   "praxrr": {
-    "minimum_version": "2.1.0"
+    "minimum_version": "0.1.0"
   }
 }

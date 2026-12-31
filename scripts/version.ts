@@ -22,9 +22,13 @@ const VERSION_FILES = {
   appDenoJson: 'packages/praxrr-app/deno.json',
   apiDenoJson: 'packages/praxrr-api/deno.json',
   dbDenoJson: 'packages/praxrr-db/deno.json',
+  dbPcdJson: 'packages/praxrr-db/pcd.json',
   schemaDenoJson: 'packages/praxrr-schema/deno.json',
+  schemaPcdJson: 'packages/praxrr-schema/pcd.json',
   releaseManifest: '.release-please-manifest.json',
 } as const;
+
+const SCHEMA_DEPENDENCY_URL = 'https://github.com/yandy-r/praxrr-schema';
 
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 
@@ -125,8 +129,10 @@ ORDER OF OPERATIONS (with --create-git-tags):
 TARGET SCOPE:
   app     Bumps package.json, packages/praxrr-app/deno.json,
           packages/praxrr-api/deno.json, manifest "."; tags app/v*
-  db      Bumps packages/praxrr-db/deno.json, manifest db; tags db/v*
-  schema  Bumps packages/praxrr-schema/deno.json, manifest schema; tags schema/v*
+  db      Bumps packages/praxrr-db/deno.json, packages/praxrr-db/pcd.json,
+          manifest db; tags db/v*
+  schema  Bumps packages/praxrr-schema/deno.json, packages/praxrr-schema/pcd.json,
+          packages/praxrr-db/pcd.json schema ref, manifest schema; tags schema/v*
   all     All three. The positional version applies to every package unless a
           per-package --*-version flag overrides it (packages are independent).
 
@@ -162,6 +168,48 @@ async function writeJson(path: string, data: Record<string, unknown>, dryRun: bo
   const text = JSON.stringify(data, null, 2) + '\n';
   if (dryRun) return;
   await Deno.writeTextFile(path, text);
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function requireStringField(data: Record<string, unknown>, field: string, path: string): string {
+  const value = data[field];
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new Error(`Missing or invalid string field "${field}" in ${path}`);
+  }
+  return value;
+}
+
+/**
+ * Surgically updates a single string field value in a JSON file so Prettier formatting
+ * (inline arrays, section blank lines) is preserved verbatim.
+ * Validates the match and resulting JSON even during --dry-run.
+ */
+async function updateJsonStringField(
+  path: string,
+  fieldKey: string,
+  oldValue: string,
+  newValue: string,
+  dryRun: boolean
+): Promise<void> {
+  if (oldValue === newValue) return;
+  const text = await Deno.readTextFile(path);
+  const pattern = new RegExp(
+    `(${escapeRegExp(JSON.stringify(fieldKey))}\\s*:\\s*)${escapeRegExp(JSON.stringify(oldValue))}`,
+    'g'
+  );
+  const matches = [...text.matchAll(pattern)];
+  if (matches.length !== 1) {
+    throw new Error(
+      `Expected exactly 1 occurrence of ${JSON.stringify(fieldKey)}: ${JSON.stringify(oldValue)} in ${path}, found ${matches.length}`
+    );
+  }
+  const updated = text.replace(pattern, (_match, prefix: string) => `${prefix}${JSON.stringify(newValue)}`);
+  JSON.parse(updated);
+  if (dryRun) return;
+  await Deno.writeTextFile(path, updated);
 }
 
 interface VersionChange {
@@ -232,6 +280,11 @@ async function collectChanges(
     if (dbOld !== dbVersion) {
       changes.push({ file: VERSION_FILES.dbDenoJson, field: 'version', oldVersion: dbOld, newVersion: dbVersion });
     }
+    const dbPcd = await readJson(VERSION_FILES.dbPcdJson);
+    const dbPcdOld = requireStringField(dbPcd, 'version', VERSION_FILES.dbPcdJson);
+    if (dbPcdOld !== dbVersion) {
+      changes.push({ file: VERSION_FILES.dbPcdJson, field: 'version', oldVersion: dbPcdOld, newVersion: dbVersion });
+    }
     const manifestDbOld = manifest['packages/praxrr-db'] as string;
     if (manifestDbOld !== dbVersion) {
       changes.push({
@@ -253,6 +306,31 @@ async function collectChanges(
         field: 'version',
         oldVersion: schemaOld,
         newVersion: schemaVersion,
+      });
+    }
+    const schemaPcd = await readJson(VERSION_FILES.schemaPcdJson);
+    const schemaPcdOld = requireStringField(schemaPcd, 'version', VERSION_FILES.schemaPcdJson);
+    if (schemaPcdOld !== schemaVersion) {
+      changes.push({
+        file: VERSION_FILES.schemaPcdJson,
+        field: 'version',
+        oldVersion: schemaPcdOld,
+        newVersion: schemaVersion,
+      });
+    }
+    const dbPcd = await readJson(VERSION_FILES.dbPcdJson);
+    const dbDeps = dbPcd.dependencies as Record<string, string> | undefined;
+    const dbSchemaRefOld = dbDeps?.[SCHEMA_DEPENDENCY_URL];
+    if (typeof dbSchemaRefOld !== 'string') {
+      throw new Error(`Missing "${SCHEMA_DEPENDENCY_URL}" dependency in ${VERSION_FILES.dbPcdJson}`);
+    }
+    const dbSchemaRefNew = `v${schemaVersion}`;
+    if (dbSchemaRefOld !== dbSchemaRefNew) {
+      changes.push({
+        file: VERSION_FILES.dbPcdJson,
+        field: 'dependencies[praxrr-schema]',
+        oldVersion: dbSchemaRefOld,
+        newVersion: dbSchemaRefNew,
       });
     }
     const manifestSchemaOld = manifest['packages/praxrr-schema'] as string;
@@ -304,6 +382,15 @@ async function applyChanges(
     const dbDeno = await readJson(VERSION_FILES.dbDenoJson);
     dbDeno.version = dbVersion;
     await writeJson(VERSION_FILES.dbDenoJson, dbDeno, dryRun);
+
+    const dbPcd = await readJson(VERSION_FILES.dbPcdJson);
+    await updateJsonStringField(
+      VERSION_FILES.dbPcdJson,
+      'version',
+      requireStringField(dbPcd, 'version', VERSION_FILES.dbPcdJson),
+      dbVersion,
+      dryRun
+    );
   }
 
   // praxrr-schema
@@ -311,6 +398,29 @@ async function applyChanges(
     const schemaDeno = await readJson(VERSION_FILES.schemaDenoJson);
     schemaDeno.version = schemaVersion;
     await writeJson(VERSION_FILES.schemaDenoJson, schemaDeno, dryRun);
+
+    const schemaPcd = await readJson(VERSION_FILES.schemaPcdJson);
+    await updateJsonStringField(
+      VERSION_FILES.schemaPcdJson,
+      'version',
+      requireStringField(schemaPcd, 'version', VERSION_FILES.schemaPcdJson),
+      schemaVersion,
+      dryRun
+    );
+
+    const dbPcd = await readJson(VERSION_FILES.dbPcdJson);
+    const dbDeps = dbPcd.dependencies as Record<string, string> | undefined;
+    const dbSchemaRefOld = dbDeps?.[SCHEMA_DEPENDENCY_URL];
+    if (typeof dbSchemaRefOld !== 'string') {
+      throw new Error(`Missing "${SCHEMA_DEPENDENCY_URL}" dependency in ${VERSION_FILES.dbPcdJson}`);
+    }
+    await updateJsonStringField(
+      VERSION_FILES.dbPcdJson,
+      SCHEMA_DEPENDENCY_URL,
+      dbSchemaRefOld,
+      `v${schemaVersion}`,
+      dryRun
+    );
   }
 }
 
