@@ -576,8 +576,11 @@ The Schema PCD (`praxrr-schema`) also includes seed data operations for foundati
 - Any data that varies between PCDs
 
 There is no separate dependency layer in replay. Dependencies are installed into `deps/` before
-replay (see [Section 9: Dependencies](#9-dependencies)), and only the schema dependency's `ops/`
-files are replayed, as Layer 1. Operations from any other installed dependency are not replayed.
+replay (see [Section 9: Dependencies](#9-dependencies)). Replay loads one `deps/` directory's
+`ops/` files as Layer 1: the first directory whose name contains `schema`, chosen by name rather
+than from the resolved schema dependency URL, so a non-schema dependency whose repository name
+contains `schema` could be picked instead of `praxrr-schema`. No other dependency's operations
+are replayed.
 
 #### Layer 2: Base
 
@@ -2192,8 +2195,12 @@ The rules, enforced by `validateManifest` and the dependency functions in
 - For the schema dependency only, `PRAXRR_SCHEMA_REF` overrides the manifest
   ref and `PRAXRR_SCHEMA_LOCAL_PATH` copies `ops/` and `pcd.json` from a local
   directory instead of cloning.
-- Replay uses only the schema dependency: its `ops/` files are Layer 1.
-  Operations from any other installed dependency are not replayed.
+- Replay loads one `deps/` directory's `ops/` files as Layer 1: the first
+  directory whose name contains `schema`, chosen by name rather than from
+  the resolved schema dependency URL, so a non-schema dependency whose
+  repository name contains `schema` could be picked instead of
+  `praxrr-schema`. Operations from any other installed dependency are not
+  replayed.
 
 See [`docs/manifest.md`](manifest.md#dependencies) for the full validation
 rules.

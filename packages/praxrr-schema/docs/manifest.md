@@ -15,8 +15,11 @@ Repo-level checks for the two manifests in this monorepo live in
 
 - Linking a database clones the repository, then calls `loadManifest`
   (read + `validateManifest`). An invalid manifest fails the link.
-- Dependency processing, sync and startup validation call `loadManifest`
-  again for the database and for each installed dependency.
+- Dependency processing and startup validation call `loadManifest` again
+  for the database and validate installed dependencies as described under
+  [What dependency processing does](#what-dependency-processing-does). Sync
+  is narrower: an installed dependency already at its required ref is
+  skipped without re-validating its manifest.
 - The database config page reads the manifest with `readManifest`, which only
   parses JSON and does not validate, and validates on save via
   `validateManifest` before writing.
@@ -135,10 +138,13 @@ every entry is checked and the map must include the schema dependency:
 - **Directory names must be unique.** The clone directory is
   `deps/<last path segment>`, compared case-insensitively. Two keys that map
   to the same directory name are rejected.
-- **A schema dependency is required.** `resolveSchemaDependencyUrl` returns
-  the exact key `https://github.com/yandy-r/praxrr-schema` when present,
-  otherwise the single key that normalises to a `*/praxrr-schema` GitHub URL.
-  More than one schema-like key fails with
+- **A schema dependency is required.** Entry checks run first, and two
+  schema-like GitHub URLs both derive the `praxrr-schema` directory name, so
+  that case fails as a duplicate directory name before schema resolution.
+  Otherwise `resolveSchemaDependencyUrl` returns the exact key
+  `https://github.com/yandy-r/praxrr-schema` when present, otherwise the
+  single key that normalises to a `*/praxrr-schema` GitHub URL. More than one
+  schema-like key reaching that function fails with
   `SCHEMA_DEPENDENCY_RESOLUTION_ERROR`, and none fails with
   `Manifest dependencies must include schema repository`.
 
@@ -170,13 +176,17 @@ For each entry, in manifest order:
    After cloning, everything except `.git`, `ops/` and `pcd.json` is deleted
    from the dependency directory, and the dependency's own manifest is loaded
    and validated.
-3. On sync, an installed dependency that is not at the required ref is
-   fetched and checked out at that ref, or re-cloned when it has no `.git`.
-   Whether it is at the ref is decided by branch name, or by comparing the
-   commit `HEAD` points at with the commit the ref resolves to, or, for a
-   legacy install without `.git`, by the installed manifest `version` string.
-4. `validateDependencies` reports missing or wrong-ref dependencies and then
-   runs a sync to fix them.
+3. On sync, an installed dependency already at its required ref is left as
+   is: sync returns for that entry without loading or validating its
+   manifest. One that is not at the required ref is fetched and checked out
+   at that ref, or re-cloned when it has no `.git`, and its manifest is then
+   loaded and validated. Whether it is at the ref is decided by branch name,
+   or by comparing the commit `HEAD` points at with the commit the ref
+   resolves to, or, for a legacy install without `.git`, by the installed
+   manifest `version` string.
+4. `validateDependencies` separately loads each installed dependency's
+   manifest, reports missing or wrong-ref dependencies, and then runs a sync
+   to fix them.
 
 Overrides that apply only to the schema dependency:
 
@@ -185,11 +195,14 @@ Overrides that apply only to the schema dependency:
   directory instead of cloning. That directory must contain both, and the
   copied manifest is validated.
 
-Replay uses only the schema dependency's operations: the cache compiler loads
-`deps/<schema directory>/ops` (a directory under `deps/` whose name contains
-`schema`, falling back to `deps/schema/ops`) as the schema layer, then base
-ops, tweaks and user ops. Operations from any other cloned dependency are not
-replayed.
+Replay is intended to use only the schema dependency's operations, but the
+loader does not select that directory from the resolved schema URL: the
+cache compiler picks the first directory under `deps/` whose name contains
+`schema` (falling back to `deps/schema/ops`) and loads its `ops/` as the
+schema layer, then base ops, tweaks and user ops. A non-schema dependency
+whose repository name contains `schema` (for example `custom-schema`) could
+therefore be picked instead of `praxrr-schema`. Operations from any other
+cloned dependency are not replayed.
 
 ### What dependency processing does not do
 
@@ -223,21 +236,21 @@ check, and no warning path: validation either throws
 
 ### Common validation errors
 
-| Error message (prefix)                                                                                       | Cause                                                                      |
-| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `pcd.json not found in repository`                                                                           | No `pcd.json` at the PCD root (from `readManifest`).                       |
-| `pcd.json contains invalid JSON`                                                                             | The file does not parse as JSON (from `readManifest`).                     |
-| `Manifest must be an object`                                                                                 | The parsed JSON is not an object.                                          |
-| `Manifest missing required field: name` (also `version`, `description`, `praxrr`, `praxrr.minimum_version`)  | Field absent, wrong type, or empty string.                                 |
-| `Manifest field dependencies must be an object`                                                              | `dependencies` is present but not an object.                               |
-| `Invalid dependency "<key>": ...`                                                                            | Key is not an https URL ending in a plain repository name.                 |
-| `Invalid ref for dependency "<key>"`                                                                         | Ref is not a string, is empty after trimming, or starts with `-`.          |
-| `Dependency "<key>" shares its directory name with another dependency`                                       | Two keys map to the same `deps/` directory name.                           |
-| `SCHEMA_DEPENDENCY_RESOLUTION_ERROR: ...`                                                                    | More than one schema-like dependency key.                                  |
-| `Manifest dependencies must include schema repository`                                                       | Non-empty `dependencies` with no schema dependency key.                    |
-| `Manifest field arr_types must be an array` / `Invalid arr_type: ...`                                        | `arr_types` is not an array, or holds a value outside the six known types. |
-| `Manifest field authors must be an array` / `Each author must be an object` / `Each author must have a name` | Malformed `authors`.                                                       |
-| `Manifest field tags must be an array` / `Each tag must be a string`                                         | Malformed `tags`.                                                          |
+| Error message (prefix)                                                                                       | Cause                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pcd.json not found in repository`                                                                           | No `pcd.json` at the PCD root (from `readManifest`).                                                                                                                                        |
+| `pcd.json contains invalid JSON`                                                                             | The file does not parse as JSON (from `readManifest`).                                                                                                                                      |
+| `Manifest must be an object`                                                                                 | The parsed JSON is not an object.                                                                                                                                                           |
+| `Manifest missing required field: name` (also `version`, `description`, `praxrr`, `praxrr.minimum_version`)  | Field absent, wrong type, or empty string.                                                                                                                                                  |
+| `Manifest field dependencies must be an object`                                                              | `dependencies` is present but not an object.                                                                                                                                                |
+| `Invalid dependency "<key>": ...`                                                                            | Key is not an https URL ending in a plain repository name.                                                                                                                                  |
+| `Invalid ref for dependency "<key>"`                                                                         | Ref is not a string, is empty after trimming, or starts with `-`.                                                                                                                           |
+| `Dependency "<key>" shares its directory name with another dependency`                                       | Two keys map to the same `deps/` directory name.                                                                                                                                            |
+| `SCHEMA_DEPENDENCY_RESOLUTION_ERROR: ...`                                                                    | More than one schema-like key reaching schema resolution. Two schema-like GitHub URLs share the `praxrr-schema` directory name, so they are rejected earlier as a duplicate directory name. |
+| `Manifest dependencies must include schema repository`                                                       | Non-empty `dependencies` with no schema dependency key.                                                                                                                                     |
+| `Manifest field arr_types must be an array` / `Invalid arr_type: ...`                                        | `arr_types` is not an array, or holds a value outside the six known types.                                                                                                                  |
+| `Manifest field authors must be an array` / `Each author must be an object` / `Each author must have a name` | Malformed `authors`.                                                                                                                                                                        |
+| `Manifest field tags must be an array` / `Each tag must be a string`                                         | Malformed `tags`.                                                                                                                                                                           |
 
 Git failures while cloning a dependency, and a ref that does not exist in the
 cloned repository, are dependency errors from the git layer, not manifest
